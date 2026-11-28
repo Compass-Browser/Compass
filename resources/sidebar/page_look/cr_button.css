@@ -1,0 +1,69 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* cr-button as the settings window's pill buttons (window.css,
+ * button.pill): a raised neutral pill, or the accent for the main action
+ * (upstream's .action-button). */
+
+:host {
+  background: var(--raised);
+  border: none;
+  border-radius: var(--radius-control);
+  box-shadow: var(--control-shadow);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  height: auto;
+  line-height: 18px;
+  min-height: 26px;
+  min-width: 0;
+  padding: 3px 13px;
+}
+
+:host(.action-button) {
+  background: var(--accent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 40%, transparent),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* The tonal and floating kinds are pills too. */
+:host(.tonal-button),
+:host(.floating-button) {
+  background: var(--raised);
+  color: var(--fg);
+}
+
+:host(:hover) {
+  filter: brightness(1.04);
+}
+
+:host(:active) {
+  filter: brightness(0.92);
+}
+
+:host(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+  outline: none;
+}
+
+:host([disabled]) {
+  background: var(--raised);
+  box-shadow: var(--control-shadow);
+  color: var(--fg);
+  filter: none;
+  opacity: 0.45;
+}
+
+/* Upstream's hover and ripple layers: the filters above stand for them. */
+#hoverBackground,
+cr-ripple,
+paper-ripple {
+  display: none;
+}

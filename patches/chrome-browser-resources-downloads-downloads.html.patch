@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/resources/downloads/downloads.html b/chrome/browser/resources/downloads/downloads.html
+index 9129a9e46d831c481c2905054b7c000119761e7d..bc4db768bb1f98cf727e3965adb999c120476423 100644
+--- a/chrome/browser/resources/downloads/downloads.html
++++ b/chrome/browser/resources/downloads/downloads.html
+@@ -37,6 +37,8 @@
+ <body>
+   <downloads-manager></downloads-manager>
+   <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
++  <!-- Compass: its look, before the page defines its elements. -->
++  <script type="module" src="page_look/page_look.js"></script>
+   <script type="module" src="downloads.js"></script>
+ </body>
+ </html>

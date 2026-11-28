@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/webui/extensions/BUILD.gn b/chrome/browser/ui/webui/extensions/BUILD.gn
+index e10ccc0f296ab8887b1512cc27ebb97af3de6cd0..b7cc80415976720d2b6a63033fc2eb7bf45cf6f1 100644
+--- a/chrome/browser/ui/webui/extensions/BUILD.gn
++++ b/chrome/browser/ui/webui/extensions/BUILD.gn
+@@ -77,6 +77,9 @@ if (enable_extensions_core) {
+     if (!is_android) {
+       deps += [
+         "//chrome/browser/ui/user_education",
++
++        # Compass: its look (docs/design/page-look.md).
++        "//compass/browser/ui:page_look_hooks",
+         "//components/user_education/webui",
+       ]
+     }

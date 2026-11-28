@@ -1,0 +1,170 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* An extension as a row of the group (extensions_item_list.css): its icon,
+ * its name and version, its description in the dimmed color, and at its
+ * end Details, Remove and its switch. Upstream's card had a fixed height;
+ * a row is as tall as what it shows (more in developer mode). */
+
+#card,
+#card.dev-mode,
+#card.review-prompting-enabled,
+#card.dev-mode.review-prompting-enabled {
+  align-items: center;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  flex-direction: row;
+  height: auto;
+  min-height: 56px;
+  position: relative;
+  transition: background-color 100ms;
+}
+
+#card::before {
+  border-top: var(--row-hairline, none);
+  content: '';
+  inset-inline: 58px 0;
+  position: absolute;
+  top: 0;
+}
+
+#card:hover {
+  background: var(--tint);
+}
+
+#main,
+#card.review-prompting-enabled #main {
+  align-items: center;
+  min-width: 0;
+  padding: 10px 0;
+  padding-inline-start: 14px;
+}
+
+#icon-wrapper {
+  align-self: center;
+  padding: 0;
+}
+
+#icon {
+  height: 32px;
+  width: 32px;
+}
+
+#source-indicator {
+  margin-inline-start: 18px;
+  margin-top: 16px;
+}
+
+.source-icon-wrapper {
+  height: 18px;
+  width: 18px;
+}
+
+#source-indicator cr-icon {
+  height: 13px;
+  width: 13px;
+}
+
+#content {
+  gap: 2px;
+  margin-inline-start: 12px;
+}
+
+#name-and-version,
+#card.review-prompting-enabled #name-and-version {
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  margin-bottom: 0;
+}
+
+#version {
+  color: var(--fg-faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+#description,
+#card.review-prompting-enabled #description,
+#card.dev-mode.review-prompting-enabled #description {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--fg-dim);
+  display: -webkit-box;
+  flex: none;
+  font-size: 12px;
+  line-height: 16px;
+  max-height: none;
+  min-height: 0;
+}
+
+#warnings,
+#allowlist-warning {
+  font-size: 12px;
+  line-height: 16px;
+  margin: 2px 0 0;
+}
+
+.message-icon {
+  height: 16px;
+  width: 16px;
+}
+
+#extension-id,
+#inspect-views,
+#rate-link-container {
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 0;
+}
+
+#extension-id {
+  color: var(--fg-faint);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+#rate-link {
+  color: var(--accent-text);
+}
+
+/* The actions, at the row's end. */
+#button-strip {
+  flex: none;
+  gap: 6px;
+  height: auto;
+  padding: 10px 14px;
+  padding-inline-start: 10px;
+}
+
+#button-strip > .flex {
+  flex: none;
+  gap: 6px;
+}
+
+#button-strip cr-button {
+  font-size: 12.5px;
+  margin-inline-start: 0;
+  min-height: 24px;
+  padding: 2px 11px;
+}
+
+#errors-button.error {
+  color: var(--danger);
+}
+
+#errors-button.warning {
+  color: var(--warning);
+}
+
+#enableToggle {
+  margin-inline-start: 6px;
+}

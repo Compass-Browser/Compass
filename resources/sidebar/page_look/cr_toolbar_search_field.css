@@ -1,0 +1,74 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* The toolbar's search field as the settings window's (window.css,
+ * #search): a quiet rounded field that lights up with the accent when
+ * focused. The pages focus it as they open, so its ring is softer than the
+ * settings window's. */
+
+:host {
+  height: 30px;
+}
+
+/* Upstream's wide field: a pill 6 pixels wider than #content, translucent
+ * black in dark mode, clipping what's outside it (the focus ring). The
+ * field is #content alone. */
+:host(:not([narrow])) {
+  background: none;
+  height: 30px;
+  overflow: visible;
+  padding: 0;
+}
+
+/* Upstream's own field (a tinted box behind #content, which is inset in
+ * it): Compass's is #content itself. Its rules outrank this sheet's. */
+#background,
+#stateBackground {
+  display: none !important;
+}
+
+#content {
+  background: var(--hover);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 0.5px var(--line-strong);
+  box-sizing: border-box;
+  height: 30px;
+  margin: 0;
+  padding-inline: 4px 6px;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+
+:host([showing-search]) #content,
+#content:focus-within {
+  background: var(--field);
+  box-shadow: 0 0 0 0.5px var(--accent-ring), 0 0 0 3px var(--accent-soft);
+}
+
+/* Upstream's focus outline, 2 pixels out from the field: the ring above
+ * stands for it. */
+:host([search-focused_]:not([narrow])) {
+  outline: none;
+}
+
+cr-icon-button {
+  --cr-icon-button-fill-color: var(--fg-dim);
+  --cr-icon-button-icon-size: 16px;
+  --cr-icon-button-size: 24px;
+}
+
+#prompt {
+  color: var(--fg-faint);
+}
+
+#searchTerm,
+input {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 400;
+}
