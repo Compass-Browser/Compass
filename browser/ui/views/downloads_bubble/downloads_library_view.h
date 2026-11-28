@@ -20,6 +20,7 @@
 #include "compass/browser/ui/views/downloads_bubble/file_thumbnails.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/gfx/geometry/insets.h"
 #include "ui/views/view.h"
 
 class BrowserView;
@@ -115,6 +116,8 @@ class DownloadsLibraryView : public views::View {
   raw_ptr<views::Label> folder_caption_ = nullptr;
   raw_ptr<views::View> folder_rows_ = nullptr;
   raw_ptr<views::Label> downloads_empty_ = nullptr;
+  raw_ptr<views::View> downloads_footer_ = nullptr;
+  gfx::Insets footer_insets_;
 
   // Screenshots: [the folder, Open Folder][the grid][empty].
   raw_ptr<views::View> screenshots_page_ = nullptr;

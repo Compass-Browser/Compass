@@ -37,6 +37,7 @@
 #include "services/data_decoder/public/mojom/image_decoder.mojom.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkPath.h"
+#include "third_party/skia/include/core/SkRRect.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "ui/base/dragdrop/drag_drop_types.h"
 #include "ui/base/dragdrop/os_exchange_data.h"
@@ -53,6 +54,8 @@
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/rect_f.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
+#include "ui/gfx/geometry/rrect_f.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/gfx/scoped_canvas.h"
@@ -63,6 +66,7 @@
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/bubble/bubble_frame_view.h"
 #include "ui/views/context_menu_controller.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/label_button.h"
@@ -81,6 +85,7 @@
 #include "ui/views/view_tracker.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_delegate.h"
+#include "ui/views/window/non_client_view.h"
 
 namespace compass::downloads_bubble {
 
@@ -729,6 +734,26 @@ views::BoxLayoutView* AddCard(views::View* parent) {
   return card;
 }
 
+// A hover square at the top and round at the bottom, as the bubble's
+// corners are there.
+class FooterHighlightPath : public views::HighlightPathGenerator {
+ public:
+  SkPath GetHighlightPath(const views::View* view) override {
+    float radius = 0;
+    if (const views::Widget* widget = view->GetWidget()) {
+      if (const auto* frame = views::AsViewClass<views::BubbleFrameView>(
+              widget->non_client_view()
+                  ? widget->non_client_view()->frame_view()
+                  : nullptr)) {
+        radius = frame->GetRoundedCorners().lower_left();
+      }
+    }
+    const gfx::RRectF rect(gfx::RectF(view->GetLocalBounds()),
+                           gfx::RoundedCornersF(0, 0, radius, radius));
+    return SkPath::RRect(SkRRect(rect));
+  }
+};
+
 std::unique_ptr<views::ScrollView> MakeScroll(
     std::unique_ptr<views::View> contents) {
   auto scroll = std::make_unique<views::ScrollView>();
@@ -812,7 +837,14 @@ DownloadsLibraryView::DownloadsLibraryView(
   downloads_scroll_ =
       downloads_page->AddChildView(MakeScroll(std::move(list)));
   if (downloads_footer) {
-    downloads_page->AddChildView(std::move(downloads_footer));
+    // The footer's hover fills its whole section, down to the bubble's
+    // bottom (ApplyLook() takes the bubble's bottom margin into it) and
+    // round there as the bubble is.
+    downloads_footer_ =
+        downloads_page->AddChildView(std::move(downloads_footer));
+    footer_insets_ = downloads_footer_->GetInsets();
+    views::HighlightPathGenerator::Install(
+        downloads_footer_, std::make_unique<FooterHighlightPath>());
   }
 
   // Screenshots: where they're saved, then the grid.
@@ -926,6 +958,16 @@ void DownloadsLibraryView::ApplyLook() {
       if (views::BubbleDialogDelegate* bubble =
               delegate->AsBubbleDialogDelegate()) {
         bubble->SetBackgroundColor(ui::ColorVariant(look.background));
+        // The bubble's bottom margin goes inside the footer, so its hover
+        // reaches the bubble's edge.
+        const gfx::Insets margins = bubble->margins();
+        if (downloads_footer_ && margins.bottom() > 0) {
+          downloads_footer_->SetBorder(views::CreateEmptyBorder(
+              footer_insets_ +
+              gfx::Insets::TLBR(0, 0, margins.bottom(), 0)));
+          bubble->set_margins(gfx::Insets::TLBR(
+              margins.top(), margins.left(), 0, margins.right()));
+        }
       }
     }
   }
