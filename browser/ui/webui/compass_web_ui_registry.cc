@@ -6,6 +6,8 @@
 
 #include <memory>
 
+#include "base/functional/bind.h"
+
 #include "chrome/common/webui_url_constants.h"
 #include "content/public/browser/web_ui_browser_interface_broker_registry.h"
 #include "content/public/browser/webui_config_map.h"
@@ -26,6 +28,8 @@
 #include "compass/browser/ui/webui/live_folder_editor/live_folder_editor.mojom.h"
 #include "compass/browser/ui/webui/live_folder_editor/live_folder_editor_ui.h"
 #include "compass/browser/ui/webui/live_folders/live_folders.mojom.h"
+#include "compass/browser/ui/webui/page_look/page_look.mojom.h"
+#include "compass/browser/ui/webui/page_look/page_look_binder.h"
 #include "compass/browser/ui/webui/placeholder/compass_placeholder_ui.h"
 #include "compass/browser/ui/webui/reader/reader_untrusted_ui.h"
 #include "compass/browser/ui/webui/settings/compass_settings_ui.h"
@@ -113,6 +117,11 @@ void PopulateWebUIInterfaceBrokers(
   content::WebUIBrowserInterfaceBrokerRegistry::GetUntrustedRegistry()
       .ForWebUI<LiveFoldersUntrustedUI>()
       .Add<live_folders::mojom::PageHandlerFactory>();
+}
+
+void PopulateWebUIFrameBinders(
+    mojo::BinderMapWithContext<content::RenderFrameHost*>* map) {
+  map->Add<mojom::PageLookHandler>(base::BindRepeating(&BindPageLookHandler));
 }
 
 }  // namespace compass

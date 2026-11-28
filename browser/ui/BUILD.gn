@@ -156,6 +156,9 @@ source_set("ui") {
     "webui/empty/compass_empty_ui.h",
     "webui/find_bar/find_bar_ui.cc",
     "webui/find_bar/find_bar_ui.h",
+    "webui/page_look/page_look.cc",
+    "webui/page_look/page_look.h",
+    "webui/page_look/page_look_binder.h",
     "webui/placeholder/compass_placeholder_ui.cc",
     "webui/placeholder/compass_placeholder_ui.h",
     "webui/reader/reader_untrusted_ui.cc",
@@ -203,6 +206,7 @@ source_set("ui") {
     ":app_menu_hooks",
     ":downloads_bubble_hooks",
     ":page_info_hooks",
+    ":page_look_hooks",
     ":chrome_browser_public_deps",
     "//compass/browser/sync",
     "//compass/browser/ui/webui/claude:mojo_bindings",
@@ -216,6 +220,7 @@ source_set("ui") {
     "//compass/browser/ui/webui/find_bar:mojo_bindings",
     "//compass/browser/ui/webui/live_folder_editor:mojo_bindings",
     "//compass/browser/ui/webui/live_folders:mojo_bindings",
+    "//compass/browser/ui/webui/page_look:mojo_bindings",
     "//compass/browser/ui/webui/settings:sections",
     "//compass/browser/ui/webui/share:mojo_bindings",
     "//compass/browser/ui/webui/sidebar:mojo_bindings",
@@ -553,6 +558,14 @@ source_set("downloads_bubble_hooks") {
   public = [ "views/downloads_bubble/downloads_bubble_hooks.h" ]
 }
 
+# Compass's look for upstream's chrome://downloads and chrome://extensions,
+# which their WebUI controllers add (see
+# patches/chrome-browser-ui-webui-{downloads-downloads,extensions-extensions}_ui.cc.patch);
+# defined in :ui.
+source_set("page_look_hooks") {
+  public = [ "webui/page_look/page_look.h" ]
+}
+
 # The site information popup's ad blocker and development mode switches,
 # which upstream's PageInfoMainView adds, and its look, which
 # PageInfoBubbleView installs (see
@@ -644,6 +657,7 @@ source_set("browser_tests") {
     "views/space_editor_bubble/space_editor_bubble_browsertest.cc",
     "webui/claude/claude_settings_handler_browsertest.cc",
     "webui/select_popup_browsertest.cc",
+    "webui/page_look/page_look_browsertest.cc",
     "webui/settings/settings_sections_browsertest.cc",
     "webui/sidebar/now_playing_browsertest.cc",
     "webui/sidebar/update_notice_browsertest.cc",

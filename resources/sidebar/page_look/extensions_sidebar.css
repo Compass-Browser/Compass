@@ -1,0 +1,78 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* The sections' list (My extensions, Keyboard shortcuts, the Web Store) as
+ * the sidebar's tabs: rounded rows on the page's tint, the selected one a
+ * white pill with its icon in the accent. */
+
+:host {
+  box-sizing: border-box;
+  color: var(--fg);
+  padding: 4px 12px 12px 14px;
+}
+
+#sectionMenu {
+  padding-top: 4px;
+}
+
+.cr-nav-menu-item,
+:host-context([compass-look]) .cr-nav-menu-item {
+  --cr-nav-menu-item-color: var(--fg-dim);
+  --cr-nav-menu-item-color-selected: var(--fg);
+  --cr-nav-menu-item-background-color-hover: var(--hover);
+  --cr-nav-menu-item-background-color-selected: var(--selected);
+  --cr-nav-menu-item-icon-color: var(--fg-dim);
+  --cr-nav-menu-item-icon-color-hover: var(--fg);
+  --cr-nav-menu-item-icon-color-selected: var(--accent-text);
+  --iron-icon-height: 18px;
+  --iron-icon-width: 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  gap: 2px;
+  margin: 1px 0;
+  min-height: 34px;
+  padding-block: 8px;
+  padding-inline: 10px 12px;
+}
+
+.cr-nav-menu-item[selected],
+:host-context([compass-look]) .cr-nav-menu-item[selected] {
+  box-shadow: var(--selected-shadow);
+}
+
+.cr-nav-menu-item:focus,
+:host-context([compass-look]) .cr-nav-menu-item:focus {
+  border-radius: 9px;
+  outline: none;
+}
+
+.cr-nav-menu-item:focus-visible,
+:host-context([compass-look]) .cr-nav-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent-ring);
+}
+
+cr-ripple {
+  display: none;
+}
+
+.separator {
+  border-top: 1px solid var(--line);
+  margin: 8px 10px;
+}
+
+.cr-secondary-text {
+  color: var(--fg-dim);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+#discover-more-text a,
+#promo-message-text a {
+  color: var(--accent-text);
+}

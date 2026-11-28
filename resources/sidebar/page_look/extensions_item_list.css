@@ -1,0 +1,72 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* The extensions as rows of one group, as the settings window's lists,
+ * rather than a grid of cards; apps in a second group. The panels upstream
+ * shows above them (safety check, Manifest V2) keep their own boxes. */
+
+#content-wrapper {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: calc(var(--column-width) + 56px);
+  min-width: 0;
+  padding: 8px 28px 28px;
+}
+
+.items-container,
+.items-container.panel {
+  display: block;
+  margin: 0;
+  max-width: none;
+}
+
+.items-container:not(.panel, .section-header) {
+  background: var(--group);
+  border-radius: var(--radius-group);
+  box-shadow: var(--group-shadow);
+  overflow: hidden;
+}
+
+/* The group's caption (window.css, .group-title), and the "pin new
+ * extensions" switch beside it. */
+.section-header {
+  color: var(--fg-dim);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 15px;
+  margin: 18px 0 7px;
+  padding: 0 14px;
+}
+
+#pinned-toggle-label {
+  color: var(--fg-dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* The hairline between rows, from where the names start (the row's sheet
+ * draws it). */
+extensions-item + extensions-item {
+  --row-hairline: 1px solid var(--line);
+}
+
+extensions-item {
+  display: block;
+}
+
+.empty-list-message {
+  color: var(--fg-dim);
+  font-size: 14px;
+}
+
+extensions-review-panel,
+extensions-mv2-deprecation-panel {
+  margin: 12px 0;
+}

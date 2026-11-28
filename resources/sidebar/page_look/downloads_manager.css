@@ -1,0 +1,58 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* chrome://downloads (docs/design/page-look.md, "Downloads"): the rows in
+ * one column, as the settings window's panes, each day a captioned group as
+ * the downloads bubble's lists. */
+
+:host {
+  color: var(--fg);
+}
+
+downloads-item,
+#downloadsList,
+cr-toast-manager {
+  --downloads-card-margin: 28px;
+  --downloads-card-width: min(var(--column-width),
+      calc(100% - 2 * var(--downloads-card-margin)));
+}
+
+#downloadsList {
+  min-width: 0;
+  padding-bottom: 28px;
+}
+
+managed-footnote {
+  min-width: 0;
+}
+
+/* The rows are siblings in the list's light DOM, so a day's group ends at
+ * the row before the next day's first one, or at the last row. The row's
+ * sheet rounds its bottom by this. */
+downloads-item:has(+ downloads-item[first-of-day]),
+downloads-item:last-of-type {
+  --group-end-radius: var(--radius-group);
+}
+
+/* Nothing yet: upstream's illustration, quieter. */
+#no-downloads {
+  color: var(--fg-dim);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#no-downloads .illustration {
+  height: 112px;
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+
+.cr-scrollable-top-shadow {
+  box-shadow: 0 0.5px 0 var(--line-strong);
+}

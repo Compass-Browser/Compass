@@ -1,0 +1,38 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* chrome://extensions' title row: Developer mode's switch at its end, and
+ * its buttons as pills in a row under it, with no band of their own. */
+
+picture[slot='product-logo'] {
+  display: none;
+}
+
+.more-actions span {
+  color: var(--fg-dim);
+  font-size: 13px;
+  margin-inline-end: 10px;
+}
+
+/* No line under it: the page's own appears once it scrolls (the
+ * manager's .cr-scrollable-top-shadow). */
+#devDrawer {
+  background: none;
+  border-bottom: none;
+}
+
+#buttonStrip {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: 22px;
+}
+
+#buttonStrip cr-button {
+  margin-inline-end: 0;
+}

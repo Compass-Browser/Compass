@@ -1,0 +1,28 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Compass's look for upstream's chrome://downloads and chrome://extensions
+// (docs/design/page-look.md): what the page needs from the browser.
+module compass.mojom;
+
+// A space's color, opaque.
+struct PageLookColor {
+  uint8 red;
+  uint8 green;
+  uint8 blue;
+};
+
+// Bound for the page's document (page_look.cc, BindPageLookHandler()), only
+// on chrome://downloads and chrome://extensions.
+interface PageLookHandler {
+  // The page is ready: it's told its window's space's color now, and again
+  // whenever that changes.
+  SetPage(pending_remote<PageLookPage> page);
+};
+
+interface PageLookPage {
+  // The color of the space the tab's window shows; null for a grey space,
+  // or outside a window.
+  SetSpaceColor(PageLookColor? color);
+};

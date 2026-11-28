@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/webui/downloads/downloads_ui.cc b/chrome/browser/ui/webui/downloads/downloads_ui.cc
+index 3a8177373f660f024c99db5547c7f8f80b18a7c3..adb876d53e334cd96170e92465b141b39e98a100 100644
+--- a/chrome/browser/ui/webui/downloads/downloads_ui.cc
++++ b/chrome/browser/ui/webui/downloads/downloads_ui.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/webui/downloads/downloads_ui.h"
+ 
++#include "compass/browser/ui/webui/page_look/page_look.h"
++
+ #include <memory>
+ #include <utility>
+ 
+@@ -276,6 +278,8 @@ DownloadsUI::DownloadsUI(content::WebUI* web_ui)
+   // Set up the chrome://downloads/ source.
+   content::WebUIDataSource* source = CreateAndAddDownloadsUIHTMLSource(profile);
+   ManagedUIHandler::Initialize(web_ui, source);
++  // Compass: its look (docs/design/page-look.md).
++  compass::AddPageLook(source);
+   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
+ 
+   base::UmaHistogramEnumeration(

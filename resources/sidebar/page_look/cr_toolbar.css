@@ -1,0 +1,45 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* cr-toolbar as the settings window's title row: the page's name, no
+ * product logo or Material band, and the search field centered over the
+ * column. */
+
+:host {
+  color: var(--fg);
+  height: 56px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 24px;
+}
+
+picture,
+#product-logo,
+:host([always-show-logo]) picture,
+:host(:not([narrow])) picture {
+  display: none;
+}
+
+#leftSpacer,
+:host([always-show-logo]) #leftSpacer,
+:host(:not([narrow])) #leftSpacer {
+  padding-inline-start: 22px;
+}
+
+#rightSpacer {
+  padding-inline-end: 18px;
+}
+
+cr-icon-button {
+  --cr-icon-button-fill-color: var(--fg-dim);
+}

@@ -1,0 +1,179 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* A download as a row of its day's group, as the downloads bubble's rows
+ * (downloads-bubble.md, "Look"): the file's icon, its name, where it came
+ * from and its state in the dimmed color, and the actions at the end. The
+ * group is the rows' translucent white: the first row of a day (with the
+ * day as the group's caption) rounds its top, the last its bottom
+ * (--group-end-radius, from downloads_manager.css). */
+
+:host {
+  --row-inset: 58px;
+}
+
+/* The day: the group's caption (window.css, .group-title). */
+#date,
+:host-context([webui-refresh-2026]) #date {
+  box-sizing: border-box;
+  color: var(--fg-dim);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 15px;
+  margin: 24px auto 7px;
+  padding: 0 14px;
+}
+
+#content,
+#content.is-active,
+#content:not(.is-active),
+:host-context([webui-refresh-2026]) #content.is-active,
+:host-context([webui-refresh-2026]) #content:not(.is-active) {
+  background: var(--group);
+  border: none;
+  border-radius: 0 0 var(--group-end-radius, 0) var(--group-end-radius, 0);
+  box-shadow: none;
+  color: var(--fg);
+  margin: 0 auto;
+  min-height: 0;
+  position: relative;
+}
+
+:host([first-of-day]) #content {
+  border-start-end-radius: var(--radius-group);
+  border-start-start-radius: var(--radius-group);
+}
+
+/* The hairline between rows, from where the names start. */
+:host(:not([first-of-day])) #content::before {
+  border-top: 1px solid var(--line);
+  content: '';
+  inset-inline: var(--row-inset) 0;
+  position: absolute;
+  top: 0;
+}
+
+#main-content {
+  align-items: center;
+}
+
+.icon-wrapper {
+  align-self: center;
+  margin: 10px 0;
+  margin-inline-start: 14px;
+}
+
+.icon,
+#file-icon-wrapper {
+  height: 32px;
+  width: 32px;
+}
+
+#details,
+:host-context([webui-refresh-2026]) #details {
+  gap: 2px;
+  padding: 10px 0;
+  padding-inline: 12px 6px;
+}
+
+#name,
+#fileLink,
+.is-active #name,
+.is-active #fileLink,
+:host-context([webui-refresh-2026]) #fileLink {
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-decoration: none;
+}
+
+#fileLink:hover {
+  text-decoration: underline;
+}
+
+#tag,
+:host-context([webui-refresh-2026]) #tag {
+  color: var(--fg-dim);
+  font-size: 12px;
+  font-weight: 500;
+  margin-inline-start: 8px;
+}
+
+#initiator-origin,
+.description,
+#controlledBy {
+  color: var(--fg-dim);
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 0;
+}
+
+.description:not(:empty),
+.is-active .description[description-color=''],
+:host-context([webui-refresh-2026]) .description {
+  color: var(--fg-dim);
+  margin-top: 0;
+}
+
+.description[description-color='red'],
+:host-context([webui-refresh-2026]) .description[description-color='red'],
+#file-icon-wrapper cr-icon[icon-color='red'],
+:host-context([webui-refresh-2026])
+    #file-icon-wrapper cr-icon[icon-color='red'] {
+  color: var(--danger);
+}
+
+#progress,
+:host-context([webui-refresh-2026]) #progress {
+  --cr-progress-active-color: var(--accent);
+  --cr-progress-container-color: var(--line-strong);
+  border-radius: 2px;
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.controls {
+  margin-top: 6px;
+}
+
+/* A download that's gone (cancelled, deleted): dimmed, struck through. */
+#content:not(.is-active) :is(#name, #tag, #initiator-origin, .description) {
+  color: var(--fg-faint);
+}
+
+#content:not(.is-active) .icon {
+  opacity: 0.45;
+}
+
+/* The actions at the row's end. */
+.more-options {
+  align-self: stretch;
+  flex-direction: row;
+  justify-content: center;
+  padding-inline-end: 10px;
+}
+
+#action-icon-buttons,
+:host-context([webui-refresh-2026]) #action-icon-buttons {
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+}
+
+#incognito {
+  margin: 0;
+  margin-inline-start: 6px;
+}
+
+#esb-download-row-promo {
+  background: var(--tint);
+}
