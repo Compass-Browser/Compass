@@ -7,13 +7,14 @@ import Testing
 
 @testable import CompassModel
 
-/// Link folders (docs/design/sidebar.md, "Link folders") and where a
-/// folder's name came from (docs/design/ai-sidebar.md), as the desktop's
-/// TabStripBridgeTest.LinksGatherWithTheirOpenerInAFolder and
+/// Link folders and tab trees (docs/design/sidebar.md, "Link folders",
+/// "Tree-style tabs") and where a folder's name came from
+/// (docs/design/ai-sidebar.md), as the desktop's
+/// TabStripBridgeTest.LinksGoUnderTheirOpenerInATabTree and
 /// SpaceModelTest's NameSource tests.
 @MainActor
 struct LinkFolderTests {
-  @Test func linksGatherWithTheirOpenerInAFolder() {
+  @Test func linksGoUnderTheirOpenerInATabTree() {
     let store = SpaceStore()
     let space = store.addSpace(name: "Work")
     let older = store.addTab(url: "https://older.example/", title: "Older", to: space.today)!
@@ -22,40 +23,47 @@ struct LinkFolderTests {
     var links = LinkFolders()
 
     let first = links.addLink(url: "https://docs.example/1", from: opener, in: space, store: store)!
-    // A folder named after the opener took its place, holding it and then
-    // the link.
-    let folder = first.parent!
-    #expect(folder.isFolder && folder.title == "Docs" && folder.parent === space.today)
-    #expect(space.today.children.map(\.id) == [older.id, folder.id, newer.id])
-    #expect(folder.children.map(\.id) == [opener.id, first.id])
-    #expect(folder.nameSource == .opener && folder.linkFolderHere)
+    // A tab tree headed by the opener took its place, named after it (for
+    // clients that show it as a folder); Claude doesn't name it.
+    let tree = first.parent!
+    #expect(tree.tabTree && tree.title == "Docs" && tree.parent === space.today)
+    #expect(space.today.children.map(\.id) == [older.id, tree.id, newer.id])
+    #expect(tree.children.map(\.id) == [opener.id, first.id])
+    #expect(opener.tabTreeHeaded === tree)
+    #expect(tree.nameSource == .opener && !tree.linkFolderHere)
     #expect(first.lastActive != nil)
 
-    // The next link goes after the one before, in the same folder.
+    // The next link goes after the one before, in the same tree; a collapsed
+    // tree expands so it shows.
+    store.setCollapsed(tree, true)
     let second = links.addLink(url: "https://docs.example/2", from: opener, in: space, store: store)!
-    #expect(folder.children.map(\.id) == [opener.id, first.id, second.id])
+    #expect(tree.children.map(\.id) == [opener.id, first.id, second.id])
+    #expect(!tree.collapsed)
 
-    // A link from another entry of the folder goes right after it.
+    // A link from a tab under the opener goes under that one, in its own
+    // tree there.
     let third = links.addLink(url: "https://docs.example/3", from: first, in: space, store: store)!
-    #expect(third.parent === folder)
-    #expect(folder.children.map(\.id) == [opener.id, first.id, third.id, second.id])
-    #expect(space.today.children.filter(\.isFolder).count == 1)
+    let inner = third.parent!
+    #expect(inner.tabTree && inner.parent === tree && first.tabTreeHeaded === inner)
+    #expect(tree.children.map(\.id) == [opener.id, inner.id, second.id])
+    #expect(inner.children.map(\.id) == [first.id, third.id])
   }
 
-  @Test func linksJoinTheOpenersFolder() {
+  @Test func linksFromATabInAFolderGoUnderIt() {
     let store = SpaceStore()
     let space = store.addSpace(name: "Work")
     let mine = store.addFolder(name: "Mine", to: space.today)!
     let opener = store.addTab(url: "https://a.example/", title: "A", to: mine)!
     var links = LinkFolders()
     let link = links.addLink(url: "https://b.example/", from: opener, in: space, store: store)!
-    #expect(link.parent === mine)
-    #expect(mine.children.map(\.id) == [opener.id, link.id])
+    let tree = link.parent!
+    #expect(tree.tabTree && tree.parent === mine)
+    #expect(tree.children.map(\.id) == [opener.id, link.id])
     // A folder made by hand stays the user's.
-    #expect(mine.nameSource == .user && !mine.linkFolderHere)
+    #expect(mine.nameSource == .user && !mine.linkFolderHere && !mine.tabTree)
   }
 
-  @Test func aSplitOpenerGoesInWhole() {
+  @Test func aSplitOpenerHeadsItsTree() {
     let store = SpaceStore()
     let space = store.addSpace(name: "Work")
     let a = store.addTab(url: "https://a.example/", title: "A", to: space.today)!
@@ -63,9 +71,9 @@ struct LinkFolderTests {
     let split = store.split(a, with: b)!
     var links = LinkFolders()
     let link = links.addLink(url: "https://c.example/", from: b, in: space, store: store)!
-    let folder = link.parent!
-    #expect(folder.children.map(\.id) == [split.id, link.id])
-    #expect(folder.title == LinkFolders.title(of: split))
+    let tree = link.parent!
+    #expect(tree.tabTree && tree.children.map(\.id) == [split.id, link.id])
+    #expect(tree.title == LinkFolders.title(of: split))
   }
 
   @Test func linksFromPinnedEntriesGatherAtTheTopOfToday() {
@@ -99,7 +107,7 @@ struct LinkFolderTests {
     let opener = store.addTab(url: "https://a.example/", title: "A", to: store.incognito.today)!
     var links = LinkFolders()
     let link = links.addLink(url: "https://b.example/", from: opener, in: store.incognito, store: store)!
-    #expect(store.isIncognito(link) && link.parent?.isFolder == true)
+    #expect(store.isIncognito(link) && link.parent?.tabTree == true)
   }
 
   // MARK: NameSource

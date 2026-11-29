@@ -147,8 +147,20 @@ class SpacesAndroid : public base::SupportsUserData::Data,
 
   // Archives the Today entry |node_id| (a tab or split). One with a tab
   // should be archived by closing the tab instead; if it has one anyway, the
-  // tab is let go (observers see OnTabsArchived()).
-  void ArchiveNode(const base::Uuid& node_id);
+  // tab is let go (observers see OnTabsArchived()). With |close_tree| (its
+  // close button), a tab tree's head takes the entries under it along
+  // (CloseTabTree()); else the next entry heads the tree.
+  void ArchiveNode(const base::Uuid& node_id, bool close_tree = false);
+  // Closing |head_id|, a tab tree's head, from the sidebar or the tab picker
+  // (docs/design/sidebar.md, "Tree-style tabs"): the tree goes to the
+  // archive now, and the open tabs of its entries are returned for the
+  // caller to close at once in one undoable closure (tabs in other windows
+  // close as CloseTabTree() closes them) (an undo of any of them brings
+  // the tree back whole, UndoClosedTree()). Nothing for another node, and
+  // nothing returned.
+  std::vector<int> CloseTabTreeOf(const base::Uuid& head_id);
+  // The same for the entry |tab_id| shows; nothing if it heads no tree.
+  std::vector<int> CloseTabTreeOfTab(int tab_id);
   // Puts the archived entry |entry_id| (of any space) back at the top of its
   // space's Today, unloaded. Returns the tab node to open (a split's first
   // pane), or null.
@@ -227,6 +239,18 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   bool IsShown(const SidebarNode& entry);
   // Whether a tab of |entry| (a tab, or a split's panes) plays sound.
   bool IsPlayingSound(const SidebarNode& entry) const;
+  // Tree-style tabs (docs/design/sidebar.md): the head of |tree| closed with
+  // its tab |head_tab_id| (-1: it had none here), so the tree's entries go to
+  // the archive, and their open tabs close (on a later task: the head's tab
+  // may be closing). Those close without undo, which commits the tab model's
+  // pending closures, the head's too; CloseTabTreeOf() has the caller close
+  // them first, in one undoable closure, and the shell skips tabs already
+  // closing. Undo of any of those tabs brings the tree back whole
+  // (UndoClosedTree()).
+  void CloseTabTree(SpaceModel& space, SidebarNode* tree, int head_tab_id);
+  // If |tab_id| closed with a tab tree, brings the tree back out of the
+  // archive (once) and gives the tab its entry again. Returns whether it did.
+  bool UndoClosedTree(int tab_id);
   // Tells observers, once per task however many changes it made.
   void Changed();
   void NotifyChanged();
@@ -266,6 +290,25 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // Tabs whose Today entry went to the archive as they closed, with the
   // archived entry's ID, for undo. The most recent few.
   std::map<int, base::Uuid> archived_closed_tabs_;
+  // Tab trees closed with their head (CloseTabTree()), for undo; the most
+  // recent few.
+  struct ClosedTree {
+    struct Entry {
+      // Its entry in the archive; invalid if it wasn't worth archiving.
+      base::Uuid archived_id;
+      // The entry it was under (its index here), or -1: the tree's head.
+      int parent = -1;
+      // Its open tabs when it closed, with their pane (0 for a tab).
+      std::vector<std::pair<int, size_t>> tabs;
+    };
+    base::Uuid space_id;
+    // Head first, each entry before those under it.
+    std::vector<Entry> entries;
+    bool restored = false;
+    // Once restored: the tab node each closed tab goes back to.
+    std::map<int, base::Uuid> restored_tabs;
+  };
+  std::vector<ClosedTree> closed_trees_;
   base::OneShotTimer first_archive_timer_;
   base::RepeatingTimer archive_timer_;
   std::vector<base::OnceClosure> on_loaded_;

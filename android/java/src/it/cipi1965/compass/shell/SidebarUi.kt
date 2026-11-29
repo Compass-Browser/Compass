@@ -99,6 +99,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.LifecycleOwner
@@ -176,6 +177,15 @@ object SidebarUi {
         val (parentId, siblings) = entryPlaces(state)[key] ?: return null
         val node = siblings.firstOrNull { it.id == key } ?: return null
         val at = (y - over.offset) / over.size.coerceAtLeast(1)
+        // A tab tree's row is its head's (docs/design/sidebar.md, "Tree-style tabs"): its top half
+        // goes before the tree, its bottom half first under the head (after the tree when it's
+        // collapsed).
+        if (node.isTabTree) {
+            if (at < 0.5f) return DropTarget(parentId, node.id, key, Edge.TOP)
+            if (!node.collapsed) return DropTarget(node.id, node.children.getOrNull(1)?.id ?: "", key, Edge.BOTTOM)
+            val next = siblings.getOrNull(siblings.indexOf(node) + 1)
+            return DropTarget(parentId, next?.id ?: "", key, Edge.BOTTOM)
+        }
         if (node.isFolder && !node.isLiveFolder && at > 0.25f && at < 0.75f) {
             return DropTarget(node.id, "", key, Edge.INSIDE)
         }
@@ -963,6 +973,13 @@ private fun NewTabRow(listener: SidebarUi.Listener) {
     }
 }
 
+/** Room a tab tree's disclosure takes before its head's favicon (TreeDisclosure, and the row's spacing). */
+private val TREE_DISCLOSURE = 28.dp
+
+/**
+ * |lead| is the room the disclosures of the tab trees |nodes| are in take: their entries start at
+ * their head's favicon, as an outline's do, so a head's favicon is never right of its tabs'.
+ */
 private fun LazyListScope.tree(
     nodes: List<SidebarState.Node>,
     depth: Int,
@@ -970,15 +987,29 @@ private fun LazyListScope.tree(
     state: SidebarState,
     listener: SidebarUi.Listener,
     drag: SidebarUi.RowDrag,
+    lead: Dp = 0.dp,
 ) {
     for (node in nodes) {
-        item(key = node.id) { NodeRow(node, depth, place, state, listener, drag) }
+        if (node.isTabTree) {
+            // A tab tree (docs/design/sidebar.md, "Tree-style tabs"): its head's row, keyed and
+            // dragged as the tree, and the tabs opened from it under it.
+            item(key = node.id) { NodeRow(node.children[0], depth, place, state, listener, drag, node, lead) }
+            if (!node.collapsed) {
+                tree(node.children.drop(1), depth + 1, place, state, listener, drag, lead + TREE_DISCLOSURE)
+            }
+            continue
+        }
+        item(key = node.id) { NodeRow(node, depth, place, state, listener, drag, lead = lead) }
         // A split's panes share its row (NodeRow).
-        if (node.isFolder && !node.collapsed) tree(node.children, depth + 1, place, state, listener, drag)
+        if (node.isFolder && !node.collapsed) tree(node.children, depth + 1, place, state, listener, drag, lead)
     }
 }
 
-/** An entry: 44 high, the shown one a light pill with a soft shadow (SidebarScreen.swift, NodeRow). */
+/**
+ * An entry: 44 high, the shown one a light pill with a soft shadow (SidebarScreen.swift, NodeRow).
+ * With |tabTree|, |node| heads that tab tree: a disclosure before it shows or hides the tabs under
+ * it, and the row drags the whole tree.
+ */
 @Composable
 private fun NodeRow(
     node: SidebarState.Node,
@@ -987,13 +1018,17 @@ private fun NodeRow(
     state: SidebarState,
     listener: SidebarUi.Listener,
     drag: SidebarUi.RowDrag,
+    tabTree: SidebarState.Node? = null,
+    lead: Dp = 0.dp,
 ) {
+    // What the row stands for in a drag: the tree it heads, or itself.
+    val rowId = tabTree?.id ?: node.id
     val split = node.type == "split"
     val untitled = stringResource(R.string.compass_untitled)
     val shown =
         if (split) node.children.any { it.tab >= 0 && it.tab == state.currentTab }
         else node.tab >= 0 && node.tab == state.currentTab
-    val dragged = drag.state().nodeId == node.id
+    val dragged = drag.state().nodeId == rowId
     val threshold = with(LocalDensity.current) { 12.dp.toPx() }
     val today = place == SidebarUi.EntryPlace.TODAY && node.type == "tab"
     // A pinned tab with no page open is dimmer.
@@ -1012,7 +1047,7 @@ private fun NodeRow(
                 this.shape = shape
                 this.clip = dragged
             }
-            .dropMark(drag.state(), node.id)
+            .dropMark(drag.state(), rowId)
     ) {
         Row(
             Modifier.fillMaxWidth()
@@ -1039,12 +1074,12 @@ private fun NodeRow(
                 )
                 // Inside the click: it sees the moves first, and the long press's menu goes once
                 // the entry is dragged.
-                .pointerInput(node.id) {
+                .pointerInput(rowId) {
                     var moved = 0f
                     detectDragGesturesAfterLongPress(
                         onDragStart = {
                             moved = 0f
-                            drag.start(node.id)
+                            drag.start(rowId)
                         },
                         onDragEnd = { drag.end() },
                         onDragCancel = { drag.cancel() },
@@ -1055,10 +1090,11 @@ private fun NodeRow(
                         drag.move(amount.y)
                     }
                 }
-                .padding(start = 12.dp + CompassStyle.indent * depth, end = if (today) 36.dp else 12.dp),
+                .padding(start = 12.dp + lead + CompassStyle.indent * depth, end = if (today) 36.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (tabTree != null) TreeDisclosure(tabTree, listener)
             if (node.isFolder) {
                 Sym(
                     R.drawable.compass_sym_chevron_right,
@@ -1163,6 +1199,26 @@ private fun NodeRow(
                 Sym(R.drawable.compass_sym_close, 12f, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))
             }
         }
+    }
+}
+
+/** A tab tree's disclosure, before its head: shows or hides the tabs under the head. */
+@Composable
+private fun TreeDisclosure(tabTree: SidebarState.Node, listener: SidebarUi.Listener) {
+    val label =
+        stringResource(if (tabTree.collapsed) R.string.compass_sidebar_expand_tree else R.string.compass_sidebar_collapse_tree)
+    Box(
+        Modifier.size(width = 18.dp, height = CompassStyle.rowHeight)
+            .clickable(onClickLabel = label) { listener.onToggleFolder(tabTree.id, !tabTree.collapsed) }
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Sym(
+            R.drawable.compass_sym_chevron_right,
+            11f,
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            Modifier.rotate(if (tabTree.collapsed) 0f else 90f),
+        )
     }
 }
 

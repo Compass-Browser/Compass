@@ -251,7 +251,7 @@ public class CompassBar implements CompassBarUi.Actions {
                 new DevicesWidget(
                         mActivity, mActivity.getTabModelSelector().getModel(false).getProfile());
         mExtensions = new Extensions(mActivity, coordinator, view);
-        mTabPicker = new TabPicker(mActivity, coordinator, this::newTab);
+        mTabPicker = new TabPicker(mActivity, coordinator, this::newTab, spaces::closeTabTreeOf);
         mPageMenu = new PageMenu(mActivity, coordinator, this);
         CompassSettings settings = new CompassSettings(mActivity, coordinator, this);
         mSettings = settings;

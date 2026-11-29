@@ -396,8 +396,23 @@ void SpacesBridge::TabClosureUndone(JNIEnv* env,
   spaces_->TabClosureUndone(tab_id, GURL(url), title, space_id_);
 }
 
-void SpacesBridge::ArchiveNode(JNIEnv* env, const std::string& node_id) {
-  spaces_->ArchiveNode(base::Uuid::ParseLowercase(node_id));
+void SpacesBridge::ArchiveNode(JNIEnv* env,
+                               const std::string& node_id,
+                               bool close_tree) {
+  spaces_->ArchiveNode(base::Uuid::ParseLowercase(node_id), close_tree);
+}
+
+std::vector<int32_t> SpacesBridge::CloseTabTree(JNIEnv* env,
+                                               const std::string& node_id) {
+  std::vector<int> tabs =
+      spaces_->CloseTabTreeOf(base::Uuid::ParseLowercase(node_id));
+  return std::vector<int32_t>(tabs.begin(), tabs.end());
+}
+
+std::vector<int32_t> SpacesBridge::CloseTabTreeOfTab(JNIEnv* env,
+                                                    int32_t tab_id) {
+  std::vector<int> tabs = spaces_->CloseTabTreeOfTab(tab_id);
+  return std::vector<int32_t>(tabs.begin(), tabs.end());
 }
 
 std::string SpacesBridge::RestoreArchived(JNIEnv* env,

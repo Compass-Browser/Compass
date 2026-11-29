@@ -864,7 +864,8 @@ final class AppModel {
   /// A space's entries in the sidebar's order (⌃Tab): pinned, then Today
   /// (newest first); splits as one entry, desktop-only pages left out.
   func sidebarEntries(of space: Space) -> [SidebarNode] {
-    (space.pinned.children.flatMap(\.subtree) + space.today.children.reversed())
+    // Today's folders and tab trees too, in the order they show.
+    (space.pinned.children.flatMap(\.subtree) + space.today.children.reversed().flatMap(\.subtree))
       .filter { !$0.isFolder && $0.parent?.isSplit != true && $0.isPhoneVisible }
   }
 
@@ -966,7 +967,17 @@ final class AppModel {
     var step = ClosedEntries.Step()
     var open: [String] = []
     let shown = shownTab
-    for (node, close) in entries where store.contains(node) {
+    for (entry, kind) in entries where store.contains(entry) {
+      // Tree-style tabs (docs/design/sidebar.md): closing a tab that has
+      // tabs under it (its ×, Close, ⌘W, a flicked card) closes them too, as
+      // one entry that undo brings back whole. Part of a bigger close
+      // (Clear), its tree is already in it, or the head is skipped with it.
+      var (node, close) = (entry, kind)
+      if close != .unload, let tree = entry.tabTreeHeaded {
+        node = tree
+        close = .remove
+      }
+      guard store.contains(node) else { continue }
       if step.spaceID == nil { step.spaceID = store.space(of: node)?.id }
       for tab in node.tabs {
         guard let view = tabs.live[tab.id] else { continue }

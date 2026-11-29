@@ -493,33 +493,44 @@ struct FavoritesGrid: View {
 }
 
 /// An entry and, for an open folder, its children, which slide down from
-/// under the folder's row as they fade in.
+/// under the folder's row as they fade in. A tab tree (docs/design/sidebar.md,
+/// "Tree-style tabs") shows as its head's row, with a disclosure, and the
+/// tabs opened from it under that one; it has no row of its own.
 struct NodeTree: View {
   let node: SidebarNode
   let depth: Int
 
   var body: some View {
-    if node.isFolder {
+    if node.isHeadedTabTree, let head = node.children.first, head.isPhoneVisible {
+      VStack(spacing: 2) {
+        NodeRow(node: head, depth: depth, tree: node)
+        children(Array(node.children.dropFirst()))
+      }
+    } else if node.isFolder {
       VStack(spacing: 2) {
         NodeRow(node: node, depth: depth)
-        // Clipped below the folder's row, so the children come out from
-        // under it rather than over it.
-        VStack(spacing: 0) {
-          if !node.collapsed {
-            VStack(spacing: 2) {
-              ForEach(node.children.phoneVisible) { child in
-                NodeTree(node: child, depth: depth + 1)
-              }
-            }
-            .transition(.move(edge: .top).combined(with: .opacity))
-          }
-        }
-        .frame(maxWidth: .infinity)
-        .clipped()
+        children(node.children)
       }
     } else {
       NodeRow(node: node, depth: depth)
     }
+  }
+
+  /// Clipped below the row above, so the children come out from under it
+  /// rather than over it.
+  private func children(_ entries: [SidebarNode]) -> some View {
+    VStack(spacing: 0) {
+      if !node.collapsed {
+        VStack(spacing: 2) {
+          ForEach(entries.phoneVisible) { child in
+            NodeTree(node: child, depth: depth + 1)
+          }
+        }
+        .transition(.move(edge: .top).combined(with: .opacity))
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .clipped()
   }
 }
 
@@ -528,21 +539,31 @@ struct NodeRow: View {
   @Environment(\.openWindow) private var openWindow
   let node: SidebarNode
   let depth: Int
+  /// The tab tree `node` heads, drawn as this row (NodeTree).
+  var tree: SidebarNode? = nil
   @State private var renaming = false
   @State private var newTitle = ""
+
+  /// The entry this row drags: a head drags its whole tree.
+  private var dragged: SidebarNode { tree ?? node }
 
   var body: some View {
     Group {
       if node.isSplit {
         // Panes of a split share one row (`.split`), each its own entry.
         HStack(spacing: 4) {
-          ForEach(node.children.phoneVisible) { pane in
-            entry(pane, shown: app.selectedNodeID == node.id && app.shownTab === pane)
+          ForEach(Array(node.children.phoneVisible.enumerated()), id: \.element.id) { i, pane in
+            entry(pane, shown: app.selectedNodeID == node.id && app.shownTab === pane, disclosure: tree != nil && i == 0)
           }
         }
       } else {
-        entry(node, shown: app.selectedNodeID == node.id)
+        entry(node, shown: app.selectedNodeID == node.id, disclosure: tree != nil)
       }
+    }
+    // A head's disclosure, over its pill's leading edge: its own target,
+    // as the close button's.
+    .overlay(alignment: .leading) {
+      if let tree { disclosure(tree) }
     }
     .padding(.leading, CGFloat(depth) * SidebarStyle.indent)
     .overlay(alignment: .trailing) {
@@ -567,7 +588,7 @@ struct NodeRow: View {
     // tab opens in a new window (TabDrag); onto a split's pane strip, it
     // joins the split (BrowserScreen).
     .onDrag {
-      TabDrag.provider(entry: node.id, title: node.displayTitle, opensWindow: !node.isFolder)
+      TabDrag.provider(entry: dragged.id, title: node.displayTitle, opensWindow: !dragged.isFolder)
     } preview: {
       Label(node.displayTitle, systemImage: node.isFolder ? "folder" : "globe")
         .padding(8)
@@ -581,8 +602,32 @@ struct NodeRow: View {
     }
   }
 
-  /// One pill: the desktop's `.tab` / `.folder-row`.
-  private func entry(_ item: SidebarNode, shown: Bool) -> some View {
+  /// A tab tree's disclosure: shows or hides the tabs under its head.
+  private func disclosure(_ tree: SidebarNode) -> some View {
+    Button {
+      withAnimation(SidebarStyle.folder) { app.store.setCollapsed(tree, !tree.collapsed) }
+    } label: {
+      Image(systemName: "chevron.right")
+        .font(.system(size: 11, weight: .bold))
+        .rotationEffect(.degrees(tree.collapsed ? 0 : 90))
+        .opacity(0.6)
+        .frame(width: 32, height: SidebarStyle.rowHeight)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(
+      tree.collapsed
+        ? String(localized: "Show Tabs Under \(node.displayTitle)", comment: "Sidebar: a tab tree's disclosure, collapsed; the argument is the head tab's title.")
+        : String(localized: "Hide Tabs Under \(node.displayTitle)", comment: "Sidebar: a tab tree's disclosure, expanded; the argument is the head tab's title."))
+    .accessibilityValue(
+      tree.collapsed
+        ? String(localized: "Collapsed", comment: "Accessibility value of a collapsed tab tree's disclosure.")
+        : String(localized: "Expanded", comment: "Accessibility value of an expanded tab tree's disclosure."))
+  }
+
+  /// One pill: the desktop's `.tab` / `.folder-row`. `disclosure` leaves
+  /// room at its leading edge for a tab tree's (`disclosure(_:)`).
+  private func entry(_ item: SidebarNode, shown: Bool, disclosure: Bool = false) -> some View {
     // Pinned entries without a live tab are dimmed, as on the desktop.
     let dimmed = item.section == .pinned && !item.isFolder && !item.tabs.contains(where: app.tabs.isLive)
     return Button {
@@ -648,7 +693,7 @@ struct NodeRow: View {
           Circle().fill(Color.accentColor).frame(width: 7, height: 7).accessibilityLabel("New")
         }
       }
-      .padding(.leading, 12)
+      .padding(.leading, disclosure ? 30 : 12)
       .padding(.trailing, item.section == .today && !item.isFolder ? 36 : 12)
       .frame(height: SidebarStyle.rowHeight)
       .background(
@@ -679,7 +724,11 @@ struct NodeRow: View {
       !isInside(node, moved)
     else { return false }
     withAnimation(SidebarStyle.motion) {
-      if node.isFolder {
+      if let tree {
+        // On a head: first under it.
+        _ = app.store.move(moved, to: tree, at: 1)
+        app.store.setCollapsed(tree, false)
+      } else if node.isFolder {
         _ = app.store.move(moved, to: node, at: node.children.filter { $0 !== moved }.count)
       } else if let parent = node.parent {
         let siblings = parent.children.filter { $0 !== moved }

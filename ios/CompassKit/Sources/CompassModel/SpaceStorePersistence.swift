@@ -21,6 +21,8 @@ struct SidebarSnapshot: Codable {
     var lastActive: Date?
     var archivedAt: Date?
     var collapsed: Bool
+    /// True for a tab tree (the desktop's "tab_tree"); absent otherwise.
+    var tabTree: Bool?
     var position: Data
     var children: [Node]
     var unknownFields: Data?
@@ -108,7 +110,7 @@ extension SpaceStore {
         id: n.id, kind: kind, title: n.title, customTitle: n.customTitle, url: n.url,
         savedURL: n.savedURL.isEmpty ? nil : n.savedURL, savedTitle: n.savedURL.isEmpty ? nil : n.savedTitle,
         lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
-        position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
+        tabTree: n.isFolder && n.tabTree ? true : nil, position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
         live: n.liveSource.map {
           SidebarSnapshot.Live(
             plugin: $0.pluginID, config: $0.configJSON, source: $0.pluginURL.isEmpty ? nil : $0.pluginURL,
@@ -173,6 +175,13 @@ extension SpaceStore {
       }
       rawInsert(node, into: parent)
       n.children.forEach { build($0, into: node) }
+      // Once its entries are in, so that it has a head. One that has none
+      // (a Today folder whose first entry is a folder) stays a plain folder.
+      if kind == .folder, n.tabTree == true, node.liveSource == nil, node.section == .today,
+        let head = node.children.first, !head.isFolder
+      {
+        rawSetTabTree(node, true)
+      }
     }
     applyingRemote {
       for space in spaces { rawRemoveSpace(space) }

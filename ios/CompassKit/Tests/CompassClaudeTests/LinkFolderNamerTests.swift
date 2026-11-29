@@ -24,6 +24,8 @@ struct LinkFolderNamerTests {
     let space: Space
     let namer: LinkFolderNamer
     var links = LinkFolders()
+    /// The page whose links `linkFolder` gathers.
+    var opener: SidebarNode!
 
     init() {
       space = store.addSpace(name: "Work")
@@ -33,9 +35,11 @@ struct LinkFolderNamerTests {
       namer.debounce = .milliseconds(50)
     }
 
-    /// A Today page and `count` links opened from it: its link folder.
+    /// A pinned page and `count` links opened from it: its link folder at
+    /// the top of Today (a Today page's links make a tab tree, which Claude
+    /// doesn't name).
     func linkFolder(links count: Int) -> SidebarNode {
-      let opener = store.addTab(url: "https://docs.rs/tokio", title: "Tokio", to: space.today)!
+      opener = store.addTab(url: "https://docs.rs/tokio", title: "Tokio", to: space.pinned)!
       var folder: SidebarNode!
       for i in 0..<count {
         folder = links.addLink(url: "https://docs.rs/tokio/\(i)", from: opener, in: space, store: store)!.parent
@@ -49,10 +53,10 @@ struct LinkFolderNamerTests {
 
   @Test func namesALinkFolderAtThreeEntries() async {
     let s = Setup()
-    let folder = s.linkFolder(links: 1)  // the opener and a link: 2
+    let folder = s.linkFolder(links: 2)
     await settle()
     #expect(await s.harness.fake.count == 0)
-    _ = s.links.addLink(url: "https://docs.rs/tokio/x", from: folder.children[0], in: s.space, store: s.store)
+    _ = s.links.addLink(url: "https://docs.rs/tokio/x", from: s.opener, in: s.space, store: s.store)
     await settle()
     #expect(await s.harness.fake.count == 1)
     #expect(folder.title == "Rust Async" && folder.nameSource == .claude && folder.nameBeforeClaude == "Tokio")
@@ -62,16 +66,16 @@ struct LinkFolderNamerTests {
     // What was asked: titles and hosts, the prompt with the locale.
     let body = await s.harness.fake.lastBody
     let user = body?["messages"]?.array?.first?["content"]?.array?.first?["text"]?.string ?? ""
-    #expect(user.hasPrefix("The folder's tabs:\n- Tokio (docs.rs)\n"))
+    #expect(user.hasPrefix("The folder's tabs:\n- docs.rs\n"))
     #expect(!user.contains("/tokio/"))
     #expect(body?["system"]?.array?.last?["text"]?.string?.contains("(it-IT)") == true)
 
     // Not again until 6 entries.
-    _ = s.links.addLink(url: "https://docs.rs/tokio/y", from: folder.children[0], in: s.space, store: s.store)
+    _ = s.links.addLink(url: "https://docs.rs/tokio/y", from: s.opener, in: s.space, store: s.store)
     await settle()
     #expect(await s.harness.fake.count == 1)
     for i in 0..<2 {
-      _ = s.links.addLink(url: "https://docs.rs/tokio/z\(i)", from: folder.children[0], in: s.space, store: s.store)
+      _ = s.links.addLink(url: "https://docs.rs/tokio/z\(i)", from: s.opener, in: s.space, store: s.store)
     }
     await s.harness.fake.set(reply: #"{"name": "Tokio Runtime"}"#)
     await settle()
@@ -82,7 +86,7 @@ struct LinkFolderNamerTests {
     #expect(s.store.undoFolderName(folder))
     #expect(folder.title == "Tokio" && folder.nameSource == .user)
     for i in 0..<6 {
-      _ = s.links.addLink(url: "https://docs.rs/tokio/w\(i)", from: folder.children[0], in: s.space, store: s.store)
+      _ = s.links.addLink(url: "https://docs.rs/tokio/w\(i)", from: s.opener, in: s.space, store: s.store)
     }
     await settle()
     #expect(await s.harness.fake.count == 2)
@@ -92,7 +96,7 @@ struct LinkFolderNamerTests {
     let s = Setup()
     let folder = s.linkFolder(links: 1)
     s.store.rename(folder, customTitle: "My Reading")
-    _ = s.links.addLink(url: "https://docs.rs/tokio/x", from: folder.children[0], in: s.space, store: s.store)
+    _ = s.links.addLink(url: "https://docs.rs/tokio/x", from: s.opener, in: s.space, store: s.store)
     await settle()
     #expect(await s.harness.fake.count == 0)
     #expect(folder.title == "My Reading")
@@ -101,7 +105,7 @@ struct LinkFolderNamerTests {
   @Test func aRenameWhileClaudeThinksWins() async {
     let s = Setup()
     await s.harness.fake.set(delay: .milliseconds(300))
-    let folder = s.linkFolder(links: 2)
+    let folder = s.linkFolder(links: 3)
     try? await Task.sleep(for: .milliseconds(150))  // asked, not answered
     s.store.rename(folder, customTitle: "Mine")
     await settle()
@@ -133,6 +137,18 @@ struct LinkFolderNamerTests {
     #expect(folder.map { s.namer.canSuggest($0) } == false)
   }
 
+  @Test func neverATabTree() async {
+    let s = Setup()
+    let opener = s.store.addTab(url: "https://docs.rs/tokio", title: "Tokio", to: s.space.today)!
+    var tree: SidebarNode?
+    for i in 0..<3 {
+      tree = s.links.addLink(url: "https://docs.rs/tokio/\(i)", from: opener, in: s.space, store: s.store)?.parent
+    }
+    await settle()
+    #expect(await s.harness.fake.count == 0)
+    #expect(tree?.tabTree == true && tree.map { s.namer.canSuggest($0) } == false)
+  }
+
   @Test func onlyThisDevicesLinkFolders() async {
     let s = Setup()
     // A folder made by hand, or a link folder from another device (synced:
@@ -159,7 +175,7 @@ struct LinkFolderNamerTests {
   @Test func badNamesAreDropped() async {
     let s = Setup()
     await s.harness.fake.set(reply: #"{"name": "Tabs 🦀 Rust"}"#)
-    let folder = s.linkFolder(links: 2)
+    let folder = s.linkFolder(links: 3)
     await settle()
     #expect(await s.harness.fake.count == 1)
     #expect(folder.title == "Tokio" && folder.nameSource == .opener)

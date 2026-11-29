@@ -109,6 +109,12 @@ public final class SidebarNode: Identifiable {
   public internal(set) var archivedAt: Date?
   /// Folders: whether only the folder's own row shows.
   public internal(set) var collapsed: Bool
+  /// Folders: whether it's a tab tree (docs/design/sidebar.md, "Tree-style
+  /// tabs"; the desktop's SidebarNode::tab_tree()): drawn as its first
+  /// entry, a tab or a split (its head), with the rest of its entries, the
+  /// tabs opened from it, under that one, and no row of its own. Saved and
+  /// synced. False for other nodes.
+  public internal(set) var tabTree = false
   /// Among its siblings; children are kept sorted by it.
   public internal(set) var position: UniquePosition
   public internal(set) var children: [SidebarNode] = []
@@ -175,6 +181,18 @@ public final class SidebarNode: Identifiable {
   public var isSplit: Bool { kind == .split }
   public var isLiveFolder: Bool { liveSource != nil }
   public var isLiveItem: Bool { !liveItemKey.isEmpty }
+  /// A tab tree that has a head (a tab or a split first), drawn as that
+  /// head's row.
+  public var isHeadedTabTree: Bool {
+    guard tabTree, let head = children.first else { return false }
+    return !head.isFolder
+  }
+  /// The tab tree this node heads, if any: its parent, when that's a tab
+  /// tree and this is its first entry (SpaceModel::GetTabTreeHeadedBy).
+  public var tabTreeHeaded: SidebarNode? {
+    guard let parent, parent.isFolder, parent.tabTree, parent.children.first === self else { return nil }
+    return parent
+  }
   /// Whether this node is a live folder or has one below it.
   public var containsLiveFolder: Bool { subtree.contains(where: \.isLiveFolder) }
   /// A live folder's entries that haven't been opened.

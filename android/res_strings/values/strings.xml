@@ -539,6 +539,9 @@
   <string name="compass_sidebar_pinned_empty">Pin tabs to keep them in this space.</string>
   <string name="compass_sidebar_undo_name">Undo Name</string>
   <string name="compass_sidebar_suggest_name">Suggest a Name</string>
+  <!-- A tab tree's disclosure (docs/design/sidebar.md, "Tree-style tabs"): shows or hides the tabs opened from a page, under it. -->
+  <string name="compass_sidebar_expand_tree">Show Tabs Under It</string>
+  <string name="compass_sidebar_collapse_tree">Hide Tabs Under It</string>
   <string name="compass_sidebar_rename_folder">Rename Folder</string>
   <string name="compass_sidebar_split_with">Split With</string>
   <string name="compass_sidebar_add_to_split">Add to Split</string>

@@ -74,7 +74,8 @@ public final class LinkFolderNamer {
   /// folder with entries but live folders, with the switch on, not in
   /// incognito.
   public func canSuggest(_ folder: SidebarNode) -> Bool {
-    folder.isFolder && !folder.isLiveFolder && !folder.children.isEmpty && !store.isIncognito(folder)
+    folder.isFolder && !folder.isLiveFolder && !folder.tabTree && !folder.children.isEmpty
+      && !store.isIncognito(folder)
       && store.contains(folder) && folder.section != .archive && isEnabled && !canUndo(folder)
   }
 
@@ -116,7 +117,8 @@ public final class LinkFolderNamer {
 
   /// Whether Claude may name `folder` on its own now.
   func isEligible(_ folder: SidebarNode) -> Bool {
-    folder.isFolder && folder.linkFolderHere && !folder.isLiveFolder && folder.nameSource != .user
+    folder.isFolder && folder.linkFolderHere && !folder.isLiveFolder && !folder.tabTree
+      && folder.nameSource != .user
       && folder.section == .today && store.contains(folder) && !store.isIncognito(folder) && isEnabled
   }
 

@@ -535,6 +535,8 @@
   <string name="compass_sidebar_pinned_empty">Fissa le schede per tenerle in questo spazio.</string>
   <string name="compass_sidebar_undo_name">Annulla nome</string>
   <string name="compass_sidebar_suggest_name">Suggerisci un nome</string>
+  <string name="compass_sidebar_expand_tree">Mostra le schede sotto</string>
+  <string name="compass_sidebar_collapse_tree">Nascondi le schede sotto</string>
   <string name="compass_sidebar_rename_folder">Rinomina cartella</string>
   <string name="compass_sidebar_split_with">Dividi con</string>
   <string name="compass_sidebar_add_to_split">Aggiungi alla vista divisa</string>

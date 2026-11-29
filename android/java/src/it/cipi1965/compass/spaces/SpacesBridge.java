@@ -206,7 +206,29 @@ public class SpacesBridge {
 
     /** Archives a Today entry that has no open tab (one with a tab is archived by closing it). */
     public void archiveNode(String nodeId) {
-        SpacesBridgeJni.get().archiveNode(mNativeSpacesBridge, nodeId);
+        SpacesBridgeJni.get().archiveNode(mNativeSpacesBridge, nodeId, false);
+    }
+
+    /**
+     * Closes a Today entry that has no open tab: to the archive, and a tab tree's head takes the
+     * entries under it along (docs/design/sidebar.md, "Tree-style tabs").
+     */
+    public void closeNode(String nodeId) {
+        SpacesBridgeJni.get().archiveNode(mNativeSpacesBridge, nodeId, true);
+    }
+
+    /**
+     * Closing a tab tree's head (docs/design/sidebar.md, "Tree-style tabs"): the tree goes to the
+     * archive, and the open tabs of its entries come back for the caller to close in one undoable
+     * closure, whose undo brings the tree back whole. Empty for another node.
+     */
+    public int[] closeTabTree(String nodeId) {
+        return SpacesBridgeJni.get().closeTabTree(mNativeSpacesBridge, nodeId);
+    }
+
+    /** {@link #closeTabTree} for the entry |tabId| shows. */
+    public int[] closeTabTreeOfTab(int tabId) {
+        return SpacesBridgeJni.get().closeTabTreeOfTab(mNativeSpacesBridge, tabId);
     }
 
     /**
@@ -380,7 +402,14 @@ public class SpacesBridge {
                 @JniType("std::string") String url,
                 @JniType("std::u16string") String title);
 
-        void archiveNode(long nativeSpacesBridge, @JniType("std::string") String nodeId);
+        void archiveNode(
+                long nativeSpacesBridge, @JniType("std::string") String nodeId, boolean closeTree);
+
+        @JniType("std::vector<int32_t>")
+        int[] closeTabTree(long nativeSpacesBridge, @JniType("std::string") String nodeId);
+
+        @JniType("std::vector<int32_t>")
+        int[] closeTabTreeOfTab(long nativeSpacesBridge, int tabId);
 
         @JniType("std::string")
         String restoreArchived(long nativeSpacesBridge, @JniType("std::string") String entryId);

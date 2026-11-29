@@ -1225,9 +1225,8 @@ middle click, "Open Link in New Tab") stay with that page:
 
 Android adds a link's entry itself, with `LinkFolders`
 (`browser/sidebar/link_folders.h`; android.md, "Link folders (P11)"), and
-iOS with the same in Swift. Both still put a Today opener's links in a
-plain folder with it (a link from a tab in that folder joins it); they
-show the desktop's tab trees as folders named after their first page.
+iOS with the same in Swift. Both put a Today opener's links in the tab
+tree it heads, as the desktop does (see "Tree-style tabs").
 
 `TabStripBridge::GetLinkFolderPlace()` decides, when the strip inserts the
 tab: not active, a `PAGE_TRANSITION_LINK` navigation, and an opener with a
@@ -1318,14 +1317,29 @@ the tree; on its bottom half, first under the head (after the tree when
 it's collapsed); its middle still splits. Right and Left on a head expand
 and collapse it, Left on a tab under it goes to the head.
 
-Not yet: dragging a tab onto another to put it under it, iOS and Android
-drawing trees (and their links making them), and Tidy Today taking trees
-as loose entries.
+**iOS and Android.** Both draw trees the same way: the head's row with a
+chevron before it, the rest indented under it, no folder row; dragging a
+head drags its tree, and a drop on a head goes first under it. Their links
+make trees (`LinkFolders`). Closing a head closes the tabs under it as one
+undo step. On Android (the shared `SpaceModel`) the tree goes to the
+archive, and undo brings it back with its nesting
+(`SpacesAndroid::CloseTabTreeOf()`, `UndoClosedTree()`), its tabs
+closing as one undoable step; Archive there is close, so it takes the tree too.
+iOS ports the model rules to `SpaceStore` (saved as `"tabTree"`, synced as
+field 17); Close, ⌘W and swiping a card away remove the tree as one undo
+step, while Archive on a head archives only it, and the next entry heads
+the tree. Neither keeps a restored tree's collapsed state.
+
+Not yet: dragging a tab onto another to put it under it, Tidy Today taking
+trees as loose entries, and iOS's Clear Today archiving folders and trees.
 
 **Tests:** `SpaceModelTest.TabTreesKeepAHead`, `TabTreesAreTodays`;
 `SidebarSerializerTest.RoundTripsTabTrees`;
 `TabStripBridgeTest.LinksGoUnderTheirOpenerInATabTree`,
-`ClosingATabClosesTheTabsUnderIt`, `UndoBringsBackAClosedTabTreeWhole`.
+`ClosingATabClosesTheTabsUnderIt`, `UndoBringsBackAClosedTabTreeWhole`;
+`LinkFoldersTest`; Android's `SidebarStateTest.readsTabTrees`,
+`dropsAroundATabTreesHead`; iOS's `TabTreeTests`, `TabTreeSyncTests`,
+`LinkFolderTests`.
 
 ## Renaming tabs
 

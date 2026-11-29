@@ -39,21 +39,20 @@ SidebarNode* LinkFolders::AddLink(SpaceModel& space,
   SidebarNode* folder = nullptr;
   size_t index = 0;
   if (today != entry && today->Contains(entry)) {
-    folder = entry->parent();
-    if (folder->type() != SidebarNode::Type::kFolder ||
-        folder->is_live_folder()) {
-      if (folder != today) {
-        return nullptr;
-      }
-      // The opener's own folder takes its place.
-      folder = space.AddFolder(today, today->GetIndexOf(entry),
-                               GetLinkFolderTitle(*entry));
-      // Claude may name it (docs/design/ai-sidebar.md); only this device
-      // asks.
-      space.MarkLinkFolder(folder);
-      space.Move(entry, folder, 0);
+    // Tree-style tabs (docs/design/sidebar.md): under the opener, in the tab
+    // tree it heads, made in its place if it heads none. An opener that's
+    // itself under another tab gets its own tree there, as on the desktop
+    // (TabStripBridge::GetLinkFolderPlace()).
+    if (entry->parent()->is_live_folder()) {
+      return nullptr;
     }
-    index = folder->GetIndexOf(entry) + 1;
+    folder = SpaceModel::GetTabTreeHeadedBy(entry);
+    if (!folder) {
+      folder = space.AddTabTree(entry, GetLinkFolderTitle(*entry));
+    }
+    // The new tab shows.
+    space.SetCollapsed(folder, false);
+    index = 1;
   } else {
     // Pinned entries and favorites stay put; their links gather in a folder
     // at the top of Today.

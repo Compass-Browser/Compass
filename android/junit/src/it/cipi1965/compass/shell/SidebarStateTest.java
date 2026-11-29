@@ -229,4 +229,62 @@ public class SidebarStateTest {
         assertEquals("https://two.example/", pane.url);
         assertNull(state.findNode("nope"));
     }
+
+    // Today: a tab tree "t" headed by "h", with "k" under it, then "e".
+    private static SidebarState treeState(boolean collapsed) {
+        SidebarState state = new SidebarState();
+        state.update(
+                "{\"loaded\": true, \"active\": \"s1\", \"favorites\": [], \"pinned\": [],"
+                        + " \"pinned_id\": \"P\", \"today_id\": \"T\","
+                        + " \"today\": [{\"id\": \"t\", \"type\": \"folder\", \"title\": \"H\","
+                        + "  \"url\": \"\", \"collapsed\": " + collapsed + ", \"tab_tree\": true,"
+                        + "  \"tab\": -1, \"children\": ["
+                        + "  {\"id\": \"h\", \"type\": \"tab\", \"title\": \"H\","
+                        + "   \"url\": \"https://h.example/\", \"tab\": 1},"
+                        + "  {\"id\": \"k\", \"type\": \"tab\", \"title\": \"K\","
+                        + "   \"url\": \"https://k.example/\", \"tab\": 2}]},"
+                        + " {\"id\": \"e\", \"type\": \"tab\", \"title\": \"E\","
+                        + "  \"url\": \"https://e.example/\", \"tab\": 3}]}",
+                1);
+        return state;
+    }
+
+    @Test
+    public void readsTabTrees() {
+        SidebarState state = treeState(false);
+        SidebarState.Node tree = state.findNode("t");
+        assertNotNull(tree);
+        assertTrue(tree.isTabTree());
+        // A plain folder isn't one, nor is a tree with no head to draw it as.
+        assertFalse(state().findNode("f1").isTabTree());
+    }
+
+    @Test
+    public void dropsAroundATabTreesHead() {
+        // The tree's row is its head's, keyed by the tree; then K, then E.
+        List<SidebarUi.ListRow> rows =
+                List.of(new SidebarUi.ListRow("today-header", 0, 40),
+                        new SidebarUi.ListRow("t", 40, 44),
+                        new SidebarUi.ListRow("k", 84, 44),
+                        new SidebarUi.ListRow("e", 128, 44));
+        SidebarState state = treeState(false);
+        // Its top half: before the tree.
+        SidebarUi.DropTarget above = SidebarUi.dropTarget(state, rows, "e", 50f);
+        assertNotNull(above);
+        assertEquals("T", above.parentId);
+        assertEquals("t", above.beforeId);
+        // Its middle and bottom half: first under the head.
+        SidebarUi.DropTarget under = SidebarUi.dropTarget(state, rows, "e", 64f);
+        assertNotNull(under);
+        assertEquals("t", under.parentId);
+        assertEquals("k", under.beforeId);
+        assertEquals(SidebarUi.Edge.BOTTOM, under.edge);
+        // Collapsed: after the tree.
+        SidebarUi.DropTarget after = SidebarUi.dropTarget(treeState(true), rows, "k", 80f);
+        assertNotNull(after);
+        assertEquals("T", after.parentId);
+        assertEquals("e", after.beforeId);
+        // The tree doesn't drop on its own row.
+        assertNull(SidebarUi.dropTarget(state, rows, "t", 64f));
+    }
 }

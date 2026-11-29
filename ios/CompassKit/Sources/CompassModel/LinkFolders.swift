@@ -4,26 +4,26 @@
 
 import Foundation
 
-/// Link folders on iOS (docs/design/sidebar.md, "Link folders"; the
-/// desktop's TabStripBridge::GetLinkFolderPlace()): links opened in the
-/// background from a page (the link's long-press "Open in Background", or
-/// ⌘-click on iPad) gather with that page in a Today folder, so a page's tabs
-/// stay together.
+/// Link folders and tree-style tabs on iOS (docs/design/sidebar.md, "Link
+/// folders" and "Tree-style tabs"; the desktop's
+/// TabStripBridge::GetLinkFolderPlace()): links opened in the background
+/// from a page (the link's long-press "Open in Background", or ⌘-click on
+/// iPad) go under that page, so a page's tabs stay together.
 ///
-///  - The opener in Today, not in a folder: a folder named after it takes
-///    its place, holding the opener and then the link. A split opener goes
-///    in whole.
-///  - The opener in a Today folder (made this way or by hand): the link
-///    joins that folder.
+///  - The opener in Today: the link goes under it, in the tab tree it heads,
+///    made in its place if it heads none (wherever it is, under another tab
+///    or in a folder included). A split opener heads it whole. The tree
+///    expands so the link shows.
 ///  - The opener pinned, a favorite, or in another space: it stays put; its
 ///    links gather in a folder at the top of Today, named after it, which
 ///    later links reuse while it's there.
-///  - Within the folder, a link goes after the one the opener opened before
-///    (if it's still there), else right after the opener (at the end, for a
-///    folder at the top of Today).
+///  - Within the tree or folder, a link goes after the one the opener opened
+///    before (if it's still there), else right after the opener (at the end,
+///    for a folder at the top of Today).
 ///
-/// A folder made this way is marked as this device's link folder
-/// (`SpaceStore.markLinkFolder`), which Claude may name.
+/// A folder at the top of Today is marked as this device's link folder
+/// (`SpaceStore.markLinkFolder`), which Claude may name; a tab tree's name
+/// doesn't show, and Claude doesn't name it.
 ///
 /// One per window, as the desktop's `link_folders_`; not saved.
 @MainActor
@@ -61,21 +61,15 @@ public struct LinkFolders {
     store.batch {
       let folder: SidebarNode
       var index: Int
-      if today.contains(entry), let parent = entry.parent {
-        if parent.isFolder {
-          folder = parent
-        } else {
-          // The opener's own folder takes its place.
-          let at = today.children.firstIndex { $0 === entry } ?? today.children.count
-          guard let made = store.addFolder(name: Self.title(of: entry), to: today, at: at) else { return }
-          store.markLinkFolder(made)
-          guard store.move(entry, to: made, at: 0, now: now) else {
-            store.remove(made)
-            return
-          }
-          folder = made
-        }
-        index = (folder.children.firstIndex { $0 === entry } ?? -1) + 1
+      if today.contains(entry), entry.parent != nil {
+        // Under the opener, in the tab tree it heads, made in its place if
+        // it heads none.
+        guard let tree = entry.tabTreeHeaded ?? store.addTabTree(heading: entry, title: Self.title(of: entry))
+        else { return }
+        // The new tab shows.
+        store.setCollapsed(tree, false)
+        folder = tree
+        index = 1
       } else {
         // Pinned entries and favorites stay put; their links gather in a
         // folder at the top of Today (the end: Today shows newest first).

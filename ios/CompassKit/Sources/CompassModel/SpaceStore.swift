@@ -35,6 +35,13 @@ public struct SpaceStoreChange: Sendable, Equatable {
 ///    removed too, and its emptied parents after it; one made empty stays.
 ///    Not while applying remote changes, whose order can empty a folder for
 ///    a moment;
+///  - a tab tree (`SidebarNode.tabTree`, docs/design/sidebar.md, "Tree-style
+///    tabs") is headed by its first entry, a tab or a split. When the head
+///    leaves, the next entry heads it; a tab tree heading it in turn gives
+///    way to its own entries there; a plain folder there makes the tree a
+///    plain folder. A tab tree left with only its head is replaced by it, in
+///    its position, and one moved out of Today becomes a plain folder. Not
+///    while applying remote changes either (the desktop's SpaceModel);
 ///  - live folders only in Pinned (not incognito's), holding only their
 ///    entries: tabs with a `liveItemKey`, which `replaceLiveItems` adds,
 ///    orders and removes. Nothing else moves in, entries aren't reordered
@@ -375,6 +382,10 @@ public final class SpaceStore {
     parent.insert(node)
     updateSavedURLs(node)
     record { $0.putNodes.insert(node.id) }
+    // A folder that goes in first leaves a tab tree nothing to head it.
+    if parent.children.first === node, node.isFolder, !node.tabTree {
+      normalizeTabTree(parent, left: false)
+    }
     return node
   }
 
@@ -398,8 +409,12 @@ public final class SpaceStore {
       // section and space fields).
       change.putNodes.formUnion(elsewhere ? node.subtree.map(\.id) : [node.id])
     }
-    normalizeSplit(oldParent)
-    if oldParent !== parent { closeIfEmptyTodayFolder(oldParent) }
+    plainTabTreesOutsideToday(node)
+    let intoTabTree = parent.tabTree
+    // May reshape `parent` (a tab tree left with only its head gives way
+    // to it), so it's checked again after.
+    if oldParent !== parent { onEntryLeft(oldParent) }
+    if intoTabTree, contains(parent) { normalizeTabTree(parent, left: false) }
     return true
   }
 
@@ -416,8 +431,7 @@ public final class SpaceStore {
     if isIncognito(node) { incognitoIDs.formUnion(ids) }
     parent.remove(node)
     record { $0.deletedNodes.formUnion(ids) }
-    normalizeSplit(parent)
-    closeIfEmptyTodayFolder(parent)
+    onEntryLeft(parent)
   }
 
   /// Puts back a node `remove` took out, with its subtree and IDs (undoing
@@ -449,10 +463,95 @@ public final class SpaceStore {
     }
   }
 
-  /// Removes `parent` if it's a Today folder left empty (`remove` goes on up).
-  private func closeIfEmptyTodayFolder(_ parent: SidebarNode) {
-    guard remoteDepth == 0, parent.isFolder, parent.children.isEmpty, parent.section == .today else { return }
+  /// Removes `parent` if it's a Today folder left empty (`remove` goes on
+  /// up), and returns whether it did.
+  @discardableResult
+  private func closeIfEmptyTodayFolder(_ parent: SidebarNode) -> Bool {
+    guard remoteDepth == 0, parent.isFolder, parent.children.isEmpty, parent.section == .today else { return false }
     remove(parent)
+    return true
+  }
+
+  /// Restores the folder and split invariants after an entry left `parent`.
+  private func onEntryLeft(_ parent: SidebarNode) {
+    if parent.isSplit {
+      normalizeSplit(parent)
+    } else if !closeIfEmptyTodayFolder(parent) {
+      normalizeTabTree(parent, left: true)
+    }
+  }
+
+  // MARK: Tree-style tabs (docs/design/sidebar.md, "Tree-style tabs")
+
+  /// Puts `entry`, a tab or split in Today (not a split's pane), in a new
+  /// tab tree in its place, named `title` (as a link folder, for clients
+  /// that show it as a folder), so the tabs opened from it can go under it.
+  /// Returns the tree (SpaceModel::AddTabTree).
+  @discardableResult
+  public func addTabTree(heading entry: SidebarNode, title: String) -> SidebarNode? {
+    guard entry.isTab || entry.isSplit, entry.section == .today, let parent = entry.parent, !parent.isSplit,
+      !parent.isLiveFolder, let at = parent.children.firstIndex(where: { $0 === entry })
+    else { return nil }
+    var tree: SidebarNode?
+    batch {
+      let folder = SidebarNode(kind: .folder, title: title)
+      folder.tabTree = true
+      folder.nameSource = .opener
+      guard let added = add(folder, to: parent, at: at) else { return }
+      guard move(entry, to: added, at: 0) else {
+        remove(added)
+        return
+      }
+      tree = added
+    }
+    return tree
+  }
+
+  /// Makes `folder` a tab tree or a plain folder (loading, sync, tests).
+  public func setTabTree(_ folder: SidebarNode, _ tabTree: Bool) {
+    guard folder.isFolder, folder.tabTree != tabTree else { return }
+    folder.tabTree = tabTree
+    record { $0.putNodes.insert(folder.id) }
+  }
+
+  /// Restores the tab tree invariants of `folder` (nothing unless it's a
+  /// tab tree) after an entry went in, or with `left`, left.
+  private func normalizeTabTree(_ folder: SidebarNode, left: Bool) {
+    guard remoteDepth == 0, folder.isFolder, folder.tabTree, let head = folder.children.first else { return }
+    guard folder.section == .today else {
+      setTabTree(folder, false)
+      return
+    }
+    if head.isFolder {
+      // Nothing to head it.
+      guard head.tabTree else {
+        setTabTree(folder, false)
+        return
+      }
+      // A tab tree heading this one (its head closed, say): its entries
+      // take its place, its own head first. It's removed with its last
+      // entry, and isn't reshaped as they leave.
+      setTabTree(head, false)
+      for (i, entry) in head.children.enumerated() {
+        move(entry, to: folder, at: i)
+      }
+      return
+    }
+    if left, folder.children.count == 1, let parent = folder.parent,
+      let at = parent.children.firstIndex(where: { $0 === folder })
+    {
+      // Only its head is left: it takes the tree's place, which closes as
+      // it empties.
+      move(head, to: parent, at: at)
+    }
+  }
+
+  /// Makes the tab trees in `node`'s subtree plain folders if it's not in
+  /// Today.
+  private func plainTabTreesOutsideToday(_ node: SidebarNode) {
+    guard remoteDepth == 0, node.isFolder, let section = node.section, section != .today else { return }
+    setTabTree(node, false)
+    for child in node.children { plainTabTreesOutsideToday(child) }
   }
 
   /// Renames a tab (its custom title) or a folder. A folder renamed this
@@ -733,8 +832,12 @@ public final class SpaceStore {
   }
 
   /// Archives a Today entry (or several), as the desktop: a move to ARCHIVE.
+  /// A tab or split in a Today folder or tab tree is archived too (a tree's
+  /// head leaving: the next entry heads it); folders aren't.
   public func archive(_ node: SidebarNode, now: Date = Date()) {
-    guard let space = space(of: node), node.parent === space.today else { return }
+    guard let space = space(of: node), let parent = node.parent, node.section == .today,
+      parent === space.today || (!node.isFolder && !parent.isSplit)
+    else { return }
     // Incognito keeps nothing: a closed entry is gone.
     if space.isIncognito {
       remove(node)
@@ -798,7 +901,7 @@ public final class SpaceStore {
     if split.children.isEmpty {
       parent.remove(split)
       record { $0.deletedNodes.insert(split.id) }
-      closeIfEmptyTodayFolder(parent)
+      onEntryLeft(parent)
     } else if split.children.count == 1 {
       let pane = split.children[0]
       split.remove(pane)
@@ -924,6 +1027,12 @@ public final class SpaceStore {
     } else if let nameBeforeClaude {
       folder.nameBeforeClaude = nameBeforeClaude
     }
+  }
+
+  /// Sets whether a folder is a tab tree, as loaded or received (sync).
+  public func rawSetTabTree(_ folder: SidebarNode, _ tabTree: Bool) {
+    guard folder.isFolder, !folder.isLiveFolder || !tabTree else { return }
+    if folder.tabTree != tabTree { folder.tabTree = tabTree }
   }
 
   public func rawDetach(_ node: SidebarNode) { node.parent?.remove(node) }

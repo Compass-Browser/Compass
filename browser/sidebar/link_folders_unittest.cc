@@ -66,9 +66,9 @@ class LinkFoldersTest : public testing::Test {
   LinkFolders links_;
 };
 
-// An opener loose in Today gets a folder in its place, named after it; its
-// links follow it there, each after the one before.
-TEST_F(LinkFoldersTest, LinksGatherWithTheirOpenerInAFolder) {
+// An opener in Today gets a tab tree in its place, named after it; its links
+// go under it, each after the one before, and links from those under them.
+TEST_F(LinkFoldersTest, LinksGoUnderTheirOpenerInATabTree) {
   SidebarNode* today = space_.today_root();
   Tab(space_, today, "top");
   SidebarNode* opener = Tab(space_, today, "page");
@@ -77,39 +77,48 @@ TEST_F(LinkFoldersTest, LinksGatherWithTheirOpenerInAFolder) {
   SidebarNode* a = Link(*opener, "a");
   ASSERT_TRUE(a);
   EXPECT_EQ(Tree(today), "top,page{page,a},bottom");
-  SidebarNode* folder = opener->parent();
-  EXPECT_EQ(folder->name_source(), NameSource::kOpener);
-  EXPECT_TRUE(folder->link_folder_here());
+  SidebarNode* tree = opener->parent();
+  EXPECT_TRUE(tree->tab_tree());
+  EXPECT_EQ(SpaceModel::GetTabTreeHeadedBy(opener), tree);
+  EXPECT_EQ(tree->name_source(), NameSource::kOpener);
+  EXPECT_FALSE(tree->link_folder_here());
 
   SidebarNode* b = Link(*opener, "b");
   EXPECT_EQ(Tree(today), "top,page{page,a,b},bottom");
 
-  // A link from a link goes right after it, in the same folder.
+  // A link from a link goes under it, in a tree of its own.
   Link(*a, "c");
-  EXPECT_EQ(Tree(today), "top,page{page,a,c,b},bottom");
+  EXPECT_EQ(Tree(today), "top,page{page,a{a,c},b},bottom");
+  EXPECT_TRUE(a->parent()->tab_tree());
 
   // The opener's previous link is gone: right after the opener.
   space_.Remove(b);
   Link(*opener, "d");
-  EXPECT_EQ(Tree(today), "top,page{page,d,a,c},bottom");
+  EXPECT_EQ(Tree(today), "top,page{page,d,a{a,c}},bottom");
+
+  // A collapsed tree expands so the new tab shows.
+  space_.SetCollapsed(tree, true);
+  Link(*opener, "e");
+  EXPECT_FALSE(tree->collapsed());
 }
 
-// An opener in a folder of its own (made by hand) adds its links there.
-TEST_F(LinkFoldersTest, OpenerInAFolderAddsToIt) {
+// An opener in a folder of its own (made by hand) gets its tree there.
+TEST_F(LinkFoldersTest, OpenerInAFolderGetsATreeThere) {
   SidebarNode* today = space_.today_root();
   SidebarNode* folder = space_.AddFolder(today, 0, u"Reading");
   SidebarNode* opener = Tab(space_, folder, "page");
   Tab(space_, folder, "other");
 
   Link(*opener, "a");
-  EXPECT_EQ(Tree(today), "Reading{page,a,other}");
+  EXPECT_EQ(Tree(today), "Reading{page{page,a},other}");
+  EXPECT_FALSE(folder->tab_tree());
   EXPECT_EQ(folder->name_source(), NameSource::kUser);
-  EXPECT_FALSE(folder->link_folder_here());
+  EXPECT_TRUE(opener->parent()->tab_tree());
 }
 
-// A split's pane opens next to its split, which goes in the folder whole,
-// named after its first pane.
-TEST_F(LinkFoldersTest, SplitOpenerGoesInWhole) {
+// A split's pane opens under its split, which heads the tree whole, named
+// after its first pane.
+TEST_F(LinkFoldersTest, SplitOpenerHeadsTheTreeWhole) {
   SidebarNode* today = space_.today_root();
   SidebarNode* left = Tab(space_, today, "left");
   SidebarNode* right = Tab(space_, today, "right");
@@ -117,6 +126,7 @@ TEST_F(LinkFoldersTest, SplitOpenerGoesInWhole) {
 
   Link(*right, "a");
   EXPECT_EQ(Tree(today), "left{[left|right],a}");
+  EXPECT_TRUE(today->children()[0]->tab_tree());
 }
 
 // Pinned entries and favorites stay put; their links gather in a folder at

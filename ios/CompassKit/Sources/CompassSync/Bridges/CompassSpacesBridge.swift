@@ -339,6 +339,8 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
       n.clearSavedTitle()
     }
     if node.isFolder, node.collapsed { n.collapsed = true } else { n.clearCollapsed() }
+    // A tab tree (docs/design/sidebar.md, "Tree-style tabs").
+    if node.isFolder, node.tabTree { n.tabTree = true } else { n.clearTabTree() }
     // Where a folder's name came from (docs/design/ai-sidebar.md): unset for
     // the user's. A value this client doesn't know is passed on as it is.
     let nameSource = node.isFolder ? protoNameSource(node.nameSource) : 0
@@ -781,6 +783,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         // Whose name it is: a name the user gave on another device stops
         // Claude here too.
         if node.isFolder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
+        if node.isFolder { store.rawSetTabTree(node, n.tabTree && !node.isLiveFolder) }
         if node.isLiveFolder {
           if let live = Self.liveSource(n) {
             // Its settings, changed on another device.
@@ -807,6 +810,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         // A live folder, where one can be: Pinned.
         if kind == .folder, section == .pinned, let live = Self.liveSource(n) { store.rawSetLiveSource(node, live) }
         if kind == .folder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
+        if kind == .folder, n.tabTree, node.liveSource == nil { store.rawSetTabTree(node, true) }
         store.rawInsert(node, into: root)
         if n.hasSavedURL { store.rawSetSavedURL(node, url: n.savedURL, title: n.savedTitle) }
       }

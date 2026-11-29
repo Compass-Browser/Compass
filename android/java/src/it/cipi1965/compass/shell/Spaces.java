@@ -781,7 +781,8 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     // closes, without undo; the entry is in the archive.
     private void closeArchivedTab(int tabId) {
         Tab tab = mTabs.getTabById(tabId);
-        if (tab == null) return;
+        // One closing already (with its tab tree's head, CloseTabTreeOf()) keeps its undo.
+        if (tab == null || tab.isClosing()) return;
         mTabs.getTabRemover()
                 .closeTabs(
                         org.chromium.chrome.browser.tabmodel.TabClosureParams.closeTab(tab)
@@ -858,8 +859,38 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     @Override
     public void onCloseNode(String nodeId) {
         // Closing a Today entry's tab sends the entry to the archive (SpacesAndroid::TabClosed());
-        // undo is the shell's toast (UndoToast). One with no tab goes there directly.
-        if (!closeTabOf(nodeId)) mBridge.archiveNode(nodeId);
+        // undo is the shell's toast (UndoToast). One with no tab goes there directly. A tab tree's
+        // head takes the tabs under it along (SpacesAndroid::CloseTabTree()).
+        if (closeTabs(mBridge.closeTabTree(nodeId))) return;
+        if (!closeTabOf(nodeId)) mBridge.closeNode(nodeId);
+    }
+
+    /**
+     * Closes |tab| from the tab picker: with the tabs under it when it heads a tab tree, in one
+     * undoable closure (docs/design/sidebar.md, "Tree-style tabs"). Returns false for another tab,
+     * which the caller closes.
+     */
+    public boolean closeTabTreeOf(Tab tab) {
+        if (tab.isIncognito()) return false;
+        return closeTabs(mBridge.closeTabTreeOfTab(tab.getId()));
+    }
+
+    // Closes these open tabs together, with undo (UndoToast); returns false if there were none. One
+    // closure: a closure without undo, or a second toast, would commit the first.
+    private boolean closeTabs(int[] tabIds) {
+        List<Tab> tabs = new ArrayList<>();
+        for (int id : tabIds) {
+            Tab tab = mTabs.getTabById(id);
+            if (tab != null && !tab.isClosing()) tabs.add(tab);
+        }
+        if (tabs.isEmpty()) return tabIds.length > 0;
+        mTabs.getTabRemover()
+                .closeTabs(
+                        org.chromium.chrome.browser.tabmodel.TabClosureParams.closeTabs(tabs)
+                                .allowUndo(true)
+                                .build(),
+                        /* allowDialog= */ false);
+        return true;
     }
 
     @Override

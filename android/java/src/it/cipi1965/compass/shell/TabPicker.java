@@ -30,6 +30,7 @@ import org.chromium.ui.base.PageTransition;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The tab picker (docs/design/android.md, "Tab picker"): the window's tabs as cards
@@ -41,6 +42,7 @@ public class TabPicker implements TabPickerUi.Listener {
 
     private final ChromeTabbedActivity mActivity;
     private final TabPickerState mState = new TabPickerState();
+    private final Predicate<Tab> mCloseTabTree;
     private final View mView;
     private final Runnable mOnNewTab;
     // The models observed while the picker is open (the activity's selector is gone by the time
@@ -74,9 +76,18 @@ public class TabPicker implements TabPickerUi.Listener {
             };
 
     /** |onNewTab| opens a regular new tab (the command bar, for one). */
-    public TabPicker(ChromeTabbedActivity activity, ViewGroup parent, Runnable onNewTab) {
+    /**
+     * |closeTabTree| closes a tab tree's head with the tabs under it (Spaces#closeTabTreeOf), and
+     * says whether the tab was one.
+     */
+    public TabPicker(
+            ChromeTabbedActivity activity,
+            ViewGroup parent,
+            Runnable onNewTab,
+            Predicate<Tab> closeTabTree) {
         mActivity = activity;
         mOnNewTab = onNewTab;
+        mCloseTabTree = closeTabTree;
         mView = TabPickerUi.createView(activity, activity, activity, activity, mState, this);
         mView.setVisibility(View.GONE);
         parent.addView(
@@ -183,6 +194,10 @@ public class TabPicker implements TabPickerUi.Listener {
     public void onClose(int id) {
         Tab tab = findTab(id);
         if (tab == null) return;
+        if (mCloseTabTree.test(tab)) {
+            refresh();
+            return;
+        }
         TabModel model = mActivity.getTabModelSelector().getModel(tab.isIncognito());
         // Undo comes from Chrome's snackbar, as for any closed tab.
         model.getTabRemover()

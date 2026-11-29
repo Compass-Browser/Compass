@@ -53,9 +53,17 @@ class SidebarState {
         /** A folder Claude named, and whether Undo Name can take its name back. */
         @JvmField val claudeName: Boolean = false,
         @JvmField val canUndoName: Boolean = false,
+        /**
+         * A tab tree (docs/design/sidebar.md, "Tree-style tabs"): a Today folder drawn as its
+         * first entry (its head, a tab or a split), with the rest under it.
+         */
+        @JvmField val tabTree: Boolean = false,
     ) {
         val isFolder: Boolean
             get() = type == "folder"
+        /** A tab tree with a head to draw it as; else it's drawn as a folder. */
+        val isTabTree: Boolean
+            get() = isFolder && tabTree && children.isNotEmpty() && !children[0].isFolder
         val isLiveFolder: Boolean
             get() = isFolder && live.isNotEmpty()
         /** A pinned tab or favorite that's on another page than its pinned URL. */
@@ -229,6 +237,7 @@ class SidebarState {
                 it.optString("short_title"),
                 it.optBoolean("claude_name"),
                 it.optBoolean("can_undo_name"),
+                it.optBoolean("tab_tree"),
             )
         }
 

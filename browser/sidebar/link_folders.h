@@ -23,21 +23,21 @@ std::u16string GetLinkFolderTitle(const SidebarNode& opener);
 // Link folders (docs/design/sidebar.md, "Link folders"), for clients that
 // add a link's entry themselves rather than through the desktop's strip
 // (Android; the iOS app's LinkFolders is the same in Swift). A link opened in
-// the background from a page in the sidebar gathers with that page in a Today
-// folder:
+// the background from a page in the sidebar goes under that page:
 //
-//  - The opener loose in Today: a folder named after it takes its place,
-//    holding the opener and then the link. A split opener goes in whole.
-//  - The opener in a Today folder: the link joins that folder.
+//  - The opener in Today (loose, in a folder or under another tab): the link
+//    goes in the tab tree it heads (docs/design/sidebar.md, "Tree-style
+//    tabs"), made in its place if it heads none, as the desktop's
+//    TabStripBridge does. A split opener heads it whole. The tree expands.
 //  - The opener pinned, a favorite, or in another space: it stays put; its
 //    links gather in a folder at the top of Today, named after it, which
 //    later links reuse while it's there.
-//  - Within the folder, a link goes after the one the opener opened before
-//    (if it's still there), else right after the opener (at the end, for a
-//    folder at the top of Today).
+//  - Within the tree or folder, a link goes after the one the opener opened
+//    before (if it's still there), else right after the opener (at the end,
+//    for a folder at the top of Today).
 //
-// Folders made here are marked as this device's link folders
-// (SpaceModel::MarkLinkFolder()), which Claude may name.
+// Folders made at the top of Today are marked as this device's link folders
+// (SpaceModel::MarkLinkFolder()), which Claude may name; tab trees aren't.
 //
 // One per window, as the desktop's TabStripBridge::link_folders_; not saved.
 class LinkFolders {
@@ -47,8 +47,8 @@ class LinkFolders {
   LinkFolders& operator=(const LinkFolders&) = delete;
   ~LinkFolders();
 
-  // Adds a tab entry for |url| to |space|'s Today, in |opener|'s link folder
-  // (made if needed). |opener| is the tab node the link came from: one of
+  // Adds a tab entry for |url| to |space|'s Today, under |opener| or in its
+  // link folder (made if needed). |opener| is the tab node the link came from: one of
   // |space|'s, a split's pane, a favorite or another space's entry. Returns
   // the new node, or null if it couldn't go in a folder (the caller then
   // adds it as usual).

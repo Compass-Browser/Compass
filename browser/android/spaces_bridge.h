@@ -118,7 +118,12 @@ class SpacesBridge : public SpacesAndroid::Observer {
                         const std::u16string& title);
 
   // The archive (docs/design/android.md, P1).
-  void ArchiveNode(JNIEnv* env, const std::string& node_id);
+  // With |close_tree|, a tab tree's head takes the entries under it along.
+  void ArchiveNode(JNIEnv* env, const std::string& node_id, bool close_tree);
+  // SpacesAndroid::CloseTabTreeOf() and CloseTabTreeOfTab(): the tabs to
+  // close, with undo, for a tab tree's head.
+  std::vector<int32_t> CloseTabTree(JNIEnv* env, const std::string& node_id);
+  std::vector<int32_t> CloseTabTreeOfTab(JNIEnv* env, int32_t tab_id);
   // Returns the restored entry's tab node ID (empty if none), which the
   // shell opens.
   std::string RestoreArchived(JNIEnv* env, const std::string& entry_id);

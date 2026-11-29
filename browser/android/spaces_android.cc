@@ -68,6 +68,8 @@ constexpr base::TimeDelta kArchiveInterval = base::Minutes(10);
 
 // How many closed tabs' archived entries are kept for undo.
 constexpr size_t kMaxUndoableArchives = 50;
+// How many tab trees closed with their head are kept for undo.
+constexpr size_t kMaxUndoableTrees = 20;
 
 // Whether Chrome's tab |tab_id| is playing sound: the archiver keeps its
 // entry, as the desktop's does.
@@ -284,6 +286,11 @@ base::ListValue SpacesAndroid::SnapshotSection(const SidebarNode& root) const {
       case SidebarNode::Type::kFolder:
         dict.Set("type", "folder");
         dict.Set("collapsed", node.collapsed());
+        // A tab tree (docs/design/sidebar.md, "Tree-style tabs"): drawn as
+        // its first entry, with the rest under it.
+        if (node.tab_tree()) {
+          dict.Set("tab_tree", true);
+        }
         // A live folder (docs/design/live-folders.md): its plugin.
         if (node.is_live_folder()) {
           dict.Set("live", node.live_source()->plugin_id);
@@ -530,6 +537,13 @@ void SpacesAndroid::TabClosed(int tab_id) {
     Changed();
     return;
   }
+  // A tab tree's head (docs/design/sidebar.md, "Tree-style tabs"): the tabs
+  // under it close too.
+  if (SidebarNode* tree = SpaceModel::GetTabTreeHeadedBy(node)) {
+    CloseTabTree(*space, tree, tab_id);
+    Changed();
+    return;
+  }
   // A Today entry goes to the archive with its tab, as on iOS; a split's
   // pane just goes.
   if (IsTodayEntry(*space, *node)) {
@@ -560,6 +574,9 @@ void SpacesAndroid::TabClosureUndone(int tab_id,
                                      const GURL& url,
                                      const std::u16string& title,
                                      const base::Uuid& space_id) {
+  if (UndoClosedTree(tab_id)) {
+    return;
+  }
   auto it = archived_closed_tabs_.find(tab_id);
   if (it != archived_closed_tabs_.end()) {
     const base::Uuid entry_id = it->second;
@@ -583,10 +600,229 @@ void SpacesAndroid::TabClosureUndone(int tab_id,
   TabOpened(tab_id, url, title, /*restored=*/false, space_id);
 }
 
-void SpacesAndroid::ArchiveNode(const base::Uuid& node_id) {
+void SpacesAndroid::CloseTabTree(SpaceModel& space,
+                                 SidebarNode* tree,
+                                 int head_tab_id) {
+  ClosedTree closed;
+  closed.space_id = space.id();
+  // Its entries, head first, each before those under it; by ID, as archiving
+  // reshapes the tree.
+  std::vector<base::Uuid> ids;
+  auto collect = [&](auto& self, const SidebarNode& folder,
+                     int parent) -> void {
+    int head = -1;
+    for (size_t i = 0; i < folder.children().size(); ++i) {
+      const SidebarNode& child = *folder.children()[i];
+      const int under =
+          folder.tab_tree() && i > 0 && head >= 0 ? head : parent;
+      if (child.type() == SidebarNode::Type::kFolder) {
+        self(self, child, under);
+        continue;
+      }
+      ClosedTree::Entry entry;
+      entry.parent = under;
+      if (child.type() == SidebarNode::Type::kSplit) {
+        for (size_t pane = 0; pane < child.children().size(); ++pane) {
+          if (int tab = TabFor(child.children()[pane]->id()); tab != -1) {
+            entry.tabs.emplace_back(tab, pane);
+          }
+        }
+      } else if (int tab = TabFor(child.id()); tab != -1) {
+        entry.tabs.emplace_back(tab, 0);
+      }
+      if (folder.tab_tree() && i == 0) {
+        head = static_cast<int>(closed.entries.size());
+      }
+      closed.entries.push_back(std::move(entry));
+      ids.push_back(child.id());
+    }
+  };
+  collect(collect, *tree, -1);
+  // The head's tab is closing, already without a node.
+  if (!closed.entries.empty() && head_tab_id != -1) {
+    closed.entries[0].tabs.emplace_back(head_tab_id, 0);
+  }
+
+  std::map<int, base::Uuid> before = tabs_;
+  const base::Time now = base::Time::Now();
+  // Last first, so a tree keeps its head until it goes.
+  for (size_t i = ids.size(); i-- > 0;) {
+    SidebarNode* node = space.FindById(ids[i]);
+    if (!node || !IsTodayEntry(space, *node)) {
+      continue;
+    }
+    const base::Uuid front =
+        space.archive().empty() ? base::Uuid() : space.archive().front().id;
+    space.Archive(node, now);
+    if (!space.archive().empty() && space.archive().front().id != front) {
+      closed.entries[i].archived_id = space.archive().front().id;
+    }
+  }
+  closed_trees_.push_back(std::move(closed));
+  if (closed_trees_.size() > kMaxUndoableTrees) {
+    closed_trees_.erase(closed_trees_.begin());
+  }
+
+  // The other open tabs close, after the head's.
+  std::vector<int> let_go;
+  for (const auto& [tab_id, id] : before) {
+    if (!tabs_.contains(tab_id)) {
+      let_go.push_back(tab_id);
+    }
+  }
+  if (!let_go.empty()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(
+                       [](base::WeakPtr<SpacesAndroid> self,
+                          std::vector<int> tab_ids) {
+                         if (!self) {
+                           return;
+                         }
+                         for (Observer& observer : self->observers_) {
+                           observer.OnTabsArchived(tab_ids);
+                         }
+                       },
+                       weak_factory_.GetWeakPtr(), std::move(let_go)));
+  }
+}
+
+std::vector<int> SpacesAndroid::CloseTabTreeOf(const base::Uuid& head_id) {
+  SidebarNode* node = FindNode(head_id);
+  SpaceModel* space = SpaceOf(node);
+  if (!node || !space || !IsTodayEntry(*space, *node)) {
+    return {};
+  }
+  SidebarNode* tree = SpaceModel::GetTabTreeHeadedBy(node);
+  if (!tree) {
+    return {};
+  }
+  std::vector<int> tabs;
+  auto collect = [&](auto& self, const SidebarNode& parent) -> void {
+    for (const auto& child : parent.children()) {
+      if (child->type() == SidebarNode::Type::kTab) {
+        if (int tab = TabFor(child->id()); tab != -1) {
+          tabs.push_back(tab);
+        }
+      } else {
+        self(self, *child);
+      }
+    }
+  };
+  collect(collect, *tree);
+  // The head's tab is still here: it's recorded with its entry.
+  CloseTabTree(*space, tree, /*head_tab_id=*/-1);
+  Changed();
+  return tabs;
+}
+
+std::vector<int> SpacesAndroid::CloseTabTreeOfTab(int tab_id) {
+  auto it = tabs_.find(tab_id);
+  if (it == tabs_.end()) {
+    return {};
+  }
+  // A split's pane: the split heads the tree.
+  SidebarNode* node = FindNode(it->second);
+  if (node && node->parent() &&
+      node->parent()->type() == SidebarNode::Type::kSplit) {
+    node = node->parent();
+  }
+  return node ? CloseTabTreeOf(node->id()) : std::vector<int>();
+}
+
+bool SpacesAndroid::UndoClosedTree(int tab_id) {
+  auto closed = std::ranges::find_if(closed_trees_, [&](const ClosedTree& t) {
+    if (t.restored) {
+      return t.restored_tabs.contains(tab_id);
+    }
+    return std::ranges::any_of(t.entries, [&](const ClosedTree::Entry& e) {
+      return std::ranges::any_of(
+          e.tabs, [&](const auto& tab) { return tab.first == tab_id; });
+    });
+  });
+  if (closed == closed_trees_.end()) {
+    return false;
+  }
+  SpaceModel* space = list_.FindSpace(closed->space_id);
+  if (!space || !space->today_root()) {
+    closed_trees_.erase(closed);
+    return false;
+  }
+  if (!closed->restored) {
+    closed->restored = true;
+    const size_t count = closed->entries.size();
+    // Each entry's restored node, and the tree it heads once something goes
+    // under it.
+    std::vector<base::Uuid> restored(count);
+    std::vector<base::Uuid> trees(count);
+    size_t top = 0;
+    for (size_t i = 0; i < count; ++i) {
+      const ClosedTree::Entry& entry = closed->entries[i];
+      SidebarNode* node = entry.archived_id.is_valid()
+                              ? space->Unarchive(entry.archived_id, top)
+                              : nullptr;
+      if (!node) {
+        continue;
+      }
+      // Under the nearest entry above it that came back.
+      int parent = entry.parent;
+      while (parent >= 0 && !restored[parent].is_valid()) {
+        parent = closed->entries[parent].parent;
+      }
+      SidebarNode* head =
+          parent >= 0 ? space->FindById(restored[parent]) : nullptr;
+      if (!head) {
+        ++top;
+      } else {
+        SidebarNode* tree =
+            trees[parent].is_valid() ? space->FindById(trees[parent]) : nullptr;
+        if (!tree) {
+          tree = space->AddTabTree(head, GetLinkFolderTitle(*head));
+          trees[parent] = tree->id();
+        }
+        space->Move(node, tree, tree->children().size());
+      }
+      restored[i] = node->id();
+      for (const auto& [tab, pane] : entry.tabs) {
+        const SidebarNode* tab_node =
+            node->type() == SidebarNode::Type::kSplit
+                ? (pane < node->children().size()
+                       ? node->children()[pane].get()
+                       : nullptr)
+                : node;
+        if (tab_node) {
+          closed->restored_tabs[tab] = tab_node->id();
+        }
+      }
+    }
+  }
+  auto it = closed->restored_tabs.find(tab_id);
+  if (it == closed->restored_tabs.end()) {
+    return false;
+  }
+  const base::Uuid node_id = it->second;
+  closed->restored_tabs.erase(it);
+  if (closed->restored_tabs.empty()) {
+    closed_trees_.erase(closed);
+  }
+  if (!FindNode(node_id) || TabFor(node_id) != -1) {
+    return false;
+  }
+  empty_tabs_.erase(tab_id);
+  tabs_[tab_id] = node_id;
+  Changed();
+  return true;
+}
+
+void SpacesAndroid::ArchiveNode(const base::Uuid& node_id, bool close_tree) {
   SidebarNode* node = FindNode(node_id);
   SpaceModel* space = SpaceOf(node);
   if (!node || !space || !IsTodayEntry(*space, *node)) {
+    return;
+  }
+  if (SidebarNode* tree = SpaceModel::GetTabTreeHeadedBy(node);
+      tree && close_tree) {
+    CloseTabTree(*space, tree, /*head_tab_id=*/-1);
+    Changed();
     return;
   }
   std::map<int, base::Uuid> before = tabs_;

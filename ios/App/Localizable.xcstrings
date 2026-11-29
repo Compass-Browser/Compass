@@ -2217,6 +2217,17 @@
         }
       }
     },
+    "Collapsed" : {
+      "comment" : "Accessibility value of a collapsed tab tree's disclosure.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compresso"
+          }
+        }
+      }
+    },
     "Color" : {
       "localizations" : {
         "it" : {
@@ -3309,6 +3320,17 @@
         }
       }
     },
+    "Expanded" : {
+      "comment" : "Accessibility value of an expanded tab tree's disclosure.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espanso"
+          }
+        }
+      }
+    },
     "Expired" : {
       "comment" : "Add a Device: the pairing code expired\nShare sheet: an invite link that has expired.",
       "localizations" : {
@@ -3857,6 +3879,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nascondi barra laterale"
+          }
+        }
+      }
+    },
+    "Hide Tabs Under %@" : {
+      "comment" : "Sidebar: a tab tree's disclosure, expanded; the argument is the head tab's title.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi le schede sotto %@"
           }
         }
       }
@@ -7896,6 +7929,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra barra laterale"
+          }
+        }
+      }
+    },
+    "Show Tabs Under %@" : {
+      "comment" : "Sidebar: a tab tree's disclosure, collapsed; the argument is the head tab's title.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le schede sotto %@"
           }
         }
       }
