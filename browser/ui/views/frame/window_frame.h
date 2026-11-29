@@ -10,6 +10,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
+#include "build/build_config.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/view.h"
 #include "ui/views/view_observer.h"
@@ -28,6 +29,7 @@ class Widget;
 namespace compass {
 
 class SpaceFade;
+class TitleBarAutoHide;
 
 // The frame of the space's color around the page's card, as in Arc
 // (content_frame.h sets its measurements; upstream's browser view layout
@@ -54,6 +56,15 @@ class WindowFrame : public views::ViewObserver {
     return caption_buttons_hidden_;
   }
 
+  // Windows: the caption buttons' auto-hiding (null elsewhere).
+  TitleBarAutoHide *title_bar_auto_hide() {
+#if BUILDFLAG(IS_WIN)
+    return title_bar_auto_hide_.get();
+#else
+    return nullptr;
+#endif
+  }
+
   // views::ViewObserver:
   void OnViewBoundsChanged(views::View* observed_view) override;
   void OnViewVisibilityChanged(views::View* observed_view,
@@ -70,6 +81,11 @@ class WindowFrame : public views::ViewObserver {
   const raw_ptr<BrowserWindowInterface> browser_;
   // The pages' fade between spaces.
   std::unique_ptr<SpaceFade> space_fade_;
+#if BUILDFLAG(IS_WIN)
+  // Hides the caption buttons until the pointer is at the top edge, with the
+  // setting on.
+  std::unique_ptr<TitleBarAutoHide> title_bar_auto_hide_;
+#endif
   bool caption_buttons_hidden_ = false;
   float caption_buttons_opacity_ = 1.f;
   // Windows: the widget whose caption buttons were made to ask for their
@@ -101,6 +117,22 @@ std::optional<int> GetWindowTitlebarHeight(views::View* browser_view);
 inline constexpr gfx::Size kCompactCaptionButtonSize(36, 24);
 std::optional<gfx::Size> GetCompactCaptionButtonSize(
     views::View* browser_view);
+
+// Windows: whether |browser_view|'s window auto-hides its caption buttons
+// now ("Auto-hide the title bar", prefs::kAutoHideTitleBar; not in
+// fullscreen): the card goes up to the frame's top edge, with no strip
+// under the buttons, which show over its top trailing corner only while the
+// pointer is at the top (docs/design/window-frame.md, "Auto-hiding the title
+// bar"). Upstream's frame view leaves the buttons out of the layout's
+// trailing exclusion (patch). False without the frame and on other
+// platforms.
+bool IsTitleBarAutoHidden(const views::View *browser_view);
+
+// Whether the caption buttons of |browser_view|'s window show: not while
+// they're auto-hidden and the pointer is away from the top. Upstream's frame
+// view lays them out hidden then, and doesn't hit-test them (patch). True on
+// other platforms.
+bool AreCaptionButtonsShown(const views::View *browser_view);
 
 // Whether |point| (in |browser_view|'s coordinates) is on the frame around
 // the page, where nothing else is: it drags the window, as a title bar does.

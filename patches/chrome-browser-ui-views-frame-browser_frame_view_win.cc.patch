@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..0196c69c0b62c0d66a8ec9f16315f870b8b0f476 100644
+index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..34787996edb654674f89af147928deaa8f9367a8 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 @@ -36,6 +36,8 @@
@@ -11,7 +11,51 @@ index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..0196c69c0b62c0d66a8ec9f16315f870
  #include "content/public/browser/web_contents.h"
  #include "skia/ext/image_operations.h"
  #include "ui/base/l10n/l10n_util.h"
-@@ -654,6 +656,11 @@ void BrowserFrameViewWin::PaintTitlebar(gfx::Canvas* canvas) const {
+@@ -141,7 +143,9 @@ BrowserLayoutParams BrowserFrameViewWin::GetBrowserLayoutParams() const {
+   // In some cases, the top of the client area is moved down, but slightly
+   // overlaps the bottom of the caption container. In that case, don't count
+   // the caption buttons in the exclusion area.
+-  if (top < caption.bottom() - 2) {
++  // Compass: nor while they auto-hide; they show over the page.
++  if (top < caption.bottom() - 2 &&
++      !compass::IsTitleBarAutoHidden(GetBrowserView())) {
+     if (CaptionButtonsOnLeadingEdge()) {
+       params.leading_exclusion.content =
+           gfx::SizeF(caption.right(), caption.bottom() - top);
+@@ -324,6 +328,21 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
+     }
+   }
+ 
++  // Compass: auto-hidden caption buttons show over the page, whose hit test
++  // would take them (compass/browser/ui/views/frame/window_frame.h).
++  if (compass::IsTitleBarAutoHidden(GetBrowserView()) &&
++      caption_button_container_->GetVisible()) {
++    const gfx::Point container_point =
++        ConvertPointToTarget(parent(), caption_button_container_, point);
++    if (caption_button_container_->HitTestPoint(container_point)) {
++      const int hit_test_result =
++          caption_button_container_->NonClientHitTest(container_point);
++      if (hit_test_result != HTNOWHERE) {
++        return hit_test_result;
++      }
++    }
++  }
++
+   if (frame_component != HTNOWHERE) {
+     if (is_fullscreen_with_overlay) {
+       return HTCLIENT;
+@@ -342,7 +361,9 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
+   // Then see if the point is within any of the window controls.
+   const gfx::Point local_point =
+       ConvertPointToTarget(parent(), caption_button_container_, point);
+-  if (caption_button_container_->HitTestPoint(local_point)) {
++  // Compass: not while they're hidden.
++  if (caption_button_container_->GetVisible() &&
++      caption_button_container_->HitTestPoint(local_point)) {
+     const int hit_test_result =
+         caption_button_container_->NonClientHitTest(local_point);
+     if (hit_test_result != HTNOWHERE) {
+@@ -654,6 +675,11 @@ void BrowserFrameViewWin::PaintTitlebar(gfx::Canvas* canvas) const {
                 TopAreaHeight(false) + info.tabstrip_preferred_height);
    const gfx::Rect titlebar_rect = gfx::ToEnclosingRect(
        gfx::RectF(0, y, width() * scale, titlebar_height * scale - y));
@@ -23,7 +67,18 @@ index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..0196c69c0b62c0d66a8ec9f16315f870
    // Paint the titlebar first so we have a background if an area isn't covered
    // by the theme image.
    flags.setColor(titlebar_color);
-@@ -734,10 +741,16 @@ void BrowserFrameViewWin::LayoutCaptionButtons() {
+@@ -727,17 +753,25 @@ void BrowserFrameViewWin::LayoutTitleBar() {
+ void BrowserFrameViewWin::LayoutCaptionButtons() {
+   TRACE_EVENT0("views.frame", "BrowserFrameViewWin::LayoutCaptionButtons");
+ 
++  // Compass: hidden while they auto-hide and the pointer is away.
+   caption_button_container_->SetVisible(
+-      !browser_widget()->IsFullscreen() ||
+-      GetBrowserView()->IsWindowControlsOverlayEnabled());
++      (!browser_widget()->IsFullscreen() ||
++       GetBrowserView()->IsWindowControlsOverlayEnabled()) &&
++      compass::AreCaptionButtonsShown(GetBrowserView()));
+ 
    const gfx::Size preferred_size =
        caption_button_container_->GetPreferredSize();
  

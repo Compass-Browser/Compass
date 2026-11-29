@@ -178,6 +178,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_APPEARANCE" desc="Title of the General pane's group of appearance settings.">
     Appearance
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR" desc="Windows setting: hide the strip with the window's minimize, maximize and close buttons above the page until the pointer reaches the window's top edge.">
+    Auto-hide the title bar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL" desc="Explains the auto-hide title bar setting.">
+    The page goes up to the top of the window. Point at the top edge to show the minimize, maximize and close buttons.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BLURB" desc="Description under the General pane's title.">
     How Compass opens, searches, downloads and shows pages.
   </message>

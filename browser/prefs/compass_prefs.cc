@@ -23,6 +23,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
       base::ListValue().Append(prefs::kDevModeDefaultHost));
   registry->RegisterBooleanPref(prefs::kTabPreviewsEnabled, true);
   registry->RegisterBooleanPref(prefs::kCtrlTabRecent, true);
+  registry->RegisterBooleanPref(prefs::kAutoHideTitleBar, false);
   registry->RegisterDictionaryPref(prefs::kTabPreviewPlugins);
   claude::prefs::RegisterProfilePrefs(registry);
   // Sharing: "Your name for sharing" (compass::rooms::kDisplayNamePref,

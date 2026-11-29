@@ -8,6 +8,10 @@
 
 import {i18n} from '../i18n.js';
 
+// Rows only Windows has: the title bar's auto-hiding (macOS has its traffic
+// lights in the sidebar).
+export const IS_WINDOWS = navigator.userAgent.includes('Windows');
+
 // A row inside a section's element that search can take you to (the
 // element marks it with data-row).
 export interface SearchRow {
@@ -133,6 +137,11 @@ export const PANES: Pane[] = [
           label: i18n('settingsWindowSearchPipOnLeavingWindow'),
           keywords: 'video call pip'
         },
+        ...(IS_WINDOWS ? [{
+          id: 'autoHideTitleBar',
+          label: i18n('generalPaneAutoHideTitleBar'),
+          keywords: 'window buttons minimize maximize close caption'
+        }] : []),
       ],
     }],
     groups: [],

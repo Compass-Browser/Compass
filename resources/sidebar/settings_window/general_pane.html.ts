@@ -7,7 +7,8 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE} from './general_pane.js';
+import {IS_WINDOWS} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
   // clang-format off
@@ -217,6 +218,23 @@ ${this.isView_('fonts') ? html`
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
+    ${IS_WINDOWS ? html`
+    <label class="row control-row" data-row="autoHideTitleBar">
+      <span class="tile" data-color="slate">
+        <compass-settings-icon name="titlebar"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneAutoHideTitleBar')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneAutoHideTitleBarDetail')}
+        </span>
+      </span>
+      <input type="checkbox" class="switch"
+          data-pref="${PREF_AUTO_HIDE_TITLE_BAR}"
+          .checked="${this.getBool_(PREF_AUTO_HIDE_TITLE_BAR)}"
+          ?disabled="${this.isEnforced_(PREF_AUTO_HIDE_TITLE_BAR)}"
+          @change="${this.onSwitchChange_}">
+    </label>` : nothing}
   </div>
 </section>
 
