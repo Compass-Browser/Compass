@@ -416,13 +416,18 @@ void TabStripBridge::OnTabStripModelChanged(
   if (selection.active_tab_changed()) {
     // Auto-archive counts from when an entry was last on screen: the one the
     // window leaves was shown until now. A new tab gets its node, and a time,
-    // below.
+    // below. Favorites get one too: Ctrl+Tab's recent order goes by it.
     const base::Time now = base::Time::Now();
     for (const tabs::TabInterface* tab :
          {selection.old_tab.get(), selection.new_tab.get()}) {
       SidebarNode* node = tab ? GetShownNode(tab) : nullptr;
-      if (node && space_model_->Contains(node)) {
+      if (!node) {
+        continue;
+      }
+      if (space_model_->Contains(node)) {
         space_model_->SetLastActive(node, now);
+      } else if (favorites_->Contains(node)) {
+        favorites_->SetLastActive(node, now);
       }
     }
   }

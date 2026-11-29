@@ -2647,6 +2647,36 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, RecentTabsSwitcherTap) {
   EXPECT_FALSE(HandleTabSwitcherCommand(browser(), IDC_CYCLE_TO_NEXT_TAB));
 }
 
+// A favorite shown in the window counts as recently used: Ctrl+Tab goes back
+// to it like any other tab.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, RecentTabsSwitcherFavorite) {
+  ASSERT_NO_FATAL_FAILURE(OpenThreeTabs(browser(), sidebar_contents()));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& space = features->space_model();
+  SpaceModel& favorites = features->service().space_list().favorites();
+  SidebarNode* one = space.today_root()->children()[0].get();
+  SidebarNode* three = space.today_root()->children()[2].get();
+  ASSERT_EQ(one->title(), u"One");
+  MoveEntry(browser()->GetProfile(), one, favorites, favorites.pinned_root(),
+            0);
+  ASSERT_EQ(favorites.pinned_root()->children().size(), 1u);
+  SidebarNode* fav = favorites.pinned_root()->children()[0].get();
+  // Never shown as a favorite yet.
+  favorites.SetLastActive(fav, base::Time());
+
+  TabStripModel* tabs = browser()->tab_strip_model();
+  TabStripBridge& bridge = features->tab_strip_bridge();
+  ASSERT_TRUE(bridge.GetTab(fav));
+  ASSERT_TRUE(bridge.GetTab(three));
+  // Shown: the favorite, then Three.
+  tabs->ActivateTabAt(tabs->GetIndexOfTab(bridge.GetTab(fav)));
+  EXPECT_FALSE(fav->last_active().is_null());
+  tabs->ActivateTabAt(tabs->GetIndexOfTab(bridge.GetTab(three)));
+
+  ASSERT_TRUE(chrome::ExecuteCommand(browser(), IDC_CYCLE_TO_NEXT_TAB));
+  EXPECT_EQ(tabs->GetActiveTab(), bridge.GetTab(fav));
+}
+
 // Held, Ctrl+Tab shows cards; Tab moves along them, releasing Ctrl switches
 // to the picked one, Esc stays.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, RecentTabsSwitcherCards) {
