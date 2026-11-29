@@ -27,6 +27,7 @@
 #include "compass/browser/ui/views/bubble_look.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_bubble_hooks.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_library_view.h"
+#include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/base/class_property.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -169,8 +170,14 @@ void ShowBubble(views::ViewTracker* browser_view_tracker,
   }
   BrowserWindowInterface* browser = browser_view->browser();
   if (!anchor.has_value()) {
-    chrome::ShowDownloads(browser);
-    return;
+    // No downloads button: site info, while the sidebar header shows the
+    // downloads there (command-bar.md, "Toolbar actions in site info").
+    SidebarHeader* header = SidebarHeader::From(browser);
+    if (!header || !header->ShowsToolbarActionsInSiteInfo()) {
+      chrome::ShowDownloads(browser);
+      return;
+    }
+    anchor = views::BubbleAnchor(header->GetSiteInfoAnchorView());
   }
 
   auto delegate = std::make_unique<views::BubbleDialogDelegate>(

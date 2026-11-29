@@ -64,6 +64,7 @@
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "compass/browser/ui/send_tab/send_to_devices.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/send_tab_to_self/entry_point_display_reason.h"
@@ -156,7 +157,6 @@ sidebar::mojom::NodeType ToMojoType(SidebarNode::Type type) {
   }
 }
 
-send_tab_to_self::SendTabToSelfModel* g_send_tab_model_for_testing = nullptr;
 
 // A node's context menu. Commands go to the handler by the node's ID, so a
 // node that's gone by then is left alone.
@@ -1411,51 +1411,19 @@ void SidebarPageHandler::SendSwipe(sidebar::mojom::SwipePhase phase,
 // static
 void SidebarPageHandler::SetSendTabModelForTesting(
     send_tab_to_self::SendTabToSelfModel* model) {
-  g_send_tab_model_for_testing = model;
-}
-
-send_tab_to_self::SendTabToSelfModel* SidebarPageHandler::send_tab_model() {
-  if (g_send_tab_model_for_testing) {
-    return g_send_tab_model_for_testing;
-  }
-  send_tab_to_self::SendTabToSelfSyncService* service =
-      SendTabToSelfSyncServiceFactory::GetForProfile(browser_->GetProfile());
-  return service ? service->GetSendTabToSelfModel() : nullptr;
+  send_to_devices::SetModelForTesting(model);
 }
 
 std::vector<syncer::RemoteDeviceInfo>
 SidebarPageHandler::GetSendTargets(const GURL& url) {
-  if (!send_tab_to_self::SendTabToSelfEntry::IsValidUrl(url)) {
-    return {};
-  }
-  if (!g_send_tab_model_for_testing) {
-    // Sync must offer it: the chain is on and some other device takes tabs.
-    send_tab_to_self::SendTabToSelfSyncService* service =
-        SendTabToSelfSyncServiceFactory::GetForProfile(browser_->GetProfile());
-    if (!service || service->GetEntryPointDisplayReason(url) !=
-                        send_tab_to_self::EntryPointDisplayReason::
-                            kOfferFeature) {
-      return {};
-    }
-  }
-  send_tab_to_self::SendTabToSelfModel* model = send_tab_model();
-  if (!model) {
-    return {};
-  }
-  std::vector<syncer::RemoteDeviceInfo> devices =
-      model->GetTargetDeviceInfoSortedList();
-  if (devices.size() > kMaxSendTargets) {
-    devices.resize(kMaxSendTargets);
-  }
-  return devices;
+  return send_to_devices::GetTargets(browser_->GetProfile(), url);
 }
 
 void SidebarPageHandler::SendNodeToDevice(
     const std::string& id,
     const syncer::RemoteDeviceInfo& device) {
   SidebarNode* node = FindNode(id);
-  send_tab_to_self::SendTabToSelfModel* model = send_tab_model();
-  if (!node || node->type() != SidebarNode::Type::kTab || !model) {
+  if (!node || node->type() != SidebarNode::Type::kTab) {
     return;
   }
   // The live tab's title if it has one, else the saved one.
@@ -1464,16 +1432,10 @@ void SidebarPageHandler::SendNodeToDevice(
     title = tab->GetContents()->GetTitle();
   }
   // The window's page shows the toast.
-  base::WeakPtr<content::WebContents> shown;
-  if (tabs::TabInterface* active = tab_strip_model()->GetActiveTab()) {
-    shown = active->GetContents()->GetWeakPtr();
-  }
-  model->SendEntry(
-      node->url(), base::UTF16ToUTF8(title), device.cache_guid,
-      send_tab_to_self::PageContext(), send_tab_to_self::NavigationHistory(),
-      base::BindOnce(&send_tab_to_self::OnSendTabToDeviceComplete, shown,
-                     device.device_name, device.form_factor),
-      send_tab_to_self::ShareEntryPoint::kTabMenu);
+  tabs::TabInterface* active = tab_strip_model()->GetActiveTab();
+  send_to_devices::Send(browser_->GetProfile(), node->url(), title, device,
+                        active ? active->GetContents() : nullptr,
+                        send_tab_to_self::ShareEntryPoint::kTabMenu);
 }
 
 void SidebarPageHandler::OnNodeAdded(const SidebarNode& node) {

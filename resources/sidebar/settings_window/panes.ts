@@ -137,6 +137,11 @@ export const PANES: Pane[] = [
           label: i18n('settingsWindowSearchPipOnLeavingWindow'),
           keywords: 'video call pip'
         },
+        {
+          id: 'toolbarActionsInSiteInfo',
+          label: i18n('generalPaneToolbarActionsInSiteInfo'),
+          keywords: 'extensions downloads toolbar compact site info'
+        },
         ...(IS_WINDOWS ? [{
           id: 'autoHideTitleBar',
           label: i18n('generalPaneAutoHideTitleBar'),

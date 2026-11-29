@@ -1,17 +1,27 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_main_view.cc b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-index c479b2de38e5a54bdee7aa43001b6b26875246b9..87b3abdd9c8ff648cab8a02ddd86450b7df0e297 100644
+index c479b2de38e5a54bdee7aa43001b6b26875246b9..7a555750319ecf99f79d5d0685fd2e81b9f064c3 100644
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-@@ -28,6 +28,8 @@
+@@ -28,6 +28,9 @@
  #include "chrome/browser/ui/views/page_info/page_info_view_factory.h"
  #include "chrome/browser/ui/views/page_info/permission_toggle_row_view.h"
  #include "chrome/browser/ui/views/page_info/star_rating_view.h"
 +#include "compass/browser/ui/views/adblock/adblock_page_info.h"
 +#include "compass/browser/ui/views/dev_mode/dev_mode_page_info.h"
++#include "compass/browser/ui/views/site_actions/site_actions_page_info.h"
  #include "chrome/browser/ui/views/sub_apps_permission_explanation.h"
  #include "chrome/browser/vr/vr_tab_helper.h"
  #include "chrome/common/url_constants.h"
-@@ -181,6 +183,11 @@ PageInfoMainView::PageInfoMainView(
+@@ -167,6 +170,8 @@ PageInfoMainView::PageInfoMainView(
+   header_view_ = AddChildView(CreateBubbleHeaderView());
+   header_view_->SetProperty(views::kMarginsKey,
+                             gfx::Insets::TLBR(0, 0, hover_list_spacing, 0));
++  // Compass: Pin, Screenshot, Share, Copy Link, and the extensions.
++  compass::AddSiteActions(this, ui_delegate_->GetWebContents());
+ 
+ #if BUILDFLAG(IS_WIN) && BUILDFLAG(ENABLE_VR)
+   page_feature_info_view_ = AddChildView(std::make_unique<views::View>());
+@@ -181,6 +186,11 @@ PageInfoMainView::PageInfoMainView(
    SetProperty(views::kElementIdentifierKey, kMainLayoutElementId);
  
    site_settings_view_ = AddChildView(CreateContainerView());

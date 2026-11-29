@@ -26,6 +26,27 @@
   <message name="IDS_COMPASS_SIDEBAR_HEADER_PILL_TOOLTIP" desc="Tooltip of the address pill at the top of the sidebar, which opens the command bar to edit the URL or search.">
     Show URL and search
   </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_SCREENSHOT" desc="Tooltip of a tile in the site information popup that starts taking a screenshot of part or all of the page.">
+    Capture screenshot
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_SHARE" desc="Tooltip of a tile in the site information popup that opens a menu of ways to share the page (send to your devices, QR code, cast, save).">
+    Share
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_SEND_TO_DEVICE" desc="macOS: an entry of the system's share menu, opened from the site information popup, that sends the page to one of the user's devices over Compass sync. The device's name, for example &quot;Matteo's iPhone&quot;.">
+    Send to <ph name="DEVICE_NAME">$1<ex>iPhone</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_QR_CODE" desc="An entry of the Share menu opened from the site information popup: shows a QR code of the page's address.">
+    Create QR code
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_TOOLBAR_BUTTON" desc="Tooltip of the button at the left of the sidebar's address pill on the new tab page, where there's no site information: it opens the extensions and downloads.">
+    Extensions and downloads
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_COPY_LINK" desc="Tooltip of a tile in the site information popup that copies the page's address.">
+    Copy link
+  </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_EXTENSIONS" desc="Caption above the browser extensions' buttons (and the downloads button) in the site information popup.">
+    Extensions
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_HEADER_SITE_INFO" desc="Tooltip of the site information button in the sidebar&#x27;s address pill.">
     View site information
   </message>

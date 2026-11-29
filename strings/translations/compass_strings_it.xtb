@@ -208,6 +208,7 @@
 <translation id="1900009374156946889"><ph name="APP_NAME"/> è un’app su questo computer che usa gli strumenti per l’AI di Compass. Se la autorizzi, può leggere le tue schede, acquisire screenshot, leggerne le console, eseguire JavaScript e fare clic e digitare al loro interno, con i tuoi accessi. Autorizza solo le app di cui ti fidi.</translation>
 <translation id="1908398290276771083">Apre le impostazioni del computer</translation>
 <translation id="1917307966674867720">Fai di nuovo clic per chiudere</translation>
+<translation id="191886777375280620">Acquisisci screenshot</translation>
 <translation id="1919008675977575793">Server</translation>
 <translation id="1919345977826869612">Annunci</translation>
 <translation id="1927361490026254413">Apple Intelligence non è disponibile qui.</translation>
@@ -1061,6 +1062,7 @@
 <translation id="6293240046911486958">Nessuna lingua scaricata.</translation>
 <translation id="6295613096702030863">Il tuo nome per la condivisione</translation>
 <translation id="6302661287897119265">Filtra</translation>
+<translation id="6303333347968140940">Estensioni e download</translation>
 <translation id="6303506280465011146">Ricerca di “<ph name="QUERY"/>”</translation>
 <translation id="6307720725257444819">Preferiti</translation>
 <translation id="6309212483627290550">Attività</translation>
@@ -1186,6 +1188,7 @@
 <translation id="6851457456196773884">Non aggiunto.</translation>
 <translation id="6853250344468412131">Authorization: Bearer (gateway)</translation>
 <translation id="6856135844421956020">Fai clic su una scorciatoia, poi premi i tasti che vuoi. Esc annulla, Canc la lascia senza scorciatoia.</translation>
+<translation id="6865059195526588487">Estensioni e download nelle informazioni sul sito</translation>
 <translation id="6865313869410766144">Dati della compilazione automatica</translation>
 <translation id="6868206169573555318">Riavvia per aggiornare</translation>
 <translation id="6871388638506828478">Nome di <ph name="PROFILE_NAME"/></translation>
@@ -1497,6 +1500,7 @@
 <translation id="830247782007612376">Invita altre persone in questo Easel. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografato end-to-end: il tuo server di sincronizzazione non può leggerlo.</translation>
 <translation id="8308024039615003152">Prato</translation>
 <translation id="830868413617744215">Beta</translation>
+<translation id="8316618172731049784">Invia a <ph name="DEVICE_NAME"/></translation>
 <translation id="8317831860107453716">Qualsiasi numero di persone</translation>
 <translation id="8318708350188170959">Salva nuovi file</translation>
 <translation id="8329391358793414637">Importa un altro browser</translation>
@@ -1627,6 +1631,7 @@
 <translation id="9022960397079651925">Salva file…</translation>
 <translation id="9023999686706355812">Elimina elementi da questo sito…</translation>
 <translation id="9024402680736796789">Creato con una versione più recente di Compass</translation>
+<translation id="90248473525993402">Lascia più spazio nella barra laterale. Fai clic sull’icona a sinistra dell’indirizzo per usarli.</translation>
 <translation id="9025712724764615808">Alcuni siti potrebbero caricarsi più lentamente la prossima volta.</translation>
 <translation id="9029929042460528792">Unione completata</translation>
 <translation id="9030118611786831005">Il server di sincronizzazione sta rallentando questo dispositivo (troppi dispositivi nella catena o troppe richieste). Compass riproverà da solo.</translation>
@@ -1674,6 +1679,7 @@
 <translation id="932327136139879170">Casa</translation>
 <translation id="934621439145216398">Sposta nello spazio</translation>
 <translation id="939736085109172342">Nuova cartella</translation>
+<translation id="948276827484905248">Crea codice QR</translation>
 <translation id="953528549361617206">La pagina ha smesso di funzionare durante il caricamento.</translation>
 <translation id="96982639703746113">Legge</translation>
 <translation id="970001844932067105">Digitala nella barra dei comandi per cercare su quel sito.</translation>

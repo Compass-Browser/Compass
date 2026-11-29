@@ -10,6 +10,7 @@
 
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "base/functional/function_ref.h"
 #include "base/threading/thread_restrictions.h"
 #include "base/test/bind.h"
@@ -29,6 +30,7 @@
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
+#include "chrome/browser/ui/views/extensions/extension_popup.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
@@ -56,11 +58,15 @@
 #include "extensions/common/extension.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/bubble_look.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/ui/views/site_actions/site_actions_view.h"
+#include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/metrics_proto/omnibox_input_type.pb.h"
@@ -180,7 +186,14 @@ class SidebarHeaderBrowserTest : public InProcessBrowserTest {
     InProcessBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
     ASSERT_TRUE(embedded_test_server()->Start());
+    // The extensions and downloads in their row under the pill, as profiles
+    // from before the setting have them. SidebarHeaderSiteActionsBrowserTest
+    // puts them in site info.
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        prefs::kToolbarActionsInSiteInfo, ToolbarActionsInSiteInfo());
   }
+
+  virtual bool ToolbarActionsInSiteInfo() const { return false; }
 
   views::View* browser_view() {
     return BrowserView::GetBrowserViewForBrowser(browser());
@@ -882,6 +895,290 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FocusMenuBarFocusesTheAppMenu) 
   EXPECT_TRUE(header()->Contains(app_menu));
   chrome::ExecuteCommand(browser(), IDC_FOCUS_MENU_BAR);
   EXPECT_FALSE(app_menu->HasFocus());
+}
+
+// The page info bubble of the active tab, once open.
+views::BubbleDialogDelegateView* OpenPageInfo(BrowserWindowInterface* browser,
+                                              SidebarHeader* header) {
+  views::ImageButton* site_info = header->site_info_button_for_testing();
+  views::View* root = BrowserView::GetBrowserViewForBrowser(browser);
+  if (!RunUntilLaidOut(root, [&] { return site_info->IsDrawn(); })) {
+    return nullptr;
+  }
+  Click(site_info);
+  content::WebContents* contents =
+      browser->GetTabStripModel()->GetActiveWebContents();
+  if (!base::test::RunUntil([&] {
+        return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+      })) {
+    return nullptr;
+  }
+  return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+}
+
+// Profiles from before the setting keep the row, but site info has the
+// actions all the same, without the extensions.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, SiteInfoHasActions) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* actions = FindDescendant<SiteActionsView>(bubble);
+  ASSERT_TRUE(actions);
+  for (ui::ElementIdentifier id :
+       {SiteActionsView::kPinTileElementId,
+        SiteActionsView::kScreenshotTileElementId,
+        SiteActionsView::kShareTileElementId,
+        SiteActionsView::kCopyLinkTileElementId}) {
+    EXPECT_TRUE(FindByElementId(actions, id));
+  }
+  EXPECT_TRUE(actions->GetToolbarActionTilesForTesting().empty());
+  // Uncarded: under the header, its tiles are the cards.
+  EXPECT_FALSE(actions->GetBackground());
+}
+
+// The extensions and downloads in site info (prefs::kToolbarActionsInSiteInfo,
+// a new profile's default).
+class SidebarHeaderSiteActionsBrowserTest : public SidebarHeaderBrowserTest {
+ protected:
+  bool ToolbarActionsInSiteInfo() const override { return true; }
+
+  // An unpacked extension with an action and a popup.
+  const extensions::Extension* LoadPopupExtension() {
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    EXPECT_TRUE(dir_.CreateUniqueTempDir());
+    EXPECT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("manifest.json"), R"({
+      "name": "Popup", "version": "1", "manifest_version": 3,
+      "action": {"default_popup": "popup.html"}
+    })"));
+    EXPECT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("popup.html"),
+                                "<p>Popup</p>"));
+    extension_ = extensions::ChromeTestExtensionLoader(browser()->GetProfile())
+                     .LoadExtension(dir_.GetPath());
+    return extension_.get();
+  }
+
+  base::ScopedTempDir dir_;
+  scoped_refptr<const extensions::Extension> extension_;
+};
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, NoRowUnderThePill) {
+  views::View* pill = header()->pill_for_testing();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return pill->IsDrawn(); }));
+  // Held, but not drawn: the header ends under the pill.
+  EXPECT_TRUE(header()->ShowsToolbarActionsInSiteInfo());
+  for (views::View* view : {toolbar_controls()[0], toolbar_controls()[1]}) {
+    ASSERT_TRUE(view);
+    EXPECT_TRUE(header()->Contains(view));
+    EXPECT_FALSE(view->IsDrawn());
+  }
+  const int compact_height = header()->height();
+
+  // Turned off in settings, the row comes back (downloads, pinned; the
+  // extensions hide without any).
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kToolbarActionsInSiteInfo, false);
+  EXPECT_FALSE(header()->ShowsToolbarActionsInSiteInfo());
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return toolbar_controls()[0]->IsDrawn() || toolbar_controls()[1]->IsDrawn();
+  }));
+  EXPECT_GT(header()->height(), compact_height);
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       HiddenActionsBubblesAnchorToSiteInfo) {
+  views::ImageButton* site_info = header()->site_info_button_for_testing();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return site_info->IsDrawn(); }));
+  // As the extensions menu, an extension's popup or the downloads bubble
+  // anchor to their hidden buttons.
+  views::Button* button = FindButton(toolbar_controls()[0]);
+  ASSERT_TRUE(button);
+  TestBubble bubble(button, views::BubbleBorder::TOP_RIGHT);
+  EXPECT_EQ(bubble.delegate->GetAnchorView(), site_info);
+  EXPECT_EQ(bubble.delegate->arrow(), views::BubbleBorder::TOP_LEFT);
+
+  // The new tab page has no page info, but site info stays for them.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("about:blank")));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return site_info->IsDrawn(); }));
+  TestBubble on_new_tab(button, views::BubbleBorder::TOP_RIGHT);
+  EXPECT_EQ(on_new_tab.delegate->GetAnchorView(), site_info);
+}
+
+// Where there's no site, site info opens the extensions and downloads
+// alone; turned off, it's gone there.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       NewTabPageOpensTheExtensions) {
+  views::ImageButton* site_info = header()->site_info_button_for_testing();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("about:blank")));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return site_info->IsDrawn(); }));
+  Click(site_info);
+  SiteActionsView* actions = nullptr;
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(
+             browser_view()->GetWidget()->GetNativeView())) {
+      if (widget->IsVisible() && widget->GetContentsView()) {
+        actions = FindDescendant<SiteActionsView>(widget->GetContentsView());
+        if (actions) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }));
+  // No page: no Pin, Share... only the extensions grid, ending with the menu.
+  EXPECT_FALSE(FindByElementId(actions, SiteActionsView::kPinTileElementId));
+  std::vector<views::Button*> tiles = actions->GetToolbarActionTilesForTesting();
+  ASSERT_FALSE(tiles.empty());
+  EXPECT_EQ(tiles.back()->GetProperty(views::kElementIdentifierKey),
+            SiteActionsView::kExtensionsMenuTileElementId);
+  actions->GetWidget()->CloseNow();
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kToolbarActionsInSiteInfo, false);
+  EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] { return !site_info->GetVisible(); }));
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       SiteInfoListsTheExtensions) {
+  const extensions::Extension* extension = LoadPopupExtension();
+  ASSERT_TRUE(extension);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* actions = FindDescendant<SiteActionsView>(bubble);
+  ASSERT_TRUE(actions);
+  // Downloads, the extension, then the extensions menu.
+  std::vector<views::Button*> tiles = actions->GetToolbarActionTilesForTesting();
+  ASSERT_GE(tiles.size(), 3u);
+  EXPECT_EQ(tiles.front()->GetProperty(views::kElementIdentifierKey),
+            SiteActionsView::kDownloadsTileElementId);
+  EXPECT_EQ(tiles.back()->GetProperty(views::kElementIdentifierKey),
+            SiteActionsView::kExtensionsMenuTileElementId);
+  auto it = std::ranges::find_if(tiles, [](views::Button* tile) {
+    return tile->GetTooltipText().find(u"Popup") != std::u16string::npos;
+  });
+  ASSERT_NE(it, tiles.end());
+
+  // The extension's popup opens, pointing at site info, and the popup closes.
+  Click(*it);
+  views::ImageButton* site_info = header()->site_info_button_for_testing();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    ExtensionPopup* popup = ExtensionPopup::last_popup_for_testing();
+    return popup && popup->GetWidget() && popup->GetWidget()->IsVisible();
+  }));
+  EXPECT_EQ(ExtensionPopup::last_popup_for_testing()->GetAnchorView(),
+            site_info);
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+}
+
+// Downloads is always there, and with no downloads opens the folders'
+// tabs, pointing at site info.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       DownloadsTileOpensTheDownloads) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* downloads = views::Button::AsButton(FindByElementId(
+      bubble->GetContentsView(), SiteActionsView::kDownloadsTileElementId));
+  ASSERT_TRUE(downloads);
+  Click(downloads);
+  views::View* site_info = header()->site_info_button_for_testing();
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(
+             browser_view()->GetWidget()->GetNativeView())) {
+      views::BubbleDialogDelegate* delegate =
+          widget->widget_delegate()
+              ? widget->widget_delegate()->AsBubbleDialogDelegate()
+              : nullptr;
+      if (widget->IsVisible() && delegate &&
+          delegate->GetAnchorView() == site_info &&
+          !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(
+              browser()->tab_strip_model()->GetActiveWebContents())) {
+        return true;
+      }
+    }
+    return false;
+  }));
+  // A bubble, not chrome://downloads.
+  EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       ExtensionsMenuTileOpensTheMenu) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* menu_tile = views::Button::AsButton(
+      FindByElementId(bubble->GetContentsView(),
+                      SiteActionsView::kExtensionsMenuTileElementId));
+  ASSERT_TRUE(menu_tile);
+  Click(menu_tile);
+  // The menu, a bubble pointing at site info; the popup closed.
+  views::View* site_info = header()->site_info_button_for_testing();
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    if (PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents)) {
+      return false;
+    }
+    for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(
+             browser_view()->GetWidget()->GetNativeView())) {
+      views::BubbleDialogDelegate* bubble =
+          widget->widget_delegate()
+              ? widget->widget_delegate()->AsBubbleDialogDelegate()
+              : nullptr;
+      if (widget->IsVisible() && bubble &&
+          bubble->GetAnchorView() == site_info) {
+        return true;
+      }
+    }
+    return false;
+  }));
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  ASSERT_TRUE(features && features->has_tab_strip_bridge());
+  auto active_node = [&] {
+    return features->tab_strip_bridge().GetNode(
+        browser()->GetActiveTabInterface());
+  };
+  ASSERT_TRUE(active_node());
+  ASSERT_FALSE(features->space_model().pinned_root()->Contains(active_node()));
+
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* pin = views::Button::AsButton(FindByElementId(
+      bubble->GetContentsView(), SiteActionsView::kPinTileElementId));
+  ASSERT_TRUE(pin);
+  ASSERT_TRUE(pin->GetEnabled());
+  Click(pin);
+  EXPECT_TRUE(features->space_model().pinned_root()->Contains(active_node()));
+
+  // Again: Unpin.
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+  bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  pin = views::Button::AsButton(FindByElementId(
+      bubble->GetContentsView(), SiteActionsView::kPinTileElementId));
+  ASSERT_TRUE(pin);
+  Click(pin);
+  EXPECT_FALSE(features->space_model().pinned_root()->Contains(active_node()));
 }
 
 // Animated, as in the app: the extensions container animates its size.

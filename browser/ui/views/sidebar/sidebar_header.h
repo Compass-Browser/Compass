@@ -12,12 +12,14 @@
 
 #include "base/callback_list.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "chrome/browser/command_observer.h"
 #include "chrome/browser/ui/content_settings/content_setting_image_view_delegate.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
 #include "chrome/browser/ui/views/location_bar/icon_label_bubble_view.h"
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "ui/base/interaction/element_identifier.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
@@ -30,6 +32,8 @@
 class BackForwardButton;
 class BrowserWindowInterface;
 class ExpandOnHoverLock;
+class ExtensionsToolbarDesktop;
+class PinnedToolbarActionsContainer;
 class ReloadButton;
 class ToolbarView;
 class WebAppContentSettingsContainer;
@@ -58,6 +62,7 @@ namespace compass {
 
 class TranslateContextMenu;
 class TranslatePillMenu;
+struct SiteActionsBubble;
 
 // The vertical tab strip region's top: upstream's row (traffic lights,
 // collapse button, combo button) plus back, forward and reload at the row's
@@ -68,7 +73,10 @@ class TranslatePillMenu;
 // pinned actions and app menu, and the toolbar is hidden. Collapsed, only the
 // app menu and the content setting icons show, and a bubble that
 // anchors to the extensions or pinned actions expands the sidebar until it
-// closes. See docs/design/command-bar.md, "Slice 2" and "Slice 3".
+// closes. See docs/design/command-bar.md, "Slice 2" and "Slice 3". With
+// prefs::kToolbarActionsInSiteInfo, the extensions and pinned actions are
+// held but not shown: the site information popup lists them ("Toolbar
+// actions in site info").
 class SidebarHeader : public VerticalTabStripTopContainer,
                       public gfx::AnimationDelegate,
                       public CommandObserver,
@@ -100,6 +108,21 @@ class SidebarHeader : public VerticalTabStripTopContainer,
 
   // Whether the toolbar's controls are here, so the toolbar is hidden.
   bool HoldsToolbarControls() const { return !moved_views_.empty(); }
+
+  // Whether the extensions and pinned actions (downloads among them) are
+  // held here but shown in the site information popup instead of a row under
+  // the pill (prefs::kToolbarActionsInSiteInfo).
+  bool ShowsToolbarActionsInSiteInfo() const;
+  // The toolbar's extensions and pinned actions while they're here, else
+  // null.
+  ExtensionsToolbarDesktop* GetExtensionsToolbar();
+  PinnedToolbarActionsContainer* GetPinnedToolbarActions();
+  // Whether |view| is in the extensions or pinned actions while they're in
+  // site info, so a bubble anchored to it would point at nothing.
+  bool IsInHiddenToolbarActions(const views::View* view) const;
+  // Where those bubbles go (an extension's popup, the extensions menu, the
+  // downloads bubble): the site info button, else the pill.
+  views::View* GetSiteInfoAnchorView();
 
   // Where bubbles go that upstream anchors to the hidden toolbar: the pill,
   // also while the sidebar is collapsed (see UpdateExpandLock()).
@@ -150,6 +173,10 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   WebAppContentSettingsContainer* content_settings_for_testing() {
     return content_settings_;
   }
+  // The downloads' progress the site info button shows while the toolbar
+  // actions are in site info: 0 to 1, -1 while the size isn't known, none
+  // without downloads in progress.
+  std::optional<double> download_progress_for_testing() const;
 
   // VerticalTabStripTopContainer:
   views::ProposedLayout CalculateProposedLayout(
@@ -185,6 +212,9 @@ class SidebarHeader : public VerticalTabStripTopContainer,
       override;
 
  private:
+  class DownloadProgress;
+  class ProgressRing;
+
   // A toolbar view held here, and where it was in the toolbar.
   struct MovedView {
     raw_ptr<views::View> view;
@@ -204,6 +234,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   void TakeToolbarControls();
   void ReturnToolbarControls();
   void OnModeChanged(tabs::VerticalTabStripStateController* controller);
+  // prefs::kToolbarActionsInSiteInfo changed.
+  void OnToolbarActionsPlacementChanged();
+  // Shows the downloads' progress around the site info button while the
+  // toolbar actions are in site info (the downloads button isn't drawn).
+  void UpdateDownloadRing();
 
   // Watches the header's buttons, minus those under |removed| (a subtree
   // about to leave it).
@@ -259,7 +294,10 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // Whether the Reader button shows, and whether the tab is in Reader.
   bool show_reader_ = false;
   bool reader_showing_ = false;
-  // Whether the active tab has page info to show.
+  // Whether the active tab has page info to show, and whether the site
+  // info button shows: also without page info while it holds the
+  // extensions and downloads.
+  bool has_page_info_ = false;
   bool show_site_info_ = false;
   // Hold the toolbar's views while they are here. The layout shows and hides
   // the slots, so upstream keeps control of the views' own visibility.
@@ -282,7 +320,18 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   std::vector<std::unique_ptr<WatchedButton>> watched_buttons_;
   std::unique_ptr<ExpandOnHoverLock> expand_lock_;
   base::CallbackListSubscription mode_subscription_;
+  PrefChangeRegistrar pref_change_registrar_;
+  // prefs::kToolbarActionsInSiteInfo.
+  bool toolbar_actions_in_site_info_ = false;
+  // Downloads in progress, watched while the toolbar actions are in site
+  // info; the ring is site info's background.
+  std::unique_ptr<DownloadProgress> download_progress_;
+  raw_ptr<ProgressRing> progress_ring_ = nullptr;
+  // Site info's popup without page info (ShowSiteActionsBubble()), while
+  // open.
+  std::unique_ptr<SiteActionsBubble> site_actions_bubble_;
   ui::ScopedUnownedUserData<SidebarHeader> scoped_data_holder_;
+  base::WeakPtrFactory<SidebarHeader> weak_factory_{this};
 };
 
 // Creates the region's top container: a SidebarHeader. Called from

@@ -355,7 +355,8 @@ which has members that use these views) before the vertical region.
 A button at the pill's left shows the page's security icon (the location
 bar model's `GetVectorIcon()`) and opens page info anchored to itself. It
 builds the bubble as `ShowPageInfoDialogImpl()` does, with its own anchor.
-It's hidden on the new tab page, which has no page info.
+It's hidden on the new tab page, which has no page info. With the extensions and downloads in site info (below), it shows there
+too and opens them.
 
 ### Where other bubbles go
 
@@ -489,6 +490,101 @@ it without stopping its animator, and the next frame fails
   after load).
 - The permission chip in the location bar never shows; prompts are
   bubbles under site info, and quiet prompts are icons in the pill.
+
+## Toolbar actions in site info
+
+Status: desktop, 29 November 2026. Asked for by users who want the sidebar
+for tabs: the row of extensions and downloads under the pill takes room.
+Zen puts them in its site popup; so does Compass, with a setting.
+
+### The setting
+
+"Extensions and downloads in site info" (Settings › General › Appearance;
+`compass.sidebar.toolbar_actions_in_site_info`, a profile pref, not
+synced). On for new profiles; a profile that had the row before keeps it:
+`MigrateCompassProfilePrefs()` writes the pref at the first load that finds
+it unset, true when the pref store was just created
+(`INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE`), false otherwise. A
+profile imported from Arc or another browser has its preferences before
+its first load, so it counts as an old one and keeps the row.
+
+### The header
+
+`SidebarHeader` still holds the extensions and pinned actions (their
+controllers, popups and the downloads bubble need them in the window), but
+with the setting on (`ShowsToolbarActionsInSiteInfo()`) lays their slots
+out hidden, with the width they'd have, and the header ends under the pill.
+The setting applies at once (a `PrefChangeRegistrar`).
+
+- Bubbles anchored in the hidden slots (an extension's popup, the
+  extensions menu, the downloads bubble, also the partial one a new download
+  opens) move to the site info button, else the pill
+  (`AdjustBubbleForSidebar()`, `GetSiteInfoAnchorView()`; the new tab page
+  too, below), with
+  the leading arrow, as other header bubbles.
+- While downloads are in progress, the site info button has a ring around
+  it, filled as far as they've come (a quarter while a size isn't known):
+  `SidebarHeader::DownloadProgress` watches the profile's
+  `DownloadManager` (`AllDownloadItemNotifier`), and `ProgressRing` is the
+  button's background.
+- The new tab page and an empty window have no page info, but the site
+  info button stays while the setting is on, with a sliders icon ("Extensions
+  and downloads"): it opens a popup of its own (`ShowSiteActionsBubble()`)
+  with the Extensions grid alone. Off, it's hidden there, as before.
+
+### The site information popup
+
+`compass::AddSiteActions()` (`browser/ui/views/site_actions/`), called by
+upstream's `PageInfoMainView` under its header (patch), adds a
+`SiteActionsView` for a tab of a window whose header holds the toolbar's
+controls, whatever the setting:
+
+- A row of four tiles: **Pin tab** / **Unpin tab** (the command bar's
+  move into or out of Pinned; disabled for a favorite and off the record),
+  **Capture screenshot** (screenshots.md; http, https and files),
+  **Share**, **Copy link** (`IDC_COPY_URL`, so it leaves out tracking).
+- **Share** never offers Chromium's own send-tab menu (its sign-in and
+  account wording are Google's). It offers the sidebar's "Send to Your
+  Devices" instead, over Compass sync, only when sync offers it
+  (`compass::send_to_devices`, `browser/ui/send_tab/`, shared with the
+  sidebar's tab menu: at most five devices, the toast after sending).
+  - **macOS**: the system's share picker (`NSSharingServicePicker`,
+    `share_picker_mac.mm`) for the page's URL, beside site info as the
+    popup closes: "Send to <device>" for each device and Create QR code
+    first, then the system's (AirDrop, Messages, Mail, Notes, ...). For web
+    pages and files.
+  - **Windows and Linux**: a menu: Send to Your Devices (a submenu of the
+    devices), Create QR code, Cast…, Save page as….
+- With the setting on, "Extensions": a grid of Downloads (always: with
+  no recent downloads it opens the downloads bubble's Downloads and
+  Screenshots tabs, which `downloads_bubble.cc` anchors to site info when
+  there's no downloads button; the button's own image while it shows),
+  other pinned actions that show, every extension with an action (pinned first, as the
+  extensions menu lists them; its icon with its badge, its tooltip), and the
+  extensions menu (each extension's site access, pinning, Manage). A tile
+  runs the extension's action (`ExecuteUserAction()`, as the menu's
+  entries), the pinned action's `ActionItem`, or toggles the menu, then
+  closes the popup.
+- The tiles are cards of the popup's look (`BubbleLook`), four a row;
+  `PageInfoLook` leaves the section uncarded.
+
+### Tests
+
+`CompassPrefsTest` (new profiles on, at every later start too; existing
+ones off unless turned on). `SidebarHeaderBrowserTest.SiteInfoHasActions`
+(the row of tiles without the setting); `SidebarHeaderSiteActionsBrowserTest`:
+`NoRowUnderThePill` (held, not drawn, and back when turned off),
+`HiddenActionsBubblesAnchorToSiteInfo` (site info, on the new tab page
+too), `NewTabPageOpensTheExtensions`, `DownloadsTileOpensTheDownloads`, `SiteInfoListsTheExtensions` (an extension's tile opens its popup on
+site info and closes the popup), `ExtensionsMenuTileOpensTheMenu`,
+`PinTilePinsTheTab`. The other header tests run with the setting off.
+
+### Not yet
+
+- The tiles don't follow changes while the popup is open (a badge, a new
+  download).
+- No right-click menu on an extension's tile (the extensions menu has
+  pinning and the rest).
 
 ## Slice 4: Favorites
 

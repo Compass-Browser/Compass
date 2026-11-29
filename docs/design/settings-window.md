@@ -187,7 +187,9 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
   - Downloads: the location, with Change… (a folder picker); "Ask where to
     save each file".
   - Appearance: font size (upstream's five sizes) and page zoom (upstream's
-    levels).
+    levels); "Extensions and downloads in site info"
+    (`compass.sidebar.toolbar_actions_in_site_info`; command-bar.md,
+    "Toolbar actions in site info").
   - Fonts: standard, serif, sans-serif and fixed-width (the system's font
     list), and the minimum size.
   - Languages: the preferred languages by name, which open a view of their

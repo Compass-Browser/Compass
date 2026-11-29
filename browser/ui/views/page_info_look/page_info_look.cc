@@ -10,6 +10,7 @@
 #include "base/scoped_multi_source_observation.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/color/color_variant.h"
@@ -110,6 +111,10 @@ class PageInfoLook : public views::ViewObserver {
   void StylePage(views::View* page) {
     const auto& children = page->children();
     for (size_t i = 1; i < children.size(); ++i) {
+      // Its tiles are cards of their own.
+      if (views::IsViewClass<SiteActionsView>(children[i])) {
+        continue;
+      }
       if (!observation_.IsObservingSource(children[i])) {
         observation_.AddObservation(children[i]);
       }

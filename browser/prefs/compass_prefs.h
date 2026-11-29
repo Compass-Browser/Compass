@@ -56,6 +56,14 @@ inline constexpr char kDevModeDefaultHost[] = "localhost";
 // "Recent tabs"); off, it's Next tab in sidebar order. Default on.
 inline constexpr char kCtrlTabRecent[] = "compass.tabs.ctrl_tab_recent";
 
+// Whether the sidebar header keeps the extensions and downloads out of its
+// own row and shows them in the site information popup instead, as Zen
+// does (docs/design/command-bar.md, "Toolbar actions in site info"). On for
+// new profiles; profiles from before it existed keep the row
+// (MigrateCompassProfilePrefs()).
+inline constexpr char kToolbarActionsInSiteInfo[] =
+    "compass.sidebar.toolbar_actions_in_site_info";
+
 // Windows: whether the caption buttons (minimize, maximize, close) hide until
 // the pointer is at the window's top edge, so the page goes up to the frame's
 // top (compass::TitleBarAutoHide; docs/design/window-frame.md, "Auto-hiding

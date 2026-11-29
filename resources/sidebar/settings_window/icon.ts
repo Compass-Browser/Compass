@@ -122,6 +122,7 @@ export const ICONS: Record<string, string[]> = {
   pulse: ['M4 12h3l2-6 3 12 2-6h6'],
   code: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M13.5 5l-3 14'],
   sidebar: ['M4 5h16v14H4z', 'M9 5v14'],
+  extension: ['M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5z'],
   // A window whose title bar is only dashes: auto-hidden.
   titlebar: ['M3.5 8.5V19h17V8.5', 'M3.5 5h2.5', 'M8.5 5h2.5', 'M13 5h2.5',
              'M18 5h2.5'],

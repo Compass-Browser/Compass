@@ -29,6 +29,7 @@ source_set("prefs") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "compass_prefs_unittest.cc",
     "copy_link_unittest.cc",
     "pref_defaults_unittest.cc",
   ]

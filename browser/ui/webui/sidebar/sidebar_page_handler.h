@@ -36,6 +36,7 @@
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "compass/browser/ui/send_tab/send_to_devices.h"
 #include "components/sync_device_info/remote_device_info.h"
 #include "ui/menus/simple_menu_model.h"
 
@@ -126,7 +127,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
 
   // At most this many devices in "Send to Your Devices" (as Chromium's page
   // menu).
-  static constexpr size_t kMaxSendTargets = 5;
+  static constexpr size_t kMaxSendTargets = send_to_devices::kMaxTargets;
 
   // Makes "Send to Your Devices" use |model|, as if sync offered it, while
   // set (tests). Null restores the profile's.
@@ -361,7 +362,6 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // if sync doesn't offer sending it.
   std::vector<syncer::RemoteDeviceInfo> GetSendTargets(
       const GURL& url);
-  send_tab_to_self::SendTabToSelfModel* send_tab_model();
   void SendNowPlaying();
   void SendUpdateReady();
   // Whether Today's header offers Tidy, and whether one is on its way

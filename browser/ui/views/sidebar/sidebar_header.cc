@@ -6,12 +6,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
 
 #include "base/functional/bind.h"
 #include "base/i18n/number_formatting.h"
 #include "base/i18n/rtl.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -33,33 +35,43 @@
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_specification.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_view.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
+#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/web_apps/frame_toolbar/web_app_content_settings_container.h"
 #include "chrome/common/webui_url_constants.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/translate/translation_tab_state.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
+#include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/ui/views/translate/translate_pill_menu.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/common/compass_url.h"
 #include "compass/strings/grit/compass_strings.h"
+#include "components/download/content/public/all_download_item_notifier.h"
+#include "components/download/public/common/download_item.h"
 #include "components/omnibox/browser/location_bar_model.h"
+#include "components/prefs/pref_service.h"
 #include "components/security_state/core/security_state.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/translate/core/browser/translate_manager.h"
 #include "components/url_formatter/url_formatter.h"
+#include "components/vector_icons/vector_icons.h"
+#include "content/public/browser/download_manager.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
+#include "third_party/skia/include/core/SkRect.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/window_open_disposition_utils.h"
@@ -293,6 +305,117 @@ void RegisterTranslationCallbacks() {
 
 }  // namespace
 
+// The downloads in progress in the window's profile, for the ring around
+// site info while the downloads button isn't drawn.
+class SidebarHeader::DownloadProgress
+    : public download::AllDownloadItemNotifier::Observer {
+ public:
+  DownloadProgress(content::DownloadManager* manager,
+                   base::RepeatingClosure changed)
+      : notifier_(manager, this), changed_(std::move(changed)) {}
+  DownloadProgress(const DownloadProgress&) = delete;
+  DownloadProgress& operator=(const DownloadProgress&) = delete;
+  ~DownloadProgress() override = default;
+
+  // 0 to 1 over every download in progress, -1 while any one's size isn't
+  // known, none without any.
+  std::optional<double> Get() const {
+    content::DownloadManager* manager = notifier_.GetManager();
+    if (!manager) {
+      return std::nullopt;
+    }
+    content::DownloadManager::DownloadVector items;
+    manager->GetAllDownloads(&items);
+    int64_t received = 0;
+    int64_t total = 0;
+    bool any = false;
+    bool unknown = false;
+    for (download::DownloadItem* item : items) {
+      if (item->GetState() != download::DownloadItem::IN_PROGRESS ||
+          item->IsPaused() || item->IsDangerous()) {
+        continue;
+      }
+      any = true;
+      if (item->GetTotalBytes() <= 0) {
+        unknown = true;
+      }
+      received += item->GetReceivedBytes();
+      total += item->GetTotalBytes();
+    }
+    if (!any) {
+      return std::nullopt;
+    }
+    if (unknown || total <= 0) {
+      return -1;
+    }
+    return std::clamp(static_cast<double>(received) / total, 0.0, 1.0);
+  }
+
+  // download::AllDownloadItemNotifier::Observer:
+  void OnDownloadCreated(content::DownloadManager* manager,
+                         download::DownloadItem* item) override {
+    changed_.Run();
+  }
+  void OnDownloadUpdated(content::DownloadManager* manager,
+                         download::DownloadItem* item) override {
+    changed_.Run();
+  }
+  void OnDownloadRemoved(content::DownloadManager* manager,
+                         download::DownloadItem* item) override {
+    changed_.Run();
+  }
+  void OnManagerGoingDown(content::DownloadManager* manager) override {
+    changed_.Run();
+  }
+
+ private:
+  download::AllDownloadItemNotifier notifier_;
+  base::RepeatingClosure changed_;
+};
+
+// Site info's background while downloads are in progress: a ring around the
+// icon, filled as far as they've come (a quarter of it while their size
+// isn't known), as the downloads button's own.
+class SidebarHeader::ProgressRing : public views::Background {
+ public:
+  void SetProgress(std::optional<double> progress) { progress_ = progress; }
+  std::optional<double> progress() const { return progress_; }
+
+  // views::Background:
+  void Paint(gfx::Canvas* canvas, views::View* view) const override {
+    const ui::ColorProvider* provider = view->GetColorProvider();
+    if (!progress_ || !provider) {
+      return;
+    }
+    gfx::RectF bounds(view->GetLocalBounds());
+    bounds.Inset(kRingStroke / 2.f);
+    const float radius = std::min(bounds.width(), bounds.height()) / 2.f;
+    const gfx::PointF center = bounds.CenterPoint();
+    const SkRect oval = SkRect::MakeLTRB(center.x() - radius,
+                                         center.y() - radius,
+                                         center.x() + radius,
+                                         center.y() + radius);
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setStyle(cc::PaintFlags::kStroke_Style);
+    flags.setStrokeWidth(kRingStroke);
+    flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
+    flags.setColor(
+        SkColorSetA(provider->GetColor(kColorOmniboxText), 0x33));
+    canvas->sk_canvas()->drawOval(oval, flags);
+    const double fraction = *progress_ < 0 ? 0.25 : *progress_;
+    if (fraction <= 0) {
+      return;
+    }
+    flags.setColor(provider->GetColor(ui::kColorSysPrimary));
+    canvas->sk_canvas()->drawArc(oval, -90, 360 * fraction, flags);
+  }
+
+ private:
+  static constexpr float kRingStroke = 2.f;
+  std::optional<double> progress_;
+};
+
 // The translate button's right-click: its menu.
 class TranslateContextMenu : public views::ContextMenuController {
  public:
@@ -352,6 +475,9 @@ SidebarHeader::SidebarHeader(
   site_info->SetProperty(views::kElementIdentifierKey,
                          kSiteInfoButtonElementId);
   site_info_ = AddChildView(std::move(site_info));
+  auto ring = std::make_unique<ProgressRing>();
+  progress_ring_ = ring.get();
+  site_info_->SetBackground(std::move(ring));
   // Hidden until an icon shows: an empty container still lays out.
   content_settings_ =
       AddChildView(std::make_unique<WebAppContentSettingsContainer>(
@@ -384,6 +510,14 @@ SidebarHeader::SidebarHeader(
   mode_subscription_ = state_controller_->RegisterOnModeChanged(
       base::BindRepeating(&SidebarHeader::OnModeChanged,
                           base::Unretained(this)));
+  pref_change_registrar_.Init(browser_->GetProfile()->GetPrefs());
+  pref_change_registrar_.Add(
+      prefs::kToolbarActionsInSiteInfo,
+      base::BindRepeating(&SidebarHeader::OnToolbarActionsPlacementChanged,
+                          base::Unretained(this)));
+  toolbar_actions_in_site_info_ =
+      browser_->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kToolbarActionsInSiteInfo);
 
   for (int command : {IDC_BACK, IDC_FORWARD, IDC_RELOAD}) {
     chrome::AddCommandObserver(browser_, command, this);
@@ -398,6 +532,9 @@ SidebarHeader::~SidebarHeader() {
   // BrowserView gives the controls back first (DetachToolbar()): the toolbar
   // uses them until it is destroyed.
   CHECK(moved_views_.empty());
+  site_actions_bubble_.reset();
+  pref_change_registrar_.RemoveAll();
+  download_progress_.reset();
   watched_buttons_.clear();
   expand_lock_.reset();
   browser_->GetTabStripModel()->RemoveObserver(this);
@@ -558,18 +695,31 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   };
 
   const int pill_right = place(app_menu_slot_, width, pill_center_y, width);
-  int row_height = 0;
-  for (views::View* slot :
-       {extensions_slot_.get(), pinned_actions_slot_.get()}) {
-    row_height = std::max(row_height, GetSlotSize(slot).height());
-  }
   int content_bottom = pill_y + kPillHeight;
-  const int row_center_y = content_bottom + kPillMargin + row_height / 2;
-  place(extensions_slot_,
-        place(pinned_actions_slot_, width, row_center_y, pinned_available),
-        row_center_y, extensions_available);
-  if (row_height > 0) {
-    content_bottom += kPillMargin + row_height;
+  if (ShowsToolbarActionsInSiteInfo()) {
+    // Held but not drawn: site info lists them. They still size themselves
+    // to the row they'd have, so they're ready when they come back.
+    for (auto [slot, available] :
+         {std::pair<views::View*, int>(extensions_slot_.get(),
+                                       extensions_available),
+          std::pair<views::View*, int>(pinned_actions_slot_.get(),
+                                       pinned_available)}) {
+      layout.child_layouts.emplace_back(slot, false, gfx::Rect(),
+                                        views::SizeBounds(available, {}));
+    }
+  } else {
+    int row_height = 0;
+    for (views::View* slot :
+         {extensions_slot_.get(), pinned_actions_slot_.get()}) {
+      row_height = std::max(row_height, GetSlotSize(slot).height());
+    }
+    const int row_center_y = content_bottom + kPillMargin + row_height / 2;
+    place(extensions_slot_,
+          place(pinned_actions_slot_, width, row_center_y, pinned_available),
+          row_center_y, extensions_available);
+    if (row_height > 0) {
+      content_bottom += kPillMargin + row_height;
+    }
   }
   // place() leaves a gap after the last slot it placed.
   const int pill_width = pill_right == width ? width : pill_right + kButtonGap;
@@ -693,6 +843,75 @@ views::View* SidebarHeader::GetBubbleAnchorView() {
   // Collapsed, the pill isn't drawn, but a bubble anchored to it shows the
   // sidebar until it closes (UpdateExpandLock()), and follows the pill there.
   return pill_;
+}
+
+bool SidebarHeader::ShowsToolbarActionsInSiteInfo() const {
+  return toolbar_actions_in_site_info_ && HoldsToolbarControls();
+}
+
+ExtensionsToolbarDesktop* SidebarHeader::GetExtensionsToolbar() {
+  if (!HoldsToolbarControls() || extensions_slot_->children().empty()) {
+    return nullptr;
+  }
+  return views::AsViewClass<ExtensionsToolbarDesktop>(
+      extensions_slot_->children().front());
+}
+
+PinnedToolbarActionsContainer* SidebarHeader::GetPinnedToolbarActions() {
+  if (!HoldsToolbarControls() || pinned_actions_slot_->children().empty()) {
+    return nullptr;
+  }
+  return views::AsViewClass<PinnedToolbarActionsContainer>(
+      pinned_actions_slot_->children().front());
+}
+
+bool SidebarHeader::IsInHiddenToolbarActions(const views::View* view) const {
+  return view && ShowsToolbarActionsInSiteInfo() &&
+         (extensions_slot_->Contains(view) ||
+          pinned_actions_slot_->Contains(view));
+}
+
+views::View* SidebarHeader::GetSiteInfoAnchorView() {
+  // As GetBubbleAnchorView(): collapsed, the bubble shows the sidebar.
+  return show_site_info_ ? static_cast<views::View*>(site_info_.get())
+                         : static_cast<views::View*>(pill_.get());
+}
+
+std::optional<double> SidebarHeader::download_progress_for_testing() const {
+  return progress_ring_->progress();
+}
+
+void SidebarHeader::OnToolbarActionsPlacementChanged() {
+  toolbar_actions_in_site_info_ =
+      browser_->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kToolbarActionsInSiteInfo);
+  // Site info shows on the new tab page only while it holds them.
+  UpdateForActiveTab();
+  UpdateDownloadRing();
+  InvalidateLayout();
+  PreferredSizeChanged();
+}
+
+void SidebarHeader::UpdateDownloadRing() {
+  if (!ShowsToolbarActionsInSiteInfo()) {
+    download_progress_.reset();
+  } else if (!download_progress_) {
+    download_progress_ = std::make_unique<DownloadProgress>(
+        browser_->GetProfile()->GetDownloadManager(),
+        base::BindRepeating(&SidebarHeader::UpdateDownloadRing,
+                            base::Unretained(this)));
+  }
+  std::optional<double> progress =
+      download_progress_ ? download_progress_->Get() : std::nullopt;
+  // Whole percents: downloads update far more often than that.
+  if (progress && *progress >= 0) {
+    progress = std::round(*progress * 100) / 100;
+  }
+  if (progress == progress_ring_->progress()) {
+    return;
+  }
+  progress_ring_->SetProgress(progress);
+  site_info_->SchedulePaint();
 }
 
 std::optional<bubble_anchor_util::AnchorConfiguration>
@@ -919,6 +1138,7 @@ void SidebarHeader::TakeToolbarControls() {
     pinned_divider_->SetProperty(views::kMarginsKey, gfx::Insets());
   }
   UpdateForActiveTab();
+  UpdateDownloadRing();
   // Lays out BrowserView too, which shows or hides the toolbar.
   toolbar_->InvalidateLayout();
   PreferredSizeChanged();
@@ -943,6 +1163,7 @@ void SidebarHeader::ReturnToolbarControls() {
     pinned_divider_->SetProperty(views::kMarginsKey, pinned_divider_margins_);
     pinned_divider_ = nullptr;
   }
+  UpdateDownloadRing();
   // Lays out BrowserView too, which shows or hides the toolbar.
   toolbar_->InvalidateLayout();
   PreferredSizeChanged();
@@ -967,8 +1188,20 @@ void SidebarHeader::UpdateForActiveTab() {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
   LocationBarView* location_bar =
       browser_view ? browser_view->GetLocationBarView() : nullptr;
-  show_site_info_ = location_bar && !IsNewTabPage(url);
-  if (show_site_info_) {
+  has_page_info_ = location_bar && contents && !IsNewTabPage(url);
+  // Without page info (the new tab page, an empty window), it still opens
+  // the extensions and downloads while they're in site info.
+  show_site_info_ = has_page_info_ || ShowsToolbarActionsInSiteInfo();
+  const std::u16string tooltip = l10n_util::GetStringUTF16(
+      has_page_info_ ? IDS_COMPASS_SIDEBAR_HEADER_SITE_INFO
+                     : IDS_COMPASS_SITE_ACTIONS_TOOLBAR_BUTTON);
+  site_info_->SetTooltipText(tooltip);
+  site_info_->GetViewAccessibility().SetName(tooltip);
+  if (!has_page_info_) {
+    views::SetImageFromVectorIconWithColor(
+        site_info_, vector_icons::kTuneIcon, kSiteInfoIconSize,
+        views::IconColors(kColorOmniboxText, kColorOmniboxText));
+  } else {
     const LocationBarModel* model = location_bar->GetLocationBarModel();
     const ui::ColorId color =
         model->GetSecurityLevel() == security_state::DANGEROUS
@@ -1175,12 +1408,31 @@ void SidebarHeader::OnPillPressed() {
 void SidebarHeader::OnSiteInfoPressed() {
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
   content::WebContents* contents = tab ? tab->GetContents() : nullptr;
-  if (!contents) {
-    return;
-  }
   content::NavigationEntry* entry =
-      contents->GetController().GetVisibleEntry();
-  if (!entry || entry->IsInitialEntry()) {
+      contents ? contents->GetController().GetVisibleEntry() : nullptr;
+  if (!has_page_info_ || !entry || entry->IsInitialEntry()) {
+    // No site: the extensions and downloads alone. Pressed again, it
+    // closes.
+    if (site_actions_bubble_) {
+      site_actions_bubble_->widget->Close();
+    } else if (ShowsToolbarActionsInSiteInfo()) {
+      site_actions_bubble_ = ShowSiteActionsBubble(
+          browser_, this, site_info_, contents,
+          base::BindOnce(
+              [](base::WeakPtr<SidebarHeader> header) {
+                // Not while its widget is closing.
+                base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+                    FROM_HERE,
+                    base::BindOnce(
+                        [](base::WeakPtr<SidebarHeader> header) {
+                          if (header) {
+                            header->site_actions_bubble_.reset();
+                          }
+                        },
+                        header));
+              },
+              weak_factory_.GetWeakPtr()));
+    }
     return;
   }
   // As ShowPageInfoDialogImpl() does, with this button as the anchor.
@@ -1224,6 +1476,12 @@ void AdjustBubbleForSidebar(views::WidgetDelegate* delegate) {
   const views::BubbleAnchor anchor(bubble->GetAnchorView());
   if (GetHeaderForToolbarAnchor(anchor)) {
     bubble->SetAnchorView(GetToolbarBubbleAnchor(anchor).GetIfView());
+  }
+  // The extensions and downloads while they're in site info: their bubbles
+  // point at site info, where they were opened from.
+  if (SidebarHeader* header = GetHeaderContaining(bubble->GetAnchorView());
+      header && header->IsInHiddenToolbarActions(bubble->GetAnchorView())) {
+    bubble->SetAnchorView(header->GetSiteInfoAnchorView());
   }
   if (!GetHeaderContaining(bubble->GetAnchorView())) {
     return;

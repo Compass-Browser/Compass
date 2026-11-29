@@ -112,6 +112,10 @@ source_set("ui") {
     "views/sidebar/sidebar_context_menu.h",
     "views/sidebar/sidebar_header.cc",
     "views/sidebar/sidebar_header.h",
+    "send_tab/send_to_devices.cc",
+    "send_tab/send_to_devices.h",
+    "views/site_actions/site_actions_view.cc",
+    "views/site_actions/site_actions_view.h",
     "views/sidebar/sidebar_hover_card.cc",
     "views/sidebar/sidebar_hover_card.h",
     "views/sidebar/sidebar_swap.cc",
@@ -341,11 +345,13 @@ source_set("ui") {
     "//compass/common:url",
     "//compass/resources/sidebar:resources",
     "//components/device_reauth",
+    "//components/download/content/public",
     "//components/download/public/common:public",
     "//components/favicon_base",
     "//components/find_in_page",
     "//components/input",
     "//components/omnibox/browser",
+    "//components/omnibox/browser:vector_icons",
     "//components/os_crypt/async/browser",
     "//components/os_crypt/async/common",
     "//components/prefs",
@@ -503,6 +509,8 @@ source_set("ui") {
       "views/little_window/little_window_mac.h",
       "views/little_window/little_window_mac.mm",
       "views/settings_window/settings_window_mac.mm",
+      "views/site_actions/share_picker_mac.h",
+      "views/site_actions/share_picker_mac.mm",
     ]
     deps += [
       "//chrome/browser/ui/views/frame:browser_native_widget_mac",
@@ -573,8 +581,9 @@ source_set("page_look_hooks") {
   public = [ "webui/page_look/page_look.h" ]
 }
 
-# The site information popup's ad blocker and development mode switches,
-# which upstream's PageInfoMainView adds, and its look, which
+# The site information popup's ad blocker and development mode switches and
+# its actions (Pin, Share, the extensions...), which upstream's
+# PageInfoMainView adds, and its look, which
 # PageInfoBubbleView installs (see
 # patches/chrome-browser-ui-views-page_info-page_info_{main,bubble}_view.cc.patch);
 # defined in :ui.
@@ -583,6 +592,7 @@ source_set("page_info_hooks") {
     "views/adblock/adblock_page_info.h",
     "views/dev_mode/dev_mode_page_info.h",
     "views/page_info_look/page_info_look.h",
+    "views/site_actions/site_actions_page_info.h",
   ]
 }
 
