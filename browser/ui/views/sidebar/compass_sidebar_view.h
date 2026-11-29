@@ -145,6 +145,8 @@ class CompassSidebarView : public views::WebView, public ProfileObserver {
   DevModeController dev_mode_;
   TabSwitcher tab_switcher_;
   claude::ClaudePanel claude_panel_;
+  // Gives each page's window its hit test (see the constructor).
+  base::CallbackListSubscription web_contents_attached_subscription_;
   // Between a swipe's scroll begin and end.
   bool swiping_ = false;
   // After a swipe, until a scroll that isn't its momentum begins.

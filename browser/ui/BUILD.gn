@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import("//build/config/ui.gni")
 import("//components/on_device_translation/buildflags/features.gni")
 import("//components/signin/features.gni")
 import("//printing/buildflags/buildflags.gni")
@@ -418,6 +419,10 @@ source_set("ui") {
     "//components/live_caption:constants",
     "//components/spellcheck/browser",
   ]
+  if (use_aura) {
+    # The sidebar page's window leaves its trailing edge to the resize area.
+    deps += [ "//ui/aura" ]
+  }
   if (is_posix || is_win) {
     # The MCP bridge (docs/design/claude.md, D6): a Unix socket, or a named
     # pipe on Windows.

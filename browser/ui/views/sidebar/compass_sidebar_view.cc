@@ -26,6 +26,17 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "ui/base/class_property.h"
 #include "ui/compositor/layer.h"
+#include "base/time/time.h"
+#include "base/timer/timer.h"
+#include "cc/paint/paint_flags.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
+#include "ui/compositor/scoped_layer_animation_settings.h"
+#include "ui/gfx/animation/tween.h"
+#include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
+#include "ui/gfx/geometry/insets_f.h"
+#include "ui/gfx/geometry/rect_f.h"
 #include "content/public/browser/site_instance.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -61,6 +72,13 @@
 
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 #include "compass/browser/ui/views/little_window/little_window_hot_key.h"
+#endif
+
+#if defined(USE_AURA)
+#include "base/i18n/rtl.h"
+#include "ui/aura/window.h"
+#include "ui/aura/window_targeter.h"
+#include "ui/gfx/geometry/insets.h"
 #endif
 
 namespace compass {
@@ -138,6 +156,36 @@ void SpaceShortcuts::OnShortcutsChanged() {
   }
 }
 
+#if defined(USE_AURA)
+namespace {
+
+// Upstream's resize area width (kResizeAreaWidth in
+// vertical_tab_strip_region_view.cc).
+constexpr int kSidebarResizeAreaWidth = 5;
+
+// The region's resize area overlaps the page's trailing edge. With Aura the
+// page is its own window, which takes mouse events before the views under it
+// are asked, so only the header's part of the handle worked (Windows,
+// Linux). The page's window leaves those pixels out of its hit test: events
+// there go to the widget, whose views give them to the resize area. The host
+// clears the targeter on detaching, so it's set on every attach.
+void LeaveTrailingEdgeToResizeArea(views::WebView* web_view) {
+  aura::Window* window = web_view->holder()->native_view();
+  if (!window) {
+    return;
+  }
+  auto targeter = std::make_unique<aura::WindowTargeter>();
+  // Insets shrink the rect. The window's bounds aren't mirrored: in RTL the
+  // trailing edge is its left.
+  targeter->SetInsets(base::i18n::IsRTL()
+                          ? gfx::Insets::TLBR(0, kSidebarResizeAreaWidth, 0, 0)
+                          : gfx::Insets::TLBR(0, 0, 0, kSidebarResizeAreaWidth));
+  window->SetEventTargeter(std::move(targeter));
+}
+
+}  // namespace
+#endif
+
 CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
     // It owns its page itself, to hand it over.
     : views::WebView(nullptr),
@@ -149,6 +197,11 @@ CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
       dev_mode_(browser),
       tab_switcher_(browser),
       claude_panel_(browser) {
+#if defined(USE_AURA)
+  // Before any page attaches: a swap's window takes one without LoadPage().
+  web_contents_attached_subscription_ = AddWebContentsAttachedCallback(
+      base::BindRepeating(&LeaveTrailingEdgeToResizeArea));
+#endif
   InstallSwapPresenter();
   InstallPipTint();
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
@@ -369,7 +422,14 @@ class SidebarResizeArea : public views::ResizeArea {
  public:
   SidebarResizeArea(views::ResizeAreaDelegate* delegate,
                     base::RepeatingClosure reset)
-      : views::ResizeArea(delegate), reset_(std::move(reset)) {}
+      : views::ResizeArea(delegate), reset_(std::move(reset)) {
+    // Its own layer, so the highlight draws over the sidebar page: with Aura
+    // the page is a native window, which views paint under, but the widget
+    // stacks a later sibling's layer above it (views::WindowReorderer).
+    SetPaintToLayer();
+    layer()->SetFillsBoundsOpaquely(false);
+    layer()->SetOpacity(0.f);
+  }
 
   // views::ResizeArea:
   bool OnMousePressed(const ui::MouseEvent& event) override {
@@ -380,9 +440,74 @@ class SidebarResizeArea : public views::ResizeArea {
     }
     return views::ResizeArea::OnMousePressed(event);
   }
+  void OnMouseEntered(const ui::MouseEvent& event) override {
+    hovered_ = true;
+    // Not at once: a pointer on its way to the page only crosses it.
+    show_timer_.Start(FROM_HERE, kSidebarResizeHighlightDelay,
+                      base::BindOnce(&SidebarResizeArea::UpdateHighlight,
+                                     base::Unretained(this)));
+  }
+  void OnMouseExited(const ui::MouseEvent& event) override {
+    hovered_ = false;
+    UpdateHighlight();
+  }
+  void OnMouseReleased(const ui::MouseEvent& event) override {
+    views::ResizeArea::OnMouseReleased(event);
+    // A drag that ended away from it got no exit while it held the capture.
+    hovered_ = HitTestPoint(event.location());
+    UpdateHighlight();
+  }
+  void OnMouseCaptureLost() override {
+    views::ResizeArea::OnMouseCaptureLost();
+    hovered_ = IsMouseHovered();
+    UpdateHighlight();
+  }
+  void OnPaint(gfx::Canvas* canvas) override {
+    // A rounded line down the middle of the handle, in the frame's
+    // contrast color (as the address pill's wash, stronger).
+    const ui::ColorProvider* provider = GetColorProvider();
+    if (!provider) {
+      return;
+    }
+    const bool dark =
+        color_utils::IsDark(provider->GetColor(ui::kColorFrameActive));
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setColor(dark ? SkColorSetA(SK_ColorWHITE, 0x66)
+                        : SkColorSetA(SK_ColorBLACK, 0x40));
+    gfx::RectF line(GetLocalBounds());
+    line.Inset(gfx::InsetsF::VH(kSidebarResizeHighlightInset,
+                                (line.width() - kSidebarResizeHighlightWidth) /
+                                    2));
+    canvas->DrawRoundRect(line, kSidebarResizeHighlightWidth / 2, flags);
+  }
 
  private:
+  static constexpr base::TimeDelta kSidebarResizeHighlightDelay =
+      base::Milliseconds(150);
+  static constexpr float kSidebarResizeHighlightWidth = 3.f;
+  // From the top and bottom, as the page's rounded corners are.
+  static constexpr float kSidebarResizeHighlightInset = 8.f;
+
+  // Shown while hovered (after the delay) or dragged, faded in and out.
+  void UpdateHighlight() {
+    const bool show = (hovered_ && !show_timer_.IsRunning()) || is_resizing();
+    if (!show) {
+      show_timer_.Stop();
+    }
+    const float opacity = show ? 1.f : 0.f;
+    if (layer()->GetTargetOpacity() == opacity) {
+      return;
+    }
+    ui::ScopedLayerAnimationSettings settings(layer()->GetAnimator());
+    settings.SetTransitionDuration(base::Milliseconds(show ? 120 : 200));
+    settings.SetTweenType(gfx::Tween::EASE_OUT);
+    layer()->SetOpacity(opacity);
+  }
+
   base::RepeatingClosure reset_;
+  base::OneShotTimer show_timer_;
+  bool hovered_ = false;
 };
 
 }  // namespace

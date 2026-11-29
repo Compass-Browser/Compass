@@ -85,6 +85,19 @@ width back (`CreateSidebarResizeArea()` in `compass_sidebar_view.cc`, which
 calls the region's `ResetCompassSidebarWidth()`; region patches); it starts
 no drag, so its release reports nothing. Collapsed, it does nothing.
 
+The handle overlaps the sidebar page's trailing 5 px. With Aura (Windows,
+Linux) the page is its own window and takes mouse events before the views
+under it, so only the header's part of the handle worked. The page's window
+gets a `WindowTargeter` that leaves those pixels out of its hit test
+(`LeaveTrailingEdgeToResizeArea()` in `compass_sidebar_view.cc`, set on
+every attach, since the host clears it on detaching).
+
+Hovered for 150 ms, or while dragged, the handle shows a 3 px rounded line
+down its middle (8 px from the top and bottom), white at 40% on a dark frame
+and black at 25% on a light one, as the address pill's wash. It fades in
+over 120 ms and out over 200 ms. The handle paints to its own layer: the
+widget stacks that above the page's native window, which comes before it.
+
 ## Opening and closing
 
 Upstream animates the region's width between expanded and collapsed (and
