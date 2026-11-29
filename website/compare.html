@@ -61,7 +61,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <header class="page-head">
 <p class="eyebrow">Compare</p>
 <h1>Compass compared with other browsers</h1>
-<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added and the Compass column updated on 25 November 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
+<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass column updated on 29 November 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
 </header>
 <ul><li>The Compass column comes from this repository's code (<code>main</code>).</li><li>The Crest column comes from its site, changelog and repository; the Ardia and Cra columns from their repositories (25 November 2026).</li><li>The other columns come from public reviews and the vendors' sites.</li></ul>
 <p class="legend">✅ yes · ~ partial or different · ❌ no · ? not confirmed by any source found · — not applicable</p>
@@ -189,7 +189,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr class="group"><td colspan="14"><span><strong>Sidebar and tabs</strong></span></td></tr>
 <tr>
 <td>Spaces with themes</td>
-<td class="compass">✅ colors, gradients, grain, icons</td>
+<td class="compass">✅ colors, gradients, grain, emoji or icons</td>
 <td>✅ Crest Studio emblems, gradients</td>
 <td>✅ gradients, grain, blur</td>
 <td>✅ emoji or symbol, accent colors, noise</td>
@@ -317,7 +317,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Tree-style tabs</td>
-<td class="compass">~ nested folders, made by hand</td>
+<td class="compass">✅ desktop: a page's background links go under it, as deep as they go; collapsible</td>
 <td>~</td>
 <td>~ ⌘-click groups a link with its opener</td>
 <td>~ nested folders, made by hand</td>
@@ -591,7 +591,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Reader mode, on-device translation</td>
-<td class="compass">~ Reader mode; translation not yet</td>
+<td class="compass">✅ Reader mode; on-device translation on desktop, Android, iPhone and iPad (Firefox's models, and Apple's on iOS)</td>
 <td>✅ Reader on WebKit pages, translation in both engines</td>
 <td>✅ translation on macOS 26</td>
 <td>~ Google translation on the Mac; Reader and on-device translation on iPhone</td>
@@ -823,7 +823,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <h2>Compass and Crest</h2>
 <p>Crest is the closest project to Compass: also open source, also an Arc replacement, also with spaces, Peek, small windows, splits and an MCP server.</p>
 <p>Crest has, Compass doesn't:</p>
-<ul><li>A WebKit engine per site: full-quality DRM video on those pages.</li><li>On-device page translation.</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>An App Store release for iPhone and iPad, and a Homebrew cask.</li></ul>
+<ul><li>A WebKit engine per site: full-quality DRM video on those pages.</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>An App Store release for iPhone and iPad, and a Homebrew cask.</li></ul>
 <p>Compass has, Crest doesn't:</p>
 <ul><li>Windows, Linux and Android.</li><li>Account-free, end-to-end encrypted, self-hostable sync (Crest uses iCloud).</li><li>A Claude chat panel in the browser (Crest has only the MCP server).</li><li>Chrome extensions on the phone.</li><li>Live folders and tab previews from plugins, call picture-in-picture, send tab to phone, favorites shared across all spaces.</li><li>Ctrl+Tab in recently used order, sharing with other people, and a development mode for sites you build.</li></ul>
 <h2>Gaps</h2>
@@ -835,19 +835,14 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <th class="compass">State in Compass</th>
 </tr></thead><tbody>
 <tr>
-<td>On-device translation</td>
-<td>Crest, Ardia, Orion, Zen, Vivaldi, Edge, Lilo</td>
-<td class="compass">Not started. Reader mode is done, desktop and iOS (docs/design/reader-mode.md)</td>
-</tr>
-<tr>
 <td>Full-quality DRM video</td>
 <td>Chrome, Edge, Arc, Dia, Crest, Cra (Ardia for streaming sites)</td>
 <td class="compass">Blocked: no Widevine VMP signature (docs/design/widevine.md)</td>
 </tr>
 <tr>
-<td>Tree-style tabs</td>
-<td>Orion, Vivaldi, Floorp</td>
-<td class="compass">Partial: folders nest in Pinned and Today, but a new tab doesn't go under the tab that opened it</td>
+<td>Tree-style tabs on the phone</td>
+<td>Orion</td>
+<td class="compass">Desktop only: iOS and Android show the desktop's tab trees as folders</td>
 </tr>
 <tr>
 <td>Android release</td>

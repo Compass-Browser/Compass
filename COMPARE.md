@@ -2,8 +2,8 @@
 
 How Compass compares with Arc, its successor Dia, and the browsers people
 move to from Arc. Written on 10 November 2026; the other columns checked on 14 November
-2026, the Ardia and Cra columns added and the Compass column updated on 25
-November 2026. Other browsers change
+2026, the Ardia and Cra columns added on 25 November 2026, and the Compass
+column updated on 29 November 2026. Other browsers change
 quickly, so check their sites before relying on a cell.
 
 - The Compass column comes from this repository's code (`main`).
@@ -48,7 +48,7 @@ since October 2025).
 | Feature | Compass | Crest | Ardia | Cra | Arc | Dia | Phi | Zen | Vivaldi | Edge | SigmaOS | Lilo | Orion |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Sidebar and tabs** | | | | | | | | | | | | | |
-| Spaces with themes | ✅ colors, gradients, grain, icons | ✅ Crest Studio emblems, gradients | ✅ gradients, grain, blur | ✅ emoji or symbol, accent colors, noise | ✅ | ~ | ✅ | ✅ | ✅ | ~ | ✅ | ✅ | ~ profiles and tab groups |
+| Spaces with themes | ✅ colors, gradients, grain, emoji or icons | ✅ Crest Studio emblems, gradients | ✅ gradients, grain, blur | ✅ emoji or symbol, accent colors, noise | ✅ | ~ | ✅ | ✅ | ✅ | ~ | ✅ | ✅ | ~ profiles and tab groups |
 | Separate profile / cookies per space | ✅ switched in the same window | ✅ plus Sub-Spaces that share sign-ins | ✅ spaces are profiles; profiles can share data | ✅ spaces sit on profiles | ✅ | ? | ✅ | ✅ containers | ❌ | ❌ | ? | ✅ | ✅ profiles, containers |
 | Locked private spaces | ~ incognito lock on iOS and Android | ✅ Face ID / Touch ID | ? | ❌ | ❌ | ? | ? | ❌ | ❌ | ❌ | ? | ? | ? |
 | Favorites shared across spaces | ✅ | ~ a Sub-Space group's pinned tabs | ~ Top Apps, between profiles that share data | ✅ per profile | ✅ | ? | ? | ✅ Essentials | ~ | ❌ | ? | ? | ? |
@@ -75,7 +75,7 @@ since October 2025).
 | **Web content** | | | | | | | | | | | | | |
 | Chrome extensions, desktop / phone | ✅ / ✅ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ❌ Firefox add-ons | ✅ / ❌ | ✅ / ❌ | ~ / ❌ | ✅ / ❌ | ✅ / ✅ also Firefox add-ons |
 | Built-in ad blocker | ✅ EasyList, EasyPrivacy and cookie banners on desktop, Android and iPhone; your own lists on desktop and Android (docs/design/ad-blocker.md) | ✅ both engines, Mac, iPhone, iPad | ✅ uBlock Origin, cookie banners, your own lists | ✅ cookie banners, your own lists; Mac and iPhone | ❌ | ❌ | ✅ per profile | ❌ | ✅ | ~ | ✅ | ✅ | ✅ |
-| Reader mode, on-device translation | ✅ Reader mode; translation on the desktop (Firefox's models, iPhone not yet) | ✅ Reader on WebKit pages, translation in both engines | ✅ translation on macOS 26 | ~ Google translation on the Mac; Reader and on-device translation on iPhone | ❌ | ? | ~ Reader View | ✅ | ✅ | ✅ | ? | ✅ | ✅ on-device on macOS 26+ |
+| Reader mode, on-device translation | ✅ Reader mode; on-device translation on desktop, Android, iPhone and iPad (Firefox's models, and Apple's on iOS) | ✅ Reader on WebKit pages, translation in both engines | ✅ translation on macOS 26 | ~ Google translation on the Mac; Reader and on-device translation on iPhone | ❌ | ? | ~ Reader View | ✅ | ✅ | ✅ | ? | ✅ | ✅ on-device on macOS 26+ |
 | Full-quality DRM video | ❌ no Widevine VMP | ✅ FairPlay through WebKit | ~ FairPlay through WebKit for streaming sites | ✅ FairPlay through WebKit when Widevine fails | ✅ | ✅ | ~ Widevine since 2.13 | ~ | ✅ | ✅ | ✅ | ~ FairPlay, no Widevine | ? |
 | Mail, calendar, web panels | ❌ | ❌ | ❌ | ~ preview cards on favorites (Gmail, Outlook, Google Calendar…) | ❌ | ❌ | ❌ | ❌ | ✅ | ~ | ❌ | ❌ | ? |
 | **AI** | | | | | | | | | | | | | |
@@ -114,8 +114,6 @@ replacement, also with spaces, Peek, small windows, splits and an MCP server.
 Crest has, Compass doesn't:
 
 - A WebKit engine per site: full-quality DRM video on those pages.
-- On-device page translation on iPhone and iPad (Compass has it on the
-  desktop).
 - Import from a few more browsers (Opera, Comet and others).
 - Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.
 - An App Store release for iPhone and iPad, and a Homebrew cask.
@@ -138,7 +136,6 @@ Features other browsers have that Compass doesn't, checked against the code:
 
 | Missing | Who has it | State in Compass |
 |---|---|---|
-| On-device translation on the phone | Crest, Ardia, Orion, Zen, Vivaldi, Edge, Lilo | Desktop done (Mac, Windows, Linux); iOS and Android next (docs/design/translation.md) |
 | Full-quality DRM video | Chrome, Edge, Arc, Dia, Crest, Cra (Ardia for streaming sites) | Blocked: no Widevine VMP signature (docs/design/widevine.md) |
 | Tree-style tabs on the phone | Orion | Desktop only: iOS and Android show the desktop's tab trees as folders |
 | Android release | Vivaldi, Edge | In closed testing on Google Play (beta); production needs 12 testers for 14 days first |
