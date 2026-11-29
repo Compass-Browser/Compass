@@ -98,9 +98,11 @@ constexpr AllowedPref kAllowedPrefs[] = {
      false},
     {::autofill::prefs::kAutofillProfileEnabled, base::Value::Type::BOOLEAN,
      false},
-    // Compass's own: picture-in-picture when the window is left (General),
-    // tracking left out of copied links (Privacy).
+    // Compass's own: picture-in-picture when the window is left and the
+    // title bar's auto-hiding on Windows (General), tracking left out of
+    // copied links (Privacy).
     {compass::prefs::kPipOnLeavingWindow, base::Value::Type::BOOLEAN, false},
+    {compass::prefs::kAutoHideTitleBar, base::Value::Type::BOOLEAN, false},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, base::Value::Type::BOOLEAN,
      false},
     // The ad blocker's switch (Privacy), for every profile.

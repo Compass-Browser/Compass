@@ -22,6 +22,10 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/non_client_view.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "compass/browser/ui/views/frame/title_bar_auto_hide_win.h"
+#endif
+
 DEFINE_UI_CLASS_PROPERTY_TYPE(compass::WindowFrame*)
 
 namespace compass {
@@ -81,6 +85,9 @@ WindowFrame::WindowFrame(views::View* region, BrowserWindowInterface* browser)
   FindBar::Install(region->parent(), browser);
   // The pages fade from one space to the next.
   space_fade_ = std::make_unique<SpaceFade>(region->parent(), browser);
+#if BUILDFLAG(IS_WIN)
+  title_bar_auto_hide_ = std::make_unique<TitleBarAutoHide>(region, browser);
+#endif
   region_observation_.Observe(region);
 }
 
@@ -114,6 +121,9 @@ void WindowFrame::UpdateCaptionButtons() {
     if (widget->non_client_view() && widget->non_client_view()->frame_view()) {
       InvalidateCaptionButtons(widget->non_client_view()->frame_view());
     }
+  }
+  if (title_bar_auto_hide_) {
+    title_bar_auto_hide_->UpdateContainer();
   }
 #endif
   // The region is laid out this narrow only collapsed and not shown on hover
@@ -149,6 +159,20 @@ bool HasWindowFrame(views::View* browser_view) {
   });
 }
 
+#if BUILDFLAG(IS_WIN)
+TitleBarAutoHide *GetTitleBarAutoHide(const views::View *browser_view) {
+  if (!browser_view) {
+    return nullptr;
+  }
+  for (views::View *child : browser_view->children()) {
+    if (WindowFrame *frame = WindowFrame::FromRegion(child)) {
+      return frame->title_bar_auto_hide();
+    }
+  }
+  return nullptr;
+}
+#endif
+
 }  // namespace
 
 std::optional<int> GetWindowTitlebarHeight(views::View* browser_view) {
@@ -166,6 +190,24 @@ std::optional<gfx::Size> GetCompactCaptionButtonSize(
     return std::nullopt;
   }
   return kCompactCaptionButtonSize;
+}
+
+bool IsTitleBarAutoHidden(const views::View *browser_view) {
+#if BUILDFLAG(IS_WIN)
+  TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
+  return auto_hide && auto_hide->IsEnabled();
+#else
+  return false;
+#endif
+}
+
+bool AreCaptionButtonsShown(const views::View *browser_view) {
+#if BUILDFLAG(IS_WIN)
+  TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
+  return !auto_hide || auto_hide->AreCaptionButtonsShown();
+#else
+  return true;
+#endif
 }
 
 bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point) {

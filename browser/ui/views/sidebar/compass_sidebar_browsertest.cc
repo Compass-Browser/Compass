@@ -8,44 +8,35 @@
 #include <string_view>
 #include <vector>
 
-#include "chrome/browser/ui/zoom/chrome_zoom_level_prefs.h"
-#include "components/prefs/pref_service.h"
-#include "content/public/browser/host_zoom_map.h"
-#include "content/public/browser/web_contents_delegate.h"
-#include "third_party/blink/public/common/input/web_gesture_event.h"
-#include "third_party/blink/public/common/input/web_input_event.h"
-#include "third_party/blink/public/common/input/web_mouse_wheel_event.h"
-#include "third_party/blink/public/common/page/page_zoom.h"
 #include "base/files/file_util.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
-#include "base/strings/stringprintf.h"
-#include "base/threading/thread_restrictions.h"
-#include "base/numerics/safe_conversions.h"
-#include "base/test/bind.h"
-#include "base/strings/utf_string_conversions.h"
-#include "base/test/run_until.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/stringprintf.h"
+#include "base/strings/utf_string_conversions.h"
+#include "base/test/bind.h"
+#include "base/test/run_until.h"
+#include "base/threading/thread_restrictions.h"
 #include "base/time/time.h"
 #include "base/values.h"
 #include "build/build_config.h"
+#include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/devtools/devtools_window_testing.h"
 #include "chrome/browser/infobars/confirm_infobar_creation_allowlist.h"
 #include "chrome/browser/infobars/simple_alert_infobar_creator.h"
-#include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_test_util.h"
-#include "chrome/common/chrome_constants.h"
-#include "chrome/common/chrome_paths.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
+#include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
@@ -57,7 +48,20 @@
 #include "chrome/browser/ui/views/tabs/hovercard/fade_label_view.h"
 #include "chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h"
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h"
+#include "chrome/browser/ui/zoom/chrome_zoom_level_prefs.h"
+#include "chrome/common/chrome_constants.h"
+#include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/browser/host_zoom_map.h"
+#include "content/public/browser/web_contents_delegate.h"
+#include "third_party/blink/public/common/input/web_gesture_event.h"
+#include "third_party/blink/public/common/input/web_input_event.h"
+#include "third_party/blink/public/common/input/web_mouse_wheel_event.h"
+#include "third_party/blink/public/common/page/page_zoom.h"
+#if BUILDFLAG(IS_WIN)
+#include "compass/browser/ui/views/frame/title_bar_auto_hide_win.h"
+#endif
 #include "chrome/test/base/ui_test_utils.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/test/button_test_api.h"
@@ -1028,6 +1032,65 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, WindowFrame) {
       [&] { return layout().x() > kCollapsedSidebarWidth; }));
   EXPECT_FALSE(frame->AreCaptionButtonsHiddenForTesting());
 }
+
+#if BUILDFLAG(IS_WIN)
+// "Auto-hide the title bar": the card goes up to the frame's edge and the
+// caption buttons hide; shown, they're over the card and take its clicks.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AutoHidesTitleBar) {
+  auto *region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  views::Widget *widget = browser_view()->GetWidget();
+  MultiContentsView *card =
+      BrowserView::GetBrowserViewForBrowser(browser())->multi_contents_view();
+  auto layout = [&] {
+    widget->LayoutRootViewIfNecessary();
+    return card->bounds();
+  };
+  auto hit_test = [&](gfx::Point point) {
+    views::View::ConvertPointToWidget(browser_view(), &point);
+    return widget->non_client_view()->NonClientHitTest(point);
+  };
+  // The close button's middle, in the browser view.
+  auto close_point = [&] {
+    views::View *close = widget->non_client_view()->frame_view()->GetViewByID(
+        VIEW_ID_CLOSE_BUTTON);
+    gfx::Point point = close->GetLocalBounds().CenterPoint();
+    views::View::ConvertPointToTarget(close, browser_view(), &point);
+    return point;
+  };
+
+  // Off: the card starts below the buttons.
+  EXPECT_GT(layout().y(), kContentFrameInset);
+  EXPECT_FALSE(IsTitleBarAutoHidden(browser_view()));
+  EXPECT_EQ(hit_test(close_point()), HTCLOSE);
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kAutoHideTitleBar,
+                                                  true);
+  EXPECT_TRUE(IsTitleBarAutoHidden(browser_view()));
+  EXPECT_FALSE(AreCaptionButtonsShown(browser_view()));
+  EXPECT_EQ(layout().y(), kContentFrameInset);
+  // Hidden, where the close button was is the page.
+  EXPECT_EQ(hit_test(close_point()), HTCLIENT);
+
+  TitleBarAutoHide *auto_hide =
+      WindowFrame::FromRegion(region)->title_bar_auto_hide();
+  ASSERT_TRUE(auto_hide);
+  auto_hide->SetRevealedForTesting(true);
+  EXPECT_TRUE(AreCaptionButtonsShown(browser_view()));
+  // Over the page, which keeps its place.
+  EXPECT_EQ(layout().y(), kContentFrameInset);
+  EXPECT_EQ(hit_test(close_point()), HTCLOSE);
+
+  auto_hide->SetRevealedForTesting(false);
+  layout();
+  EXPECT_EQ(hit_test(close_point()), HTCLIENT);
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kAutoHideTitleBar,
+                                                  false);
+  EXPECT_GT(layout().y(), kContentFrameInset);
+  EXPECT_EQ(hit_test(close_point()), HTCLOSE);
+}
+#endif
 
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ListsTabs) {
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(

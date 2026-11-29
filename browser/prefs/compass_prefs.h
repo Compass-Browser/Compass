@@ -56,6 +56,13 @@ inline constexpr char kDevModeDefaultHost[] = "localhost";
 // "Recent tabs"); off, it's Next tab in sidebar order. Default on.
 inline constexpr char kCtrlTabRecent[] = "compass.tabs.ctrl_tab_recent";
 
+// Windows: whether the caption buttons (minimize, maximize, close) hide until
+// the pointer is at the window's top edge, so the page goes up to the frame's
+// top (compass::TitleBarAutoHide; docs/design/window-frame.md, "Auto-hiding
+// the title bar"). Default off.
+inline constexpr char kAutoHideTitleBar[] =
+    "compass.window.auto_hide_title_bar";
+
 // Whether sidebar hover cards show plugins' tab previews
 // (docs/design/live-folders.md, "Tab previews"). Default on.
 inline constexpr char kTabPreviewsEnabled[] = "compass.tab_previews.enabled";

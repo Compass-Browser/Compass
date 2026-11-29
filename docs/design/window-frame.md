@@ -185,6 +185,33 @@ the browser view), so the Windows frame view checks its buttons first and
 drags the window elsewhere. Linux's frame view has the same problem and
 isn't fixed yet.
 
+## Auto-hiding the title bar
+
+Windows only: General › Appearance › "Auto-hide the title bar"
+(`compass.window.auto_hide_title_bar`, profile pref, off). With it on, the
+card goes up to the frame's top edge (8 DIP), with no strip under the
+caption buttons, and the buttons hide. Pointing at the window's top edge
+beside the sidebar (the frame above the card, 100 ms) fades them in (150 ms)
+over the card's top trailing corner, on a panel of the frame color
+(`kColorFrameActive`/`Inactive`) whose corner toward the page is rounded and
+whose edge along the page has the sidebar-on-hover's outline color
+(`kColorVerticalTabStripShadow`): the page doesn't move or resize. They fade
+out once the pointer has been away from them and the edge for about 450 ms
+(polled every 150 ms, since the pointer can leave the window without an
+event). Not in fullscreen, where upstream hides them anyway.
+
+- `compass::TitleBarAutoHide` (`title_bar_auto_hide_win.{h,cc}`), owned by
+  the `WindowFrame`: follows the pref, watches the window's mouse moves with
+  a `views::EventMonitor` (non-client moves included), finds upstream's
+  `BrowserCaptionButtonContainer` as the close button's parent, gives it the
+  panel as its background and fades its layer.
+- Upstream's `BrowserFrameViewWin` asks `IsTitleBarAutoHidden()` and
+  `AreCaptionButtonsShown()` (patch): it leaves the buttons out of the
+  layout's trailing exclusion (so `GetContentFrameInsets()` gets 0), lays the
+  container out hidden while they're hidden, doesn't hit-test it then, and
+  hit-tests it before the browser view while it shows over the page (the
+  page's `HTCLIENT` would take the clicks otherwise).
+
 ## Tests
 
 Browser tests: `WindowFrame` (card insets and corners; the frame tint
@@ -212,6 +239,10 @@ falls back to upstream's corner while collapsed.
   isn't drawn, so its buttons can't take focus. F6 still reaches the page.
 - The card has no shadow. Infobars, the bookmarks bar and side panels sit
   inside the frame but outside the card, with square corners.
+- Auto-hidden caption buttons: the panel is the frame's flat color, not the
+  space's gradient or grain, nor translucent with a translucent frame; the
+  buttons can't be reached from the keyboard while hidden (Alt+Space still
+  opens the system menu).
 - Right to left layouts aren't mirrored (the inset is on the right).
 - The page card still lays out at every width of the animation (upstream's
   `MultiContentsView`), as in Arc.
