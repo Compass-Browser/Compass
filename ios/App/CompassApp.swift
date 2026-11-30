@@ -56,8 +56,11 @@ struct CompassApp: App {
         try? services.store.save(to: services.sidebarURL)
         completion.finish(success: synced)
       }
+      // iOS calls the expiration handler on a queue of its own whatever
+      // queue the launch handler got (`using: .main` covers only that one),
+      // so it hops to the main actor rather than assume it.
       task.expirationHandler = {
-        MainActor.assumeIsolated {
+        DispatchQueue.main.async {
           work.cancel()
           // What was synced so far is kept.
           try? services.store.save(to: services.sidebarURL)
