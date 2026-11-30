@@ -40,7 +40,8 @@ namespace compass::browser_import {
 namespace {
 
 // 32 bytes: Windows' AES-256 key; elsewhere the Keychain password.
-constexpr char kKey[] = "compass test key 0123456789abcde";
+[[maybe_unused]] constexpr char kKey[] =
+    "compass test key 0123456789abcde";
 
 std::string EncryptPassword(const std::string& password) {
 #if BUILDFLAG(IS_WIN)
