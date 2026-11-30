@@ -499,6 +499,7 @@ enum ExtensionPackage {
       return
     }
     try? polyfill.write(to: directory.appendingPathComponent(polyfillName), atomically: true, encoding: .utf8)
+    dropPersistentBackground(in: directory)
     var scripts = [polyfillName]
     #if DEBUG
       if files.fileExists(atPath: directory.appendingPathComponent(debugName).path) {
@@ -508,6 +509,22 @@ enum ExtensionPackage {
     #endif
     // Pages an older build left without them.
     injectIntoAllPages(scripts, in: directory)
+  }
+
+  /// An extension an older build installed kept "persistent" in its
+  /// manifest (see adaptManifest), and WebKit won't start it.
+  private static func dropPersistentBackground(in directory: URL) {
+    let url = directory.appendingPathComponent("manifest.json")
+    guard let data = try? Data(contentsOf: url),
+      var manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      var background = manifest["background"] as? [String: Any],
+      background["persistent"] != nil
+    else { return }
+    background["persistent"] = nil
+    manifest["background"] = background
+    if let out = try? JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys]) {
+      try? out.write(to: url, options: .atomic)
+    }
   }
 
   static func adaptManifest(in directory: URL) throws {
@@ -549,6 +566,10 @@ enum ExtensionPackage {
       } else if !scripts.isEmpty {
         background["scripts"] = first + scripts
       }
+      // WebKit on iOS refuses to load an extension that asks for a
+      // persistent background (MV2's "persistent": true: "Invalid
+      // `persistent` manifest entry"); the keep-alive page stands in.
+      background["persistent"] = nil
       manifest["background"] = background
     }
     let action = (manifest["action"] ?? manifest["browser_action"]) as? [String: Any]
