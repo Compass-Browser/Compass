@@ -21,7 +21,9 @@
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/gfx/geometry/insets.h"
+#include "base/scoped_observation.h"
 #include "ui/views/view.h"
+#include "ui/views/view_observer.h"
 
 class BrowserView;
 class Profile;
@@ -43,7 +45,7 @@ class FolderWatch;
 // Downloads: upstream's rows for the browser's recent downloads, if any,
 // then the download folder's other files, newest first. Screenshots: a grid
 // of the screenshot folder's screenshots and screen recordings.
-class DownloadsLibraryView : public views::View {
+class DownloadsLibraryView : public views::View, public views::ViewObserver {
   METADATA_HEADER(DownloadsLibraryView, views::View)
 
  public:
@@ -81,6 +83,11 @@ class DownloadsLibraryView : public views::View {
   void OnThemeChanged() override;
   void AddedToWidget() override;
 
+  // views::ViewObserver (upstream's row list, for rows added while open):
+  void OnChildViewAdded(views::View* observed_view,
+                        views::View* child) override;
+  void OnViewIsDeleting(views::View* observed_view) override;
+
   size_t folder_row_count_for_testing() const;
   size_t screenshot_count_for_testing() const;
   // Runs after each time the lists are rebuilt.
@@ -98,6 +105,9 @@ class DownloadsLibraryView : public views::View {
   void OpenScreenshotFolder();
   // Colors everything from |tint_| and the theme, the bubble's frame too.
   void ApplyLook();
+  // Upstream's row in the bubble's colors: its hover's quick actions sit
+  // on the hovered card's color, not the untinted dialog background.
+  void StyleBrowserRow(views::View* row);
 
   const raw_ptr<Profile> profile_;
   RowPathsCallback row_paths_;
@@ -113,6 +123,8 @@ class DownloadsLibraryView : public views::View {
   raw_ptr<views::Label> recent_caption_ = nullptr;
   raw_ptr<views::View> recent_card_ = nullptr;
   raw_ptr<views::View> browser_rows_ = nullptr;
+  base::ScopedObservation<views::View, views::ViewObserver>
+      browser_rows_observation_{this};
   raw_ptr<views::Label> folder_caption_ = nullptr;
   raw_ptr<views::View> folder_rows_ = nullptr;
   raw_ptr<views::Label> downloads_empty_ = nullptr;

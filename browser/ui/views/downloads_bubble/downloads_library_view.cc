@@ -28,7 +28,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/controls/hover_button.h"
+#include "chrome/browser/ui/views/download/bubble/download_bubble_row_view.h"
 #include "compass/browser/ui/views/bubble_look.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_bubble_hooks.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -63,6 +65,7 @@
 #include "ui/gfx/skia_paint_util.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/animation/ink_drop.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
@@ -75,6 +78,7 @@
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/scroll_view.h"
+#include "ui/views/controls/scrollbar/overlay_scroll_bar.h"
 #include "ui/views/drag_controller.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/box_layout_view.h"
@@ -761,6 +765,12 @@ std::unique_ptr<views::ScrollView> MakeScroll(
   scroll->ClipHeightTo(0, kMaxListHeight);
   scroll->SetHorizontalScrollBarMode(
       views::ScrollView::ScrollBarMode::kDisabled);
+#if !BUILDFLAG(IS_MAC)
+  // Mac's scroller already floats over the rows and fades out; elsewhere the
+  // default bar takes a gutter beside the cards, so float one there too.
+  scroll->SetVerticalScrollBar(std::make_unique<views::OverlayScrollBar>(
+      views::ScrollBar::Orientation::kVertical));
+#endif
   return scroll;
 }
 
@@ -826,6 +836,11 @@ DownloadsLibraryView::DownloadsLibraryView(
   recent_card_ = AddCard(list.get());
   if (browser_rows) {
     browser_rows_ = recent_card_->AddChildView(std::move(browser_rows));
+    if (auto* rows = views::AsViewClass<views::ScrollView>(browser_rows_)) {
+      if (rows->contents()) {
+        browser_rows_observation_.Observe(rows->contents());
+      }
+    }
   }
   folder_caption_ = AddCaption(
       list.get(), l10n_util::GetStringUTF16(IDS_COMPASS_DOWNLOADS_IN_FOLDER));
@@ -939,6 +954,11 @@ void DownloadsLibraryView::ApplyLook() {
   }
   if (auto* rows = views::AsViewClass<views::ScrollView>(browser_rows_)) {
     rows->SetBackgroundColor(ui::ColorVariant(look.card));
+    if (rows->contents()) {
+      for (views::View* row : rows->contents()->children()) {
+        StyleBrowserRow(row);
+      }
+    }
   }
   for (views::View* child : folder_rows_->children()) {
     if (auto* hairline = views::AsViewClass<Hairline>(child)) {
@@ -969,6 +989,35 @@ void DownloadsLibraryView::ApplyLook() {
               margins.top(), margins.left(), 0, margins.right()));
         }
       }
+    }
+  }
+}
+
+void DownloadsLibraryView::OnChildViewAdded(views::View* observed_view,
+                                            views::View* child) {
+  StyleBrowserRow(child);
+}
+
+void DownloadsLibraryView::OnViewIsDeleting(views::View* observed_view) {
+  browser_rows_observation_.Reset();
+}
+
+void DownloadsLibraryView::StyleBrowserRow(views::View* row) {
+  const ui::ColorProvider* provider = GetColorProvider();
+  if (!provider || !views::IsViewClass<DownloadBubbleRowView>(row)) {
+    return;
+  }
+  const Look look = ComputeBubbleLook(provider, tint_);
+  // The row's hover is a translucent wash over the card; the quick actions'
+  // holder is the one child that floats over the labels with a background
+  // of its own, upstream's opaque dialog background.
+  const SkColor hovered = color_utils::GetResultingPaintColor(
+      provider->GetColor(kColorDownloadBubbleRowHover), look.card);
+  for (views::View* child : row->children()) {
+    if (child->GetProperty(views::kViewIgnoredByLayoutKey) &&
+        child->GetBackground() &&
+        !views::IsViewClass<views::InkDropContainerView>(child)) {
+      child->SetBackground(views::CreateSolidBackground(hovered));
     }
   }
 }
