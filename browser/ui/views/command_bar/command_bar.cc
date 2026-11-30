@@ -29,6 +29,7 @@
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "compass/browser/ui/webui/command_bar/command_bar_page_handler.h"
+#include "compass/browser/ui/easels/easel_capture.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
 #include "compass/browser/ui/views/dev_mode/dev_mode_controller.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
@@ -352,6 +353,7 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
   if (claude::HandleClaudeCommand(browser, id) ||
       HandlePeekCommand(browser, id) || HandleReaderCommand(browser, id) ||
       HandleDevModeCommand(browser, id) ||
+      easels::HandleRegionPipCommand(browser, id) ||
       HandleLittleWindowCommand(browser, id) ||
       HandleAppMenuSyncCommand(browser, id)) {
     return true;

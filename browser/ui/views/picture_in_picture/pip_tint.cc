@@ -17,7 +17,21 @@ PipTintProvider& GetProvider() {
   return *provider;
 }
 
+RegionPipProvider& GetRegionProvider() {
+  static base::NoDestructor<RegionPipProvider> provider;
+  return *provider;
+}
+
 }  // namespace
+
+void SetRegionPipProvider(RegionPipProvider provider) {
+  GetRegionProvider() = std::move(provider);
+}
+
+bool IsRegionPip(content::WebContents* contents) {
+  const RegionPipProvider& provider = GetRegionProvider();
+  return contents && !provider.is_null() && provider.Run(contents);
+}
 
 void SetPipTintProvider(PipTintProvider provider) {
   GetProvider() = std::move(provider);

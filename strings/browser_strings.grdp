@@ -402,6 +402,9 @@
   <message name="IDS_COMPASS_SHORTCUTS_READER" desc="Keyboard shortcut name in Settings: turns reader mode on or off.">
     Reader mode
   </message>
+  <message name="IDS_COMPASS_SHORTCUTS_REGION_PIP" desc="Keyboard shortcut name in Settings: lets the user drag over a region of the page and shows it, live, in a picture-in-picture window.">
+    Picture in picture of a region
+  </message>
   <message name="IDS_COMPASS_SHORTCUTS_RESTORE_TAB" desc="Keyboard shortcut name in Settings.">
     Reopen closed tab
   </message>

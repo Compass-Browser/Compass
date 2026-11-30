@@ -114,6 +114,7 @@ IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ArcShortcuts) {
   EXPECT_EQ(CommandForKeys(ui::Accelerator(
                 ui::VKEY_R, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN)),
             kToggleReaderModeCommand);
+  EXPECT_EQ(CommandForKeys(CtrlShift(ui::VKEY_Y)), kRegionPipCommand);
   EXPECT_EQ(CommandForKeys(CtrlShift(ui::VKEY_R)),
             IDC_RELOAD_BYPASSING_CACHE);
   // What they replace: inspect element keeps Ctrl+Shift+I's developer tools.

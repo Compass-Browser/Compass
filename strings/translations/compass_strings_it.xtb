@@ -254,6 +254,7 @@
 <translation id="2113150052970693856">Partecipi già.</translation>
 <translation id="2117709249300211717">Boost di Compass</translation>
 <translation id="212236741882030893">Accedi con il tuo account ChatGPT per usare il tuo piano ChatGPT invece di una chiave API: si applicano i suoi limiti di utilizzo, condivisi con le tue altre app, e puoi vedere o limitare l’uso di Compass nelle impostazioni di ChatGPT. Finché hai eseguito l’accesso, la chiave qui sotto non viene usata.</translation>
+<translation id="2133926047537009490">Questa scheda è già in fase di acquisizione.</translation>
 <translation id="213826338245044447">Segnalibri dispositivi mobili</translation>
 <translation id="2139267634667811445"><ph name="RESULT"/> (i primi <ph name="HEIGHT"/> pixel)</translation>
 <translation id="2148503371592476069">È già stato importato come profilo.</translation>
@@ -401,6 +402,7 @@
 <translation id="2822885248135586738">Consenti all’AI di salvare ricordi</translation>
 <translation id="2832138096992940995">Inserisci prima l’URL del server.</translation>
 <translation id="2834460781496504983">Sposta qui</translation>
+<translation id="2834646636991642892">Picture in picture di un’area</translation>
 <translation id="2839967611360501711">Questa scorciatoia non esiste.</translation>
 <translation id="2841837950101800123">Provider</translation>
 <translation id="2849400607285760033">A mano</translation>
@@ -653,6 +655,7 @@
 <translation id="4159784952369912983">Viola</translation>
 <translation id="4165986682804962316">Impostazioni sito</translation>
 <translation id="4181841719683918333">Lingue</translation>
+<translation id="4202754788270198349">Trascina sull’area da mostrare in Picture in picture · Esc per annullare</translation>
 <translation id="4207218032414058264">ChatGPT non ha fornito a Compass un accesso duraturo. Riprova.</translation>
 <translation id="4209092469652827314">Grande</translation>
 <translation id="4220082354669868794">{COUNT, plural, =1 {1 scheda aperta} other {# schede aperte}}</translation>
@@ -1320,6 +1323,7 @@
 <translation id="7471795923020738053">Il server di sincronizzazione ha rifiutato questo profilo (potrebbe essere riservato alle persone invitate). Chiedi al proprietario del server di consentirlo.</translation>
 <translation id="7472833984533529659">Proponi di tradurre le pagine</translation>
 <translation id="7476624783493207333">Crea un’anteprima per <ph name="SITE"/>…</translation>
+<translation id="7479871205284689761">Il Picture in picture non è disponibile in questa pagina.</translation>
 <translation id="7480017530288157767">Inizia a condividere</translation>
 <translation id="7481312909269577407">Avanti</translation>
 <translation id="7483887492353119400"><ph name="BROWSER"/> è aperto. Chiudilo per importare i suoi dati.</translation>
@@ -1638,6 +1642,7 @@
 <translation id="9023999686706355812">Elimina elementi da questo sito…</translation>
 <translation id="9024402680736796789">Creato con una versione più recente di Compass</translation>
 <translation id="90248473525993402">Lascia più spazio nella barra laterale. Fai clic sull’icona a sinistra dell’indirizzo per usarli.</translation>
+<translation id="9025022469265568065">Impossibile avviare il Picture in picture.</translation>
 <translation id="9025712724764615808">Alcuni siti potrebbero caricarsi più lentamente la prossima volta.</translation>
 <translation id="9029929042460528792">Unione completata</translation>
 <translation id="9030118611786831005">Il server di sincronizzazione sta rallentando questo dispositivo (troppi dispositivi nella catena o troppe richieste). Compass riproverà da solo.</translation>
@@ -1667,6 +1672,7 @@
 <translation id="9139318394846604261">Shopping</translation>
 <translation id="9142099284621707158">Il tuo CSS e JavaScript, aggiunti ai siti che scegli.</translation>
 <translation id="9159638582305559665">I Boost non sono disponibili qui.</translation>
+<translation id="916607977885256133">Picture in picture</translation>
 <translation id="9173024898238803623">Risultato successivo</translation>
 <translation id="9177379755782054630">Impossibile leggere la chiave salvata. Inseriscila di nuovo.</translation>
 <translation id="9184391345404614246">Pagine che hai visitato</translation>

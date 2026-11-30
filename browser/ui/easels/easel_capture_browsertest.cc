@@ -22,7 +22,10 @@
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "build/build_config.h"
+#include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -30,6 +33,7 @@
 #include "compass/browser/easels/easel_store.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/easels/easel_capture_core.h"
 #include "compass/browser/ui/easels/easel_refresh.h"
 #include "compass/browser/downloads_folder/folder_files.h"
@@ -53,6 +57,17 @@
 #include "ui/gfx/codec/jpeg_codec.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#include "chrome/browser/ui/views/overlay/back_to_tab_button.h"
+#include "chrome/browser/ui/views/overlay/playback_image_button.h"
+#include "chrome/browser/ui/views/overlay/simple_overlay_window_image_button.h"
+#include "chrome/browser/ui/views/overlay/video_overlay_window_views.h"
+#include "compass/browser/ui/views/picture_in_picture/pip_windows.h"
+#include "components/global_media_controls/public/views/media_progress_view.h"
+#include "ui/views/controls/label.h"
+#include "ui/views/view.h"
+#endif
 
 namespace compass::easels {
 namespace {
@@ -330,6 +345,107 @@ IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, ScreenshotCopiesARegion) {
   EXPECT_EQ(copied.width(), std::round(100 * Scale()));
   EXPECT_EQ(copied.height(), std::round(50 * Scale()));
   EXPECT_TRUE(IsColor(copied.getColor(10, 10), SK_ColorRED));
+}
+
+// Picture in Picture shows the dragged region in a picture-in-picture
+// window, through a capture of the tab the page can't reach, and closing
+// the window ends the capture.
+IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, ScreenshotRegionInPip) {
+  // The page's own media session, as YouTube's: its buttons and a live
+  // timeline would show in any of the tab's windows.
+  ASSERT_TRUE(content::ExecJs(tab(), R"(
+    for (const action of ['play', 'pause', 'nexttrack', 'previoustrack',
+                          'seekforward', 'seekbackward']) {
+      navigator.mediaSession.setActionHandler(action, () => {});
+    }
+    navigator.mediaSession.playbackState = 'playing';
+  )"));
+  StartCaptureScreenshot(tab());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(tab(), "!!document.querySelector('[popover]')")
+        .ExtractBool();
+  }));
+
+  using blink::WebInputEvent;
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseDown,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(30, 40));
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseMove,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(230, 140));
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseUp,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(230, 140));
+  // Copy is focused; Picture in Picture is two below it.
+  for (int i = 0; i < 2; ++i) {
+    content::SimulateKeyPress(tab(), ui::DomKey::TAB, ui::DomCode::TAB,
+                              ui::VKEY_TAB, false, false, false, false);
+  }
+  content::SimulateKeyPress(tab(), ui::DomKey::ENTER, ui::DomCode::ENTER,
+                            ui::VKEY_RETURN, false, false, false, false);
+
+  PictureInPictureWindowManager* pip =
+      PictureInPictureWindowManager::GetInstance();
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return pip->GetWebContents() == tab(); }));
+  EXPECT_TRUE(tab()->IsBeingCaptured());
+  // The page sees the shadow host, not the video.
+  EXPECT_EQ(content::EvalJs(tab(), "document.pictureInPictureElement.tagName"),
+            "DIV");
+  EXPECT_EQ(content::EvalJs(
+                tab(), "document.pictureInPictureElement.shadowRoot === null"),
+            true);
+
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+  // Only the top buttons: nothing to play, pause or seek.
+  PipWindows& pip_windows = PipWindows::Get();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !pip_windows.windows_for_testing().empty(); }));
+  auto* window = static_cast<VideoOverlayWindowViews*>(
+      pip_windows.windows_for_testing()[0].get());
+  window->ForceControlsVisibleForTesting(true);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !window->IsLayoutPendingForTesting(); }));
+  EXPECT_TRUE(window->back_to_tab_button_for_testing()->GetVisible());
+  EXPECT_FALSE(window->play_pause_controls_view_for_testing()->GetVisible());
+  EXPECT_FALSE(window->progress_view_for_testing()->GetVisible());
+  EXPECT_FALSE(window->live_status_for_testing()->GetVisible());
+  EXPECT_FALSE(window->next_track_controls_view_for_testing()->GetVisible());
+#endif
+
+  ASSERT_TRUE(pip->ExitPictureInPictureViaWindowUi(
+      PictureInPictureWindowManager::UiBehavior::kCloseWindowOnly));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !tab()->IsBeingCaptured(); }));
+}
+
+// The command (Ctrl+Cmd+P, Ctrl+Shift+Y) puts the overlay up for
+// picture-in-picture alone: the drag's end opens the window, no picker.
+IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, RegionPipCommand) {
+  ASSERT_TRUE(chrome::ExecuteCommand(browser(), kRegionPipCommand));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(tab(), "!!document.querySelector('[popover]')")
+        .ExtractBool();
+  }));
+
+  using blink::WebInputEvent;
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseDown,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(30, 40));
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseMove,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(230, 140));
+  content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseUp,
+                              blink::WebMouseEvent::Button::kLeft,
+                              gfx::Point(230, 140));
+
+  PictureInPictureWindowManager* pip =
+      PictureInPictureWindowManager::GetInstance();
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return pip->GetWebContents() == tab(); }));
+  EXPECT_TRUE(tab()->IsBeingCaptured());
+  ASSERT_TRUE(pip->ExitPictureInPictureViaWindowUi(
+      PictureInPictureWindowManager::UiBehavior::kCloseWindowOnly));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !tab()->IsBeingCaptured(); }));
 }
 
 // Full Page saves all of the 3000-pixel page to the screenshot folder, not

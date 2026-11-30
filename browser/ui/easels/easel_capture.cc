@@ -14,14 +14,19 @@
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/timer/timer.h"
 #include "base/values.h"
+#include "build/build_config.h"
+#include "chrome/browser/extensions/api/tab_capture/tab_capture_registry.h"
+#include "chrome/browser/picture_in_picture/picture_in_picture_window_manager.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "compass/browser/easels/easel_store.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/easels/easel_capture_core.h"
 #include "compass/browser/ui/easels/easel_context_menu.h"
 #include "compass/browser/ui/easels/easel_geometry.h"
@@ -31,7 +36,10 @@
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/desktop_media_id.h"
 #include "content/public/browser/page.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
@@ -41,6 +49,10 @@
 #include "ui/menus/simple_menu_model.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#include "compass/browser/ui/views/picture_in_picture/pip_tint.h"
+#endif
+
 namespace compass::easels {
 
 namespace {
@@ -49,6 +61,12 @@ namespace {
 constexpr base::TimeDelta kPollInterval = base::Milliseconds(120);
 // An overlay left up this long is taken down.
 constexpr base::TimeDelta kGiveUpAfter = base::Minutes(10);
+// Picture in Picture: a region picture-in-picture still closing holds the
+// tab's capture for a moment; the next one tries again this often.
+constexpr base::TimeDelta kPipRetryInterval = base::Milliseconds(150);
+constexpr int kPipAttempts = 8;
+// A region picture-in-picture that hasn't opened by then isn't coming.
+constexpr base::TimeDelta kPipOpenTimeout = base::Seconds(10);
 
 std::string Quote(std::string_view text) {
   std::string json;
@@ -95,6 +113,131 @@ void OnAdded(base::WeakPtr<content::WebContents> contents,
                                       base::UTF8ToUTF16(EaselTitleOf(*easel))));
 }
 
+// A tab whose picture-in-picture window shows (or is about to show) a
+// region of it, for PipStyle (IsRegionPip()): from the region's start
+// until its window closes, or kPipOpenTimeout if it never opens.
+class RegionPipMark : public content::WebContentsUserData<RegionPipMark>,
+                      public PictureInPictureWindowManager::Observer {
+ public:
+  static void Mark(content::WebContents* contents) {
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+    static const bool installed = [] {
+      SetRegionPipProvider(base::BindRepeating(
+          [](content::WebContents* contents) {
+            return FromWebContents(contents) != nullptr;
+          }));
+      return true;
+    }();
+    (void)installed;
+#endif
+    // A new one: an earlier region's window is closing.
+    contents->RemoveUserData(UserDataKey());
+    CreateForWebContents(contents);
+  }
+
+  RegionPipMark(const RegionPipMark&) = delete;
+  RegionPipMark& operator=(const RegionPipMark&) = delete;
+  ~RegionPipMark() override {
+    PictureInPictureWindowManager::GetInstance()->RemoveObserver(this);
+  }
+
+  // PictureInPictureWindowManager::Observer:
+  void OnEnterPictureInPicture() override {
+    if (PictureInPictureWindowManager::GetInstance()->GetWebContents() ==
+        &GetWebContents()) {
+      open_ = true;
+      timeout_.Stop();
+    }
+  }
+  void OnExitPictureInPicture() override {
+    if (open_) {
+      End();
+    }
+  }
+
+ private:
+  friend class content::WebContentsUserData<RegionPipMark>;
+
+  explicit RegionPipMark(content::WebContents* contents)
+      : content::WebContentsUserData<RegionPipMark>(*contents) {
+    PictureInPictureWindowManager::GetInstance()->AddObserver(this);
+    timeout_.Start(FROM_HERE, kPipOpenTimeout,
+                   base::BindOnce(&RegionPipMark::End, base::Unretained(this)));
+  }
+
+  // Deletes this.
+  void End() { GetWebContents().RemoveUserData(UserDataKey()); }
+
+  bool open_ = false;
+  base::OneShotTimer timeout_;
+
+  WEB_CONTENTS_USER_DATA_KEY_DECL();
+};
+
+WEB_CONTENTS_USER_DATA_KEY_IMPL(RegionPipMark);
+
+// Picture in Picture (docs/design/screenshots.md): registers a capture of
+// |contents|' tab for its main frame alone, as tabCapture's
+// getMediaStreamId() does for an extension, and has the page script show
+// |region| of it in picture-in-picture. The script stopped any earlier one
+// first; its capture may still be closing, so a refused registration is
+// tried again a few times.
+void ShowRegionInPip(base::WeakPtr<content::WebContents> weak,
+                     gfx::RectF region,
+                     int attempts_left) {
+  content::WebContents* contents = weak.get();
+  if (!contents) {
+    return;
+  }
+  content::RenderFrameHost* frame = contents->GetPrimaryMainFrame();
+  extensions::TabCaptureRegistry* registry =
+      extensions::TabCaptureRegistry::Get(contents->GetBrowserContext());
+  if (!registry || !frame || !frame->IsRenderFrameLive()) {
+    ShowToast(contents,
+              l10n_util::GetStringUTF8(IDS_COMPASS_SCREENSHOT_PIP_FAILED));
+    return;
+  }
+  const int process_id = frame->GetProcess()->GetDeprecatedID();
+  const content::DesktopMediaID source(
+      content::DesktopMediaID::TYPE_WEB_CONTENTS,
+      content::DesktopMediaID::kNullId,
+      content::WebContentsMediaCaptureId(process_id, frame->GetRoutingID()));
+  // Anonymous: no extension's, and not listed to extensions.
+  const std::string stream_id = registry->AddRequest(
+      contents, /*extension_id=*/std::string(), /*is_anonymous=*/true,
+      frame->GetLastCommittedOrigin().GetURL(), source, process_id,
+      frame->GetRoutingID());
+  if (stream_id.empty()) {
+    if (attempts_left > 1) {
+      base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+          FROM_HERE,
+          base::BindOnce(&ShowRegionInPip, weak, region, attempts_left - 1),
+          kPipRetryInterval);
+      return;
+    }
+    // Something else (an extension) is capturing the tab.
+    ShowToast(contents,
+              l10n_util::GetStringUTF8(IDS_COMPASS_SCREENSHOT_PIP_BUSY));
+    return;
+  }
+  RegionPipMark::Mark(contents);
+  std::string region_json;
+  base::JSONWriter::Write(base::DictValue()
+                              .Set("x", region.x())
+                              .Set("y", region.y())
+                              .Set("width", region.width())
+                              .Set("height", region.height()),
+                          &region_json);
+  RunPageScript(
+      contents,
+      base::StrCat({"__compassEasel.pip(", Quote(stream_id), ", ", region_json,
+                    ", ",
+                    Quote(l10n_util::GetStringUTF8(
+                        IDS_COMPASS_SCREENSHOT_PIP_FAILED)),
+                    ")"}),
+      base::DoNothing(), /*define=*/false);
+}
+
 }  // namespace
 
 // The overlay on one page, from start until the user picks or cancels.
@@ -105,11 +248,21 @@ class CaptureSession : public content::WebContentsObserver,
   CaptureSession& operator=(const CaptureSession&) = delete;
   ~CaptureSession() override = default;
 
-  // |screenshot|: Capture Screenshot's overlay (copy or save, or the whole
-  // page) rather than Capture to Easel's.
-  void Begin(bool screenshot) {
+  enum class Mode {
+    // Capture to Easel: a region to a board.
+    kEasel,
+    // Capture Screenshot: copy or save a region or the whole page, or show
+    // a region in picture-in-picture.
+    kScreenshot,
+    // Picture-in-picture of a region alone (kRegionPipCommand).
+    kPip,
+  };
+
+  void Begin(Mode mode) {
     poll_timer_.Stop();
     give_up_.Stop();
+    mode_ = mode;
+    const bool screenshot = mode != Mode::kEasel;
     screenshot_ = screenshot;
     base::ListValue boards;
     if (!screenshot) {
@@ -123,12 +276,25 @@ class CaptureSession : public content::WebContentsObserver,
     }
     std::string json;
     base::JSONWriter::Write(boards, &json);
+    std::string options;
+    if (screenshot) {
+      base::DictValue dict =
+          base::DictValue().Set("screenshot", true).Set(
+              "pip", l10n_util::GetStringUTF8(
+                         IDS_COMPASS_SCREENSHOT_PICTURE_IN_PICTURE));
+      if (mode == Mode::kPip) {
+        dict.Set("pipOnly", true);
+        dict.Set("hint",
+                 l10n_util::GetStringUTF8(IDS_COMPASS_SCREENSHOT_PIP_HINT));
+      }
+      base::JSONWriter::Write(dict, &options);
+    }
     // Keys go to the page with the overlay.
     GetWebContents().Focus();
     RunPageScript(
         &GetWebContents(),
         base::StrCat({"__compassEasel.start(", json,
-                      screenshot ? ", {screenshot: true})" : ")"}),
+                      screenshot ? ", " + options + ")" : ")"}),
         base::BindOnce(&CaptureSession::OnStarted, weak_factory_.GetWeakPtr()));
   }
 
@@ -147,8 +313,10 @@ class CaptureSession : public content::WebContentsObserver,
 
   void OnStarted(base::Value started) {
     if (!started.is_bool() || !started.GetBool()) {
-      ShowToast(&GetWebContents(), l10n_util::GetStringUTF8(
-                                       IDS_COMPASS_EASEL_PAGE_NOT_CAPTURABLE));
+      ShowToast(&GetWebContents(),
+                l10n_util::GetStringUTF8(
+                    mode_ == Mode::kPip ? IDS_COMPASS_SCREENSHOT_PIP_UNAVAILABLE
+                                        : IDS_COMPASS_EASEL_PAGE_NOT_CAPTURABLE));
       End();
       return;
     }
@@ -210,13 +378,33 @@ class CaptureSession : public content::WebContentsObserver,
                                      new_easel));
   }
 
-  // Capture Screenshot: copy or save the region, or the whole page.
+  // Capture Screenshot: copy or save the region, or the whole page; or
+  // show the region in picture-in-picture.
   void OnScreenshotPicked(const base::DictValue& dict,
                           const base::Value& value) {
     const std::string* action_name = dict.FindString("action");
     const std::optional<PageView> view = PageViewFromValue(value);
     if (!action_name || !view) {
       End();
+      return;
+    }
+    if (*action_name == "pip") {
+      const gfx::RectF region = ToRectF(dict.FindDouble("x").value_or(0),
+                                        dict.FindDouble("y").value_or(0),
+                                        dict.FindDouble("width").value_or(0),
+                                        dict.FindDouble("height").value_or(0));
+      base::WeakPtr<content::WebContents> weak =
+          GetWebContents().GetWeakPtr();
+      End();
+      // The page stops an earlier one first, which frees the tab's capture.
+      RunPageScript(weak.get(), "__compassEasel.stopPip()",
+                    base::BindOnce(
+                        [](base::WeakPtr<content::WebContents> weak,
+                           gfx::RectF region, base::Value) {
+                          ShowRegionInPip(weak, region, kPipAttempts);
+                        },
+                        weak, region),
+                    /*define=*/false);
       return;
     }
     const ScreenshotAction action = *action_name == "save"
@@ -276,6 +464,7 @@ class CaptureSession : public content::WebContentsObserver,
   base::OneShotTimer give_up_;
   bool polling_ = false;
   bool screenshot_ = false;
+  Mode mode_ = Mode::kEasel;
   base::WeakPtrFactory<CaptureSession> weak_factory_{this};
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
@@ -301,7 +490,8 @@ void StartCaptureToEasel(content::WebContents* contents) {
     return;
   }
   CaptureSession::CreateForWebContents(contents);
-  CaptureSession::FromWebContents(contents)->Begin(/*screenshot=*/false);
+  CaptureSession::FromWebContents(contents)->Begin(
+      CaptureSession::Mode::kEasel);
 }
 
 bool CanCaptureScreenshot(content::WebContents* contents) {
@@ -317,7 +507,26 @@ void StartCaptureScreenshot(content::WebContents* contents) {
     return;
   }
   CaptureSession::CreateForWebContents(contents);
-  CaptureSession::FromWebContents(contents)->Begin(/*screenshot=*/true);
+  CaptureSession::FromWebContents(contents)->Begin(
+      CaptureSession::Mode::kScreenshot);
+}
+
+void StartRegionPip(content::WebContents* contents) {
+  if (!CanCaptureScreenshot(contents)) {
+    return;
+  }
+  CaptureSession::CreateForWebContents(contents);
+  CaptureSession::FromWebContents(contents)->Begin(CaptureSession::Mode::kPip);
+}
+
+bool HandleRegionPipCommand(BrowserWindowInterface* browser, int id) {
+  if (id != kRegionPipCommand) {
+    return false;
+  }
+  if (tabs::TabInterface* tab = browser->GetActiveTabInterface()) {
+    StartRegionPip(tab->GetContents());
+  }
+  return true;
 }
 
 SidebarNode* PinEaselTab(BrowserWindowInterface* browser,

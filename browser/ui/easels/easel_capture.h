@@ -38,6 +38,15 @@ void StartCaptureToEasel(content::WebContents* contents);
 bool CanCaptureScreenshot(content::WebContents* contents);
 void StartCaptureScreenshot(content::WebContents* contents);
 
+// The same overlay for picture-in-picture alone (kRegionPipCommand): the
+// region dragged shows, live, in picture-in-picture, with no choice to
+// make. On a page that can't (not a secure context), a toast says so.
+void StartRegionPip(content::WebContents* contents);
+
+// The browser command kRegionPipCommand, on |browser|'s active tab. Returns
+// true if it handled |id|.
+bool HandleRegionPipCommand(BrowserWindowInterface* browser, int id);
+
 // New Easel: a board, with a tab for it pinned at the end of |browser|'s
 // space's Pinned (Today's top in a space without Pinned), shown.
 void NewEaselInWindow(BrowserWindowInterface* browser);

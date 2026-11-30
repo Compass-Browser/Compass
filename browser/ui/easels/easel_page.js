@@ -6,7 +6,8 @@
 // the overlay to drag a region over and pick a board, the confirmation, and
 // what Refresh needs (where the page is scrolled). Capture Screenshot uses
 // the same overlay (docs/design/screenshots.md): the picker offers Copy and
-// Save instead of boards, and Full Page takes the whole page. Runs in the isolated world
+// Save instead of boards (and Picture in Picture, a live view of the region:
+// startPip()), and Full Page takes the whole page. Runs in the isolated world
 // of the main frame (easel_capture_core.cc), so the page's scripts can't see
 // these functions or the overlay's closed shadow root. The browser waits for
 // the user by calling poll() until it returns something.
@@ -23,6 +24,8 @@ window.__compassEasel = window.__compassEasel || (() => {
   let pending = false;
   let toastHost = null;
   let toastTimer = 0;
+  // The region's picture-in-picture, while it's open.
+  let pipSession = null;
 
   function view() {
     const vv = window.visualViewport;
@@ -158,10 +161,27 @@ window.__compassEasel = window.__compassEasel || (() => {
     }));
   }
 
+  // Whether this page can show a region in picture-in-picture: a secure
+  // context (getUserMedia) with the frame streams startPip() crops with.
+  function canPip() {
+    return !!(window.isSecureContext && navigator.mediaDevices &&
+              typeof MediaStreamTrackProcessor === 'function' &&
+              typeof MediaStreamTrackGenerator === 'function' &&
+              typeof VideoFrame === 'function' &&
+              document.pictureInPictureEnabled);
+  }
+
   // |boards|: Capture to Easel's picker. |options.screenshot|: Capture
-  // Screenshot's instead (Copy, Save) and a Full Page button.
+  // Screenshot's instead (Copy, Save) and a Full Page button;
+  // |options.pip|, the label of its Picture in Picture choice (for a
+  // region), where the page can show one. |options.pipOnly|: no picker, the
+  // region goes into picture-in-picture as the drag ends (|options.hint|
+  // says so); false where the page can't.
   function start(boards, options) {
     const screenshot = !!(options && options.screenshot);
+    const pipOnly = screenshot && !!options.pipOnly;
+    if (pipOnly && !canPip()) return false;
+    const pipLabel = screenshot && options.pip && canPip() ? options.pip : '';
     removeOverlay();
     result = null;
     pending = false;
@@ -170,7 +190,9 @@ window.__compassEasel = window.__compassEasel || (() => {
     stage.tabIndex = -1;
     const sel = el('div', 'sel');
     const hint = el('div', 'hint');
-    hint.appendChild(el('span', '', 'Drag over what to capture · Esc to cancel'));
+    hint.appendChild(el('span', '',
+        pipOnly && options.hint ? options.hint :
+                                  'Drag over what to capture · Esc to cancel'));
     const picker = el('div', 'picker');
     stage.append(sel, hint, picker);
     root.appendChild(stage);
@@ -207,7 +229,7 @@ window.__compassEasel = window.__compassEasel || (() => {
       finish(Object.assign({state: 'picked', easel}, s.rect, view()));
     }
 
-    // Capture Screenshot: |action| is 'copy' or 'save'.
+    // Capture Screenshot: |action| is 'copy', 'save' or 'pip'.
     function pickAction(action) {
       if (session !== s) return;
       if (s.full) {
@@ -229,10 +251,17 @@ window.__compassEasel = window.__compassEasel || (() => {
         if (e.isTrusted) pickAction('save');
       });
       list.append(copy, save);
+      if (pipLabel && !s.full) {
+        const pip = el('button', '', pipLabel);
+        pip.addEventListener('click', (e) => {
+          if (e.isTrusted) pickAction('pip');
+        });
+        list.appendChild(pip);
+      }
       return list;
     }
 
-    if (screenshot) {
+    if (screenshot && !pipOnly) {
       const full = el('button', 'full', 'Full Page');
       full.addEventListener('click', (e) => {
         if (!e.isTrusted || session !== s) return;
@@ -320,6 +349,11 @@ window.__compassEasel = window.__compassEasel || (() => {
         stage.removeAttribute('selecting');
         return;
       }
+      // The press that started the drag is the activation the window needs.
+      if (pipOnly) {
+        pickAction('pip');
+        return;
+      }
       showPicker();
     });
     stage.focus({preventScroll: true});
@@ -355,11 +389,134 @@ window.__compassEasel = window.__compassEasel || (() => {
     return true;
   }
 
+  // Ends the region's picture-in-picture: its window, the tab's capture.
+  function stopPip() {
+    const p = pipSession;
+    if (!p) return true;
+    pipSession = null;
+    p.source.stop();
+    p.generator.stop();
+    if (document.pictureInPictureElement === p.host) {
+      document.exitPictureInPicture().catch(() => {});
+    }
+    p.video.srcObject = null;
+    return true;
+  }
+
+  // Picture in Picture from Capture Screenshot: |region| (CSS pixels of the
+  // viewport) of this tab, live. |streamId| is the tab's capture, which the
+  // browser registered for this frame alone (TabCaptureRegistry); each frame
+  // is cropped to the region (no copy: the frame says which part shows) and
+  // played by a video that goes into picture-in-picture. The video is in a
+  // closed shadow root of an element outside the document, so the page can't
+  // reach it or its stream (document.pictureInPictureElement gives the page
+  // the element). The region stays where it is in the viewport: scrolling
+  // the page shows what scrolls under it. The page's activation from the
+  // click on Picture in Picture lets it go into the window. |failed|: the
+  // toast if it can't.
+  async function startPip(streamId, region, failed) {
+    stopPip();
+    let p = null;
+    let stream = null;
+    try {
+      const dpr = window.devicePixelRatio || 1;
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {mandatory: {
+          chromeMediaSource: 'tab',
+          chromeMediaSourceId: streamId,
+          // At most the page's own pixels; no minimum, so frames come at
+          // the tab's size, not letterboxed to a fixed one.
+          maxWidth: Math.ceil(window.innerWidth * dpr),
+          maxHeight: Math.ceil(window.innerHeight * dpr),
+          maxFrameRate: 30,
+        }},
+      });
+      const source = stream.getVideoTracks()[0];
+      const processor = new MediaStreamTrackProcessor({track: source});
+      const generator = new MediaStreamTrackGenerator({kind: 'video'});
+      const even = (n) => Math.max(0, Math.floor(n / 2) * 2);
+      processor.readable
+          .pipeThrough(new TransformStream({
+            transform(frame, controller) {
+              let cropped = null;
+              try {
+                // The frame shows the visual viewport, at its own scale.
+                const r = frame.visibleRect;
+                const vv = window.visualViewport;
+                const zoom = vv ? vv.scale : 1;
+                const k = r.width / window.innerWidth;
+                const left = ((region.x - (vv ? vv.offsetLeft : 0)) * zoom) * k;
+                const top = ((region.y - (vv ? vv.offsetTop : 0)) * zoom) * k;
+                const x = even(Math.max(0, left));
+                const y = even(Math.max(0, top));
+                const right = Math.min(r.width, left + region.width * zoom * k);
+                const bottom =
+                    Math.min(r.height, top + region.height * zoom * k);
+                const width = even(right - x);
+                const height = even(bottom - y);
+                if (width > 0 && height > 0) {
+                  cropped = new VideoFrame(frame, {
+                    visibleRect: {x: r.x + x, y: r.y + y, width, height},
+                    displayWidth: width,
+                    displayHeight: height,
+                  });
+                }
+              } catch (e) {
+                // Skipped.
+              }
+              frame.close();
+              if (cropped) controller.enqueue(cropped);
+            },
+          }))
+          .pipeTo(generator.writable)
+          .catch(() => {});
+
+      const host = document.createElement('div');
+      const root = host.attachShadow({mode: 'closed'});
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      root.appendChild(video);
+      video.srcObject = new MediaStream([generator]);
+      p = {source, generator, host, video};
+      pipSession = p;
+      // Closing the window (or "back to tab") ends the capture.
+      video.addEventListener('leavepictureinpicture', () => {
+        if (pipSession === p) stopPip();
+      });
+      source.addEventListener('ended', () => {
+        if (pipSession === p) stopPip();
+      });
+      await video.play();
+      if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
+        await new Promise((resolve) => video.addEventListener(
+            'loadedmetadata', resolve, {once: true}));
+      }
+      if (pipSession !== p) return;
+      await video.requestPictureInPicture();
+    } catch (e) {
+      if (!p && stream) {
+        for (const track of stream.getTracks()) track.stop();
+      }
+      if (!p || pipSession === p) {
+        stopPip();
+        toast(failed);
+      }
+    }
+  }
+
+  // The browser's: starts it without waiting (its value is the start).
+  function pip(streamId, region, failed) {
+    startPip(streamId, region, failed);
+    return true;
+  }
+
   // Refresh: scrolls where the capture was taken; the page may stop short.
   function scrollTo(x, y) {
     window.scrollTo({left: x, top: y, behavior: 'instant'});
     return view();
   }
 
-  return {start, poll, cancel, toast, probe: view, scrollTo};
+  return {start, poll, cancel, toast, probe: view, scrollTo, pip, stopPip};
 })();

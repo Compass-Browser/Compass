@@ -45,11 +45,17 @@ inline constexpr int kToggleReaderModeCommand = 39956;
 // tab's site, or off (docs/design/dev-mode.md).
 inline constexpr int kToggleDevModeCommand = 39957;
 
+// Ctrl+Cmd+P (Ctrl+Shift+Y on Windows and Linux): Capture Screenshot's
+// overlay in its picture-in-picture mode, a dragged region of the active
+// tab shown live in picture-in-picture (docs/design/screenshots.md).
+inline constexpr int kRegionPipCommand = 39958;
+
 inline bool IsCompassCommand(int id) {
   return id == kNewLittleWindowCommand || id == kOpenSyncPageCommand ||
          id == kToggleTabMuteCommand || id == kToggleClaudeCommand ||
          id == kUndoCloseTabCommand || id == kRedoCloseTabCommand ||
-         id == kToggleReaderModeCommand || id == kToggleDevModeCommand;
+         id == kToggleReaderModeCommand || id == kToggleDevModeCommand ||
+         id == kRegionPipCommand;
 }
 
 // Upstream commands of features Compass removes: bookmarks and the reading

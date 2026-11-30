@@ -39,6 +39,8 @@ constexpr CustomizableCommand kCustomizableCommands[] = {
      IDS_COMPASS_SHORTCUTS_CLAUDE},
     {"reader", kToggleReaderModeCommand, IDS_COMPASS_SHORTCUTS_SECTION_COMPASS,
      IDS_COMPASS_SHORTCUTS_READER},
+    {"region-pip", kRegionPipCommand, IDS_COMPASS_SHORTCUTS_SECTION_COMPASS,
+     IDS_COMPASS_SHORTCUTS_REGION_PIP},
 
     {"restore-tab", IDC_RESTORE_TAB, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_RESTORE_TAB},
@@ -125,6 +127,9 @@ constexpr CompassDefault kCompassDefaults[] = {
     // Was Bookmark All Tabs: Compass has no bookmarks.
     {ui::VKEY_D, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN,
      kToggleDevModeCommand},
+    // Free: Ctrl+Shift+P prints with the system's dialog, Shift+Alt+P is
+    // picture-in-picture click-through on Windows.
+    {ui::VKEY_Y, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN, kRegionPipCommand},
 };
 
 struct Tables {

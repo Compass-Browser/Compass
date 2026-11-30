@@ -22,6 +22,8 @@ wins and upstream's command loses it. The user can change them (see
 | Shift+Alt+R (Windows, Linux) | The same, as Cmd+Option+R | Chromium's Reading mode |
 | Cmd+Shift+D | Turns development mode on for the active tab's site, or off (`kToggleDevModeCommand`, dev-mode.md) | Bookmark All Tabs, which Compass removes with bookmarks |
 | Ctrl+Shift+D (Windows, Linux) | The same, as Cmd+Shift+D | Bookmark All Tabs |
+| Ctrl+Cmd+P | Picture in picture of a region: drag over part of the page and it shows, live, in a picture-in-picture window (`kRegionPipCommand`, screenshots.md "Picture in Picture") | New tab group (Compass's groups are the sidebar's folders) |
+| Ctrl+Shift+Y (Windows, Linux) | The same, as Ctrl+Cmd+P (Ctrl+Shift+P prints with the system's dialog; Shift+Alt+P is click-through on Windows and upstream's New tab group) | Nothing |
 | Cmd+Shift+M | Mutes the active tab, or unmutes it (`kToggleTabMuteCommand`, sidebar.md "Sound") | The profile menu (`IDC_SHOW_AVATAR_MENU`), which no longer has a shortcut |
 | Cmd+Z, Cmd+Shift+Z | Outside text, and only when the page passes on the keys: undo and redo closing sidebar entries (`kUndoCloseTabCommand`, `kRedoCloseTabCommand`, sidebar.md "Undo closing"). Cmd+Shift+T undoes the same | The Edit menu's Undo and Redo, which text keeps |
 
@@ -96,7 +98,8 @@ settings-window.md; also alone on chrome://compass-settings/shortcuts.html,
 see settings.md)
 lists the shortcuts the user can change, by
 section: Compass's (command bar, address, sidebar, copy link, little window,
-picture-in-picture click-through but on Linux, Claude, Reader), tabs, windows,
+picture-in-picture click-through but on Linux, Claude, Reader, picture in
+picture of a region), tabs, windows,
 browser pages, developer tools, and the nine space shortcuts, the same on
 every platform. Clicking a shortcut's keys records the next keys pressed
 with ⌘, ⌃ or ⌥ (Ctrl or Alt on Windows and Linux; Esc cancels, Delete leaves it without a

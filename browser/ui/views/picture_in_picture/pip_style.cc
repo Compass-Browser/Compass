@@ -433,6 +433,21 @@ void PipStyle::Layout(VideoOverlayWindowViews* window) {
       window->live_caption_button_.get(),
       window->toggle_mute_button_.get()};
 
+  // A region of a tab (Capture Screenshot's Picture in Picture) has nothing
+  // to play, pause or seek: only the top buttons. The tab's media session
+  // (YouTube's, a call's) would add its own buttons and a live timeline.
+  // Upstream sets these views' visibility again each time it lays them out,
+  // before this runs.
+  if (IsRegionPip(window->controller_ ? window->controller_->GetWebContents()
+                                      : nullptr)) {
+    for (views::View* view : bottom) {
+      view->SetVisible(false);
+    }
+    for (views::View* view : center) {
+      view->SetVisible(false);
+    }
+  }
+
   // Top: back to tab leading, minimize and close trailing, each group on
   // its pill kMargin from the edges.
   const int top = kMargin + kPillPadding;

@@ -255,6 +255,21 @@
   <message name="IDS_COMPASS_SCREENSHOT_CLIPPED" desc="Toast after a full-page screenshot of a very long page: what happened to it, then that only its top part was taken.">
     <ph name="RESULT">$1<ex>Copied to the clipboard</ex></ph> (the first <ph name="HEIGHT">$2<ex>16384</ex></ph> pixels)
   </message>
+  <message name="IDS_COMPASS_SCREENSHOT_PICTURE_IN_PICTURE" desc="Choice in the screenshot overlay, after the user dragged over a region of the page: show that region, live, in a picture-in-picture window.">
+    Picture in Picture
+  </message>
+  <message name="IDS_COMPASS_SCREENSHOT_PIP_FAILED" desc="Toast when a region of the page couldn&#x27;t be shown in a picture-in-picture window.">
+    Picture in picture couldn't start.
+  </message>
+  <message name="IDS_COMPASS_SCREENSHOT_PIP_BUSY" desc="Toast when a region of the page can&#x27;t be shown in picture-in-picture because something else (an extension) is already capturing the tab.">
+    This tab is already being captured.
+  </message>
+  <message name="IDS_COMPASS_SCREENSHOT_PIP_HINT" desc="Hint at the top of the page while the user picks a region to show in picture-in-picture: drag over it, or press Esc to cancel.">
+    Drag over what to show in picture in picture · Esc to cancel
+  </message>
+  <message name="IDS_COMPASS_SCREENSHOT_PIP_UNAVAILABLE" desc="Toast when picture-in-picture of a region can&#x27;t be used on the page (not a secure page, e.g. plain http).">
+    Picture in picture isn't available on this page.
+  </message>
 
   <!-- Zap (hiding elements of a site, kept as a Boost) -->
   <message name="IDS_COMPASS_ZAP_UNAVAILABLE" desc="Toast when elements the user zapped (hid) on a page can&#x27;t be kept, e.g. in an incognito window.">

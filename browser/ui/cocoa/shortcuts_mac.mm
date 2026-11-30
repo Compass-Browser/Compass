@@ -48,6 +48,8 @@ constexpr CustomizableCommand kCustomizableCommands[] = {
      IDS_COMPASS_SHORTCUTS_CLAUDE},
     {"reader", kToggleReaderModeCommand, IDS_COMPASS_SHORTCUTS_SECTION_COMPASS,
      IDS_COMPASS_SHORTCUTS_READER},
+    {"region-pip", kRegionPipCommand, IDS_COMPASS_SHORTCUTS_SECTION_COMPASS,
+     IDS_COMPASS_SHORTCUTS_REGION_PIP},
 
     {"restore-tab", IDC_RESTORE_TAB, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_RESTORE_TAB},
@@ -343,6 +345,11 @@ void AdjustShortcutsNotInMenu(std::vector<KeyboardShortcutData>& shortcuts) {
     if (shortcut.chrome_command == IDC_SHOW_READING_MODE_KEYBOARD) {
       // Cmd+Option+R: Compass's Reader in place of upstream's Reading mode.
       shortcut.chrome_command = kToggleReaderModeCommand;
+    }
+    if (shortcut.chrome_command == IDC_CREATE_NEW_TAB_GROUP) {
+      // Ctrl+Cmd+P: a region in picture-in-picture, in place of upstream's
+      // New tab group (Compass's tab groups are the sidebar's folders).
+      shortcut.chrome_command = kRegionPipCommand;
     }
   }
   shortcuts.push_back({/*command_key=*/true, /*shift_key=*/false,

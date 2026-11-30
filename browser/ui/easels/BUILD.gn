@@ -140,6 +140,10 @@ if (!is_android) {
       ":titles",
       "//base",
       "//chrome/browser/download",
+
+      # TabCaptureRegistry, for Picture in Picture of a region.
+      "//chrome/browser/extensions",
+      "//chrome/browser/picture_in_picture",
       "//chrome/browser/profiles:profile",
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/tabs:tab_strip",
@@ -149,6 +153,9 @@ if (!is_android) {
       "//compass/browser/downloads_folder",
       "//compass/browser/easels:store",
       "//compass/browser/sidebar",
+
+      # kRegionPipCommand.
+      "//compass/browser/ui:app_menu_hooks",
       "//compass/browser/window_sync",
       "//compass/strings:compass_strings",
       "//components/tabs:public",
@@ -161,6 +168,10 @@ if (!is_android) {
       "//ui/menus",
       "//url",
     ]
+    if (is_mac || is_win) {
+      # Picture in Picture's windows show no playback controls (IsRegionPip()).
+      deps += [ "//compass/browser/ui/views/picture_in_picture:pip_windows" ]
+    }
   }
 }
 
@@ -196,12 +207,14 @@ if (!is_android) {
       "//base",
       "//base/test:test_support",
       "//chrome/browser",
+      "//chrome/browser/picture_in_picture",
       "//chrome/browser/profiles:profile",
       "//chrome/test:test_support",
       "//chrome/test:test_support_ui",
       "//compass/browser/downloads_folder",
       "//compass/browser/easels:store",
       "//compass/browser/sidebar",
+      "//compass/browser/ui:app_menu_hooks",
       "//compass/browser/window_sync",
       "//components/sync/protocol",
       "//content/public/browser",
@@ -217,5 +230,14 @@ if (!is_android) {
       "//ui/gfx/geometry",
       "//url",
     ]
+    if (is_mac || is_win) {
+      deps += [
+        "//chrome/browser/ui/views/overlay",
+        "//chrome/browser/ui/views/overlay:impl",
+        "//compass/browser/ui/views/picture_in_picture:pip_windows",
+        "//components/global_media_controls",
+        "//ui/views",
+      ]
+    }
   }
 }

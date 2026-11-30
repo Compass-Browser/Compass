@@ -26,6 +26,14 @@ using PipTintProvider =
 void SetPipTintProvider(PipTintProvider provider);
 std::optional<SkColor> GetPipTint(content::WebContents* contents);
 
+// Whether |contents|' picture-in-picture window shows a region of the tab
+// (Capture Screenshot's Picture in Picture, docs/design/screenshots.md),
+// not a video: PipStyle hides its playback buttons and bottom row. Capture
+// Screenshot provides it (easel_capture.cc).
+using RegionPipProvider = base::RepeatingCallback<bool(content::WebContents*)>;
+void SetRegionPipProvider(RegionPipProvider provider);
+bool IsRegionPip(content::WebContents* contents);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_VIEWS_PICTURE_IN_PICTURE_PIP_TINT_H_

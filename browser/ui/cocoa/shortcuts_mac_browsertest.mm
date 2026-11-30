@@ -133,6 +133,9 @@ IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ArcShortcuts) {
   // Cmd+Option+R, upstream's Reading mode, shows Compass's Reader.
   EXPECT_EQ(CommandForKeys(kVK_ANSI_R, kCommand | NSEventModifierFlagOption),
             kToggleReaderModeCommand);
+  // Ctrl+Cmd+P: a region in picture-in-picture.
+  EXPECT_EQ(CommandForKeys(kVK_ANSI_P, kCommand | NSEventModifierFlagControl),
+            kRegionPipCommand);
 }
 
 // Cmd+Shift+M mutes the active tab, and unmutes it. It was upstream's
