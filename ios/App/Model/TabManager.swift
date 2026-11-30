@@ -232,6 +232,9 @@ final class TabManager: NSObject {
       // stays on the device.
       configuration.userContentController.addScriptMessageHandler(
         TranslateMessageProxy(self), contentWorld: PageTranslation.world, name: PageTranslation.handler)
+      // The Chrome Web Store's install button installs here
+      // (WebStoreButton.swift).
+      if let extensions { WebStoreButton.attach(configuration.userContentController, extensions: extensions) }
       view = WKWebView(
         frame: .zero,
         configuration: extensions?.configure(configuration, for: url) ?? configuration)

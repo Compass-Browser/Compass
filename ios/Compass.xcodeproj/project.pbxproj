@@ -59,6 +59,7 @@
 		33BC9DEAF1161C7D6DAA3BE1 /* CompassShared in Frameworks */ = {isa = PBXBuildFile; productRef = 6160281ABF5D5F553A0BB7E7 /* CompassShared */; };
 		34BBD555859A4EB6E96F26F6 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F188A7034D3418F6B730DD18 /* NotificationService.swift */; };
 		350919253EFC4030A5B837D3 /* SwipeUpZonesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F689366907A8A4E495F06FC /* SwipeUpZonesTests.swift */; };
+		3768CF357D96C572402FCEDF /* WebStoreButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D043417FCEFA16DD5C4110B /* WebStoreButton.swift */; };
 		3B957538A2B525C251B71495 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A39CE1F85C9DDBFF66E4B03 /* AppModel.swift */; };
 		40EEFDB4D48DE86B9653FE26 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 28ED2A5ADAB247E317BB1F68 /* popup.js */; };
 		43A24F1DC062D13FB5E9E349 /* reader.html in Resources */ = {isa = PBXBuildFile; fileRef = 915B9B83F1CFEE0E3C555292 /* reader.html */; };
@@ -352,6 +353,7 @@
 		83B8330DEB6EB26B4DBFA4BF /* ExtensionPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPackage.swift; sourceTree = "<group>"; };
 		86F0182977981D5DDCAFCD94 /* WidgetSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSupport.swift; sourceTree = "<group>"; };
 		8804941572C42DBEA67AD7AA /* CloudflareViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudflareViews.swift; sourceTree = "<group>"; };
+		8D043417FCEFA16DD5C4110B /* WebStoreButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebStoreButton.swift; sourceTree = "<group>"; };
 		8F05C20E3A1003FF687C4007 /* DownloadActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadActivity.swift; sourceTree = "<group>"; };
 		915B9B83F1CFEE0E3C555292 /* reader.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = reader.html; sourceTree = "<group>"; };
 		9368A0772C67BCC14AC29785 /* EaselLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EaselLibrary.swift; sourceTree = "<group>"; };
@@ -729,6 +731,7 @@
 				D1C7C2CE759024ABE5EFDE30 /* ExtensionTabs.swift */,
 				DC2F2338E9181C42B8CEECE3 /* ExtensionUnlock.swift */,
 				61ECC282E1FE4CE7DC880E7B /* WebExtensions.swift */,
+				8D043417FCEFA16DD5C4110B /* WebStoreButton.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -1401,6 +1404,7 @@
 				8B796E927F140C88F6BFAC87 /* Translation.swift in Sources */,
 				05A8A5BB79ABE75123D72A03 /* TranslationSettingsView.swift in Sources */,
 				0D43D327D6BB8094F0C4FF17 /* WebExtensions.swift in Sources */,
+				3768CF357D96C572402FCEDF /* WebStoreButton.swift in Sources */,
 				1586D6151BCB7A670E2EF90C /* WebView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
