@@ -26,6 +26,7 @@ namespace {
 // information (webkit_player_pref.h).
 constexpr std::string_view kBuiltInSites[] = {
     // Checked by hand: playing, seeking, 1080p.
+    "crunchyroll.com",
     "discoveryplus.com",
     "netflix.com",
     "paramountplus.com",
@@ -35,7 +36,6 @@ constexpr std::string_view kBuiltInSites[] = {
     "disneyplus.com",
     // Not checked by hand yet (no accounts): each gives Safari FairPlay.
     "canalplus.com",
-    "crunchyroll.com",
     "dazn.com",
     "hbomax.com",
     "hulu.com",
