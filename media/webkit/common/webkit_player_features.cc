@@ -28,6 +28,7 @@ constexpr std::string_view kBuiltInSites[] = {
     // Checked by hand: playing, seeking, 1080p.
     "discoveryplus.com",
     "netflix.com",
+    "paramountplus.com",
     "primevideo.com",
     "tv.apple.com",
     // Checked by hand: playing, seeking, 720p (Safari's cap there too).
@@ -43,7 +44,6 @@ constexpr std::string_view kBuiltInSites[] = {
     "mubi.com",
     "nowtv.com",
     "nowtv.it",
-    "paramountplus.com",
     "peacocktv.com",
     "rakuten.tv",
     "skyshowtime.com",

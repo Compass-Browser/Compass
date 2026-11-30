@@ -86,12 +86,12 @@ renderer process                    browser process                  WebKit's pr
 ### Which videos
 
 - **Sites:** a built-in list (`IsBuiltInWebKitPlayerSite()`, a site and
-  its subdomains): Apple TV+, Netflix, discovery+, Prime Video and
-  Disney+, checked by hand (see the plan), and since 2026-11-30 the other big services that give
-  Safari FairPlay, not checked yet (no accounts): Canal+, Crunchyroll, DAZN,
-  HBO Max (hbomax.com, max.com), Hulu, Mediaset Infinity, MUBI, NOW
-  (nowtv.com, nowtv.it), Paramount+, Peacock, Rakuten TV, SkyShowtime,
-  TIMVISION, Viaplay.
+  its subdomains): Apple TV+, Netflix, discovery+, Prime Video, Disney+ and
+  Paramount+, checked by hand (see the plan), and since 2026-11-30 the
+  other big services that give Safari FairPlay, not checked yet (no
+  accounts): Canal+, Crunchyroll, DAZN, HBO Max (hbomax.com, max.com),
+  Hulu, Mediaset Infinity, MUBI, NOW (nowtv.com, nowtv.it), Peacock,
+  Rakuten TV, SkyShowtime, TIMVISION, Viaplay.
 - **Disney+** was left out on 2026-11-30 afternoon: every key came back
   "output-restricted", as if its licenses needed HDCP that WebKit outside
   Safari can't give, and Crest failed the same way. That evening, after
@@ -480,6 +480,8 @@ Chromium's HLS demuxer.
      MediaSource starting at 0, so the element's time isn't the episode's;
      setting `currentTime` past the buffer from outside stalls (its player
      keeps removing and never appends), which its controls never do.
+   - Paramount+ (2026-11-30) plays MSE with FairPlay at 1920x1080, no
+     dropped frames; pausing and seeking checked by hand.
    Checked by hand: Apple TV+ playing, picture and sound, controls on top,
    seeking (where the JS spike broke); Netflix playing, pausing and
    seeking. Not yet: a resume deep into a title, Netflix at 1080p.
