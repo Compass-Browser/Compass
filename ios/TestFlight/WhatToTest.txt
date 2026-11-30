@@ -1,6 +1,7 @@
-Page translation, on your iPhone.
+Tree-style tabs, and installing extensions from the Chrome Web Store.
 
-- On a page in a language you don't read, a translate button shows at the start of the address bar. Tap it to translate; tap again for the original. Long-press it for Translate To, Always Translate and Never Translate.
-- Compass translates with its own models (Firefox's, 58 languages), downloaded once per language after asking, with a progress ring in the button; Apple's Translation takes the languages Compass doesn't have. Settings › Translation can put Apple first, and lists the downloaded languages.
-- Also: Translate in the page menu, Translate Page in the address bar's menu, ⌘⇧Y with a keyboard.
-- Please try a few sites in other languages and tell us about pages that translate badly, lose their layout or links, or never finish.
+- Links you open in the background from a Today tab now go under it, as on the desktop: the tab shows a chevron and its links indented below. Dragging it drags them along; closing it closes them too, and Undo brings the whole tree back.
+- On an extension's page in the Chrome Web Store, the store's own button now says Add to Compass (on an iPad it said Add to Desktop and did nothing). Tap it to see what the extension can do and add it.
+- Older extensions that asked for an always-running background (Ad-Blocker Pro, for one) now start instead of showing "Invalid `persistent` manifest entry".
+- Fixed a crash in the background when a sync ran out of time.
+- Please try installing a few extensions from the store, and tell us when the button doesn't change or an extension doesn't start.
