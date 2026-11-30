@@ -28,6 +28,7 @@ export const PREF_OFFER_TRANSLATE = 'translate.enabled';
 export const PREF_SPELLCHECK = 'browser.enable_spellchecking';
 export const PREF_HARDWARE_ACCELERATION = 'hardware_acceleration_mode.enabled';
 export const PREF_PIP_ON_LEAVING_WINDOW = 'compass.pip.on_leaving_window';
+export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
 export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';

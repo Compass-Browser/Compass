@@ -1,0 +1,12 @@
+diff --git a/media/mojo/clients/BUILD.gn b/media/mojo/clients/BUILD.gn
+index b0ccf8e6add76b26dcc43dc62e32d0fb05a5ea51..f76aa10e0bd23f9b9c279eb4ee0e40384cb27d63 100644
+--- a/media/mojo/clients/BUILD.gn
++++ b/media/mojo/clients/BUILD.gn
+@@ -12,6 +12,7 @@ source_set("clients") {
+ 
+     # Mirroring Service needs the video accelerated encoder mojom interfaces.
+     "//components/mirroring/service:mirroring_service",
++    "//compass/media/webkit:renderer",  # Compass: FairPlay's MojoCdm.
+     "//content/renderer:*",
+ 
+     # TODO(xhwang): Only allow //media/mojo/services:unit_tests

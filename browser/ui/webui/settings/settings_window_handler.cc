@@ -102,6 +102,8 @@ constexpr AllowedPref kAllowedPrefs[] = {
     // title bar's auto-hiding on Windows (General), tracking left out of
     // copied links (Privacy).
     {compass::prefs::kPipOnLeavingWindow, base::Value::Type::BOOLEAN, false},
+    // Protected video with WebKit (General), macOS.
+    {compass::prefs::kWebKitPlayerEnabled, base::Value::Type::BOOLEAN, false},
     {compass::prefs::kAutoHideTitleBar, base::Value::Type::BOOLEAN, false},
     // The extensions and downloads in site info (General › Appearance).
     {compass::prefs::kToolbarActionsInSiteInfo, base::Value::Type::BOOLEAN,

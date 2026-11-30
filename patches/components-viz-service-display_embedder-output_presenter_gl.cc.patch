@@ -1,0 +1,30 @@
+diff --git a/components/viz/service/display_embedder/output_presenter_gl.cc b/components/viz/service/display_embedder/output_presenter_gl.cc
+index dd25b7f5f3ab7b2c7f0cafc12a3f39650a0aa565..689397a178a14f660f4ef65cf0f1715b376c96d4 100644
+--- a/components/viz/service/display_embedder/output_presenter_gl.cc
++++ b/components/viz/service/display_embedder/output_presenter_gl.cc
+@@ -166,8 +166,7 @@ void OutputPresenterGL::ScheduleOverlayPlane(
+     filters.push_back(
+         std::move(*overlay_plane_candidate.backdrop_filter_params));
+   }
+-  presenter_->ScheduleCALayer(
+-      ui::CARendererLayerParams(
++  ui::CARendererLayerParams ca_layer_params(
+           overlay_plane_candidate.clip_rect.has_value(),
+           overlay_plane_candidate.clip_rect.value_or(gfx::Rect()),
+           overlay_plane_candidate.rounded_corners,
+@@ -181,8 +180,13 @@ void OutputPresenterGL::ScheduleOverlayPlane(
+           overlay_plane_candidate.hdr_metadata,
+           overlay_plane_candidate.protected_video_type,
+           overlay_plane_candidate.is_render_pass_draw_quad, std::move(filters),
+-          overlay_plane_candidate.backdrop_filter_bounds),
+-      std::move(backpressure_fences));
++          overlay_plane_candidate.backdrop_filter_bounds);
++#if BUILDFLAG(IS_MAC)
++  // Compass: a WebKit player's layer for a video hole
++  // (//compass/ui/external_layer).
++  ca_layer_params.external_layer_id = overlay_plane_candidate.external_layer_id;
++#endif
++  presenter_->ScheduleCALayer(ca_layer_params, std::move(backpressure_fences));
+ 
+ #endif
+ }

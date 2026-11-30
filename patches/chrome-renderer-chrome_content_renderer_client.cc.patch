@@ -1,17 +1,20 @@
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index 52f120d73c45b9a7be1486e8c9c5de5cbf4e1a05..8d07424e2f76052a8efd71976d7dde812676f1fd 100644
+index 52f120d73c45b9a7be1486e8c9c5de5cbf4e1a05..e8838964b65907f714091a79e86cd008376cfdcf 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
-@@ -117,6 +117,8 @@
+@@ -117,6 +117,11 @@
  #include "components/spellcheck/spellcheck_buildflags.h"
  #include "components/subresource_filter/content/renderer/subresource_filter_agent.h"
  #include "components/subresource_filter/content/renderer/unverified_ruleset_dealer.h"
++#include "compass/media/webkit/renderer/safari_page.h"
++#include "compass/media/webkit/renderer/webkit_renderer_hooks.h"
++#include "third_party/blink/public/platform/browser_interface_broker_proxy.h"
 +#include "compass/renderer/adblock/cosmetic_filter_agent.h"
 +#include "compass/renderer/translate/page_translator_bindings.h"
  #include "components/subresource_filter/core/common/common_features.h"
  #include "components/surface_embed/common/features.h"
  #include "components/surface_embed/renderer/create_plugin.h"
-@@ -799,6 +801,8 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -799,6 +804,8 @@ void ChromeContentRendererClient::RenderFrameCreated(
  
    // Owned by |render_frame|.
    new page_load_metrics::MetricsRenderFrameObserver(render_frame);
@@ -20,7 +23,7 @@ index 52f120d73c45b9a7be1486e8c9c5de5cbf4e1a05..8d07424e2f76052a8efd71976d7dde81
    // There is no render thread, thus no UnverifiedRulesetDealer in
    // ChromeRenderViewTests.
    if (subresource_filter_ruleset_dealer_) {
-@@ -806,6 +810,9 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -806,6 +813,9 @@ void ChromeContentRendererClient::RenderFrameCreated(
          new subresource_filter::SubresourceFilterAgent(
              render_frame, subresource_filter_ruleset_dealer_.get());
      subresource_filter_agent->Initialize();
@@ -30,3 +33,31 @@ index 52f120d73c45b9a7be1486e8c9c5de5cbf4e1a05..8d07424e2f76052a8efd71976d7dde81
    }
  
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
+@@ -1478,7 +1488,15 @@ ChromeContentRendererClient::GetSupportedKeySystems(
+     content::RenderFrame* render_frame,
+     media::GetSupportedKeySystemsCB cb) {
+ #if BUILDFLAG(ENABLE_LIBRARY_CDMS) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
+-  return GetChromeKeySystems(render_frame, std::move(cb));
++  // Compass: FairPlay (com.apple.fps) on WebKit player sites on macOS
++  // (docs/design/webkit-player.md).
++  return GetChromeKeySystems(
++      render_frame,
++      compass::webkit::WrapKeySystemsCallback(
++          std::move(cb), [render_frame](mojo::GenericPendingReceiver receiver) {
++            render_frame->GetBrowserInterfaceBroker().GetInterface(
++                std::move(receiver));
++          }));
+ #else
+   std::move(cb).Run({});
+   return nullptr;
+@@ -1510,6 +1528,10 @@ ChromeContentRendererClient::CreateSpeechRecognitionClient(
+ 
+ void ChromeContentRendererClient::RunScriptsAtDocumentStart(
+     content::RenderFrame* render_frame) {
++  // Compass: what players look for in Safari, on WebKit player sites
++  // (docs/design/webkit-player.md). Before the extensions' scripts, which
++  // may delete |render_frame|; this script only defines globals, so it can't.
++  compass::webkit::MaybeInjectSafariPage(render_frame->GetWebFrame());
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   extensions::ExtensionsRendererClient::Get()->RunScriptsAtDocumentStart(
+       render_frame);

@@ -1,0 +1,16 @@
+diff --git a/chrome/gpu/BUILD.gn b/chrome/gpu/BUILD.gn
+index 1ee3dd2a3610932e5fc6310c4bd975ce20e9c41c..9f73fa4417f86b9fc7e7884b38e8071683b6cddf 100644
+--- a/chrome/gpu/BUILD.gn
++++ b/chrome/gpu/BUILD.gn
+@@ -28,6 +28,11 @@ static_library("gpu") {
+     "chrome_content_gpu_client.h",
+   ]
+ 
++  if (is_mac) {
++    # Compass: the WebKit player layer registry (docs/design/webkit-player.md).
++    deps += [ "//compass/ui/external_layer:gpu_binder" ]
++  }
++
+   if (is_chromeos) {
+     deps += [
+       "//chromeos/ash/experiences/arc/mojom:media",

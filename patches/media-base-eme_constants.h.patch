@@ -1,0 +1,21 @@
+diff --git a/media/base/eme_constants.h b/media/base/eme_constants.h
+index 86d1f461bdd8e099ac384e53182a492a5804dfbe..155bbc720ecf5ddc76266cf92dfc866db4bcd868 100644
+--- a/media/base/eme_constants.h
++++ b/media/base/eme_constants.h
+@@ -23,7 +23,15 @@ enum class EmeInitDataType {
+   WEBM,
+   CENC,
+   KEYIDS,
+-  kMaxValue = KEYIDS,
++  // Compass: FairPlay's "sinf" (an fMP4 init segment's protection scheme
++  // info box), as in Safari; players ask com.apple.fps for it with MSE.
++  // Only com.apple.fps takes it (//compass/media/webkit).
++  SINF,
++  // Compass: FairPlay HLS's "skd" (Safari's webkitneedkey init data for an
++  // EXT-X-KEY skd:// URI, and what its players pass back to createSession()),
++  // only for com.apple.fps's URL players (//compass/media/webkit).
++  SKD,
++  kMaxValue = SKD,
+ };
+ 
+ // Returns the canonical string representation of |init_data_type| as defined

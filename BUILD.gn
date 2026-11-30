@@ -25,6 +25,8 @@ test("compass_unittests") {
     "//compass/browser/rooms:unit_tests",
     "//compass/browser/shortcuts:unit_tests",
     "//compass/common:unit_tests",
+    "//compass/media/webkit:unit_tests",
+    "//compass/ui/external_layer:unit_tests",
     "//compass/browser/sidebar:unit_tests",
     "//compass/browser/sync:unit_tests",
     "//compass/browser/ui:unit_tests",
@@ -75,6 +77,9 @@ test("compass_browsertests") {
     deps += [ "//compass/browser/translate:browser_tests" ]
   }
   if (is_mac) {
+    # The WebKit player (docs/design/webkit-player.md).
+    deps += [ "//compass/media/webkit:browser_tests" ]
+
     # Headless runs don't take the user's focus.
     sources = [ "test/headless_no_activation_mac.mm" ]
     frameworks = [ "AppKit.framework" ]

@@ -1,0 +1,26 @@
+diff --git a/components/viz/service/display/overlay_candidate.h b/components/viz/service/display/overlay_candidate.h
+index de5126452ec8121f602139397638258c1cddcc23..a2cceeec125a2fe94cea4b9fa20a5088ed46c404 100644
+--- a/components/viz/service/display/overlay_candidate.h
++++ b/components/viz/service/display/overlay_candidate.h
+@@ -11,6 +11,7 @@
+ 
+ #include "base/containers/flat_map.h"
+ #include "base/memory/raw_ptr.h"
++#include "base/unguessable_token.h"
+ #include "build/build_config.h"
+ #include "components/viz/common/quads/aggregated_render_pass.h"
+ #include "components/viz/common/quads/texture_draw_quad.h"
+@@ -271,6 +272,13 @@ class VIZ_SERVICE_EXPORT OverlayCandidate {
+   // |tracking_id|.
+   TrackingId tracking_id = kDefaultTrackingId;
+ 
++#if BUILDFLAG(IS_MAC)
++  // Compass: for a video-hole quad, its overlay plane id; the CA renderer
++  // hosts the CoreAnimation context registered for it (a WebKit player's layer,
++  // //compass/ui/external_layer).
++  std::optional<base::UnguessableToken> external_layer_id;
++#endif
++
+ #if BUILDFLAG(IS_WIN)
+   // If set, must be unique within a frame.
+   gfx::OverlayLayerId layer_id;

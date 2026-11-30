@@ -1,0 +1,28 @@
+diff --git a/media/base/eme_constants.cc b/media/base/eme_constants.cc
+index 0d264a499092f2492177f38b7379b73534a22c88..9fd87337fb71985e40a2e588fa320bb9f23a6005 100644
+--- a/media/base/eme_constants.cc
++++ b/media/base/eme_constants.cc
+@@ -16,6 +16,10 @@ const char* EmeInitDataTypeToString(EmeInitDataType init_data_type) {
+       return "cenc";
+     case EmeInitDataType::KEYIDS:
+       return "keyids";
++    case EmeInitDataType::SINF:
++      return "sinf";
++    case EmeInitDataType::SKD:
++      return "skd";
+     case EmeInitDataType::UNKNOWN:
+       return "unknown";
+   }
+@@ -33,6 +37,12 @@ EmeInitDataType StringToEmeInitDataType(std::string_view init_data_type) {
+   if (init_data_type == "webm") {
+     return EmeInitDataType::WEBM;
+   }
++  if (init_data_type == "sinf") {
++    return EmeInitDataType::SINF;
++  }
++  if (init_data_type == "skd") {
++    return EmeInitDataType::SKD;
++  }
+ 
+   return EmeInitDataType::UNKNOWN;
+ }

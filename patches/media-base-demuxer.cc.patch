@@ -1,0 +1,13 @@
+diff --git a/media/base/demuxer.cc b/media/base/demuxer.cc
+index 2cb28712161daebec18dc49ff2f0483cd6b24bfc..0de83a1fc294ec3502bdca1af838197d66857817 100644
+--- a/media/base/demuxer.cc
++++ b/media/base/demuxer.cc
+@@ -16,4 +16,8 @@ Demuxer::~Demuxer() = default;
+ // Do nothing by default.
+ void Demuxer::DisableCanChangeType() {}
+ 
++bool Demuxer::RequiresEmbedderRenderer() const {
++  return false;
++}
++
+ }  // namespace media

@@ -1,0 +1,22 @@
+diff --git a/third_party/blink/renderer/core/html/media/html_video_element.cc b/third_party/blink/renderer/core/html/media/html_video_element.cc
+index fe4120e07c0a46786baff1b812eda4234e0a79a7..cb96fa7dc5dd420fd564cbde3c279e34e0dfb346 100644
+--- a/third_party/blink/renderer/core/html/media/html_video_element.cc
++++ b/third_party/blink/renderer/core/html/media/html_video_element.cc
+@@ -1075,9 +1075,14 @@ void HTMLVideoElement::MediaRemotingStopped(int error_code) {
+ }
+ 
+ bool HTMLVideoElement::SupportsPictureInPicture() const {
+-  return PictureInPictureController::From(GetDocument())
+-             .IsElementAllowed(*this) ==
+-         PictureInPictureController::Status::kEnabled;
++  // Compass: the browser's own Picture-in-Picture (media controls, the
++  // media session's button, automatic PiP) is the user's, so it ignores
++  // the page's disablePictureInPicture, as Firefox's does; the page's own
++  // requestPictureInPicture() still respects it.
++  PictureInPictureController::Status status =
++      PictureInPictureController::From(GetDocument()).IsElementAllowed(*this);
++  return status == PictureInPictureController::Status::kEnabled ||
++         status == PictureInPictureController::Status::kDisabledByAttribute;
+ }
+ 
+ WebMediaPlayer::DisplayType HTMLVideoElement::GetDisplayType() const {

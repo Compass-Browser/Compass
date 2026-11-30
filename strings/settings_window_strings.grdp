@@ -286,6 +286,15 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PIP_ON_LEAVING_WINDOW_DETAIL" desc="Explains the picture-in-picture setting.">
     A playing video or a call goes into picture-in-picture when its window is covered or minimized, or you switch to another app.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PROTECTED_VIDEO" desc="Title of the settings group about DRM-protected video (films and series on streaming sites).">
+    Protected video
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER" desc="Setting (macOS): DRM-protected video on the sites that need Apple's FairPlay plays with WebKit, Safari's engine.">
+    Play protected video with WebKit
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_DETAIL" desc="Explains the protected video setting. FairPlay is Apple's DRM; keep the name.">
+    On sites such as Apple TV+ and Netflix, protected video plays with Safari's engine, so it can use FairPlay. These sites see Compass as Safari. Turn it on or off for a site in its site information.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PREFERRED_LANGUAGES" desc="Row that opens the list of languages the user reads, in order.">
     Preferred languages
   </message>

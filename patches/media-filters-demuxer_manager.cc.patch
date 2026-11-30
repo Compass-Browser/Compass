@@ -1,0 +1,88 @@
+diff --git a/media/filters/demuxer_manager.cc b/media/filters/demuxer_manager.cc
+index bf5624040dd6730c0d975f0336e49a8855880461..73398c23a542c331214cf8e4dde1f15b1d5c104c 100644
+--- a/media/filters/demuxer_manager.cc
++++ b/media/filters/demuxer_manager.cc
+@@ -9,6 +9,7 @@
+ #include "base/feature_list.h"
+ #include "base/functional/callback.h"
+ #include "base/metrics/histogram_functions.h"
++#include "base/no_destructor.h"
+ #include "base/strings/string_util.h"
+ #include "base/task/bind_post_task.h"
+ #include "base/task/sequenced_task_runner.h"
+@@ -63,6 +64,14 @@ bool IsLocalFile(const GURL& url) {
+ }
+ #endif
+ 
++// Compass: see SetNextEmbedderHlsDemuxerFactory(). Players are made on
++// the renderer's main thread.
++DemuxerManager::EmbedderHlsDemuxerFactory& NextEmbedderHlsDemuxerFactory() {
++  static base::NoDestructor<DemuxerManager::EmbedderHlsDemuxerFactory>
++      factory;
++  return *factory;
++}
++
+ }  // namespace
+ 
+ DemuxerManager::DemuxerManager(
+@@ -77,6 +86,14 @@ DemuxerManager::DemuxerManager(
+       security_origin_(std::move(security_origin)),
+       demuxer_override_(std::move(demuxer_override)) {
+   DCHECK(client_);
++  embedder_hls_demuxer_factory_ = std::move(NextEmbedderHlsDemuxerFactory());
++  NextEmbedderHlsDemuxerFactory().Reset();
++}
++
++// static
++void DemuxerManager::SetNextEmbedderHlsDemuxerFactory(
++    EmbedderHlsDemuxerFactory factory) {
++  NextEmbedderHlsDemuxerFactory() = std::move(factory);
+ }
+ 
+ DemuxerManager::~DemuxerManager() {
+@@ -249,6 +266,25 @@ PipelineStatus DemuxerManager::CreateDemuxer(
+   }
+ 
+ #if BUILDFLAG(ENABLE_HLS_DEMUXER)
++  if ((hls_fallback_ || IsManifestDemuxerURL()) &&
++      embedder_hls_demuxer_factory_) {
++    // Compass: FairPlay HLS that WebKit plays itself.
++    std::unique_ptr<Demuxer> demuxer = embedder_hls_demuxer_factory_.Run(
++        loaded_url_, security_origin_,
++        base::BindPostTaskToCurrentDefault(
++            base::BindRepeating(&DemuxerManager::OnEncryptedMediaInitData,
++                                weak_factory_.GetWeakPtr())),
++        base::BindPostTaskToCurrentDefault(
++            base::BindRepeating(&DemuxerManager::OnEmbedderHlsTracksUpdated,
++                                weak_factory_.GetWeakPtr())));
++    if (demuxer) {
++      data_source_info_ = nullptr;
++      SetDemuxer(std::move(demuxer));
++      return std::move(on_demuxer_created)
++          .Run(demuxer_.get(), Pipeline::StartType::kNormal,
++               /*is_streaming=*/false, /*is_static=*/false);
++    }
++  }
+   if (hls_fallback_ || IsManifestDemuxerURL()) {
+     std::unique_ptr<Demuxer> demuxer;
+     std::tie(data_source_info_, demuxer) = CreateHlsDemuxer();
+@@ -404,6 +440,19 @@ std::unique_ptr<Demuxer> DemuxerManager::CreateChunkDemuxer() {
+       media_log_.get());
+ }
+ 
++void DemuxerManager::OnEmbedderHlsTracksUpdated(
++    std::unique_ptr<MediaTracks> tracks) {
++  if (!client_) {
++    return;
++  }
++  for (const auto& track : tracks->tracks()) {
++    if (track->type() == MediaTrack::Type::kAudio ||
++        track->type() == MediaTrack::Type::kVideo) {
++      client_->AddTrack(*track);
++    }
++  }
++}
++
+ #if BUILDFLAG(ENABLE_FFMPEG)
+ 
+ std::unique_ptr<Demuxer> DemuxerManager::CreateFFmpegDemuxer() {

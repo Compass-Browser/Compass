@@ -1,0 +1,20 @@
+diff --git a/media/media_options.gni b/media/media_options.gni
+index 7f05ffcb3234acab5a2b27fdaf01f5218eb5f38d..a5e0682f0edbdf2fa01d2c77ccb67534673909c3 100644
+--- a/media/media_options.gni
++++ b/media/media_options.gni
+@@ -70,9 +70,14 @@ declare_args() {
+ 
+   # Enables AC3/EAC3 audio handling in chromium. This includes demuxing,
+   # on-device decoding and bitstream passthrough on Android.
++  # Compass: on macOS and Windows too, where the system decodes it
++  # (AudioToolbox, Media Foundation; supported_types.cc asks the GPU
++  # process whether it can) and WebKit's players get Dolby audio
++  # (docs/design/webkit-player.md).
+   enable_platform_ac3_eac3_audio =
+       proprietary_codecs &&
+-      (is_cast_media_device || (is_ios && target_platform == "tvos"))
++      (is_cast_media_device || (is_ios && target_platform == "tvos") ||
++       is_mac || is_win)
+ 
+   # Enables AC4 audio handling in chromium. This includes demuxing,
+   # on-device decoding as supported by device.

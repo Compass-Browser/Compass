@@ -1,0 +1,12 @@
+diff --git a/content/renderer/BUILD.gn b/content/renderer/BUILD.gn
+index cf78814644054c5557ba7d4192384531c56143d3..e44fdf9c3deb254ac19704951e8c6da543d2e184 100644
+--- a/content/renderer/BUILD.gn
++++ b/content/renderer/BUILD.gn
+@@ -231,6 +231,7 @@ target(link_target_type, "renderer") {
+     "//base",
+     "//base:i18n",
+     "//build:chromecast_buildflags",
++    "//compass/media/webkit:renderer",  # Compass: the WebKit player.
+     "//cc",
+     "//cc/animation",
+     "//cc/mojo_embedder",

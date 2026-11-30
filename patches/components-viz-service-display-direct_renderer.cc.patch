@@ -1,0 +1,44 @@
+diff --git a/components/viz/service/display/direct_renderer.cc b/components/viz/service/display/direct_renderer.cc
+index bd8c6bad5703cb1e35018684c0e27d768adbb02e..095f185a0b819b91beec8d638f79283397f4c02d 100644
+--- a/components/viz/service/display/direct_renderer.cc
++++ b/components/viz/service/display/direct_renderer.cc
+@@ -266,10 +266,28 @@ void DirectRenderer::DrawFrame(
+ 
+   gfx::ColorSpace frame_color_space =
+       RenderPassColorSpace(current_frame()->root_render_pass);
++  bool root_needs_alpha =
++      current_frame()->root_render_pass->has_transparent_background;
++#if BUILDFLAG(IS_MAC)
++  // Compass: a video hole (a WebKit player's layer, //compass/media/webkit)
++  // that can't be a CA overlay goes beneath the frame, which then needs alpha
++  // for the hole punched in it to show it. The hole may be in any pass (a
++  // page's video inside an effect).
++  for (const auto& pass : *render_passes_in_draw_order) {
++    for (const DrawQuad* quad : pass->quad_list) {
++      if (root_needs_alpha) {
++        break;
++      }
++      if (quad->material == DrawQuad::Material::kVideoHole) {
++        root_needs_alpha = true;
++      }
++    }
++  }
++#endif
+   SharedImageFormat frame_si_format =
+       current_frame()->display_color_spaces.GetOutputFormat(
+           current_frame()->root_render_pass->content_color_usage,
+-          current_frame()->root_render_pass->has_transparent_background);
++          root_needs_alpha);
+ #if BUILDFLAG(IS_WIN)
+   bool has_primary_plane = false;
+ #endif
+@@ -296,8 +314,7 @@ void DirectRenderer::DrawFrame(
+                 current_frame()->display_color_spaces.SupportsHDR() &&
+                 render_passes_in_draw_order->back()->content_color_usage ==
+                     gfx::ContentColorUsage::kHDR,
+-            .is_opaque = !render_passes_in_draw_order->back()
+-                              ->has_transparent_background,
++            .is_opaque = !root_needs_alpha,
+             .si_format = frame_si_format,
+             .color_space = frame_color_space,
+ #if BUILDFLAG(IS_OZONE)

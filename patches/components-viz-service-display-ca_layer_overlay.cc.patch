@@ -1,0 +1,180 @@
+diff --git a/components/viz/service/display/ca_layer_overlay.cc b/components/viz/service/display/ca_layer_overlay.cc
+index 80502b34a13545b661154ecbdb923786e9b49217..9cdac11ea7b1bc2dbfebcda174f5b2547bd5dea9 100644
+--- a/components/viz/service/display/ca_layer_overlay.cc
++++ b/components/viz/service/display/ca_layer_overlay.cc
+@@ -20,6 +20,7 @@
+ #include "components/viz/common/quads/solid_color_draw_quad.h"
+ #include "components/viz/common/quads/texture_draw_quad.h"
+ #include "components/viz/common/quads/tile_draw_quad.h"
++#include "components/viz/common/quads/video_hole_draw_quad.h"
+ #include "components/viz/service/display/display_resource_provider.h"
+ #include "third_party/skia/include/effects/SkColorMatrix.h"
+ #include "ui/base/cocoa/ca_backdrop_filter_api.h"
+@@ -488,6 +489,17 @@ class CALayerOverlayProcessorInternal {
+             ca_layer_overlay);
+       case DrawQuad::Material::kSurfaceContent:
+         return gfx::kCALayerFailedSurfaceContent;
++#if BUILDFLAG(IS_MAC)
++      case DrawQuad::Material::kVideoHole:
++        // Compass: a WebKit player's layer goes here (webkit-player.md).
++        ca_layer_overlay->external_layer_id =
++            VideoHoleDrawQuad::MaterialCast(quad)->overlay_plane_id;
++        // No resource to lock or draw: schedule it like a transparent solid
++        // color layer, which the CA renderer turns into the hosting layer.
++        ca_layer_overlay->color = SkColors::kTransparent;
++        ca_layer_overlay->is_solid_color = true;
++        return gfx::kCALayerSuccess;
++#endif
+       default:
+         break;
+     }
+@@ -596,6 +608,14 @@ void CALayerOverlayProcessor::PutForcedOverlayContentIntoUnderlays(
+       }
+     }
+ 
++#if BUILDFLAG(IS_MAC)
++    // Compass: a WebKit player's layer (a video hole) has nothing to composite;
++    // put it beneath the composited frame, which gets a hole punched in it.
++    if (quad->material == DrawQuad::Material::kVideoHole) {
++      force_quad_to_overlay = true;
++    }
++#endif
++
+     if (force_quad_to_overlay) {
+       if (!PutQuadInSeparateOverlay(it, resource_provider, render_pass,
+                                     display_rect, quad, protected_video_type,
+@@ -609,6 +629,134 @@ void CALayerOverlayProcessor::PutForcedOverlayContentIntoUnderlays(
+     ca_layer_overlays->clear();
+ }
+ 
++// static
++bool CALayerOverlayProcessor::HasNestedVideoHole(
++    const AggregatedRenderPassList& render_passes) {
++  for (const auto& pass : render_passes) {
++    if (pass.get() == render_passes.back().get()) {
++      continue;
++    }
++    for (const DrawQuad* quad : pass->quad_list) {
++      if (quad->material == DrawQuad::Material::kVideoHole) {
++        return true;
++      }
++    }
++  }
++  return false;
++}
++
++void CALayerOverlayProcessor::PutNestedVideoHolesIntoUnderlays(
++    const DisplayResourceProvider* resource_provider,
++    AggregatedRenderPassList* render_passes,
++    OverlayCandidateList* ca_layer_overlays) const {
++  AggregatedRenderPass* root = render_passes->back().get();
++  // One hole at a time: inserting into the root's quads invalidates
++  // pointers into them. Each hole handled is replaced, so this ends.
++  for (int handled = 0; handled < 8; ++handled) {
++    // The pass each render pass quad is in, by the pass it draws.
++    base::flat_map<AggregatedRenderPassId,
++                   std::pair<AggregatedRenderPass*, const DrawQuad*>>
++        drawn_in;
++    AggregatedRenderPass* hole_pass = nullptr;
++    QuadList::Iterator hole_it;
++    for (const auto& pass : *render_passes) {
++      for (auto it = pass->quad_list.begin(); it != pass->quad_list.end();
++           ++it) {
++        if (it->material == DrawQuad::Material::kAggregatedRenderPass) {
++          drawn_in[AggregatedRenderPassDrawQuad::MaterialCast(*it)
++                       ->render_pass_id] = {pass.get(), *it};
++        } else if (it->material == DrawQuad::Material::kVideoHole &&
++                   pass.get() != root && !hole_pass) {
++          hole_pass = pass.get();
++          hole_it = it;
++        }
++      }
++    }
++    if (!hole_pass) {
++      return;
++    }
++    // The root's quad that draws the hole's pass, through any passes between.
++    const DrawQuad* root_quad = nullptr;
++    AggregatedRenderPassId id = hole_pass->id;
++    for (int depth = 0; depth < 16 && !root_quad; ++depth) {
++      auto found = drawn_in.find(id);
++      if (found == drawn_in.end()) {
++        break;
++      }
++      if (found->second.first == root) {
++        root_quad = found->second.second;
++      }
++      id = found->second.first->id;
++    }
++
++    const DrawQuad* hole = *hole_it;
++    CALayerOverlayProcessorInternal processor;
++    OverlayCandidate ca_layer;
++    bool skip = false;
++    bool render_pass_draw_quad = false;
++    int yuv_draw_quad_count = 0;
++    bool usable = root_quad &&
++                  processor.FromDrawQuad(resource_provider,
++                                         gfx::RectF(root->output_rect), hole,
++                                         &ca_layer, &skip,
++                                         &render_pass_draw_quad,
++                                         yuv_draw_quad_count) ==
++                      gfx::kCALayerSuccess &&
++                  !skip;
++
++    // In the root's space: the quad's transform, then its pass's; clipped to
++    // the pass's output and the quad's own clip.
++    gfx::Transform quad_to_root =
++        hole->shared_quad_state->quad_to_target_transform;
++    quad_to_root.PostConcat(hole_pass->transform_to_root_target);
++    gfx::Rect clip =
++        hole_pass->transform_to_root_target.MapRect(hole_pass->output_rect);
++    if (hole->shared_quad_state->clip_rect) {
++      clip.Intersect(hole_pass->transform_to_root_target.MapRect(
++          *hole->shared_quad_state->clip_rect));
++    }
++    const gfx::Rect rect = hole->rect;
++    const gfx::Rect visible_rect = hole->visible_rect;
++
++    // Punch it out of its pass (also when it can't be shown: a hole draws
++    // nothing anyway).
++    hole_pass->ReplaceExistingQuadWithHolePunch(hole_it);
++    if (!usable) {
++      continue;
++    }
++    ca_layer.transform = quad_to_root;
++    ca_layer.clip_rect = clip;
++    // Rounded corners are in the pass's space; the clip is what's kept.
++    ca_layer.rounded_corners = gfx::RRectF();
++
++    // Clear the root beneath the quad that draws the pass.
++    auto root_it = root->quad_list.begin();
++    while (root_it != root->quad_list.end() && *root_it != root_quad) {
++      ++root_it;
++    }
++    if (root_it == root->quad_list.end()) {
++      continue;
++    }
++    SharedQuadState* clear_state =
++        root->shared_quad_state_list.AllocateAndCopyFrom(
++            root_quad->shared_quad_state.get());
++    clear_state->quad_to_target_transform = quad_to_root;
++    clear_state->clip_rect = clip;
++    clear_state->mask_filter_info = gfx::MaskFilterInfo();
++    clear_state->opacity = 1.f;
++    clear_state->blend_mode = SkBlendMode::kClear;
++    clear_state->are_contents_opaque = false;
++    auto clear_it =
++        root->quad_list.InsertAfterAndInvalidateAllPointers<SolidColorDrawQuad>(
++            root_it, 1);
++    static_cast<SolidColorDrawQuad*>(*clear_it)->SetNew(
++        clear_state, rect, visible_rect, SkColors::kTransparent,
++        /*anti_aliasing_off=*/true);
++
++    ca_layer_overlays->push_back(ca_layer);
++  }
++}
++
+ bool CALayerOverlayProcessor::ProcessForCALayerOverlays(
+     AggregatedRenderPass* render_pass,
+     const DisplayResourceProvider* resource_provider,

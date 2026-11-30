@@ -76,6 +76,7 @@ source_set("ui") {
     "views/dev_mode/dev_mode_controller.cc",
     "views/dev_mode/dev_mode_controller.h",
     "views/dev_mode/dev_mode_page_info.cc",
+    "views/webkit_player/webkit_player_page_info.cc",
     "views/downloads_bubble/downloads_bubble.cc",
     "views/downloads_bubble/downloads_library_view.cc",
     "views/downloads_bubble/downloads_library_view.h",
@@ -249,6 +250,8 @@ source_set("ui") {
     "//compass/browser/arc_import",
     "//compass/browser/reader:assets",
     "//compass/browser/ui/webui:localized_strings",
+    "//compass/media/webkit:common",
+    "//compass/media/webkit:pref",
     "//compass/strings:compass_strings",
 
     # Arc's Easels (arc_easel_import.cc): the store, images, downloads.
@@ -593,6 +596,7 @@ source_set("page_info_hooks") {
     "views/dev_mode/dev_mode_page_info.h",
     "views/page_info_look/page_info_look.h",
     "views/site_actions/site_actions_page_info.h",
+    "views/webkit_player/webkit_player_page_info.h",
   ]
 }
 

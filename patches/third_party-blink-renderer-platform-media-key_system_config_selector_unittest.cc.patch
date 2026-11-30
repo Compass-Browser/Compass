@@ -1,0 +1,14 @@
+diff --git a/third_party/blink/renderer/platform/media/key_system_config_selector_unittest.cc b/third_party/blink/renderer/platform/media/key_system_config_selector_unittest.cc
+index 97d9f552fb78e2c855b5e6ad2712fee9c52cd17c..757d7d95c78ca88414b961497e6119d7ed214fea 100644
+--- a/third_party/blink/renderer/platform/media/key_system_config_selector_unittest.cc
++++ b/third_party/blink/renderer/platform/media/key_system_config_selector_unittest.cc
+@@ -241,6 +241,9 @@ class FakeKeySystems : public media::KeySystems {
+                                EmeInitDataType init_data_type) const override {
+     switch (init_data_type) {
+       case EmeInitDataType::UNKNOWN:
++      // Compass: FairPlay's (//compass/media/webkit).
++      case EmeInitDataType::SINF:
++      case EmeInitDataType::SKD:
+         return false;
+       case EmeInitDataType::WEBM:
+         return init_data_type_webm_supported_;

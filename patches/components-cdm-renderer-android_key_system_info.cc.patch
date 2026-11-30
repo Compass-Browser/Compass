@@ -1,0 +1,14 @@
+diff --git a/components/cdm/renderer/android_key_system_info.cc b/components/cdm/renderer/android_key_system_info.cc
+index 9575f02f5e5af14170e5d8c8840a427f2b1aca66..949d3277ccf84a925a87d4a22fbaa30c2156c66e 100644
+--- a/components/cdm/renderer/android_key_system_info.cc
++++ b/components/cdm/renderer/android_key_system_info.cc
+@@ -59,6 +59,9 @@ bool AndroidKeySystemInfo::IsSupportedInitDataType(
+       return (sw_secure_codecs_ & media::EME_CODEC_MP4_ALL) != 0;
+     case EmeInitDataType::KEYIDS:
+     case EmeInitDataType::UNKNOWN:
++    // Compass: FairPlay's (//compass/media/webkit).
++    case EmeInitDataType::SINF:
++    case EmeInitDataType::SKD:
+       return false;
+   }
+   NOTREACHED();

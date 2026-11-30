@@ -1,0 +1,102 @@
+diff --git a/ui/accelerated_widget_mac/ca_renderer_layer_tree.mm b/ui/accelerated_widget_mac/ca_renderer_layer_tree.mm
+index fe1df19546cd9d14095ed9597955a5329822327b..41e5b38eeaf626f6e0aaa7100a4edc42a2a5c864 100644
+--- a/ui/accelerated_widget_mac/ca_renderer_layer_tree.mm
++++ b/ui/accelerated_widget_mac/ca_renderer_layer_tree.mm
+@@ -4,6 +4,11 @@
+ 
+ #include "ui/accelerated_widget_mac/ca_renderer_layer_tree.h"
+ 
++#include "build/build_config.h"
++#include "compass/ui/external_layer/external_layer_constants.h"
++#include "compass/ui/external_layer/external_layer_registry.h"
++#include "ui/base/cocoa/remote_layer_api.h"
++
+ #import <AVFoundation/AVFoundation.h>
+ #include <CoreGraphics/CoreGraphics.h>
+ #include <CoreMedia/CoreMedia.h>
+@@ -1076,6 +1081,18 @@ void CARendererLayerTree::TransformLayer::AddContentLayer(
+     content_layers_.emplace_back(this, params.backdrop_filters, bounds);
+   }
+   content_layers_.emplace_back(this, params);
++#if BUILDFLAG(IS_MAC)
++  // Compass: a video hole whose player layer the browser registered.
++  if (params.external_layer_id) {
++    if (std::optional<uint32_t> context_id =
++            compass::ExternalLayerRegistry::Get().Lookup(
++                *params.external_layer_id)) {
++      ContentLayer& layer = content_layers_.back();
++      layer.type_ = CALayerType::kExternal;
++      layer.external_context_id_ = context_id;
++    }
++  }
++#endif
+ }
+ 
+ void CARendererLayerTree::RootLayer::CommitToCA(CALayer* superlayer,
+@@ -1273,6 +1290,14 @@ void CARendererLayerTree::ContentLayer::CommitToCA(
+     std::swap(ca_layer_, old_layer_->ca_layer_);
+     std::swap(av_layer_, old_layer_->av_layer_);
+     std::swap(backdrop_mask_ca_layer_, old_layer_->backdrop_mask_ca_layer_);
++    std::swap(external_host_, old_layer_->external_host_);
++#if BUILDFLAG(IS_MAC)
++    if (type_ == CALayerType::kExternal &&
++        old_layer_->external_context_id_ != external_context_id_) {
++      static_cast<CALayerHost*>(external_host_).contextId =
++          *external_context_id_;
++    }
++#endif
+     update_contents =
+         old_layer_->io_surface_ != io_surface_ ||
+         old_layer_->io_surface_color_space_ != io_surface_color_space_ ||
+@@ -1327,6 +1352,17 @@ void CARendererLayerTree::ContentLayer::CommitToCA(
+       case CALayerType::kDefault:
+         ca_layer_ = [[CALayer alloc] init];
+         break;
++      case CALayerType::kExternal: {
++        ca_layer_ = [[CALayer alloc] init];
++#if BUILDFLAG(IS_MAC)
++        CALayerHost* host = [[CALayerHost alloc] init];
++        host.contextId = *external_context_id_;
++        host.anchorPoint = CGPointZero;
++        [ca_layer_ addSublayer:host];
++        external_host_ = host;
++#endif
++        break;
++      }
+     }
+     ca_layer_.anchorPoint = CGPointZero;
+   }
+@@ -1354,6 +1390,12 @@ void CARendererLayerTree::ContentLayer::CommitToCA(
+     dip_rect.Scale(1 / tree()->scale_factor_);
+     ca_layer_.position = CGPointMake(dip_rect.x(), dip_rect.y());
+     ca_layer_.bounds = CGRectMake(0, 0, dip_rect.width(), dip_rect.height());
++    if (type_ == CALayerType::kExternal && external_host_) {
++      // The external context keeps a fixed size; scale it to this rect.
++      external_host_.transform = CATransform3DMakeScale(
++          dip_rect.width() / compass::kExternalLayerWidth,
++          dip_rect.height() / compass::kExternalLayerHeight, 1);
++    }
+   }
+ 
+   if (type_ == CALayerType::kBackdropFilter) {
+@@ -1436,6 +1478,9 @@ void CARendererLayerTree::ContentLayer::CommitContentsToCA(
+         break;
+       case CALayerType::kBackdropFilter:
+         NOTREACHED();
++      case CALayerType::kExternal:
++        // Compass: the hosted context draws itself.
++        return;
+     }
+ 
+     if (UseCALayerContentsHeadroom()) {
+@@ -1544,6 +1589,10 @@ void CARendererLayerTree::ContentLayer::CommitDebugBordersToCA(
+         // Blue represents a copied HDR layer.
+         blue = 1.0;
+         break;
++      case CALayerType::kExternal:
++        // Magenta: Compass's external (AVPlayer) layer.
++        red = blue = 1.0;
++        break;
+       case CALayerType::kVideo:
+         if (gfx::IOSurfacePixelFormatMaxBitsPerComponent(pixel_format) <= 8) {
+           // Yellow is <= 8-bit AVSampleBufferDisplayLayer.

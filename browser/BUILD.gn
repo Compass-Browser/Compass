@@ -16,6 +16,7 @@ if (!is_android) {
       "//compass/browser/ui/color",
       "//compass/browser/updates",
       "//compass/browser/win",
+      "//compass/media/webkit:browser",
     ]
     if (enable_on_device_translation) {
       public_deps += [

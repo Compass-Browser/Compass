@@ -1,0 +1,13 @@
+diff --git a/media/cdm/cdm_type_conversion.cc b/media/cdm/cdm_type_conversion.cc
+index 004a1ea34e96db7628094ebbeb5220e889f18636..4ac97b2b1136854957ff5bf30976e3b94467636a 100644
+--- a/media/cdm/cdm_type_conversion.cc
++++ b/media/cdm/cdm_type_conversion.cc
+@@ -129,6 +129,8 @@ cdm::InitDataType ToCdmInitDataType(EmeInitDataType init_data_type) {
+       return cdm::kKeyIds;
+     case EmeInitDataType::WEBM:
+       return cdm::kWebM;
++    case EmeInitDataType::SINF:  // Compass: FairPlay only, never a library CDM.
++    case EmeInitDataType::SKD:
+     case EmeInitDataType::UNKNOWN:
+       break;
+   }

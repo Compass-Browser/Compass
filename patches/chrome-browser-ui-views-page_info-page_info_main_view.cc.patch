@@ -1,18 +1,19 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_main_view.cc b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-index c479b2de38e5a54bdee7aa43001b6b26875246b9..7a555750319ecf99f79d5d0685fd2e81b9f064c3 100644
+index c479b2de38e5a54bdee7aa43001b6b26875246b9..e18f224683c2b24738a25b377b3ad05212b7f6b3 100644
 --- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
-@@ -28,6 +28,9 @@
+@@ -28,6 +28,10 @@
  #include "chrome/browser/ui/views/page_info/page_info_view_factory.h"
  #include "chrome/browser/ui/views/page_info/permission_toggle_row_view.h"
  #include "chrome/browser/ui/views/page_info/star_rating_view.h"
 +#include "compass/browser/ui/views/adblock/adblock_page_info.h"
 +#include "compass/browser/ui/views/dev_mode/dev_mode_page_info.h"
 +#include "compass/browser/ui/views/site_actions/site_actions_page_info.h"
++#include "compass/browser/ui/views/webkit_player/webkit_player_page_info.h"
  #include "chrome/browser/ui/views/sub_apps_permission_explanation.h"
  #include "chrome/browser/vr/vr_tab_helper.h"
  #include "chrome/common/url_constants.h"
-@@ -167,6 +170,8 @@ PageInfoMainView::PageInfoMainView(
+@@ -167,6 +171,8 @@ PageInfoMainView::PageInfoMainView(
    header_view_ = AddChildView(CreateBubbleHeaderView());
    header_view_->SetProperty(views::kMarginsKey,
                              gfx::Insets::TLBR(0, 0, hover_list_spacing, 0));
@@ -21,15 +22,18 @@ index c479b2de38e5a54bdee7aa43001b6b26875246b9..7a555750319ecf99f79d5d0685fd2e81
  
  #if BUILDFLAG(IS_WIN) && BUILDFLAG(ENABLE_VR)
    page_feature_info_view_ = AddChildView(std::make_unique<views::View>());
-@@ -181,6 +186,11 @@ PageInfoMainView::PageInfoMainView(
+@@ -181,6 +187,14 @@ PageInfoMainView::PageInfoMainView(
    SetProperty(views::kElementIdentifierKey, kMainLayoutElementId);
  
    site_settings_view_ = AddChildView(CreateContainerView());
-+  // Compass: the ad blocker's and development mode's switches for the site.
++  // Compass: the ad blocker's, development mode's and protected video's
++  // switches for the site.
 +  compass::AddAdBlockPageInfoRow(site_settings_view_,
 +                                 ui_delegate_->GetWebContents());
 +  compass::AddDevModePageInfoRow(site_settings_view_,
 +                                 ui_delegate_->GetWebContents());
++  compass::AddWebKitPlayerPageInfoRow(site_settings_view_,
++                                      ui_delegate_->GetWebContents());
  
    if (open_extensions_menu_callback_) {
      see_extensions_button_ =

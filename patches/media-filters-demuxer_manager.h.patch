@@ -1,0 +1,41 @@
+diff --git a/media/filters/demuxer_manager.h b/media/filters/demuxer_manager.h
+index 3455c5c0a1c328d80030c2d5138787784bdcc02e..9a35627d94fe2a1b64bbcfdab2be1fbc57de2bc2 100644
+--- a/media/filters/demuxer_manager.h
++++ b/media/filters/demuxer_manager.h
+@@ -142,10 +142,28 @@ class MEDIA_EXPORT DemuxerManager {
+   bool IsLiveContent() const;
+   bool IsManifestDemuxerURL() const;
+ 
++  // Compass: the embedder's demuxer for HLS, tried before Chromium's
++  // (//compass/media/webkit: FairPlay HLS that WebKit plays itself). Null if
++  // it doesn't take `url` (loaded by a document of `origin`). It gives the
++  // element its tracks with `media_tracks_updated_cb`, as FFmpegDemuxer.
++  using EmbedderHlsDemuxerFactory =
++      base::RepeatingCallback<std::unique_ptr<Demuxer>(
++          const GURL& url,
++          const url::Origin& origin,
++          Demuxer::EncryptedMediaInitDataCB encrypted_media_init_data_cb,
++          Demuxer::MediaTracksUpdatedCB media_tracks_updated_cb)>;
++  // For the next DemuxerManager made on this thread (the player that the
++  // embedder is setting up): set just before, taken by its constructor.
++  static void SetNextEmbedderHlsDemuxerFactory(
++      EmbedderHlsDemuxerFactory factory);
++
+  private:
+   // Demuxer creation and helper methods
+   std::unique_ptr<Demuxer> CreateChunkDemuxer();
+ 
++  // Compass: the embedder HLS demuxer's tracks, for the element.
++  void OnEmbedderHlsTracksUpdated(std::unique_ptr<MediaTracks> tracks);
++
+ #if BUILDFLAG(ENABLE_FFMPEG)
+   std::unique_ptr<Demuxer> CreateFFmpegDemuxer();
+   void OnFFmpegMediaTracksUpdated(std::unique_ptr<MediaTracks> tracks);
+@@ -206,6 +224,7 @@ class MEDIA_EXPORT DemuxerManager {
+   // Holds an optional demuxer that can be passed in at time of creation,
+   // which becomes the default demuxer to use.
+   std::unique_ptr<Demuxer> demuxer_override_;
++  EmbedderHlsDemuxerFactory embedder_hls_demuxer_factory_;
+ 
+ #if BUILDFLAG(ENABLE_HLS_DEMUXER)
+   bool hls_fallback_ = false;

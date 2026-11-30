@@ -1,0 +1,89 @@
+diff --git a/media/filters/chunk_demuxer.h b/media/filters/chunk_demuxer.h
+index 1f00acff89dcb6b4c1a901e3f90eedcefbe4a7f5..abe054f38e6964098a8b7cf1d2a67b979bb11bf2 100644
+--- a/media/filters/chunk_demuxer.h
++++ b/media/filters/chunk_demuxer.h
+@@ -14,6 +14,8 @@
+ #include <vector>
+ 
+ #include "base/containers/circular_deque.h"
++#include "base/containers/span.h"
++#include "base/functional/callback.h"
+ #include "base/memory/memory_pressure_listener.h"
+ #include "base/memory/raw_ptr.h"
+ #include "base/synchronization/lock.h"
+@@ -202,6 +204,54 @@ class MEDIA_EXPORT ChunkDemuxerStream : public DemuxerStream {
+ 
+ // Demuxer implementation that allows chunks of media data to be passed
+ // from JavaScript to the media stack.
++// Compass: sees every MSE operation on a ChunkDemuxer, in order, with the
++// bytes appended, so the same stream can be played elsewhere (the WebKit
++// player, //compass/media/webkit, docs/design/webkit-player.md). Called on
++// the thread making the call (Blink's main thread or an MSE worker), some
++// with the demuxer's lock held: it must not call back into the demuxer.
++class MEDIA_EXPORT ChunkDemuxerObserver {
++ public:
++  virtual ~ChunkDemuxerObserver() = default;
++  virtual void OnAddId(const std::string& id,
++                       const std::string& content_type,
++                       const std::string& codecs) = 0;
++  // A SourceBuffer of WebCodecs chunks, which have no bytes to relay.
++  virtual void OnUnsupportedSourceBuffer(const std::string& id) = 0;
++  virtual void OnRemoveId(const std::string& id) = 0;
++  virtual void OnAppendToParseBuffer(const std::string& id,
++                                     base::span<const uint8_t> data) = 0;
++  // `timestamp_offset` as it is before this run parses anything.
++  virtual void OnRunSegmentParserLoop(const std::string& id,
++                                      base::TimeDelta append_window_start,
++                                      base::TimeDelta append_window_end,
++                                      base::TimeDelta timestamp_offset) = 0;
++  virtual void OnResetParserState(const std::string& id) = 0;
++  virtual void OnRemove(const std::string& id,
++                        base::TimeDelta start,
++                        base::TimeDelta end) = 0;
++  // Coded frame eviction: what `id` had buffered before and after.
++  virtual void OnEvicted(const std::string& id,
++                         const Ranges<base::TimeDelta>& before,
++                         const Ranges<base::TimeDelta>& after) = 0;
++  virtual void OnChangeType(const std::string& id,
++                            const std::string& content_type,
++                            const std::string& codecs) = 0;
++  virtual void OnSetSequenceMode(const std::string& id,
++                                 bool sequence_mode) = 0;
++  virtual void OnSetGroupStartTimestamp(const std::string& id,
++                                        base::TimeDelta timestamp) = 0;
++  virtual void OnSetDuration(double duration) = 0;
++  virtual void OnMarkEndOfStream(bool error) = 0;
++  virtual void OnUnmarkEndOfStream() = 0;
++};
++
++// Compass: makes an observer for each ChunkDemuxer made from then on in this
++// process (null for none). Set once, before any media player.
++using ChunkDemuxerObserverFactory =
++    base::RepeatingCallback<std::unique_ptr<ChunkDemuxerObserver>()>;
++MEDIA_EXPORT void SetChunkDemuxerObserverFactory(
++    ChunkDemuxerObserverFactory factory);
++
+ class MEDIA_EXPORT ChunkDemuxer : public Demuxer {
+  public:
+   enum Status {
+@@ -226,6 +276,10 @@ class MEDIA_EXPORT ChunkDemuxer : public Demuxer {
+ 
+   ~ChunkDemuxer() override;
+ 
++  // Compass: this demuxer's observer (SetChunkDemuxerObserverFactory()), or
++  // null.
++  ChunkDemuxerObserver* compass_observer() { return compass_observer_.get(); }
++
+   // Demuxer implementation.
+   std::string GetDisplayName() const override;
+   DemuxerType GetDemuxerType() const override;
+@@ -540,6 +594,9 @@ class MEDIA_EXPORT ChunkDemuxer : public Demuxer {
+   // Executes |seek_cb_| with |status| and closes out the async trace.
+   void RunSeekCB_Locked(PipelineStatus status);
+ 
++  // Compass: see compass_observer().
++  std::unique_ptr<ChunkDemuxerObserver> compass_observer_;
++
+   mutable base::Lock lock_;
+   State state_ = WAITING_FOR_INIT;
+   bool cancel_next_seek_ = false;

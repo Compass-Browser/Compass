@@ -1,0 +1,210 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# The WebKit player on macOS: MSE players whose video plays in a hidden
+# WKWebView, shown in the page through a video hole
+# (docs/design/webkit-player.md).
+#
+#   :renderer  WebKitMseRelay and WebKitRenderer, in the renderer process
+#              (content/renderer/media/media_factory.cc)
+#   :browser   WebKitPlayerFactory per document, and the players' WKWebViews
+#   //compass/ui/external_layer  the GPU side: hosting a player's layer
+
+# A component: the feature flags must have one definition in component
+# builds, where the renderer and browser code live in different libraries.
+component("common") {
+  output_name = "compass_webkit_player_common"
+  sources = [
+    "common/webkit_player_features.cc",
+    "common/webkit_player_features.h",
+  ]
+  defines = [ "IS_COMPASS_WEBKIT_PLAYER_COMMON_IMPL" ]
+  deps = [
+    "//base",
+    "//url",
+  ]
+}
+
+# safari_page.js as a string constant (safari_page_js.h).
+action("safari_page_js") {
+  script = "//compass/build/embed_text.py"
+  inputs = [ "renderer/safari_page.js" ]
+  outputs = [ "$target_gen_dir/renderer/safari_page_js.h" ]
+  args = [
+    "--out",
+    rebase_path(outputs[0], root_build_dir),
+    "--namespace",
+    "compass::webkit::assets",
+    "kSafariPageJs=" + rebase_path(inputs[0], root_build_dir),
+  ]
+}
+
+source_set("renderer") {
+  sources = [
+    "renderer/safari_page.cc",
+    "renderer/safari_page.h",
+    "renderer/fairplay_key_system_info.cc",
+    "renderer/fairplay_key_system_info.h",
+    "renderer/webkit_cdm_factory.cc",
+    "renderer/webkit_cdm_factory.h",
+    "renderer/webkit_mse_relay.cc",
+    "renderer/webkit_mse_relay.h",
+    "renderer/webkit_renderer.cc",
+    "renderer/webkit_renderer.h",
+    "renderer/webkit_renderer_hooks.cc",
+    "renderer/webkit_renderer_hooks.h",
+    "renderer/webkit_url_demuxer.cc",
+    "renderer/webkit_url_demuxer.h",
+  ]
+  public_deps = [ "//compass/media/webkit/public/mojom" ]
+  deps = [
+    ":common",
+    ":safari_page_js",
+    "//base",
+    "//media",
+    "//media/mojo/clients",
+    "//third_party/blink/public:blink",
+    "//mojo/public/cpp/base",
+    "//mojo/public/cpp/bindings",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+# webkit_player.html as a string constant (webkit_player_page_html.h).
+action("player_page") {
+  script = "//compass/build/embed_text.py"
+  inputs = [ "browser/webkit_player.html" ]
+  outputs = [ "$target_gen_dir/browser/webkit_player_page_html.h" ]
+  args = [
+    "--out",
+    rebase_path(outputs[0], root_build_dir),
+    "--namespace",
+    "compass::webkit",
+    "kPlayerPageHtml=" + rebase_path(inputs[0], root_build_dir),
+  ]
+}
+
+source_set("browser") {
+  sources = []
+  public_deps = [ "//compass/media/webkit/public/mojom" ]
+  deps = [
+    ":common",
+    "//base",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+  ]
+  if (is_mac) {
+    sources += [
+      "browser/webkit_cdm.cc",
+      "browser/webkit_cdm.h",
+      "browser/webkit_player_factory_impl.cc",
+      "browser/webkit_player_factory_impl.h",
+      "browser/webkit_player_impl.cc",
+      "browser/webkit_player_impl.h",
+      "browser/webkit_player_page.h",
+      "browser/webkit_player_page.mm",
+    ]
+    deps += [
+      ":player_page",
+      ":pref",
+      "//compass/ui/external_layer",
+      "//compass/ui/external_layer/mojom",
+      "//media",
+      "//media/mojo/mojom",
+      "//mojo/public/cpp/base",
+      "//ui/base",
+      "//ui/gfx/geometry",
+    ]
+    frameworks = [
+      "AppKit.framework",
+      "QuartzCore.framework",
+      "WebKit.framework",
+    ]
+  }
+}
+
+# The user's switch (compass.webkit_player.enabled), for the browser side.
+source_set("pref") {
+  sources = [
+    "browser/webkit_player_pref.cc",
+    "browser/webkit_player_pref.h",
+  ]
+  deps = [
+    ":common",
+    "//base",
+    "//compass/browser/prefs",
+    "//components/prefs",
+    "//components/user_prefs",
+    "//content/public/browser",
+    "//net",
+    "//url",
+  ]
+}
+
+# The Safari user agent on WebKit player sites, for upstream's tab features
+# (patches/chrome-browser-ui-tabs-BUILD.gn.patch).
+source_set("safari_user_agent") {
+  sources = [
+    "browser/safari_user_agent.cc",
+    "browser/safari_user_agent.h",
+  ]
+  deps = [
+    ":common",
+    ":pref",
+    "//base",
+    "//content/public/browser",
+    "//third_party/blink/public/common",
+  ]
+}
+
+if (is_mac) {
+  source_set("browser_tests") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    sources = [ "browser/webkit_player_browsertest.cc" ]
+    deps = [
+      ":browser",
+      ":common",
+      ":pref",
+      "//base",
+      "//base/test:test_support",
+      "//chrome/browser",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/test:test_support",
+      "//chrome/test:test_support_ui",
+      "//compass/browser/prefs",
+      "//components/prefs",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//net:test_support",
+      "//testing/gtest",
+    ]
+    data = [ "test/data/" ]
+  }
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "browser/webkit_player_pref_unittest.cc",
+    "renderer/webkit_mse_relay_unittest.cc",
+    "renderer/webkit_url_demuxer_unittest.cc",
+  ]
+  deps = [
+    ":pref",
+    ":renderer",
+    "//compass/browser/prefs",
+    "//components/prefs:test_support",
+    "//base",
+    "//base/test:test_support",
+    "//media",
+    "//media:test_support",
+    "//mojo/public/cpp/bindings",
+    "//testing/gmock",
+    "//testing/gtest",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}

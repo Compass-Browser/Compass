@@ -1,0 +1,39 @@
+diff --git a/media/base/cdm_context.h b/media/base/cdm_context.h
+index ec83c4b784cffa91b5e726050a356639161983b3..06386015e0092ca5347499f76af546a2566ddac8 100644
+--- a/media/base/cdm_context.h
++++ b/media/base/cdm_context.h
+@@ -6,6 +6,7 @@
+ #define MEDIA_BASE_CDM_CONTEXT_H_
+ 
+ #include <optional>
++#include <string>
+ 
+ #include "base/functional/callback_forward.h"
+ #include "base/memory/scoped_refptr.h"
+@@ -135,6 +136,26 @@ class MEDIA_EXPORT CdmContext {
+ // This class must be held on the same thread where the host lives. The raw
+ // CdmContext pointer returned by GetCdmContext() may be used on other threads
+ // if it's supported by the CdmContext implementation.
++// Compass: whether a CDM's players need the embedder's renderer
++// (RendererType::kContentEmbedderDefined), as FairPlay's do on macOS: they
++// play in the WebKit player (//compass/media/webkit,
++// docs/design/webkit-player.md).
++// The embedder sets the callback; it's asked with the CDM's id.
++using CdmRequiresEmbedderRendererCB =
++    bool (*)(const base::UnguessableToken& cdm_id);
++MEDIA_EXPORT void SetCdmRequiresEmbedderRendererCB(
++    CdmRequiresEmbedderRendererCB callback);
++MEDIA_EXPORT bool CdmRequiresEmbedderRenderer(CdmContext* cdm_context);
++
++// Compass: whether a key system's CDM always decodes in hardware, as
++// FairPlay's (in WebKit) does: MediaCapabilities reports its video as
++// smooth and power efficient, as Safari does, rather than going by
++// Chromium's playback history. The embedder sets the callback.
++using KeySystemDecodesInHardwareCB = bool (*)(const std::string& key_system);
++MEDIA_EXPORT void SetKeySystemDecodesInHardwareCB(
++    KeySystemDecodesInHardwareCB callback);
++MEDIA_EXPORT bool KeySystemDecodesInHardware(const std::string& key_system);
++
+ class MEDIA_EXPORT CdmContextRef {
+  public:
+   virtual ~CdmContextRef() {}

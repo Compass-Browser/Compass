@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/webui/theme_source.h"
 #include "compass/browser/boosts/boost_share.h"
 #include "compass/browser/boosts/boost_store.h"
+#include "compass/media/webkit/common/webkit_player_features.h"
 #include "compass/browser/dev_mode/dev_mode.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
@@ -278,6 +279,9 @@ CompassSettingsUI::CompassSettingsUI(content::WebUI* web_ui)
   webui::SetupWebUIDataSource(source, kCompassSidebarResources,
                               IDR_COMPASS_SIDEBAR_SETTINGS_WINDOW_HTML);
   AddSidebarPakLocalizedStrings(source);
+  // General's "Play protected video with WebKit" (docs/design/webkit-player.md).
+  source->AddBoolean("webkitPlayerAvailable",
+                     compass::webkit::IsFairPlayEnabled());
 
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
 }

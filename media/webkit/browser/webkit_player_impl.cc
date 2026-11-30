@@ -1,0 +1,363 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "compass/media/webkit/browser/webkit_player_impl.h"
+
+#include <cmath>
+#include <set>
+#include <limits>
+#include <vector>
+#include <utility>
+
+#include "base/base64.h"
+#include "base/functional/bind.h"
+#include "base/memory/weak_ptr.h"
+#include "base/task/sequenced_task_runner.h"
+#include "ui/gfx/geometry/size.h"
+#include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_user_data.h"
+#include "url/url_constants.h"
+
+namespace compass::webkit {
+
+namespace {
+
+// Seconds for the page; Infinity and NaN as strings, which the page turns
+// back into numbers (webkit_player.html's time()).
+base::Value Seconds(double seconds) {
+  if (std::isnan(seconds)) {
+    return base::Value("NaN");
+  }
+  if (std::isinf(seconds)) {
+    return base::Value(seconds > 0 ? "Infinity" : "-Infinity");
+  }
+  return base::Value(seconds);
+}
+
+base::Value Seconds(base::TimeDelta time) {
+  if (time.is_max()) {
+    return base::Value("Infinity");
+  }
+  if (time.is_min()) {
+    return base::Value("-Infinity");
+  }
+  return Seconds(time.InSecondsF());
+}
+
+}  // namespace
+
+WebKitPlayerImpl::WebKitPlayerImpl(
+    scoped_refptr<WebKitPlayerPage> page,
+    mojo::PendingReceiver<mojom::WebKitPlayer> receiver,
+    mojo::PendingRemote<mojom::WebKitPlayerClient> client,
+    const std::optional<base::UnguessableToken>& cdm_id,
+    content::WebContents* web_contents,
+    base::OnceClosure on_disconnect)
+    : content::WebContentsObserver(web_contents),
+      page_(std::move(page)),
+      receiver_(this, std::move(receiver)),
+      client_(std::move(client)) {
+  const bool taken_over = page_->player();
+  page_->set_player(this);
+  receiver_.set_disconnect_handler(std::move(on_disconnect));
+  if (taken_over) {
+    Relay(base::DictValue().Set("op", "reset"));
+  }
+  if (cdm_id) {
+    SetCdm(*cdm_id);
+  }
+  // The page's video may be muted from a player before.
+  DidUpdateAudioMutingState(web_contents && web_contents->IsAudioMuted());
+}
+
+void WebKitPlayerImpl::DidUpdateAudioMutingState(bool muted) {
+  Relay(base::DictValue().Set("op", "muted").Set("muted", muted));
+}
+
+namespace {
+
+// The tab's one audible registration (WebContents::MarkAudible()) while any
+// of its WebKit players is audible. Players come and go in any order (a
+// site's next MediaSource, a document's), so they never hold a registration
+// themselves; changes apply in a task of their own, outside the audio
+// monitor's notifications; and it goes before the tab's monitor does.
+class AudibleTab : public content::WebContentsObserver,
+                   public content::WebContentsUserData<AudibleTab> {
+ public:
+  ~AudibleTab() override = default;
+
+  void Set(const void* player, bool audible) {
+    if (audible) {
+      players_.insert(player);
+    } else {
+      players_.erase(player);
+    }
+    if (!pending_) {
+      pending_ = true;
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE,
+          base::BindOnce(&AudibleTab::Apply, weak_factory_.GetWeakPtr()));
+    }
+  }
+
+ private:
+  explicit AudibleTab(content::WebContents* contents)
+      : content::WebContentsObserver(contents),
+        content::WebContentsUserData<AudibleTab>(*contents) {}
+  friend class content::WebContentsUserData<AudibleTab>;
+  WEB_CONTENTS_USER_DATA_KEY_DECL();
+
+  void Apply() {
+    pending_ = false;
+    if (players_.empty() || !web_contents()) {
+      registration_.RunAndReset();
+    } else if (!registration_) {
+      registration_ = web_contents()->MarkAudible();
+    }
+  }
+
+  // content::WebContentsObserver:
+  void WebContentsDestroyed() override {
+    players_.clear();
+    registration_.RunAndReset();
+  }
+
+  std::set<const void*> players_;
+  bool pending_ = false;
+  base::ScopedClosureRunner registration_;
+  base::WeakPtrFactory<AudibleTab> weak_factory_{this};
+};
+
+WEB_CONTENTS_USER_DATA_KEY_IMPL(AudibleTab);
+
+}  // namespace
+
+void WebKitPlayerImpl::WebContentsDestroyed() {
+  audible_ = false;
+}
+
+void WebKitPlayerImpl::SetAudible(bool audible) {
+  audible = audible && HasPage();
+  if (audible == audible_ || !web_contents()) {
+    return;
+  }
+  audible_ = audible;
+  AudibleTab::CreateForWebContents(web_contents());
+  AudibleTab::FromWebContents(web_contents())->Set(this, audible);
+}
+
+WebKitPlayerImpl::~WebKitPlayerImpl() {
+  SetAudible(false);
+  for (auto& [seq, callback] : seeks_) {
+    std::move(callback).Run();
+  }
+  if (HasPage()) {
+    page_->set_player(nullptr);
+    // The page outlives its player (its CDMs keep it): empty the video
+    // element for the next.
+    page_->Relay(base::DictValue().Set("op", "reset"));
+  }
+}
+
+void WebKitPlayerImpl::SetCdm(const base::UnguessableToken& cdm_id) {
+  // The page only knows its own document's CDMs; any other id leaves the
+  // video without keys.
+  Relay(base::DictValue().Set("op", "cdm.attach").Set("cdm",
+                                                      cdm_id.ToString()));
+}
+
+void WebKitPlayerImpl::Load(const GURL& url) {
+  // Only what a page's element could load itself over the network.
+  if (!url.is_valid() || !(url.SchemeIs(url::kHttpsScheme) ||
+                           url.SchemeIs(url::kHttpScheme))) {
+    client_->OnError("unsupported URL");
+    return;
+  }
+  Relay(base::DictValue().Set("op", "load").Set("url", url.spec()));
+}
+
+void WebKitPlayerImpl::OnPageGone() {
+  SetAudible(false);
+  client_->OnError("WebKit's web content process ended");
+}
+
+void WebKitPlayerImpl::OnPageMessage(const std::string& op,
+                                     const base::DictValue& message) {
+  if (!HasPage()) {
+    return;
+  }
+  if (op == "state") {
+    auto state = mojom::WebKitPlayerState::New();
+    state->media_time =
+        base::Seconds(message.FindDouble("time").value_or(0));
+    state->rate = message.FindDouble("rate").value_or(0);
+    state->have_enough = message.FindBool("haveEnough").value_or(false);
+    state->natural_size =
+        gfx::Size(static_cast<int>(message.FindDouble("width").value_or(0)),
+                  static_cast<int>(message.FindDouble("height").value_or(0)));
+    state->total_video_frames = static_cast<uint32_t>(
+        message.FindDouble("totalFrames").value_or(0));
+    state->dropped_video_frames = static_cast<uint32_t>(
+        message.FindDouble("droppedFrames").value_or(0));
+    // A number, or "NaN" / "Infinity" (JSON has neither).
+    state->duration = std::numeric_limits<double>::quiet_NaN();
+    if (std::optional<double> duration = message.FindDouble("duration")) {
+      state->duration = *duration;
+    } else if (const std::string* text = message.FindString("duration")) {
+      if (*text == "Infinity") {
+        state->duration = std::numeric_limits<double>::infinity();
+      }
+    }
+    if (const base::ListValue* tracks = message.FindList("audioTracks")) {
+      for (const base::Value& value : *tracks) {
+        const base::DictValue* track = value.GetIfDict();
+        if (!track) {
+          continue;
+        }
+        auto audio_track = mojom::WebKitAudioTrack::New();
+        auto string = [track](const char* key) {
+          const std::string* text = track->FindString(key);
+          return text ? *text : std::string();
+        };
+        audio_track->id = string("id");
+        audio_track->label = string("label");
+        audio_track->language = string("language");
+        audio_track->kind = string("kind");
+        audio_track->enabled = track->FindBool("enabled").value_or(false);
+        if (!audio_track->id.empty()) {
+          state->audio_tracks.push_back(std::move(audio_track));
+        }
+      }
+    }
+    SetAudible(message.FindBool("audible").value_or(false));
+    client_->OnStateChange(std::move(state));
+  } else if (op == "encrypted") {
+    const std::string* type = message.FindString("type");
+    const std::string* data = message.FindString("data");
+    std::optional<std::vector<uint8_t>> bytes =
+        data ? base::Base64Decode(*data) : std::nullopt;
+    if (type && bytes && !bytes->empty()) {
+      client_->OnEncrypted(*type, std::move(*bytes));
+    }
+  } else if (op == "seeked") {
+    auto it =
+        seeks_.find(static_cast<int>(message.FindDouble("seq").value_or(-1)));
+    if (it != seeks_.end()) {
+      SeekCallback callback = std::move(it->second);
+      seeks_.erase(it);
+      std::move(callback).Run();
+    }
+  } else if (op == "ended") {
+    client_->OnEnded();
+  } else if (op == "error") {
+    const std::string* text = message.FindString("message");
+    client_->OnError(text ? *text : "error");
+  }
+}
+
+void WebKitPlayerImpl::AddSourceBuffer(const std::string& id,
+                                       const std::string& content_type,
+                                       const std::string& codecs) {
+  Relay(base::DictValue()
+            .Set("op", "add")
+            .Set("id", id)
+            .Set("type", content_type)
+            .Set("codecs", codecs));
+}
+
+void WebKitPlayerImpl::RemoveSourceBuffer(const std::string& id) {
+  Relay(base::DictValue().Set("op", "removeBuffer").Set("id", id));
+}
+
+void WebKitPlayerImpl::Append(const std::string& id,
+                              mojo_base::BigBuffer data,
+                              base::TimeDelta append_window_start,
+                              base::TimeDelta append_window_end,
+                              base::TimeDelta timestamp_offset) {
+  int chunk = page_->AddChunk(data);
+  Relay(base::DictValue()
+            .Set("op", "append")
+            .Set("id", id)
+            .Set("chunk", chunk)
+            .Set("windowStart", Seconds(append_window_start))
+            .Set("windowEnd", Seconds(append_window_end))
+            .Set("offset", Seconds(timestamp_offset)));
+}
+
+void WebKitPlayerImpl::ResetParserState(const std::string& id) {
+  Relay(base::DictValue().Set("op", "abort").Set("id", id));
+}
+
+void WebKitPlayerImpl::Remove(const std::string& id,
+                              base::TimeDelta start,
+                              base::TimeDelta end) {
+  Relay(base::DictValue()
+            .Set("op", "remove")
+            .Set("id", id)
+            .Set("start", Seconds(start))
+            .Set("end", Seconds(end)));
+}
+
+void WebKitPlayerImpl::ChangeType(const std::string& id,
+                                  const std::string& content_type,
+                                  const std::string& codecs) {
+  Relay(base::DictValue()
+            .Set("op", "changeType")
+            .Set("id", id)
+            .Set("type", content_type)
+            .Set("codecs", codecs));
+}
+
+void WebKitPlayerImpl::SetSequenceMode(const std::string& id,
+                                       bool sequence_mode) {
+  Relay(base::DictValue()
+            .Set("op", "mode")
+            .Set("id", id)
+            .Set("sequence", sequence_mode));
+}
+
+void WebKitPlayerImpl::SetGroupStartTimestamp(const std::string& id,
+                                              base::TimeDelta timestamp) {
+  Relay(base::DictValue()
+            .Set("op", "groupStart")
+            .Set("id", id)
+            .Set("time", Seconds(timestamp)));
+}
+
+void WebKitPlayerImpl::SetDuration(double duration) {
+  Relay(base::DictValue().Set("op", "duration").Set("duration",
+                                                     Seconds(duration)));
+}
+
+void WebKitPlayerImpl::MarkEndOfStream(bool error) {
+  Relay(base::DictValue().Set("op", "endOfStream").Set("error", error));
+}
+
+void WebKitPlayerImpl::UnmarkEndOfStream() {
+  // WebKit reopens an ended MediaSource itself on the next append or
+  // remove, as Chromium's does.
+}
+
+void WebKitPlayerImpl::SetRate(double rate) {
+  Relay(base::DictValue().Set("op", "rate").Set("rate", rate));
+}
+
+void WebKitPlayerImpl::Seek(base::TimeDelta time, SeekCallback callback) {
+  int seq = next_seek_++;
+  seeks_[seq] = std::move(callback);
+  Relay(base::DictValue()
+            .Set("op", "seek")
+            .Set("seq", seq)
+            .Set("time", Seconds(time)));
+}
+
+void WebKitPlayerImpl::SetVolume(float volume) {
+  Relay(base::DictValue().Set("op", "volume").Set("volume", volume));
+}
+
+void WebKitPlayerImpl::SelectAudioTrack(const std::string& id) {
+  Relay(base::DictValue().Set("op", "audioTrack").Set("id", id));
+}
+
+}  // namespace compass::webkit

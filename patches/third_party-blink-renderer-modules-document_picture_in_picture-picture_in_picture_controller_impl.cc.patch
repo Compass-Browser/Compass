@@ -1,0 +1,22 @@
+diff --git a/third_party/blink/renderer/modules/document_picture_in_picture/picture_in_picture_controller_impl.cc b/third_party/blink/renderer/modules/document_picture_in_picture/picture_in_picture_controller_impl.cc
+index 235575b37bc33ed8eec3b7870ae21e92eeb5bdd8..c37426ca1dc2ca150e95b322d8adc149637a4554 100644
+--- a/third_party/blink/renderer/modules/document_picture_in_picture/picture_in_picture_controller_impl.cc
++++ b/third_party/blink/renderer/modules/document_picture_in_picture/picture_in_picture_controller_impl.cc
+@@ -244,8 +244,15 @@ void PictureInPictureControllerImpl::OnEnteredPictureInPicture(
+   picture_in_picture_session_.Bind(
+       std::move(session_remote),
+       element->GetDocument().GetTaskRunner(TaskType::kMediaElementEvent));
+-  if (IsElementAllowedInternal(*element, is_immersive,
+-                               /*report_failure=*/true) != Status::kEnabled) {
++  // Compass: a request from the browser (no promise: its controls, the
++  // media session, automatic PiP) ignores the page's
++  // disablePictureInPicture (HTMLVideoElement::SupportsPictureInPicture()).
++  Status allowed = IsElementAllowedInternal(*element, is_immersive,
++                                            /*report_failure=*/true);
++  if (!resolver && allowed == Status::kDisabledByAttribute) {
++    allowed = Status::kEnabled;
++  }
++  if (allowed != Status::kEnabled) {
+     if (resolver &&
+         IsInParallelAlgorithmRunnable(resolver->GetExecutionContext(),
+                                       resolver->GetScriptState())) {

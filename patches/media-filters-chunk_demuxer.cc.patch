@@ -1,0 +1,217 @@
+diff --git a/media/filters/chunk_demuxer.cc b/media/filters/chunk_demuxer.cc
+index 5cbe393ad375a23c655c41edcaa1ac40a1328be8..4a7915cc7d5efb34d786f1073e463ec7a33923c8 100644
+--- a/media/filters/chunk_demuxer.cc
++++ b/media/filters/chunk_demuxer.cc
+@@ -12,6 +12,7 @@
+ #include "base/functional/bind.h"
+ #include "base/functional/callback_helpers.h"
+ #include "base/memory/raw_ptr.h"
++#include "base/no_destructor.h"
+ #include "base/not_fatal_until.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/task/bind_post_task.h"
+@@ -450,6 +451,19 @@ ChunkDemuxerStream::GetPendingBuffers_Locked() {
+   return {SourceBufferStreamStatus::kSuccess, std::move(output_buffers)};
+ }
+ 
++namespace {
++
++ChunkDemuxerObserverFactory& CompassObserverFactory() {
++  static base::NoDestructor<ChunkDemuxerObserverFactory> factory;
++  return *factory;
++}
++
++}  // namespace
++
++void SetChunkDemuxerObserverFactory(ChunkDemuxerObserverFactory factory) {
++  CompassObserverFactory() = std::move(factory);
++}
++
+ ChunkDemuxer::ChunkDemuxer(
+     base::OnceClosure open_cb,
+     base::RepeatingClosure progress_cb,
+@@ -462,6 +476,9 @@ ChunkDemuxer::ChunkDemuxer(
+   DCHECK(open_cb_);
+   DCHECK(encrypted_media_init_data_cb_);
+   MEDIA_LOG(INFO, media_log_) << GetDisplayName();
++  if (CompassObserverFactory()) {
++    compass_observer_ = CompassObserverFactory().Run();
++  }
+ }
+ 
+ std::string ChunkDemuxer::GetDisplayName() const {
+@@ -662,8 +679,12 @@ ChunkDemuxer::Status ChunkDemuxer::AddId(
+   }
+ 
+   DCHECK(init_cb_);
+-  return AddIdInternal(id, StreamParserFactory::Create(std::move(audio_config)),
+-                       std::nullopt);
++  Status status = AddIdInternal(
++      id, StreamParserFactory::Create(std::move(audio_config)), std::nullopt);
++  if (status == kOk && compass_observer_) {
++    compass_observer_->OnUnsupportedSourceBuffer(id);
++  }
++  return status;
+ }
+ 
+ ChunkDemuxer::Status ChunkDemuxer::AddId(
+@@ -685,8 +706,12 @@ ChunkDemuxer::Status ChunkDemuxer::AddId(
+   }
+ 
+   DCHECK(init_cb_);
+-  return AddIdInternal(id, StreamParserFactory::Create(std::move(video_config)),
+-                       std::nullopt);
++  Status status = AddIdInternal(
++      id, StreamParserFactory::Create(std::move(video_config)), std::nullopt);
++  if (status == kOk && compass_observer_) {
++    compass_observer_->OnUnsupportedSourceBuffer(id);
++  }
++  return status;
+ }
+ 
+ ChunkDemuxer::Status ChunkDemuxer::AddId(const std::string& id,
+@@ -713,8 +738,12 @@ ChunkDemuxer::Status ChunkDemuxer::AddId(const std::string& id,
+     return ChunkDemuxer::kNotSupported;
+   }
+ 
+-  return AddIdInternal(id, std::move(stream_parser),
+-                       ExpectedCodecs(content_type, codecs));
++  Status status = AddIdInternal(id, std::move(stream_parser),
++                                ExpectedCodecs(content_type, codecs));
++  if (status == kOk && compass_observer_) {
++    compass_observer_->OnAddId(id, content_type, codecs);
++  }
++  return status;
+ }
+ 
+ #if BUILDFLAG(ENABLE_HLS_DEMUXER)
+@@ -800,6 +829,9 @@ void ChunkDemuxer::SetParseWarningCallback(
+ }
+ 
+ void ChunkDemuxer::RemoveId(const std::string& id) {
++  if (compass_observer_) {
++    compass_observer_->OnRemoveId(id);
++  }
+   DVLOG(1) << __func__ << " id=" << id;
+   base::AutoLock auto_lock(lock_);
+   CHECK(IsValidId_Locked(id));
+@@ -913,7 +945,17 @@ bool ChunkDemuxer::EvictCodedFrames(const std::string& id,
+     LOG(WARNING) << __func__ << " stream " << id << " not found";
+     return false;
+   }
+-  return itr->second->EvictCodedFrames(currentMediaTime, newDataSize);
++  if (!compass_observer_) {
++    return itr->second->EvictCodedFrames(currentMediaTime, newDataSize);
++  }
++  // Compass: tell the observer what eviction dropped.
++  Ranges<base::TimeDelta> before =
++      itr->second->GetBufferedRanges(duration_, state_ == ENDED);
++  bool result = itr->second->EvictCodedFrames(currentMediaTime, newDataSize);
++  Ranges<base::TimeDelta> after =
++      itr->second->GetBufferedRanges(duration_, state_ == ENDED);
++  compass_observer_->OnEvicted(id, before, after);
++  return result;
+ }
+ 
+ bool ChunkDemuxer::AppendToParseBuffer(const std::string& id,
+@@ -921,6 +963,9 @@ bool ChunkDemuxer::AppendToParseBuffer(const std::string& id,
+   DVLOG(1) << "AppendToParseBuffer(" << id << ", " << data.size() << ")";
+ 
+   DCHECK(!id.empty());
++  if (compass_observer_ && !data.empty()) {
++    compass_observer_->OnAppendToParseBuffer(id, data);
++  }
+ 
+   if (data.empty()) {
+     // We don't DCHECK that |state_| != ENDED here, since |state_| is protected
+@@ -980,6 +1025,10 @@ StreamParser::ParseStatus ChunkDemuxer::RunSegmentParserLoop(
+ 
+   DCHECK(!id.empty());
+   DCHECK(timestamp_offset);
++  if (compass_observer_) {
++    compass_observer_->OnRunSegmentParserLoop(
++        id, append_window_start, append_window_end, *timestamp_offset);
++  }
+ 
+   Ranges<base::TimeDelta> ranges;
+ 
+@@ -1095,6 +1144,9 @@ void ChunkDemuxer::ResetParserState(const std::string& id,
+                                     base::TimeDelta append_window_end,
+                                     base::TimeDelta* timestamp_offset) {
+   DVLOG(1) << "ResetParserState(" << id << ")";
++  if (compass_observer_) {
++    compass_observer_->OnResetParserState(id);
++  }
+   base::AutoLock auto_lock(lock_);
+   DCHECK(!id.empty());
+   CHECK(IsValidId_Locked(id));
+@@ -1122,6 +1174,9 @@ void ChunkDemuxer::Remove(const std::string& id,
+                           base::TimeDelta end) {
+   DVLOG(1) << "Remove(" << id << ", " << start.InSecondsF()
+            << ", " << end.InSecondsF() << ")";
++  if (compass_observer_) {
++    compass_observer_->OnRemove(id, start, end);
++  }
+   base::AutoLock auto_lock(lock_);
+ 
+   DCHECK(!id.empty());
+@@ -1175,6 +1230,9 @@ void ChunkDemuxer::ChangeType(const std::string& id,
+                               const std::string& codecs) {
+   DVLOG(1) << __func__ << " id=" << id << " content_type=" << content_type
+            << " codecs=" << codecs;
++  if (compass_observer_) {
++    compass_observer_->OnChangeType(id, content_type, codecs);
++  }
+ 
+   base::AutoLock auto_lock(lock_);
+ 
+@@ -1211,6 +1269,9 @@ double ChunkDemuxer::GetDuration_Locked() {
+ }
+ 
+ void ChunkDemuxer::SetDuration(double duration) {
++  if (compass_observer_) {
++    compass_observer_->OnSetDuration(duration);
++  }
+   base::AutoLock auto_lock(lock_);
+   DVLOG(1) << "SetDuration(" << duration << ")";
+   DCHECK_GE(duration, 0);
+@@ -1271,6 +1332,9 @@ bool ChunkDemuxer::GetGenerateTimestampsFlag(const std::string& id) {
+ 
+ void ChunkDemuxer::SetSequenceMode(const std::string& id,
+                                    bool sequence_mode) {
++  if (compass_observer_) {
++    compass_observer_->OnSetSequenceMode(id, sequence_mode);
++  }
+   base::AutoLock auto_lock(lock_);
+   DVLOG(1) << "SetSequenceMode(" << id << ", " << sequence_mode << ")";
+   CHECK(IsValidId_Locked(id));
+@@ -1282,6 +1346,9 @@ void ChunkDemuxer::SetSequenceMode(const std::string& id,
+ void ChunkDemuxer::SetGroupStartTimestampIfInSequenceMode(
+     const std::string& id,
+     base::TimeDelta timestamp_offset) {
++  if (compass_observer_) {
++    compass_observer_->OnSetGroupStartTimestamp(id, timestamp_offset);
++  }
+   base::AutoLock auto_lock(lock_);
+   DVLOG(1) << "SetGroupStartTimestampIfInSequenceMode(" << id << ", "
+            << timestamp_offset.InSecondsF() << ")";
+@@ -1294,6 +1361,9 @@ void ChunkDemuxer::SetGroupStartTimestampIfInSequenceMode(
+ 
+ 
+ void ChunkDemuxer::MarkEndOfStream(PipelineStatus status) {
++  if (compass_observer_) {
++    compass_observer_->OnMarkEndOfStream(status != PIPELINE_OK);
++  }
+   DVLOG(1) << "MarkEndOfStream(" << status << ")";
+   base::AutoLock auto_lock(lock_);
+   DCHECK_NE(state_, WAITING_FOR_INIT);
+@@ -1335,6 +1405,9 @@ void ChunkDemuxer::MarkEndOfStream(PipelineStatus status) {
+ }
+ 
+ void ChunkDemuxer::UnmarkEndOfStream() {
++  if (compass_observer_) {
++    compass_observer_->OnUnmarkEndOfStream();
++  }
+   DVLOG(1) << "UnmarkEndOfStream()";
+   base::AutoLock auto_lock(lock_);
+   DCHECK(state_ == ENDED || state_ == SHUTDOWN || state_ == PARSE_ERROR)

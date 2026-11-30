@@ -28,7 +28,7 @@ already opens picture-in-picture when its tab stops being the active tab of
 its strip, and closes it when the tab comes back. Out of the box it only
 works for sites that register an `enterpictureinpicture` media session
 handler, and only after a permission prompt or with high media engagement.
-Compass changes five things:
+Compass changes these:
 
 | Upstream | Compass | Where |
 |---|---|---|
@@ -38,6 +38,7 @@ Compass changes five things:
 | A tab moved into a popup window keeps its "active" state | A tab moved into the profile's parking window counts as left | `auto_picture_in_picture_tab_strip_observer_helper.cc` patch, `compass::IsInParkingWindow()` |
 | "Back to tab" activates the tab in its `Browser` | A parked tab's space is shown in the window the user was in | `browser_web_contents_delegate.cc` patch, `compass::RevealParkedTab()` (below) |
 | Auto pip when the window is covered (`kAutoPictureInPictureOnWindowOccluded`) is off; a minimized window doesn't count | On, minimized counts, and a setting turns it off | `compass::RegisterFeatureOverrides()`; `auto_picture_in_picture_tab_helper.cc` patch, `OnOcclusionStateChanged()` ("Leaving the window" below) |
+| A page's `disablePictureInPicture` (Netflix sets it) stops every picture-in-picture | It stops only the page's own `requestPictureInPicture()`; the browser's (auto pip, the media controls, the media session's button) is the user's, as in Firefox | `html_video_element.cc` patch (`SupportsPictureInPicture()`), `picture_in_picture_controller_impl.cc` patch (a request without a promise) |
 
 The rest of upstream's conditions stay: the tab must have been audible
 recently (so muted videos and muted tabs don't show), hold audio focus, pass

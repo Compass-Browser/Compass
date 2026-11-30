@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Copyright 2026 The Compass Authors
+     Use of this source code is governed by a BSD-style license that can be
+     found in the LICENSE file. -->
+<!-- HLS given as the element's src, for webkit_player_browsertest.cc: the
+     six seconds of mse.html, as an fMP4 media playlist (hls.m3u8). -->
+<meta charset="utf-8">
+<video id="video" muted playsinline width="640" height="360"></video>
+<script>
+'use strict';
+const video = document.getElementById('video');
+const event = (name) => new Promise((resolve, reject) => {
+  video.addEventListener(name, resolve, {once: true});
+  video.addEventListener('error',
+                         () => reject(new Error('error ' + video.error.code)),
+                         {once: true});
+});
+
+async function load(src) {
+  const loaded = event('loadedmetadata');
+  video.src = src;
+  await loaded;
+  return JSON.stringify({
+    duration: Math.round(video.duration),
+    width: video.videoWidth,
+    height: video.videoHeight,
+  });
+}
+
+// Whether the element's player has a video stream: there's a picture (an
+// element whose pipeline reports audio only shows none). videoTracks is
+// there on pages that present as Safari (safari_page.cc).
+function hasVideo() {
+  return video.videoTracks.length > 0;
+}
+
+// By label: WebKit adds a playlist's renditions in no fixed order.
+function audioTracks() {
+  return JSON.stringify(Array.from(video.audioTracks, (track) => ({
+    label: track.label, language: track.language, enabled: track.enabled,
+  })).sort((a, b) => a.label.localeCompare(b.label)));
+}
+
+// Enables the audio track labelled `label` and disables the others, as
+// Prime Video's player does.
+function selectAudioTrack(label) {
+  for (const track of video.audioTracks) {
+    track.enabled = track.label === label;
+  }
+  return audioTracks();
+}
+
+// Resolves with the element's error code once it errs.
+function errored() {
+  return new Promise((resolve) => {
+    if (video.error) {
+      resolve(video.error.code);
+      return;
+    }
+    video.addEventListener('error', () => resolve(video.error.code),
+                           {once: true});
+  });
+}
+
+async function playPast(seconds) {
+  await video.play();
+  while (video.currentTime <= seconds) {
+    await event('timeupdate');
+  }
+  return video.currentTime;
+}
+
+async function seekTo(seconds) {
+  const seeked = event('seeked');
+  video.currentTime = seconds;
+  await seeked;
+  return video.currentTime;
+}
+</script>

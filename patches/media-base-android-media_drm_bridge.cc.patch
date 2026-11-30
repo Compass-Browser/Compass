@@ -1,0 +1,14 @@
+diff --git a/media/base/android/media_drm_bridge.cc b/media/base/android/media_drm_bridge.cc
+index bada4191a2ea2c0a215135b5a6466eb982b403e6..d927deb268fbfb9a620ff4d9a8eef40420787bec 100644
+--- a/media/base/android/media_drm_bridge.cc
++++ b/media/base/android/media_drm_bridge.cc
+@@ -96,6 +96,9 @@ std::string ConvertInitDataType(EmeInitDataType init_data_type) {
+     case EmeInitDataType::KEYIDS:
+       return "keyids";
+     case EmeInitDataType::UNKNOWN:
++    // Compass: FairPlay's (//compass/media/webkit, macOS only).
++    case EmeInitDataType::SINF:
++    case EmeInitDataType::SKD:
+       NOTREACHED();
+   }
+   NOTREACHED();

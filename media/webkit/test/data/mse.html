@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Copyright 2026 The Compass Authors
+     Use of this source code is governed by a BSD-style license that can be
+     found in the LICENSE file. -->
+<!-- A clear MSE stream for webkit_player_browsertest.cc: six seconds of fMP4
+     (init.mp4, seg0.m4s), appended to one SourceBuffer; or E-AC-3 audio
+     (eac3_init.mp4, eac3_seg0.m4s). -->
+<meta charset="utf-8">
+<video id="video" muted playsinline width="640" height="360"></video>
+<script>
+'use strict';
+const video = document.getElementById('video');
+const event = (name) => new Promise((resolve) => {
+  video.addEventListener(name, resolve, {once: true});
+});
+const fetchBytes = async (path) => (await fetch(path)).arrayBuffer();
+
+async function load() {
+  const mediaSource = new MediaSource();
+  const opened = new Promise((resolve) => {
+    mediaSource.addEventListener('sourceopen', resolve, {once: true});
+  });
+  video.src = URL.createObjectURL(mediaSource);
+  await opened;
+  const buffer = mediaSource.addSourceBuffer('video/mp4; codecs="avc1.64001f"');
+  for (const path of ['init.mp4', 'seg0.m4s']) {
+    buffer.appendBuffer(await fetchBytes(path));
+    await new Promise((resolve) => {
+      buffer.addEventListener('updateend', resolve, {once: true});
+    });
+  }
+  mediaSource.endOfStream();
+  if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
+    await event('loadedmetadata');
+  }
+  return JSON.stringify({
+    duration: Math.round(video.duration),
+    width: video.videoWidth,
+    height: video.videoHeight,
+  });
+}
+
+// Four seconds of silent 5.1 E-AC-3 (Dolby Digital Plus), as Netflix and
+// Apple TV+ give Safari: resolves with the duration.
+async function loadEac3() {
+  const type = 'audio/mp4; codecs="ec-3"';
+  if (!MediaSource.isTypeSupported(type)) {
+    return 'unsupported';
+  }
+  const mediaSource = new MediaSource();
+  const opened = new Promise((resolve) => {
+    mediaSource.addEventListener('sourceopen', resolve, {once: true});
+  });
+  video.src = URL.createObjectURL(mediaSource);
+  await opened;
+  const buffer = mediaSource.addSourceBuffer(type);
+  for (const path of ['eac3_init.mp4', 'eac3_seg0.m4s']) {
+    buffer.appendBuffer(await fetchBytes(path));
+    await new Promise((resolve) => {
+      buffer.addEventListener('updateend', resolve, {once: true});
+    });
+  }
+  mediaSource.endOfStream();
+  if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
+    await event('loadedmetadata');
+  }
+  return Math.round(video.duration);
+}
+
+// Plays until the clock passes `seconds`; resolves with the time.
+async function playPast(seconds) {
+  await video.play();
+  while (video.currentTime <= seconds) {
+    await event('timeupdate');
+  }
+  return video.currentTime;
+}
+
+async function seekTo(seconds) {
+  video.currentTime = seconds;
+  await event('seeked');
+  return video.currentTime;
+}
+
+async function playToEnd() {
+  const ended = event('ended');
+  await video.play();
+  await ended;
+  return video.ended;
+}
+</script>

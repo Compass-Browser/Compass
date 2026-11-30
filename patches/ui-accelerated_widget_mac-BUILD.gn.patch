@@ -1,0 +1,12 @@
+diff --git a/ui/accelerated_widget_mac/BUILD.gn b/ui/accelerated_widget_mac/BUILD.gn
+index 4b8ab883cfaa09b0a067287a6ae5dd7914f81fe7..ca678f686424efe09f863fa0b04b0ae8209847d7 100644
+--- a/ui/accelerated_widget_mac/BUILD.gn
++++ b/ui/accelerated_widget_mac/BUILD.gn
+@@ -75,6 +75,7 @@ component("accelerated_widget_mac") {
+   deps = [
+     "//base",
+     "//build:ios_buildflags",
++    "//compass/ui/external_layer",  # Compass: WebKit player layers.
+     "//components/metal_util",
+     "//media",
+     "//skia",

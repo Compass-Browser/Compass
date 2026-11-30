@@ -350,6 +350,7 @@
 <translation id="257674075312929031">Gruppo</translation>
 <translation id="2579825583381414375">Accedi prima al server di sincronizzazione della tua azienda.</translation>
 <translation id="2583637753308503176">Impossibile controllare gli aggiornamenti</translation>
+<translation id="2585413222210775224">Per i video che non partono o non sono in HD</translation>
 <translation id="2586657967955657006">Appunti</translation>
 <translation id="2601898266703818662">Eliminare “<ph name="EASEL_TITLE"/>”?</translation>
 <translation id="2607346478298289522">I motori di ricerca non sono ancora stati caricati.</translation>
@@ -364,6 +365,7 @@
 <translation id="2623317346614630811">I dispositivi compariranno dopo la prima sincronizzazione di questo dispositivo.</translation>
 <translation id="2629590878290086397">Sincronizzazione: riavvia per completare</translation>
 <translation id="2631006050119455616">Salvato</translation>
+<translation id="263872994253308913">Video protetti</translation>
 <translation id="2638999420593278928">Ancora nessun link</translation>
 <translation id="2644773890821360680">Importazione in corso… Ci vorrà un momento.</translation>
 <translation id="2663729932539936894">Inserisci un ID modello nelle impostazioni AI di Compass.</translation>
@@ -777,6 +779,7 @@
 <translation id="4869369308405547361">Sincronizzazione: server pieno</translation>
 <translation id="487011861564465960">Controlla ora</translation>
 <translation id="4878014689550842642">Viene eseguito separato dagli script della pagina, con accesso alla pagina stessa.</translation>
+<translation id="4878133251101204265">Video protetti con WebKit</translation>
 <translation id="4881695831933465202">Apri</translation>
 <translation id="488914047368019279">{COUNT, plural, =1 {Non è stato possibile importare 1 cookie: potresti dover accedere di nuovo ad alcuni siti.} other {Non è stato possibile importare # cookie: potresti dover accedere di nuovo ad alcuni siti.}}</translation>
 <translation id="4896320978860084010">Quale app o finestra apre i link ai siti che scegli.</translation>
@@ -1014,6 +1017,7 @@
 <translation id="6017966261964033655">Pesca</translation>
 <translation id="6029715050343337469">Mostra le anteprime delle schede quando passi il puntatore su di esse</translation>
 <translation id="6031261469081770952">Impossibile rimuovere il dispositivo: il server non ha risposto. Riprova.</translation>
+<translation id="6036724727856350822">Il sito vede Compass come Safari, con FairPlay. Ricarica per applicare</translation>
 <translation id="6040143037577758943">Chiudi</translation>
 <translation id="6042308850641462728">Altro</translation>
 <translation id="6059925163896151826">Dispositivi USB</translation>
@@ -1304,6 +1308,7 @@
 <translation id="7429061679214919642">Recupero di <ph name="URL"/></translation>
 <translation id="7434509671034404296">Sviluppatore</translation>
 <translation id="7443758233909311824">Compass non include una chiave: aggiungi la tua chiave API Anthropic nelle impostazioni.</translation>
+<translation id="7444132137170905439">Riproduci i video protetti con WebKit</translation>
 <translation id="7444914713980996044">Fai clic in un punto qualsiasi per cercare o inserire un URL</translation>
 <translation id="7445029764808004633">Modifica testo</translation>
 <translation id="7448246423176001363">Annulla nome</translation>
@@ -1626,6 +1631,7 @@
 <translation id="8993764040348158697">Nessuna risposta a quell’URL (404). Controlla l’URL dell’endpoint.</translation>
 <translation id="8997665313128081133">Boost eliminato per <ph name="SITES"/></translation>
 <translation id="9000620965499140325">Indirizzo del file manifest.json del plug-in</translation>
+<translation id="901056932090678152">Su siti come Apple TV+ e Netflix, i video protetti vengono riprodotti con il motore di Safari, così possono usare FairPlay. Questi siti vedono Compass come Safari. Attivala o disattivala per un sito nelle sue informazioni.</translation>
 <translation id="9017226189772857979">Nessuna estensione.</translation>
 <translation id="90225200903131772">Menu Preferiti</translation>
 <translation id="9022960397079651925">Salva file…</translation>

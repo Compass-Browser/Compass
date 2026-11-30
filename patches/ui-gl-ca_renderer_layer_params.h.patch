@@ -1,0 +1,22 @@
+diff --git a/ui/gl/ca_renderer_layer_params.h b/ui/gl/ca_renderer_layer_params.h
+index 8d444b46589d55f2a432ca016540c49b95480fc8..bbe8935fea6d0cd0563dc131fafbe4024b22df1b 100644
+--- a/ui/gl/ca_renderer_layer_params.h
++++ b/ui/gl/ca_renderer_layer_params.h
+@@ -10,6 +10,7 @@
+ #include <vector>
+ 
+ #include "base/memory/raw_ptr.h"
++#include "base/unguessable_token.h"
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "ui/gfx/color_space.h"
+ #include "ui/gfx/geometry/point.h"
+@@ -89,6 +90,9 @@ struct GL_EXPORT CARendererLayerParams {
+   // Clip bounds in RenderPass local space. Must be representable via native
+   // CALayer cornerRadius + maskedCorners. If std::nullopt, defaults to `rect`.
+   std::optional<gfx::RRectF> backdrop_filter_bounds;
++  // Compass: host the CoreAnimation context registered for this overlay plane
++  // id instead of drawing contents (//compass/ui/external_layer).
++  std::optional<base::UnguessableToken> external_layer_id;
+ };
+ 
+ }  // namespace ui

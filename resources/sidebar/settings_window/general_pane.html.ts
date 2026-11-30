@@ -7,8 +7,8 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO} from './general_pane.js';
-import {IS_WINDOWS} from './panes.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
   // clang-format off
@@ -138,6 +138,27 @@ ${this.isView_('fonts') ? html`
     </label>
   </div>
 </section>
+
+${WEBKIT_PLAYER_AVAILABLE ? html`
+<section class="row-group">
+  <h2 class="group-title">${i18n('generalPaneProtectedVideo')}</h2>
+  <div class="group">
+    <label class="row control-row" data-row="webkitPlayer">
+      <span class="tile" data-color="purple">
+        <compass-settings-icon name="lock"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneWebKitPlayer')}</span>
+        <span class="row-detail">${i18n('generalPaneWebKitPlayerDetail')}</span>
+      </span>
+      <input type="checkbox" class="switch"
+          data-pref="${PREF_WEBKIT_PLAYER}"
+          .checked="${this.getBool_(PREF_WEBKIT_PLAYER)}"
+          ?disabled="${this.isEnforced_(PREF_WEBKIT_PLAYER)}"
+          @change="${this.onSwitchChange_}">
+    </label>
+  </div>
+</section>` : nothing}
 
 <section class="row-group">
   <h2 class="group-title">${i18n('generalPaneDownloads')}</h2>

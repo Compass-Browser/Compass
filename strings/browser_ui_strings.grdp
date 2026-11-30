@@ -79,6 +79,15 @@
   <message name="IDS_COMPASS_DEV_MODE_PAGE_INFO_OFF" desc="Under the development mode row in the site information popup, when it&#x27;s off.">
     Tools for building this site
   </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE" desc="Title of the row in the site information popup (macOS) that makes the site&#x27;s DRM-protected video (films, series) play with WebKit, Safari&#x27;s engine, and its switch&#x27;s accessible name.">
+    Protected video with WebKit
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON" desc="Under the protected video row in the site information popup, when it&#x27;s on: the site sees the browser as Safari and its video uses FairPlay (Apple&#x27;s DRM; keep the name). The change applies to the next page loaded.">
+    The site sees Compass as Safari, with FairPlay. Reload to apply
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF" desc="Under the protected video row in the site information popup, when it&#x27;s off: when to turn it on.">
+    For video that won&#x27;t play, or not in HD
+  </message>
 
   <!-- Development mode bar -->
   <message name="IDS_COMPASS_DEV_MODE_BAR_ADDRESS" desc="Accessible name of the editable page address in the development mode bar.">

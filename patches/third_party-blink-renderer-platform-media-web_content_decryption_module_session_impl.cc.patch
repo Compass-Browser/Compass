@@ -1,0 +1,18 @@
+diff --git a/third_party/blink/renderer/platform/media/web_content_decryption_module_session_impl.cc b/third_party/blink/renderer/platform/media/web_content_decryption_module_session_impl.cc
+index c37b7bd47cc9951284ff0882d60aff5da938fba9..a126ae2325b9286501331a3a78baacda96f4a965 100644
+--- a/third_party/blink/renderer/platform/media/web_content_decryption_module_session_impl.cc
++++ b/third_party/blink/renderer/platform/media/web_content_decryption_module_session_impl.cc
+@@ -78,6 +78,13 @@ bool SanitizeInitData(media::EmeInitDataType init_data_type,
+       sanitized_init_data->assign(init_data.begin(), init_data.end());
+       return true;
+ 
++    case media::EmeInitDataType::SINF:
++    case media::EmeInitDataType::SKD:
++      // Compass: a sinf box or skd data for FairPlay (//compass/media/webkit);
++      // WebKit, which the CDM hands it to, checks it.
++      sanitized_init_data->assign(init_data.begin(), init_data.end());
++      return true;
++
+     case media::EmeInitDataType::CENC:
+       sanitized_init_data->assign(init_data.begin(), init_data.end());
+       if (!media::ValidatePsshInput(*sanitized_init_data)) {

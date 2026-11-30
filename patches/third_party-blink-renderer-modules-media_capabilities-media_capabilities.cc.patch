@@ -1,0 +1,26 @@
+diff --git a/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc b/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
+index 20f4e5af600a6497a810b946c8cba2099e6cbdac..ddaa8881ba0a85b595f26039cc7526954c93fdc4 100644
+--- a/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
++++ b/third_party/blink/renderer/modules/media_capabilities/media_capabilities.cc
+@@ -15,6 +15,7 @@
+ #include "base/metrics/histogram_macros.h"
+ #include "base/numerics/safe_conversions.h"
+ #include "base/task/single_thread_task_runner.h"
++#include "media/base/cdm_context.h"
+ #include "media/base/media_switches.h"
+ #include "media/base/media_util.h"
+ #include "media/base/mime_util.h"
+@@ -1436,6 +1437,13 @@ void MediaCapabilities::GetPerfInfo(
+     // and the same CDM implementation, and hence the same performance.
+     key_system = access->GetInternalKeySystem();
+     use_hw_secure_codecs = access->UseHardwareSecureCodecs();
++    // Compass: CDMs that always decode in hardware (FairPlay, in WebKit).
++    if (media::KeySystemDecodesInHardware(key_system.Utf8())) {
++      MediaCapabilitiesDecodingInfo* info = CreateDecodingInfoWith(true);
++      info->setKeySystemAccess(access);
++      resolver->Resolve(info);
++      return;
++    }
+   }
+ 
+   if (!EnsurePerfHistoryService(execution_context)) {

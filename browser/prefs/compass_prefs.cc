@@ -16,6 +16,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterListPref(prefs::kArcImportSpaces);
   registry->RegisterStringPref(prefs::kBrowserImportProfile, std::string());
   registry->RegisterBooleanPref(prefs::kPipOnLeavingWindow, true);
+  registry->RegisterBooleanPref(prefs::kWebKitPlayerEnabled, true);
+  registry->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   // On for local development servers until the user takes them off
   // (docs/design/dev-mode.md, "The sites").

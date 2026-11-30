@@ -1,0 +1,27 @@
+diff --git a/ui/accelerated_widget_mac/ca_renderer_layer_tree.h b/ui/accelerated_widget_mac/ca_renderer_layer_tree.h
+index 9934e1485457864529a992d81e8ae83c32c0ca86..bd7dfc8f1787380a220c353a533ca0751660e7b8 100644
+--- a/ui/accelerated_widget_mac/ca_renderer_layer_tree.h
++++ b/ui/accelerated_widget_mac/ca_renderer_layer_tree.h
+@@ -47,6 +47,10 @@ enum class CALayerType {
+   kHDRCopier,
+   // A CABackdropLayer with CAFilter backdrop filters.
+   kBackdropFilter,
++  // Compass: a CALayerHost showing a CoreAnimation context from another
++  // process (a WebKit player, //compass/ui/external_layer), wrapped in a
++  // CALayer.
++  kExternal,
+ };
+ 
+ // The CARendererLayerTree will construct a hierarchy of CALayers from a linear
+@@ -296,6 +300,11 @@ class ACCELERATED_WIDGET_MAC_EXPORT CARendererLayerTree {
+     CALayer* __strong ca_layer_;
+     CAShapeLayer* __strong backdrop_mask_ca_layer_;
+ 
++    // Compass: for kExternal, the context to host and the CALayerHost (a
++    // sublayer of `ca_layer_`).
++    std::optional<uint32_t> external_context_id_;
++    CALayer* __strong external_host_;
++
+     // If this layer's contents can be represented as an
+     // AVSampleBufferDisplayLayer, then |ca_layer| will point to |av_layer|.
+     AVSampleBufferDisplayLayer* __strong av_layer_;

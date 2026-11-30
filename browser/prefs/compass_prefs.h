@@ -34,6 +34,17 @@ inline constexpr char kBrowserImportProfile[] =
 // does when its tab is left (docs/design/picture-in-picture.md). Default on.
 inline constexpr char kPipOnLeavingWindow[] = "compass.pip.on_leaving_window";
 
+// Whether protected video on the sites that need FairPlay plays with
+// WebKit, presenting as Safari (docs/design/webkit-player.md). macOS, with
+// the CompassWebKitPlayer feature. Default on; the way out if a site breaks.
+inline constexpr char kWebKitPlayerEnabled[] = "compass.webkit_player.enabled";
+
+// Per-site choices of "Play protected video with WebKit" (the site
+// information popup's switch), by registrable domain ("netflix.com"): true
+// for a site that isn't built in, false for one that is. Sites not here
+// follow the built-in list (webkit_player_pref.h).
+inline constexpr char kWebKitPlayerSites[] = "compass.webkit_player.sites";
+
 // Whether copying the page's link (Copy URL, the sidebar's Copy Link, and
 // Android's Copy URL) leaves out tracking parameters
 // (compass::RemoveTrackingParams(); docs/design/shortcuts.md "Clean

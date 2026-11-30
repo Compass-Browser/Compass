@@ -1,0 +1,42 @@
+diff --git a/components/viz/service/display/overlay_processor_mac.cc b/components/viz/service/display/overlay_processor_mac.cc
+index ef06b5f5471afa60977654ad7a1e31d16e395ca8..8a9773624b9f640b65bd3b16ce0b9437b5d75def 100644
+--- a/components/viz/service/display/overlay_processor_mac.cc
++++ b/components/viz/service/display/overlay_processor_mac.cc
+@@ -7,6 +7,7 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "components/viz/service/display/ca_layer_overlay.h"
+ #include "base/trace_event/trace_event.h"
+ #include "build/build_config.h"
+ #include "components/viz/common/quads/solid_color_draw_quad.h"
+@@ -56,9 +57,15 @@ void OverlayProcessorMac::ProcessForOverlays(
+ 
+   // First, try to use ProcessForCALayerOverlays to replace all DrawQuads in
+   // |render_pass->quad_list| with CALayerOverlays in |candidates|.
+-  bool success = ca_layer_overlay_processor_->ProcessForCALayerOverlays(
+-      render_pass, resource_provider, gfx::RectF(render_pass->output_rect),
+-      candidates);
++  // Compass: a WebKit player's video hole inside an effect's render pass
++  // can only be shown as an underlay (//compass/media/webkit).
++  const bool nested_video_hole =
++      CALayerOverlayProcessor::HasNestedVideoHole(*render_passes);
++  bool success =
++      !nested_video_hole &&
++      ca_layer_overlay_processor_->ProcessForCALayerOverlays(
++          render_pass, resource_provider, gfx::RectF(render_pass->output_rect),
++          candidates);
+   if (success) {
+     // Set |ca_overlay_damage_rect_| to be everything, so that the next
+     // composite that we draw to the output surface will do a full re-draw.
+@@ -70,6 +77,10 @@ void OverlayProcessorMac::ProcessForOverlays(
+     // drawing the root RenderPass, we set |damage_rect| to be empty.
+     *damage_rect = gfx::Rect();
+   } else {
++    if (nested_video_hole) {
++      ca_layer_overlay_processor_->PutNestedVideoHolesIntoUnderlays(
++          resource_provider, render_passes, candidates);
++    }
+     ca_layer_overlay_processor_->PutForcedOverlayContentIntoUnderlays(
+         resource_provider, render_pass, gfx::RectF(render_pass->output_rect),
+         &render_pass->quad_list, candidates);

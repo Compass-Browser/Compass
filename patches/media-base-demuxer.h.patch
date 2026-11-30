@@ -1,0 +1,17 @@
+diff --git a/media/base/demuxer.h b/media/base/demuxer.h
+index e118c81293030003b6b0e795ef69181a3b417ac5..e9ca7b30e0df94674a9469f1e0ef43736a8184e8 100644
+--- a/media/base/demuxer.h
++++ b/media/base/demuxer.h
+@@ -181,6 +181,12 @@ class MEDIA_EXPORT Demuxer : public MediaResource {
+ 
+   // Allow canChangeType to be disabled.
+   virtual void DisableCanChangeType();
++
++  // Compass: whether only the embedder's renderer
++  // (RendererType::kContentEmbedderDefined) plays this demuxer's media, as
++  // with //compass/media/webkit's URL players, whose streams the WebKit
++  // player reads itself.
++  virtual bool RequiresEmbedderRenderer() const;
+ };
+ 
+ }  // namespace media

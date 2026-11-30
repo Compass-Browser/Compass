@@ -1,0 +1,46 @@
+diff --git a/media/base/cdm_context.cc b/media/base/cdm_context.cc
+index 2a2d737bcb56f12f073a2a04d2b3f19d0a8519ba..3bcb1f11cee9c47b17d7bdff5239d2a74ce9add9 100644
+--- a/media/base/cdm_context.cc
++++ b/media/base/cdm_context.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "media/base/cdm_context.h"
+ 
++#include <atomic>
++
+ #include "build/build_config.h"
+ #include "media/base/callback_registry.h"
+ 
+@@ -59,4 +61,32 @@ chromeos::ChromeOsCdmContext* CdmContext::GetChromeOsCdmContext() {
+ }
+ #endif
+ 
++namespace {
++std::atomic<CdmRequiresEmbedderRendererCB> g_requires_embedder_renderer{
++    nullptr};
++std::atomic<KeySystemDecodesInHardwareCB> g_decodes_in_hardware{nullptr};
++}  // namespace
++
++void SetKeySystemDecodesInHardwareCB(KeySystemDecodesInHardwareCB callback) {
++  g_decodes_in_hardware.store(callback);
++}
++
++bool KeySystemDecodesInHardware(const std::string& key_system) {
++  KeySystemDecodesInHardwareCB callback = g_decodes_in_hardware.load();
++  return callback && callback(key_system);
++}
++
++void SetCdmRequiresEmbedderRendererCB(CdmRequiresEmbedderRendererCB callback) {
++  g_requires_embedder_renderer.store(callback);
++}
++
++bool CdmRequiresEmbedderRenderer(CdmContext* cdm_context) {
++  CdmRequiresEmbedderRendererCB callback = g_requires_embedder_renderer.load();
++  if (!callback || !cdm_context) {
++    return false;
++  }
++  std::optional<base::UnguessableToken> cdm_id = cdm_context->GetCdmId();
++  return cdm_id && callback(*cdm_id);
++}
++
+ }  // namespace media

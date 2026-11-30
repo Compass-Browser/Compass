@@ -1,0 +1,13 @@
+diff --git a/components/cdm/renderer/external_clear_key_key_system_info.cc b/components/cdm/renderer/external_clear_key_key_system_info.cc
+index 14cb33629056468526937e0a3f377703b23568f5..5406094e2fe0afe4caed5b34fc8f9b24f2e491ab 100644
+--- a/components/cdm/renderer/external_clear_key_key_system_info.cc
++++ b/components/cdm/renderer/external_clear_key_key_system_info.cc
+@@ -67,6 +67,8 @@ bool ExternalClearKeyKeySystemInfo::IsSupportedInitDataType(
+     case media::EmeInitDataType::KEYIDS:
+       return true;
+ 
++    case media::EmeInitDataType::SINF:  // Compass: FairPlay only.
++    case media::EmeInitDataType::SKD:
+     case media::EmeInitDataType::UNKNOWN:
+       return false;
+   }

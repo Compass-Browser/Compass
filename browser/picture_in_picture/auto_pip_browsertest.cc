@@ -174,6 +174,22 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, TheTabLeftLastShows) {
   ASSERT_TRUE(base::test::RunUntil([&] { return IsInAutoPip(first); }));
 }
 
+// The browser's picture-in-picture is the user's: a page's
+// disablePictureInPicture (Netflix sets it) doesn't stop it, while the
+// page's own requestPictureInPicture() still respects it.
+IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, IgnoresDisableAttribute) {
+  content::WebContents* video = OpenPlayingVideo(browser());
+  ASSERT_TRUE(
+      content::ExecJs(video, "video.disablePictureInPicture = true"));
+  EXPECT_EQ(content::EvalJs(video,
+                            "video.requestPictureInPicture().then(() => 'ok',"
+                            " e => e.name)"),
+            "InvalidStateError");
+
+  OpenBlankTab(browser());
+  ASSERT_TRUE(base::test::RunUntil([&] { return IsInAutoPip(video); }));
+}
+
 // Muted videos stay put.
 IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, MutedVideoDoesNotShow) {
   OpenPlayingVideo(browser(), /*muted=*/true);

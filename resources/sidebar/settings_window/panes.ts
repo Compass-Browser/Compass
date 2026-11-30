@@ -6,11 +6,18 @@
 // sections (the window's own elements, and Compass's settings/*_page.ts) and
 // groups of rows (docs/design/settings-window.md).
 
+import {loadTimeData} from '//resources/js/load_time_data.js';
+
 import {i18n} from '../i18n.js';
 
 // Rows only Windows has: the title bar's auto-hiding (macOS has its traffic
 // lights in the sidebar).
 export const IS_WINDOWS = navigator.userAgent.includes('Windows');
+// macOS with FairPlay through the WebKit player on
+// (docs/design/webkit-player.md): CompassSettingsUI says so.
+export const WEBKIT_PLAYER_AVAILABLE =
+    loadTimeData.valueExists('webkitPlayerAvailable') &&
+    loadTimeData.getBoolean('webkitPlayerAvailable');
 
 // A row inside a section's element that search can take you to (the
 // element marks it with data-row).
@@ -137,6 +144,11 @@ export const PANES: Pane[] = [
           label: i18n('settingsWindowSearchPipOnLeavingWindow'),
           keywords: 'video call pip'
         },
+        ...(WEBKIT_PLAYER_AVAILABLE ? [{
+          id: 'webkitPlayer',
+          label: i18n('generalPaneWebKitPlayer'),
+          keywords: 'drm fairplay netflix apple tv video safari webkit'
+        }] : []),
         {
           id: 'toolbarActionsInSiteInfo',
           label: i18n('generalPaneToolbarActionsInSiteInfo'),

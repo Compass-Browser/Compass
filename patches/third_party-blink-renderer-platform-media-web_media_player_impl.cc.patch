@@ -1,0 +1,37 @@
+diff --git a/third_party/blink/renderer/platform/media/web_media_player_impl.cc b/third_party/blink/renderer/platform/media/web_media_player_impl.cc
+index eb6d6f364d2fc4fb3df8190a85b97be2193c89a6..1c6a1572420816ea39ef2df7a87c435af9e032bb 100644
+--- a/third_party/blink/renderer/platform/media/web_media_player_impl.cc
++++ b/third_party/blink/renderer/platform/media/web_media_player_impl.cc
+@@ -1676,6 +1676,15 @@ void WebMediaPlayerImpl::SetContentDecryptionModule(
+   DVLOG(1) << __func__ << ": cdm = " << cdm;
+   DCHECK(main_task_runner_->BelongsToCurrentThread());
+ 
++  // Compass: FairPlay's CDM decrypts in WebKit, never on Chromium's threads,
++  // so it can be removed, as Safari allows; Apple's player does that when it
++  // starts over (docs/design/webkit-player.md).
++  if (!cdm && cdm_context_ref_ &&
++      media::CdmRequiresEmbedderRenderer(cdm_context_ref_->GetCdmContext())) {
++    result.Complete();
++    return;
++  }
++
+   // Once the CDM is set it can't be cleared as there may be frames being
+   // decrypted on other threads. So fail this request.
+   // http://crbug.com/40407494#comment8.
+@@ -1835,6 +1844,16 @@ void WebMediaPlayerImpl::SetCdmInternal(WebContentDecryptionModule* cdm) {
+   pipeline_controller_->SetCdm(
+       cdm_context,
+       blink::BindOnce(&WebMediaPlayerImpl::OnCdmAttached, weak_this_));
++
++  // Compass: FairPlay's CDM plays through the WebKit player's renderer,
++  // which the pipeline picks when it makes one
++  // (media::CdmRequiresEmbedderRenderer()); a pipeline already playing with
++  // another (clear content first, or MediaKeys set late) restarts to get it
++  // (docs/design/webkit-player.md).
++  if (media::CdmRequiresEmbedderRenderer(cdm_context) &&
++      renderer_type_ != media::RendererType::kContentEmbedderDefined) {
++    ScheduleRestart();
++  }
+ }
+ 
+ void WebMediaPlayerImpl::OnCdmAttached(bool success) {
