@@ -30,11 +30,9 @@ constexpr std::string_view kBuiltInSites[] = {
     "netflix.com",
     "primevideo.com",
     "tv.apple.com",
+    // Checked by hand: playing, seeking, 720p (Safari's cap there too).
+    "disneyplus.com",
     // Not checked by hand yet (no accounts): each gives Safari FairPlay.
-    // Not Disney+ (checked 2026-11-30): its keys come back
-    // "output-restricted" (it requires HDCP) in WebKit outside Safari, in a
-    // plain visible window, signed or not, with FairPlay 1.0 or 2.0 (and in
-    // Crest), so its video is black; it plays with Widevine in Chromium.
     "canalplus.com",
     "crunchyroll.com",
     "dazn.com",

@@ -86,21 +86,18 @@ renderer process                    browser process                  WebKit's pr
 ### Which videos
 
 - **Sites:** a built-in list (`IsBuiltInWebKitPlayerSite()`, a site and
-  its subdomains): Apple TV+, Netflix, discovery+ and Prime Video, checked by
-  hand (see the plan), and since 2026-11-30 the other big services that give
+  its subdomains): Apple TV+, Netflix, discovery+, Prime Video and
+  Disney+, checked by hand (see the plan), and since 2026-11-30 the other big services that give
   Safari FairPlay, not checked yet (no accounts): Canal+, Crunchyroll, DAZN,
   HBO Max (hbomax.com, max.com), Hulu, Mediaset Infinity, MUBI, NOW
   (nowtv.com, nowtv.it), Paramount+, Peacock, Rakuten TV, SkyShowtime,
   TIMVISION, Viaplay.
-- **Not Disney+** (checked 2026-11-30 with an account): its licenses
-  require HDCP, and WebKit outside Safari reports every key
-  "output-restricted", so the video plays black (sound only) or fails to
-  decode. Ruled out: how Compass hosts WebKit's layer (a plain visible
-  window was black too), the window's display, secure CAContexts, Compass's
-  code signature (a Developer ID copy with the hardened runtime), FairPlay
-  1.0 or 2.0. Crest, another browser playing FairPlay in WebKit, fails the
-  same way. Sites whose keys need HDCP can't play this way; they're left to
-  Widevine in Chromium.
+- **Disney+** was left out on 2026-11-30 afternoon: every key came back
+  "output-restricted", as if its licenses needed HDCP that WebKit outside
+  Safari can't give, and Crest failed the same way. That evening, after
+  Disney+ had blocked and then unblocked the account, Compass got
+  "usable" keys and played: that afternoon was most likely Disney+ flagging
+  the device, not HDCP.
 - **Per-site switch** (2026-11-30, the user's call; 2026-11-29 had decided
   against one): "Protected video with WebKit" in the site information popup
   (`AddWebKitPlayerPageInfoRow()`, https pages, with the setting on), by
@@ -476,6 +473,13 @@ Chromium's HLS demuxer.
      failed before (as tonight's did, before URL players) gets SD until
      that expires. Its first src is a `data:` HLS probe, which URL players
      refuse (it carries on).
+   - Disney+ (2026-11-30, evening) plays MSE with FairPlay: one key,
+     "usable", 1280x720 H.264, the same as real Safari on the same account.
+     Pause and resume, the slider's seeks both ways and the 10-second skips
+     work through its own controls. Each seek or resume builds a new
+     MediaSource starting at 0, so the element's time isn't the episode's;
+     setting `currentTime` past the buffer from outside stalls (its player
+     keeps removing and never appends), which its controls never do.
    Checked by hand: Apple TV+ playing, picture and sound, controls on top,
    seeking (where the JS spike broke); Netflix playing, pausing and
    seeking. Not yet: a resume deep into a title, Netflix at 1080p.
