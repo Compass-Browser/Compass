@@ -75,6 +75,35 @@ void AddCompassColorMixers(ui::ColorProvider* provider,
   mixer[ui::kColorMenuItemForegroundSelected] = {ui::kColorMenuItemForeground};
   mixer[ui::kColorMenuItemForegroundSecondary] = TextOver(tint, 0.62f);
   mixer[ui::kColorMenuIcon] = TextOver(tint, 0.78f);
+
+  // Toasts ("Link copied"): BubbleLook's pill (translucent white over the
+  // tinted background) with the window's text, in place of upstream's
+  // inverted dark pill; the action button (Undo) in the space's color.
+  mixer[ui::kColorToastBackgroundProminent] =
+      ui::ColorTransform(base::BindRepeating(
+          [](std::optional<SkColor> tint, SkColor,
+             const ui::ColorMixer& mixer) {
+            const SkColor background = Background(tint, mixer);
+            return color_utils::AlphaBlend(
+                SK_ColorWHITE, background,
+                color_utils::IsDark(background) ? 0.15f : 0.94f);
+          },
+          tint));
+  mixer[ui::kColorToastBackground] = {ui::kColorToastBackgroundProminent};
+  mixer[ui::kColorToastForeground] = ui::ColorTransform(base::BindRepeating(
+      [](SkColor, const ui::ColorMixer& mixer) { return Text(mixer); }));
+  mixer[ui::kColorToastButton] = ui::ColorTransform(base::BindRepeating(
+      [](std::optional<SkColor> tint, SkColor, const ui::ColorMixer& mixer) {
+        const bool dark =
+            color_utils::IsDark(mixer.GetResultColor(ui::kColorDialogBackground));
+        if (!tint) {
+          return dark ? SkColorSetRGB(0x0A, 0x84, 0xFF)
+                      : SkColorSetRGB(0x00, 0x7A, 0xFF);
+        }
+        return dark ? color_utils::AlphaBlend(SK_ColorWHITE, *tint, 0.35f)
+                    : *tint;
+      },
+      tint));
 }
 
 }  // namespace compass

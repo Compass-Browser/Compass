@@ -17,7 +17,9 @@ namespace compass {
 // the window's space's tint over the dialog background, a highlight of the
 // text color, soft hairline separators. A window's key carries its space's
 // tint as its user color, and a menu takes its window's key, so each
-// window's menu takes its own space's. Added after upstream's mixers.
+// window's menu takes its own space's. Toasts get the bubbles' pill the
+// same way (docs/design/window-frame.md, "Toasts"). Added after upstream's
+// mixers.
 void AddCompassColorMixers(ui::ColorProvider* provider,
                            const ui::ColorProviderKey& key);
 

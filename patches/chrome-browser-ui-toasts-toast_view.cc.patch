@@ -1,0 +1,64 @@
+diff --git a/chrome/browser/ui/toasts/toast_view.cc b/chrome/browser/ui/toasts/toast_view.cc
+index 4971285a2d2691d2daa1b43cc40be86f238f60c5..f48462144fed412d636596e9a2749b16ef7cf697 100644
+--- a/chrome/browser/ui/toasts/toast_view.cc
++++ b/chrome/browser/ui/toasts/toast_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/toasts/toast_view.h"
+ 
++#include "compass/browser/ui/views/toast_look/toast_look.h"
++
+ #include <algorithm>
+ #include <climits>
+ #include <memory>
+@@ -48,15 +50,10 @@
+ namespace {
+ constexpr int kAnimationEntryDuration = 300;
+ constexpr int kAnimationExitDuration = 150;
+-constexpr int kAnimationHeightOffset = 50;
+-constexpr float kAnimationHeightScale = 0.5;
++constexpr int kAnimationHeightOffset = compass::toasts::kToastSlideOffset;
+ 
+ gfx::Transform GetScaleTransformation(gfx::Rect bounds) {
+-  gfx::Transform transform;
+-  transform.Translate(0,
+-                      bounds.CenterPoint().y() * (1 - kAnimationHeightScale));
+-  transform.Scale(1, kAnimationHeightScale);
+-  return transform;
++  return compass::toasts::GetToastEntryTransform(bounds);
+ }
+ 
+ bool IsCompatibleImageSize(const ui::ImageModel& image) {
+@@ -122,8 +119,7 @@ ToastView::ToastView(
+   SetBackgroundColor(ui::kColorToastBackgroundProminent);
+   SetShowCloseButton(false);
+   DialogDelegate::SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-  set_corner_radius(ChromeLayoutProvider::Get()->GetDistanceMetric(
+-      DISTANCE_TOAST_BUBBLE_HEIGHT));
++  set_corner_radius(compass::toasts::kToastCornerRadius);
+   SetProperty(views::kElementIdentifierKey, kToastElementId);
+   set_close_on_deactivate(false);
+   SetProperty(views::kElementIdentifierKey, kToastViewId);
+@@ -145,8 +141,7 @@ ToastView::ToastView(
+   SetBackgroundColor(ui::kColorToastBackgroundProminent);
+   SetShowCloseButton(false);
+   DialogDelegate::SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+-  set_corner_radius(ChromeLayoutProvider::Get()->GetDistanceMetric(
+-      DISTANCE_TOAST_BUBBLE_HEIGHT));
++  set_corner_radius(compass::toasts::kToastCornerRadius);
+   SetProperty(views::kElementIdentifierKey, kToastElementId);
+   set_close_on_deactivate(false);
+   SetProperty(views::kElementIdentifierKey, kToastViewId);
+@@ -462,6 +457,12 @@ gfx::Rect ToastView::GetBubbleBounds() {
+ 
+   const gfx::Size preferred_size =
+       GetWidget()->GetContentsView()->GetPreferredSize();
++  // Compass: the top trailing corner of the page card.
++  if (const gfx::Rect compass_bounds =
++          compass::toasts::GetToastBounds(anchor_view, preferred_size);
++      !compass_bounds.IsEmpty()) {
++    return compass_bounds;
++  }
+   const gfx::Rect anchor_bounds = anchor_view->GetBoundsInScreen();
+   const gfx::Rect anchor_widget_bounds =
+       anchor_view->GetWidget()->GetWindowBoundsInScreen();

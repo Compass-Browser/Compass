@@ -50,5 +50,26 @@ TEST(CompassColorMixersTest, HighlightShowsOnDarkMenus) {
       MenuColor(SK_ColorWHITE, std::nullopt, ui::kColorMenuItemForeground)));
 }
 
+TEST(CompassColorMixersTest, ToastIsALightPillWithTheWindowsText) {
+  // Light: a near-white pill with dark text, not upstream's inverted one.
+  const SkColor light_pill = MenuColor(SK_ColorWHITE, std::nullopt,
+                                       ui::kColorToastBackgroundProminent);
+  EXPECT_FALSE(color_utils::IsDark(light_pill));
+  EXPECT_TRUE(color_utils::IsDark(
+      MenuColor(SK_ColorWHITE, std::nullopt, ui::kColorToastForeground)));
+  // Dark: a dark pill, a little lighter than the background, light text.
+  const SkColor dark = SkColorSetRGB(0x20, 0x20, 0x22);
+  const SkColor dark_pill =
+      MenuColor(dark, std::nullopt, ui::kColorToastBackgroundProminent);
+  EXPECT_TRUE(color_utils::IsDark(dark_pill));
+  EXPECT_GT(color_utils::GetRelativeLuminance(dark_pill),
+            color_utils::GetRelativeLuminance(dark));
+  EXPECT_FALSE(color_utils::IsDark(
+      MenuColor(dark, std::nullopt, ui::kColorToastForeground)));
+  // The action button takes the space's color.
+  EXPECT_EQ(MenuColor(SK_ColorWHITE, SK_ColorBLUE, ui::kColorToastButton),
+            SK_ColorBLUE);
+}
+
 }  // namespace
 }  // namespace compass

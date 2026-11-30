@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/toasts/BUILD.gn b/chrome/browser/ui/toasts/BUILD.gn
+index 91c6f9f565e5bb4bec6afeaf265fb9f2addf19ae..dd89b5f8955beb0110b1e1165cf025f160e1219b 100644
+--- a/chrome/browser/ui/toasts/BUILD.gn
++++ b/chrome/browser/ui/toasts/BUILD.gn
+@@ -83,6 +83,9 @@ source_set("impl") {
+     "//ui/base/metadata",
+     "//ui/compositor",
+     "//ui/menus",
++
++    # Compass: toasts in the page card's top trailing corner.
++    "//compass/browser/ui:toast_look_hooks",
+   ]
+ 
+   if (is_mac) {

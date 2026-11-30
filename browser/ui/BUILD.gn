@@ -140,6 +140,7 @@ source_set("ui") {
     "views/tab_switcher/tab_switcher.h",
     "views/tab_switcher/tab_switcher_view.cc",
     "views/tab_switcher/tab_switcher_view.h",
+    "views/toast_look/toast_look.cc",
     "webui/arc_import/compass_arc_import_ui.cc",
     "webui/arc_import/compass_arc_import_ui.h",
     "webui/bubble/bubble_look_mojo.cc",
@@ -213,6 +214,7 @@ source_set("ui") {
     ":downloads_bubble_hooks",
     ":page_info_hooks",
     ":page_look_hooks",
+    ":toast_look_hooks",
     ":chrome_browser_public_deps",
     "//compass/browser/sync",
     "//compass/browser/ui/webui/claude:mojo_bindings",
@@ -600,6 +602,12 @@ source_set("page_info_hooks") {
   ]
 }
 
+# Where upstream's toasts go and how they come in (see
+# patches/chrome-browser-ui-toasts-toast_view.cc.patch); defined in :ui.
+source_set("toast_look_hooks") {
+  public = [ "views/toast_look/toast_look.h" ]
+}
+
 source_set("unit_tests") {
   testonly = true
   sources = [
@@ -676,6 +684,7 @@ source_set("browser_tests") {
     "views/archive_bubble/archive_bubble_browsertest.cc",
     "views/live_folder_editor_bubble/live_folder_editor_bubble_browsertest.cc",
     "views/space_editor_bubble/space_editor_bubble_browsertest.cc",
+    "views/toast_look/toast_look_browsertest.cc",
     "webui/claude/claude_settings_handler_browsertest.cc",
     "webui/select_popup_browsertest.cc",
     "webui/page_look/page_look_browsertest.cc",
@@ -708,6 +717,8 @@ source_set("browser_tests") {
     "//chrome/browser/ui/find_bar",
     "//chrome/browser/ui/side_panel",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/toasts",
+    "//chrome/browser/ui/toasts/api:toasts",
     "//chrome/browser/ui/views/animations",
     "//chrome/browser/ui/views/download",
     "//chrome/browser/ui/views/frame:browser_view_header",

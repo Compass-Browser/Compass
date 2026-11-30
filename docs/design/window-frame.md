@@ -225,6 +225,33 @@ event). Not in fullscreen, where upstream hides them anyway.
   hit-tests it before the browser view while it shows over the page (the
   page's `HTCLIENT` would take the clicks otherwise).
 
+## Toasts
+
+Upstream's toasts ("Link copied", "Tab group saved", the Undo after
+closing a group...) are a pill centered on the top of the page, half over
+the toolbar. With no toolbar, Compass puts them in the card's top trailing
+corner instead, 12 DIP in from its top and trailing edges
+(`compass::toasts::kToastCardPadding`), in split view too (the card is the
+whole `MultiContentsView`), in fullscreen too (the card fills the screen
+then). With the find bar open in that corner, the toast goes under it.
+A wide toast shrinks to fit the card, as upstream's fits the window.
+
+- **Look.** The bubbles' pill (`BubbleLook`): translucent white over the
+  space's tint on the dialog background, the window's near-black text
+  (near-white in dark mode, on a dark pill), the action button in the
+  space's color (the system blue in a grey space). 10 DIP corners
+  (`kToastCornerRadius`), as the sidebar's cards (the update notice, now
+  playing), not upstream's fully round ends; upstream's shadow stays. The colors are `kColorToast*` in
+  `compass::AddCompassColorMixers()`, so each window's toast takes its own
+  space's tint.
+- **Motion.** It drops 12 DIP into place (`kToastSlideOffset`, upstream's
+  is 50) while growing from 92% toward its top trailing corner and fading
+  in; it leaves the same way, upward. Upstream's timing stays.
+- **Where.** `ToastView::GetBubbleBounds()` asks
+  `compass::toasts::GetToastBounds()` first (patch); outside a browser
+  window it gets an empty rect and places the toast as before. The
+  controller and its anchors are upstream's.
+
 ## Tests
 
 Browser tests: `WindowFrame` (card insets and corners; the frame tint
@@ -242,6 +269,9 @@ height); collapsed, no
 controls or content setting icons are drawn; a bubble anchored to an
 extension button or to the pill expands the collapsed sidebar; page info
 falls back to upstream's corner while collapsed.
+`ToastLookBrowserTest` (the pill 12 DIP in from the card's top trailing
+corner; under the find bar while it's open); `CompassColorMixersTest.
+ToastIsALightPillWithTheWindowsText`.
 
 ## Known gaps
 
@@ -256,6 +286,11 @@ falls back to upstream's corner while collapsed.
   space's gradient or grain, nor translucent with a translucent frame; the
   buttons can't be reached from the keyboard while hidden (Alt+Space still
   opens the system menu).
-- Right to left layouts aren't mirrored (the inset is on the right).
+- Right to left layouts aren't mirrored (the inset is on the right; toasts
+  stay on the right too).
+- A toast already showing doesn't move when the find bar opens or closes
+  under it, only on the next toast or window resize.
+- Toasts now sit wholly over the page, not across its top edge as
+  upstream's do (upstream's "line of death" cue that they're the browser's).
 - The page card still lays out at every width of the animation (upstream's
   `MultiContentsView`), as in Arc.
