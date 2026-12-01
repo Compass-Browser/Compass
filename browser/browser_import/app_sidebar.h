@@ -45,7 +45,8 @@ SpaceIcon AppSpaceIcon(std::string_view emoji, std::string_view symbol);
 base::Time TimeFromIso8601(std::string_view text);
 
 // Whether a tab at |url| comes along: a page Compass can open again, not
-// a blank or internal one.
+// a blank or internal one, nor one of the other browser's own
+// (chrome-untrusted://).
 bool IsImportableTabURL(const GURL& url);
 
 // |entries| with one entry per URL (visits added up, the latest visit

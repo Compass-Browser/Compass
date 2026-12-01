@@ -136,8 +136,10 @@ base::Time TimeFromIso8601(std::string_view text) {
 }
 
 bool IsImportableTabURL(const GURL& url) {
+  // chrome-untrusted:// pages are the other browser's own (Dia's
+  // "*.dia-artifacts" ones), which Compass can't open.
   return IsRestorableURL(url) && !url.SchemeIs("about") &&
-         !url.SchemeIs("javascript");
+         !url.SchemeIs("javascript") && !url.SchemeIs("chrome-untrusted");
 }
 
 std::vector<HistoryEntry> MergeHistory(std::vector<HistoryEntry> entries,

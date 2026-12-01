@@ -271,14 +271,39 @@ bookmarks space).
 Dia (The Browser Company's browser after Arc) is Chromium-based: its
 profiles are Chromium profiles in `~/Library/Application Support/Dia/User
 Data` (Local State, Bookmarks, History, Login Data, Sessions), and its
-Keychain item is "Dia Safe Storage". It keeps the rest of its sidebar's
-state (such as its tab groups' names) in `tabs.db` and other databases
-next to them, which are encrypted; Compass doesn't read them. Its
-session files (version 3, alongside encrypted version 5 ones) still have
-each tab with its pinned state and tab group: Dia's pinned tabs are its
-sidebar pins (each in an untitled tab group), and they go to Pinned. No
-public description of Dia's files exists; this is from looking at how a
-Dia install lays them out (structure only).
+Keychain item is "Dia Safe Storage".
+
+Since Dia 1.55 its sidebar (spaces, each with its favorites, pinned tabs
+and folders, and windows of open tabs) is in `<profile>/tabs.db`
+(`dia_reader.h`), a SQLCipher 4 database: 4096-byte pages, each ending in
+80 reserved bytes (a 16-byte IV, then an HMAC-SHA512 Compass doesn't
+check), AES-256-CBC with a raw key; page 1 starts with a 16-byte salt
+instead of SQLite's magic string. The key is HKDF-SHA256 of Chromium's
+Safe Storage key (PBKDF2-SHA1 of the Keychain password, "saltysalt", 1003
+rounds, 16 bytes), with the label `profile/<profile folder>/tabs` as info
+and its HMAC-SHA256 under a key from Dia's binary as salt. Dia keeps the
+file open, so recent edits are often only in `tabs.db-wal`: its committed
+frames (of the log's current generation) are decrypted and folded in.
+A right key shows as SQLite's header on page 1. The tables read:
+`spaces(id, title, creation_date, theme)` (theme a color name: neutral, or
+one of Compass's palette's), `nodes(id, kind, entity_id, parent_id,
+"order", deleted_at, space_id)` (per space a `favorites` and a
+`pinned_container` node and a `window` node per window; a `tab` holds a
+`content_pane`, two or more in a split; a `group` is a folder),
+`tab_groups(id, title)`, `content_panes(id, custom_title)` and
+`web_contents(content_pane_id, url, title)`. Reading it needs the Keychain
+password, asked for once when the passwords come too. Dia's own pages (`chrome-untrusted://*.dia-artifacts`, such as its trial
+guide) are left out, as every browser's chrome-untrusted:// pages are.
+This follows the layout Cra's importer documents (MIT, `DiaSidebar.swift`),
+and was checked against Dia 1.58.1, which keeps it unchanged.
+
+When there's no `tabs.db` or it doesn't decrypt (Dia before 1.55, other
+platforms), the session files are read instead: version 3 (alongside
+encrypted version 5 ones) still has each tab with its pinned state and tab
+group: Dia's pinned tabs are its sidebar pins (each in an untitled tab
+group), and they go to Pinned. Dia 1.55 stopped keeping its bookmarks bar
+in step with the sidebar (its Bookmarks keep what was there before; it
+writes `EncryptedBookmarks2`, which Compass doesn't read).
 
 ## Mapping
 
@@ -292,7 +317,8 @@ Dia install lays them out (structure only).
 | A tab group with a title (Chrome, Edge, Brave, Firefox) | A Today folder |
 | A tab group without one | Its tabs, loose |
 | Pinned tabs (Chrome, Edge, Brave, Vivaldi, Firefox, Safari) | Today, first, as they were |
-| Dia's pinned tabs | Pinned, after the bookmarks |
+| Dia space (1.55 and later) | A space of its own: name, color; its favorites first in its Pinned, then its pinned tabs and folders; its windows' open tabs (splits kept) in Today |
+| Dia's pinned tabs (before 1.55) | Pinned, after the bookmarks |
 | Vivaldi workspace | A space of its own (name, emoji), with its tabs in Today |
 | Safari tab group | A space of its own, after the "Safari" space, named after the group ("<group> – <profile>" for a profile other than the default), in a palette color no space has: its tabs in Today in Safari's order, pinned ones first; its start page's favorites in Pinned. Empty groups are left out |
 | Zen space | A space of its own: name, emoji icon, theme colors (the first gradient color as the space's, up to two more as its gradient) |

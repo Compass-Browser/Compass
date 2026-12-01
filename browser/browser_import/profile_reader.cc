@@ -17,6 +17,7 @@
 #include "compass/browser/browser_import/chromium_crypto.h"
 #include "compass/browser/browser_import/chromium_reader.h"
 #include "compass/browser/browser_import/cra_reader.h"
+#include "compass/browser/browser_import/dia_reader.h"
 #include "compass/browser/browser_import/crest_reader.h"
 #include "compass/browser/browser_import/firefox_reader.h"
 #include "compass/browser/browser_import/safari_reader.h"
@@ -39,9 +40,12 @@ std::optional<base::DictValue> ReadJsonDict(const base::FilePath& path) {
   return std::move(*value).TakeDict();
 }
 
-void ReadChromiumHistoryAndPasswords(const SourceProfile& profile,
-                                     const ReadOptions& options,
-                                     ProfileData& data);
+// |keychain_password|: the browser's, if it was read already (macOS).
+void ReadChromiumHistoryAndPasswords(
+    const SourceProfile& profile,
+    const ReadOptions& options,
+    ProfileData& data,
+    const std::optional<std::string>& keychain_password = std::nullopt);
 
 // Ardia's and Cra's sidebars, from their own files (ardia_reader.h,
 // cra_reader.h); nullopt for other browsers, or an Ardia from before its
@@ -90,6 +94,29 @@ void ReadChromiumProfile(const SourceProfile& profile,
     ReadChromiumHistoryAndPasswords(profile, options, data);
     return;
   }
+#if BUILDFLAG(IS_MAC)
+  if (profile.browser == Browser::kDia && options.tabs &&
+      base::PathExists(DiaTabsDatabasePath(profile))) {
+    // Dia 1.55's sidebar (dia_reader.h), with the Keychain password the
+    // passwords need too, so the system asks for it once.
+    std::optional<std::string> password =
+        ChromiumKeychainPassword(profile.browser, profile.root);
+    std::optional<ImportedSidebar> sidebar;
+    if (password) {
+      std::vector<arc::Item> pinned;
+      if (options.bookmarks && bookmarks) {
+        pinned = ParseChromiumBookmarks(*bookmarks,
+                                        base::StrCat({profile.id, ":"}));
+      }
+      sidebar = ReadDiaSidebar(profile, *password, std::move(pinned));
+    }
+    if (sidebar) {
+      data.sidebar = std::move(*sidebar);
+      ReadChromiumHistoryAndPasswords(profile, options, data, password);
+      return;
+    }
+  }
+#endif
   std::optional<base::DictValue> preferences;
   std::vector<std::vector<uint8_t>> session_files;
   if (options.tabs) {
@@ -108,16 +135,25 @@ void ReadChromiumProfile(const SourceProfile& profile,
   ReadChromiumHistoryAndPasswords(profile, options, data);
 }
 
-void ReadChromiumHistoryAndPasswords(const SourceProfile& profile,
-                                     const ReadOptions& options,
-                                     ProfileData& data) {
+void ReadChromiumHistoryAndPasswords(
+    const SourceProfile& profile,
+    const ReadOptions& options,
+    ProfileData& data,
+    const std::optional<std::string>& keychain_password) {
   if (options.history) {
     data.history = ReadChromiumHistory(profile.path.AppendASCII("History"),
                                        kMaxHistoryEntries);
   }
   if (options.passwords) {
-    PasswordDecryptor decrypt =
-        ChromiumPasswordDecryptor(profile.browser, profile.root);
+    PasswordDecryptor decrypt;
+#if BUILDFLAG(IS_MAC)
+    if (keychain_password) {
+      decrypt = MacPasswordDecryptor(*keychain_password);
+    }
+#endif
+    if (!decrypt) {
+      decrypt = ChromiumPasswordDecryptor(profile.browser, profile.root);
+    }
     if (!decrypt) {
       data.no_password_key = true;
     } else {

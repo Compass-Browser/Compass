@@ -11,6 +11,7 @@
 
 #include "base/files/file_path.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "compass/browser/browser_import/chromium_reader.h"
 #include "compass/browser/browser_import/source.h"
 
@@ -56,6 +57,15 @@ std::string WrapWindowsKeyForTesting(std::string_view key);
 #endif
 
 #if BUILDFLAG(IS_MAC)
+// |browser|'s Keychain password (the test key if one is set), whose User
+// Data is |user_data|; nullopt if it can't be had. Blocking; the system may
+// ask the user first.
+std::optional<std::string> ChromiumKeychainPassword(
+    Browser browser,
+    const base::FilePath& user_data);
+// ChromiumPasswordDecryptor() with that password already read.
+PasswordDecryptor MacPasswordDecryptor(std::string_view keychain_password);
+
 // The Keychain item |service|'s password; nullopt if there's none or the
 // user didn't allow Compass to read it. Blocking.
 std::optional<std::string> ReadKeychainPassword(std::string_view service);

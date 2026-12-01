@@ -20,6 +20,8 @@ source_set("browser_import") {
     "crest_reader.h",
     "detect.cc",
     "detect.h",
+    "dia_reader.cc",
+    "dia_reader.h",
     "firefox_reader.cc",
     "firefox_reader.h",
     "profile_reader.cc",
@@ -39,6 +41,7 @@ source_set("browser_import") {
     "//components/tab_groups",
     "//crypto",
     "//sql",
+    "//third_party/boringssl",
     "//ui/base",
   ]
   public_deps = [
@@ -91,6 +94,7 @@ source_set("unit_tests") {
     "cra_reader_unittest.cc",
     "crest_reader_unittest.cc",
     "detect_unittest.cc",
+    "dia_reader_unittest.cc",
     "firefox_reader_unittest.cc",
     "safari_reader_unittest.cc",
     "space_import_unittest.cc",

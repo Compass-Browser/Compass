@@ -132,24 +132,38 @@ std::string WrapWindowsKeyForTesting(std::string_view key) {
 }
 #endif  // BUILDFLAG(IS_WIN)
 
-PasswordDecryptor ChromiumPasswordDecryptor(Browser browser,
-                                            const base::FilePath& user_data) {
 #if BUILDFLAG(IS_MAC)
-  std::optional<std::string> password = KeyForTesting();
-  if (!password && browser == Browser::kCra &&
+std::optional<std::string> ChromiumKeychainPassword(
+    Browser browser,
+    const base::FilePath& user_data) {
+  if (std::optional<std::string> password = KeyForTesting()) {
+    return password;
+  }
+  if (browser == Browser::kCra &&
       !base::PathExists(user_data.AppendASCII(KeychainService(browser)))) {
     // Cra uses its Keychain item only once it has left a file named after
     // it in User Data; before that (unsigned builds, older profiles) its
     // Chromium runs with the mock Keychain, whose password is fixed.
-    password = "mock_password";
+    return "mock_password";
   }
-  if (!password) {
-    password = ReadKeychainPassword(KeychainService(browser));
-  }
+  return ReadKeychainPassword(KeychainService(browser));
+}
+
+PasswordDecryptor MacPasswordDecryptor(std::string_view keychain_password) {
+  return base::BindRepeating(&DecryptCbc,
+                             arc::ChromiumMacCipher(keychain_password));
+}
+#endif
+
+PasswordDecryptor ChromiumPasswordDecryptor(Browser browser,
+                                            const base::FilePath& user_data) {
+#if BUILDFLAG(IS_MAC)
+  std::optional<std::string> password =
+      ChromiumKeychainPassword(browser, user_data);
   if (!password) {
     return PasswordDecryptor();
   }
-  return base::BindRepeating(&DecryptCbc, arc::ChromiumMacCipher(*password));
+  return MacPasswordDecryptor(*password);
 #elif BUILDFLAG(IS_WIN)
   std::optional<std::string> key = KeyForTesting();
   if (!key) {
