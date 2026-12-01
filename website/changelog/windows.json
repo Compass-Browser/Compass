@@ -3,7 +3,7 @@
  "releases": [
   {
    "version": "20261201.1903",
-   "channel": "canary",
+   "channel": "stable",
    "date": "2026-12-01",
    "chromium": "159.0.8154.34",
    "lead": "What's new, right in Compass, after every update.",
