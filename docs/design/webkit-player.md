@@ -87,11 +87,11 @@ renderer process                    browser process                  WebKit's pr
 
 - **Sites:** a built-in list (`IsBuiltInWebKitPlayerSite()`, a site and its
   subdomains): Apple TV+, Netflix, discovery+, Prime Video, Disney+,
-  Paramount+, Crunchyroll and Spotify, checked by hand (see the plan), and
-  since 2026-11-30 the other big services that give Safari FairPlay, not
-  checked yet (no accounts): Canal+, DAZN, HBO Max (hbomax.com, max.com),
-  Hulu, Mediaset Infinity, MUBI, NOW (nowtv.com, nowtv.it), Peacock, Rakuten
-  TV, SkyShowtime, TIMVISION, Viaplay.
+  Paramount+, Crunchyroll, Spotify and Apple Music, checked by hand (see the
+  plan), and since 2026-11-30 the other big services that give Safari
+  FairPlay, not checked yet (no accounts): Canal+, DAZN, Deezer, HBO Max
+  (hbomax.com, max.com), Hulu, Mediaset Infinity, MUBI, NOW (nowtv.com,
+  nowtv.it), Peacock, Rakuten TV, SkyShowtime, TIDAL, TIMVISION, Viaplay.
 - **Disney+** was left out on 2026-11-30 afternoon: every key came back
   "output-restricted", as if its licenses needed HDCP that WebKit outside
   Safari can't give, and Crest failed the same way. That evening, after
@@ -492,7 +492,7 @@ Chromium's HLS demuxer.
      failed before (as tonight's did, before URL players) gets SD until
      that expires. Its first src is a `data:` HLS probe, which URL players
      refused (it carried on); since 2026-12-01 they take it, as Safari
-     does, so Prime Video needs checking again.
+     does, and Prime Video still plays (checked by hand that day).
    - Disney+ (2026-11-30, evening) plays MSE with FairPlay: one key,
      "usable", 1280x720 H.264, the same as real Safari on the same account.
      Pause and resume, the slider's seeks both ways and the 10-second skips
@@ -508,6 +508,8 @@ Chromium's HLS demuxer.
      FairPlay, past the 10 seconds its tracks play in the clear (with
      Widevine they stop there and Spotify skips to the next); seeking and
      next track checked by hand.
+   - Apple Music (2026-12-01) plays with FairPlay (its `<audio>`, legacy
+     WebKitMediaKeys); seeking and next track checked.
    Checked by hand: Apple TV+ playing, picture and sound, controls on top,
    seeking (where the JS spike broke); Netflix playing, pausing and
    seeking. Not yet: a resume deep into a title, Netflix at 1080p.

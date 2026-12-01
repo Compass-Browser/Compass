@@ -35,10 +35,12 @@ constexpr std::string_view kBuiltInSites[] = {
     // Checked by hand: playing, seeking, 720p (Safari's cap there too).
     "disneyplus.com",
     // Checked by hand: playing, seeking, next track (audio only).
+    "music.apple.com",
     "spotify.com",
     // Not checked by hand yet (no accounts): each gives Safari FairPlay.
     "canalplus.com",
     "dazn.com",
+    "deezer.com",
     "hbomax.com",
     "hulu.com",
     "max.com",
@@ -49,6 +51,7 @@ constexpr std::string_view kBuiltInSites[] = {
     "peacocktv.com",
     "rakuten.tv",
     "skyshowtime.com",
+    "tidal.com",
     "timvision.it",
     "viaplay.com",
 };
