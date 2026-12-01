@@ -1,7 +1,5 @@
-Schede ad albero e installazione delle estensioni dal Chrome Web Store.
+Le novità dopo un aggiornamento.
 
-- I link che apri in background da una scheda di Oggi ora finiscono sotto di essa, come sul desktop: la scheda mostra una freccia e i suoi link rientrati sotto. Trascinandola si portano dietro anche loro; chiudendola si chiudono anche loro, e Annulla riporta l'albero intero.
-- Sulla pagina di un'estensione nel Chrome Web Store, il pulsante del negozio ora dice Aggiungi a Compass (su iPad diceva Aggiungi al desktop e non faceva nulla). Toccalo per vedere cosa può fare l'estensione e aggiungerla.
-- Le estensioni più vecchie che chiedevano un background sempre attivo (Ad-Blocker Pro, per esempio) ora si avviano invece di mostrare "Invalid `persistent` manifest entry".
-- Risolto un arresto anomalo in background quando una sincronizzazione esauriva il tempo.
-- Prova a installare qualche estensione dal negozio e segnalaci quando il pulsante non cambia o un'estensione non si avvia.
+- Dopo un aggiornamento di Compass, la barra laterale lo segnala con il riquadro "Compass aggiornato". Novità mostra cosa è cambiato dalla versione che avevi: le novità principali in riquadri, le versioni intermedie e un link al registro completo delle modifiche (si apre in Compass).
+- Da questa versione Compass tiene traccia della tua versione, quindi il riquadro compare dal prossimo aggiornamento. Impostazioni › Novità mostra la pagina in qualsiasi momento.
+- Segnalaci se il riquadro non compare dopo il prossimo aggiornamento o se la pagina non si carica.

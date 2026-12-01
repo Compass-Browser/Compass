@@ -1,2 +1,3 @@
-- Translate pages on your device: Translate in the page menu, or Chrome's offer on pages in other languages. Compass downloads each language once (about 45 MB) after asking, and shows the download's progress; nothing about the page leaves the phone.
-- 58 languages, from Firefox's open translation models.
+- Tree-style tabs: links you open in the background from a Today tab go under it. Dragging or closing the tab takes its links along, and Undo brings the tree back.
+- What's New: after an update, a card in the sidebar shows what changed since your version. Also in Settings.
+- With more than one profile, notifications, sent tabs and downloads open in that profile's window, and other apps' password picker lists every profile.
