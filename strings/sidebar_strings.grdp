@@ -988,6 +988,55 @@
   <message name="IDS_COMPASS_UPDATE_NOTICE_RELAUNCH" desc="Sidebar card shown when a Compass update was downloaded: the button that installs it and opens Compass again.">
     Relaunch
   </message>
+  <message name="IDS_COMPASS_WHATS_NEW_NOTICE_TITLE" desc="Sidebar card shown after Compass updated itself: its title. Also the page's eyebrow after an update.">
+    Compass updated
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_NOTICE_OPEN" desc="Sidebar card shown after Compass updated itself: the button that opens the page of what's new.">
+    What's new
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_TITLE" desc="Title of the page listing what's new in Compass's latest releases.">
+    What's new in Compass
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_LOADING" desc="What's new page: shown while the release notes download.">
+    Loading the release notes…
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_FAILED" desc="What's new page: the release notes couldn't be downloaded.">
+    Couldn't load the release notes. Check your connection and try again.
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_RELEASE_NOUN" desc="What's new page, in the header after a big number (shown separately): how many releases came since the user's last version. Only the noun.">
+    {COUNT, plural,
+      =1 {release}
+      other {releases}}
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_THING_NOUN" desc="What's new page, in the header after a big number (shown separately): how many new features and fixes came since the user's last version. Only the noun.">
+    {COUNT, plural,
+      =1 {new thing}
+      other {new things}}
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_ROUTE_FROM" desc="What's new page: label over the version the user had before updating, on a line of versions drawn like a route.">
+    You were here
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_ROUTE_TO" desc="What's new page: label over the version now running, at the end of a line of versions drawn like a route.">
+    You're here
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_RETRY" desc="What's new page: button that downloads the release notes again.">
+    Try again
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_THIS_RELEASE" desc="What's new page: heading of the version now running.">
+    This release
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_EARLIER" desc="What's new page: heading of the releases between the one the user had before updating and the one now running.">
+    Also new since your last version
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_CHANGELOG_TEXT" desc="What's new page, at the bottom: where every release is described.">
+    Every release, with all the details, is in the changelog.
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_CHANGELOG_LINK" desc="What's new page: link to the changelog on Compass's website.">
+    Full changelog
+  </message>
+  <message name="IDS_COMPASS_WHATS_NEW_ENGLISH_ONLY" desc="What's new page, after the changelog sentence, in languages other than English: the release notes themselves aren't translated.">
+    The release notes are in English.
+  </message>
   <message name="IDS_COMPASS_SPACE_EDITOR_THEME" desc="Space editor: the row and page for a space's theme (its colors).">
     Theme
   </message>

@@ -199,6 +199,8 @@ source_set("ui") {
     "webui/sidebar/update_notice.cc",
     "webui/sidebar/update_notice.h",
     "webui/archive/archive_ui.cc",
+    "webui/whats_new/whats_new_ui.cc",
+    "webui/whats_new/whats_new_ui.h",
     "webui/archive/archive_ui.h",
     "webui/live_folder_editor/live_folder_editor_ui.cc",
     "webui/live_folder_editor/live_folder_editor_ui.h",
@@ -234,6 +236,8 @@ source_set("ui") {
     "//compass/browser/ui/webui/sidebar:mojo_bindings",
     "//compass/browser/ui/webui/space_editor:mojo_bindings",
     "//compass/browser/ui/webui/sync:mojo_bindings",
+    "//compass/browser/ui/webui/whats_new:mojo_bindings",
+    "//compass/browser/whats_new",
 
     # BrowserView's close hook calls into it (see patches/).
     "//compass/browser/window_sync",

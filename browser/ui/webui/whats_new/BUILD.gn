@@ -1,0 +1,12 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+# compass://whats-new (docs/design/whats-new.md). The controller is in
+# //compass/browser/ui; the page in //compass/resources/sidebar/whats_new.
+mojom("mojo_bindings") {
+  sources = [ "whats_new.mojom" ]
+  webui_module_path = "/"
+}

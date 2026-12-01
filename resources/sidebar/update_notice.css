@@ -137,3 +137,38 @@ svg .outline {
   background: color-mix(in srgb, var(--color-sys-primary, #1a73e8) 78%,
                         black);
 }
+
+/* The "Compass updated" card (whats_new_notice.ts) shares this look, with a
+ * glow of the accent from its corner, a sparkle badge and the newest
+ * release's lead on up to two lines. */
+.card.fresh {
+  overflow: hidden;
+  position: relative;
+}
+
+.card.fresh::before {
+  background: radial-gradient(120% 90% at 0% 0%,
+                              color-mix(in srgb,
+                                        var(--color-sys-primary, #1a73e8) 16%,
+                                        transparent),
+                              transparent 60%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.card.fresh > * {
+  position: relative;
+}
+
+.card.fresh .detail {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+svg .solid {
+  fill: currentColor;
+}

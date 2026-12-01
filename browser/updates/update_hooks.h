@@ -30,6 +30,11 @@ inline constexpr char kUpdateChannelPref[] = "compass.update_channel";
 inline constexpr char kUpdateSidebarNoticePref[] =
     "compass.update_sidebar_notice";
 
+// Local State: the newest Compass version whose news the user saw, or closed
+// the card of (docs/design/whats-new.md). Empty until the first run.
+inline constexpr char kWhatsNewSeenVersionPref[] =
+    "compass.whats_new_seen_version";
+
 // What the About page shows.
 enum class CheckStatus {
   kChecking,

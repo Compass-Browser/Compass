@@ -60,6 +60,7 @@
 #include "compass/browser/ui/webui/sidebar/now_playing_tracker.h"
 #include "compass/browser/ui/webui/sidebar/space_mojo.h"
 #include "compass/browser/ui/webui/sidebar/update_notice.h"
+#include "compass/browser/ui/webui/whats_new/whats_new_ui.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/undo_close.h"
@@ -305,7 +306,8 @@ SidebarPageHandler::SidebarPageHandler(
         browser_, base::BindRepeating(&SidebarPageHandler::SendNowPlaying,
                                       base::Unretained(this)));
     update_notice_ = std::make_unique<UpdateNotice>(base::BindRepeating(
-        &SidebarPageHandler::SendUpdateReady, base::Unretained(this)));
+        &SidebarPageHandler::SendUpdateCards, base::Unretained(this)));
+    whats_new_observation_.Observe(&whats_new::WhatsNew::Get());
   }
 }
 
@@ -340,6 +342,7 @@ void SidebarPageHandler::StopObserving() {
   tab_strip_model()->RemoveObserver(this);
   now_playing_.reset();
   update_notice_.reset();
+  whats_new_observation_.Reset();
 }
 
 void SidebarPageHandler::RequestTree() {
@@ -361,7 +364,7 @@ void SidebarPageHandler::RequestTree() {
         ToMojoLiveState(service ? service->GetState(id) : nullptr));
   }
   SendNowPlaying();
-  SendUpdateReady();
+  SendUpdateCards();
   SendTidyState(/*force=*/true);
 }
 
@@ -995,6 +998,26 @@ void SidebarPageHandler::ActOnUpdateNotice(
       update_notice_->Dismiss();
       return;
   }
+}
+
+void SidebarPageHandler::ActOnWhatsNewNotice(
+    sidebar::mojom::WhatsNewNoticeAction action) {
+  // Only while it shows: the page can be behind.
+  if (!whats_new_observation_.IsObserving() ||
+      !whats_new_observation_.GetSource()->CardLead()) {
+    return;
+  }
+  // Seen either way, which hides the card in every window.
+  whats_new_observation_.GetSource()->MarkSeen();
+  if (action == sidebar::mojom::WhatsNewNoticeAction::kOpen) {
+    NavigateParams params(browser_, WhatsNewUrl(), ui::PAGE_TRANSITION_LINK);
+    params.disposition = WindowOpenDisposition::kSingletonTab;
+    Navigate(&params);
+  }
+}
+
+void SidebarPageHandler::OnWhatsNewChanged() {
+  SendWhatsNew();
 }
 
 std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
@@ -1763,6 +1786,17 @@ void SidebarPageHandler::SendNowPlaying() {
 
 void SidebarPageHandler::SendUpdateReady() {
   page_->SetUpdateReady(update_notice_ && update_notice_->ShouldShow());
+}
+
+void SidebarPageHandler::SendWhatsNew() {
+  page_->SetWhatsNew(whats_new_observation_.IsObserving()
+                         ? whats_new_observation_.GetSource()->CardLead()
+                         : std::nullopt);
+}
+
+void SidebarPageHandler::SendUpdateCards() {
+  SendUpdateReady();
+  SendWhatsNew();
 }
 
 void SidebarPageHandler::EditLiveFolder(

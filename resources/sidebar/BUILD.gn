@@ -32,6 +32,7 @@ build_webui("build") {
     "shortcuts.html",
     "share.html",
     "space_editor.html",
+    "whats_new.html",
   ]
   ts_files = [
     "app.html.ts",
@@ -113,6 +114,13 @@ build_webui("build") {
     "theme_editor.ts",
     "update_notice.html.ts",
     "update_notice.ts",
+    "whats_new/app.html.ts",
+    "whats_new/app.ts",
+    "whats_new/browser_proxy.ts",
+    "whats_new/glyphs.ts",
+    "whats_new/scenes.ts",
+    "whats_new_notice.html.ts",
+    "whats_new_notice.ts",
   ]
 
   # Compass's settings sections (settings/page_base.ts): native elements whose
@@ -158,6 +166,7 @@ build_webui("build") {
     "space_editor/app.css",
     "theme_editor.css",
     "update_notice.css",
+    "whats_new/app.css",
   ]
 
   webui_context_type = "trusted"
@@ -184,6 +193,7 @@ build_webui("build") {
     "//compass/browser/ui/webui/sidebar:mojo_bindings_ts__generator",
     "//compass/browser/ui/webui/space_editor:mojo_bindings_ts__generator",
     "//compass/browser/ui/webui/sync:mojo_bindings_ts__generator",
+    "//compass/browser/ui/webui/whats_new:mojo_bindings_ts__generator",
   ]
   mojo_files = [
     "$root_gen_dir/compass/browser/ui/webui/archive/archive.mojom-webui.ts",
@@ -199,17 +209,20 @@ build_webui("build") {
     "$root_gen_dir/compass/browser/ui/webui/sync/compass_sync.mojom-webui.ts",
     "$root_gen_dir/compass/browser/ui/webui/share/share.mojom-webui.ts",
     "$root_gen_dir/compass/browser/ui/webui/space_editor/space_editor.mojom-webui.ts",
+    "$root_gen_dir/compass/browser/ui/webui/whats_new/whats_new.mojom-webui.ts",
   ]
 
   # chrome-untrusted://live-folders/: the plugin SDK, runtime and built-in
   # plugins, and the Worker script, which are classic scripts (not built).
   extra_grdp_deps = [
+    ":build_fonts_grdp",
     ":build_licenses_grdp",
     ":build_live_plugins_grdp",
     ":build_live_worker_grdp",
     ":build_sync_worker_grdp",
   ]
   extra_grdp_files = [
+    "$target_gen_dir/fonts.grdp",
     "$target_gen_dir/licenses.grdp",
     "$target_gen_dir/live_plugins.grdp",
     "$target_gen_dir/live_worker.grdp",
@@ -226,6 +239,8 @@ action("licenses_page") {
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
     "//compass/third_party/unicode_emoji/LICENSE",
+    "//compass/website/fonts/Geist-OFL.txt",
+    "//compass/website/fonts/InstrumentSerif-OFL.txt",
   ]
   outputs = [ "$target_gen_dir/licenses/licenses.html" ]
   _source = "https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/antitracking/StripOnShareLists"
@@ -241,6 +256,25 @@ action("licenses_page") {
     "Unicode emoji and CLDR annotations|The emoji, names and keywords of the space emoji picker.|https://unicode.org/emoji/|Unicode License V3|" + rebase_path(
             inputs[2],
             root_build_dir),
+    "Geist|The typeface of the What's new page.|https://github.com/vercel/geist-font|SIL Open Font License 1.1|" + rebase_path(
+            inputs[3],
+            root_build_dir),
+    "Instrument Serif|The What's new page's headings.|https://github.com/Instrument/instrument-serif|SIL Open Font License 1.1|" + rebase_path(
+            inputs[4],
+            root_build_dir),
+  ]
+}
+
+# compassbrowser.org's typefaces (SIL Open Font License), for
+# compass://whats-new (whats_new.html), served under /fonts/.
+generate_grd("build_fonts_grdp") {
+  grd_prefix = "compass_fonts"
+  out_grd = "$target_gen_dir/fonts.grdp"
+  input_files_base_dir = rebase_path("//compass/website/fonts", "//")
+  resource_path_prefix = "fonts"
+  input_files = [
+    "Geist-Variable.woff2",
+    "InstrumentSerif-Italic.woff2",
   ]
 }
 

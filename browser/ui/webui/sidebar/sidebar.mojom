@@ -290,6 +290,14 @@ enum UpdateNoticeAction {
   kDismiss,
 };
 
+// What the "Compass updated" card's buttons do (docs/design/whats-new.md).
+enum WhatsNewNoticeAction {
+  // Opens compass://whats-new; the card goes, in every window.
+  kOpen,
+  // Closes the card in every window, until the next update.
+  kDismiss,
+};
+
 // Bootstraps the connection; called once by the page.
 interface PageHandlerFactory {
   CreatePageHandler(pending_remote<Page> page,
@@ -522,6 +530,8 @@ interface PageHandler {
   ActOnNowPlaying(string id, NowPlayingAction action);
   // The "update ready" card's buttons.
   ActOnUpdateNotice(UpdateNoticeAction action);
+  // The "Compass updated" card's buttons. Ignored unless it shows.
+  ActOnWhatsNewNotice(WhatsNewNoticeAction action);
 
   // Live folders (docs/design/live-folders.md). Shows the live folder
   // editor in a bubble beside the sidebar, pointing at |x|, |y|, |width|,
@@ -593,6 +603,10 @@ interface Page {
   // update is downloaded and waits for a relaunch, the About page's switch
   // is on and the card wasn't closed. Sent after the tree, and on changes.
   SetUpdateReady(bool ready);
+  // The "Compass updated" card under it, after an update
+  // (docs/design/whats-new.md): the newest release's lead, in English, or
+  // null when it doesn't show. Sent after the tree, and on changes.
+  SetWhatsNew(string? lead);
   // A two-finger swipe across the sidebar (docs/design/spaces.md,
   // "Swiping"), told by the browser so vertical scrolls never wait on the
   // page: kBegin, then kUpdate with how far the fingers moved right since

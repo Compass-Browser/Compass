@@ -41,6 +41,8 @@
 #include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/ui/webui/sync/compass_sync.mojom.h"
 #include "compass/browser/ui/webui/sync/compass_sync_ui.h"
+#include "compass/browser/ui/webui/whats_new/whats_new.mojom.h"
+#include "compass/browser/ui/webui/whats_new/whats_new_ui.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -66,6 +68,10 @@ void RegisterWebUIConfigs(content::WebUIConfigMap& map) {
   // Easels (docs/design/easels.md); Android registers it too
   // (browser/android/android_web_ui_configs.cc).
   map.AddWebUIConfig(std::make_unique<easel::EaselUIConfig>());
+  // What's new after an update (docs/design/whats-new.md), in place of
+  // upstream's Google page, which is off in Compass builds anyway.
+  map.RemoveConfig(GURL(chrome::kChromeUIWhatsNewURL));
+  map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());
   // Runs live folder plugins (docs/design/live-folders.md, "Runtime").
   map.AddUntrustedWebUIConfig(
       std::make_unique<LiveFoldersUntrustedUIConfig>());
@@ -111,6 +117,7 @@ void PopulateWebUIInterfaceBrokers(
       .Add<archive::mojom::PageHandlerFactory>();
   registry.ForWebUI<easel::EaselUI>()
       .Add<easel::mojom::PageHandlerFactory>();
+  registry.ForWebUI<WhatsNewUI>().Add<whats_new::mojom::PageHandler>();
 
   // Upstream fills the untrusted registry elsewhere; this is called once,
   // as the trusted one is filled.

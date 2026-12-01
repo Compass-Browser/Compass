@@ -1,0 +1,124 @@
+# What's new
+
+After Compass updates itself, the sidebar says so with a "Compass updated"
+card, and its What's new button opens `compass://whats-new`: what changed
+since the version the user had before, in the website's look. Desktop
+(macOS, Windows, Linux).
+
+## The notes
+
+The release notes are the changelog's: `website/changelog/<platform>.html`,
+written by hand for each release (website/README.md).
+`tools/website/changelog_json.py` reads them and writes
+`website/changelog/<platform>.json` beside them (`mac`, `windows`, `linux`),
+the latest 40 releases, published with the rest of the site. Run it after
+editing a changelog; `tools/tests/test_changelog_json.py` fails while a
+JSON file is behind its page.
+
+Each release has its version, channel, ISO date, Chromium version, lead
+(`<p class="lead">`) and items. An item that starts with a `<strong>` title
+is `{title, text}`, the text being what follows the title, capitalized; the
+others have only text (fixes, footnotes). The notes are English in every
+language; the page says so in the others.
+
+Each item also has a **glyph**, the icon on its card: `data-glyph="…"` on
+the changelog's `<li>`, else the script picks one from its words
+(`GLYPH_RULES`: the title first, then the text; Spotify is `music`,
+Downloads `download`), else `sparkle`. The page draws them from
+`resources/sidebar/whats_new/glyphs.ts`, Compass's own stroke icons; a name
+it doesn't know is a sparkle, so older builds take newer names.
+
+A release's **lead** decides whether it is news: a release without one
+(most canaries' fixes) never brings up the card by itself, but the page
+lists it with the next one that has one.
+
+## When the card shows
+
+`compass::whats_new::WhatsNew` (`browser/whats_new/`), one per browser
+process, keeps the version the user last saw in the Local State pref
+`compass.whats_new_seen_version`.
+
+- **First run** (or the first with this feature), or the same version: the
+  pref is just set. Nothing to tell.
+- **A newer version:** twenty seconds after startup it fetches
+  `https://compassbrowser.org/changelog/<platform>.json`, and again every
+  hour while that file doesn't have the running version yet (the changelog
+  is written after the release ships). Once it does, the card shows if a
+  release after the version seen, up to the running one, has a lead; its
+  line is the newest such lead.
+- It follows the About pane's "Show updates in the sidebar" switch, as the
+  "update ready" card does (docs/design/sidebar.md, "Update ready"), and
+  sits under it.
+- **What's new** opens the page (a singleton tab) and **×** closes the
+  card: both mark the version seen, in every window. So does opening the
+  page any other way.
+- Dev builds have no version: no card, but the page works and shows the
+  newest release.
+
+The sidebar side: `Page.SetWhatsNew(lead?)` after the tree and on changes,
+`PageHandler.ActOnWhatsNewNotice(kOpen | kDismiss)`, ignored unless the card
+shows; the element is `compass-whats-new-notice`
+(`resources/sidebar/whats_new_notice.ts`), styled by `update_notice.css`
+with a glow and a sparkle badge.
+
+## The page
+
+`compass://whats-new` (`browser/ui/webui/whats_new/`, the page in the
+sidebar's pak under `resources/sidebar/whats_new/`) replaces upstream's
+`chrome://whats-new`, Google's, which is off in Compass builds.
+`PageHandler.GetNotes()` returns the releases after the version seen when
+the browser started, up to the running one, newest first (only the running
+release when there was no update), or null when the notes can't be fetched:
+the page then offers Try again.
+
+- **Header:** a drifting aurora (three blurred lights in the accent, blue
+  and violet); the newest lead in Instrument Serif italic, fading into the
+  accent; how many releases and new things since, in big serif numerals; a
+  compass whose needle swings in, then follows the pointer anywhere on the
+  page and swings back when it leaves (it searches while loading).
+- **Route:** the version the user had ("You were here"), each release
+  since, and the running one ("You're here") as pins on a line that draws
+  itself as the page opens; a pin scrolls to its release.
+- **This release:** a bento grid. Each titled item is a card whose top is a
+  picture: a small animated scene for its glyph
+  (`resources/sidebar/whats_new/scenes.ts`: an equalizer for music, a
+  player for video, a window floating over a page for picture-in-picture,
+  keycaps for shortcuts, a flipping switch for settings, "Aa" turning into
+  "文" for translation, and so on; the glyph alone, large, for a name without
+  one), on the card's tint with a pattern that changes with it (dots, grid,
+  diagonals, rings, crosses). The glyph itself sits beside the title. The first
+  card is the big tile, two columns wide (and two rows tall beside three or
+  more cards), its glyph huge and turned, its title in the serif. A light
+  follows the pointer over a card, which lifts. Untitled items are a list
+  under the cards.
+- **Also new since your last version:** the releases in between, each with
+  its lead, version, channel badge, date and Chromium version, fading up as
+  they scroll in (a view timeline).
+- **Footer:** a link to the platform's changelog.
+
+The palette is compassbrowser.org's, light and dark; Geist and Instrument
+Serif come from `website/fonts/`, packed under `/fonts/` (SIL Open Font
+License, listed on the licenses page). With reduced motion nothing moves:
+no aurora, no needle, no rising cards.
+
+## Trying it
+
+A dev build has no version and the notes aren't published until the
+website is, so two switches stand in:
+
+```sh
+python3 -m http.server -d website 8000 &
+Compass --compass-whats-new-notes=http://localhost:8000/changelog/mac.json \
+    --compass-whats-new-version=20261201.0953
+```
+
+The version switch only applies to builds without a version. Set the
+version seen with Local State's `compass.whats_new_seen_version` (an older
+one brings the card; a first run only records it), or open
+`compass://whats-new` directly.
+
+## Tests
+
+`WhatsNewNotesTest.*` (compass_unittests: parsing, which releases),
+`WhatsNewBrowserTest.*` (compass_browsertests: first run, the card, the
+switch, marking seen, failures), `tools/tests/test_changelog_json.py`.

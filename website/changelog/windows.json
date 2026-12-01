@@ -1,0 +1,1030 @@
+{
+ "platform": "windows",
+ "releases": [
+  {
+   "version": "20261201.0953",
+   "channel": "stable",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "A tidier downloads list.",
+   "items": [
+    {
+     "title": "Downloads",
+     "text": "The list's scrollbar floats over the cards instead of taking a strip beside them, and a download's quick actions sit on the hovered card's color.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
+   "version": "20261130.2258",
+   "channel": "stable",
+   "date": "2026-11-30",
+   "chromium": "159.0.8154.34",
+   "lead": "Notices in Compass's look.",
+   "items": [
+    {
+     "title": "Notices in Compass's look",
+     "text": "Short notices such as \"Link copied\" show in the top right corner of the page, with the bubbles' pill colors tinted by the space, and slide in a little as they appear.",
+     "glyph": "bell"
+    }
+   ]
+  },
+  {
+   "version": "20261130.2026",
+   "channel": "stable",
+   "date": "2026-11-30",
+   "chromium": "159.0.8154.34",
+   "lead": "Keep an eye on part of a page in picture-in-picture.",
+   "items": [
+    {
+     "title": "Picture in picture of a region",
+     "text": "In Capture screenshot, drag over part of a page and pick Picture in Picture. That part of the page shows, live, in a picture-in-picture window, and keeps updating while you're in another tab or app: a score, a chart, a build log, a chat. The window has just its back-to-tab, minimize and close buttons. Close it, or go back to the tab, to stop.",
+     "glyph": "pip"
+    },
+    {
+     "title": "Ctrl+Shift+Y",
+     "text": "Goes straight to it: drag, and the window opens. Change the keys in Settings › Keyboard shortcuts (\"Picture in picture of a region\").",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "On https pages and files. The region stays where it is in the tab, so scrolling the page changes what it shows.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261129.1955",
+   "channel": "stable",
+   "date": "2026-11-29",
+   "chromium": "159.0.8154.34",
+   "lead": "Extensions and downloads in site info, with quick actions.",
+   "items": [
+    {
+     "title": "Extensions and downloads in site info",
+     "text": "A new setting, General › Appearance › \"Extensions and downloads in site info\", takes the row of extensions and downloads out from under the address, leaving more room for tabs. They're in the site information popup instead (the icon at the left of the address): Downloads, with its Downloads and Screenshots tabs even when nothing was downloaded, every extension, and the extensions menu. On the new tab page the icon stays to open them, and it shows a ring while files download. On for new profiles; turn it on in settings to try it.",
+     "glyph": "download"
+    },
+    {
+     "title": "Site actions",
+     "text": "The site information popup starts with Pin tab, Capture screenshot, Share and Copy link. Share has Send to your devices over Compass sync, Create QR code, Cast and Save page as.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Auto-hide the title bar",
+     "text": "(General › Appearance): the page goes up to the top of the window, and the minimize, maximize and close buttons show when you point at the top edge.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Sidebar edge",
+     "text": "The whole edge resizes the sidebar, over the page too, and hovering it for a moment, or dragging it, shows a rounded line.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Ctrl+Tab",
+     "text": "Favorites you visit are in the recent order too.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
+   "version": "20261129.0046",
+   "channel": "canary",
+   "date": "2026-11-29",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Downloads and Extensions pages in Compass's look",
+     "text": "Chrome://downloads and chrome://extensions take the settings window's look, tinted with the space's color: a title row with a quiet search field, grouped rows, pill buttons and switches. Downloads are grouped by day, like the downloads bubble; extensions are rows instead of a grid of cards.",
+     "glyph": "download"
+    },
+    {
+     "title": "Downloads bubble",
+     "text": "Full Download History's highlight fills the bubble's footer, rounded with the bubble's corners.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
+   "version": "20261128.2009",
+   "channel": "beta",
+   "date": "2026-11-28",
+   "chromium": "159.0.8154.34",
+   "lead": "Translate pages on your device.",
+   "items": [
+    {
+     "title": "Translate pages on your computer",
+     "text": "On a page in a language you don't read, a translate button shows in the address pill. Click it to translate; its menu has Translate To, Show Original, Always Translate and Never Translate. Compass downloads each language once (about 45 MB) from its own server, after asking, and the button shows the download's progress. The page never leaves your computer.",
+     "glyph": "translate"
+    },
+    {
+     "title": "58 languages",
+     "text": "58 languages, from Firefox's open translation models. Settings › Languages lists the downloaded ones, with Remove.",
+     "glyph": "translate"
+    },
+    {
+     "title": "Tree-style tabs",
+     "text": "Links you open in the background go under the page you opened them from in Today, as deep as they go. Close a page and its tabs go with it, and Ctrl+Z brings the whole tree back.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
+   "version": "20261127.2339",
+   "channel": "stable",
+   "date": "2026-11-27",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Archive in a bubble",
+     "text": "Today's archive opens beside the sidebar, pointing at its button, with each tab's icon, title and age. Hover a row for × to drop it, or use Clear to empty it; restoring a tab brings it back to Today.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Live folder editor in a bubble",
+     "text": "Creating or editing a live folder opens beside the sidebar, next to the row or button you opened it from, in the same look as the space editor.",
+     "glyph": "folder"
+    },
+    {
+     "title": "App menu",
+     "text": "The ⋮ menu and its submenus take the bubbles' look, tinted with the space's color. Google Lens, Name Window and Customize Chrome are gone; images keep \"Search image with\" your search engine.",
+     "glyph": "search"
+    },
+    {
+     "title": "Open in Reading Mode",
+     "text": "In the page's right-click menu opens Compass's Reader, like the app menu and the shortcut.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "Sidebar",
+     "text": "Extensions and downloads always sit in their own row under the address pill, and the line before the ⋮ menu is gone.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Development mode",
+     "text": "The page's top corners no longer show a second rounding under the bar.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
+   "version": "20261127.1842",
+   "channel": "canary",
+   "date": "2026-11-27",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Update ready, in the sidebar",
+     "text": "Once an update has downloaded, a card at the bottom of the sidebar says so, with Relaunch to install it. Close it to hide it until the next update, or turn it off in Settings › About.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261127.0209",
+   "channel": "canary",
+   "date": "2026-11-27",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Chromium 159",
+     "text": "Compass is now built on Chromium 159.0.8154.34, with its security fixes.",
+     "glyph": "shield"
+    },
+    {
+     "title": "No “Restore pages?” after a crash",
+     "text": "Your tabs are in the sidebar already, as Compass left them, so it doesn’t ask. With “Continue where you left off” on, the session still comes back by itself.",
+     "glyph": "bug"
+    },
+    {
+     "title": "No default browser or default PDF viewer prompts",
+     "text": "Compass doesn’t ask at startup. Make it your default browser from Settings › General.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261126.1710",
+   "channel": "canary",
+   "date": "2026-11-26",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Compass in Italian",
+     "text": "With Italian as your system’s language, Compass’s own menus, sidebar, command bar, settings and bubbles are in Italian too, not just the parts that come from Chromium. Other languages still see Compass’s own text in English.",
+     "glyph": "translate"
+    },
+    {
+     "title": "The AI answers in your language",
+     "text": "The chat, and the sidebar’s AI features, reply in the language you write in, or your system’s when that isn’t clear.",
+     "glyph": "translate"
+    },
+    {
+     "title": "Named for who answers",
+     "text": "The command bar and the chat say “Ask Claude”, “Ask GPT”, “Ask Gemini” or “Ask AI” for the provider you chose, and settings call it “the AI”.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Downloads and Screenshots",
+     "text": "The downloads bubble has two tabs: your downloads folder’s files after the browser’s downloads, and a grid of your screenshots, with previews, dragging out, Open, Show in folder, Copy and Move to Trash.",
+     "glyph": "download"
+    },
+    {
+     "title": "Share and space menus beside the sidebar",
+     "text": "Sharing and a space’s menu open as bubbles pointing at what you clicked, in the same look as the downloads bubble, and so does the site information popup.",
+     "glyph": "share"
+    },
+    {
+     "title": "Site settings straight to the settings window",
+     "text": "Site settings in the site information popup opens the settings window, without a blank tab first.",
+     "glyph": "settings"
+    },
+    {
+     "title": "A translucent sidebar",
+     "text": "A space’s translucency, in its theme editor, lets what’s behind the window show through the sidebar and the frame, blurred with Windows 11’s Acrylic.",
+     "glyph": "palette"
+    },
+    {
+     "title": "File extensions in the downloads folder",
+     "text": "The Downloads tab shows files’ extensions and icons correctly.",
+     "glyph": "download"
+    },
+    {
+     "title": "A wider settings window",
+     "text": "A wider settings window, so every pane’s name fits in the toolbar.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261126.0015",
+   "channel": "stable",
+   "date": "2026-11-26",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "An emoji picker for spaces",
+     "text": "The emoji button in a space’s menu, and in Settings › Spaces, opens a picker. Search by name or keyword, browse by category, or move with the arrow keys and pick with Enter. An emoji typed or pasted into the search, from the system’s own emoji picker too, is picked as before.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "A sharper icon in About",
+     "text": "Settings › About shows Compass’s icon as a vector, crisp at any size.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
+   "version": "20261125.2215",
+   "channel": "stable",
+   "date": "2026-11-25",
+   "chromium": "157.0.8103.51",
+   "lead": "On stable: everything in the builds below, plus reorganized settings with an About pane, importing from Ardia, Cra, Crest and Yab, sync switches for the whole browser and PlayReady on Windows 11.",
+   "items": [
+    {
+     "title": "Settings, reorganized",
+     "text": "Each pane keeps its switches and short rows up front, and moves the long parts to pages of their own, a row away: Sync and Import in Profiles, the connection, Claude in the sidebar, files and memory in AI, saved passwords, cards and addresses in Passwords, fonts in General, and development mode in Advanced. Each row says how things stand (“Off”, “1 site”, a count), and every pane opens with a line on what it’s for.",
+     "glyph": "settings"
+    },
+    {
+     "title": "An About pane",
+     "text": "Compass’s version, updates and update channel moved from Advanced to their own pane, the last one in the toolbar.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Import one browser at a time",
+     "text": "Settings › Profiles › Import from another browser lists the browsers on your computer with their own icons; pick one to choose how it comes in and what comes over, then see what was imported.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Import from Ardia, Cra, Crest and Yab",
+     "text": "Arc’s open-source successors are on the import page too. Their spaces become Compass spaces with their names, icons and colors, with pinned tabs, folders, splits and favorites in place, plus history (and passwords from Ardia and Cra). Each can also come in as a new profile.",
+     "glyph": "shield"
+    },
+    {
+     "title": "Sync switches for the whole browser",
+     "text": "What syncs (passwords, history, bookmarks and the rest) is now one set of switches for every profile on this device, instead of one per profile.",
+     "glyph": "settings"
+    },
+    {
+     "title": "PlayReady on Windows 11",
+     "text": "Streaming services that use Microsoft’s PlayReady DRM play through Windows’ own hardware-secure decoder, with nothing to download.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261124.2306",
+   "channel": "canary",
+   "date": "2026-11-25",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Your own free sync server on Cloudflare",
+     "text": "No server? On the Sync page, choose “Set up a free one on Cloudflare”, sign in with Cloudflare (or paste an API token) and Compass puts a sync server in your own Cloudflare account and starts syncing to it. Compass keeps no Cloudflare token.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Invite friends to your server",
+     "text": "Under People on your server, make an invite link, see who uses the server and remove anyone. A friend chooses “I have an invite” on their Sync page and pastes the link. When Compass has a newer version of the server, the same section offers to update it.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Phones wake up for your server",
+     "text": "A server on Cloudflare can send tabs to iPhones and Android phones and have them sync in the background through the Compass push relay, which keeps no tokens and no logs. You choose this when you set up the server, and can turn it off later under People on your server.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Gmail on its tab",
+     "text": "A Gmail tab shows your unread count in the sidebar, even while unloaded, and its hover card shows the newest unread messages.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Click in hover cards",
+     "text": "Rows in a tab’s hover card (Gmail, Calendar, GitHub and plugins’ previews) now take clicks: a click opens that item in the tab, and Ctrl-click or a middle click opens it in a new background tab.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Join meetings from Calendar’s preview",
+     "text": "A Google Calendar row opens the event’s Meet, Zoom or Teams meeting when it has one, else the event. Built-in plugins now use your session on their site without asking; turn that off in Settings › Plugins.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261124.1123",
+   "channel": "stable",
+   "date": "2026-11-24",
+   "chromium": "157.0.8103.51",
+   "lead": "On stable for the first time on Windows: everything in the builds below, plus settings in a window of their own, Sign in with ChatGPT, queued messages in the Claude chat, Zap elements, full-page screenshots, live easel captures and exporting spaces.",
+   "items": [
+    {
+     "title": "Settings in a window of their own",
+     "text": "Every way into settings opens one window per profile, with a toolbar of panes (General, Profiles, Spaces, Links, Shortcuts, Boosts, Plugins, AI, Privacy, Passwords and Advanced) and search, in Compass’s look. Chrome’s own settings are in it too, among them passwords, addresses and cards, languages, search engines and Safety check.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Every profile and every space in settings",
+     "text": "Settings › Profiles lists all your profiles, not just the window’s; rename any of them, make a new one or delete one. The new Spaces pane lists each profile’s spaces, where you can change a space’s name, icon, theme, profile, archive delay and sync, add spaces, reorder them and delete them.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Sign in with ChatGPT",
+     "text": "The OpenAI provider can use your ChatGPT plan instead of an API key. Choose Continue with ChatGPT in Settings › AI; the chat, the sidebar and Ask work as with a key.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Queued messages in the Claude chat",
+     "text": "What you send while Claude is replying waits in a queue and goes once the reply is done, one message at a time.",
+     "glyph": "ai"
+    },
+    {
+     "title": "One MCP connection for every profile",
+     "text": "An MCP client such as Claude Code now works in every profile that allows MCP clients, without reconnecting from another profile’s window. Each profile asks for its own approval, and profiles that haven’t allowed it show only as a line in the tab list.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Zap elements",
+     "text": "Choose “Zap elements on this site…” in the command bar, then click what you want gone. Undo brings back the last one, Done or Enter keeps them, Esc puts them all back. They’re saved as a Boost named “Zapped on …”, so they sync and you can edit them in Settings › Boosts.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Screenshots of a region or the full page",
+     "text": "Choose Capture Screenshot… in the command bar or the page’s context menu, drag a region or pick Full Page, then copy it or save it to Downloads as a PNG.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Live captures on easels",
+     "text": "While an easel is open, page captures older than an hour are taken again, so the board shows what the pages look like now.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Export spaces",
+     "text": "Settings › Spaces saves every space (with your favorites), or one space from its details, as a bookmarks file any browser can import. Pinned tabs and folders become folders, and open tabs go in a “Today” folder.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Development mode on localhost",
+     "text": "A local development server gets development mode without asking, as in Arc. Remove localhost from the list, or turn development mode off on the page, to keep it off.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Import another browser as a profile",
+     "text": "A Chrome, Edge, Brave, Vivaldi or Dia profile can now come in as a new Compass profile, cookies and all, as Arc’s can; its sidebar becomes the new profile’s spaces. Choose it beside “Add as a space here” when you import.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Actions first in the command bar",
+     "text": "Type an action’s name (“settings”, “new space”, “copy”) and it comes first, ahead of the address or search, so Enter runs it.",
+     "glyph": "search"
+    }
+   ]
+  },
+  {
+   "version": "20261122.1521",
+   "channel": "canary",
+   "date": "2026-11-22",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "A built-in ad blocker",
+     "text": "Compass blocks ads, trackers and cookie banners on every site with EasyList, EasyPrivacy and the EasyList Cookie List, the same lists as on iPhone and iPad. It also hides the empty boxes ads leave. Turn it off for a site from the site information popup (or in that site’s permissions, as Ads), or for every site in Settings › Privacy.",
+     "glyph": "shield"
+    },
+    {
+     "title": "Your own filter lists",
+     "text": "In Settings › Privacy › Filter lists, turn each list on or off, see how many rules it has and when it last updated, and add any Adblock Plus or uBlock Origin list by its address. Lists update once a day; Update Now checks at once. Scriptlets and some uBlock Origin rules aren’t supported, so an extension like uBlock Origin still does more, and both can run together.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261121.1830",
+   "channel": "beta",
+   "date": "2026-11-21",
+   "chromium": "157.0.8103.51",
+   "lead": "Ctrl+Tab in recently used order, tab previews and notification counts, plugins, sharing, and development mode.",
+   "items": [
+    {
+     "title": "Switch tabs in recently used order",
+     "text": "Ctrl+Tab goes back to the tab you used before this one, as in Arc; press Tab again while holding Ctrl to go further back (Ctrl+Shift+Tab goes the other way), and let go to switch. Hold Ctrl a moment and cards with each tab’s preview show over the window; press W to close the picked tab (Ctrl+Z brings it back). It covers the space you’re in and your favorites. Prefer going down the sidebar? Turn off “Ctrl+Tab goes to recently used tabs” in Settings › Keyboard shortcuts.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Tab previews in the sidebar",
+     "text": "Hover a tab and its card shows what’s on the page instead of a screenshot. A Google Calendar tab shows your next events (calendars in English for now), a GitHub tab your latest notifications. Plugins can add previews for other sites; they read the page apart from it and can’t send what they read anywhere.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Notification counts on tabs",
+     "text": "A GitHub tab shows how many notifications you haven’t read, as a count at the end of its row (a dot on a favorite), kept current in the background. To see the count and the notifications from any GitHub page, turn on “Advanced: use your session on github.com” for GitHub in Settings › Plugins; without it, the tab shows a dot when something is unread.",
+     "glyph": "bell"
+    },
+    {
+     "title": "Settings › Plugins",
+     "text": "Every live folder and tab preview plugin in one place, with the sites each one reads, its own settings, its source, and Install and Remove.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Claude can make plugins",
+     "text": "With “Let Claude make plugins” on in Settings › Claude, right-click a tab and choose Make a Preview for…, or describe a live folder to Claude. It looks at the page, tests the plugin on your tab, and asks before saving it; you can undo it in the chat.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Development mode, for web developers",
+     "text": "Press Ctrl+Shift+D on a site you’re working on (or use its switch in the site information popup, the command bar, or Settings › Development Mode). On that site, reload always skips the cache, a bar above the page shows the full address (which you can edit) with buttons for the Console, the Network panel, picking an element and copying the address, and the Network panel lists the requests made before DevTools opened.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Share spaces, folders and easels with other people",
+     "text": "Right-click a pinned folder and choose Share…, choose Share space… in a space’s menu, or Share Easel… on an easel’s tab. Invite people as editors or viewers with a link (it can expire or be limited to a number of people), or by email on a server with company sign-in. Everyone sees the same tabs and boards, end-to-end encrypted: the sync server can’t read them. Opening an invite link in Compass shows what it is and lets you pick the space to put it in.",
+     "glyph": "share"
+    },
+    {
+     "title": "Company sign-in for sync servers",
+     "text": "A self-hosted sync server can ask for a sign-in with your company’s identity provider (OIDC). Compass shows “Sign in to … to sync” and a code to check, and remembers the sign-in for the chain. Servers without it work as before.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Install a .crx from its developer",
+     "text": "With Developer mode on in chrome://extensions, a .crx opened from a link installs like one dropped on that page (uBlock Origin’s GitHub builds, for example). With Developer mode off, the message now says to turn it on.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "",
+     "text": "Fixed: saving a key for OpenAI or another provider no longer erases your Anthropic key, endpoint and model.",
+     "glyph": "bug"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a call could stay out of picture-in-picture when you left its tab right after a video tile turned.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "Fixed: menus in the Share sheet closed as soon as they opened.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a new profile could stay at “Starting…” forever when syncing with a server that lists its allowed chains.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261121.1535",
+   "channel": "canary",
+   "date": "2026-11-21",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Tab previews in the sidebar",
+     "text": "Hover a tab and its card shows what’s on the page instead of a screenshot. A Google Calendar tab shows your next events (calendars in English for now), a GitHub tab your latest notifications. Plugins can add previews for other sites; they read the page apart from it and can’t send what they read anywhere.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Notification counts on tabs",
+     "text": "A GitHub tab shows how many notifications you haven’t read, as a count at the end of its row (a dot on a favorite), kept current in the background. To see the count and the notifications from any GitHub page, turn on “Advanced: use your session on github.com” for GitHub in Settings › Plugins; without it, the tab shows a dot when something is unread.",
+     "glyph": "bell"
+    },
+    {
+     "title": "Settings › Plugins",
+     "text": "Every live folder and tab preview plugin in one place, with the sites each one reads, its own settings, its source, and Install and Remove.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Claude can make plugins",
+     "text": "With “Let Claude make plugins” on in Settings › Claude, right-click a tab and choose Make a Preview for…, or describe a live folder to Claude. It looks at the page, tests the plugin on your tab, and asks before saving it; you can undo it in the chat.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Development mode, for web developers",
+     "text": "Press Ctrl+Shift+D on a site you’re working on (or use its switch in the site information popup, the command bar, or Settings › Development Mode). On that site, reload always skips the cache, a bar above the page shows the full address (which you can edit) with buttons for the Console, the Network panel, picking an element and copying the address, and the Network panel lists the requests made before DevTools opened.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Fixed: saving a key for OpenAI or another provider no longer erases your Anthropic key, endpoint and model.",
+     "glyph": "bug"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a call could stay out of picture-in-picture when you left its tab right after a video tile turned.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "Fixed: menus in the Share sheet closed as soon as they opened.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261121.1035",
+   "channel": "canary",
+   "date": "2026-11-21",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Share spaces, folders and easels with other people",
+     "text": "Right-click a pinned folder and choose Share…, choose Share space… in a space’s menu, or Share Easel… on an easel’s tab. Invite people as editors or viewers with a link (it can expire or be limited to a number of people), or by email on a server with company sign-in. Everyone sees the same tabs and boards, end-to-end encrypted: the sync server can’t read them. Opening an invite link in Compass shows what it is and lets you pick the space to put it in.",
+     "glyph": "share"
+    },
+    {
+     "title": "Company sign-in for sync servers",
+     "text": "A self-hosted sync server can ask for a sign-in with your company’s identity provider (OIDC). Compass shows “Sign in to … to sync” and a code to check, and remembers the sign-in for the chain. Servers without it work as before.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Install a .crx from its developer",
+     "text": "With Developer mode on in chrome://extensions, a .crx opened from a link installs like one dropped on that page (uBlock Origin’s GitHub builds, for example). With Developer mode off, the message now says to turn it on.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a new profile could stay at “Starting…” forever when syncing with a server that lists its allowed chains.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.2050",
+   "channel": "beta",
+   "date": "2026-11-20",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Easels",
+     "text": "Boards of notes, shapes, drawings, images, link cards and captures of pages, in the sidebar like a tab. Make one with the Pinned header’s easel button or “New Easel” in the command bar. “Capture to Easel” (the command bar or a page’s right-click menu) lets you drag over part of a page and add it to a board; Refresh on a capture takes it again. Easels sync with your other devices.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Manifest V2 extensions keep working",
+     "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "Remove a device from sync",
+     "text": "Settings → Sync, Remove next to a device. It stops syncing and leaves your list; what’s on it stays there, and it can join again with a pairing code.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a device that left sync and joined again came back with its old identity.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.0052",
+   "channel": "canary",
+   "date": "2026-11-20",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Easels",
+     "text": "Boards of notes, shapes, drawings, images, link cards and captures of pages, in the sidebar like a tab. Make one with the Pinned header’s easel button or “New Easel” in the command bar. “Capture to Easel” (the command bar or a page’s right-click menu) lets you drag over part of a page and add it to a board; Refresh on a capture takes it again. Easels sync with your other devices.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Manifest V2 extensions keep working",
+     "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
+     "glyph": "puzzle"
+    }
+   ]
+  },
+  {
+   "version": "20261117.2058",
+   "channel": "canary",
+   "date": "2026-11-17",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Share a Boost",
+     "text": "Share on a Boost in Settings → Boosts copies a link or saves a .compassboost file. Opening a Boost link, or Import… with a file, shows its name, site and all its code before you add it; it’s added as a new Boost marked Shared and never replaces one of yours. Anyone without Compass sees the Boost’s code on compassbrowser.org.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261115.2323",
+   "channel": "canary",
+   "date": "2026-11-15",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Boosts",
+     "text": "Your own CSS and JavaScript for a site, applied every time you visit it. Make one in Settings → Boosts or with “Boost this site” in the command bar, or ask Claude to make one (turn on “Let Claude make Boosts” in Claude’s settings first). Claude saves style changes straight away with an Undo; any JavaScript waits for your approval, showing you the code. Boosts sync with your other devices.",
+     "glyph": "folder"
+    }
+   ]
+  },
+  {
+   "version": "20261115.2121",
+   "channel": "canary",
+   "date": "2026-11-15",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Fixed.",
+     "text": "Switching to a space could crash Compass after its idle tabs had been archived, or after sync or Claude removed one of its tabs, while that space wasn't on screen.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261115.1718",
+   "channel": "canary",
+   "date": "2026-11-15",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Import from Arc on Windows.",
+     "text": "Arc for Windows now shows up in Import from Another Browser and at first run: its spaces, pinned tabs, folders and favorites, plus its profile with history, cookies and passwords, as on the Mac. Arc needs to be closed while it copies; the page offers to quit it.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261115.0731",
+   "channel": "canary",
+   "date": "2026-11-15",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Links from other apps go to a space",
+     "text": "(Settings → Links from Other Apps): pick a space for a site, and links to it opened from other apps open there instead of in a little window. Make a rule from the little window's space menu (\"Always Open … in\") or with \"Route this site to space…\" in the command bar. Rules sync.",
+     "glyph": "share"
+    },
+    {
+     "title": "Fixed.",
+     "text": "In dark mode, the model menu in the Claude panel and the menus in the sidebar (archive delay, profile, live folders) opened white with unreadable light text. They're dark now.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261115.0451",
+   "channel": "canary",
+   "date": "2026-11-15",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Reader mode.",
+     "text": "On a page that reads as an article, a Reader button in the address area shows just the article in clean type, in the same tab, with your choice of font, size and theme. Esc or the button again goes back. Also in the command bar (\"Reader Mode\").",
+     "glyph": "settings"
+    },
+    {
+     "title": "Import from Another Browser",
+     "text": "Replaces Import from Arc (Settings, the command bar and first run): Chrome, Edge, Brave, Vivaldi, Dia, Firefox and Zen. Each profile becomes a new space: bookmarks become pinned tabs, open tabs land in Today, and history comes along; passwords too from Chrome, Edge, Brave and Vivaldi.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "The browser is now compass.exe. Older installs, taskbar pins and shortcuts keep working, and Compass stays your default browser.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "Compass for Windows is now signed: the installers and the browser carry a verified publisher, so SmartScreen and password managers can tell it's genuine.",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
+   "version": "20261114.2330",
+   "channel": "canary",
+   "date": "2026-11-14",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Fixed.",
+     "text": "In picture in picture, the bottom row (timeline, live badge, mute, captions) was drawn at the top of the window over Back to Tab and Close on most videos and live streams. It's at the bottom again, as far from the edge as the top row.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261114.2121",
+   "channel": "canary",
+   "date": "2026-11-14",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Tidy Today",
+     "text": "(Settings → Claude → Tidy Today, off by default, with its own model): \"Tidy\" in Today's header, or Tidy Today in the command bar, has Claude group loose tabs into a few named folders. One Undo puts everything back. Claude sees only the tabs' titles and sites.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Shorter tab titles",
+     "text": "(Settings → Claude → Shorter Tab Titles, off by default): long titles like \"Pull request #123 · org/repo · GitHub\" read as short ones in the sidebar. Hover cards and the window keep the full title, and names you give tabs always win.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Ask Claude from the command bar",
+     "text": "(Settings → Claude → Answer Questions in the Command Bar, off by default): type a question and the answer appears right under it; Continue in Chat picks it up in the Claude panel.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Every command in the command bar has its own icon.",
+     "glyph": "search"
+    }
+   ]
+  },
+  {
+   "version": "20261114.1708",
+   "channel": "canary",
+   "date": "2026-11-14",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Claude names your link folders",
+     "text": "(Settings → Claude → Name Link Folders, off by default, with its own model choice): when links you open from a page gather in a folder, Claude gives it a short name from the tabs' titles, and renames it as it grows. Rename a folder yourself and Claude leaves it alone; \"Undo Name\" and \"Suggest a Name\" are in the folder's menu.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Incognito windows have no Pinned section",
+     "text": "Pinned tabs are for keeping, and incognito keeps nothing, so Today starts at the top.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "Double click the sidebar's edge to put it back to its usual width. It no longer gets narrower than its contents fit.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261114.1044",
+   "channel": "canary",
+   "date": "2026-11-14",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "A rebuild of 20261114.0036, with the same features.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
+   "version": "20261114.0036",
+   "channel": "canary",
+   "date": "2026-11-14",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Spaces that don't sync",
+     "text": "In a space's menu, turn off \"Sync to your other devices\" to keep it, and its tabs, on this PC only, or make one with \"New space on this device\" in the command bar. A dot on the space's button in the switcher marks it.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Claude through a gateway",
+     "text": "Or custom endpoint no longer fails with \"A maximum of 4 blocks with cache_control\".",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Larger icons on the Pinned and Today headers.",
+     "glyph": "folder"
+    }
+   ]
+  },
+  {
+   "version": "20261113.2308",
+   "channel": "canary",
+   "date": "2026-11-13",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Claude's developer tools",
+     "text": "(Settings → Claude, off by default): Claude can look at a page's network requests, elements and styles, storage and performance, and emulate devices and slow networks. Changes to cookies or storage ask you first.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Picture in picture: the controls at the bottom stay inside the window on videos with no next track, such as YouTube's.",
+     "glyph": "pip"
+    }
+   ]
+  },
+  {
+   "version": "20261113.2136",
+   "channel": "canary",
+   "date": "2026-11-13",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Claude and files.",
+     "text": "In Claude's settings, Files lets Claude save files (into Downloads or a folder you choose) or work in one folder, listing, reading and writing files there. Each save or change asks you first: Allow, Allow for This Chat, or Deny. In Claude Code mode with a folder, Claude Code can also use its own tools there, asking the same way.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Picture in picture: click-through (Shift+Alt+P) stays on, for the next videos and after a restart, until you turn it off.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "Undocked developer tools open as a window only, not as a tab in the space.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261112.2031",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "A model menu",
+     "text": "In the Claude chat's header: pick another model and the conversation goes on with it.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "A simpler app menu: no profile row, tab groups, Search Tabs or Your Devices, which spaces, folders and the command bar take care of.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "Compass's logo in place of Chrome's in Settings, Safety Hub and the certificate manager, and no more gap where its ribbons cross.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261112.1907",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "Settings no longer have an On Startup section: the sidebar brings your spaces and tabs back by itself.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261112.1200",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "Web pages follow the system's light or dark mode, not your space's.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261112.0852",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Tab in the command bar",
+     "text": "Takes the inline completion so you can keep typing; with no completion, it fills the field with the selected search suggestion.",
+     "glyph": "search"
+    }
+   ]
+  },
+  {
+   "version": "20261112.0215",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "Claude's chat keeps its conversation when the panel is closed and opened again.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Switching spaces in the sidebar is smoother, especially on slower PCs: Compass redraws much less while the spaces slide.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261112.0040",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "A rebuild of 20261111.2035, with the same features.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
+   "version": "20261111.2035",
+   "channel": "canary",
+   "date": "2026-11-11",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Chromium 157.",
+     "text": "",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Claude memory.",
+     "text": "Claude can save short facts about you (preferences, what you work on) and uses them in later chats. Each save shows in the chat with Undo, and Settings lists them to edit, delete or add, with switches to turn memory or saving off. Memories sync with your other devices.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Live folder plugins of your own: put them in the Compass Plugins folder (Open Plugins Folder takes you there).",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "New Live Folder has its own icon, a folder with a bolt, beside New Folder.",
+     "glyph": "folder"
+    }
+   ]
+  }
+ ]
+}

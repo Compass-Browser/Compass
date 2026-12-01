@@ -182,6 +182,8 @@ export function getHtml(this: CompassSidebarAppElement) {
     </div>` : nothing}
 </div>
 <compass-update-notice .ready="${this.updateReady_}"></compass-update-notice>
+<compass-whats-new-notice .lead="${this.whatsNewLead_}">
+</compass-whats-new-notice>
 <compass-now-playing .items="${this.nowPlaying_}"></compass-now-playing>
 <div id="spaces" role="tablist" aria-label="${i18n('sidebarSpaces')}">
   ${repeat(this.spaces_, (space: Space) => space.id, (space: Space) => html`

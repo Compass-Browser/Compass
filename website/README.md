@@ -7,7 +7,9 @@ feeds; prereleases are left out, so it's the stable Flatpak branch's), the priva
 app's Settings), and a changelog for each platform in `changelog/`
 (`/changelog/mac`, `/changelog/windows`, `/changelog/linux`,
 `/changelog/ios`), written by hand
-for each release, and `/boost` (`boost.html`), which shows a shared Boost from
+for each release (after editing a desktop one, run
+`python3 tools/website/changelog_json.py`: Compass reads the `.json` it
+writes for What's new, docs/design/whats-new.md), and `/boost` (`boost.html`), which shows a shared Boost from
 its link (docs/design/boosts.md, "Sharing") without sending it anywhere,
 and `/join` (`join.html`), which shows what a sharing invitation is (name,
 kind, server; never its secrets) and hands it to Compass (`compass://join#`).

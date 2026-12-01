@@ -13,6 +13,7 @@ import {i18n, i18nF, i18nPlural} from './i18n.js';
 import './node.js';
 import './now_playing.js';
 import './update_notice.js';
+import './whats_new_notice.js';
 import type {CompassSidebarPreviewElement} from './preview.js';
 import './preview.js';
 import type {SpaceSymbol} from './space_icons.js';
@@ -175,6 +176,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       activeSpaceId_: {type: String},
       nowPlaying_: {type: Array},
       updateReady_: {type: Boolean},
+      whatsNewLead_: {type: String},
       previews_: {type: Array},
       tidyAvailable_: {type: Boolean},
       tidyBusy_: {type: Boolean},
@@ -206,6 +208,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   // The "update ready" card above them (docs/design/sidebar.md, "Update
   // ready").
   protected accessor updateReady_: boolean = false;
+  // The "Compass updated" card's line, or null when it doesn't show.
+  protected accessor whatsNewLead_: string|null = null;
   // Tidy Today (docs/design/ai-sidebar.md): offered in Today's header, and
   // waiting for Claude.
   protected accessor tidyAvailable_: boolean = false;
@@ -341,6 +345,8 @@ export class CompassSidebarAppElement extends CrLitElement {
           (items: NowPlaying[]) => this.nowPlaying_ = items),
       router.setUpdateReady.addListener(
           (ready: boolean) => this.updateReady_ = ready),
+      router.setWhatsNew.addListener(
+          (lead: string|null) => this.whatsNewLead_ = lead),
       router.swipe.addListener(this.onSwipe_.bind(this)),
       router.startRename.addListener((id: string) => {
         this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);

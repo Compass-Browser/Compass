@@ -1,0 +1,71 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# What's new after an update (docs/design/whats-new.md): the release notes,
+# the version the user saw, and the fetch. The card is the sidebar's
+# (//compass/browser/ui), the page compass://whats-new
+# (//compass/browser/ui/webui/whats_new).
+
+# The notes file and which releases to show: no browser dependencies, so
+# the unit tests need none.
+source_set("notes") {
+  sources = [
+    "whats_new_notes.cc",
+    "whats_new_notes.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+}
+
+source_set("whats_new") {
+  sources = [
+    "whats_new.cc",
+    "whats_new.h",
+  ]
+  public_deps = [
+    ":notes",
+    "//base",
+  ]
+  deps = [
+    "//chrome/browser:browser_process",
+    "//compass/browser/updates:hooks",
+    "//components/prefs",
+    "//net",
+    "//net/traffic_annotation",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "whats_new_notes_unittest.cc" ]
+  deps = [
+    ":notes",
+    "//base",
+    "//testing/gtest",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "whats_new_browsertest.cc" ]
+  deps = [
+    ":whats_new",
+    "//base",
+    "//base/test:test_support",
+    "//chrome/browser",
+    "//chrome/browser:browser_process",
+    "//chrome/test:test_support",
+    "//compass/browser/updates:hooks",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//testing/gtest",
+  ]
+}

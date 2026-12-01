@@ -32,6 +32,7 @@
 #include "compass/browser/ui/live_folders/live_folder_service.h"
 #include "compass/browser/ui/live_folders/tab_preview_service.h"
 #include "compass/browser/ui/webui/sidebar/sidebar.mojom.h"
+#include "compass/browser/whats_new/whats_new.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -77,6 +78,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
                            public TodayTidier::Observer,
                            public rooms::RoomService::Observer,
                            public TabPreviewService::Observer,
+                           public whats_new::WhatsNew::Observer,
                            public TabStripModelObserver {
  public:
   // What the entries' context menus offer (docs/design/sidebar.md, "Context
@@ -239,6 +241,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void ActOnNowPlaying(const std::string& id,
                        sidebar::mojom::NowPlayingAction action) override;
   void ActOnUpdateNotice(sidebar::mojom::UpdateNoticeAction action) override;
+  void ActOnWhatsNewNotice(
+      sidebar::mojom::WhatsNewNoticeAction action) override;
   void EditLiveFolder(const std::optional<std::string>& parent_id,
                       const std::optional<std::string>& folder_id,
                       int32_t x,
@@ -321,6 +325,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // TabPreviewService::Observer:
   void OnTabCountsChanged() override;
 
+  // whats_new::WhatsNew::Observer:
+  void OnWhatsNewChanged() override;
+
   // TabStripModelObserver:
   void OnTabStripModelChanged(
       TabStripModel* tab_strip_model,
@@ -364,6 +371,10 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
       const GURL& url);
   void SendNowPlaying();
   void SendUpdateReady();
+  // The "Compass updated" card (docs/design/whats-new.md).
+  void SendWhatsNew();
+  // Both cards, which follow the same switch on the About page.
+  void SendUpdateCards();
   // Whether Today's header offers Tidy, and whether one is on its way
   // (Page.TidyChanged()); sent when it changed, or with |force|.
   void SendTidyState(bool force = false);
@@ -432,6 +443,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   std::unique_ptr<NowPlayingTracker> now_playing_;
   // The "update ready" card. Only with a page, as the now playing widgets.
   std::unique_ptr<UpdateNotice> update_notice_;
+  // The "Compass updated" card's news. Only with a page, as above.
+  base::ScopedObservation<whats_new::WhatsNew, whats_new::WhatsNew::Observer>
+      whats_new_observation_{this};
   mojo::Receiver<sidebar::mojom::PageHandler> receiver_;
   mojo::Remote<sidebar::mojom::Page> page_;
 

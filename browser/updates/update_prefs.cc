@@ -4,6 +4,8 @@
 
 #include "compass/browser/updates/update_prefs.h"
 
+#include <string>
+
 #include "compass/browser/updates/update_hooks.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
@@ -13,6 +15,7 @@ namespace compass::updates {
 void RegisterUpdatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(kUpdateChannelPref, kChannelStable);
   registry->RegisterBooleanPref(kUpdateSidebarNoticePref, true);
+  registry->RegisterStringPref(kWhatsNewSeenVersionPref, std::string());
 }
 
 std::string_view UpdateChannel(const PrefService& local_state) {

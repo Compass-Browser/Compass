@@ -1,0 +1,48 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// compass://whats-new: what's new since the version the user last saw
+// (docs/design/whats-new.md). The notes are the changelog's, in English.
+module compass.whats_new.mojom;
+
+struct Item {
+  // Empty for an item without one (a fix, a footnote).
+  string title;
+  string text;
+  // Its card's icon (resources/sidebar/whats_new/glyphs.ts); may be empty
+  // or unknown, which draws a sparkle.
+  string glyph;
+};
+
+struct Release {
+  // "YYYYMMDD.HHMM".
+  string version;
+  // "stable", "beta", "canary" or empty.
+  string channel;
+  // ISO ("2026-12-01") or empty.
+  string date;
+  string chromium;
+  // Empty for a release without one.
+  string lead;
+  array<Item> items;
+};
+
+struct Notes {
+  // The version seen before this one, or empty when the page shows just the
+  // running release.
+  string from_version;
+  // The running version; empty in dev builds.
+  string to_version;
+  // Newest first; never empty.
+  array<Release> releases;
+  // This platform's changelog on compassbrowser.org.
+  string changelog_url;
+};
+
+interface PageHandler {
+  // What to show, or null when the notes couldn't be fetched (offline, or
+  // none for this platform yet). Marks the running version seen, which
+  // hides the sidebar's card.
+  GetNotes() => (Notes? notes);
+};

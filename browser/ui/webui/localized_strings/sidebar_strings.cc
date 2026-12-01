@@ -386,6 +386,21 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
       {"updateNoticeDetail", IDS_COMPASS_UPDATE_NOTICE_DETAIL},
       {"updateNoticeRelaunch", IDS_COMPASS_UPDATE_NOTICE_RELAUNCH},
       {"updateNoticeTitle", IDS_COMPASS_UPDATE_NOTICE_TITLE},
+      {"whatsNewChangelogLink", IDS_COMPASS_WHATS_NEW_CHANGELOG_LINK},
+      {"whatsNewChangelogText", IDS_COMPASS_WHATS_NEW_CHANGELOG_TEXT},
+      {"whatsNewEarlier", IDS_COMPASS_WHATS_NEW_EARLIER},
+      {"whatsNewEnglishOnly", IDS_COMPASS_WHATS_NEW_ENGLISH_ONLY},
+      {"whatsNewFailed", IDS_COMPASS_WHATS_NEW_FAILED},
+      {"whatsNewLoading", IDS_COMPASS_WHATS_NEW_LOADING},
+      {"whatsNewNoticeOpen", IDS_COMPASS_WHATS_NEW_NOTICE_OPEN},
+      {"whatsNewNoticeTitle", IDS_COMPASS_WHATS_NEW_NOTICE_TITLE},
+      {"whatsNewReleaseNoun", IDS_COMPASS_WHATS_NEW_RELEASE_NOUN},
+      {"whatsNewRetry", IDS_COMPASS_WHATS_NEW_RETRY},
+      {"whatsNewRouteFrom", IDS_COMPASS_WHATS_NEW_ROUTE_FROM},
+      {"whatsNewRouteTo", IDS_COMPASS_WHATS_NEW_ROUTE_TO},
+      {"whatsNewThingNoun", IDS_COMPASS_WHATS_NEW_THING_NOUN},
+      {"whatsNewThisRelease", IDS_COMPASS_WHATS_NEW_THIS_RELEASE},
+      {"whatsNewTitle", IDS_COMPASS_WHATS_NEW_TITLE},
   };
   source->AddLocalizedStrings(kStrings);
 }

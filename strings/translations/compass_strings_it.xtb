@@ -39,6 +39,7 @@
 <translation id="1179882107795523482">I suoi spazi erano già stati importati, quindi sono stati lasciati come sono.</translation>
 <translation id="1181037720776840403">Rimuovi</translation>
 <translation id="1181868765053426526">{COUNT, plural, =1 {1 profilo} other {# profili}}</translation>
+<translation id="1191145393997856636">Eri qui</translation>
 <translation id="1193972071438901729">Rimuovi il monitoraggio dai link copiati</translation>
 <translation id="1196284192395670363">Chiunque abbia il link può unirsi finché non scade o non lo revochi.</translation>
 <translation id="1196959502276349371">Versione <ph name="VERSION"/></translation>
@@ -487,6 +488,7 @@
 <translation id="3265379944599537644">Nuove notifiche</translation>
 <translation id="3265952351790188445">Verrà inviato dopo questa risposta</translation>
 <translation id="3270158248163421982">Lettura della pagina</translation>
+<translation id="3284089947686933914">Sei qui</translation>
 <translation id="3286968477150636225">non scade mai</translation>
 <translation id="330005531863250919">Ora Compass può usare il tuo piano ChatGPT. Puoi chiudere questa scheda.</translation>
 <translation id="3308012418169790893">URL di base</translation>
@@ -563,6 +565,7 @@
 <translation id="3686225439406983871">Facoltativo.</translation>
 <translation id="3691089693793767375">{COUNT, plural, =1 {1 scheda, in Oggi} other {# schede, in Oggi}}</translation>
 <translation id="3693482992786874836">Il numero della carta non è valido.</translation>
+<translation id="3712966523643024813">Novità</translation>
 <translation id="3729098248702596793">Consenti sempre a <ph name="APP_NAME"/> in questo profilo</translation>
 <translation id="3736346258142020543">Senza un account Google non è possibile verificare online se sono comparse in una violazione dei dati.</translation>
 <translation id="3744111561329211289">Sincronizzazione in background</translation>
@@ -600,6 +603,7 @@
 <translation id="3895389602475075402">Lettura del testo della pagina</translation>
 <translation id="3897110455190554242">È il nome che vedono le persone con cui condividi, a meno che non sia l’accesso della tua azienda a fornirlo.</translation>
 <translation id="3905637528818647466">Inserisci l’indirizzo completo dell’elenco, che inizia con https://</translation>
+<translation id="392022937632389725">Compass aggiornato</translation>
 <translation id="3921510379912723893">Usa Download</translation>
 <translation id="3922692779250540580">Modalità sviluppatore per questo sito</translation>
 <translation id="3926623749894509368">Impossibile leggere la chiave di sincronizzazione di questo dispositivo. Esci dalla sincronizzazione e unisciti di nuovo.</translation>
@@ -701,6 +705,7 @@
 <translation id="443008484043213881">Strumenti</translation>
 <translation id="4434045419905280838">Popup e reindirizzamenti</translation>
 <translation id="4436201444922652535">Link</translation>
+<translation id="4437110788169177977">Questa versione</translation>
 <translation id="4437777949216859852">Scorciatoie da tastiera per i comandi di Compass.</translation>
 <translation id="4437879751057074691">Proponi di salvare password e passkey</translation>
 <translation id="4439431255788160657">Queste funzioni richiedono una chiave API (o quella di un gateway) qui sopra, oppure Apple Intelligence. La modalità Claude Code non le supporta ancora.</translation>
@@ -847,6 +852,7 @@
 <translation id="5136817939504016109">Colore principale</translation>
 <translation id="5138778502390120702">Non hai autorizzato Compass a usare ChatGPT.</translation>
 <translation id="5140483179851619254">Usa invece un token API</translation>
+<translation id="5145727558623323581">Caricamento delle note di rilascio…</translation>
 <translation id="5154917547274118687">Memoria</translation>
 <translation id="5157232177709630894">Compilazione in <ph name="POINT"/></translation>
 <translation id="5158379787760635260">Podcast</translation>
@@ -960,6 +966,7 @@
 <translation id="5758439415490014533">Ancora nessuna ricerca sui siti. I siti in cui effettui ricerche vengono aggiunti qui.</translation>
 <translation id="5763493261071747955">L’acquisizione è stata eliminata.</translation>
 <translation id="5763953127557830538">Animali e natura</translation>
+<translation id="5764568225109335403">Le note di rilascio sono in inglese.</translation>
 <translation id="5768145240728819246">Usare gli strumenti per sviluppatori</translation>
 <translation id="57707952022152662">Reimpostare la sincronizzazione?</translation>
 <translation id="577327212967415802">È stato copiato, ma non è stato possibile aprire il nuovo profilo.</translation>
@@ -1194,10 +1201,12 @@
 <translation id="6846742603378508456">Puntamento in <ph name="POINT"/></translation>
 <translation id="6851457456196773884">Non aggiunto.</translation>
 <translation id="6853250344468412131">Authorization: Bearer (gateway)</translation>
+<translation id="6853709724559807714">Altre novità dalla tua ultima versione</translation>
 <translation id="6856135844421956020">Fai clic su una scorciatoia, poi premi i tasti che vuoi. Esc annulla, Canc la lascia senza scorciatoia.</translation>
 <translation id="6865059195526588487">Estensioni e download nelle informazioni sul sito</translation>
 <translation id="6865313869410766144">Dati della compilazione automatica</translation>
 <translation id="6868206169573555318">Riavvia per aggiornare</translation>
+<translation id="6870504851588943048">Impossibile caricare le note di rilascio. Controlla la connessione e riprova.</translation>
 <translation id="6871388638506828478">Nome di <ph name="PROFILE_NAME"/></translation>
 <translation id="6872211735032933248">Questo server non accetta inviti.</translation>
 <translation id="6873245127876752897">Password, carte e indirizzi che Compass compila per te.</translation>
@@ -1341,6 +1350,7 @@
 <translation id="7536815228183532290">Accesso eseguito come <ph name="EMAIL"/></translation>
 <translation id="7545784002486079427">Eliminazione di un ricordo</translation>
 <translation id="7548295153675666409">Chiedi ai siti di non monitorarti</translation>
+<translation id="7551887455303282491">{COUNT, plural, =1 {novità} other {novità}}</translation>
 <translation id="7554791636758816595">Nuova scheda</translation>
 <translation id="7561196759112975576">Sempre</translation>
 <translation id="7563346045159503571">Plug-in <ph name="PLUGIN"/> aggiornato</translation>
@@ -1504,6 +1514,7 @@
 <translation id="8268597460038610895">Ricerca di aggiornamenti in corso…</translation>
 <translation id="8275038454117074363">Importa</translation>
 <translation id="8275374125384859332">Libera la memoria occupata dalle schede che non usi da un po’.</translation>
+<translation id="8281614478206966466">Novità di Compass</translation>
 <translation id="8290530410213615062">Impossibile acquisire questa pagina.</translation>
 <translation id="8298695361254434964">Nuovo spazio</translation>
 <translation id="830247782007612376">Invita altre persone in questo Easel. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografato end-to-end: il tuo server di sincronizzazione non può leggerlo.</translation>
@@ -1516,6 +1527,7 @@
 <translation id="8341676022749656704">Il tuo server non è nell’account Cloudflare con cui hai eseguito l’accesso. Accedi con l’account in cui è stato configurato.</translation>
 <translation id="8350528915702776841">Sottotitoli per audio e video in inglese.</translation>
 <translation id="8351360009969548307">Le cartelle live vanno tra le Fissate.</translation>
+<translation id="8351794942980758798">{COUNT, plural, =1 {versione} other {versioni}}</translation>
 <translation id="8355868920847152686">Compass controlla automaticamente la presenza di aggiornamenti.</translation>
 <translation id="8361063900365781893">Le chat e le richieste della barra laterale vengono inviate a Google, secondo i termini dell’API Gemini, anziché ad Anthropic.</translation>
 <translation id="8361561710528318587">Porta sullo sfondo</translation>
@@ -1523,6 +1535,7 @@
 <translation id="8363277452449582220">Oceano</translation>
 <translation id="8364128140894476573">Usa un URL https:// (http:// solo verso questo computer), senza query.</translation>
 <translation id="8378700355051703741">Consenti all’AI di usare l’intero browser</translation>
+<translation id="8379402577559514411">Tutte le versioni, con tutti i dettagli, sono nel registro delle modifiche.</translation>
 <translation id="8381271682459941874"><ph name="NAME"/> · invito inviato</translation>
 <translation id="8385500265431723580">Grana</translation>
 <translation id="8390458944898117985">Configura e avvia la sincronizzazione</translation>
@@ -1653,6 +1666,7 @@
 <translation id="9038940927403120310">Attiva o disattiva schermo intero</translation>
 <translation id="9042392629331729113">Smetterà di sincronizzarsi sul tuo server entro un minuto. I suoi dati restano sui suoi dispositivi. Puoi invitare di nuovo questa persona.</translation>
 <translation id="9048450944153000477">Disattivata</translation>
+<translation id="9049053975478547443">Registro completo delle modifiche</translation>
 <translation id="9052940263575499111">Consente di usare come chiave un token di <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/> (sk-ant-oat…), che usa il tuo abbonamento a Claude. Compass lo invia come fa Claude Code, dichiarando di essere Claude Code. Anthropic non offre questi token per altre app: possono smettere di funzionare in qualsiasi momento e usarli così potrebbe violare i termini del tuo abbonamento. Se l’opzione è disattivata, un token di questo tipo viene rifiutato.</translation>
 <translation id="9056518516891761955">Te l’ha inviato una persona che gestisce un server di sincronizzazione Compass. Avrai una tua catena di sincronizzazione sul suo server, ma non potrà leggere i tuoi dati.</translation>
 <translation id="9065203028668620118">Modifica</translation>

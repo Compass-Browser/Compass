@@ -1053,6 +1053,8 @@ ready", and a Relaunch button (docs/design/updates.md).
   card shows. The page side is `compass-update-notice`
   (`update_notice.ts`).
 - Tests: `UpdateNoticeBrowserTest.*`.
+- After the relaunch, the "Compass updated" card takes over, under it:
+  docs/design/whats-new.md.
 
 ## Folder collapse state
 

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 4503ab6e3466f8ef43bbc21c151d2724cdb19ace..a2fb73e0d37fe020e82442ca467ab84e3d423e5b 100644
+index 4503ab6e3466f8ef43bbc21c151d2724cdb19ace..a2d20387cdcbda8c8151d2db86712040fa0a608c 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -4,6 +4,9 @@
@@ -21,11 +21,14 @@ index 4503ab6e3466f8ef43bbc21c151d2724cdb19ace..a2fb73e0d37fe020e82442ca467ab84e
  #else  // BUILDFLAG(IS_ANDROID)
  #if !BUILDFLAG(IS_CHROMEOS)
    map.AddWebUIConfig(std::make_unique<AppHomeUIConfig>());
-@@ -415,6 +420,7 @@ void RegisterChromeWebUIConfigs() {
-   map.AddWebUIConfig(std::make_unique<tabs::TabGroupHomeUIConfig>());
-   map.AddWebUIConfig(std::make_unique<TabSearchUIConfig>());
-   map.AddWebUIConfig(std::make_unique<TabsFromOtherDevicesUIConfig>());
+@@ -531,4 +536,10 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<skills::SkillsUIConfig>());
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
+         // BUILDFLAG(IS_CHROMEOS)
++
++#if !BUILDFLAG(IS_ANDROID)
++  // Compass's pages, last, so they can replace upstream's (bookmarks,
++  // whats-new).
 +  compass::RegisterWebUIConfigs(map);
-   map.AddWebUIConfig(std::make_unique<TermsUIConfig>());
-   map.AddWebUIConfig(std::make_unique<UserEducationInternalsUIConfig>());
-   map.AddWebUIConfig(std::make_unique<WebAppInternalsUIConfig>());
++#endif  // !BUILDFLAG(IS_ANDROID)
+ }
