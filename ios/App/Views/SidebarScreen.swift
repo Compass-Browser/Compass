@@ -30,6 +30,12 @@ struct SidebarScreen: View {
       if let rooms = RoomsModel.shared.manager, !rooms.notices.isEmpty || !rooms.invitations.isEmpty {
         RoomBanners(rooms: rooms).padding(.bottom, 6)
       }
+      // After an update: what's new (WhatsNewView.swift).
+      if let lead = app.services.whatsNew.notice {
+        WhatsNewNotice(lead: lead)
+          .padding(.bottom, 6)
+          .transition(.move(edge: .bottom).combined(with: .opacity))
+      }
       bottomBar
     }
     .animation(.easeInOut(duration: 0.25), value: app.selectedSpaceID)

@@ -447,6 +447,8 @@ The phone sets up a free server in the user's own Cloudflare account, joins a fr
   - Debug: `-CompassSettings YES -CompassSyncScreen start|add|recovery|auth|remove|cloudflare|invite|people` (start uses `-CompassServer`; auth asks for Face ID first, as the button), `-CompassPairingAnswer allow|deny` answers 4 s after the request shows.
 - **Start screen.** Settings → On Launch (`StartScreen`, AppModel.swift): **Last Tab** (default: the tab last shown, sidebar down, if it's still open: not closed or archived; else the sidebar) or **Sidebar** (the sidebar over an empty page). The demo (`-CompassDemo`) starts on its Compass Browser tab. The shown tab and space are kept in `UserDefaults` (`LastShownTab`, `LastShownSpace`) as they change; a launch always opens on the space last shown. Tests: `StartScreenTests`.
 
+- **What's New** after an update: a "Compass updated" card in the sidebar and a sheet of the release notes, also in Settings (docs/design/whats-new.md, "iOS").
+
 ### Sidebar
 
 On the iPhone the sidebar is a system sheet over the browser (`.sheet` with `presentationDetents([.medium, .large])` and a drag indicator), not a screen the browser replaces.

@@ -111,6 +111,9 @@ final class AppModel {
   var showingSettings = false
   /// The downloads list, from the Lock Screen's download activity.
   var showingDownloads = false
+  /// The What's New sheet (WhatsNewView), from the sidebar's "Compass
+  /// updated" card or Settings.
+  var showingWhatsNew = false
   /// The page Peek's card shows (Peek.swift).
   var peek: Peek?
   /// Tabs in Reader (Reader.swift), by tab ID: shown while the tab is,
@@ -336,6 +339,14 @@ final class AppModel {
         selectedSpaceID = store.incognito.id
         open(url)
       }
+      //   -CompassWhatsNew YES: open the What's New sheet (with
+      //   -CompassWhatsNewVersion and -CompassWhatsNewNotes, WhatsNewModel).
+      if defaults.bool(forKey: "CompassWhatsNew") {
+        Task { [weak self] in
+          try? await Task.sleep(for: .milliseconds(1500))
+          self?.showingWhatsNew = true
+        }
+      }
       //   -CompassClaude YES: open the Claude sheet.
       if defaults.bool(forKey: "CompassClaude") {
         Task { [weak self] in
@@ -448,6 +459,7 @@ final class AppModel {
     showingSettings = false
     showingSiteSettings = false
     showingDownloads = false
+    showingWhatsNew = false
   }
 
   var selectedSpace: Space? {

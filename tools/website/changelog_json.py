@@ -2,14 +2,15 @@
 # Copyright 2026 The Compass Authors
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Writes the desktop changelogs' release notes as JSON, for What's new.
+"""Writes the changelogs' release notes as JSON, for What's new.
 
 website/changelog/<platform>.html is written by hand for each release. This
 reads its <article>s and writes website/changelog/<platform>.json beside it,
 which Compass fetches after an update for its "Compass updated" card and
-compass://whats-new (docs/design/whats-new.md). Run it after editing a
-changelog; tools/tests/test_changelog_json.py fails while a JSON file is
-behind its page.
+compass://whats-new, or on iOS its What's New sheet
+(docs/design/whats-new.md). Run it after editing a changelog;
+tools/tests/test_changelog_json.py fails while a JSON file is behind its
+page.
 
   python3 tools/website/changelog_json.py          # writes them
   python3 tools/website/changelog_json.py --check  # exits 1 if one is stale
@@ -37,7 +38,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CHANGELOG_DIR = ROOT / 'website' / 'changelog'
-PLATFORMS = ('mac', 'windows', 'linux')
+# Android has no What's new yet.
+PLATFORMS = ('mac', 'windows', 'linux', 'ios')
 
 # Enough for anyone a few weeks behind, small enough to fetch at startup.
 MAX_RELEASES = 40
@@ -237,7 +239,7 @@ def render(platform, releases):
 
 
 def expected_files(changelog_dir=CHANGELOG_DIR):
-  """{json path: its content} for every desktop platform."""
+  """{json path: its content} for every platform in PLATFORMS."""
   files = {}
   for platform in PLATFORMS:
     page = (changelog_dir / f'{platform}.html').read_text(encoding='utf-8')

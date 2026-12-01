@@ -1,0 +1,610 @@
+{
+ "platform": "ios",
+ "releases": [
+  {
+   "version": "20261130.1909",
+   "channel": "beta",
+   "date": "2026-11-30",
+   "chromium": "",
+   "lead": "Tree-style tabs, and installing extensions from the Chrome Web Store.",
+   "items": [
+    {
+     "title": "Tree-style tabs",
+     "text": "Links you open in the background from a Today tab go under it, as on the desktop. Dragging the tab drags its links along; closing it closes them too, and Undo brings the whole tree back.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Add to Compass in the store",
+     "text": "On an extension's page in the Chrome Web Store, the store's own button now says Add to Compass (on an iPad it said Add to Desktop and did nothing).",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "Fixes",
+     "text": "Older extensions that ask for an always-running background now start, and a crash in the background when a sync ran out of time is gone.",
+     "glyph": "ai"
+    }
+   ]
+  },
+  {
+   "version": "20261128.2053",
+   "channel": "beta",
+   "date": "2026-11-28",
+   "chromium": "",
+   "lead": "Translate pages on your iPhone.",
+   "items": [
+    {
+     "title": "Translate button",
+     "text": "On a page in a language you don't read, it shows at the start of the address bar. Tap to translate, tap again for the original; long-press for Translate To, Always Translate and Never Translate. Also in the page menu, the address bar's menu, and ⌘⇧Y.",
+     "glyph": "translate"
+    },
+    {
+     "title": "Compass's models first",
+     "text": "Firefox's open models, 58 languages, downloaded once per language after asking, with a progress ring in the button. Apple's Translation takes the languages Compass doesn't have, or goes first if you choose in Settings › Translation.",
+     "glyph": "translate"
+    }
+   ]
+  },
+  {
+   "version": "20261125.0732",
+   "channel": "beta",
+   "date": "2026-11-25",
+   "chromium": "",
+   "lead": "Your own free sync server, on Cloudflare.",
+   "items": [
+    {
+     "title": "Set up a free sync server",
+     "text": "In Settings › Sync, choose “No Server? Set Up a Free One on Cloudflare”. Sign in with Cloudflare (or paste an API token), and Compass puts a sync server in your own Cloudflare account and starts syncing to it. You choose whether phones get notifications through the Compass push relay.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Invite friends",
+     "text": "“People on Your Server” lists who you invited. Make and share an invite link, remove someone, revoke an unused invite, turn phone notifications on or off, and update the server when a newer version is ready. A friend taps “I Have an Invite” and pastes the link.",
+     "glyph": "bell"
+    }
+   ]
+  },
+  {
+   "version": "20261124.1729",
+   "channel": "beta",
+   "date": "2026-11-24",
+   "chromium": "",
+   "lead": "A fix for the sidebar at half height.",
+   "items": [
+    {
+     "title": "",
+     "text": "With the sidebar at half height, dragging it up to full height or down to close it no longer opens the tab or folder your finger started on.",
+     "glyph": "folder"
+    }
+   ]
+  },
+  {
+   "version": "20261124.1600",
+   "channel": "beta",
+   "date": "2026-11-24",
+   "chromium": "",
+   "lead": "Sync in the background, and smoother swipes on the bar.",
+   "items": [
+    {
+     "title": "Sync in the background",
+     "text": "When another device changes your spaces, passwords or extensions, the sync server can wake Compass to sync, so they’re current when you open it. This needs the latest version of the sync server; iOS decides when to wake the app (at most about every 15 minutes, not in Low Power Mode, not after you force-quit it).",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Settings › Sync says when Background App Refresh is off for Compass, with a button to turn it on.",
+     "glyph": "settings"
+    },
+    {
+     "title": "A new tab from the bar",
+     "text": "Swiping the bar past the newest tab opens a new tab, as in Safari. A swipe up on the bar’s right end brings the new-tab command bar up under your finger.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "No white flash as a swipe lands on a tab.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261124.1447",
+   "channel": "beta",
+   "date": "2026-11-24",
+   "chromium": "",
+   "lead": "Apple Intelligence for the sidebar, and incognito in the tab switcher.",
+   "items": [
+    {
+     "title": "The sidebar on Apple Intelligence",
+     "text": "Settings › AI in the Sidebar › Answer With can send Name Link Folders, Tidy Today and Shorter Tab Titles to the on-device model. No key needed, and nothing leaves the phone. Ask in the command bar stays with your chat provider.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Incognito in the tab switcher",
+     "text": "From an incognito tab it shows only incognito tabs, otherwise only regular ones, with a Tabs / Incognito toggle beside +. While incognito is locked, its side shows the lock instead of the tabs.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "The tab switcher’s + opens a new tab on the side you’re on; hold it for New Tab, New Incognito Tab and New Easel.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Swiping the bar sideways goes through tabs in the tab switcher’s order (most recent first), and the bar is clear Liquid Glass. It fades out as the tab switcher opens.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "The menu’s icons keep their colors with a bright space theme in dark mode.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
+   "version": "20261123.2233",
+   "channel": "beta",
+   "date": "2026-11-23",
+   "chromium": "",
+   "lead": "Actions in the command bar, and a better Claude chat.",
+   "items": [
+    {
+     "title": "Command bar actions",
+     "text": "Type an action’s name, like “settings”, “reader” or “copy link”, and it comes first; Return runs it. Find on Page, Reload, Copy Link, Reader, Pin or Unpin Tab, Development Mode, Tidy Today, Chat with Claude, New Incognito Tab, Reopen Closed Tab, Downloads and Settings.",
+     "glyph": "search"
+    },
+    {
+     "title": "Claude chat",
+     "text": "Replies show headings, lists, code blocks, quotes and tables, and links open in a new tab. Messages you write while Claude replies wait above the field and go one after another.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Sign in with Google",
+     "text": "And other popups that report back to their page now work in every tab.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Development mode",
+     "text": "Starts on for localhost.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "",
+     "text": "Spaces joined on the Mac while an older version was installed now show up after updating.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
+   "version": "20261121.1626",
+   "channel": "beta",
+   "date": "2026-11-21",
+   "chromium": "",
+   "lead": "Development mode, for people who build websites.",
+   "items": [
+    {
+     "title": "Development mode",
+     "text": "Turn it on for a site you’re working on from the page menu, Settings › Development Mode, or Cmd+Shift+D on a hardware keyboard. On that site, reload always gets a fresh copy from the server, never the cache, and a bar above the page shows its full address with Copy. To inspect a page, use Safari’s Web Inspector on a Mac. The sites stay on the device and don’t sync.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261121.0952",
+   "channel": "beta",
+   "date": "2026-11-21",
+   "chromium": "",
+   "lead": "Sharing with other people, and Compass as your default browser.",
+   "items": [
+    {
+     "title": "Compass can be your default browser",
+     "text": "In the Settings app, Apps → Default Browser App → Compass. Links from other apps then open in Compass, in a little window or in the space a link rule sends them to.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Share spaces, folders and easels with other people",
+     "text": "Touch and hold a pinned folder and tap Share…, tap … next to a space’s name, or … in an easel. Invite people as editors or viewers with a link; tap an invite link to see what it is, pick a space and join. Everyone sees the same tabs and boards, end-to-end encrypted.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a new profile on the Mac could stay at “Starting…” forever while syncing.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.2050",
+   "channel": "beta",
+   "date": "2026-11-20",
+   "chromium": "",
+   "lead": "Easels, and sync that starts on your iPhone or iPad.",
+   "items": [
+    {
+     "title": "Easels",
+     "text": "Boards of notes, shapes, drawings, images, links and captures of pages, pinned in a space like a tab. Make one from the sidebar’s + menu or “New Easel” in the command bar; “Capture to Easel” in the page menu adds part of a page. Boards sync with your other devices, including easels imported from Arc on your Mac.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Sync without a Mac",
+     "text": "Settings → Sync → Start Sync on This iPhone starts a new chain and shows your 12-word recovery code once. Add a Device shows a code and a QR code for your other devices and asks you to Allow or Deny each one. Show Recovery Code shows the words again after Face ID or your passcode.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Remove a device",
+     "text": "In Settings → Sync, swipe left on a device and tap Remove. It stops syncing and leaves your list; it keeps what’s on it and can join again with a pairing code.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Fixed: sheets opened from Settings, like Show Recovery Code, closed by themselves.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261117.2058",
+   "channel": "beta",
+   "date": "2026-11-17",
+   "chromium": "",
+   "lead": "Share Boosts.",
+   "items": [
+    {
+     "title": "Share a Boost",
+     "text": "Share one from Settings → Boosts (touch and hold, or swipe) or from its editor, as a link or a .compassboost file. Opening a Boost link in Compass, or a .compassboost file from Files, Mail or AirDrop, shows its name, site and all its code before you add it; it’s added as a new Boost marked Shared and never replaces one of yours.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261115.2350",
+   "channel": "beta",
+   "date": "2026-11-15",
+   "chromium": "",
+   "lead": "Boosts, and links that open apps.",
+   "items": [
+    {
+     "title": "Boosts",
+     "text": "Your own CSS and JavaScript for a site, applied every time you visit it. Make one with “Boost This Site” in the page menu or in Settings → Boosts, or ask Claude (turn on “Let Claude Make Boosts” first): style changes save straight away with an Undo, JavaScript waits for your approval. Boosts sync with your other devices.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Links open in apps",
+     "text": "Links to an app (Zoom, Spotify, phone numbers, email) open it; a page trying to open an app without a tap asks first. Tapping a link to another site that an installed app handles opens the app, as in Safari; turn off “Open Links in Apps” in Site Settings, for every site or just one.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261115.0501",
+   "channel": "beta",
+   "date": "2026-11-15",
+   "chromium": "",
+   "lead": "Reader mode and links from other apps routed to a space.",
+   "items": [
+    {
+     "title": "Reader mode",
+     "text": "On an article, the Reader button shows just the text in clean type, with your choice of font, size and theme.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Links from other apps go to a space",
+     "text": "(Settings): pick a space for a site, and links to it opened from other apps open there. Rules sync with your other devices.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261114.2107",
+   "channel": "beta",
+   "date": "2026-11-14",
+   "chromium": "",
+   "lead": "Tidy Today, shorter tab titles and quick answers from Claude.",
+   "items": [
+    {
+     "title": "Tidy Today",
+     "text": "(Settings → Claude, off by default): \"Tidy\" in Today's header has Claude group loose tabs into named folders, with Undo.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Shorter tab titles",
+     "text": "(Settings → Claude, off by default): long titles read as short ones in the sidebar; names you give tabs always win.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Ask Claude from the command bar",
+     "text": "(Settings → Claude, off by default): type a question, see the answer under it, and continue in the Claude sheet.",
+     "glyph": "ai"
+    }
+   ]
+  },
+  {
+   "version": "20261114.1637",
+   "channel": "beta",
+   "date": "2026-11-14",
+   "chromium": "",
+   "lead": "Link folders, and names for them from Claude.",
+   "items": [
+    {
+     "title": "Link folders",
+     "text": "Links you open in the background (long-press a link, Open in Background, or ⌘-click on iPad) gather with their page in a folder in Today, as on the Mac.",
+     "glyph": "share"
+    },
+    {
+     "title": "Claude names them",
+     "text": "(Settings → Claude → Name Link Folders, off by default, with its own model choice), from the tabs' titles, and renames them as they grow. A name you give a folder yourself stays; \"Undo Name\" and \"Suggest a Name\" are in the folder's menu.",
+     "glyph": "ai"
+    }
+   ]
+  },
+  {
+   "version": "20261114.1231",
+   "channel": "beta",
+   "date": "2026-11-14",
+   "chromium": "",
+   "lead": "Claude across the whole browser, and keyboard shortcuts and drag and drop on iPad.",
+   "items": [
+    {
+     "title": "Claude can use the whole browser",
+     "text": "Claude can use the whole browser, as on the Mac (Settings → Claude → Let Claude Use the Whole Browser): ask it to pin, move or rename tabs, group them in folders, split two tabs, mute a tab, switch to or create a space, search your history, list your downloads, or send a tab to your other devices.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Send a tab from iPhone and iPad",
+     "text": "To your Mac or another device, through Claude.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "iPad keyboard",
+     "text": "⌃Tab and ⌃⇧Tab go to the next and previous tab even while the page has the keyboard, ⌘W closes the tab rather than the window, and extensions' shortcuts work (listed in the new Extensions menu).",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "iPad drag and drop",
+     "text": "Drag a tab from the sidebar out beside the window to open it in a new window, drag a split pane's title onto another pane to move it, or drop a sidebar tab on a pane to add it to the split.",
+     "glyph": "split"
+    },
+    {
+     "title": "A resizable sidebar on iPad",
+     "text": "Drag its edge, double tap it to reset. In small windows the page keeps its room, and splits stack.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Fixed.",
+     "text": "Tabs sent from the Mac now expire after 10 days, as on the Mac.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261114.0116",
+   "channel": "beta",
+   "date": "2026-11-14",
+   "chromium": "",
+   "lead": "Picture in picture when you leave the app.",
+   "items": [
+    {
+     "title": "Picture in picture on leaving the app.",
+     "text": "Swipe home while a video plays with sound in the page and it keeps playing in a picture-in-picture window; come back and it's in the page again.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "Claude through a gateway that adds cache markers of its own works too: Compass steps down until the request goes through and remembers it.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Fixed.",
+     "text": "Retry in the Claude chat failed with \"at least one message is required\".",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261114.0006",
+   "channel": "beta",
+   "date": "2026-11-14",
+   "chromium": "",
+   "lead": "Spaces that stay on this device, developer tools and files for Claude, and picture in picture on YouTube.",
+   "items": [
+    {
+     "title": "Spaces that don't sync.",
+     "text": "In a space's menu, turn off Sync to Other Devices: the space and its tabs leave your other devices and stay only on this one. Turn it back on to sync it again.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Claude's developer tools.",
+     "text": "Settings → Claude → Let Claude Use Developer Tools (off by default). Then ask Claude about the page: which requests fail, why a button is blue, how fast the page loads, what's in the site's storage. Changes to cookies or storage ask you first.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Claude and files.",
+     "text": "Settings → Claude → Files: Save Files (into Compass's Downloads folder, in the Files app, or a folder you pick) or Use a Folder (Claude can list, read and write files in it, and nowhere else). Before each save or change a card shows what Claude will write: Allow, Allow for This Chat, or Deny.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Picture in picture on YouTube.",
+     "text": "Play a video with sound, then switch tab: it keeps playing in a picture-in-picture window. Videos play in the page instead of going fullscreen; the player's fullscreen button still works.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "Live folder plugins of your own: copy a plugin's folder into Files › On My iPhone (or iPad) › Compass › Live Folder Plugins and New Live Folder lists it.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "Claude through a gateway or custom endpoint no longer fails with \"A maximum of 4 blocks with cache_control\".",
+     "glyph": "ai"
+    }
+   ]
+  },
+  {
+   "version": "20261111.2333",
+   "channel": "beta",
+   "date": "2026-11-11",
+   "chromium": "",
+   "lead": "More ways to open a link, and Share from the menu button.",
+   "items": [
+    {
+     "title": "More ways to open a link.",
+     "text": "Long-press a link: after Peek, the menu has Open in New Tab, Open in Background, Open in Incognito, Open in Little Window and Pin. In an incognito tab only Peek, Open in New Tab and Open in Background show, so its links stay incognito.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Long-press the … button in the bottom bar to share the page you're on.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Compass asks for your user name and password on sites that need them (HTTP authentication).",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
+   "version": "20261111.2244",
+   "channel": "beta",
+   "date": "2026-11-11",
+   "chromium": "",
+   "lead": "Little windows on iPad get a window of their own.",
+   "items": [
+    {
+     "title": "Little windows on iPad.",
+     "text": "With Stage Manager, windowed apps or Split View, a link from another app opens in a small window of its own, centered over your other windows. Open in your space moves the page into your Compass window without reloading; close, Esc or ⌘W closes it. ⌘L edits its address, ⌘O opens it, ⌘[ goes back.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "With Compass full screen, and on iPhone, links from other apps still open in a card over your tabs.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261111.2229",
+   "channel": "beta",
+   "date": "2026-11-11",
+   "chromium": "",
+   "lead": "Peek at links, and little windows for links from other apps.",
+   "items": [
+    {
+     "title": "Peek.",
+     "text": "Long-press a link and the preview is the page itself. Tap the preview (or Peek in the menu) to look at it in a card; Open makes it a tab without reloading, and closing it leaves nothing behind. Links from pinned tabs and favorites that would open a new tab peek too.",
+     "glyph": "share"
+    },
+    {
+     "title": "Little windows.",
+     "text": "With Compass as your default browser, a link from Mail, Messages or any other app opens in a card over your tabs instead of a new tab. Tap the address to edit it, go back, then open it in your space (or pick another space with the arrow) or close it.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Settings.",
+     "text": "Links from Other Apps turns little windows off to get tabs as before, or makes sharing a link to Compass skip the form and open it straight away in a little window.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Fixed.",
+     "text": "Extensions' items were missing from the long-press menu.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
+   "version": "20261111.2141",
+   "channel": "beta",
+   "date": "2026-11-11",
+   "chromium": "",
+   "lead": "Claude remembers you, and Spotlight finds your spaces.",
+   "items": [
+    {
+     "title": "Claude memory.",
+     "text": "Claude can save short facts about you (preferences, what you work on) and uses them in later chats. Each save shows in the chat with Undo. Settings → Claude → Memory lists them to edit, delete or add, with switches to turn memory or saving off. Memories sync with Compass on the Mac.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Spotlight.",
+     "text": "Search from the Home Screen for a space's name to open it, or for any favorite or pinned tab (all of them now, not just the first few). Searching \"web\" or \"internet\" finds Compass.",
+     "glyph": "search"
+    }
+   ]
+  },
+  {
+   "version": "20261110.2150",
+   "channel": "beta",
+   "date": "2026-11-10",
+   "chromium": "",
+   "lead": "Live folders, split view on the iPhone, and a quicker address bar.",
+   "items": [
+    {
+     "title": "Live folders.",
+     "text": "New Live Folder… (beside New Folder, or in the space menu) picks a plugin (GitHub, RSS, Calendar…) and fills the folder with what it finds. It refreshes by itself; a dot marks what's new, and the folder's menu has Refresh, Mark All Seen and Convert to Normal Folder. Live folders sync with Compass on the Mac.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Split view.",
+     "text": "Long-press a tab and choose Add to Split. A split holds up to four pages, and on the iPhone a split of two shows both at once.",
+     "glyph": "split"
+    },
+    {
+     "title": "",
+     "text": "Long-press the address for Reload, Copy URL, Share, Find on Page and Desktop/Mobile Site.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "1Password: unlocking with Face ID now presses Unlock instead of showing the password.",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
+   "version": "20261107.1623",
+   "channel": "beta",
+   "date": "2026-11-07",
+   "chromium": "",
+   "lead": "Closed a tab by mistake? You can now bring it back.",
+   "items": [
+    {
+     "title": "",
+     "text": "Close a tab (flick its card away, tap × on a Today row, ⌘W, or Clear Today). A bar at the bottom says what closed: tap Undo and it comes back where it was, with its back and forward history.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "Or shake the iPhone: \"Undo Close Tab\" brings back the last tab you closed, and you can keep shaking to go further back. Redo closes it again.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "With a hardware keyboard, ⌘⇧T reopens the last closed tab.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
+   "version": "20261107.1556",
+   "channel": "beta",
+   "date": "2026-11-07",
+   "chromium": "",
+   "lead": "Pinned tabs and favorites now keep a pinned URL, as on the Mac.",
+   "items": [
+    {
+     "title": "",
+     "text": "Pin a tab (or add a favorite), then browse elsewhere in it. Close it (flick its card away or ⌘W): it goes back to the page it was pinned with.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "While a pinned tab or favorite is on another page, long-press it in the sidebar: \"Use This Page as Pinned URL\" makes the current page its new home, \"Back to Pinned URL\" returns to it.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "The pinned URL syncs with Compass on the Mac.",
+     "glyph": "sync"
+    }
+   ]
+  }
+ ]
+}

@@ -3,14 +3,15 @@
 After Compass updates itself, the sidebar says so with a "Compass updated"
 card, and its What's new button opens `compass://whats-new`: what changed
 since the version the user had before, in the website's look. Desktop
-(macOS, Windows, Linux).
+(macOS, Windows, Linux) and iOS ("iOS" below); not Android yet.
 
 ## The notes
 
 The release notes are the changelog's: `website/changelog/<platform>.html`,
 written by hand for each release (website/README.md).
 `tools/website/changelog_json.py` reads them and writes
-`website/changelog/<platform>.json` beside them (`mac`, `windows`, `linux`),
+`website/changelog/<platform>.json` beside them (`mac`, `windows`, `linux`,
+`ios`),
 the latest 40 releases, published with the rest of the site. Run it after
 editing a changelog; `tools/tests/test_changelog_json.py` fails while a
 JSON file is behind its page.
@@ -120,8 +121,48 @@ version seen with Local State's `compass.whats_new_seen_version` (an older
 one brings the card; a first run only records it), or open
 `compass://whats-new` directly.
 
+## iOS
+
+The same notes (`ios.json`, from `website/changelog/ios.html`) and rules,
+in SwiftUI.
+
+- **Version.** The build number, `YYYYMMDD.HHMM` (`compass ios archive`);
+  a development build's is "1": no card, but the sheet shows the newest
+  release. The version seen is UserDefaults `WhatsNewSeenVersion`.
+- **Rules** in `CompassModel`'s `WhatsNew` (the desktop's
+  `whats_new_notes.cc`: parsing, the releases between two versions, the
+  newest lead, what a launch does), tested in `WhatsNewTests`.
+- **The card.** `WhatsNewModel` (`App/Model`, one per app, in
+  `AppServices`): after an update, 5 s after launch and then every hour
+  until `ios.json` has the running version, the sidebar shows "Compass
+  updated" with the newest lead above the space switcher
+  (`WhatsNewNotice`), if a release since has one. What's New opens the
+  sheet, × closes the card; both mark the version seen, as does opening the
+  sheet from Settings.
+- **The sheet** (`WhatsNewView`, from the card, or Settings → What's New
+  at any time): the page's parts, natively. An aurora behind (still with
+  reduced motion); the desktop's drawing compass, the same picture
+  (`DrawingCompass`: disc, rings, arm, the arc from 9 o'clock to the
+  pencil), whose arm follows a finger on it instead of the pointer and
+  swings back when let go; "Compass updated", the newest lead in the serif, and the counts;
+  the route ("You were here" … "You're here", scrolled to its end; a pin
+  scrolls to its release); this release's titled items as cards (the
+  first full width, its glyph large and turned; the others two to a row),
+  each with its glyph as an SF Symbol (`WhatsNew.symbol(for:)`; unknown
+  names are a sparkle) that bounces now and then, on a tint and pattern
+  (dots, grid, diagonals, rings, crosses); untitled items as a list; the
+  releases in between, fading up as they scroll in; the changelog's link
+  (`compassbrowser.org/changelog/ios`), and "The release notes are in
+  English." in other languages.
+- **Trying it:** serve the site (`python3 -m http.server -d website
+  8000`), then launch with `-CompassWhatsNewNotes
+  http://localhost:8000/changelog/ios.json -CompassWhatsNewVersion
+  20261130.1909 -WhatsNewSeenVersion 20261124.1600` (an argument wins over
+  the stored value), and `-CompassWhatsNew YES` to open the sheet.
+
 ## Tests
 
 `WhatsNewNotesTest.*` (compass_unittests: parsing, which releases),
 `WhatsNewBrowserTest.*` (compass_browsertests: first run, the card, the
-switch, marking seen, failures), `tools/tests/test_changelog_json.py`.
+switch, marking seen, failures), `tools/tests/test_changelog_json.py`,
+iOS `WhatsNewTests` (CompassModelTests).

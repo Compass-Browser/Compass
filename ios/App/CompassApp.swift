@@ -525,6 +525,7 @@ struct RootView: View {
       .sheet(item: $app.peek) { peek in
         PeekCard(peek: peek, store: app.store, open: { app.openPeek(in: $0) }, close: { app.closePeek() })
       }
+      .sheet(isPresented: $app.showingWhatsNew) { WhatsNewView() }
       .sheet(isPresented: $app.showingDownloads) {
         NavigationStack {
           DownloadsView().toolbar { Button("Done") { app.showingDownloads = false } }

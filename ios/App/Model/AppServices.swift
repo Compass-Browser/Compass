@@ -52,6 +52,9 @@ final class AppServices {
   let tidier: TodayTidier
   /// Shorter tab titles in the sidebar's rows (docs/design/ai-sidebar.md).
   let shortener: TabTitleShortener
+  /// The "Compass updated" card and the What's New sheet
+  /// (docs/design/whats-new.md, "iOS").
+  let whatsNew = WhatsNewModel()
 
   /// The open windows, in the order they opened.
   private(set) var windows: [AppModel] = []
@@ -290,6 +293,7 @@ final class AppServices {
     // Save after every change, local or synced (observation of the store).
     observeForSaving()
     observeSessions()
+    whatsNew.start()
     // What the extensions asked for while the app wasn't running.
     system.writeSnapshot()
     system.sharedChanged()

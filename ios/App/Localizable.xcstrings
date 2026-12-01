@@ -454,6 +454,47 @@
         }
       }
     },
+    "%lld new things" : {
+      "comment" : "What's New sheet, in the header: how many new features and fixes came since the user's last version. The number shows large.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new thing"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new things"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld novità"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld novità"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld points" : {
       "comment" : "VoiceOver value of the sidebar's resize handle: its width in points.",
       "localizations" : {
@@ -488,6 +529,47 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld punti"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld releases" : {
+      "comment" : "What's New sheet, in the header: how many releases came since the user's last version. The number shows large.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld release"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld releases"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld versione"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld versioni"
                 }
               }
             }
@@ -1226,6 +1308,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consenti su %@"
+          }
+        }
+      }
+    },
+    "Also New Since Your Last Version" : {
+      "comment" : "What's New sheet: heading of the releases between the one the user had before updating and the one now running.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre novità dalla tua ultima versione"
           }
         }
       }
@@ -2370,6 +2463,17 @@
         }
       }
     },
+    "Compass updated" : {
+      "comment" : "Sidebar card shown after Compass updated: its title. Also the What's New sheet's eyebrow after an update.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass aggiornato"
+          }
+        }
+      }
+    },
     "Compass's Languages" : {
       "comment" : "Settings › Translation: section of Compass's downloaded languages.",
       "localizations" : {
@@ -2572,6 +2676,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile rimuovere il dispositivo"
+          }
+        }
+      }
+    },
+    "Couldn't load the release notes. Check your connection and try again." : {
+      "comment" : "What's New sheet: the release notes couldn't be downloaded.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare le note di rilascio. Controlla la connessione e riprova."
           }
         }
       }
@@ -2957,6 +3072,7 @@
       }
     },
     "Download" : {
+      "comment" : "Button in the alert asking whether Compass may download translation languages: agree and go on translating.",
       "localizations" : {
         "it" : {
           "stringUnit" : {
@@ -3265,6 +3381,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserisci questo codice sull’altro dispositivo."
+          }
+        }
+      }
+    },
+    "Every release, with all the details, is in the changelog." : {
+      "comment" : "What's New sheet, at the bottom: where every release is described.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte le versioni, con tutti i dettagli, sono nel registro delle modifiche."
           }
         }
       }
@@ -3680,6 +3807,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Da %@. Installa solo plugin di cui ti fidi: un plugin vede le pagine che raggiunge."
+          }
+        }
+      }
+    },
+    "Full Changelog" : {
+      "comment" : "What's New sheet: link to the changelog on Compass's website.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro completo delle modifiche"
           }
         }
       }
@@ -4807,6 +4945,17 @@
         }
       }
     },
+    "Loading the release notes…" : {
+      "comment" : "What's New sheet: shown while the release notes download.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento delle note di rilascio…"
+          }
+        }
+      }
+    },
     "Loading…" : {
       "localizations" : {
         "it" : {
@@ -5572,7 +5721,7 @@
       }
     },
     "Not Now" : {
-      "comment" : "Alert button: don't offer Face ID unlock for this extension.",
+      "comment" : "Alert button: don't offer Face ID unlock for this extension.\nButton in the alert asking whether Compass may download translation languages: don't download now; the page isn't translated.",
       "localizations" : {
         "it" : {
           "stringUnit" : {
@@ -8979,6 +9128,17 @@
         }
       }
     },
+    "The release notes are in English." : {
+      "comment" : "What's New sheet, after the changelog sentence, in languages other than English: the release notes themselves aren't translated.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le note di rilascio sono in inglese."
+          }
+        }
+      }
+    },
     "The reply ended early. Try again." : {
       "comment" : "Claude chat: error shown when the reply stopped before its end.",
       "localizations" : {
@@ -9203,6 +9363,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo Easel non è su questo iPhone. Comparirà dopo la sincronizzazione, a meno che non sia stato eliminato."
+          }
+        }
+      }
+    },
+    "This Release" : {
+      "comment" : "What's New sheet: heading of the version now running.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione"
           }
         }
       }
@@ -10196,6 +10367,28 @@
         }
       }
     },
+    "What's New" : {
+      "comment" : "Sidebar card's button, the sheet's title and the Settings row that open the list of what's new in Compass.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità"
+          }
+        }
+      }
+    },
+    "What's New in Compass" : {
+      "comment" : "Title of the sheet listing what's new in Compass's latest releases.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità di Compass"
+          }
+        }
+      }
+    },
     "When Scrolled Away" : {
       "localizations" : {
         "it" : {
@@ -10288,6 +10481,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conservi una copia non più condivisa."
+          }
+        }
+      }
+    },
+    "You were here" : {
+      "comment" : "What's New sheet: label over the version the user had before updating, on a line of versions drawn like a route.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eri qui"
+          }
+        }
+      }
+    },
+    "You're here" : {
+      "comment" : "What's New sheet: label over the version now running, at the end of a line of versions drawn like a route.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei qui"
           }
         }
       }

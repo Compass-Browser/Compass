@@ -192,6 +192,10 @@ struct SettingsView: View {
         }
         Group { if app.sync.isOn { syncOn } else { syncOff } }.id("sync")
         Section {
+          Button { presented = .whatsNew } label: {
+            SettingsLabel("What's New", "sparkles", .orange)
+          }
+          .foregroundStyle(.primary)
           Link(destination: URL(string: "https://compassbrowser.org/privacy")!) {
             SettingsLabel("Privacy Policy", "hand.raised.fill", .indigo)
           }
@@ -231,6 +235,7 @@ struct SettingsView: View {
         case .addDevice: AddDeviceView()
         case .joinSummary: JoinSummaryView()
         case .linkRule(let draft): LinkRuleEditor(draft: draft)
+        case .whatsNew: WhatsNewView()
         }
       }
       .confirmationDialog("Leave sync?", isPresented: $confirmLeave) {
@@ -532,6 +537,8 @@ enum SettingsSheet: Identifiable {
   case joinSummary
   /// Adding or editing a link rule.
   case linkRule(LinkRuleDraft)
+  /// What's new in this version (WhatsNewView).
+  case whatsNew
 
   var id: String {
     switch self {
@@ -540,6 +547,7 @@ enum SettingsSheet: Identifiable {
     case .addDevice: "addDevice"
     case .joinSummary: "joinSummary"
     case .linkRule(let draft): "linkRule-\(draft.id)"
+    case .whatsNew: "whatsNew"
     }
   }
 }
