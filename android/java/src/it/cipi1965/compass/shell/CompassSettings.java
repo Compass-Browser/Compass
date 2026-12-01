@@ -137,6 +137,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
                 loadLinkRules();
                 mState.setPage(CompassSettingsUi.Page.SITES_IN_SPACES);
             }
+            case WHATS_NEW -> mBar.showWhatsNew();
             case LICENSES -> {
                 loadLicenses();
                 mState.setPage(CompassSettingsUi.Page.LICENSES);

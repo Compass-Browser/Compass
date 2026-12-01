@@ -1045,6 +1045,7 @@ It costs:
 | Widgets, Control Center control, quick actions, share sheet | App widgets, a Quick Settings tile, dynamic shortcuts per space, and a share target that pins to a space |
 | Claude | A Compose bottom sheet over the shared C++ agent; tools from `common/claude/tools.json`, whose `platforms` gains `"android"` |
 | Pairing: QR code, code, recovery code | A Compose flow over the desktop's pairing code (side B) |
+| What's New after an update: the sidebar's card and the sheet | The same in Compose (`WhatsNewUi.kt`), the version from the Play versionCode (docs/design/whats-new.md, "Android") |
 
 ## Extensions
 

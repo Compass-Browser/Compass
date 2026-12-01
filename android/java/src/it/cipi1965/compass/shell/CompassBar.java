@@ -150,6 +150,8 @@ public class CompassBar implements CompassBarUi.Actions {
     private @Nullable DevicesWidget mDevicesWidget;
     private @Nullable HistoryScreen mHistory;
     private @Nullable DownloadsScreen mDownloads;
+    // What's New (docs/design/whats-new.md, "Android").
+    private @Nullable WhatsNewScreen mWhatsNew;
     private @Nullable Extensions mExtensions;
     private @Nullable TabPicker mTabPicker;
     private @Nullable PageMenu mPageMenu;
@@ -247,6 +249,8 @@ public class CompassBar implements CompassBarUi.Actions {
                                         10 * mActivity.getResources().getDisplayMetrics().density));
         mHistory = new HistoryScreen(mActivity, coordinator);
         mDownloads = new DownloadsScreen(mActivity, coordinator);
+        mWhatsNew = new WhatsNewScreen(mActivity, coordinator);
+        WhatsNewModel.start(mActivity);
         mDevicesWidget =
                 new DevicesWidget(
                         mActivity, mActivity.getTabModelSelector().getModel(false).getProfile());
@@ -475,6 +479,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mHistory = null;
         if (mDownloads != null) mDownloads.destroy();
         mDownloads = null;
+        mWhatsNew = null;
         if (mClaude != null) mClaude.destroy();
         if (mClaudeSidebar != null) mClaudeSidebar.destroy();
         mClaudeSidebar = null;
@@ -881,6 +886,20 @@ public class CompassBar implements CompassBarUi.Actions {
     /** Chrome's own tab switcher (tab groups). */
     public void showTabSwitcher() {
         mActivity.getLayoutManager().showLayout(LayoutType.HUB, /* animate= */ true);
+    }
+
+    /**
+     * The What's New screen (WhatsNewScreen), from the sidebar's "Compass updated" card or
+     * Settings. The sidebar closes first: it's a sheet in its own window, over the screen.
+     */
+    public void showWhatsNew() {
+        if (mSpaces != null) mSpaces.onDismiss();
+        if (mWhatsNew != null) mWhatsNew.show();
+    }
+
+    /** Settings close (before a page of Compass's opens in a tab, as What's New's changelog). */
+    void hideSettings() {
+        if (mSettings != null) mSettings.onDismiss();
     }
 
     /** Compass's Downloads screen (DownloadsScreen), in place of Chrome's download home. */

@@ -332,6 +332,9 @@ object SidebarUi {
 
         /** Drops a lost shared item's banner. */
         fun onDismissRoomNotice(roomId: String)
+
+        /** What's New on the "Compass updated" card: the What's New screen (WhatsNewUi). */
+        fun onWhatsNew()
     }
 
     @JvmStatic
@@ -434,6 +437,10 @@ private fun SidebarContent(state: SidebarState, listener: SidebarUi.Listener, mo
             SpacePage(state, listener)
         }
         if (state.toast.isNotEmpty()) SidebarToast(state, listener)
+        // After an update: what's new (WhatsNewUi.kt).
+        WhatsNewModel.notice?.let { lead ->
+            WhatsNewNotice(lead, onOpen = { listener.onWhatsNew() }, onDismiss = { WhatsNewModel.markSeen() })
+        }
         SpacesBar(state, listener)
     }
 }

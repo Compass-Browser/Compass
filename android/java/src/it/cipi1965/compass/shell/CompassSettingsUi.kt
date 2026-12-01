@@ -96,6 +96,8 @@ object CompassSettingsUi {
         LANGUAGES,
         MORE,
         PRIVACY_POLICY,
+        /** What's New: the release notes since the version the user had (WhatsNewUi). */
+        WHATS_NEW,
         /** The licenses of the files Compass adds to Chromium (third_party/). */
         LICENSES,
     }
@@ -462,6 +464,9 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                     }
                     SettingsRow(stringResource(R.string.compass_settings_more_settings), R.drawable.compass_sym_settings_fill) {
                         open(CompassSettingsUi.Row.MORE)
+                    }
+                    SettingsRow(stringResource(R.string.compass_whats_new), R.drawable.compass_sym_auto_awesome) {
+                        open(CompassSettingsUi.Row.WHATS_NEW)
                     }
                     SettingsRow(stringResource(R.string.compass_settings_licenses), R.drawable.compass_sym_description) {
                         open(CompassSettingsUi.Row.LICENSES)

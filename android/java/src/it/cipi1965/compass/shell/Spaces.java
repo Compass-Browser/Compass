@@ -1154,4 +1154,10 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
         mShare.bridge().dismissNotice(roomId);
         refreshRooms();
     }
+
+    @Override
+    public void onWhatsNew() {
+        CompassBar bar = CompassBar.forActivity(mActivity);
+        if (bar != null) bar.showWhatsNew();
+    }
 }

@@ -7,7 +7,7 @@
 website/changelog/<platform>.html is written by hand for each release. This
 reads its <article>s and writes website/changelog/<platform>.json beside it,
 which Compass fetches after an update for its "Compass updated" card and
-compass://whats-new, or on iOS its What's New sheet
+compass://whats-new, or on iOS and Android its What's New sheet
 (docs/design/whats-new.md). Run it after editing a changelog;
 tools/tests/test_changelog_json.py fails while a JSON file is behind its
 page.
@@ -38,8 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CHANGELOG_DIR = ROOT / 'website' / 'changelog'
-# Android has no What's new yet.
-PLATFORMS = ('mac', 'windows', 'linux', 'ios')
+PLATFORMS = ('mac', 'windows', 'linux', 'ios', 'android')
 
 # Enough for anyone a few weeks behind, small enough to fetch at startup.
 MAX_RELEASES = 40

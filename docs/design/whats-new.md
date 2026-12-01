@@ -3,7 +3,7 @@
 After Compass updates itself, the sidebar says so with a "Compass updated"
 card, and its What's new button opens `compass://whats-new`: what changed
 since the version the user had before, in the website's look. Desktop
-(macOS, Windows, Linux) and iOS ("iOS" below); not Android yet.
+(macOS, Windows, Linux), iOS and Android ("iOS" and "Android" below).
 
 ## The notes
 
@@ -11,7 +11,7 @@ The release notes are the changelog's: `website/changelog/<platform>.html`,
 written by hand for each release (website/README.md).
 `tools/website/changelog_json.py` reads them and writes
 `website/changelog/<platform>.json` beside them (`mac`, `windows`, `linux`,
-`ios`),
+`ios`, `android`),
 the latest 40 releases, published with the rest of the site. Run it after
 editing a changelog; `tools/tests/test_changelog_json.py` fails while a
 JSON file is behind its page.
@@ -160,9 +160,44 @@ in SwiftUI.
   20261130.1909 -WhatsNewSeenVersion 20261124.1600` (an argument wins over
   the stored value), and `-CompassWhatsNew YES` to open the sheet.
 
+## Android
+
+The same notes (`android.json`, from `website/changelog/android.html`) and
+rules, in Compose (`android/java/src/it/cipi1965/compass/shell/`).
+
+- **Version.** `versionName` stays Chromium's (the user agent, the Web
+  Store), so the version is the one the Play `versionCode` stands for:
+  `WhatsNew.versionFromCode()`, the inverse of `play.py`'s
+  `version_code()` (`1263181530` is `20261114.1530`). A development build
+  carries Chromium's code: no card, but the screen shows the newest
+  release. The version seen is in the `compass_whats_new` preferences.
+- **Rules** in `WhatsNew.kt` (the desktop's and iOS's), tested in
+  `WhatsNewTest` (`compass_junit_tests`).
+- **The card.** `WhatsNewModel` (one per app, started by the first
+  window's `CompassBar`): after an update, 5 s after launch and then every
+  hour until `android.json` has the running version, every window's
+  sidebar shows "Compass updated" with the newest lead above the bar of
+  spaces (`WhatsNewNotice`). What's New opens the screen (the sidebar, a
+  sheet in its own window, closes first), × closes the card; both mark the
+  version seen, as does opening the screen from Settings.
+- **The screen** (`WhatsNewScreen`, `WhatsNewUi.kt`; the sidebar's card,
+  or Settings → General → What's New at any time): the iOS sheet's parts,
+  with the desktop's drawing compass drawn from its SVG's numbers and
+  eased as `app.ts` eases it (`ARM_EASE_MS`), following a finger on it.
+  Glyphs are Material Symbols (`WhatsNew.symbol()`). Full Changelog opens
+  `compassbrowser.org/changelog/android` in a new Compass tab, closing
+  Settings if they're under it.
+- **Trying it:** the desktop's switches in Chrome's command-line file
+  (`adb root`, then `_ --compass-whats-new-notes=… --compass-whats-new-seen=20261120.2050`
+  in `/data/local/tmp/chrome-command-line`): `--compass-whats-new-seen`
+  stands in for the version seen (a release build's preferences can't be
+  edited from adb), `--compass-whats-new-version` for a development
+  build's version. Serve the site to the device with `adb reverse`.
+
 ## Tests
 
 `WhatsNewNotesTest.*` (compass_unittests: parsing, which releases),
 `WhatsNewBrowserTest.*` (compass_browsertests: first run, the card, the
 switch, marking seen, failures), `tools/tests/test_changelog_json.py`,
-iOS `WhatsNewTests` (CompassModelTests).
+iOS `WhatsNewTests` (CompassModelTests), Android `WhatsNewTest`
+(compass_junit_tests).

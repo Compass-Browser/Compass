@@ -1,0 +1,336 @@
+{
+ "platform": "android",
+ "releases": [
+  {
+   "version": "20261129.0046",
+   "channel": "canary",
+   "date": "2026-11-29",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "Upkeep: the same features as 20261128.2009, built with the latest fixes shared with the desktop app.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
+   "version": "20261128.2009",
+   "channel": "beta",
+   "date": "2026-11-28",
+   "chromium": "159.0.8154.34",
+   "lead": "Translate pages on your device.",
+   "items": [
+    {
+     "title": "Translate pages on your phone",
+     "text": "Translate in the page menu, or Chrome's offer on pages in other languages. Compass downloads each language once (about 45 MB) from its own server, after asking, and shows the download's progress in the translate message. The page never leaves your phone.",
+     "glyph": "translate"
+    },
+    {
+     "title": "58 languages",
+     "text": "58 languages, from Firefox's open translation models.",
+     "glyph": "translate"
+    }
+   ]
+  },
+  {
+   "version": "20261122.1521",
+   "channel": "canary",
+   "date": "2026-11-22",
+   "chromium": "157.0.8103.51",
+   "lead": "A built-in ad blocker.",
+   "items": [
+    {
+     "title": "A built-in ad blocker",
+     "text": "Compass blocks ads, trackers and cookie banners on every site with EasyList, EasyPrivacy and the EasyList Cookie List, and hides the empty boxes ads leave. Turn it off for a site with the Ad Blocker switch in its Site sheet, or for every site in Settings › Ad Blocker.",
+     "glyph": "shield"
+    },
+    {
+     "title": "Your own filter lists",
+     "text": "In Settings › Ad Blocker, turn each list on or off, see its rules and when it last updated, and add any Adblock Plus or uBlock Origin list by its address. Lists update once a day; Update Now checks at once.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261121.1035",
+   "channel": "canary",
+   "date": "2026-11-21",
+   "chromium": "157.0.8103.51",
+   "lead": "Sharing with other people, and company sign-in for sync.",
+   "items": [
+    {
+     "title": "Share spaces, folders and easels with other people",
+     "text": "Touch and hold a pinned folder and tap Share…, tap … next to a space’s name, or touch and hold an easel’s tab. Invite people as editors or viewers with a link that can expire or be limited to a number of people. Everyone sees the same tabs and boards, end-to-end encrypted: the sync server can’t read them.",
+     "glyph": "share"
+    },
+    {
+     "title": "Join from an invite link",
+     "text": "Open it, choose Compass if Android asks, pick the space to put it in and tap Join. Set the name others see under “Your name for sharing”.",
+     "glyph": "share"
+    },
+    {
+     "title": "Company sign-in for sync servers",
+     "text": "A self-hosted sync server can ask for a sign-in with your company’s identity provider (OIDC); Compass shows the sign-in and a code to check.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Fixed: a new profile could stay at “Starting…” forever while syncing.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.2050",
+   "channel": "beta",
+   "date": "2026-11-20",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Remove a device from sync",
+     "text": "In Settings → Sync, remove a device from your list. It stops syncing; what’s on it stays there, and it can join again with a pairing code.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.1815",
+   "channel": "beta",
+   "date": "2026-11-20",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Your recovery code",
+     "text": "Starting a sync chain on the phone shows your 12-word recovery code, and Show Recovery Code shows it again after your screen lock.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261120.1740",
+   "channel": "canary",
+   "date": "2026-11-20",
+   "chromium": "157.0.8103.51",
+   "lead": "Easels.",
+   "items": [
+    {
+     "title": "Easels",
+     "text": "Boards of notes, shapes, drawings, images and links, in the sidebar like a tab. New Easel is in a space’s ⋯ menu.",
+     "glyph": "share"
+    },
+    {
+     "title": "Capture to Easel",
+     "text": "In the page menu adds the page you’re on to a board.",
+     "glyph": "camera"
+    },
+    {
+     "title": "",
+     "text": "Boards sync with your other devices, including easels imported from Arc on your Mac.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
+   "version": "20261119.1754",
+   "channel": "",
+   "date": "2026-11-19",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Copy URL leaves out tracking parameters",
+     "text": "(Settings → Privacy and Security).",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
+   "version": "20261119.1431",
+   "channel": "",
+   "date": "2026-11-19",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Other AI providers",
+     "text": "Chat with OpenAI, Gemini or your own server instead of Claude.",
+     "glyph": "ai"
+    }
+   ]
+  },
+  {
+   "version": "20261118.1710",
+   "channel": "",
+   "date": "2026-11-18",
+   "chromium": "157.0.8103.51",
+   "lead": "The first build on Google Play.",
+   "items": [
+    {
+     "title": "Peek",
+     "text": "Long-press a link to look at it without opening a tab.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Links from other apps open in a little window over what you’re doing.",
+     "glyph": "share"
+    },
+    {
+     "title": "Reader",
+     "text": "Tap the book in the address bar to read an article on its own.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "",
+     "text": "A playing video goes picture-in-picture when you switch tabs.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "The bottom bar floats over the page and hides as you scroll.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Link folders",
+     "text": "Gather the links you open from a page.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Claude names folders, tidies Today and shortens tab titles.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Compass can be your default browser.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
+   "version": "20261113.0903",
+   "channel": "canary",
+   "date": "2026-11-13",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Privacy and Site Settings",
+     "text": "Are Compass’s own pages: Safe Browsing, third-party cookies, secure connections, preloading and Do Not Track, and each permission’s default for every site.",
+     "glyph": "settings"
+    },
+    {
+     "title": "History and Downloads",
+     "text": "Open Compass’s own screens: search your history by day and remove visits; follow, pause, resume, open and delete downloads.",
+     "glyph": "download"
+    },
+    {
+     "title": "Tabs on other devices",
+     "text": "Show up as you type in the command bar.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Pin to Compass",
+     "text": "From the share sheet lets you choose where the link goes.",
+     "glyph": "share"
+    },
+    {
+     "title": "Widgets",
+     "text": "Quick Actions, Today and Other Devices, besides search.",
+     "glyph": "search"
+    },
+    {
+     "title": "Save passwords from other apps",
+     "text": "With Compass as your autofill app.",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
+   "version": "20261113.0831",
+   "channel": "canary",
+   "date": "2026-11-13",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "Drag and drop in the sidebar",
+     "text": "Long-press an entry and drag it to reorder it, or into a folder, Pinned, Today or the favorites.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "On Launch",
+     "text": "Open on the sidebar or on the tab you last looked at.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Claude’s memory",
+     "text": "Across chats, synced with your other devices, and a model menu in the chat’s header.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Search Engine",
+     "text": "Settings are Compass’s own page.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "A Today tab playing sound isn’t archived for being unseen.",
+     "glyph": "folder"
+    }
+   ]
+  },
+  {
+   "version": "20261113.0803",
+   "channel": "canary",
+   "date": "2026-11-13",
+   "chromium": "157.0.8103.51",
+   "lead": "",
+   "items": [
+    {
+     "title": "The archive",
+     "text": "Closing a Today entry sends it to its space’s archive, with Undo; unseen Today entries are archived on their own after the space’s delay (12 or 24 hours, 7 or 30 days, or never).",
+     "glyph": "folder"
+    },
+    {
+     "title": "Pinned URL",
+     "text": "A pinned tab that wandered off has Use This Page as Pinned URL and Back to Pinned URL; closing it takes it back.",
+     "glyph": "folder"
+    }
+   ]
+  },
+  {
+   "version": "20261112.1555",
+   "channel": "canary",
+   "date": "2026-11-12",
+   "chromium": "157.0.8103.51",
+   "lead": "The first Compass for Android.",
+   "items": [
+    {
+     "title": "",
+     "text": "Spaces, pinned tabs, favorites and Today in a sidebar, synced end-to-end encrypted with Compass on your Mac and iPhone.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "A bottom bar you swipe to switch tabs, and swipe up for all of them.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "A command bar, Claude with your own key, and Chrome Web Store extensions.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Widgets, a Quick Settings tile, and your passwords in other apps.",
+     "glyph": "settings"
+    }
+   ]
+  }
+ ]
+}

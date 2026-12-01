@@ -748,4 +748,25 @@
   <string name="compass_extras_devices_widget">Altri dispositivi Compass</string>
   <string name="compass_extras_pin_to_compass">Fissa in Compass</string>
   <string name="compass_extras_passwords">Password di Compass</string>
+  <!-- What's New (docs/design/whats-new.md, "Android"). -->
+  <string name="compass_whats_new">Novità</string>
+  <string name="compass_whats_new_title">Novità di Compass</string>
+  <string name="compass_whats_new_updated">Compass aggiornato</string>
+  <string name="compass_whats_new_loading">Caricamento delle note di rilascio…</string>
+  <string name="compass_whats_new_failed">Impossibile caricare le note di rilascio. Controlla la connessione e riprova.</string>
+  <plurals name="compass_whats_new_releases">
+    <item quantity="one">%1$d versione</item>
+    <item quantity="other">%1$d versioni</item>
+  </plurals>
+  <plurals name="compass_whats_new_things">
+    <item quantity="one">%1$d novità</item>
+    <item quantity="other">%1$d novità</item>
+  </plurals>
+  <string name="compass_whats_new_route_from">Eri qui</string>
+  <string name="compass_whats_new_route_to">Sei qui</string>
+  <string name="compass_whats_new_this_release">Questa versione</string>
+  <string name="compass_whats_new_earlier">Altre novità dalla tua ultima versione</string>
+  <string name="compass_whats_new_changelog_text">Tutte le versioni, con tutti i dettagli, sono nel registro delle modifiche.</string>
+  <string name="compass_whats_new_changelog_link">Registro completo delle modifiche</string>
+  <string name="compass_whats_new_english_only">Le note di rilascio sono in inglese.</string>
 </resources>

@@ -764,4 +764,25 @@
   <string name="compass_extras_devices_widget">Compass other devices</string>
   <string name="compass_extras_pin_to_compass">Pin to Compass</string>
   <string name="compass_extras_passwords">Compass passwords</string>
+  <!-- What's New (docs/design/whats-new.md, "Android"). -->
+  <string name="compass_whats_new">What\'s New</string>
+  <string name="compass_whats_new_title">What\'s New in Compass</string>
+  <string name="compass_whats_new_updated">Compass updated</string>
+  <string name="compass_whats_new_loading">Loading the release notes…</string>
+  <string name="compass_whats_new_failed">Couldn\'t load the release notes. Check your connection and try again.</string>
+  <plurals name="compass_whats_new_releases">
+    <item quantity="one">%1$d release</item>
+    <item quantity="other">%1$d releases</item>
+  </plurals>
+  <plurals name="compass_whats_new_things">
+    <item quantity="one">%1$d new thing</item>
+    <item quantity="other">%1$d new things</item>
+  </plurals>
+  <string name="compass_whats_new_route_from">You were here</string>
+  <string name="compass_whats_new_route_to">You\'re here</string>
+  <string name="compass_whats_new_this_release">This Release</string>
+  <string name="compass_whats_new_earlier">Also New Since Your Last Version</string>
+  <string name="compass_whats_new_changelog_text">Every release, with all the details, is in the changelog.</string>
+  <string name="compass_whats_new_changelog_link">Full Changelog</string>
+  <string name="compass_whats_new_english_only">The release notes are in English.</string>
 </resources>
