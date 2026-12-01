@@ -1,0 +1,24 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadBroadcastManagerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadBroadcastManagerImpl.java
+index 4bdba35dee176c2f93033dbe5a4edd0a7715b527..d1208872e9d11c99d1708d7408ec7993dc0b12ae 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadBroadcastManagerImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadBroadcastManagerImpl.java
+@@ -313,7 +313,8 @@ public class DownloadBroadcastManagerImpl extends SplitCompatService.Impl {
+                     OpenParams openParams = new OpenParams(LaunchLocation.NOTIFICATION);
+                     openParams.openInIncognito =
+                             IntentUtils.safeGetBooleanExtra(intent, EXTRA_IS_OFF_THE_RECORD, false);
+-                    OfflineContentAggregatorNotificationBridgeUiFactory.instance()
++                    // Compass: the profile that has it opens it.
++                    OfflineContentAggregatorNotificationBridgeUiFactory.everyProfile()
+                             .openItem(openParams, id);
+                 }
+                 return;
+@@ -407,7 +408,8 @@ public class DownloadBroadcastManagerImpl extends SplitCompatService.Impl {
+      * @return delegate for interactions with the entry
+      */
+     static DownloadServiceDelegate getServiceDelegate(@Nullable ContentId id) {
+-        return OfflineContentAggregatorNotificationBridgeUiFactory.instance();
++        // Compass: a download of any profile (several profiles, a window each).
++        return OfflineContentAggregatorNotificationBridgeUiFactory.everyProfile();
+     }
+ 
+     /**

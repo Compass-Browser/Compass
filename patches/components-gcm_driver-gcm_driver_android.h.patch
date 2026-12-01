@@ -1,0 +1,32 @@
+diff --git a/components/gcm_driver/gcm_driver_android.h b/components/gcm_driver/gcm_driver_android.h
+index abd4ae47d275e3e9bed2b9d6574a335fe4ac4594..ec411a524f1a57dce4280db0feede70e1395f29f 100644
+--- a/components/gcm_driver/gcm_driver_android.h
++++ b/components/gcm_driver/gcm_driver_android.h
+@@ -14,6 +14,7 @@
+ #include "base/android/scoped_java_ref.h"
+ #include "base/compiler_specific.h"
+ #include "base/functional/bind.h"
++#include "base/functional/callback.h"
+ #include "base/memory/scoped_refptr.h"
+ #include "components/gcm_driver/gcm_driver.h"
+ #include "components/gcm_driver/gcm_stats_recorder_android.h"
+@@ -55,6 +56,19 @@ class GCMDriverAndroid : public GCMDriver,
+       const std::optional<std::vector<uint8_t>>& raw_data,
+       const std::optional<std::vector<std::string>>& data_keys_and_values);
+ 
++  // Compass: whether a handler of this driver owns |app_id|: added for it, or
++  // a prefix handler that owns it (GCMAppHandler::OwnsAppId()). Java routes
++  // each message to the drivers (profiles) that own its app_id, before it's
++  // decrypted with one profile's keys.
++  bool OwnsAppId(JNIEnv* env, const std::string& app_id);
++
++  // Compass: loads the profiles that aren't loaded and says whether all were,
++  // for messages no driver owns: those wait for a profile still loading,
++  // while with every profile loaded they're stale and go to the first
++  // driver, as upstream (which unsubscribes them). Set by the embedder; none
++  // means every profile is loaded.
++  static void SetProfilesLoader(base::RepeatingCallback<bool()> loader);
++
+   // GCMDriver implementation:
+   void ValidateRegistration(const std::string& app_id,
+                             const std::vector<std::string>& sender_ids,

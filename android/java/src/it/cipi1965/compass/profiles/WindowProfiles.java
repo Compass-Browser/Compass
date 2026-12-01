@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.provider.Browser;
 
+import it.cipi1965.compass.CompassShellHook;
 import it.cipi1965.compass.extras.CompassIntents;
 import it.cipi1965.compass.shell.CompassBar;
 
@@ -43,7 +44,7 @@ import java.util.Map;
 @NullMarked
 public final class WindowProfiles {
     /** The profile (its directory's name) a new or relaunched window is for. */
-    public static final String EXTRA_PROFILE_DIR = "it.cipi1965.compass.extra.PROFILE_DIR";
+    public static final String EXTRA_PROFILE_DIR = CompassShellHook.EXTRA_PROFILE_DIR;
 
     private static final String PREFS = "compass_window_profiles";
 
@@ -122,7 +123,7 @@ public final class WindowProfiles {
             setInRecents(from, false);
             return;
         }
-        int windowId = findWindow(from, dir);
+        int windowId = findWindow(from, from.getWindowId(), dir);
         Context context = from.getApplicationContext();
         if (windowId != TabWindowManager.INVALID_WINDOW_ID) {
             intent.setClass(context, ChromeTabbedActivity.class);
@@ -141,9 +142,40 @@ public final class WindowProfiles {
         setInRecents(from, false);
     }
 
+    /**
+     * Opens |intent| (a tab's, for Chrome's tabbed activity) in a window of the profile in |dir|:
+     * a running one, brought forward; else one closed with its tabs, relaunched; else a new one.
+     * For what no window starts, such as a notification's page, which Android would otherwise
+     * give the last used window, whatever its profile. False if there's no such profile.
+     */
+    public static boolean launchInProfile(Context context, Intent intent, String dir) {
+        if (ProfilesBridge.loadProfileSync(dir) == null) return false;
+        Context app = context.getApplicationContext();
+        intent.setClass(app, ChromeTabbedActivity.class);
+        intent.putExtra(EXTRA_PROFILE_DIR, dir);
+        ChromeTabbedActivity running = findRunningWindow(null, dir);
+        if (running != null
+                && MultiWindowUtils.launchIntentInInstance(intent, running.getWindowId())) {
+            return true;
+        }
+        int windowId = findWindow(app, TabWindowManager.INVALID_WINDOW_ID, dir);
+        if (windowId != TabWindowManager.INVALID_WINDOW_ID
+                && MultiWindowUtils.isMultiInstanceApi31Enabled()) {
+            MultiWindowUtils.launchIntentInMaybeClosedWindow(app, intent, windowId);
+            return true;
+        }
+        // As Chrome's own new windows (MultiWindowUtils.createNewWindowIntent()).
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+        intent.putExtra(IntentHandler.EXTRA_PREFER_NEW, true);
+        intent.putExtra(Browser.EXTRA_APPLICATION_ID, app.getPackageName());
+        IntentUtils.addTrustedIntentExtras(intent);
+        IntentUtils.safeStartActivity(app, intent);
+        return true;
+    }
+
     /** A running window of the profile in |dir|, other than |from|. */
     private static @Nullable ChromeTabbedActivity findRunningWindow(
-            ChromeTabbedActivity from, String dir) {
+            @Nullable ChromeTabbedActivity from, String dir) {
         for (Activity activity : ApplicationStatus.getRunningActivities()) {
             if (!(activity instanceof ChromeTabbedActivity window) || window == from) continue;
             if (window.isFinishing() || window.isDestroyed()) continue;
@@ -152,14 +184,17 @@ public final class WindowProfiles {
         return null;
     }
 
-    /** A closed window of the profile in |dir| that Chrome can relaunch with its tabs. */
-    private static int findWindow(ChromeTabbedActivity from, String dir) {
+    /**
+     * A closed window of the profile in |dir| that Chrome can relaunch with its tabs, other than
+     * |exceptId|.
+     */
+    private static int findWindow(Context context, int exceptId, String dir) {
         int fallback = TabWindowManager.INVALID_WINDOW_ID;
-        for (Map.Entry<String, ?> entry : prefs(from).getAll().entrySet()) {
+        for (Map.Entry<String, ?> entry : prefs(context).getAll().entrySet()) {
             if (dir.equals(entry.getValue()) && entry.getKey().startsWith("w")) {
                 try {
                     int id = Integer.parseInt(entry.getKey().substring(1));
-                    if (id != from.getWindowId()) fallback = id;
+                    if (id != exceptId) fallback = id;
                 } catch (NumberFormatException e) {
                     // Not one of ours.
                 }

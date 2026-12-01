@@ -1,0 +1,24 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationServiceImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationServiceImpl.java
+index 74eb1b229d16f87b739c4121287e3cbcc33ffd78..34581b4f1f9e155a237c15a3ddf41b9493a189ce 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationServiceImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/incognito/IncognitoNotificationServiceImpl.java
+@@ -72,11 +72,14 @@ public class IncognitoNotificationServiceImpl extends SplitCompatIntentService.I
+ 
+                     if (BrowserStartupController.getInstance().isFullBrowserStarted()
+                             && !IncognitoTabHostUtils.isIncognitoTabModelActive()) {
+-                        Profile otrProfile =
+-                                ProfileManager.getLastUsedRegularProfile()
+-                                        .getPrimaryOtrProfile(/* createIfNeeded= */ false);
+-                        if (otrProfile != null && !otrProfile.shutdownStarted()) {
+-                            ProfileManager.destroyWhenAppropriate(otrProfile);
++                        // Compass: every profile's Incognito, not only the last used
++                        // profile's (several profiles, a window each).
++                        for (Profile profile : ProfileManager.getLoadedProfiles()) {
++                            Profile otrProfile =
++                                    profile.getPrimaryOtrProfile(/* createIfNeeded= */ false);
++                            if (otrProfile != null && !otrProfile.shutdownStarted()) {
++                                ProfileManager.destroyWhenAppropriate(otrProfile);
++                            }
+                         }
+                     }
+                 });

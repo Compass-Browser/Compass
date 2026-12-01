@@ -5,12 +5,14 @@
 package it.cipi1965.compass;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.view.KeyEvent;
 
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.ui.native_page.NativePage;
@@ -26,6 +28,9 @@ import org.chromium.url.Origin;
  * Chrome.
  */
 public interface CompassShellHook {
+    /** The extra an intent for one profile's window carries: the profile's directory name. */
+    String EXTRA_PROFILE_DIR = "it.cipi1965.compass.extra.PROFILE_DIR";
+
     /** Called when the activity has finished its native initialization. */
     void onFinishNativeInitialization(Activity activity, BottomControlsStacker bottomControls);
 
@@ -95,5 +100,28 @@ public interface CompassShellHook {
      */
     default boolean openLinkFromOtherApp(Intent intent) {
         return false;
+    }
+
+    /**
+     * An intent for Chrome's tabbed activity that Chrome itself made for one profile (a
+     * notification's page, a sent tab, a download), with the profile's directory in
+     * EXTRA_PROFILE_DIR: true if the shell opened it in a window of that profile (docs/design/
+     * android.md, "Profiles"), else Android gives it the last used window.
+     */
+    default boolean launchInProfileWindow(Context context, Intent intent) {
+        return false;
+    }
+
+    /**
+     * The profile an intent for one of Chrome's own, not exported, activities names in
+     * EXTRA_PROFILE_DIR (a notification's settings), loaded if it isn't; null for none.
+     */
+    default @Nullable Profile profileForIntent(Intent intent) {
+        return null;
+    }
+
+    /** The profile's directory name, for EXTRA_PROFILE_DIR; null for Chrome's. */
+    default @Nullable String profileDir(Profile profile) {
+        return null;
     }
 }

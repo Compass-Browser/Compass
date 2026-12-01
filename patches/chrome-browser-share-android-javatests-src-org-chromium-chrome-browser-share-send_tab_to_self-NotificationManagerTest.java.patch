@@ -1,0 +1,54 @@
+diff --git a/chrome/browser/share/android/javatests/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManagerTest.java b/chrome/browser/share/android/javatests/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManagerTest.java
+index e7a097a9c4ea070a00fc68b039ae67142b8ae954..d373632e10c54191260c61bad58daa54bfa7e574 100644
+--- a/chrome/browser/share/android/javatests/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManagerTest.java
++++ b/chrome/browser/share/android/javatests/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManagerTest.java
+@@ -367,7 +367,8 @@ public class NotificationManagerTest {
+                         100000000L,
+                         BroadcastReceiver.class,
+                         null,
+-                        pageContextBytes);
++                        pageContextBytes,
++                        /* profileDir= */ "");
+         Assert.assertTrue(shown);
+ 
+         ArgumentCaptor<NotificationWrapper> captor =
+@@ -399,7 +400,8 @@ public class NotificationManagerTest {
+                         100000000L,
+                         BroadcastReceiver.class,
+                         null,
+-                        null);
++                        null,
++                        /* profileDir= */ "");
+         Assert.assertTrue(shown);
+ 
+         ArgumentCaptor<NotificationWrapper> captor =
+@@ -419,7 +421,8 @@ public class NotificationManagerTest {
+     @Test
+     public void testNotificationStatusMetricsOnShowDismissAndTimeout() {
+         NotificationManager.showNotification(
+-                GUID, URL, "title", "device", 100000000L, BroadcastReceiver.class, null, null);
++                GUID, URL, "title", "device", 100000000L, BroadcastReceiver.class, null, null,
++                /* profileDir= */ "");
+         verify(mMetricsMock).recordNotificationStatus(NotificationStatus.SHOWN);
+ 
+         Intent dismissIntent = new Intent(NotificationManager.NOTIFICATION_ACTION_DISMISS);
+@@ -446,7 +449,8 @@ public class NotificationManagerTest {
+                         100000000L,
+                         BroadcastReceiver.class,
+                         null,
+-                        null);
++                        null,
++                        /* profileDir= */ "");
+         Assert.assertTrue(shown);
+ 
+         ArgumentCaptor<NotificationWrapper> captor =
+@@ -474,7 +478,8 @@ public class NotificationManagerTest {
+                         100000000L,
+                         BroadcastReceiver.class,
+                         null,
+-                        null);
++                        null,
++                        /* profileDir= */ "");
+         Assert.assertTrue(shown);
+ 
+         ArgumentCaptor<NotificationWrapper> captor =

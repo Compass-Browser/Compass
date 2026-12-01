@@ -1,0 +1,32 @@
+diff --git a/chrome/browser/android/service_tab_launcher.cc b/chrome/browser/android/service_tab_launcher.cc
+index b240e3032f20f44db65d4dcc103113b1b66261b0..0546b77d178e14ff43b18b6b8cd1d0f1a588ebad 100644
+--- a/chrome/browser/android/service_tab_launcher.cc
++++ b/chrome/browser/android/service_tab_launcher.cc
+@@ -10,6 +10,7 @@
+ #include "base/functional/callback.h"
+ #include "base/memory/singleton.h"
+ #include "base/notimplemented.h"
++#include "chrome/browser/profiles/profile.h"
+ #include "content/public/browser/browser_context.h"
+ #include "content/public/browser/page_navigator.h"
+ #include "content/public/browser/web_contents.h"
+@@ -58,11 +59,18 @@ void ServiceTabLauncher::LaunchTab(content::BrowserContext* browser_context,
+       std::make_unique<TabLaunchedCallback>(std::move(callback)));
+   CHECK_GE(request_id, 1, base::NotFatalUntil::M161);
+ 
++  // Compass: the profile's directory, so the tab opens in a window of the
++  // profile (a notification's), not the last used window.
++  Profile* profile = Profile::FromBrowserContext(browser_context);
++  std::string profile_dir =
++      profile ? profile->GetOriginalProfile()->GetBaseName().AsUTF8Unsafe()
++              : std::string();
+   Java_ServiceTabLauncher_launchTab(
+       env, request_id, browser_context->IsOffTheRecord(), params.url,
+       static_cast<int32_t>(disposition), params.referrer.url.spec(),
+       static_cast<int32_t>(params.referrer.policy), params.extra_headers,
+-      nullptr, params.initiator_origin, params.is_renderer_initiated);
++      nullptr, params.initiator_origin, params.is_renderer_initiated,
++      profile_dir);
+ }
+ 
+ void ServiceTabLauncher::OnTabLaunched(int request_id,

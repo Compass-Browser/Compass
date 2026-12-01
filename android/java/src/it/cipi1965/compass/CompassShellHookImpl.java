@@ -5,19 +5,23 @@
 package it.cipi1965.compass;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.view.KeyEvent;
 
+import it.cipi1965.compass.profiles.ProfilesBridge;
 import it.cipi1965.compass.profiles.WindowProfiles;
 import it.cipi1965.compass.shell.CompassBar;
 import it.cipi1965.compass.shell.LittleWindow;
 import it.cipi1965.compass.shell.StartPage;
 
+import org.chromium.base.IntentUtils;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.build.annotations.ServiceImpl;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.ui.native_page.NativePage;
@@ -44,6 +48,26 @@ public class CompassShellHookImpl implements CompassShellHook {
             mBar.openLinkFromOtherApp(mPendingLittleWindow);
             mPendingLittleWindow = null;
         }
+    }
+
+    @Override
+    public boolean launchInProfileWindow(Context context, Intent intent) {
+        // Only Chrome's own intents choose a profile.
+        if (!IntentUtils.isTrustedIntentFromSelf(intent)) return false;
+        String dir = IntentUtils.safeGetStringExtra(intent, EXTRA_PROFILE_DIR);
+        if (dir == null || dir.isEmpty()) return false;
+        return WindowProfiles.launchInProfile(context, intent, dir);
+    }
+
+    @Override
+    public @Nullable Profile profileForIntent(Intent intent) {
+        String dir = IntentUtils.safeGetStringExtra(intent, EXTRA_PROFILE_DIR);
+        return dir == null || dir.isEmpty() ? null : ProfilesBridge.loadProfileSync(dir);
+    }
+
+    @Override
+    public @Nullable String profileDir(Profile profile) {
+        return ProfilesBridge.profileDir(profile);
     }
 
     @Override

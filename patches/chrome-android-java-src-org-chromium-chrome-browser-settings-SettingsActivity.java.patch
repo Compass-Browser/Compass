@@ -1,0 +1,29 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
+index b63756ead3cb0dbaf880f4d26ef0b6ca008cc032..5d861f4cb9846078a94c3ef50072465bfd50d9ca 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
+@@ -40,6 +40,7 @@ import com.google.android.material.appbar.AppBarLayout;
+ 
+ import org.chromium.base.DeviceInfo;
+ import org.chromium.base.Log;
++import org.chromium.base.ServiceLoaderUtil;
+ import org.chromium.base.metrics.RecordHistogram;
+ import org.chromium.base.supplier.ObservableSuppliers;
+ import org.chromium.base.supplier.OneshotSupplierImpl;
+@@ -213,6 +214,16 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+         // recreate a fragment, and a fragment might depend on the native library.
+         ChromeBrowserInitializer.getInstance().handleSynchronousStartup();
+         mProfile = ProfileManager.getLastUsedRegularProfile();
++        // Compass: settings for one profile (a notification's gear): that profile becomes the
++        // last used one, which these screens read (compass/docs/design/android.md, "Profiles").
++        // The activity isn't exported, so only Chrome starts it.
++        it.cipi1965.compass.CompassShellHook compass =
++                ServiceLoaderUtil.maybeCreate(it.cipi1965.compass.CompassShellHook.class);
++        Profile intentProfile = compass != null ? compass.profileForIntent(getIntent()) : null;
++        if (intentProfile != null) {
++            ProfileManager.onProfileActivated(intentProfile);
++            mProfile = intentProfile;
++        }
+ 
+         // Initialize the singleton for the Settings UI context to prevent NullPointerException
+         // when checking isEnabledAndDeviceCompatible() during search index generation.

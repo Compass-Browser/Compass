@@ -501,6 +501,7 @@
   <string name="compass_passwords_other">Other passwords</string>
   <string name="compass_passwords_no_username">(no username)</string>
   <string name="compass_passwords_save_failed">Compass couldn\'t save the password</string>
+  <string name="compass_passwords_save_to_profile">Save the password to</string>
   <string name="compass_passwords_saved">Saved to Compass passwords</string>
   <string name="compass_passwords_suggestion">Compass passwords…</string>
 

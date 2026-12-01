@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/push_messaging/push_messaging_service_impl.h b/chrome/browser/push_messaging/push_messaging_service_impl.h
+index 8523885c59688be6280eeb438bf2d66eb8236f1c..3b989466178dedfed8afaa0b45c06ed10d90ae95 100644
+--- a/chrome/browser/push_messaging/push_messaging_service_impl.h
++++ b/chrome/browser/push_messaging/push_messaging_service_impl.h
+@@ -138,6 +138,8 @@ class PushMessagingServiceImpl : public content::PushMessagingService,
+                                  const std::string& message_id,
+                                  const std::string& error_message) override;
+   bool CanHandle(const std::string& app_id) const override;
++  // Compass: only this profile's subscriptions (GCMAppHandler::OwnsAppId()).
++  bool OwnsAppId(const std::string& app_id) override;
+ 
+   // content::PushMessagingService implementation:
+   void SubscribeFromDocument(const GURL& requesting_origin,

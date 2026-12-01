@@ -508,9 +508,9 @@ It costs:
       its key at once (services built with it, such as the image fetcher
       GCM's factory asks for, need it), which its storage partition takes
       later (`TakeDefaultProtoDatabaseProvider()`).
-    - `GCMDriver.create()` makes a second driver instead of throwing; the
-      first profile's stays the one messages go to (a later profile gets no
-      web push or GCM invalidations; Compass's own push is the home's).
+    - `GCMDriver.create()` makes a driver for each profile instead of
+      throwing, and messages go to the profiles that own their app_id
+      ("Profiles in Chrome's own code", below).
     - `ChromeBrowserMainPartsAndroid::PostProfileInit()` runs only the
       common per-profile part for a later profile.
     With them, Android creates the chain's profiles (`ReconcileProfiles()`),
@@ -552,9 +552,61 @@ It costs:
     until it's resumed again, so Recents shows the window in use.
   - The shell's own parts already take the window's tab model's profile
     (spaces, bar, settings, sync, history, extensions, Claude), so they
-    follow. Chrome's own code that reads `getLastUsedRegularProfile()`
-    (about 90 files: downloads, notifications, some settings) still acts
-    on that profile; `PasswordSaveActivity` (saves from other apps) too.
+    follow. Chrome's own code that reads `getLastUsedRegularProfile()` gets
+    the window in front's profile (each window marks its profile as last
+    used when it comes forward), which is right for what a window opens
+    (Chrome's settings, its downloads page); what no window starts is in
+    "Profiles in Chrome's own code", below.
+- **Profiles in Chrome's own code.** What no window starts used to act on
+  the last used profile:
+  - **Intents for one profile's window.** Chrome's own intents for a page
+    of one profile carry its directory (`CompassShellHook.EXTRA_PROFILE_DIR`);
+    `LaunchIntentDispatcher` (patch) asks the shell, which opens the intent
+    in a window of that profile (`WindowProfiles.launchInProfile()`: a
+    running one brought forward, else one closed with its tabs, else a new
+    one) instead of Android's last used window. Only Chrome's own (trusted)
+    intents name a profile; other apps' lose the extra.
+  - **Site notifications.** A page a notification opens (`clients.openWindow()`)
+    comes through `ServiceTabLauncher` (patch: the profile's directory) and
+    `ChromeAsyncTabLauncher`, so it opens in the notification's profile's
+    window, where its service worker finds it. The notification's settings
+    button opens that profile's site settings (`SettingsActivity` patch:
+    the intent's profile becomes the last used one, which its screens read).
+  - **Sent tabs.** Each profile's `AndroidNotificationHandler` knows its
+    profile: it auto-opens entries only in that profile's windows, and its
+    notification's tap, dismiss and timeout act on that profile's entries and
+    open the page in its window.
+  - **Downloads.** Each profile's aggregator gets a notification bridge
+    (`OfflineContentAggregatorNotificationBridgeUiFactory` patch), so every
+    profile's downloads show notifications; a notification's cancel, pause,
+    resume and open go to every profile's bridge, and the one that has the
+    download (GUIDs are unique) acts. The native `DownloadManagerService`
+    takes every regular profile, not only the first. Compass's Downloads
+    screen shows the window's profile's
+    (`OfflineContentAggregatorFactory.getForProfile()`, patch: `get()` is
+    the last used profile's as it was first called, for the whole process).
+  - **"Close Incognito tabs"** (its notification) ends every profile's
+    Incognito profile.
+  - **Web push and GCM.** Each profile has a GCM driver; the Java `GCMDriver`
+    (patch) sends a message to the drivers whose profile owns its app_id
+    (`GCMDriverAndroid::OwnsAppId()`: a handler added for it, or a prefix
+    handler that owns it; push owns only its profile's subscriptions,
+    `PushMessagingServiceImpl::OwnsAppId()`), before it's decrypted with that
+    profile's keys. Before this every message went to the first profile,
+    which couldn't decrypt another profile's push and unsubscribed an
+    unencrypted one it didn't know, deleting the other profile's
+    subscription. A message no loaded profile owns starts loading the
+    profiles that aren't (`GCMDriverAndroid::SetProfilesLoader()`, set by
+    `GCMProfileServiceFactory`) and waits as a lazy subscription's message
+    does, replayed when the profile's handler is added; with every profile
+    loaded it's stale and goes to the first driver, as upstream (which
+    unsubscribes it). App IDs every profile shares (sync invalidations,
+    sharing) go to every profile that has a handler for them; their FCM
+    token is shared too (Instance ID is per app and subtype, not profile).
+  - **Passwords in other apps.** The picker lists every profile's passwords,
+    under a header per profile when there's more than one, as iOS's AutoFill
+    extension; saving asks which profile when there's more than one
+    (`ProfilesBridge.listProfiles()`: the switcher's order).
 - **Profiles, phase 3.** A space's menu has "Move to <profile>" for each
   other profile of the chain (not for the window's last space), after a
   confirmation that its tabs leave their sites' sign-ins behind.
@@ -1014,7 +1066,13 @@ extensions sheet instead (`Extensions`, `ExtensionsUi.kt`), opened from the
 menu's extensions item: it lists the window's extension actions through
 upstream's `ExtensionsToolbarBridge`, runs one on a tap, and shows its popup
 with Chrome's `ExtensionActionPopup` anchored to Compass's bar. It also
-links to chrome://extensions and the Chrome Web Store. There is one actions
+links to chrome://extensions and the Chrome Web Store. Its bridge's native
+side is registered on the window, which `ChromeActivity.onDestroy()`
+destroys before its `DestroyObserver`s run, so the sheet is a task feature
+of the window (`ChromeAndroidTaskFeature`) and drops the bridge when the
+task removes it, as upstream's `ExtensionsToolbarCoordinatorImpl` does;
+destroying a window otherwise crashed (a `CHECK` in `~UnownedUserDataHost`),
+as when Android trims a window hidden from Recents. There is one actions
 model per window, so under the shell Chrome doesn't make its own
 (`ToolbarManager` patch). `compass_apk` needs `is_desktop_android`.
 
@@ -1249,10 +1307,20 @@ piece left.
 | P16 | Reader mode | **Done** (above, "Reader mode"). The desktop's Reader on the shared package (`common/reader/`) for a page that reads as an article (reader-mode.md; ios.md, "Reader mode") |
 | P17 | Auto picture-in-picture | **Tab switches done** (above, "Auto picture-in-picture"): leaving a tab whose video plays with sound shows it in picture-in-picture, and coming back puts it back; Site Settings turns it off. Not yet: leaving the app, which Android blocks as it's started (a background activity launch) |
 
-Profiles, still the last used profile's: Chrome's own code that reads
-`getLastUsedRegularProfile()` (downloads, notifications, some settings),
-and saves from other apps (`PasswordSaveActivity`), act on the last used
-profile rather than the window's; only the first profile gets web push.
+Profiles, still the last used profile's (above, "Profiles in Chrome's own
+code"): a downloaded file opened in a tab, and the downloads page from a
+notification, open in the last used window; Android's "Manage space", the
+bookmarks widget, Custom Tabs' warm-up and voice search use the last used
+profile; other profiles' interrupted downloads don't resume by themselves
+after a restart; profiles share the FCM token of app IDs they all use.
+Tried on the emulator (2026-12-01) with a two-profile chain from a headless
+desktop and a local server: a tab sent to the second profile opens in its
+window (not the window in front); its downloads show notifications whose
+Pause acts; an encrypted push and one without a payload to the second
+profile both show, the subscription stays, and tapping one opens its page in
+the second profile's window. Not tried: notification taps for sent tabs
+(the local server sends no FCM), the site settings button, passwords in other
+apps with two profiles.
 
 Chrome's look is restyled where it showed most: the link menu and page
 info are Compass's, and messages and tab-modal dialogs sit at the bottom

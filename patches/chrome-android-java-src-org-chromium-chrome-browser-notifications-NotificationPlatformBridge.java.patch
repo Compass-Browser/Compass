@@ -1,0 +1,33 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java b/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
+index b81c73cf009de8c1e5cb314bb938730d392c814f..3631a33ad9503f372dedf60fe57a7552c51bb561 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/notifications/NotificationPlatformBridge.java
+@@ -918,6 +918,7 @@ public class NotificationPlatformBridge {
+                     notificationBuilder,
+                     identifyingAttributes.notificationId,
+                     identifyingAttributes.origin,
++                    identifyingAttributes.profileId,
+                     actions);
+         }
+ 
+@@ -1227,6 +1228,7 @@ public class NotificationPlatformBridge {
+             NotificationBuilderBase notificationBuilder,
+             String notificationId,
+             String origin,
++            @Nullable String profileId,
+             ActionInfo[] actions) {
+         Context context = ContextUtils.getApplicationContext();
+         Resources res = context.getResources();
+@@ -1242,6 +1244,12 @@ public class NotificationPlatformBridge {
+                         SingleWebsiteSettings.class,
+                         SingleWebsiteSettings.createFragmentArgsForSite(origin));
+         settingsIntent.setData(makeIntentData(notificationId, origin, /* actionIndex= */ -1));
++        // Compass: the notification's profile's settings (its ID is the profile's directory
++        // name), not the last used window's (compass/docs/design/android.md, "Profiles").
++        if (profileId != null) {
++            settingsIntent.putExtra(
++                    it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, profileId);
++        }
+         PendingIntentProvider settingsIntentProvider =
+                 PendingIntentProvider.getActivity(
+                         context,

@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/send_tab_to_self/send_tab_to_self_client_service_factory.cc b/chrome/browser/send_tab_to_self/send_tab_to_self_client_service_factory.cc
+index 4199cd09d9881769c2a0e031dcbe8ea3b721ebf0..53c4faf5c1ab67b9652c2bbc3735308c95671c82 100644
+--- a/chrome/browser/send_tab_to_self/send_tab_to_self_client_service_factory.cc
++++ b/chrome/browser/send_tab_to_self/send_tab_to_self_client_service_factory.cc
+@@ -85,7 +85,7 @@ SendTabToSelfClientServiceFactory::BuildServiceInstanceForBrowserContext(
+   SendTabToSelfModel* model = sync_service->GetSendTabToSelfModel();
+   return std::make_unique<SendTabToSelfClientService>(
+ #if BUILDFLAG(IS_ANDROID)
+-      std::make_unique<AndroidNotificationHandler>(model)
++      std::make_unique<AndroidNotificationHandler>(model, profile)
+ #else
+       std::make_unique<SendTabToSelfReceivingUiHandler>(profile)
+ #endif

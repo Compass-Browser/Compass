@@ -1,0 +1,38 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/document/ChromeAsyncTabLauncher.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/document/ChromeAsyncTabLauncher.java
+index 3182d921b1100c9da2b07e985cdd7841ad1d30f6..4b573d96398c6f09a9d38f2d7ffeba42198fc600 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/document/ChromeAsyncTabLauncher.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/document/ChromeAsyncTabLauncher.java
+@@ -25,13 +25,23 @@ import org.chromium.content_public.browser.LoadUrlParams;
+ @NullMarked
+ public class ChromeAsyncTabLauncher implements AsyncTabLauncher {
+     private final boolean mIsIncognito;
++    private final @Nullable String mProfileDir;
+ 
+     /**
+      * Creates a TabDelegate.
+      * @param incognito Whether or not the TabDelegate handles the creation of incognito tabs.
+      */
+     public ChromeAsyncTabLauncher(boolean incognito) {
++        this(incognito, null);
++    }
++
++    /**
++     * Compass: a TabDelegate for tabs of the profile in |profileDir| (its directory's name), which
++     * open in a window of that profile rather than the last used window.
++     */
++    public ChromeAsyncTabLauncher(boolean incognito, @Nullable String profileDir) {
+         mIsIncognito = incognito;
++        mProfileDir = profileDir == null || profileDir.isEmpty() ? null : profileDir;
+     }
+ 
+     /**
+@@ -70,6 +80,9 @@ public class ChromeAsyncTabLauncher implements AsyncTabLauncher {
+ 
+         Intent intent =
+                 IntentHandler.createAsyncNewTabIntent(asyncParams, parentId, type, mIsIncognito);
++        if (mProfileDir != null) {
++            intent.putExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, mProfileDir);
++        }
+         IntentHandler.startActivityForTrustedIntent(intent);
+     }
+ 

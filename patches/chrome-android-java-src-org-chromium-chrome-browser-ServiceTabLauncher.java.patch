@@ -1,0 +1,81 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ServiceTabLauncher.java b/chrome/android/java/src/org/chromium/chrome/browser/ServiceTabLauncher.java
+index 5f5952be8d62e542564d9a1c5cfd4006dab1f605..3563d42faa00e6391651a7acc3990c0d92fae616 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ServiceTabLauncher.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ServiceTabLauncher.java
+@@ -73,6 +73,7 @@ public class ServiceTabLauncher {
+      * @param postData Post-data to include in the tab URL's request body.
+      * @param initiatorOrigin The origin of the initiator of the navigation.
+      * @param isRendererInitiated Whether the navigation was initiated from a renderer.
++     * @param profileDir Compass: the profile's directory, for a window of it.
+      */
+     @CalledByNative
+     public static void launchTab(
+@@ -85,7 +86,8 @@ public class ServiceTabLauncher {
+             @JniType("std::string") String extraHeaders,
+             @Nullable ResourceRequestBody postData,
+             @JniType("std::optional<url::Origin>") @Nullable Origin initiatorOrigin,
+-            boolean isRendererInitiated) {
++            boolean isRendererInitiated,
++            @JniType("std::string") String profileDir) {
+         // Open popup window in custom tab.
+         // Note that this is used by PaymentRequestEvent.openWindow().
+         // PaymentRequestService.openPaymentHandlerWindow() internally validates that the URL's
+@@ -115,7 +117,8 @@ public class ServiceTabLauncher {
+                 postData,
+                 initiatorOrigin,
+                 isRendererInitiated,
+-                canLaunchInApp);
++                canLaunchInApp,
++                profileDir);
+     }
+ 
+     /**
+@@ -147,7 +150,8 @@ public class ServiceTabLauncher {
+             @Nullable ResourceRequestBody postData,
+             @Nullable Origin initiatorOrigin,
+             boolean isRendererInitiated,
+-            boolean canLaunchInApp) {
++            boolean canLaunchInApp,
++            String profileDir) {
+         Context context = ContextUtils.getApplicationContext();
+ 
+         List<ResolveInfo> resolveInfos;
+@@ -184,7 +188,8 @@ public class ServiceTabLauncher {
+                                 initiatorOrigin,
+                                 isRendererInitiated,
+                                 canLaunchInApp,
+-                                resolveInfosFinal);
++                                resolveInfosFinal,
++                                profileDir);
+                     };
+             ChromeWebApkHost.checkChromeBacksWebApkAsync(webApkPackageName, callback);
+             return;
+@@ -201,7 +206,8 @@ public class ServiceTabLauncher {
+                 initiatorOrigin,
+                 isRendererInitiated,
+                 canLaunchInApp,
+-                resolveInfos);
++                resolveInfos,
++                profileDir);
+     }
+ 
+     /** Launches WebappActivity or a tab for the |url|. */
+@@ -216,14 +222,16 @@ public class ServiceTabLauncher {
+             @Nullable Origin initiatorOrigin,
+             boolean isRendererInitiated,
+             boolean canLaunchInApp,
+-            List<ResolveInfo> resolveInfosForUrl) {
++            List<ResolveInfo> resolveInfosForUrl,
++            String profileDir) {
+         // Launch WebappActivity if one matches the target URL and was opened recently.
+         // Otherwise, open the URL in a tab.
+         WebappDataStorage storage =
+                 canLaunchInApp
+                         ? WebappRegistry.getInstance().getWebappDataStorageForUrl(url)
+                         : null;
+-        ChromeAsyncTabLauncher chromeAsyncTabLauncher = new ChromeAsyncTabLauncher(incognito);
++        ChromeAsyncTabLauncher chromeAsyncTabLauncher =
++                new ChromeAsyncTabLauncher(incognito, profileDir);
+ 
+         // Launch into a TrustedWebActivity if one exists for the URL.
+         Context appContext = ContextUtils.getApplicationContext();

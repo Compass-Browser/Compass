@@ -1,0 +1,108 @@
+diff --git a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManager.java b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManager.java
+index 524a4bc7aa1ee77902cacaf0c21d5626c6421f93..6303642c12622a8c1340930f39c59ce6cff8edb4 100644
+--- a/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManager.java
++++ b/chrome/browser/share/android/java/src/org/chromium/chrome/browser/share/send_tab_to_self/NotificationManager.java
+@@ -28,6 +28,7 @@ import org.chromium.base.ContextUtils;
+ import org.chromium.base.IntentUtils;
+ import org.chromium.base.PackageManagerUtils;
+ import org.chromium.base.ResettersForTesting;
++import org.chromium.base.ServiceLoaderUtil;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.R;
+@@ -162,7 +163,8 @@ public class NotificationManager {
+     private static void openUrl(
+             @Nullable Uri uri,
+             @Nullable String scrollToTextFragment,
+-            byte @Nullable [] pageContext) {
++            byte @Nullable [] pageContext,
++            @Nullable String profileDir) {
+         if (openInNativeAppIfPossible(uri, NativeAppOpenEntryPoint.MOBILE_NOTIFICATION)) {
+             return;
+         }
+@@ -187,6 +189,9 @@ public class NotificationManager {
+             intent.putExtra(IntentHandler.EXTRA_SEND_TAB_TO_SELF_PAGE_CONTEXT, pageContext);
+         }
+ 
++        // Compass: in a window of the profile the tab was sent to.
++        if (profileDir != null) intent.putExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, profileDir);
++
+         IntentUtils.addTrustedIntentExtras(intent);
+         context.startActivity(intent);
+     }
+@@ -205,7 +210,13 @@ public class NotificationManager {
+         // If this feature ever supports incognito mode, we need to modify
+         // this method to obtain the current profile, rather than the last-used
+         // regular profile.
+-        final Profile profile = ProfileManager.getLastUsedRegularProfile();
++        // Compass: the profile the entry was sent to (several profiles, a window each), else the
++        // last used one.
++        final String profileDir = IntentUtils.safeGetStringExtra(intent, it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR);
++        it.cipi1965.compass.CompassShellHook compass = ServiceLoaderUtil.maybeCreate(it.cipi1965.compass.CompassShellHook.class);
++        Profile entryProfile = compass != null ? compass.profileForIntent(intent) : null;
++        final Profile profile =
++                entryProfile != null ? entryProfile : ProfileManager.getLastUsedRegularProfile();
+         switch (action) {
+             case NOTIFICATION_ACTION_TAP:
+                 String scrollToTextFragment =
+@@ -214,7 +225,11 @@ public class NotificationManager {
+                 byte[] pageContext =
+                         IntentUtils.safeGetByteArrayExtra(
+                                 intent, IntentHandler.EXTRA_SEND_TAB_TO_SELF_PAGE_CONTEXT);
+-                openUrl(intent.getData(), scrollToTextFragment, pageContext);
++                openUrl(
++                        intent.getData(),
++                        scrollToTextFragment,
++                        pageContext,
++                        entryProfile != null ? profileDir : null);
+                 hideNotification(guid);
+                 SendTabToSelfAndroidBridge.markEntryOpened(profile, guid);
+                 SendTabToSelfAndroidBridge.markEntryActivated(
+@@ -268,6 +283,7 @@ public class NotificationManager {
+      * @param scrollToTextFragment The text fragment to scroll to, or null.
+      * @param pageContext The serialized PageContext proto bytes for form field propagation, or
+      *     null.
++     * @param profileDir Compass: the directory of the profile the entry was sent to, or empty.
+      * @return whether the notification was successfully displayed
+      */
+     @CalledByNative
+@@ -280,7 +296,8 @@ public class NotificationManager {
+             long timeoutAtMillis,
+             Class<? extends BroadcastReceiver> broadcastReceiver,
+             @JniType("std::optional<std::string>") @Nullable String scrollToTextFragment,
+-            @JniType("std::vector<uint8_t>") byte @Nullable [] pageContext) {
++            @JniType("std::vector<uint8_t>") byte @Nullable [] pageContext,
++            @JniType("std::string") String profileDir) {
+         // A notification associated with this Share entry already exists. Don't display a new one.
+         if (NotificationSharedPrefManager.findActiveNotification(guid) != null) {
+             return false;
+@@ -297,7 +314,8 @@ public class NotificationManager {
+                 new Intent(context, broadcastReceiver)
+                         .setData(uri)
+                         .setAction(NOTIFICATION_ACTION_TAP)
+-                        .putExtra(NOTIFICATION_GUID_EXTRA, guid);
++                        .putExtra(NOTIFICATION_GUID_EXTRA, guid)
++                        .putExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, profileDir);
+         if (scrollToTextFragment != null) {
+             tapIntent.putExtra(IntentHandler.EXTRA_SCROLL_TO_TEXT_FRAGMENT, scrollToTextFragment);
+         }
+@@ -314,7 +332,8 @@ public class NotificationManager {
+                         new Intent(context, broadcastReceiver)
+                                 .setData(uri)
+                                 .setAction(NOTIFICATION_ACTION_DISMISS)
+-                                .putExtra(NOTIFICATION_GUID_EXTRA, guid),
++                                .putExtra(NOTIFICATION_GUID_EXTRA, guid)
++                                .putExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, profileDir),
+                         0);
+ 
+         Resources res = context.getResources();
+@@ -370,7 +389,8 @@ public class NotificationManager {
+                     new Intent(context, broadcastReceiver)
+                             .setData(uri)
+                             .setAction(NOTIFICATION_ACTION_TIMEOUT)
+-                            .putExtra(NOTIFICATION_GUID_EXTRA, guid);
++                            .putExtra(NOTIFICATION_GUID_EXTRA, guid)
++                            .putExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR, profileDir);
+             alarmManager.set(
+                     AlarmManager.RTC,
+                     timeoutAtMillis,

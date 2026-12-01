@@ -1,0 +1,156 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorNotificationBridgeUiFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorNotificationBridgeUiFactory.java
+index 8b1cd62719df00467b8bb82241daf638d1098ff2..73a88debd88fbad4babbc68027f3c89b84bf71fb 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorNotificationBridgeUiFactory.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorNotificationBridgeUiFactory.java
+@@ -7,19 +7,44 @@ package org.chromium.chrome.browser.download.items;
+ import org.chromium.base.ThreadUtils;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.download.DownloadItem;
+ import org.chromium.chrome.browser.download.DownloadManagerService;
+ import org.chromium.chrome.browser.download.DownloadNotifier;
++import org.chromium.chrome.browser.download.DownloadServiceDelegate;
+ import org.chromium.chrome.browser.offlinepages.downloads.OfflinePageDownloadBridge;
++import org.chromium.chrome.browser.profiles.OtrProfileId;
++import org.chromium.chrome.browser.profiles.Profile;
++import org.chromium.chrome.browser.profiles.ProfileManager;
++import org.chromium.components.offline_items_collection.ContentId;
+ import org.chromium.components.offline_items_collection.OfflineContentProvider;
++import org.chromium.components.offline_items_collection.OpenParams;
++
++import java.util.ArrayList;
++import java.util.IdentityHashMap;
++import java.util.List;
++import java.util.Map;
+ 
+ /**
+  * A factory meant to hold a singleton bridge between the notification UI and an
+  * {@link OfflineContentProvider}.
++ *
++ * <p>Compass: with several profiles (a window each), each profile's aggregator gets a bridge of its
++ * own, so every profile's downloads show notifications; their actions go to every bridge
++ * (everyProfile()), and only the profile that has the download acts (download GUIDs are unique).
++ * See compass/docs/design/android.md, "Profiles".
+  */
+ @NullMarked
+ public class OfflineContentAggregatorNotificationBridgeUiFactory {
+     private static @Nullable OfflineContentAggregatorNotificationBridgeUi sBridgeUi;
+ 
++    // Compass: the other profiles' bridges, by profile, and their aggregators (one Java object
++    // per aggregator).
++    private static final Map<Profile, OfflineContentAggregatorNotificationBridgeUi>
++            sProfileBridges = new IdentityHashMap<>();
++    private static final Map<OfflineContentProvider, Profile> sProfileProviders =
++            new IdentityHashMap<>();
++    private static ProfileManager.@Nullable Observer sProfileObserver;
++
+     /**
+      * @return An {@link OfflineContentAggregatorNotificationBridgeUi} instance singleton.  If one
+      *         is not available this will create a new one.
+@@ -32,11 +57,63 @@ public class OfflineContentAggregatorNotificationBridgeUiFactory {
+                     DownloadManagerService.getDownloadManagerService().getDownloadNotifier();
+             OfflinePageDownloadBridge.getInstance();
+             sBridgeUi = new OfflineContentAggregatorNotificationBridgeUi(provider, ui);
++            observeEveryProfile(provider, ui);
+         }
+ 
+         return sBridgeUi;
+     }
+ 
++    /**
++     * Compass: a delegate that hands notification actions (cancel, pause, resume, open) to every
++     * profile's bridge, for a download of any profile.
++     */
++    public static EveryProfile everyProfile() {
++        instance();
++        return new EveryProfile();
++    }
++
++    /** Compass: every profile's bridges, the first one first. */
++    private static List<OfflineContentAggregatorNotificationBridgeUi> bridges() {
++        List<OfflineContentAggregatorNotificationBridgeUi> bridges = new ArrayList<>();
++        if (sBridgeUi != null) bridges.add(sBridgeUi);
++        bridges.addAll(sProfileBridges.values());
++        return bridges;
++    }
++
++    // Compass: a bridge for each loaded regular profile other than the first one's, now and as
++    // they load.
++    private static void observeEveryProfile(OfflineContentProvider first, DownloadNotifier ui) {
++        if (!ProfileManager.isInitialized()) return;
++        for (Profile profile : ProfileManager.getLoadedProfiles()) addProfile(profile, first, ui);
++        ProfileManager.Observer observer =
++                new ProfileManager.Observer() {
++                    @Override
++                    public void onProfileAdded(Profile profile) {
++                        addProfile(profile, first, ui);
++                    }
++
++                    @Override
++                    public void onProfileDestroyed(Profile profile) {
++                        OfflineContentAggregatorNotificationBridgeUi bridge =
++                                sProfileBridges.remove(profile);
++                        sProfileProviders.values().remove(profile);
++                        if (bridge != null) bridge.destroy();
++                    }
++                };
++        sProfileObserver = observer;
++        ProfileManager.addObserver(observer);
++    }
++
++    private static void addProfile(
++            Profile profile, OfflineContentProvider first, DownloadNotifier ui) {
++        if (profile.isOffTheRecord() || sProfileBridges.containsKey(profile)) return;
++        OfflineContentProvider provider = OfflineContentAggregatorFactory.getForProfile(profile);
++        if (provider == first || sProfileProviders.containsKey(provider)) return;
++        sProfileProviders.put(provider, profile);
++        sProfileBridges.put(
++                profile, new OfflineContentAggregatorNotificationBridgeUi(provider, ui));
++    }
++
+     /**
+      * Destroys the internal singleton for {@link OfflineContentAggregatorNotificationBridgeUi} if
+      * one exists.
+@@ -47,6 +124,42 @@ public class OfflineContentAggregatorNotificationBridgeUiFactory {
+ 
+         sBridgeUi.destroy();
+         sBridgeUi = null;
++        ProfileManager.Observer observer = sProfileObserver;
++        if (observer != null) ProfileManager.removeObserver(observer);
++        sProfileObserver = null;
++        for (OfflineContentAggregatorNotificationBridgeUi bridge : sProfileBridges.values()) {
++            bridge.destroy();
++        }
++        sProfileBridges.clear();
++        sProfileProviders.clear();
++    }
++
++    /** Compass: notification actions for a download of any profile (everyProfile()). */
++    public static final class EveryProfile implements DownloadServiceDelegate {
++        private EveryProfile() {}
++
++        /** @see OfflineContentProvider#openItem(OpenParams, ContentId) */
++        public void openItem(OpenParams openParams, ContentId id) {
++            for (var bridge : bridges()) bridge.openItem(openParams, id);
++        }
++
++        @Override
++        public void cancelDownload(ContentId id, @Nullable OtrProfileId otrProfileId) {
++            for (var bridge : bridges()) bridge.cancelDownload(id, otrProfileId);
++        }
++
++        @Override
++        public void pauseDownload(ContentId id, @Nullable OtrProfileId otrProfileId) {
++            for (var bridge : bridges()) bridge.pauseDownload(id, otrProfileId);
++        }
++
++        @Override
++        public void resumeDownload(ContentId id, DownloadItem item) {
++            for (var bridge : bridges()) bridge.resumeDownload(id, item);
++        }
++
++        @Override
++        public void destroyServiceDelegate() {}
+     }
+ 
+     private OfflineContentAggregatorNotificationBridgeUiFactory() {}

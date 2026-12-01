@@ -48,8 +48,11 @@ public class DownloadsScreen implements DownloadsUi.Listener, OfflineContentProv
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    private static OfflineContentProvider provider() {
-        return OfflineContentAggregatorFactory.get();
+    // The window's profile's (OfflineContentAggregatorFactory.get() is another window's when the
+    // last used profile was another one's as it was first asked for).
+    private OfflineContentProvider provider() {
+        return OfflineContentAggregatorFactory.getForProfile(
+                mActivity.getProfileProviderSupplier().get().getOriginalProfile());
     }
 
     public void show() {

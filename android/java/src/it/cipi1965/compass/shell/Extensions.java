@@ -22,6 +22,8 @@ import org.chromium.chrome.browser.tab.TabSelectionType;
 import org.chromium.chrome.browser.tabmodel.TabModelSelectorTabObserver;
 import org.chromium.chrome.browser.toolbar.extensions.ExtensionActionPopup;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
+import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature;
+import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeatureKey;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskTrackerFactory;
 import org.chromium.chrome.browser.ui.extensions.ExtensionAction;
 import org.chromium.chrome.browser.ui.extensions.ExtensionActionPopupContents;
@@ -82,6 +84,15 @@ public class Extensions
         Profile profile = activity.getTabModelSelector().getModel(false).getProfile();
         ensureWebStoreDesktopSite(activity, profile);
         mBridge = new ExtensionsToolbarBridge(task, profile);
+        // The bridge's native side is registered on the window, which the activity destroys before
+        // its DestroyObservers run (ChromeActivity.onDestroy(): onActivityDestroyStarted() first),
+        // so the bridge goes as the task removes this window's features, as upstream's
+        // ExtensionsToolbarCoordinatorImpl does. Destroying a window otherwise crashed (a CHECK in
+        // ~UnownedUserDataHost), as when Android trims a window hidden from Recents.
+        task.addFeature(
+                new ChromeAndroidTaskFeatureKey(
+                        WindowFeature.class, profile, activity.getWindowAndroid()),
+                () -> new WindowFeature(this::destroy));
         mBridge.addObserver(this);
         mBridge.setActionListDelegate(this);
         // Running an action (a popup's, or one that runs at once) closes the extensions menu,
@@ -132,6 +143,23 @@ public class Extensions
                 "*",
                 ContentSetting.ALLOW);
         prefs.edit().putBoolean(PREF_WEB_STORE_DESKTOP, true).apply();
+    }
+
+    /** Ends with this window's features, before the window: destroy(). */
+    private static final class WindowFeature implements ChromeAndroidTaskFeature {
+        private final Runnable mOnRemoved;
+
+        WindowFeature(Runnable onRemoved) {
+            mOnRemoved = onRemoved;
+        }
+
+        @Override
+        public void onAddedToTask(InitInfo initInfo) {}
+
+        @Override
+        public void onFeatureRemoved() {
+            mOnRemoved.run();
+        }
     }
 
     public void destroy() {

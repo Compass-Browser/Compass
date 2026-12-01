@@ -1,0 +1,32 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
+index d4da611bc9f521093e4336e31cc4a61429cfe112..1b526a962c336e0bbd7fd700bb635c8f5dd72267 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
+@@ -26,6 +26,7 @@ import org.chromium.base.ApplicationStatus;
+ import org.chromium.base.CommandLine;
+ import org.chromium.base.IntentUtils;
+ import org.chromium.base.Log;
++import org.chromium.base.ServiceLoaderUtil;
+ import org.chromium.base.metrics.RecordHistogram;
+ import org.chromium.base.metrics.RecordUserAction;
+ import org.chromium.build.annotations.NullMarked;
+@@ -619,6 +620,19 @@ public class LaunchIntentDispatcher {
+             newIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+         }
+ 
++        // Compass: Chrome's own intent for one profile (a notification's page, a sent tab, a
++        // download) goes to a window of that profile, not the last used window
++        // (compass/docs/design/android.md, "Profiles").
++        it.cipi1965.compass.CompassShellHook compass =
++                ServiceLoaderUtil.maybeCreate(it.cipi1965.compass.CompassShellHook.class);
++        if (compass != null && compass.launchInProfileWindow(mActivity, newIntent)) {
++            return Action.FINISH_ACTIVITY;
++        }
++        // Other apps don't choose a window's profile.
++        if (!IntentUtils.isTrustedIntentFromSelf(mIntent)) {
++            newIntent.removeExtra(it.cipi1965.compass.CompassShellHook.EXTRA_PROFILE_DIR);
++        }
++
+         String className = assumeNonNull(newIntent.getComponent()).getClassName();
+         assumeNonNull(className);
+         if (className.equals(mActivity.getClass().getName())) {

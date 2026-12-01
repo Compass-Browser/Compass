@@ -1,0 +1,15 @@
+diff --git a/components/gcm_driver/gcm_app_handler.cc b/components/gcm_driver/gcm_app_handler.cc
+index 1b2b6bc92cd996216c5c1b1219dec8526d3f1d2a..56c6ec67faa87fbd18c10fef6c4a264c391a82e0 100644
+--- a/components/gcm_driver/gcm_app_handler.cc
++++ b/components/gcm_driver/gcm_app_handler.cc
+@@ -14,6 +14,10 @@ void GCMAppHandler::OnMessageDecryptionFailed(
+     const std::string& message_id,
+     const std::string& error_message) {}
+ 
++bool GCMAppHandler::OwnsAppId(const std::string& app_id) {
++  return true;
++}
++
+ bool GCMAppHandler::CanHandle(const std::string& app_id) const {
+   return false;
+ }

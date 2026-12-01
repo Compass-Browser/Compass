@@ -1,0 +1,57 @@
+diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorFactory.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorFactory.java
+index 41dc0c4238ffcbd62c21cad31d302b8976709444..6e1bc19c7b46000189bb152bfbc76ae83bbf94ba 100644
+--- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorFactory.java
++++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/items/OfflineContentAggregatorFactory.java
+@@ -6,6 +6,7 @@ package org.chromium.chrome.browser.download.items;
+ 
+ import androidx.annotation.VisibleForTesting;
+ 
++import org.jni_zero.JniType;
+ import org.jni_zero.NativeMethods;
+ 
+ import org.chromium.base.ResettersForTesting;
+@@ -22,6 +23,7 @@ import org.chromium.components.offline_items_collection.OfflineContentProvider;
+ public class OfflineContentAggregatorFactory {
+     // We need only one provider, since OfflineContentAggregator lives in the original profile.
+     private static @Nullable OfflineContentProvider sProvider;
++    private static boolean sProviderIsForTests;
+ 
+     private OfflineContentAggregatorFactory() {}
+ 
+@@ -34,7 +36,12 @@ public class OfflineContentAggregatorFactory {
+             @Nullable OfflineContentProvider provider) {
+         var oldValue = sProvider;
+         sProvider = provider;
+-        ResettersForTesting.register(() -> sProvider = oldValue);
++        sProviderIsForTests = true;
++        ResettersForTesting.register(
++                () -> {
++                    sProvider = oldValue;
++                    sProviderIsForTests = false;
++                });
+     }
+ 
+     /**
+@@ -49,9 +56,22 @@ public class OfflineContentAggregatorFactory {
+         return sProvider;
+     }
+ 
++    /**
++     * Compass: |profile|'s offline content aggregator. get() is the last used profile's when it was
++     * first called, which with a profile per window is another window's.
++     */
++    public static OfflineContentProvider getForProfile(Profile profile) {
++        if (sProvider != null && sProviderIsForTests) return sProvider;
++        return OfflineContentAggregatorFactoryJni.get()
++                .getOfflineContentAggregatorForProfile(profile);
++    }
++
+     @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
+     @NativeMethods
+     public interface Natives {
+         OfflineContentProvider getOfflineContentAggregator();
++
++        OfflineContentProvider getOfflineContentAggregatorForProfile(
++                @JniType("Profile*") Profile profile);
+     }
+ }

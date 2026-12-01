@@ -1,0 +1,19 @@
+diff --git a/chrome/browser/gcm/BUILD.gn b/chrome/browser/gcm/BUILD.gn
+index 9b5197d864d0ba9d13c2116125104c9a54a3bd6e..13d7e8bd73e778c66da62ddc3084f94b657b1309 100644
+--- a/chrome/browser/gcm/BUILD.gn
++++ b/chrome/browser/gcm/BUILD.gn
+@@ -34,6 +34,14 @@ source_set("gcm") {
+     "//services/network/public/cpp",
+     "//services/network/public/mojom",
+   ]
++
++  if (is_android) {
++    # Compass: loads every profile for GCM messages none loaded owns.
++    deps += [
++      "//chrome/browser/profiles:profile_manager",
++      "//chrome/browser/profiles:profile_util",
++    ]
++  }
+ }
+ 
+ source_set("unit_tests") {

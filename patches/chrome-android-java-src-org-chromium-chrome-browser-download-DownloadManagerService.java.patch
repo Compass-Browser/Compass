@@ -1,0 +1,28 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadManagerService.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadManagerService.java
+index b64c406e0fb82f24feb9c764b03255463ee8e57b..bed6c5080b45f4eec9967664bb514e5bf72562c5 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadManagerService.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadManagerService.java
+@@ -969,14 +969,21 @@ public class DownloadManagerService implements DownloadServiceDelegate, ProfileM
+             boolean startupCompleted = ProfileManager.isInitialized();
+             mNativeDownloadManagerService =
+                     DownloadManagerServiceJni.get().init(this, startupCompleted);
+-            if (!startupCompleted) ProfileManager.addObserver(this);
++            // Compass: every regular profile's downloads, not only the first profile's (several
++            // profiles, a window each); the native side adds each once.
++            if (startupCompleted) {
++                for (Profile profile : ProfileManager.getLoadedProfiles()) {
++                    DownloadManagerServiceJni.get()
++                            .onProfileAdded(mNativeDownloadManagerService, profile);
++                }
++            }
++            ProfileManager.addObserver(this);
+         }
+         return mNativeDownloadManagerService;
+     }
+ 
+     @Override
+     public void onProfileAdded(Profile profile) {
+-        ProfileManager.removeObserver(this);
+         DownloadManagerServiceJni.get().onProfileAdded(mNativeDownloadManagerService, profile);
+     }
+ 

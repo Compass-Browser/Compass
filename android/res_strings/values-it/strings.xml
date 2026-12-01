@@ -497,6 +497,7 @@
   <string name="compass_passwords_other">Altre password</string>
   <string name="compass_passwords_no_username">(nessun nome utente)</string>
   <string name="compass_passwords_save_failed">Impossibile salvare la password in Compass</string>
+  <string name="compass_passwords_save_to_profile">Salva la password in</string>
   <string name="compass_passwords_saved">Salvata nelle password di Compass</string>
   <string name="compass_passwords_suggestion">Password di Compass…</string>
 

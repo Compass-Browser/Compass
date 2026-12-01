@@ -1,29 +1,145 @@
 diff --git a/components/gcm_driver/android/java/src/org/chromium/components/gcm_driver/GCMDriver.java b/components/gcm_driver/android/java/src/org/chromium/components/gcm_driver/GCMDriver.java
-index 10bfebe534ddfd53d3f0d8d298a458b479bb669b..d75a2eb1ff5506fa3c451ce931571557327d038c 100644
+index 10bfebe534ddfd53d3f0d8d298a458b479bb669b..55d9b0c6287c2d80f986a7944be277520d51a9d9 100644
 --- a/components/gcm_driver/android/java/src/org/chromium/components/gcm_driver/GCMDriver.java
 +++ b/components/gcm_driver/android/java/src/org/chromium/components/gcm_driver/GCMDriver.java
-@@ -58,8 +58,11 @@ public class GCMDriver {
+@@ -19,6 +19,8 @@ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ 
+ import java.io.IOException;
++import java.util.ArrayList;
++import java.util.List;
+ import java.util.Set;
+ 
+ /**
+@@ -36,6 +38,10 @@ public class GCMDriver {
+     // The instance of GCMDriver currently owned by a C++ GCMDriverAndroid, if any.
+     private static @Nullable GCMDriver sInstance;
+ 
++    // Compass: every profile's driver, the first one's (sInstance) first. Messages go to the
++    // drivers whose profile owns their app_id (compass/docs/design/android.md, "Profiles").
++    private static final List<GCMDriver> sDrivers = new ArrayList<>();
++
+     private long mNativeGCMDriverAndroid;
+     private GoogleCloudMessagingSubscriber mSubscriber;
+ 
+@@ -58,11 +64,12 @@ public class GCMDriver {
       */
      @CalledByNative
      private static GCMDriver create(long nativeGCMDriverAndroid) {
-+        // Compass: a profile of the sync chain after the first gets a driver of
-+        // its own, which doesn't receive messages: the first profile's stays
-+        // the one messages go to (compass/docs/design/android.md, "Profiles").
-         if (sInstance != null) {
+-        if (sInstance != null) {
 -            throw new IllegalStateException("Already instantiated");
-+            return new GCMDriver(nativeGCMDriverAndroid);
-         }
-         sInstance = new GCMDriver(nativeGCMDriverAndroid);
-         return sInstance;
-@@ -71,8 +74,9 @@ public class GCMDriver {
+-        }
+-        sInstance = new GCMDriver(nativeGCMDriverAndroid);
+-        return sInstance;
++        // Compass: each profile has a driver; dispatchMessage() picks the ones
++        // a message is for (compass/docs/design/android.md, "Profiles").
++        GCMDriver driver = new GCMDriver(nativeGCMDriverAndroid);
++        sDrivers.add(driver);
++        if (sInstance == null) sInstance = driver;
++        return driver;
+     }
+ 
+     /**
+@@ -71,8 +78,10 @@ public class GCMDriver {
       */
      @CalledByNative
      private void destroy() {
 -        assert sInstance == this;
 -        sInstance = null;
++        sDrivers.remove(this);
 +        if (sInstance == this) {
-+            sInstance = null;
++            sInstance = sDrivers.isEmpty() ? null : sDrivers.get(0);
 +        }
          mNativeGCMDriverAndroid = 0;
      }
  
+@@ -86,10 +95,12 @@ public class GCMDriver {
+ 
+         for (String id : subscriptionsWithPersistedMessagesForAppId) {
+             GCMMessage[] messages = LazySubscriptionsManager.readMessages(id);
++            // Compass: deleted first, as a message that no loaded profile owns yet is kept
++            // again (dispatchMessage()).
++            LazySubscriptionsManager.deletePersistedMessagesForSubscriptionId(id);
+             for (GCMMessage message : messages) {
+                 dispatchMessage(message);
+             }
+-            LazySubscriptionsManager.deletePersistedMessagesForSubscriptionId(id);
+         }
+     }
+ 
+@@ -112,6 +123,8 @@ public class GCMDriver {
+ 
+             @Override
+             protected void onPostExecute(String registrationId) {
++                // Compass: the profile may have gone meanwhile.
++                if (mNativeGCMDriverAndroid == 0) return;
+                 GCMDriverJni.get()
+                         .onRegisterFinished(
+                                 mNativeGCMDriverAndroid,
+@@ -141,6 +154,8 @@ public class GCMDriver {
+ 
+             @Override
+             protected void onPostExecute(Boolean success) {
++                // Compass: the profile may have gone meanwhile.
++                if (mNativeGCMDriverAndroid == 0) return;
+                 GCMDriverJni.get().onUnregisterFinished(mNativeGCMDriverAndroid, appId, success);
+             }
+         }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+@@ -150,13 +165,44 @@ public class GCMDriver {
+     public static void dispatchMessage(GCMMessage message) {
+         ThreadUtils.assertOnUiThread();
+ 
+-        if (sInstance == null) {
++        GCMDriver first = sInstance;
++        if (first == null) {
+             throw new RuntimeException("Failed to instantiate GCMDriver.");
+         }
+ 
++        // Compass: to the profiles that own the message's app_id, before it's decrypted with one
++        // profile's keys (another profile's driver can't decrypt it, and a push one doesn't know
++        // unsubscribes). A message no loaded profile owns waits, kept as a lazy subscription's
++        // is, while profiles still load (replayPersistedMessages() when their handlers come);
++        // with every profile loaded it's stale, and goes to the first driver, as upstream.
++        // Drivers set for tests (none created) get every message.
++        String appId = message.getAppId();
++        String senderId = message.getSenderId();
++        if (!sDrivers.isEmpty() && appId != null && senderId != null) {
++            List<GCMDriver> owners = new ArrayList<>();
++            for (GCMDriver driver : sDrivers) {
++                if (driver.mNativeGCMDriverAndroid != 0
++                        && GCMDriverJni.get().ownsAppId(driver.mNativeGCMDriverAndroid, appId)) {
++                    owners.add(driver);
++                }
++            }
++            if (owners.isEmpty() && !GCMDriverJni.get().loadProfiles()) {
++                LazySubscriptionsManager.persistMessage(
++                        LazySubscriptionsManager.buildSubscriptionUniqueId(appId, senderId),
++                        message);
++                return;
++            }
++            if (owners.isEmpty()) owners.add(first);
++            for (GCMDriver driver : owners) dispatchToDriver(driver, message);
++            return;
++        }
++        dispatchToDriver(first, message);
++    }
++
++    private static void dispatchToDriver(GCMDriver driver, GCMMessage message) {
+         GCMDriverJni.get()
+                 .onMessageReceived(
+-                        sInstance.mNativeGCMDriverAndroid,
++                        driver.mNativeGCMDriverAndroid,
+                         message.getAppId(),
+                         message.getSenderId(),
+                         message.getMessageId(),
+@@ -183,6 +229,10 @@ public class GCMDriver {
+         void onUnregisterFinished(
+                 long nativeGCMDriverAndroid, @JniType("std::string") String appId, boolean success);
+ 
++        boolean ownsAppId(long nativeGCMDriverAndroid, @JniType("std::string") String appId);
++
++        boolean loadProfiles();
++
+         void onMessageReceived(
+                 long nativeGCMDriverAndroid,
+                 @JniType("std::string") @Nullable String appId,

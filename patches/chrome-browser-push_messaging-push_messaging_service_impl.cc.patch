@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/push_messaging/push_messaging_service_impl.cc b/chrome/browser/push_messaging/push_messaging_service_impl.cc
+index 93366d9760d949cb724f954a1f23a720732bac67..743ece186bdd9f8e684a0fc141882b9a3b5781e4 100644
+--- a/chrome/browser/push_messaging/push_messaging_service_impl.cc
++++ b/chrome/browser/push_messaging/push_messaging_service_impl.cc
+@@ -315,6 +315,11 @@ void PushMessagingServiceImpl::DecreasePushSubscriptionCount(int subtract,
+     GetGCMDriver()->RemoveAppHandler(push_messaging::kAppIdentifierPrefix);
+ }
+ 
++bool PushMessagingServiceImpl::OwnsAppId(const std::string& app_id) {
++  return !PushMessagingAppIdentifier::FindByAppId(profile_, app_id).is_null() ||
++         refresher_.FindActiveAppIdentifier(app_id).has_value();
++}
++
+ bool PushMessagingServiceImpl::CanHandle(const std::string& app_id) const {
+   return base::StartsWith(app_id, push_messaging::kAppIdentifierPrefix,
+                           base::CompareCase::INSENSITIVE_ASCII);

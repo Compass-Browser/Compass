@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/download/android/items/offline_content_aggregator_factory_android.cc b/chrome/browser/download/android/items/offline_content_aggregator_factory_android.cc
+index 456d69f6f9bc91c2e6e8a28a15146bde0470f5ae..9378077aade9cd0e74a3c1b2619e345fe5156574 100644
+--- a/chrome/browser/download/android/items/offline_content_aggregator_factory_android.cc
++++ b/chrome/browser/download/android/items/offline_content_aggregator_factory_android.cc
+@@ -28,4 +28,16 @@ JNI_OfflineContentAggregatorFactory_GetOfflineContentAggregator(JNIEnv* env) {
+       GetBridgeForOfflineContentAggregator(aggregator);
+ }
+ 
++// Compass: |profile|'s aggregator, for windows that each show one profile.
++static base::android::ScopedJavaLocalRef<jobject>
++JNI_OfflineContentAggregatorFactory_GetOfflineContentAggregatorForProfile(
++    JNIEnv* env,
++    Profile* profile) {
++  offline_items_collection::OfflineContentAggregator* aggregator =
++      OfflineContentAggregatorFactory::GetInstance()->GetForKey(
++          profile->GetOriginalProfile()->GetProfileKey());
++  return offline_items_collection::android::OfflineContentAggregatorBridge::
++      GetBridgeForOfflineContentAggregator(aggregator);
++}
++
+ DEFINE_JNI(OfflineContentAggregatorFactory)

@@ -1,0 +1,34 @@
+diff --git a/chrome/android/javatests/src/org/chromium/chrome/browser/ServiceTabLauncherTest.java b/chrome/android/javatests/src/org/chromium/chrome/browser/ServiceTabLauncherTest.java
+index 65c37eb5bb9122b86eb5b345e27fa3cc32c13269..47091cf86024303cde454d4159676e53c2fb7dbf 100644
+--- a/chrome/android/javatests/src/org/chromium/chrome/browser/ServiceTabLauncherTest.java
++++ b/chrome/android/javatests/src/org/chromium/chrome/browser/ServiceTabLauncherTest.java
+@@ -119,7 +119,8 @@ public final class ServiceTabLauncherTest {
+                                         "",
+                                         null,
+                                         initiatorOrigin,
+-                                        isRendererInitiated));
++                                        isRendererInitiated,
++                                        /* profileDir= */ ""));
+         mActivityTestRule.getActivityTestRule().setActivity(activity);
+         return activity;
+     }
+@@ -211,7 +212,8 @@ public final class ServiceTabLauncherTest {
+                                 "",
+                                 null,
+                                 initiatorOrigin,
+-                                true));
++                                true,
++                                /* profileDir= */ ""));
+         waitForRequest("/target.html");
+ 
+         String cookieHeader = sWebServer.getLastRequest("/target.html").headerValue("Cookie");
+@@ -257,7 +259,8 @@ public final class ServiceTabLauncherTest {
+                                 "",
+                                 null,
+                                 initiatorOrigin,
+-                                true));
++                                true,
++                                /* profileDir= */ ""));
+         waitForRequest("/target.html");
+ 
+         String cookieHeader = sWebServer.getLastRequest("/target.html").headerValue("Cookie");

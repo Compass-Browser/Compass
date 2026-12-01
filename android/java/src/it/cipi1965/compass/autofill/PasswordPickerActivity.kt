@@ -59,12 +59,13 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import it.cipi1965.compass.R
 import it.cipi1965.compass.shell.CompassTheme
 import org.chromium.chrome.browser.init.ChromeBrowserInitializer
-import org.chromium.chrome.browser.profiles.ProfileManager
+import it.cipi1965.compass.profiles.ProfilesBridge
 import org.json.JSONArray
 
 /**
  * The autofill picker (CompassAutofillService): unlocks with the screen lock, lists the saved
- * passwords (the app's or site's first) and fills the one picked.
+ * passwords of every profile (the app's or site's first; under a header per profile when there's
+ * more than one, as iOS's AutoFill extension) and fills the one picked.
  */
 class PasswordPickerActivity : ComponentActivity() {
     companion object {
@@ -76,6 +77,21 @@ class PasswordPickerActivity : ComponentActivity() {
         /** Words of a package name that say nothing of its site. */
         private val PACKAGE_NOISE =
             setOf("com", "org", "net", "io", "app", "apps", "android", "mobile", "client", "www")
+
+        /**
+         * The picker's order: each profile's passwords together, the profile with the best fit
+         * first (else in the profiles' order), and within one the best fits first, then by site.
+         */
+        fun arrange(byProfile: List<List<Entry>>): List<Entry> {
+            val inProfile = compareByDescending<Entry> { it.relevance }.thenBy { it.site }
+            return byProfile
+                .withIndex()
+                .sortedWith(
+                    compareByDescending<IndexedValue<List<Entry>>> { group -> group.value.maxOfOrNull { it.relevance } ?: 0 }
+                        .thenBy { it.index }
+                )
+                .flatMap { it.value.sortedWith(inProfile) }
+        }
 
         /** How well a saved password's site fits the form: higher first, 0 not at all. */
         fun relevance(site: String, webDomain: String?, packageName: String): Int {
@@ -98,9 +114,14 @@ class PasswordPickerActivity : ComponentActivity() {
         }
     }
 
-    private class Entry(val index: Int, val site: String, val username: String, val relevance: Int)
+    /**
+     * A saved password: |profile| is its profile's place in the list (and its bridge's), |index|
+     * its place in that bridge's list.
+     */
+    class Entry(val profile: Int, val index: Int, val site: String, val username: String, val relevance: Int)
 
-    private var bridge: PasswordsBridge? = null
+    private val bridges = mutableListOf<PasswordsBridge>()
+    private var profileNames = listOf<String>()
     private var entries by mutableStateOf<List<Entry>?>(null)
     private var error by mutableStateOf("")
 
@@ -111,8 +132,8 @@ class PasswordPickerActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        bridge?.destroy()
-        bridge = null
+        bridges.forEach { it.destroy() }
+        bridges.clear()
         super.onDestroy()
     }
 
@@ -160,24 +181,33 @@ class PasswordPickerActivity : ComponentActivity() {
         }
         val webDomain = intent.getStringExtra(EXTRA_WEB_DOMAIN)
         val packageName = intent.getStringExtra(EXTRA_PACKAGE) ?: ""
-        val passwords =
-            PasswordsBridge(ProfileManager.getLastUsedRegularProfile()) { json ->
-                val array = JSONArray(json)
-                entries =
-                    (0 until array.length())
-                        .map { i ->
+        // Every profile's: the form isn't any window's.
+        val profiles =
+            ProfilesBridge.listProfiles().mapNotNull { entry ->
+                ProfilesBridge.loadProfileSync(entry.dir)?.let { entry.name to it }
+            }
+        profileNames = profiles.map { it.first }
+        val loaded = arrayOfNulls<List<Entry>>(profiles.size)
+        profiles.forEachIndexed { profile, (_, chromeProfile) ->
+            val passwords =
+                PasswordsBridge(chromeProfile) { json ->
+                    val array = JSONArray(json)
+                    loaded[profile] =
+                        (0 until array.length()).map { i ->
                             val item = array.getJSONObject(i)
                             val site = item.optString("site")
-                            Entry(i, site, item.optString("username"), relevance(site, webDomain, packageName))
+                            Entry(profile, i, site, item.optString("username"), relevance(site, webDomain, packageName))
                         }
-                        .sortedWith(compareByDescending<Entry> { it.relevance }.thenBy { it.site })
-            }
-        bridge = passwords
-        passwords.load()
+                    if (loaded.all { it != null }) entries = arrange(loaded.map { it!! })
+                }
+            bridges.add(passwords)
+        }
+        if (bridges.isEmpty()) entries = emptyList()
+        bridges.forEach { it.load() }
     }
 
     private fun fill(entry: Entry) {
-        val password = bridge?.passwordAt(entry.index) ?: return
+        val password = bridges.getOrNull(entry.profile)?.passwordAt(entry.index) ?: return
         val usernameId = IntentCompat.getParcelableExtra(intent, EXTRA_USERNAME_ID, AutofillId::class.java)
         val passwordId =
             IntentCompat.getParcelableExtra(intent, EXTRA_PASSWORD_ID, AutofillId::class.java) ?: return cancel()
@@ -265,7 +295,18 @@ class PasswordPickerActivity : ComponentActivity() {
                             LazyColumn(Modifier.weight(1f)) {
                                 itemsIndexed(shown) { i, entry ->
                                     val noUsername = stringResource(R.string.compass_passwords_no_username)
-                                    if (i > 0 && entry.relevance == 0 && shown[i - 1].relevance > 0) {
+                                    // A header per profile when there's more than one; with one, the
+                                    // passwords that don't fit the form under "Other passwords".
+                                    if (profileNames.size > 1) {
+                                        if (i == 0 || shown[i - 1].profile != entry.profile) {
+                                            Text(
+                                                profileNames[entry.profile],
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(top = if (i > 0) 12.dp else 0.dp, bottom = 4.dp),
+                                            )
+                                        }
+                                    } else if (i > 0 && entry.relevance == 0 && shown[i - 1].relevance > 0) {
                                         Text(
                                             stringResource(R.string.compass_passwords_other),
                                             style = MaterialTheme.typography.labelLarge,

@@ -1,0 +1,17 @@
+diff --git a/components/gcm_driver/gcm_app_handler.h b/components/gcm_driver/gcm_app_handler.h
+index fe8f4352c6d63a575ca0d3a72a02b7cbe6aeedeb..67ce0134c04b01b12ecd2cc249f13d8bce053453 100644
+--- a/components/gcm_driver/gcm_app_handler.h
++++ b/components/gcm_driver/gcm_app_handler.h
+@@ -56,6 +56,12 @@ class GCMAppHandler {
+   // event, all handlers will be asked (in arbitrary order) whether they can
+   // handle the app_id, and the first to return true will receive the event.
+   virtual bool CanHandle(const std::string& app_id) const;
++
++  // Compass: whether |app_id|, which CanHandle(), is really this handler's.
++  // With several profiles on Android (a GCMDriver each, one Android app), a
++  // message goes to the profiles whose handler owns its app_id; a prefix
++  // handler such as push's says which of its app_ids are its profile's.
++  virtual bool OwnsAppId(const std::string& app_id);
+ };
+ 
+ }  // namespace gcm

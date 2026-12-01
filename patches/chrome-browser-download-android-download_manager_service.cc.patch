@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/download/android/download_manager_service.cc b/chrome/browser/download/android/download_manager_service.cc
+index fb0af44caf1260c5c92024ccb2de32c435444ffa..9dccba212eabe277b047f0118afdb7fb08c469d5 100644
+--- a/chrome/browser/download/android/download_manager_service.cc
++++ b/chrome/browser/download/android/download_manager_service.cc
+@@ -203,6 +203,12 @@ void DownloadManagerService::OnProfileAdded(JNIEnv* env,
+ }
+ 
+ void DownloadManagerService::OnProfileAdded(Profile* profile) {
++  // Compass: every regular profile is added (several profiles, a window
++  // each), each once.
++  if (profile->IsOffTheRecord() ||
++      observed_profiles_.IsObservingSource(profile)) {
++    return;
++  }
+   InitializeForProfile(profile->GetProfileKey());
+   observed_profiles_.AddObservation(profile);
+   for (Profile* otr : profile->GetAllOffTheRecordProfiles())
