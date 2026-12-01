@@ -11,17 +11,12 @@
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
+#include "compass/components/sync/local_sync_folder.h"
 #include "compass/components/sync/profile_list.h"
 
 class Profile;
 
 namespace compass::sync {
-
-// Where local sync would keep its file, in the profile's directory. Never
-// written (the engine talks to the server instead), but local sync doesn't
-// start on macOS without it.
-inline constexpr base::FilePath::CharType kLocalSyncDirName[] =
-    FILE_PATH_LITERAL("Compass Sync");
 
 // Creates the chain's profiles a device doesn't have (slice 5), already in
 // the chain: the new profile's directory starts with a Preferences file that

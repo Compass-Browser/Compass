@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/sync/chrome_sync_client.cc b/chrome/browser/sync/chrome_sync_client.cc
+index 5ff39d776f8d50bb3d61ebf1bc8c54a0e66a3fbe..20d499b209f241e7e147de7cd3d24bb465cac3c7 100644
+--- a/chrome/browser/sync/chrome_sync_client.cc
++++ b/chrome/browser/sync/chrome_sync_client.cc
+@@ -32,6 +32,7 @@
+ #include "components/sync_device_info/device_info_sync_service.h"
+ #include "components/trusted_vault/trusted_vault_server_constants.h"
+ #include "components/trusted_vault/trusted_vault_service.h"
++#include "compass/components/sync/local_sync_folder.h"
+ #include "content/public/browser/browser_thread.h"
+ 
+ namespace {
+@@ -141,6 +142,15 @@ base::FilePath ChromeSyncClient::GetLocalSyncBackendFolder() {
+       local_sync_backend_folder.Append(kLoopbackServerBackendFilename);
+ #endif  // BUILDFLAG(IS_WIN)
+ 
++  // Compass: its sync runs as local sync, and the folder it writes to the
++  // profile's prefs isn't read above. Without a folder there's no sync service.
++  base::FilePath user_data_dir;
++  if (local_sync_backend_folder.empty() &&
++      base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir)) {
++    local_sync_backend_folder = compass::sync::LocalSyncBackendFolder(
++        user_data_dir.Append(profile_base_name_));
++  }
++
+   return local_sync_backend_folder;
+ }
+ 

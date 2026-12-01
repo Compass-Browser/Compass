@@ -64,7 +64,7 @@ base::DictValue CompassProfileCreator::MakeInitialPrefs(
   initial.SetByDottedPath(syncer::prefs::kEnableLocalSyncBackend, true);
   initial.SetByDottedPath(
       syncer::prefs::kLocalSyncBackendDir,
-      profile_path.Append(kLocalSyncDirName).AsUTF8Unsafe());
+      LocalSyncBackendFolder(profile_path).AsUTF8Unsafe());
   return initial;
 }
 

@@ -362,8 +362,15 @@ The engine talks to the chain's server when the profile has
 loads, so "Start sync", joining, "Leave sync" and "Reset sync" take effect
 after a restart; the page says so and has a "Restart Compass" button.
 Turning sync on also sets `kLocalSyncBackendDir` (to `<profile>/Compass
-Sync`, never written): on macOS `SyncServiceFactory` doesn't create a
-local-sync service without it. Leaving clears the seed and the local-sync
+Sync`, never written): on macOS and Linux `SyncServiceFactory` doesn't
+create a local-sync service without a folder. Since Chromium 159
+`ChromeSyncClient::GetLocalSyncBackendFolder()` reads that pref only from
+policy or the command line, so it falls back to the same folder
+(`compass::sync::LocalSyncBackendFolder()`,
+`patches/chrome-browser-sync-chrome_sync_client.cc.patch`); without it Mac
+and Linux had no sync service from the 159 update until 2026-12-01
+(`chrome://sync-internals`: "Sync service does not exist";
+`LocalSyncFolderTest.*` covers it). Leaving clears the seed and the local-sync
 pref; the next launch's sync service, not signed in, clears sync's
 metadata as for a signed-out user and keeps the data.
 
@@ -1755,7 +1762,8 @@ Reset), Remove / Cancel; an error shows under the list.
   `ProfileMappingTest.*`, `MissingProfilesTest.*`,
   `CompassSyncNotifier*`, `CompassSyncQuotaTest.*`, `QuotaFetcherTest.*`,
   `CommandBarPageHandlerTest.TabsOnOtherDevices`, `OtherDeviceTabsTest.*`,
-  `SidebarImportIdsTest.*`. Run only the suites touched.
+  `SidebarImportIdsTest.*`, `LocalSyncFolderTest.*`. Run only the suites
+  touched.
 - **The bridge's tests** run two and three bridges (and two devices × two
   profiles) against an in-memory server with mock time: every apply rule,
   the merge, Today and archive rules, restarts. The fake server doesn't

@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/sync/chrome_sync_client_unittest.cc b/chrome/browser/sync/chrome_sync_client_unittest.cc
+index 555a69fea9c584a9825ddcfd21e89afc0fb84302..265a61cbc6a6d390a2ba0378f0f3eabca261efad 100644
+--- a/chrome/browser/sync/chrome_sync_client_unittest.cc
++++ b/chrome/browser/sync/chrome_sync_client_unittest.cc
+@@ -206,7 +206,9 @@ TEST_F(ChromeSyncClientTest,
+   const base::FilePath default_folder = client->GetLocalSyncBackendFolder();
+   ASSERT_NE(default_folder, expected_configured_path);
+ #if !BUILDFLAG(IS_WIN)
+-  ASSERT_TRUE(default_folder.empty());
++  // Compass: elsewhere it falls back to the profile's "Compass Sync" folder.
++  ASSERT_EQ(default_folder.BaseName(),
++            base::FilePath(FILE_PATH_LITERAL("Compass Sync")));
+ #endif  // !BUILDFLAG(IS_WIN)
+ 
+   // Values in user, recommended, extension, or supervised user stores should

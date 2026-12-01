@@ -73,6 +73,11 @@ source_set("controllers_hook") {
   sources = [
     "controllers_hook.cc",
     "controllers_hook.h",
+
+    # The local-sync folder ChromeSyncClient falls back to
+    # (patches/chrome-browser-sync-chrome_sync_client.cc.patch).
+    "local_sync_folder.cc",
+    "local_sync_folder.h",
   ]
   public_deps = [
     "//base",

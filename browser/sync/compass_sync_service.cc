@@ -39,6 +39,7 @@
 #include "chrome/common/chrome_constants.h"
 #include "compass/browser/rooms/room_service.h"
 #include "compass/browser/sync/compass_profile_creator.h"
+#include "compass/components/sync/local_sync_folder.h"
 #include "compass/browser/sync/compass_spaces_sync.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
 #include "compass/browser/sync/sync_settings.h"
@@ -898,7 +899,7 @@ void CompassSyncService::OnEncryptorForSave(
   prefs_->SetBoolean(syncer::prefs::kEnableLocalSyncBackend, true);
   if (prefs_->GetFilePath(syncer::prefs::kLocalSyncBackendDir).empty()) {
     prefs_->SetFilePath(syncer::prefs::kLocalSyncBackendDir,
-                        profile_->GetPath().Append(kLocalSyncDirName));
+                        LocalSyncBackendFolder(profile_->GetPath()));
   }
   prefs_->CommitPendingWrite();
   // A chain joined after leaving in the same run still needs the restart.
@@ -2279,7 +2280,7 @@ void CompassSyncService::EnrollProfile(Profile* profile,
   profile_prefs->SetBoolean(syncer::prefs::kEnableLocalSyncBackend, true);
   if (profile_prefs->GetFilePath(syncer::prefs::kLocalSyncBackendDir).empty()) {
     profile_prefs->SetFilePath(syncer::prefs::kLocalSyncBackendDir,
-                       profile->GetPath().Append(kLocalSyncDirName));
+                       LocalSyncBackendFolder(profile->GetPath()));
   }
   profile_prefs->CommitPendingWrite();
   {
