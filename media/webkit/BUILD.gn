@@ -114,6 +114,7 @@ source_set("browser") {
       "//media",
       "//media/mojo/mojom",
       "//mojo/public/cpp/base",
+      "//net",
       "//ui/base",
       "//ui/gfx/geometry",
     ]

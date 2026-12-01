@@ -34,6 +34,8 @@ constexpr std::string_view kBuiltInSites[] = {
     "tv.apple.com",
     // Checked by hand: playing, seeking, 720p (Safari's cap there too).
     "disneyplus.com",
+    // Checked by hand: playing, seeking, next track (audio only).
+    "spotify.com",
     // Not checked by hand yet (no accounts): each gives Safari FairPlay.
     "canalplus.com",
     "dazn.com",

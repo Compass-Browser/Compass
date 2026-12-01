@@ -1,5 +1,5 @@
 diff --git a/media/filters/demuxer_manager.h b/media/filters/demuxer_manager.h
-index 3455c5c0a1c328d80030c2d5138787784bdcc02e..9a35627d94fe2a1b64bbcfdab2be1fbc57de2bc2 100644
+index 3455c5c0a1c328d80030c2d5138787784bdcc02e..f677fdeac664bb65ff8a849022e690481dfb3a72 100644
 --- a/media/filters/demuxer_manager.h
 +++ b/media/filters/demuxer_manager.h
 @@ -142,10 +142,28 @@ class MEDIA_EXPORT DemuxerManager {
@@ -31,11 +31,13 @@ index 3455c5c0a1c328d80030c2d5138787784bdcc02e..9a35627d94fe2a1b64bbcfdab2be1fbc
  #if BUILDFLAG(ENABLE_FFMPEG)
    std::unique_ptr<Demuxer> CreateFFmpegDemuxer();
    void OnFFmpegMediaTracksUpdated(std::unique_ptr<MediaTracks> tracks);
-@@ -206,6 +224,7 @@ class MEDIA_EXPORT DemuxerManager {
+@@ -206,6 +224,9 @@ class MEDIA_EXPORT DemuxerManager {
    // Holds an optional demuxer that can be passed in at time of creation,
    // which becomes the default demuxer to use.
    std::unique_ptr<Demuxer> demuxer_override_;
 +  EmbedderHlsDemuxerFactory embedder_hls_demuxer_factory_;
++  // Compass: see SetLoadedUrl().
++  GURL embedder_hls_data_url_;
  
  #if BUILDFLAG(ENABLE_HLS_DEMUXER)
    bool hls_fallback_ = false;

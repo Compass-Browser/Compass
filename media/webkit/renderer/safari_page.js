@@ -120,7 +120,7 @@
   const domError = (name, message) => new DOMException(message, name);
 
   // Attributes Safari has, as on* properties that hold one listener.
-  function eventHandlerProperty(proto, type) {
+  function eventHandlerProperty(proto, type, onInstall) {
     const key = Symbol(type);
     const installed = Symbol(type + ' listener');
     defineProperty(proto, 'on' + type, {
@@ -130,6 +130,7 @@
       set(handler) {
         if (!this[installed]) {
           this[installed] = true;
+          if (onInstall) onInstall(this);
           addListener.call(this, type, (e) => {
             if (typeof this[key] === 'function') this[key].call(this, e);
           });
@@ -370,20 +371,44 @@
           .catch(() => {});
     },
   });
-  eventHandlerProperty(HTMLMediaElement.prototype, 'webkitneedkey');
-
-  // Chromium's "encrypted" events (the init data its MP4 parser finds) are
-  // Safari's "webkitneedkey" too, for elements using the legacy API.
-  // Capturing at the window sees media elements in the document.
-  addListener.call(window, 'encrypted', (e) => {
-    if (!(e.target instanceof HTMLMediaElement) || !e.initData) {
+  // Chromium's "encrypted" events (the init data its MP4 parser finds, or
+  // WebKit's skd requests) are Safari's "webkitneedkey" too, for elements
+  // using the legacy API. Only Chromium's own (trusted) events: Spotify's
+  // "webkitneedkey" handler dispatches an "encrypted" of its own, which
+  // would come back here.
+  const forwarded = new WeakSet();
+  function forwardNeedKey(e) {
+    if (!e.isTrusted || forwarded.has(e) ||
+        !(e.target instanceof HTMLMediaElement) || !e.initData) {
       return;
     }
+    forwarded.add(e);
     const initData = new Uint8Array(e.initData);
     needKeyTypes.set(keyOf(initData), e.initDataType);
     lastNeedKeyType = e.initDataType;
     e.target.dispatchEvent(event('webkitneedkey', {initData}));
-  }, true);
+  }
+  // Capturing at the window sees media elements in the document; an
+  // element that listens for "webkitneedkey" gets its own listener, as
+  // players' elements often stay out of the document (Spotify's).
+  addListener.call(window, 'encrypted', forwardNeedKey, true);
+  const forwarding = new WeakSet();
+  function forwardNeedKeyFrom(element) {
+    if (!forwarding.has(element)) {
+      forwarding.add(element);
+      addListener.call(element, 'encrypted', forwardNeedKey);
+    }
+  }
+  eventHandlerProperty(HTMLMediaElement.prototype, 'webkitneedkey',
+                       forwardNeedKeyFrom);
+  defineProperty(HTMLMediaElement.prototype, 'addEventListener', {
+    configurable: true,
+    writable: true,
+    value: function addEventListener(type, ...rest) {
+      if (type === 'webkitneedkey') forwardNeedKeyFrom(this);
+      return addListener.call(this, type, ...rest);
+    },
+  });
 
   for (const [name, value] of Object.entries({
          WebKitMediaKeys, WebKitMediaKeySession, WebKitMediaKeyError})) {

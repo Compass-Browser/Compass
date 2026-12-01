@@ -12,7 +12,7 @@
  * variables set from them, so the parts of the page no Compass sheet
  * reaches (dialogs, menus, links, checkboxes) take the look too. A document
  * sheet: custom properties reach every shadow root from here. Adopted after
- * the page's own styles, and `html[compass-look]` outranks their `html`. */
+ * the page's own styles, and "html[compass-look]" outranks their "html". */
 
 html[compass-look] {
   --fg: #1d1d1f;

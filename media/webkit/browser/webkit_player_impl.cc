@@ -5,6 +5,7 @@
 #include "compass/media/webkit/browser/webkit_player_impl.h"
 
 #include <cmath>
+#include <cstdint>
 #include <set>
 #include <limits>
 #include <vector>
@@ -17,6 +18,7 @@
 #include "ui/gfx/geometry/size.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_user_data.h"
+#include "net/base/data_url.h"
 #include "url/url_constants.h"
 
 namespace compass::webkit {
@@ -25,6 +27,19 @@ namespace {
 
 // Seconds for the page; Infinity and NaN as strings, which the page turns
 // back into numbers (webkit_player.html's time()).
+// An HLS playlist in a data: URL, which WebKit plays as Safari does: Spotify
+// builds its playlist (the CDN's byte ranges, skd:// keys) that way.
+bool IsHlsDataUrl(const GURL& url) {
+  std::string mime_type, charset, data;
+  if (!url.SchemeIs(url::kDataScheme) ||
+      !net::DataURL::Parse(url, &mime_type, &charset, &data)) {
+    return false;
+  }
+  return mime_type == "application/vnd.apple.mpegurl" ||
+         mime_type == "application/x-mpegurl" ||
+         mime_type == "audio/mpegurl" || mime_type == "audio/x-mpegurl";
+}
+
 base::Value Seconds(double seconds) {
   if (std::isnan(seconds)) {
     return base::Value("NaN");
@@ -88,10 +103,11 @@ class AudibleTab : public content::WebContentsObserver,
   ~AudibleTab() override = default;
 
   void Set(const void* player, bool audible) {
+    const auto key = reinterpret_cast<uintptr_t>(player);
     if (audible) {
-      players_.insert(player);
+      players_.insert(key);
     } else {
-      players_.erase(player);
+      players_.erase(key);
     }
     if (!pending_) {
       pending_ = true;
@@ -123,7 +139,8 @@ class AudibleTab : public content::WebContentsObserver,
     registration_.RunAndReset();
   }
 
-  std::set<const void*> players_;
+  // The audible players, by address: only compared, never followed.
+  std::set<uintptr_t> players_;
   bool pending_ = false;
   base::ScopedClosureRunner registration_;
   base::WeakPtrFactory<AudibleTab> weak_factory_{this};
@@ -168,9 +185,11 @@ void WebKitPlayerImpl::SetCdm(const base::UnguessableToken& cdm_id) {
 }
 
 void WebKitPlayerImpl::Load(const GURL& url) {
-  // Only what a page's element could load itself over the network.
-  if (!url.is_valid() || !(url.SchemeIs(url::kHttpsScheme) ||
-                           url.SchemeIs(url::kHttpScheme))) {
+  // Only what a page's element could load itself over the network, and
+  // HLS playlists the page wrote itself.
+  if (!url.is_valid() ||
+      !(url.SchemeIs(url::kHttpsScheme) || url.SchemeIs(url::kHttpScheme) ||
+        IsHlsDataUrl(url))) {
     client_->OnError("unsupported URL");
     return;
   }

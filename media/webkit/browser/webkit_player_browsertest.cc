@@ -218,6 +218,29 @@ IN_PROC_BROWSER_TEST_F(WebKitUrlPlayerBrowserTest, PlaysWithAPicture) {
   EXPECT_NEAR(seeked.ExtractDouble(), 4, 0.1);
 }
 
+// A playlist the page wrote itself, as a data: URL with absolute segment
+// URLs (Spotify's way): WebKit plays it as Safari does. Chromium's FFmpeg
+// demuxer finds HLS in it and falls back to the URL player.
+IN_PROC_BROWSER_TEST_F(WebKitUrlPlayerBrowserTest, PlaysADataUrlPlaylist) {
+  std::string base = PlaylistUrl();
+  base.erase(base.rfind("hls.m3u8"));
+  const std::string load = base::StrCat(
+      {"load('data:application/vnd.apple.mpegurl;base64,' + btoa([",
+       "'#EXTM3U', '#EXT-X-VERSION:7', '#EXT-X-TARGETDURATION:6',",
+       "'#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-INDEPENDENT-SEGMENTS',",
+       "'#EXT-X-MAP:URI=\"", base, "init.mp4\"', '#EXTINF:6.0,', '", base,
+       "seg0.m4s', '#EXT-X-ENDLIST'].join('\\n')))"});
+  content::EvalJsResult loaded = content::EvalJs(web_contents(), load);
+  ASSERT_TRUE(loaded.is_ok()) << loaded;
+  EXPECT_EQ(loaded.ExtractString(),
+            R"({"duration":6,"width":1280,"height":720})");
+  EXPECT_EQ(WebKitPlayerPage::live_count_for_testing(), 1);
+  content::EvalJsResult played =
+      content::EvalJs(web_contents(), "playPast(1)");
+  ASSERT_TRUE(played.is_ok()) << played;
+  EXPECT_GT(played.ExtractDouble(), 1);
+}
+
 // The element has WebKit's audio tracks (the playlist's renditions), and
 // the page picks one with them, as Prime Video's player does.
 IN_PROC_BROWSER_TEST_F(WebKitUrlPlayerBrowserTest, HasWebKitsAudioTracks) {

@@ -85,13 +85,13 @@ renderer process                    browser process                  WebKit's pr
 
 ### Which videos
 
-- **Sites:** a built-in list (`IsBuiltInWebKitPlayerSite()`, a site and
-  its subdomains): Apple TV+, Netflix, discovery+, Prime Video, Disney+,
-  Paramount+ and Crunchyroll, checked by hand (see the plan), and since
-  2026-11-30 the other big services that give Safari FairPlay, not checked
-  yet (no accounts): Canal+, DAZN, HBO Max (hbomax.com, max.com), Hulu,
-  Mediaset Infinity, MUBI, NOW (nowtv.com, nowtv.it), Peacock, Rakuten TV,
-  SkyShowtime, TIMVISION, Viaplay.
+- **Sites:** a built-in list (`IsBuiltInWebKitPlayerSite()`, a site and its
+  subdomains): Apple TV+, Netflix, discovery+, Prime Video, Disney+,
+  Paramount+, Crunchyroll and Spotify, checked by hand (see the plan), and
+  since 2026-11-30 the other big services that give Safari FairPlay, not
+  checked yet (no accounts): Canal+, DAZN, HBO Max (hbomax.com, max.com),
+  Hulu, Mediaset Infinity, MUBI, NOW (nowtv.com, nowtv.it), Peacock, Rakuten
+  TV, SkyShowtime, TIMVISION, Viaplay.
 - **Disney+** was left out on 2026-11-30 afternoon: every key came back
   "output-restricted", as if its licenses needed HDCP that WebKit outside
   Safari can't give, and Crest failed the same way. That evening, after
@@ -278,6 +278,18 @@ Chromium's HLS demuxer nor MSE can play that, so WebKit plays the URL itself.
   player about to be made). Compass takes loads by documents of WebKit player
   sites, and the browser checks the site and the setting again
   (`CreatePlayer(for_url)`), in the document's page, where its CDMs are.
+- **URLs:** http and https, and since 2026-12-01 HLS playlists in `data:`
+  URLs (`application/vnd.apple.mpegurl`, `application/x-mpegurl`,
+  `audio/mpegurl`, `audio/x-mpegurl`; `WebKitPlayerImpl::Load()`), which
+  WebKit plays as Safari does: Spotify writes its playlist itself (the CDN's
+  fMP4 byte ranges, `SAMPLE-AES` with `skd://` keys) and gives it as a
+  `data:` URL. Chromium's FFmpeg demuxer finds HLS in it and falls back to
+  the URL player. Upstream drops the URL once the bytes are in memory
+  (`WebMediaPlayerImpl` sets `data:,`, and the fallback the data source's
+  URL, which a `MemoryDataSource` doesn't have), so `DemuxerManager` keeps
+  an HLS `data:` URL for the embedder's demuxer
+  (patches/media-filters-demuxer_manager.cc.patch, `SetLoadedUrl()`).
+  Other `data:` types aren't taken.
 - **`WebKitUrlDemuxer`** reads nothing. It makes the player at `Initialize()`
   (`WebKitPlayer.Load(url)`) and finishes only once WebKit has metadata:
   then it reports an audio stream, a video stream with WebKit's size, and the
@@ -293,6 +305,13 @@ Chromium's HLS demuxer nor MSE can play that, so WebKit plays the URL itself.
   `skd` request with the key system and type (`cpsk`), and the player page
   makes a legacy session on its video with them. Messages, `update()` and
   key statuses go through the proxy CDM as for MSE.
+- **Elements out of the document:** the Safari layer turns trusted
+  `encrypted` events into `webkitneedkey` from a capturing listener on the
+  window, which sees only elements in the document; an element the page
+  listens on for `webkitneedkey` (`addEventListener`, `onwebkitneedkey`)
+  gets a listener of its own, as Spotify's `<video>` never joins the
+  document. Only trusted events: Spotify's `webkitneedkey` handler
+  dispatches an `encrypted` of its own.
 - **When:** only on pages that present as Safari (`IsSafariPage()`, the
   frame's user agent override), which the browser gives built-in sites while
   the setting is on. With it off, Chromium plays their HLS as before.
@@ -472,7 +491,8 @@ Chromium's HLS demuxer.
      (localStorage `xp.drm_allowed_playback_quality`): a profile that
      failed before (as tonight's did, before URL players) gets SD until
      that expires. Its first src is a `data:` HLS probe, which URL players
-     refuse (it carries on).
+     refused (it carried on); since 2026-12-01 they take it, as Safari
+     does, so Prime Video needs checking again.
    - Disney+ (2026-11-30, evening) plays MSE with FairPlay: one key,
      "usable", 1280x720 H.264, the same as real Safari on the same account.
      Pause and resume, the slider's seeks both ways and the 10-second skips
@@ -484,6 +504,10 @@ Chromium's HLS demuxer.
      dropped frames; pausing and seeking checked by hand.
    - Crunchyroll (2026-11-30) plays with FairPlay at 1920x1080; seeking
      checked by hand.
+   - Spotify (2026-12-01) plays its own `data:` HLS playlists with
+     FairPlay, past the 10 seconds its tracks play in the clear (with
+     Widevine they stop there and Spotify skips to the next); seeking and
+     next track checked by hand.
    Checked by hand: Apple TV+ playing, picture and sound, controls on top,
    seeking (where the JS spike broke); Netflix playing, pausing and
    seeking. Not yet: a resume deep into a title, Netflix at 1080p.
@@ -504,9 +528,9 @@ Chromium's HLS demuxer.
   (`WebKitPlayerBrowserTest`): time advances, seeks land, `ended` fires,
   buffered ranges agree; URL players (`WebKitUrlPlayerBrowserTest`, a page
   at www.primevideo.com with the playlist on loopback): a picture, playing
-  and seeking, WebKit's audio tracks and the page's choice, the tab audible
-  and its mute, recovery after WebKit's process is killed, stale site data
-  cleared once, and Chromium's HLS with the setting off; the CDM's configurations and sessions against a
+  and seeking, a playlist in a `data:` URL, WebKit's audio tracks and the
+  page's choice, the tab audible and its mute, recovery after WebKit's
+  process is killed, stale site data cleared once, and Chromium's HLS with the setting off; the CDM's configurations and sessions against a
   fake page; FairPlay offered on listed sites only, Widevine hidden there.
   Protected playback needs a license server and an account, so it is checked
   by hand.
