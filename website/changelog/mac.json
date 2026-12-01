@@ -2,6 +2,30 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261201.1903",
+   "channel": "canary",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "What's new, right in Compass, after every update.",
+   "items": [
+    {
+     "title": "What's new",
+     "text": "After an update, a \"Compass updated\" card in the sidebar says what changed, and What's new opens a page with everything since the version you had, the releases you skipped included. Starts with the next update.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Import from Dia",
+     "text": "Its spaces come in with their favorites, pinned tabs, folders and open tabs, from Dia's own sidebar (Dia 1.55 and later). In Settings › Profiles › Import from another browser.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Sidebar header",
+     "text": "The menu, the extensions and downloads row and the reload button line up with the tabs.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261201.0953",
    "channel": "stable",
    "date": "2026-12-01",
@@ -1064,20 +1088,6 @@
      "title": "Calls in picture in picture.",
      "text": "Leave a Teams, Google Meet or Zoom call's tab or window and the call follows you in a small window, with a button to hang up.",
      "glyph": "pip"
-    }
-   ]
-  },
-  {
-   "version": "20261109.0957",
-   "channel": "beta",
-   "date": "2026-11-09",
-   "chromium": "156.0.8078.48",
-   "lead": "",
-   "items": [
-    {
-     "title": "",
-     "text": "Settings say \"About Compass\" in every language, and Help opens Compass's issues on GitHub.",
-     "glyph": "translate"
     }
    ]
   }

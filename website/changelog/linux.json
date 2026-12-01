@@ -2,6 +2,25 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261201.1903",
+   "channel": "canary",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "What's new, right in Compass, after every update.",
+   "items": [
+    {
+     "title": "What's new",
+     "text": "After an update, a \"Compass updated\" card in the sidebar says what changed, and What's new opens a page with everything since the version you had, the releases you skipped included. Starts with the next update.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Sidebar header",
+     "text": "The menu, the extensions and downloads row and the reload button line up with the tabs.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261201.0953",
    "channel": "stable",
    "date": "2026-12-01",
