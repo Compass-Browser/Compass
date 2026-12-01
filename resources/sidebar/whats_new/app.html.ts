@@ -47,32 +47,20 @@ export function getHtml(this: CompassWhatsNewAppElement) {
         </button>
       ` : nothing}
     </div>
-    <svg class="rose" viewBox="0 0 200 200" aria-hidden="true"
-        style="${this.needleStyle_}">
+    <svg class="drafter" viewBox="0 0 200 200" aria-hidden="true">
       <circle class="disc" cx="100" cy="100" r="92"></circle>
       <circle class="ring" cx="100" cy="100" r="92"></circle>
-      <circle class="ring dashed" cx="100" cy="100" r="72"></circle>
-      <g class="ticks">
-        <line x1="100" y1="10" x2="100" y2="26" class="north-tick"></line>
-        <line x1="190" y1="100" x2="174" y2="100"></line>
-        <line x1="100" y1="190" x2="100" y2="174"></line>
-        <line x1="10" y1="100" x2="26" y2="100"></line>
-        <line x1="163.6" y1="36.4" x2="157.2" y2="42.8" class="minor"></line>
-        <line x1="163.6" y1="163.6" x2="157.2" y2="157.2" class="minor"></line>
-        <line x1="36.4" y1="163.6" x2="42.8" y2="157.2" class="minor"></line>
-        <line x1="36.4" y1="36.4" x2="42.8" y2="42.8" class="minor"></line>
+      <circle class="ring dashed" cx="100" cy="100" r="62"></circle>
+      <path class="arc" d=""></path>
+      <g class="arm" style="transform: rotate(-90deg)">
+        <line class="leg" x1="45" y1="69" x2="91.75" y2="95.35"></line>
+        <line class="point" x1="91.75" y1="95.35" x2="100" y2="100"></line>
+        <line class="leg" x1="45" y1="69" x2="94.5" y2="41.1"></line>
+        <path class="lead" d="M95.97 43.71 L93.03 38.49 L100 38 Z"></path>
+        <line class="handle" x1="45" y1="69" x2="31" y2="69"></line>
+        <circle class="hinge" cx="45" cy="69" r="6"></circle>
       </g>
-      <text x="100" y="45" text-anchor="middle">N</text>
-      <text x="155" y="104" text-anchor="middle">E</text>
-      <text x="100" y="163" text-anchor="middle">S</text>
-      <text x="45" y="104" text-anchor="middle">W</text>
-      <g class="needle-swing">
-        <g class="needle">
-          <path class="north" d="M100 34 L110 100 L90 100 Z"></path>
-          <path class="south" d="M100 166 L110 100 L90 100 Z"></path>
-        </g>
-      </g>
-      <circle class="hub" cx="100" cy="100" r="7"></circle>
+      <circle class="pivot" cx="100" cy="100" r="3"></circle>
     </svg>
   </div>
 

@@ -17,8 +17,14 @@ import {scene} from './scenes.js';
 // The tints the cards take in turn (whats_new.html's --tint1 to --tint5).
 const TINTS = 5;
 
-// Where the compass's needle rests (degrees): toward the headline.
-const NEEDLE_REST = 28;
+// The drawing compass (degrees clockwise from up, about its point at the
+// middle of the 200 by 200 picture): the arc it draws starts at 9 o'clock,
+// and the arm rests at 3, so at rest it has drawn the half circle above.
+const ARC_START = -90;
+const ARM_REST = 90;
+const ARC_RADIUS = 62;
+// How quickly the arm closes on where it's going (ms to cover ~63%).
+const ARM_EASE_MS = 260;
 
 // A stop on the route from the version the user had to the running one.
 export interface RouteStop {
@@ -34,8 +40,8 @@ export interface RouteStop {
 // compass://whats-new (docs/design/whats-new.md): the releases since the
 // version the user last saw, newest first.
 // - The header: the newest lead in the serif over a drifting aurora, how
-//   many releases and new things since, and a compass whose needle follows
-//   the pointer.
+//   many releases and new things since, and a drawing compass that draws
+//   an arc, then swings round its point to follow the pointer.
 // - The route: the version the user had, each release since, and the
 //   running one, as stops; a stop scrolls to its release.
 // - The releases: titled items are cards with their glyph (glyphs.ts) as
@@ -59,21 +65,25 @@ export class CompassWhatsNewAppElement extends CrLitElement {
     return {
       notes_: {type: Object},
       state_: {type: String, reflect: true},
-      needle_: {type: Number},
     };
   }
 
   protected accessor notes_: Notes|null = null;
   // 'loading', 'ready' or 'failed'.
   protected accessor state_: string = 'loading';
-  // The needle's angle while the pointer is over the page, or null at rest.
-  protected accessor needle_: number|null = null;
+  // The arm's angle now and where it's going, unwrapped (a turn past 180 is
+  // more than 180, so the arc can go all the way round). The arc is always
+  // from ARC_START to the arm: the pencil draws it, and takes it back.
+  private arm_ = ARC_START;
+  private armTarget_ = ARC_START;
+  private armFrame_ = 0;
+  private armTime_ = 0;
 
   private readonly proxy_ = WhatsNewBrowserProxy.getInstance();
   private readonly reducedMotion_ =
       window.matchMedia('(prefers-reduced-motion: reduce)');
-  private readonly onPointerMove_ = (e: PointerEvent) => this.aimNeedle_(e);
-  private readonly onPointerLeave_ = () => this.needle_ = null;
+  private readonly onPointerMove_ = (e: PointerEvent) => this.aimArm_(e);
+  private readonly onPointerLeave_ = () => this.aimArmAt_(ARM_REST);
 
   override connectedCallback() {
     super.connectedCallback();
@@ -88,6 +98,8 @@ export class CompassWhatsNewAppElement extends CrLitElement {
     document.removeEventListener('pointermove', this.onPointerMove_);
     document.documentElement.removeEventListener(
         'pointerleave', this.onPointerLeave_);
+    cancelAnimationFrame(this.armFrame_);
+    this.armFrame_ = 0;
   }
 
   private async load_() {
@@ -95,6 +107,9 @@ export class CompassWhatsNewAppElement extends CrLitElement {
     const {notes} = await this.proxy_.handler.getNotes();
     this.notes_ = notes;
     this.state_ = notes ? 'ready' : 'failed';
+    // Draws the half circle once there's something to show.
+    await this.updateComplete;
+    this.aimArmAt_(ARM_REST);
   }
 
   protected onRetryClick_() {
@@ -103,26 +118,62 @@ export class CompassWhatsNewAppElement extends CrLitElement {
 
   // The compass ------------------------------------------------------------
 
-  // Points the needle at the pointer, the short way round from where it is.
-  private aimNeedle_(e: PointerEvent) {
-    if (this.reducedMotion_.matches) {
+  // Swings the arm round its point toward the pointer, the short way round.
+  private aimArm_(e: PointerEvent) {
+    if (this.state_ === 'loading') {
       return;
     }
-    const rose = this.shadowRoot?.querySelector('.rose');
-    if (!rose) {
+    const drafter = this.shadowRoot?.querySelector('.drafter');
+    if (!drafter) {
       return;
     }
-    const box = rose.getBoundingClientRect();
+    const box = drafter.getBoundingClientRect();
     const x = e.clientX - (box.left + box.width / 2);
     const y = e.clientY - (box.top + box.height / 2);
     const target = Math.atan2(x, -y) * 180 / Math.PI;
-    const from = this.needle_ ?? NEEDLE_REST;
-    const turn = ((target - from) % 360 + 540) % 360 - 180;
-    this.needle_ = from + turn;
+    const turn = ((target - this.armTarget_) % 360 + 540) % 360 - 180;
+    this.aimArmAt_(this.armTarget_ + turn);
   }
 
-  protected get needleStyle_(): string {
-    return this.needle_ === null ? '' : `--needle: ${this.needle_}deg`;
+  // Sends the arm to `angle`, no further than a full turn from the arc's
+  // start; with reduced motion it's there at once.
+  private aimArmAt_(angle: number) {
+    this.armTarget_ =
+        Math.min(Math.max(angle, ARC_START - 359), ARC_START + 359);
+    if (this.reducedMotion_.matches) {
+      this.arm_ = this.armTarget_;
+      this.drawArm_();
+      return;
+    }
+    if (!this.armFrame_) {
+      this.armTime_ = performance.now();
+      this.armFrame_ = requestAnimationFrame(t => this.stepArm_(t));
+    }
+  }
+
+  private stepArm_(now: number) {
+    const dt = Math.max(0, now - this.armTime_);
+    this.armTime_ = now;
+    const left = this.armTarget_ - this.arm_;
+    this.arm_ = Math.abs(left) < 0.05 ?
+        this.armTarget_ :
+        this.arm_ + left * (1 - Math.exp(-dt / ARM_EASE_MS));
+    this.drawArm_();
+    this.armFrame_ = this.arm_ === this.armTarget_ ?
+        0 :
+        requestAnimationFrame(t => this.stepArm_(t));
+  }
+
+  // Turns the arm and draws the arc up to its pencil, straight on the DOM:
+  // a render of the whole page each frame would be wasted.
+  private drawArm_() {
+    const arm = this.shadowRoot?.querySelector<SVGElement>('.drafter .arm');
+    const arc = this.shadowRoot?.querySelector('.drafter .arc');
+    if (!arm || !arc) {
+      return;
+    }
+    arm.style.transform = `rotate(${this.arm_}deg)`;
+    arc.setAttribute('d', arcPath(ARC_START, this.arm_));
   }
 
   // The header -------------------------------------------------------------
@@ -296,3 +347,19 @@ declare global {
 
 customElements.define(
     CompassWhatsNewAppElement.is, CompassWhatsNewAppElement);
+
+// The arc of the drawing compass from `from` to `to` (degrees clockwise from
+// up, either way round, under a full turn).
+function arcPath(from: number, to: number): string {
+  const sweep = to - from;
+  if (Math.abs(sweep) < 0.5) {
+    return '';
+  }
+  const point = (angle: number) => {
+    const r = angle * Math.PI / 180;
+    return `${(100 + ARC_RADIUS * Math.sin(r)).toFixed(2)} ` +
+        `${(100 - ARC_RADIUS * Math.cos(r)).toFixed(2)}`;
+  };
+  return `M${point(from)} A${ARC_RADIUS} ${ARC_RADIUS} 0 ` +
+      `${Math.abs(sweep) > 180 ? 1 : 0} ${sweep > 0 ? 1 : 0} ${point(to)}`;
+}

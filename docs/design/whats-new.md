@@ -74,8 +74,11 @@ the page then offers Try again.
 - **Header:** a drifting aurora (three blurred lights in the accent, blue
   and violet); the newest lead in Instrument Serif italic, fading into the
   accent; how many releases and new things since, in big serif numerals; a
-  compass whose needle swings in, then follows the pointer anywhere on the
-  page and swings back when it leaves (it searches while loading).
+  drawing compass (the logo's kind, not a magnetic one) whose pencil draws
+  a half circle in the accent once the notes are in, then follows the
+  pointer anywhere on the page, drawing on or taking back the arc as it
+  turns, and swings back when it leaves. The arc is always from its start
+  to the pencil (`app.ts` moves both each frame).
 - **Route:** the version the user had ("You were here"), each release
   since, and the running one ("You're here") as pins on a line that draws
   itself as the page opens; a pin scrolls to its release.
@@ -99,7 +102,7 @@ the page then offers Try again.
 The palette is compassbrowser.org's, light and dark; Geist and Instrument
 Serif come from `website/fonts/`, packed under `/fonts/` (SIL Open Font
 License, listed on the licenses page). With reduced motion nothing moves:
-no aurora, no needle, no rising cards.
+no aurora, no rising cards; the compass jumps to where it's going.
 
 ## Trying it
 
