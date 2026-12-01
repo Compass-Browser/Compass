@@ -26,6 +26,7 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/tab_change_type.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
@@ -1134,14 +1135,24 @@ void SidebarHeader::TakeToolbarControls() {
     const gfx::Insets* margins =
         pinned_divider_->GetProperty(views::kMarginsKey);
     pinned_divider_margins_ = margins ? *margins : gfx::Insets();
-    pinned_divider_->SetPreferredSize(gfx::Size());
-    pinned_divider_->SetProperty(views::kMarginsKey, gfx::Insets());
+    SetPinnedDividerLook(gfx::Size(), gfx::Insets());
   }
   UpdateForActiveTab();
   UpdateDownloadRing();
   // Lays out BrowserView too, which shows or hides the toolbar.
   toolbar_->InvalidateLayout();
   PreferredSizeChanged();
+}
+
+void SidebarHeader::SetPinnedDividerLook(const gfx::Size& size,
+                                         const gfx::Insets& margins) {
+  // Margins first: a new preferred size has the pinned actions measure
+  // themselves at once, and a margin alone doesn't tell them to measure
+  // again. They'd keep the divider's old margins, a gap after their last
+  // button, out of line with the app menu above.
+  pinned_divider_->SetProperty(views::kMarginsKey, margins);
+  pinned_divider_->SetPreferredSize(size);
+  pinned_divider_->parent()->InvalidateLayout();
 }
 
 void SidebarHeader::ReturnToolbarControls() {
@@ -1159,8 +1170,7 @@ void SidebarHeader::ReturnToolbarControls() {
   // header, which asks the window's animations (gone when the window
   // closes).
   if (pinned_divider_) {
-    pinned_divider_->SetPreferredSize(pinned_divider_size_);
-    pinned_divider_->SetProperty(views::kMarginsKey, pinned_divider_margins_);
+    SetPinnedDividerLook(pinned_divider_size_, pinned_divider_margins_);
     pinned_divider_ = nullptr;
   }
   UpdateDownloadRing();
@@ -1445,6 +1455,15 @@ void SidebarHeader::OnSiteInfoPressed() {
   bubble->SetHighlightedElement(kSiteInfoButtonElementId);
   bubble->SetArrow(views::BubbleBorder::TOP_LEFT);
   bubble->GetWidget()->Show();
+}
+
+int GetSidebarHeaderTrailingOutset() {
+  // The sidebar page's contents are inset by 8 (:host's padding in
+  // resources/sidebar/app.css), less than the region's padding.
+  constexpr int kSidebarPageInset = 8;
+  return std::max(
+      0, GetLayoutConstant(LayoutConstant::kVerticalTabStripHorizontalPadding) -
+             kSidebarPageInset);
 }
 
 std::unique_ptr<VerticalTabStripTopContainer> CreateSidebarHeader(

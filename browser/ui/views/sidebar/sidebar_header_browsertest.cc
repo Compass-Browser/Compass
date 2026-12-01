@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/view_ids.h"
@@ -42,6 +43,7 @@
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_action_view.h"
+#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
@@ -81,6 +83,7 @@
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/label_button.h"
+#include "ui/views/controls/image_view.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/test/button_test_api.h"
@@ -449,6 +452,60 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
                 .GetIfView(),
             app_menu);
 }
+
+// The row's last button lines up with the app menu above it: pinned, or
+// shown for a while (downloads, after a download).
+class SidebarHeaderRowAlignmentBrowserTest
+    : public SidebarHeaderBrowserTest,
+      public testing::WithParamInterface<bool> {};
+
+IN_PROC_BROWSER_TEST_P(SidebarHeaderRowAlignmentBrowserTest,
+                       LastButtonLinesUpWithTheAppMenu) {
+  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
+  auto* pinned = views::AsViewClass<PinnedToolbarActionsContainer>(
+      toolbar_controls()[1]);
+  ASSERT_TRUE(pinned);
+  if (GetParam()) {
+    pinned->ShowActionEphemerallyInToolbar(kActionShowDownloads, true);
+  } else {
+    PinnedToolbarActionsModel::Get(browser()->GetProfile())
+        ->UpdatePinnedState(kActionShowDownloads, true);
+  }
+  views::LabelButton* button = nullptr;
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    button = nullptr;
+    for (views::View* child : pinned->children()) {
+      if (views::Button::AsButton(child) && child->GetVisible() &&
+          !child->bounds().IsEmpty()) {
+        button = views::AsViewClass<views::LabelButton>(child);
+      }
+    }
+    return app_menu->IsDrawn() && button && button->IsDrawn();
+  }));
+  auto* menu_button = views::AsViewClass<views::LabelButton>(app_menu);
+  ASSERT_TRUE(menu_button);
+  const gfx::Rect menu_icon =
+      FindDescendant<views::ImageView>(menu_button)->GetBoundsInScreen();
+  const gfx::Rect button_icon =
+      FindDescendant<views::ImageView>(button)->GetBoundsInScreen();
+  EXPECT_EQ(button_icon.CenterPoint().x(), menu_icon.CenterPoint().x())
+      << "menu " << app_menu->GetBoundsInScreen().ToString() << " icon "
+      << menu_icon.ToString() << " / button "
+      << button->GetBoundsInScreen().ToString() << " icon "
+      << button_icon.ToString() << " / slot "
+      << pinned->parent()->GetBoundsInScreen().ToString() << " container "
+      << pinned->GetBoundsInScreen().ToString();
+  // Both end where the sidebar page's tabs do (inset by 8), not at the
+  // region's padding (12): the dots' gap after the pill matches the one
+  // after them.
+  EXPECT_EQ(header()->bounds().right(), header()->parent()->width() - 8);
+}
+
+INSTANTIATE_TEST_SUITE_P(, SidebarHeaderRowAlignmentBrowserTest,
+                         testing::Bool(),
+                         [](const testing::TestParamInfo<bool>& info) {
+                           return info.param ? "PoppedOut" : "Pinned";
+                         });
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, SiteInfoOpensPageInfo) {
   views::ImageButton* site_info = header()->site_info_button_for_testing();

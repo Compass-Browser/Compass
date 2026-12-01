@@ -232,6 +232,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // Moves the toolbar's extensions, pinned actions and app menu into their
   // slots, or back to the toolbar.
   void TakeToolbarControls();
+  // The divider after the pinned actions: |size| and |margins|.
+  void SetPinnedDividerLook(const gfx::Size& size, const gfx::Insets& margins);
   void ReturnToolbarControls();
   void OnModeChanged(tabs::VerticalTabStripStateController* controller);
   // prefs::kToolbarActionsInSiteInfo changed.
@@ -340,6 +342,11 @@ std::unique_ptr<VerticalTabStripTopContainer> CreateSidebarHeader(
     tabs::VerticalTabStripStateController* state_controller,
     actions::ActionItem* root_action_item,
     BrowserWindowInterface* browser);
+
+// How far the header reaches past the region's padding on its trailing
+// side, to end where the sidebar's tabs do: its menu and the row under it
+// line up with them. Called from VerticalTabStripRegionView (see patches/).
+int GetSidebarHeaderTrailingOutset();
 
 // Hooks for BrowserView (see patches/): whether the toolbar is hidden because
 // the sidebar holds its controls; the toolbar has been initialized; the
