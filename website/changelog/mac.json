@@ -2,6 +2,20 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261201.2033",
+   "channel": "stable",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "Sync works again.",
+   "items": [
+    {
+     "title": "Sync",
+     "text": "Since the update to Chromium 159, Compass on Mac had no sync at all (chrome://sync-internals said \"Sync service does not exist\"). It syncs again, to the Compass Sync folder in your profile.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
    "version": "20261201.1903",
    "channel": "stable",
    "date": "2026-12-01",
@@ -1064,30 +1078,6 @@
      "title": "",
      "text": "New Live Folder has its own icon, a folder with a bolt, beside New Folder.",
      "glyph": "folder"
-    }
-   ]
-  },
-  {
-   "version": "20261110.0956",
-   "channel": "beta",
-   "date": "2026-11-10",
-   "chromium": "156.0.8078.48",
-   "lead": "",
-   "items": [
-    {
-     "title": "Live folders.",
-     "text": "A folder in the sidebar that fills itself from a plugin (GitHub, RSS, Calendar and more), refreshes on its own and marks what's new. Live folders sync with your other devices.",
-     "glyph": "folder"
-    },
-    {
-     "title": "",
-     "text": "Live folder plugins of your own: put them in the Compass Plugins folder (Open Plugins Folder takes you there).",
-     "glyph": "folder"
-    },
-    {
-     "title": "Calls in picture in picture.",
-     "text": "Leave a Teams, Google Meet or Zoom call's tab or window and the call follows you in a small window, with a button to hang up.",
-     "glyph": "pip"
     }
    ]
   }

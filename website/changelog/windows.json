@@ -2,6 +2,20 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261201.2033",
+   "channel": "stable",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "A fix for sync on Mac and Linux; nothing changes on Windows.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
    "version": "20261201.1903",
    "channel": "stable",
    "date": "2026-12-01",
@@ -999,20 +1013,6 @@
      "title": "",
      "text": "Switching spaces in the sidebar is smoother, especially on slower PCs: Compass redraws much less while the spaces slide.",
      "glyph": "settings"
-    }
-   ]
-  },
-  {
-   "version": "20261112.0040",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "",
-     "text": "A rebuild of 20261111.2035, with the same features.",
-     "glyph": "sparkle"
     }
    ]
   }
