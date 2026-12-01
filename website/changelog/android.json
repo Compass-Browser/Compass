@@ -2,6 +2,30 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261201.2311",
+   "channel": "canary",
+   "date": "2026-12-01",
+   "chromium": "159.0.8154.34",
+   "lead": "Tree-style tabs, and What's New after an update.",
+   "items": [
+    {
+     "title": "Tree-style tabs",
+     "text": "Links you open in the background from a Today tab go under it, as on the desktop. Dragging the tab drags its links along; closing it closes them too, and Undo brings the whole tree back.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "What's New",
+     "text": "After an update, a \"Compass updated\" card in the sidebar says what changed, and What's New opens everything since the version you had. Starts with the next update; Settings › What's New shows it any time.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Profiles",
+     "text": "With more than one profile, a site's notification, a sent tab or a download opens in that profile's window, and other apps' password picker lists every profile's passwords, under a header each.",
+     "glyph": "bell"
+    }
+   ]
+  },
+  {
    "version": "20261129.0046",
    "channel": "canary",
    "date": "2026-11-29",
