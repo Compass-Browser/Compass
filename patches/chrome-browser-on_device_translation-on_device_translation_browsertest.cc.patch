@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/on_device_translation/on_device_translation_browsertest.cc b/chrome/browser/on_device_translation/on_device_translation_browsertest.cc
+index 318778c352b15267253f0eb67786f6ecca689dc5..3cd4e9c4f368a15835084b8c70cadf0d697a7f68 100644
+--- a/chrome/browser/on_device_translation/on_device_translation_browsertest.cc
++++ b/chrome/browser/on_device_translation/on_device_translation_browsertest.cc
+@@ -93,6 +93,17 @@ constexpr auto kLanguagePackKeys = base::MakeFixedFlatSet<LanguagePackKey>({
+     LanguagePackKey::kEn_Sv, LanguagePackKey::kEn_Uk,
+     LanguagePackKey::kEn_Kn, LanguagePackKey::kEn_Ta,
+     LanguagePackKey::kEn_Te, LanguagePackKey::kEn_Mr,
++    // Compass: Bergamot's other languages (docs/design/translation.md, T7).
++    LanguagePackKey::kAf_En, LanguagePackKey::kAz_En,
++    LanguagePackKey::kBe_En, LanguagePackKey::kBs_En,
++    LanguagePackKey::kCa_En, LanguagePackKey::kEn_Et,
++    LanguagePackKey::kEn_Eu, LanguagePackKey::kEn_Fa,
++    LanguagePackKey::kEn_Gl, LanguagePackKey::kEn_Gu,
++    LanguagePackKey::kEn_Is, LanguagePackKey::kEn_Lv,
++    LanguagePackKey::kEn_Ml, LanguagePackKey::kEn_Ms,
++    LanguagePackKey::kEn_Sq, LanguagePackKey::kEn_Sr,
++    LanguagePackKey::kEn_Tl, LanguagePackKey::kEn_Ug,
++    LanguagePackKey::kEn_Ur,
+ });
+ static_assert(std::size(kLanguagePackKeys) ==
+               static_cast<size_t>(LanguagePackKey::kMaxValue) + 1);
