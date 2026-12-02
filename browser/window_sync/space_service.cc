@@ -25,6 +25,7 @@
 #include "compass/browser/ui/easels/easel_titles.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "ui/base/base_window.h"
 
 namespace compass {
 
@@ -215,8 +216,15 @@ void SpaceService::OnParkingWindowDestroyed(
 }
 
 void SpaceService::CloseParkingWindow() {
-  if (BrowserWindowInterface* parking = parking_window()) {
-    // Once empty, the window closes on its own.
+  BrowserWindowInterface* parking = parking_window();
+  if (!parking) {
+    return;
+  }
+  // It stays open while empty (KeepWindowWithNoTabs()), so an empty one is
+  // closed here; one with tabs closes on its own once they all have.
+  if (parking->GetTabStripModel()->empty()) {
+    parking->GetWindow()->Close();
+  } else {
     parking->GetTabStripModel()->CloseAllTabs();
   }
 }

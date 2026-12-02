@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/trace_event/trace_event.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
@@ -96,6 +97,7 @@ void SpaceFade::OnSpacePreviewChanged() {
 }
 
 void SpaceFade::OnSpaceWillSwitch() {
+  TRACE_EVENT0("browser", "Compass.SpaceFade.OnSpaceWillSwitch");
   // A fade still going: its copy goes, the pages it covered being the ones
   // copied now.
   clear_timer_.Stop();
@@ -130,6 +132,7 @@ void SpaceFade::OnSpaceWillSwitch() {
 }
 
 void SpaceFade::OnSpaceSwitched() {
+  TRACE_EVENT0("browser", "Compass.SpaceFade.OnSpaceSwitched");
   if (!copy_) {
     for (ContentsWebView* pane : GetPanes()) {
       pane->layer()->SetOpacity(1.f);

@@ -19,6 +19,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
+#include "base/trace_event/trace_event.h"
 #include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -689,6 +690,7 @@ void SidebarPageHandler::SwitchSpace(const std::string& id) {
 
 void SidebarPageHandler::GetSpaceTree(const std::string& id,
                                       GetSpaceTreeCallback callback) {
+  TRACE_EVENT0("browser", "Compass.GetSpaceTree");
   SpaceDirectory::Entry entry = FindAnySpace(id);
   if (!entry.space) {
     std::move(callback).Run(nullptr);

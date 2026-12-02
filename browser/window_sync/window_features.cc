@@ -15,6 +15,7 @@
 #include "base/no_destructor.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/task/single_thread_task_runner.h"
+#include "base/trace_event/trace_event.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/lifetime/browser_shutdown.h"
 #include "chrome/browser/profiles/profile.h"
@@ -403,6 +404,7 @@ void WindowFeatures::AddSpaceAndSwitch(bool synced) {
 }
 
 void WindowFeatures::SwitchToSpace(SpaceModel& target) {
+  TRACE_EVENT0("browser", "Compass.SwitchToSpace");
   CHECK(service_->space_list().FindSpace(target.id()) == &target);
   if (is_parking_window_ || &target == space_) {
     return;
@@ -475,6 +477,7 @@ void WindowFeatures::LeaveForSwap() {
 }
 
 void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
+  TRACE_EVENT0("browser", "Compass.EnterCurrentSpace");
   SpaceModel& target = *space_;
   TabStripModel* strip = browser_->GetTabStripModel();
 
@@ -548,6 +551,7 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
 void WindowFeatures::MoveTabsOut(const std::vector<tabs::TabHandle>& leaving,
                                  SpaceModel& leaving_space,
                                  bool keep_one) {
+  TRACE_EVENT0("browser", "Compass.MoveTabsOut");
   TabStripModel* strip = browser_->GetTabStripModel();
   BrowserWindowInterface* destination = FindOtherWindowShowing(leaving_space);
   std::vector<tabs::TabInterface*> handed_over;
@@ -619,6 +623,7 @@ void WindowFeatures::OnSpaceTabsArrived(
 }
 
 void WindowFeatures::SetSpacePreview(SpaceModel* space, double progress) {
+  TRACE_EVENT0("browser", "Compass.SetSpacePreview");
   if (space == space_) {
     space = nullptr;
   }
@@ -1154,11 +1159,20 @@ bool HandOffTabsBeforeClose(BrowserWindowInterface* browser) {
 
 bool KeepWindowWithNoTabs(BrowserWindowInterface* browser) {
   if (browser_shutdown::IsTryingToQuit() ||
-      browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
       !browser->GetTabStripModel()->empty()) {
     return false;
   }
   WindowFeatures* features = WindowFeatures::From(browser);
+  // A switch that takes the last parked tabs out leaves the parking window
+  // for the next one: building a window again took about 15 ms of every
+  // switch (a trace, 2026-12-02). SpaceService::CloseParkingWindow() closes
+  // it.
+  if (features && features->is_parking_window()) {
+    return true;
+  }
+  if (browser->GetType() != BrowserWindowInterface::TYPE_NORMAL) {
+    return false;
+  }
   if (!features || features->is_parking_window() ||
       features->swapped_away() || !features->has_tab_strip_bridge()) {
     return false;

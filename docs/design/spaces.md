@@ -57,6 +57,9 @@ it goes to the profile's **parking window**: a `Browser` that's never shown.
   `LiveTabRegistry`, and nothing mirrors them into a model.
 - It's created on first use and closed when the profile's last normal window
   closes. Its tabs then close, and their entries stay, unloaded.
+- A switch that takes its last tabs out leaves it open, empty
+  (`KeepWindowWithNoTabs()`), for the next switch: building it again cost
+  about 15 ms of every switch. `CloseParkingWindow()` closes it, empty or not.
 
 This is the hidden parking `Browser` of D8, limited to spaces that aren't
 shown. D13's concern (a hidden window coming back through session restore)

@@ -15,6 +15,17 @@ import type {Node, Space, Tree} from './sidebar.mojom-webui.js';
 // in before the window switches (docs/design/spaces.md, "Swiping"). Only to
 // look at. Its own shadow root keeps its rows out of the app's queries.
 export class CompassSidebarPreviewElement extends CrLitElement {
+  // Lit's render and commit (a space's preview tree), in traces.
+  override performUpdate() {
+    const start = performance.now();
+    try {
+      super.performUpdate();
+    } finally {
+      performance.measure('compass.renderPreview', {start});
+      performance.clearMeasures('compass.renderPreview');
+    }
+  }
+
   static get is() {
     return 'compass-sidebar-preview';
   }

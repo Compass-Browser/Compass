@@ -13,6 +13,7 @@
 #include "base/functional/bind.h"
 #include "base/no_destructor.h"
 #include "base/numerics/safe_conversions.h"
+#include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "cc/paint/paint_flags.h"
 #include "cc/paint/paint_image.h"
@@ -315,6 +316,7 @@ std::optional<SkColor> SidebarTint::GetTintForTesting() const {
 }
 
 void SidebarTint::OnPaint(gfx::Canvas* canvas) {
+  TRACE_EVENT0("browser", "Compass.SidebarTint.OnPaint");
   // In the host's coordinates, which are ours: the region's background has
   // custom corners. The browser view has no background, so for the window
   // frame the tint first paints the frame color the region's background
@@ -645,6 +647,7 @@ std::optional<SkColor> SidebarTint::GetFrameColor(
 }
 
 void SidebarTint::UpdateColor(bool animate) {
+  TRACE_EVENT0("browser", "Compass.SidebarTint.UpdateColor");
   const Look target = GetTargetLook();
   if (animate && target != look_ &&
       gfx::Animation::ShouldRenderRichAnimation()) {
@@ -668,6 +671,7 @@ void SidebarTint::UpdateColor(bool animate) {
 }
 
 void SidebarTint::UpdateWindowTheme() {
+  TRACE_EVENT0("browser", "Compass.SidebarTint.UpdateWindowTheme");
   // The widget the tint is in, not the browser view's: the first update
   // (AddedToWidget()) runs while the window is built, before the browser
   // has its window, when BrowserView::GetBrowserViewForBrowser() is null.

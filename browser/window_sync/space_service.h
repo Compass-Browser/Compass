@@ -104,7 +104,8 @@ class SpaceService : public base::SupportsUserData::Data,
   bool IsParkingWindow(const BrowserWindowInterface* browser) const;
   // Called by a parking window's WindowFeatures as it goes away.
   void OnParkingWindowDestroyed(const BrowserWindowInterface* browser);
-  // Closes the parking window, and with it the tabs it holds.
+  // Closes the parking window, and with it the tabs it holds. It stays
+  // open while empty, for the next switch, until this.
   void CloseParkingWindow();
 
   void SetParkingWindowFactoryForTesting(ParkingWindowFactory factory);

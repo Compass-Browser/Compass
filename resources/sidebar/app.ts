@@ -91,6 +91,20 @@ const SWITCH_TIMEOUT_MS = 2000;
 // mid-swipe, unable to scroll. Long enough for fingers resting mid-swipe.
 const SWIPE_IDLE_MS = 3000;
 
+// Shows |fn| as a slice named |name| in a trace (blink.user_timing), for
+// measuring space switches (compass-ops: "Sidebar space switch"). Cleared at
+// once: the page lives as long as its window, and the timeline keeps every
+// entry until cleared.
+function timed<T>(name: string, fn: () => T): T {
+  const start = performance.now();
+  try {
+    return fn();
+  } finally {
+    performance.measure(name, {start});
+    performance.clearMeasures(name);
+  }
+}
+
 // A two-finger swipe across the sidebar.
 interface Swipe {
   // How far the fingers moved the entries, in pixels; negative pulls in the
@@ -151,6 +165,11 @@ interface FlipFirst {
 // unseen are archived; the archive button in Today's header lists them
 // ("Today auto-archive").
 export class CompassSidebarAppElement extends CrLitElement {
+  // Lit's render and commit, which a new tree costs.
+  override performUpdate() {
+    timed('compass.render', () => super.performUpdate());
+  }
+
   static get is() {
     return 'compass-sidebar-app';
   }
@@ -1286,6 +1305,12 @@ export class CompassSidebarAppElement extends CrLitElement {
   // queries (and tests') don't find its rows. Returns its host and the copy.
   private makeGhost_(source: HTMLElement, container: HTMLElement):
       {host: HTMLElement, copy: HTMLElement} {
+    return timed(
+        'compass.makeGhost', () => this.makeGhostUntimed_(source, container));
+  }
+
+  private makeGhostUntimed_(source: HTMLElement, container: HTMLElement):
+      {host: HTMLElement, copy: HTMLElement} {
     const host = document.createElement('div');
     host.inert = true;
     const root = host.attachShadow({mode: 'open'});
@@ -1563,6 +1588,10 @@ export class CompassSidebarAppElement extends CrLitElement {
   }
 
   private applySwipe_() {
+    timed('compass.applySwipe', () => this.applySwipeUntimed_());
+  }
+
+  private applySwipeUntimed_() {
     const swipe = this.swipe_;
     if (!swipe) {
       return;
@@ -1653,6 +1682,14 @@ export class CompassSidebarAppElement extends CrLitElement {
   // then asks the browser. The live pane takes the preview's place once the
   // new tree is there (playSlide_()).
   private slideTo_(
+      target: Space, direction: number, preview: HTMLElement|null,
+      shift: number) {
+    timed(
+        'compass.slideTo',
+        () => this.slideToUntimed_(target, direction, preview, shift));
+  }
+
+  private slideToUntimed_(
       target: Space, direction: number, preview: HTMLElement|null,
       shift: number) {
     this.rememberScroll_();
@@ -2188,6 +2225,10 @@ export class CompassSidebarAppElement extends CrLitElement {
   }
 
   private onSetTree_(tree: Tree) {
+    timed('compass.onSetTree', () => this.onSetTreeUntimed_(tree));
+  }
+
+  private onSetTreeUntimed_(tree: Tree) {
     if (this.slide_ && !this.slide_.hasTree) {
       // The entries replacing the old space's go where that space's were
       // left, or to the top: they kept the old space's scroll position, and
