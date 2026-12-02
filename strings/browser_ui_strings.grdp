@@ -306,6 +306,9 @@
   <message name="IDS_COMPASS_MCP_DIALOG_ALWAYS_ALLOW_IN_PROFILE" desc="Checkbox of the dialog that asks whether an app may control Compass in one profile: allow it there from now on without asking.">
     Always allow <ph name="APP_NAME">$1<ex>Claude Code</ex></ph> in this profile
   </message>
+  <message name="IDS_COMPASS_MCP_GOD_DIALOG_BODY" desc="Body of the dialog that asks whether an app on the computer (an MCP client) may do something in god mode; the title above says what.">
+    <ph name="APP_NAME">$1<ex>Claude Code</ex></ph> asks to do this with god mode on.
+  </message>
   <message name="IDS_COMPASS_MCP_DIALOG_ALLOW" desc="Button of the dialog that asks whether an app may control Compass: allow it.">
     Allow
   </message>

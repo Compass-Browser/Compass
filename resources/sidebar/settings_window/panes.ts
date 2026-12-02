@@ -335,6 +335,11 @@ export const PANES: Pane[] = [
           keywords: 'live folders'
         },
         {
+          id: 'godMode',
+          label: i18n('settingsWindowSearchGodMode'),
+          keywords: 'settings extensions everything'
+        },
+        {
           id: 'sidebarRow',
           label: i18n('settingsWindowSearchClaudeSidebar'),
           keywords: 'tidy today name link folders shorter tab titles ' +

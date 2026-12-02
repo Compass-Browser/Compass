@@ -1,0 +1,212 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "compass/browser/ui/webui/settings/settings_catalog.h"
+
+#include "chrome/browser/browser_process.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/common/pref_names.h"
+#include "compass/browser/adblock/adblock_prefs.h"
+#include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/updates/update_hooks.h"
+#include "components/autofill/core/common/autofill_prefs.h"
+#include "components/browsing_data/core/pref_names.h"
+#include "components/content_settings/core/common/pref_names.h"
+#include "components/language/core/browser/pref_names.h"
+#include "components/live_caption/pref_names.h"
+#include "components/password_manager/core/common/password_manager_pref_names.h"
+#include "components/performance_manager/public/user_tuning/prefs.h"
+#include "components/prefs/pref_service.h"
+#include "components/safe_browsing/core/common/safe_browsing_prefs.h"
+#include "components/spellcheck/browser/pref_names.h"
+#include "components/translate/core/browser/translate_pref_names.h"
+
+namespace compass::settings {
+
+namespace {
+
+using Type = base::Value::Type;
+
+constexpr CatalogPref kCatalog[] = {
+    // General › Downloads.
+    {::prefs::kDownloadDefaultDirectory, Type::STRING, false,
+     "Folder downloads are saved to (absolute path)."},
+    {::prefs::kPromptForDownload, Type::BOOLEAN, false,
+     "Ask where to save each download."},
+    // General › Appearance and fonts.
+    {::prefs::kWebKitDefaultFontSize, Type::INTEGER, false,
+     "Default font size for pages, in pixels (9–72)."},
+    {::prefs::kWebKitDefaultFixedFontSize, Type::INTEGER, false,
+     "Default monospace font size, in pixels."},
+    {::prefs::kWebKitMinimumFontSize, Type::INTEGER, false,
+     "Minimum font size pages may use, in pixels (0 for none)."},
+    {"webkit.webprefs.fonts.standard.Zyyy", Type::STRING, false,
+     "Standard font family."},
+    {"webkit.webprefs.fonts.serif.Zyyy", Type::STRING, false,
+     "Serif font family."},
+    {"webkit.webprefs.fonts.sansserif.Zyyy", Type::STRING, false,
+     "Sans-serif font family."},
+    {"webkit.webprefs.fonts.fixed.Zyyy", Type::STRING, false,
+     "Monospace font family."},
+    // General › Languages.
+    {::language::prefs::kAcceptLanguages, Type::STRING, false,
+     "Preferred languages sent to sites, comma-separated (\"en-US,en,it\")."},
+    {::translate::prefs::kOfferTranslateEnabled, Type::BOOLEAN, false,
+     "Offer to translate pages in other languages."},
+    {::spellcheck::prefs::kSpellCheckEnable, Type::BOOLEAN, false,
+     "Check spelling in text fields."},
+    // General › System.
+    {::prefs::kHardwareAccelerationModeEnabled, Type::BOOLEAN, true,
+     "Use graphics acceleration. Takes effect after a restart.", true},
+    // Privacy.
+    {::prefs::kCookieControlsMode, Type::INTEGER, false,
+     "Third-party cookies: 0 allow, 1 block in private windows, 2 block.",
+     true},
+    {::prefs::kEnableDoNotTrack, Type::BOOLEAN, false,
+     "Send a Do Not Track request with browsing traffic.", true},
+    {::prefs::kHttpsOnlyModeEnabled, Type::BOOLEAN, false,
+     "Always use secure connections (warn before HTTP sites).", true},
+    {::prefs::kDnsOverHttpsMode, Type::STRING, true,
+     "Secure DNS: \"automatic\" or \"off\".", true},
+    // Read here; set with SetSafeBrowsingLevel(), which keeps them coherent.
+    {::prefs::kSafeBrowsingEnabled, Type::BOOLEAN, false,
+     "Safe Browsing protection (read-only here).", true},
+    {::prefs::kSafeBrowsingEnhanced, Type::BOOLEAN, false,
+     "Enhanced Safe Browsing protection (read-only here).", true},
+    // Passwords.
+    {::password_manager::prefs::kCredentialsEnableService, Type::BOOLEAN,
+     false, "Offer to save passwords.", true},
+    {::password_manager::prefs::kCredentialsEnableAutosignin, Type::BOOLEAN,
+     false, "Sign in to sites automatically with saved passwords.", true},
+    {::autofill::prefs::kAutofillCreditCardEnabled, Type::BOOLEAN, false,
+     "Save and fill payment methods.", true},
+    {::autofill::prefs::kAutofillProfileEnabled, Type::BOOLEAN, false,
+     "Save and fill addresses.", true},
+    // Compass's own.
+    {compass::prefs::kPipOnLeavingWindow, Type::BOOLEAN, false,
+     "Playing video goes into picture-in-picture when the window is left or "
+     "covered."},
+    {compass::prefs::kWebKitPlayerEnabled, Type::BOOLEAN, false,
+     "macOS: play protected video (FairPlay sites) with WebKit."},
+    {compass::prefs::kAutoHideTitleBar, Type::BOOLEAN, false,
+     "Windows: hide the title bar's buttons until the pointer is at the top "
+     "edge."},
+    {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
+     "Show extensions and downloads in the site information popup instead "
+     "of the sidebar header."},
+    {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
+     "Leave tracking parameters out of copied links."},
+    {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,
+     "Sidebar hover cards show plugins' tab previews.", false,
+     /*ai_only=*/true},
+    {compass::prefs::kCtrlTabRecent, Type::BOOLEAN, false,
+     "Ctrl+Tab goes through tabs in recently used order (off: sidebar "
+     "order).",
+     false, /*ai_only=*/true},
+    // The ad blocker's switch (Privacy), for every profile.
+    {compass::adblock::prefs::kEnabled, Type::BOOLEAN, true,
+     "Block ads and trackers (every profile)."},
+    // Advanced.
+    {::performance_manager::user_tuning::prefs::kMemorySaverModeState,
+     Type::INTEGER, true, "Memory Saver: 0 off, 2 on."},
+    {::performance_manager::user_tuning::prefs::kBatterySaverModeState,
+     Type::INTEGER, true,
+     "Energy Saver: 0 off, 1 when unplugged and low, 2 when unplugged, 3 "
+     "always."},
+    {::prefs::kLiveCaptionEnabled, Type::BOOLEAN, false,
+     "Live Caption for media audio."},
+    {::prefs::kAccessibilityFocusHighlightEnabled, Type::BOOLEAN, false,
+     "Highlight the focused element."},
+    {::prefs::kCaretBrowsingEnabled, Type::BOOLEAN, false,
+     "Navigate pages with a text cursor."},
+    {updates::kUpdateChannelPref, Type::STRING, true,
+     "Update channel: \"stable\", \"beta\" or \"canary\".", true},
+    {updates::kUpdateSidebarNoticePref, Type::BOOLEAN, true,
+     "Show a notice in the sidebar when an update is ready."},
+    // Privacy › Clear browsing data: the choices, kept for next time.
+    {::browsing_data::prefs::kDeleteTimePeriod, Type::INTEGER, false,
+     "Clear browsing data: the time range chosen last.", true},
+    {::browsing_data::prefs::kDeleteBrowsingHistory, Type::BOOLEAN, false,
+     "Clear browsing data: history is checked.", true},
+    {::browsing_data::prefs::kDeleteDownloadHistory, Type::BOOLEAN, false,
+     "Clear browsing data: download history is checked.", true},
+    {::browsing_data::prefs::kDeleteCookies, Type::BOOLEAN, false,
+     "Clear browsing data: cookies are checked.", true},
+    {::browsing_data::prefs::kDeleteCache, Type::BOOLEAN, false,
+     "Clear browsing data: cache is checked.", true},
+    {::browsing_data::prefs::kDeletePasswords, Type::BOOLEAN, false,
+     "Clear browsing data: passwords are checked.", true},
+    {::browsing_data::prefs::kDeleteFormData, Type::BOOLEAN, false,
+     "Clear browsing data: autofill data is checked.", true},
+    {::browsing_data::prefs::kDeleteSiteSettings, Type::BOOLEAN, false,
+     "Clear browsing data: site settings are checked.", true},
+    // Claude in the sidebar (docs/design/ai-sidebar.md): its features, not
+    // its permissions.
+    {claude::prefs::kNameLinkFolders, Type::BOOLEAN, false,
+     "Claude names link folders.", false, /*ai_only=*/true},
+    {claude::prefs::kTidyToday, Type::BOOLEAN, false,
+     "Today's header and the command bar offer Tidy (Claude groups Today's "
+     "entries).",
+     false, /*ai_only=*/true},
+    {claude::prefs::kShortTabTitles, Type::BOOLEAN, false,
+     "The sidebar shows Claude's shorter titles for long tab titles.", false,
+     /*ai_only=*/true},
+    {claude::prefs::kCommandBarAsk, Type::BOOLEAN, false,
+     "Questions typed in the command bar get an Ask Claude row.", false,
+     /*ai_only=*/true},
+};
+
+}  // namespace
+
+base::span<const CatalogPref> Catalog() {
+  return kCatalog;
+}
+
+const CatalogPref* FindPref(std::string_view name) {
+  for (const CatalogPref& pref : kCatalog) {
+    if (name == pref.name) {
+      return &pref;
+    }
+  }
+  return nullptr;
+}
+
+bool IsValidValue(std::string_view name, const base::Value& value) {
+  if (name == updates::kUpdateChannelPref) {
+    const std::string& channel = value.GetString();
+    return channel == updates::kChannelStable ||
+           channel == updates::kChannelBeta ||
+           channel == updates::kChannelCanary;
+  }
+  if (name ==
+      ::performance_manager::user_tuning::prefs::kMemorySaverModeState) {
+    // Off or on (the middle value is deprecated).
+    return value.GetInt() == 0 || value.GetInt() == 2;
+  }
+  if (name ==
+      ::performance_manager::user_tuning::prefs::kBatterySaverModeState) {
+    return value.GetInt() >= 0 && value.GetInt() <= 3;
+  }
+  if (name == ::prefs::kCookieControlsMode) {
+    return value.GetInt() >= 0 && value.GetInt() <= 2;
+  }
+  if (name == ::prefs::kDnsOverHttpsMode) {
+    // Only on (automatic) or off; a custom provider is upstream's to set.
+    return value.GetString() == "off" || value.GetString() == "automatic";
+  }
+  return true;
+}
+
+bool IsReadOnly(std::string_view name) {
+  return name == ::prefs::kSafeBrowsingEnabled ||
+         name == ::prefs::kSafeBrowsingEnhanced;
+}
+
+PrefService* ServiceFor(const CatalogPref& pref, Profile* profile) {
+  return pref.local_state ? g_browser_process->local_state()
+                          : profile->GetPrefs();
+}
+
+}  // namespace compass::settings

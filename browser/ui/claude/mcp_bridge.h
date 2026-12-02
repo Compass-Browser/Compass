@@ -64,6 +64,8 @@ class McpBridge {
   void SetSocketPathForTesting(base::FilePath path);
   // Answers the "wants to control Compass" question instead of the user.
   void SetAskForTesting(McpSession::AskCallback ask);
+  // Answers god tools' questions (AskTool()) instead of the user.
+  void SetToolAskForTesting(McpSession::ToolAskCallback ask);
   size_t session_count_for_testing() const { return sessions_.size(); }
 
  private:
@@ -82,8 +84,17 @@ class McpBridge {
            const std::string& client,
            base::OnceCallback<void(McpApproval)> done);
 
+  // A god tool's question (docs/design/claude.md, "God mode"): |request|'s
+  // title and detail, Allow and Deny, and "Don't ask again" when it can be
+  // remembered (answered as kAlwaysAllow).
+  void AskTool(Profile* profile,
+               const std::string& client,
+               const ApprovalRequest& request,
+               base::OnceCallback<void(McpApproval)> done);
+
   base::FilePath socket_path_for_testing_;
   McpSession::AskCallback ask_for_testing_;
+  McpSession::ToolAskCallback tool_ask_for_testing_;
   // A connection's first line says whose it is: a chat's, or an MCP
   // client's.
   void StartSession(int id, const std::string& first_line);

@@ -46,6 +46,15 @@ class McpSession {
                                    const std::string& client,
                                    base::OnceCallback<void(McpApproval)>)>;
 
+  // Asks the user about a god tool's change (docs/design/claude.md, "God
+  // mode") in |profile|: |title| and |detail|, with "Don't ask again" if
+  // |can_remember|. kAlwaysAllow is "Don't ask again".
+  using ToolAskCallback = base::RepeatingCallback<void(
+      Profile* profile,
+      const std::string& client,
+      const ApprovalRequest& request,
+      base::OnceCallback<void(McpApproval)>)>;
+
   // Runs a tool for a chat of the Claude panel (Claude Code mode), on that
   // chat's own ClaudeTools.
   using ChatToolRunner = base::RepeatingCallback<
@@ -61,6 +70,9 @@ class McpSession {
   McpSession(const McpSession&) = delete;
   McpSession& operator=(const McpSession&) = delete;
   ~McpSession();
+
+  // How the god tools ask the user (McpBridge::AskTool()).
+  void SetToolAsk(ToolAskCallback ask);
 
   // |profile| stopped allowing MCP clients, or is going: the session stops
   // acting in it.
@@ -94,6 +106,8 @@ class McpSession {
                   base::WeakPtr<Profile> profile,
                   McpApproval approval);
   void OnToolDone(base::Value id, std::string name, ToolResult result);
+  // The god tools' approver: "Don't ask again" answers, else tool_ask_.
+  void AskTool(ApprovalRequest request, base::OnceCallback<void(bool)> done);
   // OnToolDone() without running the next call.
   void Finish(base::Value id, std::string name, ToolResult result);
   // Refuses the first call before it runs; the caller runs the next one.
@@ -115,6 +129,7 @@ class McpSession {
   ProfilesGetter profiles_;
   SendCallback send_;
   AskCallback ask_;
+  ToolAskCallback tool_ask_;
   ChatToolRunner chat_;
   std::string client_name_ = "An MCP client";
   // The user's answer, per profile; none yet is kUnknown.

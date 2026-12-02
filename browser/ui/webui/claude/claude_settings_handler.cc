@@ -207,6 +207,9 @@ void ClaudeSettingsHandler::GetState(GetStateCallback callback) {
   state->devtools = prefs->GetBoolean(prefs::kDevTools);
   state->boosts = prefs->GetBoolean(prefs::kBoosts);
   state->plugins = prefs->GetBoolean(prefs::kPlugins);
+  state->god_mode = prefs->GetBoolean(prefs::kGodMode);
+  state->god_mode_always_allowed = static_cast<int32_t>(
+      prefs->GetList(prefs::kGodModeAlwaysAllowed).size());
   state->sidebar_supported = ClaudeQuick::Get(profile_) != nullptr;
   state->name_link_folders = prefs->GetBoolean(prefs::kNameLinkFolders);
   state->name_link_folders_model = current(prefs::kNameLinkFoldersModel);
@@ -361,6 +364,14 @@ void ClaudeSettingsHandler::SetBoosts(bool enabled) {
 
 void ClaudeSettingsHandler::SetPlugins(bool enabled) {
   profile_->GetPrefs()->SetBoolean(prefs::kPlugins, enabled);
+}
+
+void ClaudeSettingsHandler::SetGodMode(bool enabled) {
+  profile_->GetPrefs()->SetBoolean(prefs::kGodMode, enabled);
+}
+
+void ClaudeSettingsHandler::ForgetGodModeAnswers() {
+  profile_->GetPrefs()->ClearPref(prefs::kGodModeAlwaysAllowed);
 }
 
 void ClaudeSettingsHandler::SetNameLinkFolders(bool enabled) {

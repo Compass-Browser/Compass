@@ -317,7 +317,7 @@ void McpTabs::RemoveProfile(Profile* profile) {
 }
 
 bool McpTabs::BrowserScopeAllowed() {
-  return current_ && current_->GetPrefs()->GetBoolean(prefs::kBrowserScope);
+  return current_ && prefs::BrowserScopeOn(*current_->GetPrefs());
 }
 
 std::string McpTabs::ListTabs(const Context& context) {
@@ -349,7 +349,7 @@ std::string McpTabs::ListTabs(const Context& context) {
       text += " [current]";
     }
     std::optional<std::string> hidden = hidden_.Run(profile);
-    if (!hidden && !profile->GetPrefs()->GetBoolean(prefs::kBrowserScope)) {
+    if (!hidden && !prefs::BrowserScopeOn(*profile->GetPrefs())) {
       hidden = "\"Let Claude use the whole browser\" is off there";
     }
     if (hidden) {
@@ -425,7 +425,7 @@ void McpTabs::RunTool(const std::string& name,
         from && from != current_ &&
                 std::ranges::contains(profiles_.Run(), from) &&
                 !hidden_.Run(from) &&
-                from->GetPrefs()->GetBoolean(prefs::kBrowserScope)
+                prefs::BrowserScopeOn(*from->GetPrefs())
             ? FrontWindow({from})
             : nullptr;
     if (front) {

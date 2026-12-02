@@ -184,6 +184,27 @@ IN_PROC_BROWSER_TEST_F(ClaudeSettingsHandlerBrowserTest, DevToolsSetting) {
   EXPECT_FALSE(State()->devtools);
 }
 
+// God mode (docs/design/claude.md, "God mode"): off by default; on, the
+// other switches keep their own values; its "Don't ask again" answers are
+// counted and forgotten together.
+IN_PROC_BROWSER_TEST_F(ClaudeSettingsHandlerBrowserTest, GodModeSetting) {
+  EXPECT_FALSE(State()->god_mode);
+  remote_->SetGodMode(true);
+  mojom::SettingsStatePtr state = State();
+  EXPECT_TRUE(state->god_mode);
+  EXPECT_FALSE(state->browser_scope);
+  EXPECT_TRUE(prefs()->GetBoolean(prefs::kGodMode));
+  EXPECT_EQ(state->god_mode_always_allowed, 0);
+  prefs()->SetList(prefs::kGodModeAlwaysAllowed,
+                   base::ListValue().Append("set_setting:a").Append(
+                       "uninstall_extension"));
+  EXPECT_EQ(State()->god_mode_always_allowed, 2);
+  remote_->ForgetGodModeAnswers();
+  EXPECT_EQ(State()->god_mode_always_allowed, 0);
+  remote_->SetGodMode(false);
+  EXPECT_FALSE(State()->god_mode);
+}
+
 // Claude in the sidebar (docs/design/ai-sidebar.md): "Name Link Folders",
 // "Tidy Today" and "Shorter Tab Titles" off, and their models Claude Haiku,
 // by default; each its own.

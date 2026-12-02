@@ -265,6 +265,15 @@
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_LET_CLAUDE_SAVE_DETAIL" desc="Explains letting Claude save memories. Undo is the name of a button in the chat.">
     The AI saves what it thinks will help in later chats, and shows each save in the chat, with Undo. Off, only you add them, here.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_GOD_MODE" desc="Switch: god mode, which lets the AI use everything in the browser, its settings and extensions included. &quot;God mode&quot; is a feature name.">
+    God mode
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_GOD_MODE_DETAIL" desc="Explains the &quot;God mode&quot; switch and warns about its risk.">
+    Everything below, plus your settings and extensions: the AI can change settings, turn extensions on and off, install and remove them, and read, change, run and debug their code. It asks before what can't be undone. A page or an extension could try to trick it, so turn this on only while you need it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_GOD_MODE_FORGET" desc="Button: the AI asks again about the actions the user answered &quot;Don&#x27;t ask again&quot; to in god mode, and how many there are.">
+    {COUNT, plural, =1 {Forget 1 “Don't ask again” answer} other {Forget # “Don't ask again” answers}}
+  </message>
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MAKE_BOOSTS" desc="Switch: Claude may make Boosts (CSS and JavaScript added to a site&#x27;s pages). Boosts is a feature name.">
     Make Boosts
   </message>

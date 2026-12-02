@@ -78,6 +78,16 @@ inline constexpr char kBoosts[] = "compass.claude.boosts";
 // tools (list_plugins, get_plugin, test_plugin, save_plugin, delete_plugin)
 // for live folders and tab previews. Off by default; doesn't sync.
 inline constexpr char kPlugins[] = "compass.claude.plugins";
+// "God mode" (docs/design/claude.md, "God mode"): every tool group as if its
+// own switch were on (whole browser, developer tools, Boosts, plugins; files
+// as "Save files" when off), plus the god tools: settings, extensions and
+// extensions' code, workers and pages. The other switches keep their values,
+// so turning it off restores them. Off by default; doesn't sync.
+inline constexpr char kGodMode[] = "compass.claude.god_mode";
+// The god tools' approvals the user answered "Don't ask again" (each an
+// ApprovalRequest::remember_key, as "set_setting:<pref>").
+inline constexpr char kGodModeAlwaysAllowed[] =
+    "compass.claude.god_mode_always_allowed";
 // The endpoint (its base URL) that refused the usual cache breakpoints (a
 // gateway adding its own), and the CacheLevel that got through with it
 // (CacheLevelFor()). Empty for none; another URL doesn't use it.
@@ -146,6 +156,12 @@ enum class FilesAccess {
   kSave = 1,
   kFolder = 2,
 };
+
+// Whether Claude may use the whole browser: "Let Claude use the whole
+// browser" (kBrowserScope), or god mode (kGodMode), which covers it.
+bool BrowserScopeOn(const PrefService& prefs);
+// Whether a tool group's switch is on: its own pref, or god mode.
+bool GroupOn(const PrefService& prefs, const char* pref);
 
 // Called by compass::RegisterCompassProfilePrefs().
 void RegisterProfilePrefs(PrefRegistrySimple* registry);

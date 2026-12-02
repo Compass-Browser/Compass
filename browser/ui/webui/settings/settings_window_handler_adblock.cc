@@ -4,7 +4,7 @@
 
 // The settings window's Privacy › Ad blocker (docs/design/ad-blocker.md):
 // its lists, through compass::adblock::AdBlockService. The switch is a pref
-// (kAllowedPrefs).
+// (settings_catalog.cc).
 
 #include <utility>
 #include <vector>

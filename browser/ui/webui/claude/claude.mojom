@@ -106,6 +106,11 @@ struct SettingsState {
   bool boosts;
   // "Let Claude make plugins" (docs/design/claude.md, "Plugins").
   bool plugins;
+  // "God mode" (docs/design/claude.md, "God mode"): the switches above as if
+  // on, plus settings, extensions and their code.
+  bool god_mode;
+  // How many god tools' questions the user answered "Don't ask again".
+  int32 god_mode_always_allowed;
   // Claude in the sidebar (docs/design/ai-sidebar.md): false where the
   // profile can't use it (Guest). Each feature has its own switch, which
   // needs the provider set up (set_up). "Name Link Folders":
@@ -206,6 +211,9 @@ interface SettingsHandler {
   SetDevTools(bool enabled);
   SetBoosts(bool enabled);
   SetPlugins(bool enabled);
+  SetGodMode(bool enabled);
+  // Forgets the "Don't ask again" answers: each asks again.
+  ForgetGodModeAnswers();
   SetNameLinkFolders(bool enabled);
   // Empty goes back to the provider's default (Claude Haiku; the chat's
   // model for an OpenAI-compatible server). The same for the others.

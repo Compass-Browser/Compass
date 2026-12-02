@@ -40,6 +40,7 @@ namespace {
 McpBridge* g_bridge = nullptr;
 
 DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kAlwaysAllowCheckbox);
+DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kDontAskAgainCheckbox);
 
 }  // namespace
 
@@ -235,6 +236,8 @@ void McpBridge::StartSession(int id, const std::string& first_line) {
       base::BindRepeating(&McpBridge::EnabledProfiles, base::Unretained(this)),
       base::BindRepeating(&McpBridge::Send, weak_factory_.GetWeakPtr(), id),
       base::BindRepeating(&McpBridge::Ask, weak_factory_.GetWeakPtr()));
+  connection.session->SetToolAsk(
+      base::BindRepeating(&McpBridge::AskTool, weak_factory_.GetWeakPtr()));
   connection.session->OnMessage(first_line);
 }
 
@@ -326,6 +329,84 @@ void McpBridge::Ask(Profile* profile,
     dialogs_.push_back({profile, widget->GetWeakPtr()});
   }
   // The user is working in the client: show them the question.
+  window->GetWindow()->Activate();
+}
+
+void McpBridge::SetToolAskForTesting(McpSession::ToolAskCallback ask) {
+  tool_ask_for_testing_ = std::move(ask);
+}
+
+void McpBridge::AskTool(Profile* profile,
+                        const std::string& client,
+                        const ApprovalRequest& request,
+                        base::OnceCallback<void(McpApproval)> done) {
+  if (tool_ask_for_testing_) {
+    tool_ask_for_testing_.Run(profile, client, request, std::move(done));
+    return;
+  }
+  BrowserWindowInterface* window = McpTabs::FrontWindow({profile});
+  if (!window) {
+    std::move(done).Run(McpApproval::kNoWindow);
+    return;
+  }
+  // As Ask()'s: whichever button, or closing it, answers once.
+  struct Pending : base::RefCounted<Pending> {
+    base::OnceCallback<void(McpApproval)> done;
+    raw_ptr<ui::DialogModel> model = nullptr;
+    bool can_remember = false;
+
+    void Answer(McpApproval approval) {
+      if (done) {
+        std::move(done).Run(approval);
+      }
+    }
+    void Allow() {
+      const bool remember =
+          can_remember && model &&
+          model->GetCheckboxByUniqueId(kDontAskAgainCheckbox)->is_checked();
+      Answer(remember ? McpApproval::kAlwaysAllow : McpApproval::kAllowOnce);
+    }
+
+   private:
+    friend class base::RefCounted<Pending>;
+    ~Pending() = default;
+  };
+  auto pending = base::MakeRefCounted<Pending>();
+  pending->done = std::move(done);
+  pending->can_remember = !request.remember_key.empty();
+  ui::DialogModel::Builder builder;
+  builder.SetTitle(base::UTF8ToUTF16(request.title))
+      .AddParagraph(ui::DialogModelLabel(l10n_util::GetStringFUTF16(
+          IDS_COMPASS_MCP_GOD_DIALOG_BODY, base::UTF8ToUTF16(client))));
+  if (!request.detail.empty()) {
+    builder.AddParagraph(
+        ui::DialogModelLabel(base::UTF8ToUTF16(request.detail)));
+  }
+  if (pending->can_remember) {
+    builder.AddCheckbox(kDontAskAgainCheckbox,
+                        ui::DialogModelLabel(l10n_util::GetStringUTF16(
+                            IDS_COMPASS_CLAUDE_DONT_ASK_AGAIN)));
+  }
+  std::unique_ptr<ui::DialogModel> model =
+      builder
+          .AddOkButton(
+              base::BindOnce(&Pending::Allow, pending),
+              ui::DialogModel::Button::Params().SetLabel(
+                  l10n_util::GetStringUTF16(IDS_COMPASS_MCP_DIALOG_ALLOW)))
+          .AddCancelButton(
+              base::BindOnce(&Pending::Answer, pending, McpApproval::kDeny),
+              ui::DialogModel::Button::Params().SetLabel(
+                  l10n_util::GetStringUTF16(IDS_COMPASS_MCP_DIALOG_DENY)))
+          .SetCloseActionCallback(
+              base::BindOnce(&Pending::Answer, pending, McpApproval::kDeny))
+          .Build();
+  pending->model = model.get();
+  views::Widget* widget = constrained_window::ShowBrowserModal(
+      std::move(model), window->GetWindow()->GetNativeWindow());
+  std::erase_if(dialogs_, [](const Dialog& dialog) { return !dialog.widget; });
+  if (widget) {
+    dialogs_.push_back({profile, widget->GetWeakPtr()});
+  }
   window->GetWindow()->Activate();
 }
 

@@ -194,6 +194,10 @@ bool IsPluginsTool(const std::string& name) {
   return ScopeOf(name) == "plugins";
 }
 
+bool IsGodScope(const std::string& name) {
+  return ScopeOf(name) == "god";
+}
+
 constexpr char kDevToolsOff[] =
     "Not permitted: the user hasn't turned on \"Let Claude use developer "
     "tools\" (Compass settings, Claude). Tell the user if the task needs "
@@ -259,6 +263,44 @@ void ClaudeTools::SetPlugins(std::unique_ptr<PluginsDelegate> delegate,
                              base::RepeatingCallback<bool()> allowed) {
   plugins_ = std::move(delegate);
   plugins_allowed_ = std::move(allowed);
+}
+
+SettingChange::SettingChange() = default;
+SettingChange::SettingChange(const SettingChange& other)
+    : name(other.name), before(other.before.Clone()), after(other.after.Clone()) {}
+SettingChange& SettingChange::operator=(const SettingChange& other) {
+  if (this != &other) {
+    *this = SettingChange(other);
+  }
+  return *this;
+}
+SettingChange::SettingChange(SettingChange&&) = default;
+SettingChange& SettingChange::operator=(SettingChange&&) = default;
+SettingChange::~SettingChange() = default;
+
+ExtensionTarget::ExtensionTarget() = default;
+ExtensionTarget::ExtensionTarget(const ExtensionTarget&) = default;
+ExtensionTarget& ExtensionTarget::operator=(const ExtensionTarget&) = default;
+ExtensionTarget::~ExtensionTarget() = default;
+
+ClaudeTools::ExtensionSession::ExtensionSession() = default;
+ClaudeTools::ExtensionSession::~ExtensionSession() = default;
+
+void ClaudeTools::SetGod(std::unique_ptr<GodDelegate> delegate,
+                         base::RepeatingCallback<bool()> allowed,
+                         Approver approve) {
+  god_ = std::move(delegate);
+  god_allowed_ = std::move(allowed);
+  god_approve_ = std::move(approve);
+}
+
+// static
+bool ClaudeTools::IsGodTool(const std::string& name) {
+  return IsGodScope(name);
+}
+
+bool ClaudeTools::GodAllowed() {
+  return god_ && god_allowed_ && god_allowed_.Run();
 }
 
 BoostChange::BoostChange() = default;
@@ -329,13 +371,14 @@ base::ListValue ClaudeTools::Definitions(bool memory,
                                          bool files,
                                          bool devtools,
                                          bool boosts,
-                                         bool plugins) {
+                                         bool plugins,
+                                         bool god) {
   base::ListValue definitions;
   for (const base::Value& tool : ToolEntries()) {
     const std::string scope = Describe(tool.GetDict(), "scope");
     if ((!memory && scope == "memory") || (!files && scope == "files") ||
         (!devtools && scope == "devtools") || (!boosts && scope == "boosts") ||
-        (!plugins && scope == "plugins")) {
+        (!plugins && scope == "plugins") || (!god && scope == "god")) {
       continue;
     }
     definitions.Append(tool.GetDict().FindDict("definition")->Clone());
@@ -446,6 +489,8 @@ void ClaudeTools::SetTarget(content::WebContents* contents) {
     return;
   }
   Stop();
+  // Content scripts' worlds were the old tab's.
+  content_script_session_.reset();
   task_tab_ = contents ? contents->GetWeakPtr() : nullptr;
   Observe(contents);
   console_.clear();
@@ -460,6 +505,8 @@ void ClaudeTools::Retarget(content::WebContents* contents) {
     return;
   }
   ResetDevTools();
+  // Content scripts' worlds were the old tab's.
+  content_script_session_.reset();
   capture_.RunAndReset();
   Observe(contents);
   console_.clear();
@@ -504,6 +551,9 @@ void ClaudeTools::Stop() {
 
 void ClaudeTools::Release() {
   idle_.Stop();
+  // Detached, extensions' workers may stop again.
+  extension_sessions_.clear();
+  content_script_session_.reset();
   // Letting go of the session also undoes what emulate changed.
   ResetDevTools();
   capture_.RunAndReset();
@@ -551,6 +601,12 @@ void ClaudeTools::Run(const std::string& name,
     RunPluginTool(name, std::move(input));
     return;
   }
+  if (IsGodScope(name)) {
+    // Settings and extensions, with god mode; what can't be undone asks the
+    // user. Extensions' code runs on their own targets, not the tab's.
+    RunGodTool(name, std::move(input));
+    return;
+  }
   if (IsDevToolsTool(name) && !CheckDevTools()) {
     return;
   }
@@ -574,7 +630,9 @@ void ClaudeTools::Run(const std::string& name,
       Finish(ToolResult::Error(kNotPermitted));
       return;
     }
-    if (name != "navigate" && !CanUsePage(contents->GetLastCommittedURL())) {
+    if (name != "navigate" &&
+        !CanUsePage(contents->GetLastCommittedURL(),
+                    /*extension_pages=*/GodAllowed())) {
       Finish(ToolResult::Error(
           "Claude can't use this page: it's one of the browser's own pages "
           "(settings, passwords, extensions) or the Web Store. Navigate to a "
@@ -808,13 +866,19 @@ void ClaudeTools::ApproveThenWrite(
 
 void ClaudeTools::ApproveThen(ApprovalRequest request,
                               base::OnceClosure then) {
-  if (!approve_) {
+  // God mode's own approver where there's no other (MCP clients).
+  const Approver& approve =
+      approve_ ? approve_
+               : (!request.remember_key.empty() || IsGodScope(request.tool)
+                      ? god_approve_
+                      : approve_);
+  if (!approve) {
     Finish(ToolResult::Error("Compass can't ask the user here."));
     return;
   }
   // No timeout while the user decides; Stop() still ends it.
   timeout_.Stop();
-  approve_.Run(std::move(request),
+  approve.Run(std::move(request),
                base::BindOnce(
                    [](base::WeakPtr<ClaudeTools> self, base::OnceClosure then,
                       bool allowed) {
@@ -1618,9 +1682,13 @@ void ClaudeTools::Navigate(base::DictValue input) {
     controller.Reload(content::ReloadType::NORMAL, /*check_for_repost=*/false);
   } else {
     const GURL url(*where);
-    if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS() || !CanUsePage(url)) {
+    if (!url.is_valid() ||
+        !(url.SchemeIsHTTPOrHTTPS() || IsExtensionPage(url)) ||
+        !CanUsePage(url, /*extension_pages=*/GodAllowed())) {
       Finish(ToolResult::Error(
-          "Claude can only load http and https web pages."));
+          GodAllowed() ? "Claude can only load http and https web pages, and "
+                         "extensions' pages (chrome-extension://)."
+                       : "Claude can only load http and https web pages."));
       return;
     }
     content::NavigationController::LoadURLParams params(url);
@@ -1667,8 +1735,13 @@ void ClaudeTools::ListTabs(base::DictValue input) {
 void ClaudeTools::OpenTab(base::DictValue input) {
   const std::string* spec = input.FindString("url");
   const GURL url(spec ? *spec : std::string());
-  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS() || !CanUsePage(url)) {
-    Finish(ToolResult::Error("Claude can only open http and https web pages."));
+  if (!url.is_valid() ||
+      !(url.SchemeIsHTTPOrHTTPS() || IsExtensionPage(url)) ||
+      !CanUsePage(url, /*extension_pages=*/GodAllowed())) {
+    Finish(ToolResult::Error(
+        GodAllowed() ? "Claude can only open http and https web pages, and "
+                       "extensions' pages (chrome-extension://)."
+                     : "Claude can only open http and https web pages."));
     return;
   }
   content::WebContents* contents =
@@ -1721,7 +1794,8 @@ void ClaudeTools::SelectTab(base::DictValue input) {
       {"The page tools act on tab ", *id, " now: ",
        base::UTF16ToUTF8(contents->GetTitle()), " — ",
        contents->GetVisibleURL().spec(), "."});
-  if (!CanUsePage(contents->GetVisibleURL())) {
+  if (!CanUsePage(contents->GetVisibleURL(),
+                  /*extension_pages=*/GodAllowed())) {
     text += " It's a browser page, which Claude can't use.";
   }
   Finish(ToolResult::Text(std::move(text)));

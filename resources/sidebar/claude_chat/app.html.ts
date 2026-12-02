@@ -92,16 +92,21 @@ export function getHtml(this: CompassClaudeChatAppElement) {
         <span class="spacer"></span>
         <button class="approval-button" id="deny"
             @click="${this.onDenyClick_}">${i18n('claudeChatDeny')}</button>
-        <button class="approval-button" id="allowForChat"
-            @click="${this.onAllowForChatClick_}">
-          ${i18n('claudeChatAllowForChat')}
-        </button>
+        ${this.approvals_[0]!.canRemember ? html`
+          <button class="approval-button" id="dontAskAgain"
+              @click="${this.onDontAskAgainClick_}">
+            ${i18n('claudeChatDontAskAgain')}
+          </button>` : html`
+          <button class="approval-button" id="allowForChat"
+              @click="${this.onAllowForChatClick_}">
+            ${i18n('claudeChatAllowForChat')}
+          </button>`}
         <button class="approval-button primary" id="allow"
             @click="${this.onAllowClick_}">${i18n('claudeChatAllow')}</button>
       </div>
     </div>` : nothing}
   ${this.queued_.length ? html`
-    <div class="queued" id="queued" aria-label="${i18n('claudeChatQueued')}">
+    <div class="queued" id="queued" role="group" aria-label="${i18n('claudeChatQueued')}">
       <div class="queued-label">${this.getQueuedLabel_()}</div>
       ${this.queued_.map((item, index) => html`
         <div class="queued-item">

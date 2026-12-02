@@ -104,6 +104,7 @@ source_set("claude") {
     "claude_devtools_tools.cc",
     "claude_files.cc",
     "claude_files.h",
+    "claude_god_tools.cc",
     "claude_plugin_tools.cc",
     "claude_quick.cc",
     "claude_quick.h",

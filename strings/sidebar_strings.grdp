@@ -37,6 +37,9 @@
   <message name="IDS_COMPASS_CLAUDE_CHAT_ALLOW_FOR_CHAT" desc="Claude chat: button that allows an action for the rest of the conversation.">
     Allow for this chat
   </message>
+  <message name="IDS_COMPASS_CLAUDE_DONT_ASK_AGAIN" desc="Claude chat, and the dialog an app on the computer asks in: button or checkbox that allows an action in god mode and never asks about it again.">
+    Don't ask again
+  </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_ALLOW" desc="Claude chat: button that allows an action once.">
     Allow
   </message>
@@ -225,6 +228,54 @@
   </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_DELETE_BOOST" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply.">
     Delete a Boost
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_LIST_SETTINGS" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Read settings
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_SET_SETTING" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Change setting <ph name="SETTING">$1<ex>compass.tab_previews.enabled</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_LIST_EXTENSIONS" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    List extensions
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_ENABLE_EXTENSION" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Turn on extension <ph name="EXTENSION">$1<ex>abcdefghijklmnopabcdefghijklmnop</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_DISABLE_EXTENSION" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Turn off extension <ph name="EXTENSION">$1<ex>abcdefghijklmnopabcdefghijklmnop</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_INSTALL_EXTENSION" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Install extension <ph name="EXTENSION">$1<ex>abcdefghijklmnopabcdefghijklmnop</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_UNINSTALL_EXTENSION" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Remove extension <ph name="EXTENSION">$1<ex>abcdefghijklmnopabcdefghijklmnop</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_RELOAD_EXTENSION" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Reload extension <ph name="EXTENSION">$1<ex>abcdefghijklmnopabcdefghijklmnop</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_LIST_EXTENSION_FILES" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    List an extension's files
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_READ_EXTENSION_FILE" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Read extension file <ph name="PATH">$1<ex>background.js</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_WRITE_EXTENSION_FILE" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Write extension file <ph name="PATH">$1<ex>background.js</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_LIST_EXTENSION_TARGETS" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    See where an extension runs
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_EXTENSION_RUN_JS" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Run JavaScript in an extension
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_EXTENSION_CONSOLE" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Read an extension's console
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_EXTENSION_NETWORK" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. In god mode, which lets it use the browser&#x27;s settings and extensions.">
+    Read an extension's requests
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_SETTING_CHANGED" desc="Claude chat: Claude changed one of the browser&#x27;s settings, by its internal name; shown with an Undo button.">
+    Changed setting <ph name="SETTING">$1<ex>compass.tab_previews.enabled</ex></ph>
   </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_LIST_PLUGINS" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply.">
     List plugins

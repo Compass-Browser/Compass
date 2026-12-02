@@ -22,6 +22,14 @@ DevToolsSession::DevToolsSession(content::WebContents* contents,
       on_event_(std::move(on_event)),
       on_attach_(std::move(on_attach)) {}
 
+DevToolsSession::DevToolsSession(
+    scoped_refptr<content::DevToolsAgentHost> host,
+    EventCallback on_event,
+    base::RepeatingClosure on_attach)
+    : fixed_host_(std::move(host)),
+      on_event_(std::move(on_event)),
+      on_attach_(std::move(on_attach)) {}
+
 DevToolsSession::~DevToolsSession() {
   // Callers' callbacks may point at their owner, which is going away too:
   // dropped, not run.
@@ -35,11 +43,14 @@ bool DevToolsSession::Attach() {
   if (host_) {
     return true;
   }
-  if (!contents_) {
+  scoped_refptr<content::DevToolsAgentHost> host;
+  if (fixed_host_) {
+    host = fixed_host_;
+  } else if (contents_) {
+    host = content::DevToolsAgentHost::GetOrCreateFor(contents_.get());
+  } else {
     return false;
   }
-  scoped_refptr<content::DevToolsAgentHost> host =
-      content::DevToolsAgentHost::GetOrCreateFor(contents_.get());
   if (!host || !host->AttachClient(this)) {
     return false;
   }
@@ -110,6 +121,9 @@ void DevToolsSession::DispatchProtocolMessage(
 
 void DevToolsSession::AgentHostClosed(content::DevToolsAgentHost* agent_host) {
   host_ = nullptr;
+  // A worker that stopped, a background page that closed: a new target
+  // (ExtensionTargets) attaches to whatever runs next.
+  fixed_host_ = nullptr;
   FailPending("The page went away (it navigated, crashed or closed).");
 }
 

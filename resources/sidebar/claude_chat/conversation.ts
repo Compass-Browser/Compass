@@ -74,6 +74,8 @@ export interface MemoryView {
   boost?: boolean;
   // A plugin's change (save_plugin, delete_plugin): `text` is its name.
   plugin?: boolean;
+  // A setting's change (set_setting, god mode): `text` is its name.
+  setting?: boolean;
 }
 
 // How many screenshots the request keeps; older ones are replaced by a note

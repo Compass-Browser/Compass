@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Shared by desktop and Android (grit resource) and iOS (bundle resource). Each entry's `definition` goes to the Messages API as is; `scope` stays local: `page` tools act on the session's target tab, `browser` tools need the \"Let Claude use the whole browser\" setting and are refused without it; `files` tools save, list, read and write files on the user's computer, need the Files setting, and ask the user before each write (docs/design/claude.md, \"Files\"); `memory` tools change the profile's memory of the user, need no permission, and are sent only when memory is on (docs/design/claude.md, \"Memory\"). `devtools` tools inspect the target tab like the browser's developer tools (network, styles, storage, performance, emulation), need the \"Let Claude use developer tools\" setting, are sent only when it's on, and ask the user before changing the page's storage (docs/design/claude.md, \"Developer tools\"). `boosts` tools list, save and delete the profile's Boosts (per-site CSS and JavaScript), need the \"Let Claude make Boosts\" setting, are sent only when it's on, and ask the user before any change that gives a Boost JavaScript to run, and before deleting one that has some; CSS-only changes save at once and the chat offers Undo (docs/design/boosts.md). `plugins` tools list, read, test, save and delete live folder and tab preview plugins, need the \"Let Claude make plugins\" setting, are sent only when it is on, and ask the user before saving or deleting one; the chat offers Undo (docs/design/claude.md, \"Plugins\"). Coordinates are in the pixel space of the latest screenshot. See docs/design/claude.md. `platforms`, when present, lists where a tool exists (\"desktop\", \"android\", \"ios\"); without it, everywhere.",
+  "notes": "Shared by desktop and Android (grit resource) and iOS (bundle resource). Each entry's `definition` goes to the Messages API as is; `scope` stays local: `page` tools act on the session's target tab, `browser` tools need the \"Let Claude use the whole browser\" setting and are refused without it; `files` tools save, list, read and write files on the user's computer, need the Files setting, and ask the user before each write (docs/design/claude.md, \"Files\"); `memory` tools change the profile's memory of the user, need no permission, and are sent only when memory is on (docs/design/claude.md, \"Memory\"). `devtools` tools inspect the target tab like the browser's developer tools (network, styles, storage, performance, emulation), need the \"Let Claude use developer tools\" setting, are sent only when it's on, and ask the user before changing the page's storage (docs/design/claude.md, \"Developer tools\"). `boosts` tools list, save and delete the profile's Boosts (per-site CSS and JavaScript), need the \"Let Claude make Boosts\" setting, are sent only when it's on, and ask the user before any change that gives a Boost JavaScript to run, and before deleting one that has some; CSS-only changes save at once and the chat offers Undo (docs/design/boosts.md). `plugins` tools list, read, test, save and delete live folder and tab preview plugins, need the \"Let Claude make plugins\" setting, are sent only when it is on, and ask the user before saving or deleting one; the chat offers Undo (docs/design/claude.md, \"Plugins\"). `god` tools read and change Compass's settings, manage extensions, and read, change, run and debug extensions' code (workers, pages, content scripts); they need the \"God mode\" setting, are sent only when it is on, and ask the user before what can't be undone (risky settings, turning an extension on, removing one, changing its files, running code in it), with \"Don't ask again\"; with it on, the page tools may also use extensions' pages (docs/design/claude.md, \"God mode\"). Coordinates are in the pixel space of the latest screenshot. See docs/design/claude.md. `platforms`, when present, lists where a tool exists (\"desktop\", \"android\", \"ios\"); without it, everywhere.",
   "tools": [
     {
       "scope": "page",
@@ -1502,6 +1502,357 @@
           "properties": {
             "id": {
               "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "list_settings",
+        "description": "List Compass's settings with their values: name, description, type, value, whether a policy or an extension enforces it (it can't be changed then), and whether changing it asks the user first (risky). Search engines, site permissions, zoom and profiles aren't settings here.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Only settings whose name or description contains this (case ignored)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "set_setting",
+        "description": "Change a Compass setting (list_settings gives the names, types and values it takes). Risky ones (privacy, security, passwords, updates) ask the user first. The chat offers Undo. Claude's own permissions aren't settings here: only the user changes them.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "value": {
+              "description": "The new value, of the setting's type (boolean, integer or string)."
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "list_extensions",
+        "description": "List the profile's extensions: id, name, version, enabled, whether it's loaded unpacked (its files can be changed), its type, its permissions and host permissions, and its folder.",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "set_extension_enabled",
+        "description": "Turn an extension on or off. Turning one on asks the user first.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "enabled"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "install_extension",
+        "description": "Install an extension from the Chrome Web Store by its id (the 32 letters in its Web Store URL). The browser shows its own install prompt, with the extension's permissions, for the user to accept.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "uninstall_extension",
+        "description": "Remove an extension and its data. Asks the user first.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "reload_extension",
+        "description": "Reload an extension: its workers and pages restart with its files as they are now (after write_extension_file it's done already).",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "list_extension_files",
+        "description": "List the files in an extension's folder, or in a folder inside it.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "path": {
+              "type": "string",
+              "description": "A folder inside the extension's, relative (\"js\"); empty for its root."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "read_extension_file",
+        "description": "Read a text file of an extension (manifest.json, its scripts, pages, styles), by its path inside the extension's folder.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "path": {
+              "type": "string",
+              "description": "Relative to the extension's folder (\"background.js\")."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Start at this character, for long files."
+            }
+          },
+          "required": [
+            "id",
+            "path"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "write_extension_file",
+        "description": "Create or replace a text file of an extension loaded unpacked, then reload it. Asks the user first, showing the content. Packed extensions (from the Web Store) can't be changed: the browser would mark them corrupted.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "path": {
+              "type": "string",
+              "description": "Relative to the extension's folder."
+            },
+            "content": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "path",
+            "content"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "list_extension_targets",
+        "description": "Where an extension's code runs now: its service worker (Manifest V3) or background page (V2), offscreen documents, and open popups or options pages; each with the target id extension_run_js, extension_console and extension_network take. A stopped service worker is listed as such: extension_run_js on \"worker\" starts it.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "extension_run_js",
+        "description": "Run JavaScript in an extension, with its privileges (chrome.* APIs, its host permissions, its storage): in its service worker or background page (target \"worker\", the default, or \"background\"), in one of its pages (a target id from list_extension_targets), or in its content script's world on the tab you act on (target \"content_script\"). The result of the last expression comes back as JSON; top-level await works (chrome.storage.local.get() and so on). Asks the user first, once per extension unless they said not to ask again.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "target": {
+              "type": "string",
+              "description": "\"worker\" (default), \"background\", \"content_script\", or a target id."
+            },
+            "code": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "code"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "extension_console",
+        "description": "Read the console of an extension's worker, background page or one of its pages (errors, warnings, logs), from when Claude first used it there; with only_new, what came since the last read.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "target": {
+              "type": "string",
+              "description": "\"worker\" (default), \"background\", or a target id."
+            },
+            "only_new": {
+              "type": "boolean",
+              "description": "Only messages since the last read (default true)."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "scope": "god",
+      "platforms": [
+        "desktop"
+      ],
+      "definition": {
+        "name": "extension_network",
+        "description": "The requests an extension's worker, background page or one of its pages made since Claude first used it there: method, status and URL.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The extension's id (list_extensions)."
+            },
+            "target": {
+              "type": "string",
+              "description": "\"worker\" (default), \"background\", or a target id."
+            },
+            "only_new": {
+              "type": "boolean",
+              "description": "Only requests since the last read (default true)."
             }
           },
           "required": [

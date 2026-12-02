@@ -128,7 +128,7 @@ ClaudeTabs::ClaudeTabs(Profile* profile, BrowserWindowInterface* home)
 ClaudeTabs::~ClaudeTabs() = default;
 
 bool ClaudeTabs::BrowserScopeAllowed() {
-  return profile_->GetPrefs()->GetBoolean(prefs::kBrowserScope);
+  return prefs::BrowserScopeOn(*profile_->GetPrefs());
 }
 
 BrowserWindowInterface* ClaudeTabs::Home() {

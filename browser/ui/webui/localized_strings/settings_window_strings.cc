@@ -608,6 +608,8 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
        IDS_COMPASS_SETTINGS_WINDOW_SEARCH_CLAUDE_BOOSTS},
       {"settingsWindowSearchClaudePlugins",
        IDS_COMPASS_SETTINGS_WINDOW_SEARCH_CLAUDE_PLUGINS},
+      {"settingsWindowSearchGodMode",
+       IDS_COMPASS_SETTINGS_WINDOW_SEARCH_GOD_MODE},
       {"settingsWindowSearchClaudeSidebar",
        IDS_COMPASS_SETTINGS_WINDOW_SEARCH_CLAUDE_SIDEBAR},
       {"settingsWindowSearchConnection",

@@ -379,6 +379,74 @@ only.
   page, saved with approval, previewing the tab from its saved files, undone),
   `AsksAndRefuses` (built-ins, a denied save, the setting off).
 
+### God mode
+
+One switch, "God mode" (`compass.claude.god_mode`, off by default, not
+synced), at the top of the AI settings' "What the AI can do". It's for
+tasks that need everything, and it carries the strongest prompt-injection
+warning.
+
+- **It covers the other switches.** Whole browser, developer tools, Boosts
+  and plugins act as if on (`prefs::BrowserScopeOn()`, `prefs::GroupOn()`).
+  Files act as "Save files" when off. Their prefs keep their values, so
+  turning god mode off restores the user's choices. The settings page shows
+  them checked and disabled while it's on.
+- **The god tools** (`scope: "god"` in `tools.json`, desktop only;
+  `claude_god_tools.cc`, with `ClaudeGod` in the UI layer). They are sent
+  only while god mode is on, and stay for the rest of the chat.
+  - Settings: `list_settings` and `set_setting` go through the settings
+    window's catalog (`browser/ui/webui/settings/settings_catalog.cc`): its
+    allowlist, types, validation and enforced checks. Claude's own
+    permissions, keys and the "Don't ask again" list are never in it, so god
+    mode can't widen itself. Search engines, site permissions, zoom and
+    profiles aren't settings here yet. A change shows in the chat with Undo.
+  - Extensions: `list_extensions`, `set_extension_enabled`,
+    `install_extension` (Chromium's own Web Store prompt),
+    `uninstall_extension` and `reload_extension`, through
+    `ExtensionRegistrar`, honouring the management policy. Component
+    extensions aren't listed.
+  - Extensions' code: `list_extension_files` and `read_extension_file` work
+    in the extension's folder. `write_extension_file` works only on unpacked
+    extensions, because content verification would mark a packed one
+    corrupted, and it reloads the extension afterwards.
+  - Where an extension runs: `list_extension_targets` lists DevTools agent
+    hosts on `chrome-extension://<id>` (service worker, background page,
+    offscreen documents, popups and options pages).
+    - `extension_run_js`, `extension_console` and `extension_network`
+      attach their own `DevToolsSession` to a target. A stopped Manifest V3
+      worker is started with `ServiceWorkerContext::StartWorkerForScope`, and
+      the attachment keeps it alive.
+    - `extension_run_js` with target `content_script` evaluates in the
+      extension's isolated world on the tab, found by its
+      `executionContextCreated` origin.
+    - Sessions are let go with the tab's, after a minute without tools.
+- **Extension pages.** With god mode on, `CanUsePage(url, true)` also lets
+  the page tools, `navigate` and `open_tab` use `chrome-extension://`
+  pages. chrome://, compass://, WebUI and the Web Store stay refused.
+- **What asks first.**
+  - These ask every time:
+    - Risky settings (privacy, cookies, passwords, autofill, Secure DNS,
+      HTTPS-only, the update channel, graphics acceleration, and the choices
+      for clearing browsing data).
+    - Turning an extension on.
+    - Removing an extension.
+    - Writing an extension's file.
+    - Running code in an extension.
+  - The approval offers **Don't ask again** (`ApprovalRequest::remember_key`,
+    stored in `compass.claude.god_mode_always_allowed`). Keys are per setting
+    and per extension: `set_setting:<pref>`, `enable_extension:<id>`,
+    `write_extension_file:<id>`, `run_js:extension:<id>`, and
+    `uninstall_extension` for removal.
+  - The settings page counts these answers and can forget them all.
+- **MCP.**
+  - External clients get the god tools while god mode is on in any profile
+    they serve. Each call acts in its profile, which has the `profile`
+    argument.
+  - Their questions come as a browser-modal dialog (`McpBridge::AskTool()`)
+    with a "Don't ask again" checkbox, honouring the same list.
+  - A chat's Claude Code session uses the chat's approvals. Claude Code
+    restarts when god mode changes, since it lists tools as it starts.
+
 ### Browser tools
 
 Claude may use every feature of the browser: it may close, move and rename

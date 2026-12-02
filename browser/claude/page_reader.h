@@ -32,6 +32,11 @@ struct PageText {
 // the Web Store), which hold settings and passwords. See
 // docs/design/claude.md, "Safety".
 bool CanUsePage(const GURL& url);
+// As above; with |extension_pages| (god mode, docs/design/claude.md, "God
+// mode"), extensions' own pages (chrome-extension://) too.
+bool CanUsePage(const GURL& url, bool extension_pages);
+// An extension's page: chrome-extension://.
+bool IsExtensionPage(const GURL& url);
 
 // Calls __compassAgent.<method>(opts) of common/claude/page_agent.js in an
 // isolated world of |contents|' main frame, so the page's own scripts can't

@@ -77,6 +77,8 @@ class ClaudeSettingsHandler : public mojom::SettingsHandler,
   void SetDevTools(bool enabled) override;
   void SetBoosts(bool enabled) override;
   void SetPlugins(bool enabled) override;
+  void SetGodMode(bool enabled) override;
+  void ForgetGodModeAnswers() override;
   void SetNameLinkFolders(bool enabled) override;
   void SetNameLinkFoldersModel(const std::string& model) override;
   void SetTidyToday(bool enabled) override;

@@ -270,6 +270,20 @@
 <section class="row-group">
   <h2 class="group-title">$i18n{claudePageWhatClaudeCanDo}</h2>
   <div class="group">
+    <!-- God mode (docs/design/claude.md, "God mode"): the switches below as
+         if on, plus settings, extensions and their code. -->
+    <label class="row control-row" data-row="godMode">
+      <span class="tile" data-color="red">
+        <compass-settings-icon name="bolt"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">$i18n{claudePageGodMode}</span>
+        <span class="row-detail">
+          $i18n{claudePageGodModeDetail}
+        </span>
+      </span>
+      <input type="checkbox" class="switch" id="godMode">
+    </label>
     <label class="row control-row" data-row="browserScope">
       <span class="tile" data-color="blue">
         <compass-settings-icon name="globe"></compass-settings-icon>
@@ -320,6 +334,9 @@
     </label>
   </div>
   <p class="group-footer">$i18n{claudePageCanDoFooter}</p>
+  <p class="hint" id="godModeAnswers" hidden>
+    <button id="forgetGodModeAnswers" class="secondary"></button>
+  </p>
 </section>
 
 <section class="row-group">

@@ -43,6 +43,8 @@ enum ApprovalDecision {
   kAllow,
   // This tool, without asking again, until New chat.
   kAllowForChat,
+  // God mode: never ask this again (prefs::kGodModeAlwaysAllowed).
+  kDontAskAgain,
 };
 
 interface PageHandlerFactory {
@@ -107,6 +109,9 @@ interface PageHandler {
   // Undoes what a plugin tool did (a result's "plugin": {"kind" (saved,
   // updated, deleted), "text" (its name), "undo"}). False if it can't.
   UndoPlugin(int32 undo_id) => (bool undone);
+  // Undoes what set_setting did (a result's "setting": {"kind" (changed),
+  // "text" (its name), "undo"}). False if it can't (changed again since).
+  UndoSetting(int32 undo_id) => (bool undone);
 
   // Answers OnApproval(|id|).
   AnswerApproval(int32 id, ApprovalDecision decision);
@@ -133,7 +138,8 @@ interface Page {
 
   // A tool asks before it acts: the panel shows |title| and |detail| with
   // Allow, Allow for this chat and Deny, and answers with AnswerApproval().
-  OnApproval(int32 id, string title, string detail);
+  // With |can_remember| (god mode), "Don't ask again" too.
+  OnApproval(int32 id, string title, string detail, bool can_remember);
   // Approval |id| no longer waits (Stop, New chat, Claude Code ended).
   OnApprovalCancelled(int32 id);
 };

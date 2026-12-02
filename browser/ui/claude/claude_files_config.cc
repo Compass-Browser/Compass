@@ -24,8 +24,14 @@ FilesConfig GetFilesConfig(Profile* profile) {
       config.access = prefs::FilesAccess::kFolder;
       break;
     default:
-      config.access = prefs::FilesAccess::kOff;
-      return config;
+      // God mode (docs/design/claude.md, "God mode"): "Save files", each
+      // still asking.
+      if (!prefs->GetBoolean(prefs::kGodMode)) {
+        config.access = prefs::FilesAccess::kOff;
+        return config;
+      }
+      config.access = prefs::FilesAccess::kSave;
+      break;
   }
   config.folder =
       base::FilePath::FromUTF8Unsafe(prefs->GetString(prefs::kFilesFolder));

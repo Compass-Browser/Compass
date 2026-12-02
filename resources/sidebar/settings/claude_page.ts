@@ -210,6 +210,14 @@ export class CompassClaudePageElement extends CompassSettingsPage {
     this.$<HTMLInputElement>('plugins').addEventListener('change', () => {
       this.handler_.setPlugins(this.$<HTMLInputElement>('plugins').checked);
     });
+    this.$<HTMLInputElement>('godMode').addEventListener('change', async () => {
+      this.handler_.setGodMode(this.$<HTMLInputElement>('godMode').checked);
+      await this.refresh_();
+    });
+    this.$('forgetGodModeAnswers').addEventListener('click', async () => {
+      this.handler_.forgetGodModeAnswers();
+      await this.refresh_();
+    });
     this.$<HTMLInputElement>('acceptTokenRisks')
         .addEventListener('change', () => {
           this.handler_.setAcceptTokenRisks(
@@ -324,6 +332,7 @@ export class CompassClaudePageElement extends CompassSettingsPage {
     this.$<HTMLInputElement>('devtools').checked = state.devtools;
     this.$<HTMLInputElement>('boosts').checked = state.boosts;
     this.$<HTMLInputElement>('plugins').checked = state.plugins;
+    this.renderGodMode_(state);
     this.renderSidebarFeatures_(state);
     this.$<HTMLInputElement>('acceptTokenRisks').checked =
         state.acceptTokenRisks;
@@ -645,6 +654,22 @@ export class CompassClaudePageElement extends CompassSettingsPage {
           item.append(name, forget);
           return item;
         }));
+  }
+
+  // God mode covers the other switches: shown on, and left as they were
+  // underneath, for when it's turned off.
+  private renderGodMode_(state: SettingsState) {
+    this.$<HTMLInputElement>('godMode').checked = state.godMode;
+    for (const id of ['browserScope', 'devtools', 'boosts', 'plugins']) {
+      const input = this.$<HTMLInputElement>(id);
+      input.disabled = state.godMode;
+      if (state.godMode) {
+        input.checked = true;
+      }
+    }
+    this.show('godModeAnswers', state.godModeAlwaysAllowed > 0);
+    this.$('forgetGodModeAnswers').textContent =
+        i18nPlural('claudePageGodModeForget', state.godModeAlwaysAllowed);
   }
 
   // The models a test listed, or the provider's known ones, in the chat's

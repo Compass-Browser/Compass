@@ -17,6 +17,7 @@
 #include "chrome/common/chrome_version.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/ui/claude/claude_files_config.h"
+#include "compass/browser/ui/claude/claude_god.h"
 #include "compass/browser/ui/claude/claude_tabs.h"
 #include "compass/browser/ui/claude/mcp_tabs.h"
 #include "components/prefs/pref_service.h"
@@ -45,7 +46,10 @@ constexpr char kInstructions[] =
     "one of the user's profiles allows MCP clients, list_tabs lists each "
     "under its name; ids work in any of them, and a tool acts in the profile "
     "its ids or space belong to, else in the [current] one. Tools never act "
-    "across profiles.";
+    "across profiles. With \"God mode\" on in a profile, the god tools "
+    "(list_settings, set_setting, the extension tools) change its settings "
+    "and extensions, and read, run and debug extensions' code; what can't be "
+    "undone asks the user first.";
 
 // The MCP-only arguments, added to tools.json's definitions for MCP
 // clients: the chat's tools, on every platform, act in the chat's profile.
@@ -128,9 +132,53 @@ McpSession::McpSession(ProfilesGetter profiles,
   tools_.SetDevTools(base::BindRepeating(
       [](McpSession* self) {
         Profile* profile = self->mcp_tabs_->current();
-        return profile && profile->GetPrefs()->GetBoolean(prefs::kDevTools);
+        return profile &&
+               prefs::GroupOn(*profile->GetPrefs(), prefs::kDevTools);
       },
       base::Unretained(this)));
+  // God mode (docs/design/claude.md, "God mode"), in the profile the call
+  // acts in; its changes ask the user there, as the bridge's dialog.
+  tools_.SetGod(
+      std::make_unique<ClaudeGod>(base::BindRepeating(
+          [](McpSession* self) -> Profile* {
+            return self->mcp_tabs_->current();
+          },
+          base::Unretained(this))),
+      base::BindRepeating(
+          [](McpSession* self) {
+            return GodModeOn(self->mcp_tabs_->current());
+          },
+          base::Unretained(this)),
+      base::BindRepeating(&McpSession::AskTool, base::Unretained(this)));
+}
+
+void McpSession::SetToolAsk(ToolAskCallback ask) {
+  tool_ask_ = std::move(ask);
+}
+
+void McpSession::AskTool(ApprovalRequest request,
+                         base::OnceCallback<void(bool)> done) {
+  Profile* profile = mcp_tabs_ ? mcp_tabs_->current() : nullptr;
+  if (!profile || !tool_ask_) {
+    std::move(done).Run(false);
+    return;
+  }
+  if (GodAlwaysAllowed(profile, request.remember_key)) {
+    std::move(done).Run(true);
+    return;
+  }
+  tool_ask_.Run(
+      profile, client_name_, request,
+      base::BindOnce(
+          [](base::WeakPtr<Profile> profile, std::string key,
+             base::OnceCallback<void(bool)> done, McpApproval approval) {
+            if (approval == McpApproval::kAlwaysAllow && profile) {
+              RememberGodApproval(profile.get(), key);
+            }
+            std::move(done).Run(approval == McpApproval::kAllowOnce ||
+                                approval == McpApproval::kAlwaysAllow);
+          },
+          profile->GetWeakPtr(), request.remember_key, std::move(done)));
 }
 
 McpSession::McpSession(Profile* profile,
@@ -243,17 +291,22 @@ void McpSession::ListTools(const base::Value& id) {
   // The developer tools, while they're on: in the chat's profile, or in any
   // that allows MCP clients (each call checks its own).
   bool devtools = false;
+  // God mode's tools likewise (docs/design/claude.md, "God mode").
+  bool god = false;
   if (chat) {
-    devtools = chat_profile_->GetPrefs()->GetBoolean(prefs::kDevTools);
+    devtools = prefs::GroupOn(*chat_profile_->GetPrefs(), prefs::kDevTools);
+    god = GodModeOn(chat_profile_);
   } else {
     for (Profile* profile : profiles_.Run()) {
-      devtools |= profile->GetPrefs()->GetBoolean(prefs::kDevTools);
+      devtools |= prefs::GroupOn(*profile->GetPrefs(), prefs::kDevTools);
+      god |= GodModeOn(profile);
     }
   }
   for (base::Value& definition : ClaudeTools::Definitions(
            /*memory=*/chat,
            /*files=*/chat && !ClaudeCodeOwnToolsOn(chat_profile_),
-           /*devtools=*/devtools)) {
+           /*devtools=*/devtools, /*boosts=*/false, /*plugins=*/false,
+           god)) {
     base::DictValue& dict = definition.GetDict();
     // It asks the user in the chat first: other clients have no chat.
     if (!chat && dict.FindString("name") &&
@@ -266,7 +319,7 @@ void McpSession::ListTools(const base::Value& id) {
     tool.Set("inputSchema", std::move(*dict.Find("input_schema")));
     if (!chat) {
       const std::string& name = *tool.FindString("name");
-      if (McpTabs::TakesProfile(name)) {
+      if (McpTabs::TakesProfile(name) || ClaudeTools::IsGodTool(name)) {
         AddArgument(tool, "profile", kProfileDescription);
       } else if (name == "open_tab") {
         AddArgument(tool, "space", kOpenTabSpaceDescription);
@@ -338,7 +391,7 @@ bool McpSession::TryRunFront() {
   std::vector<Profile*> asked = {profile};
   if (next.name == "switch_space" && front_profile &&
       front_profile != profile &&
-      front_profile->GetPrefs()->GetBoolean(prefs::kBrowserScope)) {
+      prefs::BrowserScopeOn(*front_profile->GetPrefs())) {
     asked.push_back(front_profile);
   }
   for (Profile* each : asked) {

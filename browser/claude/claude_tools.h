@@ -25,6 +25,7 @@
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "compass/browser/boosts/boost_store.h"
+#include "content/public/browser/devtools_agent_host.h"
 #include "compass/browser/claude/claude_memory.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -57,6 +58,101 @@ struct ApprovalRequest {
   // Asked every time: "Allow for this chat" doesn't cover it (a Boost's
   // JavaScript, docs/design/boosts.md).
   bool always_ask = false;
+  // God mode's "Don't ask again" (docs/design/claude.md, "God mode"): the
+  // key the answer is remembered under ("set_setting:<pref>",
+  // "uninstall_extension"); empty when it can't be remembered.
+  std::string remember_key;
+};
+
+// What set_setting changed, so the chat can undo it (docs/design/claude.md,
+// "God mode").
+struct SettingChange {
+  SettingChange();
+  SettingChange(const SettingChange&);
+  SettingChange& operator=(const SettingChange&);
+  SettingChange(SettingChange&&);
+  SettingChange& operator=(SettingChange&&);
+  ~SettingChange();
+
+  std::string name;
+  base::Value before;
+  base::Value after;
+};
+
+// An installed extension, for the god tools.
+struct ExtensionInfo {
+  std::string id;
+  std::string name;
+  std::string version;
+  bool enabled = false;
+  // Loaded unpacked (developer mode): its files may be changed.
+  bool unpacked = false;
+  // Its folder.
+  base::FilePath path;
+};
+
+// Somewhere an extension's code runs that DevTools can attach to: its
+// service worker, background page, offscreen document, popup or options
+// page.
+struct ExtensionTarget {
+  ExtensionTarget();
+  ExtensionTarget(const ExtensionTarget&);
+  ExtensionTarget& operator=(const ExtensionTarget&);
+  ~ExtensionTarget();
+
+  // DevTools' id for it.
+  std::string id;
+  // "service_worker", "background_page", "page", "other".
+  std::string type;
+  std::string url;
+  std::string title;
+  scoped_refptr<content::DevToolsAgentHost> host;
+};
+
+// God mode's settings and extensions (docs/design/claude.md, "God mode"): in
+// the UI layer (ClaudeGod), which has the profile's prefs and extension
+// services.
+class GodDelegate {
+ public:
+  using DoneCallback =
+      base::OnceCallback<void(base::expected<std::string, std::string>)>;
+
+  virtual ~GodDelegate() = default;
+
+  // The settings catalog, with values: [{name, description, type, value,
+  // enforced, risky}]; only those whose name or description contains
+  // |query|, if any.
+  virtual base::ListValue ListSettings(const std::string& query) = 0;
+  // Whether |name| may be set to |value|: risky or not, or why not.
+  virtual base::expected<bool, std::string> CheckSetting(
+      const std::string& name,
+      const base::Value& value) = 0;
+  virtual base::expected<SettingChange, std::string> SetSetting(
+      const std::string& name,
+      base::Value value) = 0;
+  // Sets |change|'s pref back, unless it changed since: false then.
+  virtual bool UndoSetting(const SettingChange& change) = 0;
+
+  // [{id, name, version, enabled, unpacked, type, permissions, …}].
+  virtual base::ListValue ListExtensions() = 0;
+  virtual std::optional<ExtensionInfo> FindExtension(const std::string& id) = 0;
+  virtual base::expected<void, std::string> SetExtensionEnabled(
+      const std::string& id,
+      bool enabled) = 0;
+  virtual base::expected<void, std::string> UninstallExtension(
+      const std::string& id) = 0;
+  virtual base::expected<void, std::string> ReloadExtension(
+      const std::string& id) = 0;
+  // Installs |id| from the Chrome Web Store, with Chromium's own prompt.
+  virtual void InstallExtension(const std::string& id,
+                                content::WebContents* tab,
+                                DoneCallback callback) = 0;
+  // Where |id|'s code runs now.
+  virtual std::vector<ExtensionTarget> ListTargets(const std::string& id) = 0;
+  // Starts |id|'s service worker if it's stopped; |callback| gets whether it
+  // runs.
+  virtual void StartWorker(const std::string& id,
+                           base::OnceCallback<void(bool)> callback) = 0;
 };
 
 // What a memory tool changed, so the chat can undo it.
@@ -177,6 +273,8 @@ struct ToolResult {
   std::optional<BoostChange> boost_change;
   // A plugin tool's change; nor this.
   std::optional<PluginChange> plugin_change;
+  // set_setting's change; nor this.
+  std::optional<SettingChange> setting_change;
 };
 
 // The browser around ClaudeTools, for the browser tools (list_tabs,
@@ -261,11 +359,14 @@ class ClaudeTools : public content::WebContentsObserver {
   // on (docs/design/boosts.md).
   // |plugins|: the plugin tools, sent only while "Let Claude make plugins"
   // is on (docs/design/claude.md, "Plugins").
+  // |god|: the god tools (settings, extensions and their code), sent only
+  // while god mode is on (docs/design/claude.md, "God mode").
   static base::ListValue Definitions(bool memory = false,
                                      bool files = true,
                                      bool devtools = false,
                                      bool boosts = false,
-                                     bool plugins = false);
+                                     bool plugins = false,
+                                     bool god = false);
 
   // The memory the memory tools change, and whether they may now ("Let
   // Claude save memories"). Without it, they refuse.
@@ -299,6 +400,19 @@ class ClaudeTools : public content::WebContentsObserver {
   // Saving and deleting ask through the approver SetFiles() gave.
   void SetPlugins(std::unique_ptr<PluginsDelegate> delegate,
                   base::RepeatingCallback<bool()> allowed);
+
+  // God mode's settings and extensions, and whether the god tools may run
+  // now (prefs::kGodMode). Without a delegate, they refuse. What may not be
+  // undone asks through the approver SetFiles() gave. With god mode on,
+  // pages of extensions (chrome-extension://) may be used too.
+  // |approve|, if given, asks about the god tools' changes where there's no
+  // approver from SetFiles() (an MCP client's session).
+  void SetGod(std::unique_ptr<GodDelegate> delegate,
+              base::RepeatingCallback<bool()> allowed,
+              Approver approve = Approver());
+
+  // Whether tool |name| is a god tool.
+  static bool IsGodTool(const std::string& name);
 
   // Whether tool |name| reads or acts on the target tab: the page and
   // developer tools.
@@ -356,6 +470,29 @@ class ClaudeTools : public content::WebContentsObserver {
     base::DictValue response_headers;
     std::string post_data;
     bool has_post_data = false;
+  };
+  // A DevTools session on an extension's worker or page, or on the target
+  // tab for content scripts' worlds (god mode), and what it gathered.
+  struct ExtensionSession {
+    ExtensionSession();
+    ~ExtensionSession();
+
+    std::unique_ptr<DevToolsSession> session;
+    // The extension, and what the target is.
+    std::string extension;
+    std::string type;
+    std::string url;
+    std::deque<ConsoleEntry> console;
+    uint64_t next_console_seq = 1;
+    uint64_t console_read_seq = 0;
+    // "GET 200 https://…": what it requested, since it was first used.
+    std::deque<std::string> requests;
+    size_t requests_read = 0;
+    // Network.requestWillBeSent's methods, by request id, until it answers.
+    std::map<std::string, std::string> request_methods;
+    // On a tab: the content scripts' worlds, by execution context id, with
+    // the origin they run as (chrome-extension://<id>).
+    std::map<int, std::string> worlds;
   };
 
   void Finish(ToolResult result);
@@ -470,6 +607,38 @@ class ClaudeTools : public content::WebContentsObserver {
                   bool grant_session);
   void DeletePlugin(std::string id);
   void OnPluginChange(base::expected<PluginChange, std::string> change);
+  // The god tools (claude_god_tools.cc).
+  bool GodAllowed();
+  void RunGodTool(const std::string& name, base::DictValue input);
+  void SetSetting(std::string name, base::Value value);
+  void RunExtensionFileTool(const std::string& name,
+                            base::DictValue input,
+                            ExtensionInfo extension);
+  void OnExtensionWritten(std::string id,
+                          base::expected<std::string, std::string> written);
+  // The session on |extension|'s |target| (a target id, "worker" or
+  // "background"), attaching to it if needed; or why not.
+  void WithExtensionSession(
+      const std::string& extension,
+      const std::string& target,
+      base::OnceCallback<void(base::expected<ExtensionSession*, std::string>)>
+          callback);
+  void ExtensionRunJs(base::DictValue input);
+  void ExtensionContentScriptJs(const std::string& extension,
+                                const std::string& code);
+  void ExtensionConsole(base::DictValue input);
+  void ExtensionNetwork(base::DictValue input);
+  base::expected<ExtensionSession*, std::string> AttachExtensionSession(
+      const ExtensionTarget& target,
+      const std::string& extension);
+  void FinishEvaluation(Result evaluated);
+  // Events and attaches of extension_sessions_[|key|] ("content_script" for
+  // content_script_session_).
+  ExtensionSession* FindExtensionSession(const std::string& key);
+  void OnExtensionEvent(const std::string& key,
+                        const std::string& method,
+                        const base::DictValue& params);
+  void OnExtensionAttach(const std::string& key);
   // Asks the user about |request|, then runs |write| on the file sequence.
   void ApproveThenWrite(
       ApprovalRequest request,
@@ -504,6 +673,13 @@ class ClaudeTools : public content::WebContentsObserver {
   base::RepeatingCallback<void(base::OnceClosure)> boosts_applied_;
   std::unique_ptr<PluginsDelegate> plugins_;
   base::RepeatingCallback<bool()> plugins_allowed_;
+  std::unique_ptr<GodDelegate> god_;
+  base::RepeatingCallback<bool()> god_allowed_;
+  Approver god_approve_;
+  // Sessions on extensions' workers and pages, by DevTools target id; and on
+  // the target tab, for content scripts' worlds.
+  std::map<std::string, std::unique_ptr<ExtensionSession>> extension_sessions_;
+  std::unique_ptr<ExtensionSession> content_script_session_;
   // Where file work runs (blocking).
   scoped_refptr<base::SequencedTaskRunner> file_runner_;
   // The tab the user's message was about (SetTarget()).

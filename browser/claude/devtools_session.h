@@ -40,6 +40,12 @@ class DevToolsSession : public content::DevToolsAgentHostClient {
   DevToolsSession(content::WebContents* contents,
                   EventCallback on_event,
                   base::RepeatingClosure on_attach);
+  // Attached to |host| instead of a tab: an extension's service worker,
+  // background page or offscreen document (god mode's extension targets,
+  // ExtensionTargets). It doesn't attach again once |host| closes.
+  DevToolsSession(scoped_refptr<content::DevToolsAgentHost> host,
+                  EventCallback on_event,
+                  base::RepeatingClosure on_attach);
   DevToolsSession(const DevToolsSession&) = delete;
   DevToolsSession& operator=(const DevToolsSession&) = delete;
   ~DevToolsSession() override;
@@ -68,6 +74,8 @@ class DevToolsSession : public content::DevToolsAgentHostClient {
   void FailPending(const std::string& error);
 
   base::WeakPtr<content::WebContents> contents_;
+  // The host to attach to when not a tab's; dropped once it closes.
+  scoped_refptr<content::DevToolsAgentHost> fixed_host_;
   EventCallback on_event_;
   base::RepeatingClosure on_attach_;
   scoped_refptr<content::DevToolsAgentHost> host_;

@@ -103,6 +103,9 @@ export class CompassClaudeTurnElement extends CrLitElement {
     if (!memory) {
       return '';
     }
+    if (memory.setting) {
+      return i18nF('claudeChatSettingChanged', memory.text);
+    }
     if (memory.boost || memory.plugin) {
       const kind = memory.kind === 'deleted' ? 'Deleted' :
           memory.kind === 'updated'          ? 'Updated' :
@@ -224,6 +227,38 @@ export class CompassClaudeTurnElement extends CrLitElement {
             i18n('claudeChatToolStopEmulating') :
             i18nF('claudeChatToolEmulate', short(input['device'] || ''))
                 .trim();
+      // God mode's (docs/design/claude.md, "God mode").
+      case 'list_settings':
+        return i18n('claudeChatToolListSettings');
+      case 'set_setting':
+        return i18nF('claudeChatToolSetSetting', short(input['name']));
+      case 'list_extensions':
+        return i18n('claudeChatToolListExtensions');
+      case 'set_extension_enabled':
+        return i18nF(
+            input['enabled'] ? 'claudeChatToolEnableExtension' :
+                               'claudeChatToolDisableExtension',
+            short(input['id']));
+      case 'install_extension':
+        return i18nF('claudeChatToolInstallExtension', short(input['id']));
+      case 'uninstall_extension':
+        return i18nF('claudeChatToolUninstallExtension', short(input['id']));
+      case 'reload_extension':
+        return i18nF('claudeChatToolReloadExtension', short(input['id']));
+      case 'list_extension_files':
+        return i18n('claudeChatToolListExtensionFiles');
+      case 'read_extension_file':
+        return i18nF('claudeChatToolReadExtensionFile', short(input['path']));
+      case 'write_extension_file':
+        return i18nF('claudeChatToolWriteExtensionFile', short(input['path']));
+      case 'list_extension_targets':
+        return i18n('claudeChatToolListExtensionTargets');
+      case 'extension_run_js':
+        return i18n('claudeChatToolExtensionRunJs');
+      case 'extension_console':
+        return i18n('claudeChatToolExtensionConsole');
+      case 'extension_network':
+        return i18n('claudeChatToolExtensionNetwork');
       // Claude Code's own tools.
       case 'Bash':
         return i18nF('claudeChatToolRun', short(input['command']));

@@ -1015,6 +1015,9 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SEARCH_CLAUDE_PLUGINS" desc="Settings search result: a Claude permission.">
     Let the AI make plugins
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SEARCH_GOD_MODE" desc="Settings search result: the AI&#x27;s god mode, which lets it use everything in the browser. &quot;God mode&quot; is a feature name.">
+    God mode
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SEARCH_CLAUDE_SIDEBAR" desc="Settings search result: Claude's sidebar features.">
     AI in the sidebar
   </message>

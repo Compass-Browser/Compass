@@ -82,6 +82,14 @@ bool CanUsePage(const GURL& url) {
          !(host == "chrome.google.com" && url.path().starts_with("/webstore"));
 }
 
+bool IsExtensionPage(const GURL& url) {
+  return url.is_valid() && url.SchemeIs("chrome-extension");
+}
+
+bool CanUsePage(const GURL& url, bool extension_pages) {
+  return CanUsePage(url) || (extension_pages && IsExtensionPage(url));
+}
+
 void RunPageAgent(content::WebContents* contents,
                   const std::string& method,
                   base::DictValue opts,

@@ -54,6 +54,10 @@ struct ChatOptions {
   bool plugins = false;
   // Send the plugin tools (docs/design/claude.md, "Plugins").
   bool plugins_tools = false;
+  // "God mode", said in the context.
+  bool god = false;
+  // Send the god tools (docs/design/claude.md, "God mode").
+  bool god_tools = false;
   // The <memory> block (FormatMemoryBlock()), as it was when the chat
   // started: it's in the system prompt, which never changes in a chat. Empty
   // for none.

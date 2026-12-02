@@ -59,7 +59,8 @@ ${this.isUser_() ? html`
           <div class="thinking-text">${item.thinking}</div>
         </details>` : nothing}`}`}`}`)}
     ${this.isPending_() ? html`
-      <div class="pending" aria-label="${i18n('claudeChatAnswering')}">
+      <div class="pending" role="status"
+          aria-label="${i18n('claudeChatAnswering')}">
         <span></span><span></span><span></span>
       </div>` : nothing}
     ${this.getStopReason_() === 'refusal' ? html`

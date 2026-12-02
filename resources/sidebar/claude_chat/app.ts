@@ -35,6 +35,8 @@ interface Approval {
   id: number;
   title: string;
   detail: string;
+  // God mode: "Don't ask again" may answer it.
+  canRemember: boolean;
 }
 
 // How many rounds of tools a message may take before Claude stops and the
@@ -50,6 +52,8 @@ interface ToolResultJson {
   boost?: MemoryView;
   // A plugin tool's change (docs/design/claude.md, "Plugins").
   plugin?: MemoryView;
+  // set_setting's change (docs/design/claude.md, "God mode").
+  setting?: MemoryView;
 }
 
 function toolView(result: ToolResultJson): ToolView {
@@ -67,7 +71,8 @@ function toolView(result: ToolResultJson): ToolView {
                     undefined,
     memory: result.memory ??
         (result.boost ? {...result.boost, boost: true} : undefined) ??
-        (result.plugin ? {...result.plugin, plugin: true} : undefined),
+        (result.plugin ? {...result.plugin, plugin: true} : undefined) ??
+        (result.setting ? {...result.setting, setting: true} : undefined),
   };
 }
 
@@ -686,6 +691,8 @@ export class CompassClaudeChatAppElement extends CrLitElement {
         await this.browserProxy_.handler.undoBoost(undo) :
         view.memory.plugin ?
         await this.browserProxy_.handler.undoPlugin(undo) :
+        view.memory.setting ?
+        await this.browserProxy_.handler.undoSetting(undo) :
         await this.browserProxy_.handler.undoMemory(undo);
     if (undone) {
       view.memory.undone = true;
@@ -732,8 +739,9 @@ export class CompassClaudeChatAppElement extends CrLitElement {
     this.input_.focus();
   }
 
-  private onApproval_(id: number, title: string, detail: string) {
-    this.approvals_ = [...this.approvals_, {id, title, detail}];
+  private onApproval_(
+      id: number, title: string, detail: string, canRemember: boolean) {
+    this.approvals_ = [...this.approvals_, {id, title, detail, canRemember}];
   }
 
   private onApprovalCancelled_(id: number) {
@@ -755,6 +763,10 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   protected onAllowForChatClick_() {
     this.answer_(ApprovalDecision.kAllowForChat);
+  }
+
+  protected onDontAskAgainClick_() {
+    this.answer_(ApprovalDecision.kDontAskAgain);
   }
 
   protected onDenyClick_() {

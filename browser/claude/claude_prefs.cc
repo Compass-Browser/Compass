@@ -51,6 +51,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(kDevTools, false);
   registry->RegisterBooleanPref(kBoosts, false);
   registry->RegisterBooleanPref(kPlugins, false);
+  registry->RegisterBooleanPref(kGodMode, false);
+  registry->RegisterListPref(kGodModeAlwaysAllowed);
   registry->RegisterStringPref(kCacheLevelUrl, std::string());
   registry->RegisterIntegerPref(kCacheLevel, 0);
   registry->RegisterBooleanPref(kNameLinkFolders, false);
@@ -100,6 +102,14 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
                                    std::string());
     }
   }
+}
+
+bool BrowserScopeOn(const PrefService& prefs) {
+  return GroupOn(prefs, kBrowserScope);
+}
+
+bool GroupOn(const PrefService& prefs, const char* pref) {
+  return prefs.GetBoolean(pref) || prefs.GetBoolean(kGodMode);
 }
 
 void MigrateProviderPrefs(PrefService* prefs) {

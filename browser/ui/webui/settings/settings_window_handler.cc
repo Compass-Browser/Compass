@@ -28,6 +28,7 @@
 #include "components/on_device_translation/public/language_pack.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/ui/webui/settings/settings_catalog.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "components/autofill/core/common/autofill_prefs.h"
@@ -53,134 +54,10 @@ namespace compass {
 
 namespace {
 
-// The prefs the window's panes may read and write, with their types. Local
-// State's are browser-wide (docs/design/settings-window.md, "Prefs").
-struct AllowedPref {
-  const char* name;
-  base::Value::Type type;
-  bool local_state;
-};
-
-constexpr AllowedPref kAllowedPrefs[] = {
-    // General › Downloads.
-    {::prefs::kDownloadDefaultDirectory, base::Value::Type::STRING, false},
-    {::prefs::kPromptForDownload, base::Value::Type::BOOLEAN, false},
-    // General › Appearance and fonts.
-    {::prefs::kWebKitDefaultFontSize, base::Value::Type::INTEGER, false},
-    {::prefs::kWebKitDefaultFixedFontSize, base::Value::Type::INTEGER, false},
-    {::prefs::kWebKitMinimumFontSize, base::Value::Type::INTEGER, false},
-    {"webkit.webprefs.fonts.standard.Zyyy", base::Value::Type::STRING, false},
-    {"webkit.webprefs.fonts.serif.Zyyy", base::Value::Type::STRING, false},
-    {"webkit.webprefs.fonts.sansserif.Zyyy", base::Value::Type::STRING, false},
-    {"webkit.webprefs.fonts.fixed.Zyyy", base::Value::Type::STRING, false},
-    // General › Languages.
-    {::language::prefs::kAcceptLanguages, base::Value::Type::STRING, false},
-    {::translate::prefs::kOfferTranslateEnabled, base::Value::Type::BOOLEAN,
-     false},
-    {::spellcheck::prefs::kSpellCheckEnable, base::Value::Type::BOOLEAN, false},
-    // General › System.
-    {::prefs::kHardwareAccelerationModeEnabled, base::Value::Type::BOOLEAN,
-     true},
-    // Privacy.
-    {::prefs::kCookieControlsMode, base::Value::Type::INTEGER, false},
-    {::prefs::kEnableDoNotTrack, base::Value::Type::BOOLEAN, false},
-    {::prefs::kHttpsOnlyModeEnabled, base::Value::Type::BOOLEAN, false},
-    {::prefs::kDnsOverHttpsMode, base::Value::Type::STRING, true},
-    // Read here; set with SetSafeBrowsingLevel(), which keeps them coherent.
-    {::prefs::kSafeBrowsingEnabled, base::Value::Type::BOOLEAN, false},
-    {::prefs::kSafeBrowsingEnhanced, base::Value::Type::BOOLEAN, false},
-    // Passwords.
-    {::password_manager::prefs::kCredentialsEnableService,
-     base::Value::Type::BOOLEAN, false},
-    {::password_manager::prefs::kCredentialsEnableAutosignin,
-     base::Value::Type::BOOLEAN, false},
-    {::autofill::prefs::kAutofillCreditCardEnabled, base::Value::Type::BOOLEAN,
-     false},
-    {::autofill::prefs::kAutofillProfileEnabled, base::Value::Type::BOOLEAN,
-     false},
-    // Compass's own: picture-in-picture when the window is left and the
-    // title bar's auto-hiding on Windows (General), tracking left out of
-    // copied links (Privacy).
-    {compass::prefs::kPipOnLeavingWindow, base::Value::Type::BOOLEAN, false},
-    // Protected video with WebKit (General), macOS.
-    {compass::prefs::kWebKitPlayerEnabled, base::Value::Type::BOOLEAN, false},
-    {compass::prefs::kAutoHideTitleBar, base::Value::Type::BOOLEAN, false},
-    // The extensions and downloads in site info (General › Appearance).
-    {compass::prefs::kToolbarActionsInSiteInfo, base::Value::Type::BOOLEAN,
-     false},
-    {compass::prefs::kRemoveTrackingFromCopiedLinks, base::Value::Type::BOOLEAN,
-     false},
-    // The ad blocker's switch (Privacy), for every profile.
-    {compass::adblock::prefs::kEnabled, base::Value::Type::BOOLEAN, true},
-    // Advanced.
-    {::performance_manager::user_tuning::prefs::kMemorySaverModeState,
-     base::Value::Type::INTEGER, true},
-    {::performance_manager::user_tuning::prefs::kBatterySaverModeState,
-     base::Value::Type::INTEGER, true},
-    {::prefs::kLiveCaptionEnabled, base::Value::Type::BOOLEAN, false},
-    {::prefs::kAccessibilityFocusHighlightEnabled, base::Value::Type::BOOLEAN,
-     false},
-    {::prefs::kCaretBrowsingEnabled, base::Value::Type::BOOLEAN, false},
-    {updates::kUpdateChannelPref, base::Value::Type::STRING, true},
-    {updates::kUpdateSidebarNoticePref, base::Value::Type::BOOLEAN, true},
-    // Privacy › Clear browsing data: the choices, kept for next time.
-    {::browsing_data::prefs::kDeleteTimePeriod, base::Value::Type::INTEGER,
-     false},
-    {::browsing_data::prefs::kDeleteBrowsingHistory, base::Value::Type::BOOLEAN,
-     false},
-    {::browsing_data::prefs::kDeleteDownloadHistory, base::Value::Type::BOOLEAN,
-     false},
-    {::browsing_data::prefs::kDeleteCookies, base::Value::Type::BOOLEAN, false},
-    {::browsing_data::prefs::kDeleteCache, base::Value::Type::BOOLEAN, false},
-    {::browsing_data::prefs::kDeletePasswords, base::Value::Type::BOOLEAN,
-     false},
-    {::browsing_data::prefs::kDeleteFormData, base::Value::Type::BOOLEAN,
-     false},
-    {::browsing_data::prefs::kDeleteSiteSettings, base::Value::Type::BOOLEAN,
-     false},
-};
-
-// Whether |value| (of the pref's type) is one the pref takes.
-bool IsValidValue(std::string_view name, const base::Value& value) {
-  if (name == updates::kUpdateChannelPref) {
-    const std::string& channel = value.GetString();
-    return channel == updates::kChannelStable ||
-           channel == updates::kChannelBeta ||
-           channel == updates::kChannelCanary;
-  }
-  if (name ==
-      ::performance_manager::user_tuning::prefs::kMemorySaverModeState) {
-    // Off or on (the middle value is deprecated).
-    return value.GetInt() == 0 || value.GetInt() == 2;
-  }
-  if (name ==
-      ::performance_manager::user_tuning::prefs::kBatterySaverModeState) {
-    return value.GetInt() >= 0 && value.GetInt() <= 3;
-  }
-  if (name == ::prefs::kCookieControlsMode) {
-    return value.GetInt() >= 0 && value.GetInt() <= 2;
-  }
-  if (name == ::prefs::kDnsOverHttpsMode) {
-    // The window only turns it on (automatic) or off; a custom provider is
-    // upstream's to set.
-    return value.GetString() == "off" || value.GetString() == "automatic";
-  }
-  return true;
-}
-
-// Set only through their own methods.
-bool IsReadOnly(std::string_view name) {
-  return name == ::prefs::kSafeBrowsingEnabled ||
-         name == ::prefs::kSafeBrowsingEnhanced;
-}
-
-const AllowedPref* FindAllowed(std::string_view name) {
-  for (const AllowedPref& pref : kAllowedPrefs) {
-    if (name == pref.name) {
-      return &pref;
-    }
-  }
-  return nullptr;
+// A pref of the catalog the window's panes may use (not Claude's own).
+const settings::CatalogPref* FindAllowed(std::string_view name) {
+  const settings::CatalogPref* pref = settings::FindPref(name);
+  return pref && !pref->ai_only ? pref : nullptr;
 }
 
 }  // namespace
@@ -352,12 +229,11 @@ void SettingsWindowHandler::ShowPath(const std::string& path) {
 // Prefs -----------------------------------------------------------------------
 
 PrefService* SettingsWindowHandler::PrefServiceFor(const std::string& name) {
-  const AllowedPref* allowed = FindAllowed(name);
+  const settings::CatalogPref* allowed = FindAllowed(name);
   if (!allowed) {
     return nullptr;
   }
-  return allowed->local_state ? g_browser_process->local_state()
-                              : profile_->GetPrefs();
+  return settings::ServiceFor(*allowed, profile_);
 }
 
 sidebar::mojom::SettingsPrefPtr SettingsWindowHandler::DescribePref(
@@ -397,15 +273,15 @@ void SettingsWindowHandler::GetPrefs(const std::vector<std::string>& names,
 void SettingsWindowHandler::SetPref(const std::string& name,
                                     const std::string& value_json,
                                     SetPrefCallback callback) {
-  const AllowedPref* allowed = FindAllowed(name);
+  const settings::CatalogPref* allowed = FindAllowed(name);
   PrefService* service = PrefServiceFor(name);
   const PrefService::Preference* pref =
       service ? service->FindPreference(name) : nullptr;
   std::optional<base::Value> value =
       base::JSONReader::Read(value_json, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
   if (!allowed || !pref || !value || value->type() != allowed->type ||
-      !pref->IsUserModifiable() || IsReadOnly(name) ||
-      !IsValidValue(name, *value)) {
+      !pref->IsUserModifiable() || settings::IsReadOnly(name) ||
+      !settings::IsValidValue(name, *value)) {
     std::move(callback).Run(false);
     return;
   }
