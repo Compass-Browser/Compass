@@ -69,6 +69,14 @@ swap to that profile takes it (`TakeStandbyWindow()`,
 exchange go on as for a new window. Back and forth, two windows trade places
 and nothing is built after the first switch.
 
+- Built ahead: a few seconds after a window opens or finishes a switch
+  (`ScheduleStandbyPrebuild()`, `sidebar_swap.cc`), every listed profile
+  other than the window's that has no standby window gets one
+  (`BuildStandbyWindow()`): built as a swap's window would be, hidden, a
+  standby from its `WindowFeatures`' start (no bridge), one per idle moment
+  and never while a window switches or a swipe pulls a space in. So even
+  the first switch to a profile builds nothing. It costs a hidden, empty
+  window per other listed profile.
 - It stays open while empty (`KeepWindowWithNoTabs()`), is still
   `swapped_away()`, so Compass's window lookups skip it
   (`IsUsableNormalWindow()`), and session restore drops it (no tabs).
@@ -232,7 +240,8 @@ The standby window: `SpaceSwapTest.SwappingBackReusesTheWindow`,
 `StandbyWindowWakesWithATab`; browser tests `CompassProfileSwitchBrowserTest.
 SwitchingBackReusesTheWindow` (the two windows trade places, nothing built),
 `StandbyWindowWakesWithATab` (a tab opened in it shows it with its own
-sidebar page).
+sidebar page), `FirstSwitchUsesAStandbyBuiltAhead`; unit test
+`SpaceSwapTest.FirstSwapTakesTheStandbyBuiltAhead`.
 
 `CompassProfileSwitchBrowserTest` in
 `browser/ui/views/frame/profile_switch_browsertest.cc`, and tests in

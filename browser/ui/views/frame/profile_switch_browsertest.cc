@@ -264,6 +264,28 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
             BrowserView::GetBrowserViewForBrowser(first)->GetWidget());
 }
 
+// Once a window has settled, the other listed profiles' standby windows are
+// built ahead, so even the first switch to one of their spaces builds
+// nothing.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       FirstSwitchUsesAStandbyBuiltAhead) {
+  SetStandbyPrebuildDelayForTesting(base::TimeDelta());
+  ScheduleStandbyPrebuild(browser());
+  SpaceService* other_service = SpaceService::Get(other_);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return other_service->standby_window(); }));
+  BrowserWindowInterface* standby = other_service->standby_window();
+  EXPECT_FALSE(
+      BrowserView::GetBrowserViewForBrowser(standby)->GetWidget()->IsVisible());
+  EXPECT_EQ(CountNormalWindows(), 1);
+
+  BrowserWindowInterface* shown = SwitchToOther(browser());
+  EXPECT_EQ(shown, standby);
+  EXPECT_EQ(widget(), BrowserView::GetBrowserViewForBrowser(shown)->GetWidget());
+  EXPECT_TRUE(FindSidebar(BrowserView::GetBrowserViewForBrowser(shown))
+                  ->GetWebContents());
+}
+
 // A tab put in the standby window by something other than a switch (here as
 // an extension or a link opened in the profile's last window would) wakes
 // it: it shows as an ordinary window of its profile, with its own sidebar

@@ -18,13 +18,17 @@
 #include "base/trace_event/trace_event.h"
 #include "chrome/browser/extensions/browser_extension_window_controller.h"
 #include "chrome/browser/lifetime/browser_shutdown.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
+#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+#include "compass/browser/window_sync/space_directory.h"
+#include "compass/browser/window_sync/space_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
 #include "content/public/browser/render_frame_host.h"
@@ -58,6 +62,12 @@ constexpr base::TimeDelta kMaxPagePaintWait = base::Milliseconds(200);
 // the window doesn't change until it has.
 constexpr base::TimeDelta kMaxTreeWait = base::Seconds(2);
 base::TimeDelta g_max_tree_wait = kMaxTreeWait;
+// Standby windows are built this long after a window settles, and the next
+// one this long after the last (each is about 55 ms of the main thread).
+constexpr base::TimeDelta kStandbyPrebuildDelay = base::Seconds(3);
+constexpr base::TimeDelta kStandbyPrebuildRetry = base::Seconds(1);
+base::TimeDelta g_standby_prebuild_delay = kStandbyPrebuildDelay;
+bool g_standby_prebuild_pending = false;
 
 bool g_installed = false;
 
@@ -445,6 +455,10 @@ class ExchangeTransition : public content::WebContentsObserver,
     if (old_) {
       StandbyWatch::Start(old_.get());
     }
+    // And the other profiles' windows, ahead, if they have none.
+    if (window_) {
+      ScheduleStandbyPrebuild(window_.get());
+    }
     // What the window put off so as not to slow the switch down.
     BrowserView* view =
         window_ ? BrowserView::GetBrowserViewForBrowser(window_.get())
@@ -469,7 +483,75 @@ class ExchangeTransition : public content::WebContentsObserver,
   base::WeakPtrFactory<ExchangeTransition> weak_factory_{this};
 };
 
+// Whether a window is switching, swapping or pulling in a space with a swipe:
+// building a window then would stall it.
+bool AnyWindowSwitching() {
+  bool switching = false;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        WindowFeatures* features = WindowFeatures::From(browser);
+        switching = features && !features->is_parking_window() &&
+                    !features->standby() &&
+                    (features->is_switching() || features->preview_space());
+        return !switching;
+      });
+  return switching;
+}
+
+void PostStandbyPrebuild(base::WeakPtr<BrowserWindowInterface> browser,
+                         base::TimeDelta delay);
+
+// Builds one missing standby window, then looks again for the next.
+void PrebuildStandby(base::WeakPtr<BrowserWindowInterface> browser) {
+  g_standby_prebuild_pending = false;
+  if (!browser || browser_shutdown::IsTryingToQuit() ||
+      browser->capabilities()->IsAttemptingToCloseBrowser()) {
+    return;
+  }
+  WindowFeatures* features = WindowFeatures::From(browser.get());
+  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
+  if (!features || features->is_switching() || !directory) {
+    return;
+  }
+  if (AnyWindowSwitching()) {
+    PostStandbyPrebuild(browser, kStandbyPrebuildRetry);
+    return;
+  }
+  for (const SpaceDirectory::Entry& entry : directory->GetSpaces()) {
+    Profile* profile = entry.profile;
+    if (profile == browser->GetProfile() ||
+        SpaceService::Get(profile)->standby_window()) {
+      continue;
+    }
+    if (BrowserWindowInterface* standby =
+            BuildStandbyWindow(profile, browser.get())) {
+      StandbyWatch::Start(standby);
+      // The next one, if any, later.
+      PostStandbyPrebuild(browser, kStandbyPrebuildRetry);
+      return;
+    }
+  }
+}
+
+void PostStandbyPrebuild(base::WeakPtr<BrowserWindowInterface> browser,
+                         base::TimeDelta delay) {
+  if (g_standby_prebuild_pending) {
+    return;
+  }
+  g_standby_prebuild_pending = true;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, base::BindOnce(&PrebuildStandby, std::move(browser)), delay);
+}
+
 }  // namespace
+
+void ScheduleStandbyPrebuild(BrowserWindowInterface* browser) {
+  PostStandbyPrebuild(browser->GetWeakPtr(), g_standby_prebuild_delay);
+}
+
+void SetStandbyPrebuildDelayForTesting(base::TimeDelta delay) {
+  g_standby_prebuild_delay = delay;
+}
 
 void SetMaxTreeWaitForTesting(base::TimeDelta wait) {
   g_max_tree_wait = wait;

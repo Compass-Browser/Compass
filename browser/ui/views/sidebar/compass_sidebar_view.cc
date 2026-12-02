@@ -215,6 +215,9 @@ CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
     return;
   }
   LoadPage();
+  // The other profiles' windows, built ahead once this one has settled, so
+  // the first switch to one of their spaces builds nothing.
+  ScheduleStandbyPrebuild(browser);
   // On the first run, the import from Arc; once the window is built (its
   // WindowFeatures too).
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(

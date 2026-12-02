@@ -155,6 +155,9 @@ SwapWindowFactory& GetSwapWindowFactory() {
 }
 
 bool g_creating_swap_window = false;
+// Set while BuildStandbyWindow() builds a window: it's a standby from the
+// start.
+bool g_creating_standby_window = false;
 
 BrowserWindowInterface* CreateSwapWindow(
     Profile* profile,
@@ -328,10 +331,17 @@ WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
       directory->List(browser->GetProfile());
     }
   }
-  bridge_ = std::make_unique<TabStripBridge>(
-      browser_, space_, &service_->space_list().favorites(), &registry(),
-      &service_->restored_tab_matcher(*space_), &service_->closed_entries(),
-      !outside_sidebar_);
+  // Built ahead as its profile's standby window (BuildStandbyWindow()): no
+  // bridge until a switch takes it (ReturnFromStandby(), EnterSpace()).
+  if (g_creating_standby_window) {
+    swapped_away_ = true;
+    standby_ = true;
+  } else {
+    bridge_ = std::make_unique<TabStripBridge>(
+        browser_, space_, &service_->space_list().favorites(), &registry(),
+        &service_->restored_tab_matcher(*space_), &service_->closed_entries(),
+        !outside_sidebar_);
+  }
   active_tab_subscription_ =
       browser_->RegisterActiveTabDidChange(base::BindRepeating(
           &WindowFeatures::OnActiveTabChanged, base::Unretained(this)));
@@ -1146,6 +1156,41 @@ BrowserWindowInterface* SwitchWindowToSpace(BrowserWindowInterface* browser,
 
 bool IsCreatingSwapWindow() {
   return g_creating_swap_window;
+}
+
+BrowserWindowInterface* BuildStandbyWindow(Profile* profile,
+                                           BrowserWindowInterface* like) {
+  TRACE_EVENT0("browser", "Compass.BuildStandbyWindow");
+  SpaceService* service = SpaceService::Get(profile);
+  if (browser_shutdown::IsTryingToQuit() || !service ||
+      service->standby_window() || !SpaceDirectory::IsListable(profile) ||
+      like->GetProfile() == profile ||
+      like->capabilities()->IsAttemptingToCloseBrowser()) {
+    return nullptr;
+  }
+  // As the window a swap from |like| would build.
+  ui::BaseWindow* window = like->GetWindow();
+  const ui::mojom::WindowShowState show_state =
+      window->IsFullscreen()  ? ui::mojom::WindowShowState::kFullscreen
+      : window->IsMaximized() ? ui::mojom::WindowShowState::kMaximized
+                              : ui::mojom::WindowShowState::kDefault;
+  BrowserWindowInterface* standby = nullptr;
+  {
+    base::AutoReset<bool> creating(&g_creating_standby_window, true);
+    standby = CreateSwapWindow(profile, window->GetRestoredBounds(),
+                               show_state, like);
+  }
+  if (!standby) {
+    return nullptr;
+  }
+  WindowFeatures* features = WindowFeatures::From(standby);
+  if (!features || !features->standby() ||
+      !service->OfferStandbyWindow(standby)) {
+    // Not one after all: nothing keeps it.
+    standby->GetWindow()->Close();
+    return nullptr;
+  }
+  return standby;
 }
 
 void SetSwapPresenter(SwapPresenter presenter) {

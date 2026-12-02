@@ -299,6 +299,14 @@ void SetSwapWindowFactoryForTesting(SwapWindowFactory factory);
 // shows once it has taken the old window's place.
 bool IsCreatingSwapWindow();
 
+// Builds |profile|'s standby window ahead (SpaceService::standby_window()),
+// hidden and empty, as a swap from |like| would, so the first switch to one
+// of its spaces takes it rather than building a window (about 65 ms of the
+// switch). Null if the profile has one already, is |like|'s, or isn't
+// listed, or while quitting.
+BrowserWindowInterface* BuildStandbyWindow(Profile* profile,
+                                           BrowserWindowInterface* like);
+
 // Puts |window|, which a swap just opened with its tabs, in |old|'s place:
 // shows it without a flicker once it has painted, then runs |leave|, which
 // empties |old|. Set by the views layer (docs/design/spaces.md, "Swapping

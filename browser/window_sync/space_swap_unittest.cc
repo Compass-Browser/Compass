@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -402,6 +403,41 @@ TEST_F(SpaceSwapTest, SwappingBackReusesTheWindow) {
   EXPECT_EQ(SwitchWindowToSpace(back, other_profile_, *other_home_), other);
   Settle();
   EXPECT_EQ(windows_.size(), windows);
+}
+
+// A standby window built ahead, as the browser does once a window settles:
+// hidden, empty, a standby from the start, and the first swap takes it.
+TEST_F(SpaceSwapTest, FirstSwapTakesTheStandbyBuiltAhead) {
+  ListOther();
+  OpenTabs(browser(), {"a.test"});
+  // Not for the window's own profile.
+  EXPECT_FALSE(BuildStandbyWindow(profile(), browser()));
+  BrowserWindowInterface* standby = BuildStandbyWindow(other_profile_, browser());
+  ASSERT_TRUE(standby);
+  Settle();
+  WindowFeatures* features = WindowFeatures::From(standby);
+  EXPECT_TRUE(features->standby());
+  EXPECT_TRUE(features->swapped_away());
+  EXPECT_FALSE(features->has_tab_strip_bridge());
+  EXPECT_TRUE(standby->GetTabStripModel()->empty());
+  EXPECT_EQ(SpaceService::Get(other_profile_)->standby_window(), standby);
+  // One is enough.
+  EXPECT_FALSE(BuildStandbyWindow(other_profile_, browser()));
+
+  // Normal ones: the swap parks a.test in a new parking window.
+  auto normal_windows = [&] {
+    return std::ranges::count_if(windows_, [](const auto& window) {
+      return window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
+    });
+  };
+  const auto windows = normal_windows();
+  EXPECT_EQ(SwitchWindowToSpace(browser(), other_profile_, *other_home_),
+            standby);
+  Settle();
+  EXPECT_EQ(normal_windows(), windows);
+  EXPECT_FALSE(features->standby());
+  EXPECT_EQ(&features->space_model(), other_home_.get());
+  EXPECT_TRUE(features->has_tab_strip_bridge());
 }
 
 // Something other than a switch puts a tab in the standby window (an
