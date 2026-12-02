@@ -96,8 +96,9 @@ views::FlexSpecification SidebarFlex() {
 
 }  // namespace
 
-SpaceShortcuts::SpaceShortcuts(BrowserWindowInterface* browser)
-    : browser_(browser) {
+SpaceShortcuts::SpaceShortcuts(BrowserWindowInterface* browser,
+                               base::RepeatingClosure before_switch)
+    : browser_(browser), before_switch_(std::move(before_switch)) {
   settings_observation_.Observe(&ShortcutSettings::Get());
 }
 
@@ -141,6 +142,9 @@ bool SpaceShortcuts::AcceleratorPressed(const ui::Accelerator& accelerator) {
   if (index >= spaces.size()) {
     // Nothing there; let the key go on.
     return false;
+  }
+  if (before_switch_) {
+    before_switch_.Run();
   }
   SwitchWindowToSpace(browser_, spaces[index].profile, *spaces[index].space);
   return true;

@@ -52,11 +52,15 @@ namespace compass {
 // Switches |browser|'s window to its Nth space on Ctrl+N (N = 1 to 9;
 // Ctrl+Shift+N outside macOS, where Ctrl+N picks tabs), or the keys the user
 // gave it (ShortcutSettings), while registered with the window's focus
-// manager. Pages get the keys first.
+// manager. Pages get the keys first. |before_switch|, if given, runs just
+// before a key switches the window: the command bar's closes the bar, whose
+// focus manager has its own (CommandBar).
 class SpaceShortcuts : public ui::AcceleratorTarget,
                        public ShortcutSettings::Observer {
  public:
-  explicit SpaceShortcuts(BrowserWindowInterface* browser);
+  explicit SpaceShortcuts(
+      BrowserWindowInterface* browser,
+      base::RepeatingClosure before_switch = base::RepeatingClosure());
   SpaceShortcuts(const SpaceShortcuts&) = delete;
   SpaceShortcuts& operator=(const SpaceShortcuts&) = delete;
   ~SpaceShortcuts() override;
@@ -73,6 +77,7 @@ class SpaceShortcuts : public ui::AcceleratorTarget,
 
  private:
   const raw_ptr<BrowserWindowInterface> browser_;
+  const base::RepeatingClosure before_switch_;
   raw_ptr<views::FocusManager> focus_manager_ = nullptr;
   base::ScopedObservation<ShortcutSettings, ShortcutSettings::Observer>
       settings_observation_{this};

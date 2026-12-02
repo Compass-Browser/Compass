@@ -7,6 +7,7 @@
 #include <string>
 
 #include "base/run_loop.h"
+#include "build/build_config.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -161,6 +162,43 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, EscapeCloses) {
   EXPECT_TRUE(base::test::RunUntil([&] { return !bar()->IsShowing(); }));
   // Nothing was opened.
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+}
+
+// The space shortcuts work while the bar has the keys: they go to the
+// bubble's focus manager, not the window's. The bar closes as the window
+// switches.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, SpaceShortcutSwitches) {
+  const GURL url = embedded_test_server()->GetURL("/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel* home = &features->space_model();
+  SpaceModel* work = features->service().space_list().AddSpace(1, u"Work");
+  // A page open there, so the switch doesn't open the bar again.
+  features->SwitchToSpace(*work);
+  bar()->Close();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title2.html")));
+  features->SwitchToSpace(*home);
+  content::WebContents* contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_TRUE(contents);
+
+  // As the renderer host does with a key the page didn't take: the second
+  // space's shortcut.
+#if BUILDFLAG(IS_MAC)
+  constexpr int kModifiers = blink::WebInputEvent::kControlKey;
+#else
+  constexpr int kModifiers =
+      blink::WebInputEvent::kControlKey | blink::WebInputEvent::kShiftKey;
+#endif
+  input::NativeWebKeyboardEvent key(blink::WebInputEvent::Type::kRawKeyDown,
+                                    kModifiers, base::TimeTicks::Now());
+  key.windows_key_code = ui::VKEY_2;
+  EXPECT_TRUE(contents->GetDelegate()->HandleKeyboardEvent(contents, key));
+
+  EXPECT_EQ(&features->space_model(), work);
+  EXPECT_FALSE(bar()->IsShowing());
+  // It opens again as usual.
+  EXPECT_TRUE(OpenWith(IDC_NEW_TAB));
 }
 
 // A press elsewhere in the window closes the bar even when the bubble never

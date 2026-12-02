@@ -37,6 +37,7 @@ class WebContents;
 namespace compass {
 
 class CommandBarPageHandler;
+class SpaceShortcuts;
 
 // A window's command bar: chrome://compass-command-bar in a bubble centered
 // over the top of the content area. The page stays loaded between openings,
@@ -47,6 +48,9 @@ class CommandBarPageHandler;
 // that never got it (shown while the window was still coming forward) would
 // stay until clicked into and away, so a press anywhere else in the window
 // closes it too, and the window coming forward hands it the activation.
+//
+// The bubble's keys go to its own focus manager, not the window's: the space
+// shortcuts are registered there too, and close the bar as they switch.
 class CommandBar : public views::WidgetObserver, public ui::EventObserver {
  public:
   DECLARE_USER_DATA(CommandBar);
@@ -90,6 +94,8 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
   // Gives the showing bubble the activation if its window has it.
   void ActivateIfWindowActive();
   void StopWatching();
+  // A space shortcut pressed in the bubble: it goes, as the window switches.
+  void CloseForSpaceSwitch();
 
   WebUIContentsWrapper* GetOrCreateContents();
   // Null until the page has connected.
@@ -97,6 +103,8 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
 
   const raw_ptr<BrowserWindowInterface> browser_;
   std::unique_ptr<WebUIContentsWrapper> contents_;
+  // Registered with the bubble's focus manager while it's there.
+  std::unique_ptr<SpaceShortcuts> space_shortcuts_;
   base::WeakPtr<WebUIBubbleDialogView> bubble_;
   command_bar::mojom::Mode mode_ = command_bar::mojom::Mode::kNewEntry;
   std::u16string text_;

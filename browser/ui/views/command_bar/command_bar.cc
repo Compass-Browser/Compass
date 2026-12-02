@@ -36,6 +36,7 @@
 #include "compass/browser/ui/views/little_window/little_window.h"
 #include "compass/browser/ui/views/peek/peek.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/command_bar/command_bar_ui.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/undo_close.h"
@@ -87,6 +88,10 @@ DEFINE_USER_DATA(CommandBar);
 
 CommandBar::CommandBar(BrowserWindowInterface* browser)
     : browser_(browser),
+      space_shortcuts_(std::make_unique<SpaceShortcuts>(
+          browser,
+          base::BindRepeating(&CommandBar::CloseForSpaceSwitch,
+                              base::Unretained(this)))),
       scoped_data_holder_(browser->GetUnownedUserDataHost(), *this) {}
 
 CommandBar::~CommandBar() {
@@ -148,6 +153,7 @@ void CommandBar::Show(Mode mode) {
   }
   StopWatching();
   bubble_observation_.Observe(widget);
+  space_shortcuts_->Register(widget->GetFocusManager());
 
   if (CommandBarPageHandler* handler = GetPageHandler()) {
     handler->Open(mode_, text_);
@@ -157,6 +163,7 @@ void CommandBar::Show(Mode mode) {
 
 void CommandBar::Close() {
   StopWatching();
+  space_shortcuts_->Unregister();
   if (bubble_ && bubble_->GetWidget()) {
     bubble_->GetWidget()->CloseNow();
   }
@@ -195,6 +202,19 @@ void CommandBar::OnWidgetActivationChanged(views::Widget* widget,
 
 void CommandBar::OnWidgetDestroying(views::Widget* widget) {
   StopWatching();
+  // Its focus manager goes with it.
+  space_shortcuts_->Unregister();
+}
+
+void CommandBar::CloseForSpaceSwitch() {
+  // The bubble's focus manager is running the shortcut: the widget hides now
+  // and goes after it returns.
+  StopWatching();
+  space_shortcuts_->Unregister();
+  if (bubble_ && bubble_->GetWidget()) {
+    bubble_->GetWidget()->Close();
+  }
+  bubble_ = nullptr;
 }
 
 void CommandBar::OnEvent(const ui::Event& event) {

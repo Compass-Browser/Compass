@@ -50,6 +50,13 @@ in it outside the bubble closes the bar (a window `EventMonitor`), and the
 window becoming active with the bubble still inactive activates the bubble,
 so Esc and typing reach it. Test: `CommandBarBrowserTest.PressOutsideCloses`.
 
+The bubble is its own widget, so keys the page passes on go to its focus
+manager, not the window's, and the window's space shortcuts (Ctrl+1 to 9,
+`SpaceShortcuts`) never saw them. `CommandBar` registers its own
+`SpaceShortcuts` with the bubble while it shows: a space shortcut switches
+the window and closes the bar, as choosing a space in its results does.
+Test: `CommandBarBrowserTest.SpaceShortcutSwitches`.
+
 `WebUIContentsWrapperT` checks the controller's name against the
 `WebUIName` histogram variants, so a one-line patch adds
 `.CompassCommandBar` there.
