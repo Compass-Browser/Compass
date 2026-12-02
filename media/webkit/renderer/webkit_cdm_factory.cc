@@ -45,13 +45,13 @@ void OnCdmCreated(
            media::CreateCdmStatus::kSuccess);
 }
 
-// Tells the browser, which moves the site to the WebKit player.
+// Tells the browser, which moves the site to the protected video sites.
 void ReportWidevineFailure(const BindInterfaceCallback& bind_interface,
                            mojom::WidevineFailure failure) {
-  mojo::Remote<mojom::WebKitPlayerFactory> factory;
-  bind_interface.Run(factory.BindNewPipeAndPassReceiver());
+  mojo::Remote<mojom::ProtectedVideoHost> host;
+  bind_interface.Run(host.BindNewPipeAndPassReceiver());
   // The message goes before the pipe closes.
-  factory->OnWidevineFailure(failure);
+  host->OnWidevineFailure(failure);
 }
 
 }  // namespace
@@ -69,10 +69,12 @@ void WebKitCdmFactory::Create(
     const media::SessionKeysChangeCB& session_keys_change_cb,
     const media::SessionExpirationUpdateCB& session_expiration_update_cb,
     media::CdmCreatedCB cdm_created_cb) {
-  if (IsWidevineKeySystem(cdm_config.key_system) && IsFairPlayEnabled()) {
-    // On a site that doesn't play with WebKit (it would get no Widevine): a
-    // failing session moves it there (docs/design/webkit-player.md, "Which
-    // videos").
+  if (IsWidevineKeySystem(cdm_config.key_system) &&
+      CanMoveAfterWidevineFailure()) {
+    // A failing session moves the site to the protected video sites, which
+    // present as Safari with FairPlay on macOS (docs/design/webkit-player.md,
+    // "Which videos") and as Edge with PlayReady on Windows
+    // (docs/design/present-as-edge.md).
     if (!widevine_frame_) {
       widevine_frame_ = base::MakeRefCounted<WidevineFrame>(
           base::BindOnce(&ReportWidevineFailure, bind_interface_));

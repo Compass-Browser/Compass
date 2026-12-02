@@ -94,6 +94,18 @@
   <message name="IDS_COMPASS_WEBKIT_PLAYER_TOAST_TURN_OFF" desc="The button on the notice that the site&#x27;s protected video now plays with WebKit: undoes it for the site and reloads the page.">
     Turn Off
   </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE_EDGE" desc="Windows: title of the row in the site information popup that makes the site&#x27;s DRM-protected video (films, series) use PlayReady (Microsoft&#x27;s DRM, built into Windows; keep the name), and its switch&#x27;s accessible name.">
+    Protected video with PlayReady
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON_EDGE" desc="Windows: under the protected video row in the site information popup, when it&#x27;s on: the site sees the browser as Microsoft Edge and its video uses PlayReady (Microsoft&#x27;s DRM; keep the name). The change applies to the next page loaded.">
+    The site sees Compass as Edge, with PlayReady. Reload to apply
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO_EDGE" desc="Windows: under the protected video row in the site information popup, when Compass turned it on by itself because the site&#x27;s video failed with Widevine (Google&#x27;s DRM; keep the name): the site now sees the browser as Microsoft Edge and its video uses PlayReady (Microsoft&#x27;s DRM; keep the name).">
+    Widevine failed here, so the site sees Compass as Edge, with PlayReady
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_TOAST_EDGE" desc="Windows: a short notice (toast) shown as Compass reloads a page by itself because the site&#x27;s protected video failed with Google&#x27;s DRM: from now on the site&#x27;s protected video uses PlayReady (Microsoft&#x27;s DRM; keep the name), the site seeing the browser as Microsoft Edge.">
+    Protected video here now uses PlayReady
+  </message>
   <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF" desc="Under the protected video row in the site information popup, when it&#x27;s off: when to turn it on.">
     For video that won&#x27;t play, or not in HD
   </message>

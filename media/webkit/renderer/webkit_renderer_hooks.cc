@@ -4,6 +4,8 @@
 
 #include "compass/media/webkit/renderer/webkit_renderer_hooks.h"
 
+#include <algorithm>
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <set>
@@ -136,10 +138,14 @@ static bool IsFairPlayKeySystem(const std::string& key_system) {
 std::unique_ptr<media::CdmFactory> WrapCdmFactory(
     std::unique_ptr<media::CdmFactory> factory,
     BindInterfaceCallback bind_interface) {
-  if (!IsFairPlayEnabled()) {
+  if (!IsProtectedVideoSitesAvailable()) {
     return factory;
   }
-  media::SetCdmRequiresEmbedderRendererCB(&IsFairPlayCdm);
+  // FairPlay's players need the WebKit renderer; on Windows the factory
+  // only watches Widevine (WidevineWatch).
+  if (IsFairPlayEnabled()) {
+    media::SetCdmRequiresEmbedderRendererCB(&IsFairPlayCdm);
+  }
   return std::make_unique<WebKitCdmFactory>(std::move(factory),
                                             std::move(bind_interface));
 }
@@ -218,9 +224,53 @@ class KeySystemsForWebKit : public base::RefCounted<KeySystemsForWebKit> {
 
 }  // namespace
 
+namespace {
+
+std::atomic<bool>& PlayReadyUsable() {
+  static std::atomic<bool> usable{false};
+  return usable;
+}
+
+// Windows: Chrome's key systems, with Widevine taken out on pages that
+// present as Edge while PlayReady is there (Edge's players take Widevine
+// when it's offered, and Compass's fails without VMP). Without PlayReady
+// (no hardware DRM on this machine) they keep Widevine.
+void FilterForEdge(media::GetSupportedKeySystemsCB callback,
+                   bool edge_page,
+                   media::KeySystemInfos key_systems,
+                   base::flat_set<std::string> pending_key_systems) {
+  const bool playready = std::ranges::any_of(key_systems, [](const auto& info) {
+    return info->GetBaseKeySystemName() == kPlayReadyKeySystem;
+  });
+  if (playready) {
+    PlayReadyUsable() = true;
+  }
+  if (edge_page && playready) {
+    std::erase_if(key_systems, [](const auto& info) {
+      return info->GetBaseKeySystemName() == "com.widevine.alpha";
+    });
+    pending_key_systems.erase("com.widevine.alpha");
+  }
+  callback.Run(std::move(key_systems), std::move(pending_key_systems));
+}
+
+}  // namespace
+
+bool IsPlayReadyUsable() {
+  return PlayReadyUsable();
+}
+
+bool CanMoveAfterWidevineFailure() {
+  return IsFairPlayEnabled() || (IsPresentAsEdgeEnabled() && IsPlayReadyUsable());
+}
+
 media::GetSupportedKeySystemsCB WrapKeySystemsCallback(
     media::GetSupportedKeySystemsCB callback,
-    base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface) {
+    base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface,
+    bool edge_page) {
+  if (IsPresentAsEdgeEnabled()) {
+    return base::BindRepeating(&FilterForEdge, std::move(callback), edge_page);
+  }
   if (!IsFairPlayEnabled()) {
     return callback;
   }

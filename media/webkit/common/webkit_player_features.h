@@ -5,6 +5,8 @@
 #ifndef COMPASS_MEDIA_WEBKIT_COMMON_WEBKIT_PLAYER_FEATURES_H_
 #define COMPASS_MEDIA_WEBKIT_COMMON_WEBKIT_PLAYER_FEATURES_H_
 
+#include <string>
+
 #include "base/component_export.h"
 #include "base/feature_list.h"
 
@@ -23,6 +25,23 @@ BASE_DECLARE_FEATURE(kCompassWebKitPlayer);
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
 BASE_DECLARE_FEATURE(kCompassWebKitPlayerAllMse);
 
+// Windows' counterpart (docs/design/present-as-edge.md): on the same kind of
+// sites, pages present as Edge, whose players pick PlayReady, Windows' own
+// DRM. On by default on Windows; --disable-features=CompassPresentAsEdge
+// turns it off.
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
+BASE_DECLARE_FEATURE(kCompassPresentAsEdge);
+
+// Whether listed sites present as Edge (Windows, with the feature).
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsPresentAsEdgeEnabled();
+
+// Whether this platform has protected video sites at all: FairPlay through
+// WebKit on macOS, or Edge with PlayReady on Windows. The site list, the
+// user's switch, the move after a Widevine failure, the pill and the
+// setting follow it (webkit_player_pref.h).
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
+bool IsProtectedVideoSitesAvailable();
+
 // Whether this process sends any MSE player to WebKit (macOS only).
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsWebKitPlayerEnabled();
 
@@ -37,10 +56,26 @@ COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsAllMseEnabled();
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
 bool IsBuiltInWebKitPlayerSite(const GURL& url);
 
+// The sites built into Compass that present as Edge on Windows.
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
+bool IsBuiltInEdgeSite(const GURL& url);
+
+// This platform's built-in list: IsBuiltInWebKitPlayerSite() on macOS,
+// IsBuiltInEdgeSite() on Windows, none elsewhere.
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
+bool IsBuiltInProtectedVideoSite(const GURL& url);
+
 inline constexpr char kFairPlayKeySystem[] = "com.apple.fps";
+inline constexpr char kPlayReadyKeySystem[] =
+    "com.microsoft.playready.recommendation";
+
+// Edge's user agent on Windows, at this Chromium's major version (Edge
+// shares Chromium's): sites that present as Edge get it
+// (present_as_user_agent.cc), and the renderer knows them by it.
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) std::string EdgeUserAgent();
 
 // Safari 26's user agent, as WebKit's on macOS 26: WebKit player sites'
-// pages get it (safari_user_agent.cc), and the renderer knows them by it.
+// pages get it (present_as_user_agent.cc), and the renderer knows them by it.
 inline constexpr char kSafariUserAgent[] =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
     "(KHTML, like Gecko) Version/26.1 Safari/605.1.15";

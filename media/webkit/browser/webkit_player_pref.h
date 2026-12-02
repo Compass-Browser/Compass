@@ -19,14 +19,21 @@ class WebContents;
 
 namespace compass::webkit {
 
-// Whether `context`'s protected video on WebKit player sites plays with
-// WebKit: the CompassWebKitPlayer feature is on (macOS) and the user hasn't
-// turned "Play protected video with WebKit" off (prefs::kWebKitPlayerEnabled).
+// The protected video sites (docs/design/webkit-player.md, "Which videos";
+// on Windows docs/design/present-as-edge.md): on macOS their pages present
+// as Safari and play with WebKit and FairPlay; on Windows they present as
+// Edge and play with PlayReady. The prefs and names are the macOS
+// feature's, which came first; the built-in list is this platform's
+// (IsBuiltInProtectedVideoSite()).
+
+// Whether `context`'s protected video sites are on: this platform has them
+// (IsProtectedVideoSitesAvailable()) and the user hasn't turned the setting
+// off (prefs::kWebKitPlayerEnabled).
 bool IsWebKitPlayerOn(content::BrowserContext* context);
 
 // Whether a page at `url` (a top-level page's) plays its protected video
 // with WebKit, presenting as Safari, in `context`: it's on there, and the
-// site is built in (IsBuiltInWebKitPlayerSite()), moved there after a
+// site is built in (IsBuiltInProtectedVideoSite()), moved there after a
 // Widevine failure (prefs::kWebKitPlayerAutoSites) or turned on by the user,
 // and not turned off by the user (prefs::kWebKitPlayerSites).
 bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url);

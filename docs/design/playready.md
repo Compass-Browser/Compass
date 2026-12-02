@@ -43,6 +43,12 @@ Widevine (docs/design/widevine.md), as Edge and Chrome do.
   only for browsers they recognise (Netflix uses it for Edge's user agent),
   and a licence server can refuse an unfamiliar client. PlayReady helps
   only where a site asks for it and its licence server accepts Compass.
+  Since 2026-12-02 such sites present as Edge (docs/design/present-as-edge.md).
+- Without a display that has HDCP (win1 with only a virtual display,
+  2026-12-02), Windows refuses to make the CDM (`MF_NOT_SUPPORTED_ERR`,
+  0x80700009, `Media.EME.PlayReady.CdmCapabilityQueryStatus.CreateDummyMediaFoundationCdmHresult`):
+  media-internals lists PlayReady with no capabilities, and pages can't
+  get it.
 - PlayReady exists only on Windows. On Android, Chromium supports only
   Widevine (`MediaDrmBridge`), and few phones have PlayReady. macOS and Linux
   have none.

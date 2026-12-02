@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/localized_strings/localized_strings.h"
 
+#include "build/build_config.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "ui/base/webui/web_ui_util.h"
@@ -106,9 +107,17 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO},
       {"generalPaneToolbarActionsInSiteInfoDetail",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO_DETAIL},
+#if BUILDFLAG(IS_WIN)
+      // Edge with PlayReady (docs/design/present-as-edge.md).
+      {"generalPaneWebKitPlayer",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_EDGE},
+      {"generalPaneWebKitPlayerDetail",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_DETAIL_EDGE},
+#else
       {"generalPaneWebKitPlayer", IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER},
       {"generalPaneWebKitPlayerDetail",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_DETAIL},
+#endif
       {"generalPaneChangeEllipsis",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_CHANGE_ELLIPSIS},
       {"generalPaneDefaultBrowser",

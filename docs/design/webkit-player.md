@@ -126,7 +126,7 @@ renderer process                    browser process                  WebKit's pr
   be a player's probe. Netflix signs the user out when a session made as
   one browser comes back as another, so a moved site may ask to sign in
   again once. The
-  first failure goes to the browser (`WebKitPlayerFactory.OnWidevineFailure()`),
+  first failure goes to the browser (`ProtectedVideoHost.OnWidevineFailure()`),
   which adds the site, by registrable domain, to
   `compass.webkit_player.auto_sites` (with the failure) and reloads the
   tab: the page comes back as Safari, with FairPlay, and a pill says so
@@ -137,6 +137,10 @@ renderer process                    browser process                  WebKit's pr
   wins: a site turned off stays off, failures or not, and the popup says
   when a site was moved this way. An iframe's player moves its top-level
   site, whose page is the one that presents as Safari.
+- **On Windows** the same list rules, switch, move and pill present sites
+  as Edge, for PlayReady (docs/design/present-as-edge.md); the shared code
+  (prefs, `WidevineWatch`, `ProtectedVideoHost`, `present_as_user_agent.cc`)
+  checks `IsProtectedVideoSitesAvailable()`.
 - **The setting**, General › Protected video, "Play protected video with
   WebKit" (`compass.webkit_player.enabled`, on; macOS with the feature,
   which is on by default since 2026-11-30), turns it all off. The browser
@@ -455,7 +459,7 @@ Chromium's HLS demuxer.
    temporary sessions), `WebKitCdmFactory` → `WebKitCdm`, the pipeline's
    `CdmRequiresEmbedderRenderer()`, the built-in list
    (`IsBuiltInWebKitPlayerSite()`: tv.apple.com) and the Safari user agent
-   (`safari_user_agent.cc`, from `tab_features.cc`). Found on the way:
+   (`present_as_user_agent.cc`, from `tab_features.cc`). Found on the way:
    - Each Mojo connection to `WebKitPlayerFactory` is its own
      `DocumentService`, and the renderer closes the one it made a CDM with
      once it has it: the CDMs belong to the document (`DocumentCdms`), not

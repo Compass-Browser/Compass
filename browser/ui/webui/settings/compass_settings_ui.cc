@@ -279,9 +279,11 @@ CompassSettingsUI::CompassSettingsUI(content::WebUI* web_ui)
   webui::SetupWebUIDataSource(source, kCompassSidebarResources,
                               IDR_COMPASS_SIDEBAR_SETTINGS_WINDOW_HTML);
   AddSidebarPakLocalizedStrings(source);
-  // General's "Play protected video with WebKit" (docs/design/webkit-player.md).
+  // General's "Play protected video with WebKit" (macOS,
+  // docs/design/webkit-player.md) or "with PlayReady" (Windows,
+  // docs/design/present-as-edge.md).
   source->AddBoolean("webkitPlayerAvailable",
-                     compass::webkit::IsFairPlayEnabled());
+                     compass::webkit::IsProtectedVideoSitesAvailable());
 
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
 }

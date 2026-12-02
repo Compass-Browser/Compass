@@ -16,10 +16,15 @@ namespace compass::webkit {
 
 bool IsSafariPage(blink::WebLocalFrame* frame) {
   // The user agent override the frame's navigation committed with: the
-  // tab's, which safari_user_agent.cc sets for WebKit player sites while
+  // tab's, which present_as_user_agent.cc sets for WebKit player sites while
   // the setting is on.
   return frame && IsFairPlayEnabled() && frame->Client() &&
          frame->Client()->UserAgentOverride().Utf8() == kSafariUserAgent;
+}
+
+bool IsEdgePage(blink::WebLocalFrame* frame) {
+  return frame && IsPresentAsEdgeEnabled() && frame->Client() &&
+         frame->Client()->UserAgentOverride().Utf8() == EdgeUserAgent();
 }
 
 void MaybeInjectSafariPage(blink::WebLocalFrame* frame) {

@@ -16,6 +16,12 @@ namespace compass::webkit {
 // "Play protected video with WebKit" is on.
 bool IsSafariPage(blink::WebLocalFrame* frame);
 
+// Whether `frame`'s page presents as Edge (Windows): its navigation committed
+// with EdgeUserAgent(), which the browser gives protected video sites there
+// (docs/design/present-as-edge.md). Edge's pages need no script of their
+// own: Edge is Chromium.
+bool IsEdgePage(blink::WebLocalFrame* frame);
+
 // Runs safari_page.js in `frame`'s main world if its page presents as
 // Safari (its navigation committed with kSafariUserAgent: a WebKit player
 // site): Safari's navigator.vendor and legacy EME. Called by

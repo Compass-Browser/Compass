@@ -22,6 +22,7 @@ component("common") {
   defines = [ "IS_COMPASS_WEBKIT_PLAYER_COMMON_IMPL" ]
   deps = [
     "//base",
+    "//base/version_info",
     "//url",
   ]
 }
@@ -89,13 +90,21 @@ action("player_page") {
 }
 
 source_set("browser") {
-  sources = []
+  # The Widevine failure report, on every platform with protected video
+  # sites (macOS and Windows; nothing binds it elsewhere).
+  sources = [
+    "browser/protected_video_host.cc",
+    "browser/protected_video_host.h",
+  ]
   public_deps = [ "//compass/media/webkit/public/mojom" ]
   deps = [
     ":common",
+    ":pref",
     "//base",
+    "//components/user_prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//url",
   ]
   if (is_mac) {
     sources += [
@@ -147,27 +156,34 @@ source_set("pref") {
   ]
 }
 
-# The Safari user agent on WebKit player sites, for upstream's tab features
-# (patches/chrome-browser-ui-tabs-BUILD.gn.patch).
-source_set("safari_user_agent") {
+# Safari's user agent on macOS's protected video sites, Edge's on Windows',
+# for upstream's tab features (patches/chrome-browser-ui-tabs-BUILD.gn.patch).
+source_set("present_as_user_agent") {
   sources = [
-    "browser/safari_user_agent.cc",
-    "browser/safari_user_agent.h",
+    "browser/present_as_user_agent.cc",
+    "browser/present_as_user_agent.h",
   ]
   deps = [
     ":common",
     ":pref",
     "//base",
+    "//components/embedder_support",
     "//content/public/browser",
     "//third_party/blink/public/common",
   ]
 }
 
-if (is_mac) {
+if (is_mac || is_win) {
   source_set("browser_tests") {
     testonly = true
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-    sources = [ "browser/webkit_player_browsertest.cc" ]
+    sources = [ "browser/protected_video_host_browsertest.cc" ]
+    if (is_mac) {
+      sources += [ "browser/webkit_player_browsertest.cc" ]
+    } else {
+      # Present as Edge (docs/design/present-as-edge.md).
+      sources += [ "browser/present_as_edge_browsertest.cc" ]
+    }
     deps = [
       ":browser",
       ":common",
@@ -182,6 +198,7 @@ if (is_mac) {
       "//components/prefs",
       "//content/public/browser",
       "//content/test:test_support",
+      "//mojo/public/cpp/bindings",
       "//net:test_support",
       "//testing/gtest",
     ]
@@ -192,14 +209,18 @@ if (is_mac) {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "browser/present_as_user_agent_unittest.cc",
     "browser/webkit_player_pref_unittest.cc",
     "renderer/webkit_mse_relay_unittest.cc",
     "renderer/webkit_url_demuxer_unittest.cc",
     "renderer/widevine_watch_unittest.cc",
   ]
   deps = [
+    ":common",
     ":pref",
+    ":present_as_user_agent",
     ":renderer",
+    "//base/version_info",
     "//compass/browser/prefs",
     "//components/prefs:test_support",
     "//base",
@@ -209,6 +230,7 @@ source_set("unit_tests") {
     "//mojo/public/cpp/bindings",
     "//testing/gmock",
     "//testing/gtest",
+    "//third_party/blink/public/common",
     "//ui/gfx/geometry",
     "//url",
   ]

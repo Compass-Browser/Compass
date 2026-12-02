@@ -22,7 +22,7 @@
 namespace compass::webkit {
 
 bool IsWebKitPlayerOn(content::BrowserContext* context) {
-  if (!IsFairPlayEnabled() || !context) {
+  if (!IsProtectedVideoSitesAvailable() || !context) {
     return false;
   }
   PrefService* prefs = user_prefs::UserPrefs::Get(context);
@@ -58,7 +58,8 @@ SiteMovedToWebKitCallback& SiteMovedCallback() {
 
 // What the site does without the user's choice.
 bool IsDefaultOn(const PrefService* prefs, const GURL& url) {
-  return IsBuiltInWebKitPlayerSite(url) || IsWebKitPlayerAutoSite(prefs, url);
+  return IsBuiltInProtectedVideoSite(url) ||
+         IsWebKitPlayerAutoSite(prefs, url);
 }
 
 std::optional<bool> UserChoice(const PrefService* prefs,

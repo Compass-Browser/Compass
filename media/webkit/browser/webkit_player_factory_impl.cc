@@ -20,11 +20,7 @@
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 #include "compass/media/webkit/common/webkit_player_features.h"
 #include "compass/ui/external_layer/mojom/external_layer_registry.mojom.h"
-#include "base/task/sequenced_task_runner.h"
-#include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/gpu_service_registry.h"
-#include "content/public/browser/navigation_controller.h"
-#include "content/public/browser/reload_type.h"
 #include "content/public/browser/document_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -219,57 +215,6 @@ void WebKitPlayerFactoryImpl::CreateCdm(CreateCdmCallback callback) {
   auto context = media::mojom::CdmContext::New();
   context->cdm_id = id;
   std::move(callback).Run(std::move(remote), std::move(context));
-}
-
-void WebKitPlayerFactoryImpl::OnWidevineFailure(
-    mojom::WidevineFailure failure) {
-  content::BrowserContext* context = render_frame_host().GetBrowserContext();
-  content::RenderFrameHost* main_frame =
-      render_frame_host().GetOutermostMainFrame();
-  // Not for a page in the back/forward cache or being prerendered.
-  if (!IsWebKitPlayerOn(context) || !main_frame->IsActive()) {
-    return;
-  }
-  WidevineFailure how = WidevineFailure::kNoLicence;
-  switch (failure) {
-    case mojom::WidevineFailure::kLicenceRefused:
-      how = WidevineFailure::kLicenceRefused;
-      break;
-    case mojom::WidevineFailure::kKeysRestricted:
-      how = WidevineFailure::kKeysRestricted;
-      break;
-    case mojom::WidevineFailure::kNoLicence:
-      how = WidevineFailure::kNoLicence;
-      break;
-  }
-  const GURL& url = main_frame->GetLastCommittedURL();
-  if (!MoveToWebKitPlayerAfterWidevineFailure(
-          user_prefs::UserPrefs::Get(context), url, how)) {
-    return;
-  }
-  VLOG(1) << "WebKit player: Widevine failed (" << failure << ") on "
-          << url.host() << ", moving the site to WebKit";
-  content::WebContents* web_contents =
-      content::WebContents::FromRenderFrameHost(main_frame);
-  if (!web_contents) {
-    return;
-  }
-  // From the next page the site presents as Safari, with FairPlay; not from
-  // inside this document's own call.
-  // A pill says so, with a way back (compass_toasts.cc).
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, base::BindOnce(
-                     [](base::WeakPtr<content::WebContents> web_contents,
-                        const GURL& url) {
-                       if (!web_contents) {
-                         return;
-                       }
-                       web_contents->GetController().Reload(
-                           content::ReloadType::NORMAL,
-                           /*check_for_repost=*/true);
-                       NotifySiteMovedToWebKit(web_contents.get(), url);
-                     },
-                     web_contents->GetWeakPtr(), url));
 }
 
 void WebKitPlayerFactoryImpl::OnPlayerGone(int id) {

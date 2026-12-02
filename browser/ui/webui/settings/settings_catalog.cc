@@ -89,7 +89,8 @@ constexpr CatalogPref kCatalog[] = {
      "Playing video goes into picture-in-picture when the window is left or "
      "covered."},
     {compass::prefs::kWebKitPlayerEnabled, Type::BOOLEAN, false,
-     "macOS: play protected video (FairPlay sites) with WebKit."},
+     "macOS: play protected video (FairPlay sites) with WebKit. Windows: "
+     "protected video sites present as Edge and use PlayReady."},
     {compass::prefs::kAutoHideTitleBar, Type::BOOLEAN, false,
      "Windows: hide the title bar's buttons until the pointer is at the top "
      "edge."},

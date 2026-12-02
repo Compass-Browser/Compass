@@ -8,6 +8,7 @@
 
 #include "base/functional/bind.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/toasts/api/toast_id.h"
@@ -71,7 +72,13 @@ void RegisterCompassToasts(ToastRegistry* registry) {
   registry->RegisterToast(
       ToastId::kCompassWebKitPlayer,
       ToastSpecification::Builder(vector_icons::kVideoLibraryIcon,
+#if BUILDFLAG(IS_WIN)
+                                  // Windows: Edge with PlayReady
+                                  // (docs/design/present-as-edge.md).
+                                  IDS_COMPASS_WEBKIT_PLAYER_TOAST_EDGE)
+#else
                                   IDS_COMPASS_WEBKIT_PLAYER_TOAST)
+#endif
           .AddActionButton(IDS_COMPASS_WEBKIT_PLAYER_TOAST_TURN_OFF,
                            base::BindRepeating(&TurnOffWebKitPlayer))
           .AddCloseButton()

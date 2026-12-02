@@ -1,12 +1,15 @@
 diff --git a/chrome/browser/chrome_browser_interface_binders.cc b/chrome/browser/chrome_browser_interface_binders.cc
-index 3a62cdaf365f4fb889522972160cf7d1aa49d210..52eb0c33077bb29791f24c21e70442ac4577d561 100644
+index 3a62cdaf365f4fb889522972160cf7d1aa49d210..996ebc4e432c9b45aca79fa246d3b511e320908f 100644
 --- a/chrome/browser/chrome_browser_interface_binders.cc
 +++ b/chrome/browser/chrome_browser_interface_binders.cc
-@@ -4,6 +4,11 @@
+@@ -4,6 +4,14 @@
  
  #include "chrome/browser/chrome_browser_interface_binders.h"
  
 +#include "build/build_config.h"
++#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
++#include "compass/media/webkit/browser/protected_video_host.h"
++#endif
 +#if BUILDFLAG(IS_MAC)
 +#include "compass/media/webkit/browser/webkit_player_factory_impl.h"
 +#endif
@@ -14,7 +17,7 @@ index 3a62cdaf365f4fb889522972160cf7d1aa49d210..52eb0c33077bb29791f24c21e70442ac
  #include <utility>
  
  #include "base/feature_list.h"
-@@ -578,6 +583,12 @@ void PopulateChromeFrameBinders(
+@@ -578,6 +586,18 @@ void PopulateChromeFrameBinders(
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_MAC)
    map->Add<blink::mojom::ShareService>(&ShareServiceImpl::Create);
  #endif
@@ -23,6 +26,12 @@ index 3a62cdaf365f4fb889522972160cf7d1aa49d210..52eb0c33077bb29791f24c21e70442ac
 +  // Compass: the WebKit player (docs/design/webkit-player.md).
 +  map->Add<compass::mojom::WebKitPlayerFactory>(
 +      &compass::webkit::WebKitPlayerFactoryImpl::Create);
++#endif
++#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
++  // Compass: protected video sites' Widevine failures
++  // (docs/design/webkit-player.md, docs/design/present-as-edge.md).
++  map->Add<compass::mojom::ProtectedVideoHost>(
++      &compass::webkit::BindProtectedVideoHost);
 +#endif
  #if BUILDFLAG(IS_ANDROID)
    map->Add<blink::mojom::ShareService>(

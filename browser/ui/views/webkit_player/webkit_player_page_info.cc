@@ -9,6 +9,7 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/controls/rich_controls_container_view.h"
@@ -38,6 +39,18 @@ namespace {
 
 constexpr int kIconSize = 20;
 
+// Windows' words name Edge and PlayReady (docs/design/present-as-edge.md);
+// macOS's, Safari, WebKit and FairPlay.
+#if BUILDFLAG(IS_WIN)
+constexpr int kTitle = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE_EDGE;
+constexpr int kOn = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON_EDGE;
+constexpr int kAuto = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO_EDGE;
+#else
+constexpr int kTitle = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE;
+constexpr int kOn = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON;
+constexpr int kAuto = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO;
+#endif
+
 // "Protected video with WebKit" with a switch, laid out as the popup's
 // permission rows (RichControlsContainerView): icon, title over a subtitle,
 // the control at the end. The site's next page presents as Safari, or stops.
@@ -55,7 +68,7 @@ class WebKitPlayerPageInfoRow : public views::View {
     row->SetIcon(ui::ImageModel::FromVectorIcon(vector_icons::kVideoLibraryIcon,
                                                 ui::kColorIcon, kIconSize));
     row->SetTitle(
-        l10n_util::GetStringUTF16(IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE));
+        l10n_util::GetStringUTF16(kTitle));
     subtitle_ = row->AddSecondaryLabel(std::u16string());
 
     auto toggle = std::make_unique<views::ToggleButton>(base::BindRepeating(
@@ -70,7 +83,7 @@ class WebKitPlayerPageInfoRow : public views::View {
                           0, 0));
     toggle_ = row->AddControl(std::move(toggle));
     toggle_->GetViewAccessibility().SetName(
-        l10n_util::GetStringUTF16(IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_TITLE));
+        l10n_util::GetStringUTF16(kTitle));
     Update();
   }
 
@@ -83,12 +96,11 @@ class WebKitPlayerPageInfoRow : public views::View {
   void Update() {
     const bool on = webkit::IsWebKitPlayerOnFor(prefs_, url_);
     toggle_->SetIsOn(on);
-    int text = on ? IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON
-                  : IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF;
+    int text = on ? kOn : IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF;
     // On by itself, after a Widevine failure.
-    if (on && !webkit::IsBuiltInWebKitPlayerSite(url_) &&
+    if (on && !webkit::IsBuiltInProtectedVideoSite(url_) &&
         webkit::IsWebKitPlayerAutoSite(prefs_, url_)) {
-      text = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO;
+      text = kAuto;
     }
     subtitle_->SetText(l10n_util::GetStringUTF16(text));
   }

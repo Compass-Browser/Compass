@@ -774,6 +774,7 @@
 <translation id="4740701082066782182">Ho un altro dispositivo</translation>
 <translation id="4741296449205955910">Quando non è collegato all’alimentazione</translation>
 <translation id="474217410105706308">Disattiva audio scheda</translation>
+<translation id="4754036480145023884">Su siti come Netflix e Prime Video, i video protetti usano PlayReady, integrato in Windows. Questi siti vedono Compass come Edge. Attivala o disattivala per un sito nelle sue informazioni.</translation>
 <translation id="4759238208242260848">Download</translation>
 <translation id="4760758944626280437">Salvate in questo profilo.</translation>
 <translation id="47632024659195113">Condividi “<ph name="NAME"/>”</translation>
@@ -972,6 +973,7 @@
 <translation id="5721659181579575326">Crea un link di invito</translation>
 <translation id="5736283693588084847">Rimuovi dai preferiti</translation>
 <translation id="5739458112391494395">Molto grande</translation>
+<translation id="5742286030884120121">Il sito vede Compass come Edge, con PlayReady. Ricarica per applicare</translation>
 <translation id="574392208103952083">Media</translation>
 <translation id="5744807623624245204">L’indirizzo del server di sincronizzazione Compass che gestisci tu o di uno di cui ti fidi. Tutti i dispositivi di una catena usano lo stesso.</translation>
 <translation id="5746851655311709027"><ph name="LABEL"/> (facoltativo)</translation>
@@ -1044,6 +1046,7 @@
 <translation id="6040143037577758943">Chiudi</translation>
 <translation id="6042308850641462728">Altro</translation>
 <translation id="6059925163896151826">Dispositivi USB</translation>
+<translation id="6061202470694320643">Widevine non ha funzionato qui, quindi il sito vede Compass come Edge, con PlayReady</translation>
 <translation id="6062405040252994646">Strumento</translation>
 <translation id="6081294991670879112">{COUNT, plural, =1 {1 account collegato} other {# account collegati}}</translation>
 <translation id="6085548537892887677">Accesso non riuscito</translation>
@@ -1114,6 +1117,7 @@
 <translation id="6406506848690869874">Sincronizzazione</translation>
 <translation id="6412931879992742813">Nuova finestra di navigazione in incognito</translation>
 <translation id="6417870346859949682">Aggiungi prima la tua chiave API di <ph name="PROVIDER"/>.</translation>
+<translation id="6419575390350987133">Qui i video protetti ora usano PlayReady</translation>
 <translation id="6435242903051271031">Impossibile raggiungere ChatGPT. Controlla la connessione.</translation>
 <translation id="6436894750169720831">Può raggiungere anche <ph name="HOSTS"/>, senza il tuo accesso.</translation>
 <translation id="6438234780621650381">Ripristina impostazioni</translation>
@@ -1224,6 +1228,7 @@
 <translation id="6870504851588943048">Impossibile caricare le note di rilascio. Controlla la connessione e riprova.</translation>
 <translation id="6871388638506828478">Nome di <ph name="PROFILE_NAME"/></translation>
 <translation id="6872211735032933248">Questo server non accetta inviti.</translation>
+<translation id="6873087965187634144">Riproduci i video protetti con PlayReady</translation>
 <translation id="6873245127876752897">Password, carte e indirizzi che Compass compila per te.</translation>
 <translation id="6883969978280973565">L’operazione sta richiedendo molto tempo. Riavvia Compass se la situazione non cambia.</translation>
 <translation id="6887268485115445315">In pausa: invia per continuare</translation>
@@ -1580,6 +1585,7 @@
 <translation id="8460932807646981183">Gestisci motori di ricerca e ricerca sui siti</translation>
 <translation id="8473813720773506490">La chiave del server, se ne richiede una. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai.</translation>
 <translation id="8477905688899519689">Mondo</translation>
+<translation id="8480278969520874264">Video protetti con PlayReady</translation>
 <translation id="8482923895804769934">Persone sul tuo server</translation>
 <translation id="8485495885322879324">L’AI ha usato gli strumenti troppo a lungo; chiedi di nuovo per continuare.</translation>
 <translation id="848600252204583786">Strumenti per sviluppare questo sito</translation>

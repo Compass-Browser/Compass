@@ -49,13 +49,24 @@ std::unique_ptr<media::CdmFactory> WrapCdmFactory(
     BindInterfaceCallback bind_interface);
 
 // Called by ChromeContentRendererClient::GetSupportedKeySystems()
-// (patches/chrome-renderer-chrome_content_renderer_client.cc.patch): on
-// WebKit player sites, com.apple.fps is added and Widevine taken out (as in
-// Safari; Apple's player takes Widevine whenever it's there).
+// (patches/chrome-renderer-chrome_content_renderer_client.cc.patch). macOS:
+// on WebKit player sites, com.apple.fps is added and Widevine taken out (as
+// in Safari; Apple's player takes Widevine whenever it's there). Windows:
+// on a page that presents as Edge (`edge_page`, IsEdgePage()), Widevine is
+// taken out while PlayReady is offered (docs/design/present-as-edge.md).
 // `bind_interface` is used before this returns.
 media::GetSupportedKeySystemsCB WrapKeySystemsCallback(
     media::GetSupportedKeySystemsCB callback,
-    base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface);
+    base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface,
+    bool edge_page);
+
+// Windows: whether this process was told PlayReady is offered (it has
+// hardware DRM to give).
+bool IsPlayReadyUsable();
+
+// Whether a site whose Widevine fails is worth moving to the protected video
+// sites: FairPlay on macOS, or PlayReady on this Windows machine.
+bool CanMoveAfterWidevineFailure();
 
 // The CDMs WebKitCdmFactory made, by id.
 void RegisterFairPlayCdm(const base::UnguessableToken& cdm_id);

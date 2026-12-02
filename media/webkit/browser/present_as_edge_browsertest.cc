@@ -1,0 +1,136 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Present as Edge on Windows (docs/design/present-as-edge.md).
+
+#include <string>
+
+#include "base/files/file_path.h"
+#include "base/path_service.h"
+#include "base/test/scoped_feature_list.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/media/webkit/browser/webkit_player_pref.h"
+#include "compass/media/webkit/common/webkit_player_features.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/browser/web_contents.h"
+#include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
+#include "net/dns/mock_host_resolver.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace compass::webkit {
+namespace {
+
+constexpr char kListed[] = "www.netflix.com";
+constexpr char kOther[] = "video.example.com";
+
+// Whether the page's brands (client hints) name Edge.
+constexpr char kEdgeBrand[] = R"(
+  !!navigator.userAgentData &&
+  navigator.userAgentData.brands.some(b => b.brand === 'Microsoft Edge'))";
+
+// What requestMediaKeySystemAccess() gives `key_system`: "ok" or the error.
+std::string AccessScript(const std::string& key_system) {
+  return "navigator.requestMediaKeySystemAccess('" + key_system +
+         R"(', [{initDataTypes: ['cenc'], videoCapabilities: [{contentType:
+             'video/mp4; codecs="avc1.640028"'}]}]).then(() => 'ok',
+             e => e.name))";
+}
+
+class PresentAsEdgeBrowserTest : public InProcessBrowserTest {
+ public:
+  PresentAsEdgeBrowserTest() {
+    features_.InitAndEnableFeature(kCompassPresentAsEdge);
+  }
+
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    host_resolver()->AddRule("*", "127.0.0.1");
+    base::FilePath root;
+    ASSERT_TRUE(base::PathService::Get(base::DIR_SRC_TEST_DATA_ROOT, &root));
+    site_.SetCertHostnames({kListed, kOther});
+    site_.ServeFilesFromDirectory(
+        root.AppendASCII("compass/media/webkit/test/data"));
+    ASSERT_TRUE(site_.Start());
+  }
+
+ protected:
+  content::WebContents* web_contents() {
+    return browser()->GetTabStripModel()->GetActiveWebContents();
+  }
+  PrefService* prefs() { return browser()->GetProfile()->GetPrefs(); }
+
+  void Open(const char* host) {
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                             site_.GetURL(host, "/mse.html")));
+  }
+  bool PresentsAsEdge() {
+    const std::string ua =
+        content::EvalJs(web_contents(), "navigator.userAgent").ExtractString();
+    const bool brand = content::EvalJs(web_contents(), kEdgeBrand).ExtractBool();
+    EXPECT_EQ(ua.find("Edg/") != std::string::npos, brand) << ua;
+    return brand;
+  }
+
+ private:
+  base::test::ScopedFeatureList features_;
+  net::EmbeddedTestServer site_{net::EmbeddedTestServer::TYPE_HTTPS};
+};
+
+// Listed sites get Edge's user agent and client hints; others stay
+// Compass, and going back to one takes Edge's away.
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, ListedSitesPresentAsEdge) {
+  Open(kListed);
+  EXPECT_TRUE(PresentsAsEdge());
+  EXPECT_EQ(content::EvalJs(web_contents(), "navigator.userAgent"),
+            EdgeUserAgent());
+  Open(kOther);
+  EXPECT_FALSE(PresentsAsEdge());
+}
+
+// The setting off: no site presents as Edge.
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, SettingOff) {
+  prefs()->SetBoolean(prefs::kWebKitPlayerEnabled, false);
+  Open(kListed);
+  EXPECT_FALSE(PresentsAsEdge());
+}
+
+// The site's switch, and a site moved after a Widevine failure.
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, SwitchAndMovedSites) {
+  const GURL other = GURL(std::string("https://") + kOther + "/");
+  ASSERT_TRUE(MoveToWebKitPlayerAfterWidevineFailure(
+      prefs(), other, WidevineFailure::kLicenceRefused));
+  Open(kOther);
+  EXPECT_TRUE(PresentsAsEdge());
+
+  SetWebKitPlayerFor(prefs(), GURL(std::string("https://") + kListed + "/"),
+                     false);
+  Open(kListed);
+  EXPECT_FALSE(PresentsAsEdge());
+}
+
+// Edge's pages lose Widevine only while PlayReady is offered (this machine
+// has hardware DRM); other pages keep it.
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, WidevineBesidePlayReady) {
+  Open(kListed);
+  const bool playready =
+      content::EvalJs(web_contents(),
+                      AccessScript("com.microsoft.playready.recommendation"))
+          .ExtractString() == "ok";
+  EXPECT_EQ(content::EvalJs(web_contents(), AccessScript("com.widevine.alpha")),
+            playready ? "NotSupportedError" : "ok")
+      << "PlayReady " << (playready ? "offered" : "not offered");
+  Open(kOther);
+  EXPECT_EQ(content::EvalJs(web_contents(), AccessScript("com.widevine.alpha")),
+            "ok");
+}
+
+}  // namespace
+}  // namespace compass::webkit

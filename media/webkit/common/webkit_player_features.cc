@@ -6,8 +6,10 @@
 
 #include <string_view>
 
+#include "base/version_info/version_info.h"
 #include "build/build_config.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "base/mac/mac_util.h"
@@ -17,6 +19,7 @@ namespace compass::webkit {
 
 BASE_FEATURE(kCompassWebKitPlayer, base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE(kCompassWebKitPlayerAllMse, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kCompassPresentAsEdge, base::FEATURE_ENABLED_BY_DEFAULT);
 
 namespace {
 
@@ -56,7 +59,66 @@ constexpr std::string_view kBuiltInSites[] = {
     "viaplay.com",
 };
 
+// Sites whose players pick PlayReady in Edge on Windows, and Widevine (which
+// needs Google's verification, VMP) elsewhere
+// (docs/design/present-as-edge.md).
+constexpr std::string_view kBuiltInEdgeSites[] = {
+    // Not checked by hand yet (needs a display with HDCP): each gives Edge
+    // PlayReady.
+    "netflix.com",
+    "primevideo.com",
+};
+
+// `url`'s host is one of `sites` or under one (https only).
+template <size_t N>
+bool IsListed(const GURL& url, const std::string_view (&sites)[N]) {
+  if (!url.SchemeIs(url::kHttpsScheme)) {
+    return false;
+  }
+  std::string_view host = url.host();
+  for (std::string_view site : sites) {
+    if (host == site || (host.ends_with(site) && host.size() > site.size() &&
+                         host[host.size() - site.size() - 1] == '.')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 }  // namespace
+
+bool IsPresentAsEdgeEnabled() {
+#if BUILDFLAG(IS_WIN)
+  return base::FeatureList::IsEnabled(kCompassPresentAsEdge);
+#else
+  return false;
+#endif
+}
+
+bool IsProtectedVideoSitesAvailable() {
+  return IsFairPlayEnabled() || IsPresentAsEdgeEnabled();
+}
+
+bool IsBuiltInEdgeSite(const GURL& url) {
+  return IsListed(url, kBuiltInEdgeSites);
+}
+
+bool IsBuiltInProtectedVideoSite(const GURL& url) {
+#if BUILDFLAG(IS_MAC)
+  return IsBuiltInWebKitPlayerSite(url);
+#elif BUILDFLAG(IS_WIN)
+  return IsBuiltInEdgeSite(url);
+#else
+  return false;
+#endif
+}
+
+std::string EdgeUserAgent() {
+  const std::string major = version_info::GetMajorVersionNumber();
+  return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+         "(KHTML, like Gecko) Chrome/" +
+         major + ".0.0.0 Safari/537.36 Edg/" + major + ".0.0.0";
+}
 
 bool IsFairPlayEnabled() {
 #if BUILDFLAG(IS_MAC)
@@ -84,17 +146,7 @@ bool IsWebKitPlayerEnabled() {
 }
 
 bool IsBuiltInWebKitPlayerSite(const GURL& url) {
-  if (!url.SchemeIs(url::kHttpsScheme)) {
-    return false;
-  }
-  std::string_view host = url.host();
-  for (std::string_view site : kBuiltInSites) {
-    if (host == site || (host.ends_with(site) && host.size() > site.size() &&
-                         host[host.size() - site.size() - 1] == '.')) {
-      return true;
-    }
-  }
-  return false;
+  return IsListed(url, kBuiltInSites);
 }
 
 }  // namespace compass::webkit

@@ -295,6 +295,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_DETAIL" desc="Explains the protected video setting. FairPlay is Apple's DRM; keep the name.">
     On sites such as Apple TV+ and Netflix, protected video plays with Safari's engine, so it can use FairPlay. These sites see Compass as Safari. Turn it on or off for a site in its site information.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_EDGE" desc="Setting (Windows): DRM-protected video on the sites that need it uses PlayReady, Microsoft's DRM built into Windows (keep the name).">
+    Play protected video with PlayReady
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_WEBKIT_PLAYER_DETAIL_EDGE" desc="Windows: explains the protected video setting. PlayReady is Microsoft's DRM, built into Windows; keep the name. Edge is Microsoft's browser.">
+    On sites such as Netflix and Prime Video, protected video uses PlayReady, which is built into Windows. These sites see Compass as Edge. Turn it on or off for a site in its site information.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PREFERRED_LANGUAGES" desc="Row that opens the list of languages the user reads, in order.">
     Preferred languages
   </message>

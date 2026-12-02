@@ -78,10 +78,12 @@ test("compass_browsertests") {
   if (is_mac || is_win || is_linux) {
     deps += [ "//compass/browser/translate:browser_tests" ]
   }
-  if (is_mac) {
-    # The WebKit player (docs/design/webkit-player.md).
+  if (is_mac || is_win) {
+    # The WebKit player (docs/design/webkit-player.md) and Present as Edge
+    # (docs/design/present-as-edge.md).
     deps += [ "//compass/media/webkit:browser_tests" ]
-
+  }
+  if (is_mac) {
     # Headless runs don't take the user's focus.
     sources = [ "test/headless_no_activation_mac.mm" ]
     frameworks = [ "AppKit.framework" ]

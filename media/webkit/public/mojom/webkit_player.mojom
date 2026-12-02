@@ -125,14 +125,19 @@ enum WidevineFailure {
   kNoLicence,
 };
 
+// Exposed by the browser to renderer frames on macOS and Windows, where
+// protected video sites present as Safari or Edge.
+interface ProtectedVideoHost {
+  // A Widevine session of this document failed on a site that isn't one:
+  // the site is added (prefs::kWebKitPlayerAutoSites) and its tab's page
+  // loaded again, presenting as Safari with FairPlay on macOS
+  // (docs/design/webkit-player.md, "Which videos"), as Edge with PlayReady
+  // on Windows (docs/design/present-as-edge.md).
+  OnWidevineFailure(WidevineFailure failure);
+};
+
 // Exposed by the browser to renderer frames.
 interface WebKitPlayerFactory {
-  // A Widevine session of this document failed on a site that doesn't play
-  // with WebKit: the site is moved to the WebKit player
-  // (prefs::kWebKitPlayerAutoSites) and its tab's page loaded again, as
-  // Safari, with FairPlay (docs/design/webkit-player.md, "Which videos").
-  OnWidevineFailure(WidevineFailure failure);
-
   // `overlay_plane_id` names the video-hole overlay the renderer paints;
   // null if no player could be made. With `cdm_id` (a CDM this document
   // made with CreateCdm()), the player plays in that CDM's WKWebView, with
