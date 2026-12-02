@@ -2,6 +2,30 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261202.2058",
+   "channel": "canary",
+   "date": "2026-12-02",
+   "chromium": "159.0.8154.34",
+   "lead": "God mode: one switch lets the AI use all of Compass's settings, features and extensions.",
+   "items": [
+    {
+     "title": "God mode",
+     "text": "A new switch at the top of the AI settings' \"What the AI can do\" turns on every other permission at once, without changing them: turn it off and your earlier choices are back. The AI can then read and change Compass's settings, and each change shows in the chat with an Undo button. The AI's own permissions are never among them.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Extensions",
+     "text": "In god mode the AI can list, install, turn on and off, reload and uninstall your extensions. It can also read their files, edit unpacked ones, and work with their background workers, pages and content scripts: their console, their network requests, and code it runs in them.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "Asking first",
+     "text": "Risky actions still ask, such as privacy settings, uninstalling, turning an extension on or running code in one. Now you can answer \"Don't ask again\", and the AI settings can forget those answers. Apps connected over MCP get the same tools, with Compass asking in a dialog.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261202.1624",
    "channel": "canary",
    "date": "2026-12-02",
@@ -1004,20 +1028,6 @@
      "title": "",
      "text": "Web pages follow the system's light or dark mode, not your space's.",
      "glyph": "sidebar"
-    }
-   ]
-  },
-  {
-   "version": "20261112.0852",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Tab in the command bar",
-     "text": "Takes the inline completion so you can keep typing; with no completion, it fills the field with the selected search suggestion.",
-     "glyph": "search"
     }
    ]
   }
