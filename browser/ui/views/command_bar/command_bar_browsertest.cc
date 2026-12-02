@@ -209,9 +209,13 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, PressOutsideCloses) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
   const gfx::Rect window = browser_view->GetWidget()->GetWindowBoundsInScreen();
 
-  // On the bar: it stays.
-  content::WebContents* page = bar()->web_contents_for_testing();
-  bar()->OnWindowPress(page->GetContainerBounds().CenterPoint());
+  // On the bar: it stays. The bubble's own bounds: the page's container
+  // bounds aren't in screen coordinates on macOS.
+  views::Widget* bubble = views::Widget::GetWidgetForNativeWindow(
+      bar()->web_contents_for_testing()->GetTopLevelNativeWindow());
+  ASSERT_TRUE(bubble);
+  ASSERT_NE(bubble, browser_view->GetWidget());
+  bar()->OnWindowPress(bubble->GetWindowBoundsInScreen().CenterPoint());
   base::RunLoop().RunUntilIdle();
   EXPECT_TRUE(bar()->IsShowing());
 
