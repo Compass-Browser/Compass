@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/extensions/browser_extension_window_controller.h b/chrome/browser/extensions/browser_extension_window_controller.h
+index 14e18855e2a87c3b3be80d6e417b1f0ccf9e66ea..3c32091710de2f818796f2a2561d834f2a30a54f 100644
+--- a/chrome/browser/extensions/browser_extension_window_controller.h
++++ b/chrome/browser/extensions/browser_extension_window_controller.h
+@@ -5,6 +5,7 @@
+ #ifndef CHROME_BROWSER_EXTENSIONS_BROWSER_EXTENSION_WINDOW_CONTROLLER_H_
+ #define CHROME_BROWSER_EXTENSIONS_BROWSER_EXTENSION_WINDOW_CONTROLLER_H_
+ 
++#include "base/functional/callback.h"
+ #include "base/memory/raw_ref.h"
+ #include "chrome/browser/extensions/window_controller.h"
+ #include "components/sessions/core/session_id.h"
+@@ -39,6 +40,14 @@ class BrowserExtensionWindowController : public WindowController {
+   static BrowserExtensionWindowController* From(
+       BrowserWindowInterface* browser_window_interface);
+ 
++  // Compass: windows extensions don't see, as if they weren't there: a
++  // window kept hidden and empty for profile switches (compass::
++  // WindowFeatures::standby()). Set once, by Compass's UI.
++  using HiddenWindowPredicate =
++      base::RepeatingCallback<bool(BrowserWindowInterface*)>;
++  static void SetCompassHiddenWindowPredicate(
++      HiddenWindowPredicate predicate);
++
+   // Sets the window's fullscreen state. `extension_url` provides the url
+   // associated with the extension (used by FullscreenController).
+ 

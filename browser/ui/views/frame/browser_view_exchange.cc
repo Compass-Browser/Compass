@@ -112,7 +112,11 @@ void BrowserViewExchange::Exchange(BrowserView& a, BrowserView& b) {
   }
   // As BrowserView::Show() does: the window the user was in shows |b|'s
   // browser now (the last used profile, new windows from the Dock).
+  // |a|'s browser hears it's no longer: a window swapped away is kept for a
+  // switch back (WindowFeatures::standby()), and still active to itself, it
+  // would ignore becoming active then.
   if (a_was_last_active) {
+    BrowserActiveStateManager::From(a.browser())->DidBecomeInactive();
     BrowserActiveStateManager::From(b.browser())->DidBecomeActive();
   }
 }

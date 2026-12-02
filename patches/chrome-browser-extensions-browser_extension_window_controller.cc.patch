@@ -1,0 +1,46 @@
+diff --git a/chrome/browser/extensions/browser_extension_window_controller.cc b/chrome/browser/extensions/browser_extension_window_controller.cc
+index 8fe2c2d477d8515094737e997633a11e9811f15f..eaa7c88a0bff163afede2dc589c9aa25ededf445 100644
+--- a/chrome/browser/extensions/browser_extension_window_controller.cc
++++ b/chrome/browser/extensions/browser_extension_window_controller.cc
+@@ -9,6 +9,7 @@
+ 
+ #include "base/check_deref.h"
+ #include "base/feature_list.h"
++#include "base/no_destructor.h"
+ #include "base/notimplemented.h"
+ #include "base/strings/stringprintf.h"
+ #include "chrome/browser/extensions/extension_tab_util.h"
+@@ -183,9 +184,33 @@ content::WebContents* BrowserExtensionWindowController::GetWebContentsAt(
+   return tab ? tab->GetContents() : nullptr;
+ }
+ 
++namespace {
++
++BrowserExtensionWindowController::HiddenWindowPredicate&
++CompassHiddenWindowPredicate() {
++  static base::NoDestructor<
++      BrowserExtensionWindowController::HiddenWindowPredicate>
++      predicate;
++  return *predicate;
++}
++
++}  // namespace
++
++// static
++void BrowserExtensionWindowController::SetCompassHiddenWindowPredicate(
++    HiddenWindowPredicate predicate) {
++  CompassHiddenWindowPredicate() = std::move(predicate);
++}
++
+ bool BrowserExtensionWindowController::IsVisibleToTabsAPIForExtension(
+     const Extension* extension,
+     bool allow_dev_tools_windows) const {
++  // Compass: an extension doesn't see a window kept hidden for profile
++  // switches.
++  if (extension && CompassHiddenWindowPredicate() &&
++      CompassHiddenWindowPredicate().Run(&*browser_)) {
++    return false;
++  }
+   // TODO(joelhockey): We are assuming that the caller is webui when |extension|
+   // is null and allowing access to all windows. It would be better if we could
+   // pass in mojom::ContextType or some way to detect caller type.

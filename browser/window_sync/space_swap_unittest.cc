@@ -366,6 +366,71 @@ TEST_F(SpaceSwapTest, SwappingBackBringsTheTabsBack) {
   EXPECT_THAT(other_home_->today_root()->children(), IsEmpty());
 }
 
+// The window a swap leaves is kept, empty, as its profile's standby window,
+// and the swap back takes it rather than building one: building a window was
+// most of a switch across profiles.
+TEST_F(SpaceSwapTest, SwappingBackReusesTheWindow) {
+  ListOther();
+  OpenTabs(browser(), {"a.test", "b.test"});
+  SpaceModel& home = list().active_space();
+  SpaceService* service = SpaceService::Get(profile());
+
+  BrowserWindowInterface* other =
+      SwitchWindowToSpace(browser(), other_profile_, *other_home_);
+  Settle();
+  ASSERT_TRUE(other);
+  WindowFeatures* features = WindowFeatures::From(browser());
+  EXPECT_TRUE(features->standby());
+  EXPECT_TRUE(features->swapped_away());
+  EXPECT_TRUE(browser()->GetTabStripModel()->empty());
+  EXPECT_EQ(service->standby_window(), browser());
+
+  const size_t windows = windows_.size();
+  BrowserWindowInterface* back = SwitchWindowToSpace(other, profile(), home);
+  Settle();
+  EXPECT_EQ(back, browser());
+  EXPECT_EQ(windows_.size(), windows);
+  EXPECT_FALSE(features->standby());
+  EXPECT_FALSE(features->swapped_away());
+  EXPECT_EQ(&features->space_model(), &home);
+  EXPECT_TRUE(features->has_tab_strip_bridge());
+  EXPECT_THAT(Hosts(back->GetTabStripModel()), ElementsAre("a.test", "b.test"));
+  EXPECT_EQ(service->standby_window(), nullptr);
+  // And the other profile's window is its standby now, for the next swap.
+  EXPECT_TRUE(WindowFeatures::From(other)->standby());
+  EXPECT_EQ(SpaceService::Get(other_profile_)->standby_window(), other);
+  EXPECT_EQ(SwitchWindowToSpace(back, other_profile_, *other_home_), other);
+  Settle();
+  EXPECT_EQ(windows_.size(), windows);
+}
+
+// Something other than a switch puts a tab in the standby window (an
+// extension, a link opened in the profile's last window): it becomes an
+// ordinary window of its profile, and the tab an entry of its space.
+TEST_F(SpaceSwapTest, StandbyWindowWakesWithATab) {
+  ListOther();
+  OpenTabs(browser(), {"a.test"});
+  SpaceModel& home = list().active_space();
+  ASSERT_TRUE(SwitchWindowToSpace(browser(), other_profile_, *other_home_));
+  Settle();
+  WindowFeatures* features = WindowFeatures::From(browser());
+  ASSERT_TRUE(features->standby());
+
+  AddTab(browser(), GURL("https://c.test/"));
+  // StandbyWatch (sidebar_swap.cc) does this in the browser.
+  features->WakeFromStandby();
+  Settle();
+  EXPECT_FALSE(features->standby());
+  EXPECT_FALSE(features->swapped_away());
+  EXPECT_EQ(SpaceService::Get(profile())->standby_window(), nullptr);
+  EXPECT_EQ(&features->space_model(), &home);
+  ASSERT_EQ(browser()->GetTabStripModel()->count(), 1);
+  SidebarNode* node = features->registry().GetNode(
+      browser()->GetTabStripModel()->GetTabAtIndex(0));
+  ASSERT_TRUE(node);
+  EXPECT_TRUE(home.Contains(node));
+}
+
 // Swapping back before the first swap's old window has left (its transition
 // waits for the new window to paint): the space's tabs are still in that
 // window, so the window swapped back to opens on the empty tab. When the old

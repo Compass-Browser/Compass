@@ -83,8 +83,12 @@ class WindowFeatures : public SpaceList::Observer {
   // and for good once the window swapped away.
   bool is_switching() const { return switching_ || swapped_away_; }
   // The window is swapping to another profile's space
-  // (SwitchWindowToSpace()): it's about to empty and close.
+  // (SwitchWindowToSpace()): it's about to empty and close, or to be kept as
+  // its profile's standby window.
   bool swapped_away() const { return swapped_away_; }
+  // Kept, empty and hidden, as its profile's standby window
+  // (SpaceService::standby_window()); still swapped_away().
+  bool standby() const { return standby_; }
   // False for a moment while the window switches spaces.
   bool has_tab_strip_bridge() const { return !!bridge_; }
   // Not for the parking window.
@@ -115,9 +119,17 @@ class WindowFeatures : public SpaceList::Observer {
   // swapping away; its page stops taking requests (OnSwappedAway()), and it
   // can't swap again. It shows its tabs until the new window has taken its
   // place. LeaveForSwap(): every tab leaves, favorites' too, as in step 6 of a
-  // switch, and the emptied window closes.
+  // switch, and the emptied window closes, unless its profile keeps it as
+  // the standby window.
   void BeginSwap();
   void LeaveForSwap();
+  // The standby window takes |space|'s side of a swap again, as a window just
+  // opened on it would (SwitchWindowToSpace()); EnterSpace() follows.
+  void ReturnFromStandby(SpaceModel& space);
+  // Something other than a switch used the standby window (a tab put in it,
+  // or it was shown): it becomes an ordinary window of its profile, on the
+  // space used last, with the tabs it was given.
+  void WakeFromStandby();
 
   // A swipe in the sidebar is pulling in |space|, |progress| (0 to 1) of the
   // way, before it switches; null ends it. SwitchToSpace() ends it too,
@@ -167,6 +179,7 @@ class WindowFeatures : public SpaceList::Observer {
   const bool outside_sidebar_;
   bool switching_ = false;
   bool swapped_away_ = false;
+  bool standby_ = false;
   // By ID: the space can be deleted mid-swipe.
   base::Uuid preview_space_id_;
   double preview_progress_ = 0;

@@ -51,10 +51,52 @@ The other profile's window is built as a real `Browser`, never shown. Then
 the two windows' `BrowserView`s **exchange native windows**
 (`compass::BrowserViewExchange`, `browser/ui/views/frame/`). The shown
 NSWindow gets the new profile's view; the old view lands in the hidden
-window, which empties and closes (`BeginSwap()`/`LeaveForSwap()`: its tabs
-go to a window showing the old space, else the old profile's parking
-window). Every `Browser`'s profile stays fixed, so none of the bookkeeping
-above changes.
+window, which empties (`BeginSwap()`/`LeaveForSwap()`: its tabs go to a
+window showing the old space, else the old profile's parking window) and
+stays as that profile's standby window (below), or closes. Every
+`Browser`'s profile stays fixed, so none of the bookkeeping above changes.
+
+### The standby window
+
+Building the other profile's window was most of a switch: about 55 of the
+50–86 ms a switch across profiles kept the browser's main thread busy, in
+the middle of the slide (a trace of real trackpad swipes, 2026-12-02). So
+the window a swap leaves isn't closed: emptied, still hidden, it's kept as
+its profile's **standby window** (`WindowFeatures::standby()`,
+`SpaceService::standby_window()`, at most one per profile), and the next
+swap to that profile takes it (`TakeStandbyWindow()`,
+`ReturnFromStandby()`) instead of building one; `EnterSpace()` and the
+exchange go on as for a new window. Back and forth, two windows trade places
+and nothing is built after the first switch.
+
+- It stays open while empty (`KeepWindowWithNoTabs()`), is still
+  `swapped_away()`, so Compass's window lookups skip it
+  (`IsUsableNormalWindow()`), and session restore drops it (no tabs).
+- Extensions don't see it: upstream's `BrowserExtensionWindowController::
+  IsVisibleToTabsAPIForExtension()` asks a predicate Compass sets
+  (`SetCompassHiddenWindowPredicate()`, patch), so `windows.getAll()`,
+  window ids and window events leave it out.
+- Upstream's own lookups can still pick it (the profile's last active
+  window, an extension's current window for `tabs.create()`). A tab put in
+  it, or showing it, wakes it (`StandbyWatch` in `sidebar_swap.cc`,
+  `WindowFeatures::WakeFromStandby()`): it becomes an ordinary window of its
+  profile on the space used last, loads its own sidebar page and shows, as
+  the new window those lookups would have opened.
+- Coming back, it takes the sidebar's current width
+  (`VerticalTabStripRegionView::SetCompassSidebarUncollapsedWidth()`,
+  patch): the region keeps its own copy, which a resize in the other
+  profile's window didn't reach. Its tints forget the swap's look, and its
+  swipe preview is cleared.
+- The leaving browser hears it's no longer active
+  (`BrowserActiveStateManager::DidBecomeInactive()`): still active to
+  itself, it ignored becoming active again, and the last used profile
+  stopped following the window.
+- Tab-modal dialogs of the leaving tabs close as they leave
+  (`ExchangeTransition::Finish()`): they closed with the window before.
+- It closes with the parking window (when the last window of every listed
+  profile closes), and when its profile leaves the switcher
+  (`SpaceService::OnUnlisted()`, which also closes an empty parking window),
+  so it never keeps a profile loaded.
 
 What ties a native window to its view, and how the exchange redoes it:
 
@@ -152,9 +194,14 @@ to its own (`SidebarHeader::ContinueFrom()`, called next to the tints'
 hand-over in `ExchangeTransition::Exchange()`): a profile with more
 extensions opens its extra row over the slide's 280 ms instead of pushing
 the page down at once, and its extensions and pinned actions fade in. In
-the page, a tree whose favorites differ from the ones shown fades the new
-tiles in and glides the space below them from where it was
-(`glideFavorites_()`).
+the page, a tree whose favorites differ from the ones shown replaces the
+tiles at once and glides the space below them from where it was
+(`glideFavorites_()`). The other profiles' favorite icons are loaded ahead,
+from the spaces' trees the previews fetch, at the URLs the tiles will ask
+for, and kept (`preloadFavoriteIcons_()`), so the new tiles show with their
+icons. Fading the tiles in left the row empty for a moment, with blank icons
+until they loaded, and crossfading two rows (tiles stretch to fill theirs)
+looked like tiles resizing (2026-12-02).
 
 ## Window sync
 
@@ -180,6 +227,12 @@ other profile's window is still built, hidden, and `BeginSwap()`/
 and keep-alive parts; its swap is superseded by D18.
 
 ## Tests
+
+The standby window: `SpaceSwapTest.SwappingBackReusesTheWindow`,
+`StandbyWindowWakesWithATab`; browser tests `CompassProfileSwitchBrowserTest.
+SwitchingBackReusesTheWindow` (the two windows trade places, nothing built),
+`StandbyWindowWakesWithATab` (a tab opened in it shows it with its own
+sidebar page).
 
 `CompassProfileSwitchBrowserTest` in
 `browser/ui/views/frame/profile_switch_browsertest.cc`, and tests in

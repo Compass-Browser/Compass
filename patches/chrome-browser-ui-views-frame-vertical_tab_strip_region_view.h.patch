@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-index 6abb5907caa39b6bf53e74d1189420f88c2d2d12..5424570361ca9616e9b1d3faa13ab14fea0e8913 100644
+index 6abb5907caa39b6bf53e74d1189420f88c2d2d12..5f55f208a5fbf38c9113741e873e84e636b574e7 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 @@ -50,6 +50,10 @@ class Separator;
@@ -13,7 +13,7 @@ index 6abb5907caa39b6bf53e74d1189420f88c2d2d12..5424570361ca9616e9b1d3faa13ab14f
  // Container for the vertical tabstrip and the other views sharing space with
  // it, excluding the caption buttons.
  class VerticalTabStripRegionView final
-@@ -83,6 +87,15 @@ class VerticalTabStripRegionView final
+@@ -83,6 +87,19 @@ class VerticalTabStripRegionView final
  
    bool IsPositionInWindowCaption(const gfx::Point& point) override;
  
@@ -25,11 +25,15 @@ index 6abb5907caa39b6bf53e74d1189420f88c2d2d12..5424570361ca9616e9b1d3faa13ab14f
 +  const tabs::TabData& GetTabData(const tabs::TabHandle& tab) override;
 +  // Compass: back to the default width (a double click on the resize area).
 +  void ResetCompassSidebarWidth();
++  // Compass: the width the sidebar takes uncollapsed, from another window: a
++  // window kept for profile switches comes back at the width the sidebar
++  // has now.
++  void SetCompassSidebarUncollapsedWidth(int width);
 +
    // These methods provide the toolbar height and exclusion width, before the
    // layout of this view, for use in calculating positioning of child views. If
    // an exclusion width is provided, nothing can be rendered within the
-@@ -228,6 +241,11 @@ class VerticalTabStripRegionView final
+@@ -228,6 +245,11 @@ class VerticalTabStripRegionView final
    double organizer_panel_show_percent_ = 0.0;
  
    raw_ptr<views::View> content_area_view_ = nullptr;

@@ -1557,6 +1557,20 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SwitchesSpaces) {
       base::test::RunUntil([&] { return !service->parking_window(); }));
 }
 
+// The normal windows, but a standby window (WindowFeatures::standby()): the
+// window a swap to another profile leaves is kept, hidden, for a swap back.
+int CountWindowsInUse() {
+  int normal = 0;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&](BrowserWindowInterface* window) {
+        WindowFeatures* features = WindowFeatures::From(window);
+        normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                  !(features && features->standby());
+        return true;
+      });
+  return normal;
+}
+
 // Switches |browser|'s window to its space at |index| (0 to 8) with the
 // keyboard shortcut. Returns whether the shortcut was taken.
 bool PressSpaceShortcut(views::View* browser_view, int index) {
@@ -1624,15 +1638,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
       [&] { return SpaceService::Get(profile)->parking_window(); }));
   BrowserWindowInterface* parking =
       SpaceService::Get(profile)->parking_window();
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    int normal = 0;
-    GlobalBrowserCollection::GetInstance()->ForEach(
-        [&](BrowserWindowInterface* window) {
-          normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
-          return true;
-        });
-    return normal == 1;
-  }));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return CountWindowsInUse() == 1; }));
   EXPECT_EQ(parking->GetTabStripModel()->GetWebContentsAt(0), one);
 
   // Ctrl+1 counts across profiles; the first profile's Home is first or
@@ -1704,16 +1711,10 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   EXPECT_EQ(widget->widget_delegate(),
             static_cast<views::WidgetDelegate*>(
                 BrowserView::GetBrowserViewForBrowser(swapped)));
-  // The old window empties into its parking window and closes.
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    int normal = 0;
-    GlobalBrowserCollection::GetInstance()->ForEach(
-        [&](BrowserWindowInterface* window) {
-          normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
-          return true;
-        });
-    return normal == 1;
-  }));
+  // The old window empties into its parking window, and stays, hidden, as
+  // its profile's standby window.
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return CountWindowsInUse() == 1; }));
   SetBrowser(swapped);
   BrowserWindowInterface* parking =
       SpaceService::Get(profile)->parking_window();
@@ -1754,15 +1755,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return back->GetWindow()->GetNativeWindow() == native; }));
   EXPECT_EQ(back->GetTabStripModel()->GetActiveWebContents(), one);
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    int normal = 0;
-    GlobalBrowserCollection::GetInstance()->ForEach(
-        [&](BrowserWindowInterface* window) {
-          normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
-          return true;
-        });
-    return normal == 1;
-  }));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return CountWindowsInUse() == 1; }));
 }
 
 // Switching between two profiles' spaces several times in a row, each switch
@@ -1801,15 +1795,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
           /*auto_expire=*/false, /*should_animate=*/false);
     }
   }
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    int normal = 0;
-    GlobalBrowserCollection::GetInstance()->ForEach(
-        [&](BrowserWindowInterface* window) {
-          normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
-          return true;
-        });
-    return normal == 1;
-  }));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return CountWindowsInUse() == 1; }));
   EXPECT_EQ(shown->GetProfile(), profile);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       shown, GURL("data:text/html,<title>After</title>")));
@@ -2124,7 +2111,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, StartupShowsTheFirstSpace) {
         [&](BrowserWindowInterface* window) {
           WindowFeatures* features = WindowFeatures::From(window);
           normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
-                    features && !features->is_parking_window();
+                    features && !features->is_parking_window() &&
+                    !features->standby();
           return true;
         });
     return normal == 1;

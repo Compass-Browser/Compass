@@ -296,6 +296,10 @@ export class CompassSidebarAppElement extends CrLitElement {
   private slideGhost_: HTMLElement|null = null;
   // A swipe that stopped short, going back.
   private settleAnimations_: Animation[] = [];
+  // Other profiles' favorite icons, loaded ahead by URL, so a switch to one
+  // of their spaces shows its tiles with their icons at once
+  // (preloadFavoriteIcons_()).
+  private favoriteIcons_: Map<string, HTMLImageElement> = new Map();
 
   override connectedCallback() {
     super.connectedCallback();
@@ -1283,6 +1287,7 @@ export class CompassSidebarAppElement extends CrLitElement {
             this.spaceTrees_.delete(space.id);
           }
           this.updatePreviews_();
+          this.preloadFavoriteIcons_();
         });
       }
     }, REFRESH_DELAY_MS);
@@ -1801,6 +1806,8 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.spaces_ = spaces;
     this.activeSpaceId_ = activeId;
     this.refreshPreviews_();
+    // The window's profile may have changed: which profiles are other ones.
+    this.preloadFavoriteIcons_();
   }
 
   // The window switched spaces. Unless a swipe slid the new space in
@@ -2272,17 +2279,53 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.browserProxy_.handler.treeShown();
   }
 
+  // Another profile's favorites (a switch to its space) take the old ones'
+  // place at once, their icons loaded ahead (preloadFavoriteIcons_()), and
+  // the space under them glides to its new place rather than jumping. They
+  // faded in from nothing, with blank icons until those loaded: the row went
+  // empty on every switch across profiles; crossfading two rows of tiles
+  // that stretch to fill them looked like tiles resizing.
   private glideFavorites_(oldStageTop: number) {
-    const options = {duration: SLIDE_MS, easing: EASE_OUT};
     const stage = this.getStage_();
     const shift = oldStageTop - stage.getBoundingClientRect().top;
     if (Math.abs(shift) >= 0.5) {
       stage.animate(
           [{transform: `translateY(${shift}px)`}, {transform: 'none'}],
-          options);
+          {duration: SLIDE_MS, easing: EASE_OUT});
     }
-    this.shadowRoot.querySelector<HTMLElement>('#favorites')
-        ?.animate([{opacity: 0}, {opacity: 1}], options);
+  }
+
+  // Loads the icons of other profiles' favorites, as the tiles will ask for
+  // them once the window shows one of their spaces, and keeps them, so they
+  // come from the page's memory cache, decoded. Only those of the spaces'
+  // trees fetched last.
+  private preloadFavoriteIcons_() {
+    const ownProfile = this.getProfileId_();
+    const wanted = new Set<string>();
+    for (const space of this.spaces_) {
+      const tree = this.spaceTrees_.get(space.id);
+      if (!tree || space.profileId === ownProfile) {
+        continue;
+      }
+      for (const node of tree.favorites.children) {
+        if (node.url) {
+          wanted.add(getFaviconUrl(node.url, 32, space.profileId));
+        }
+      }
+    }
+    for (const url of this.favoriteIcons_.keys()) {
+      if (!wanted.has(url)) {
+        this.favoriteIcons_.delete(url);
+      }
+    }
+    for (const url of wanted) {
+      if (!this.favoriteIcons_.has(url)) {
+        const icon = new Image();
+        icon.src = url;
+        icon.decode().catch(() => {});
+        this.favoriteIcons_.set(url, icon);
+      }
+    }
   }
 
   private onNodeAdded_(parentId: string, index: number, node: Node) {

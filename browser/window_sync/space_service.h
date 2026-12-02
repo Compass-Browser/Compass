@@ -93,8 +93,8 @@ class SpaceService : public base::SupportsUserData::Data,
   SidebarNode* GetLastActiveNode(SpaceModel& space);
   void SetLastActiveNode(const SpaceModel& space, const SidebarNode& node);
 
-  // The parking window, created on first use. Never shown. Once a switch has
-  // taken its last tab, upstream closes it, and the next one is a new window.
+  // The parking window, created on first use. Never shown. It stays open
+  // while empty (KeepWindowWithNoTabs()), until CloseParkingWindow().
   BrowserWindowInterface* GetOrCreateParkingWindow();
   // Null if there's none, or it's closing.
   BrowserWindowInterface* parking_window() const;
@@ -109,6 +109,30 @@ class SpaceService : public base::SupportsUserData::Data,
   void CloseParkingWindow();
 
   void SetParkingWindowFactoryForTesting(ParkingWindowFactory factory);
+
+  // The standby window: a normal window of this profile that swapped away to
+  // another profile's space (SwitchWindowToSpace()) and was kept, empty and
+  // hidden, so a switch back takes it instead of building a window, which
+  // cost about 55 ms of every switch across profiles. At most one per
+  // profile. Null if there's none, or it's closing.
+  BrowserWindowInterface* standby_window() const;
+  // Keeps |browser| as the standby window, unless there's one already.
+  // Returns whether it was kept.
+  bool OfferStandbyWindow(BrowserWindowInterface* browser);
+  // Hands over the standby window, which stops being one, or null.
+  BrowserWindowInterface* TakeStandbyWindow();
+  // Called by a window's WindowFeatures as it goes away, or stops being the
+  // standby window on its own (WindowFeatures::WakeFromStandby()).
+  void OnStandbyWindowGone(const BrowserWindowInterface* browser);
+  // Closes the standby window, with what nothing can switch to any more:
+  // when the parking window closes, or the profile leaves the switcher.
+  void CloseStandbyWindow();
+  // The profile left the switcher (SpaceDirectory::Unlist()): no window of
+  // another profile can switch to its spaces, so the windows kept for that
+  // close, which would otherwise keep the profile loaded: the standby window,
+  // and the parking window if empty (its own windows may still show what it
+  // holds).
+  void OnUnlisted();
 
   // Archives idle Today entries now (see ArchiveIdleTodayEntries()). Also
   // runs on its own, shortly after the file loads and then periodically.
@@ -166,6 +190,7 @@ class SpaceService : public base::SupportsUserData::Data,
   raw_ptr<BrowserWindowInterface> parking_window_ = nullptr;
   bool creating_parking_window_ = false;
   ParkingWindowFactory parking_window_factory_;
+  raw_ptr<BrowserWindowInterface> standby_window_ = nullptr;
 
   // It observes the spaces, and flushes when destroyed.
   std::unique_ptr<SidebarStore> store_;

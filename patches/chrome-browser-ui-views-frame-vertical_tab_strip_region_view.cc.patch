@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 6aab2644ff83c3301010734cc6d2797d8fbf671b..c1479f0be3f0a5990c5249d91bb2dc7bc1e39091 100644
+index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717f5a8f377 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -4,6 +4,9 @@
@@ -143,7 +143,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..c1479f0be3f0a5990c5249d91bb2dc7b
      return;
    }
    const auto motion =
-@@ -911,6 +963,47 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
+@@ -911,6 +963,56 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
    return BaseTabStripRegionView::RemoveTabStripView(view);
  }
  
@@ -153,6 +153,15 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..c1479f0be3f0a5990c5249d91bb2dc7b
 +  }
 +  OnResize(tabs::kVerticalTabStripDefaultUncollapsedWidth - width(),
 +           /*done_resizing=*/true);
++}
++
++void VerticalTabStripRegionView::SetCompassSidebarUncollapsedWidth(int width) {
++  if (target_collapse_state_.uncollapsed_width == width) {
++    return;
++  }
++  target_collapse_state_.uncollapsed_width = width;
++  state_controller_->SetUncollapsedWidth(width);
++  InvalidateLayout();
 +}
 +
 +void VerticalTabStripRegionView::InitializeTabStrip() {
@@ -191,7 +200,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..c1479f0be3f0a5990c5249d91bb2dc7b
  void VerticalTabStripRegionView::OnCollapseStateChanged(
      tabs::VerticalTabStripCollapseState state) {
    // Apply padding immediately at the start of the animation by including
-@@ -1071,7 +1164,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1071,7 +1173,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
      return;
    }
  

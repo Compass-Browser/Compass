@@ -31,12 +31,16 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/profile_destruction_waiter.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/window_sync/live_tab_registry.h"
 #include "components/constrained_window/constrained_window_views.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_contents.h"
@@ -66,6 +70,8 @@
 #include "compass/browser/window_sync/window_features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/base/page_transition_types.h"
+#include "ui/base/window_open_disposition.h"
 #include "ui/gfx/image/image.h"
 #include "ui/base/base_window.h"
 #include "ui/base/accelerators/accelerator.h"
@@ -98,11 +104,15 @@ CompassSidebarView* FindSidebar(views::View* view) {
   return FindDescendant<CompassSidebarView>(view);
 }
 
+// The normal windows, but a standby window (WindowFeatures::standby()): the
+// window a switch leaves is kept, hidden, for a switch back.
 int CountNormalWindows() {
   int normal = 0;
   GlobalBrowserCollection::GetInstance()->ForEach(
       [&](BrowserWindowInterface* window) {
-        normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL;
+        WindowFeatures* features = WindowFeatures::From(window);
+        normal += window->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                  !(features && features->standby());
         return true;
       });
   return normal;
@@ -224,6 +234,67 @@ VerticalTabStripRegionView* FindSidebarRegion(BrowserWindowInterface* browser) {
     }
   }
   return nullptr;
+}
+
+// The window a switch leaves is kept, hidden and empty, as its profile's
+// standby window, and the switch back takes it rather than building one:
+// building a window was most of a switch across profiles (a trace,
+// 2026-12-02). Back and forth, the two windows trade places.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       SwitchingBackReusesTheWindow) {
+  BrowserWindowInterface* first = browser();
+  BrowserWindowInterface* shown = SwitchToOther(first);
+  ASSERT_TRUE(shown);
+  EXPECT_TRUE(WindowFeatures::From(first)->standby());
+  EXPECT_EQ(SpaceService::Get(profile_)->standby_window(), first);
+  EXPECT_FALSE(BrowserView::GetBrowserViewForBrowser(first)
+                   ->GetWidget()
+                   ->IsVisible());
+  const size_t windows = GlobalBrowserCollection::GetInstance()->GetSize();
+
+  BrowserWindowInterface* back = SwitchBack(shown);
+  EXPECT_EQ(back, first);
+  EXPECT_FALSE(WindowFeatures::From(first)->standby());
+  EXPECT_EQ(&WindowFeatures::From(first)->space_model(), home_.get());
+  EXPECT_TRUE(WindowFeatures::From(shown)->standby());
+  EXPECT_EQ(SwitchToOther(back), shown);
+  EXPECT_EQ(SwitchBack(shown), first);
+  EXPECT_EQ(GlobalBrowserCollection::GetInstance()->GetSize(), windows);
+  EXPECT_EQ(widget(),
+            BrowserView::GetBrowserViewForBrowser(first)->GetWidget());
+}
+
+// A tab put in the standby window by something other than a switch (here as
+// an extension or a link opened in the profile's last window would) wakes
+// it: it shows as an ordinary window of its profile, with its own sidebar
+// page, and the tab joins its space.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       StandbyWindowWakesWithATab) {
+  BrowserWindowInterface* first = browser();
+  BrowserWindowInterface* shown = SwitchToOther(first);
+  ASSERT_TRUE(shown);
+  WindowFeatures* features = WindowFeatures::From(first);
+  ASSERT_TRUE(features->standby());
+
+  NavigateParams params(first, GURL("data:text/html,<title>Woken</title>"),
+                        ui::PAGE_TRANSITION_LINK);
+  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  Navigate(&params);
+  ASSERT_TRUE(base::test::RunUntil([&] { return !features->standby(); }));
+  BrowserView* view = BrowserView::GetBrowserViewForBrowser(first);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return view->GetWidget()->IsVisible(); }));
+  EXPECT_FALSE(features->swapped_away());
+  EXPECT_EQ(SpaceService::Get(profile_)->standby_window(), nullptr);
+  EXPECT_TRUE(FindSidebar(view)->GetWebContents());
+  ASSERT_EQ(first->GetTabStripModel()->count(), 1);
+  SidebarNode* node = features->registry().GetNode(
+      first->GetTabStripModel()->GetTabAtIndex(0));
+  ASSERT_TRUE(node);
+  EXPECT_TRUE(features->space_model().Contains(node));
+  // The window switched keeps its place.
+  EXPECT_EQ(widget(), BrowserView::GetBrowserViewForBrowser(shown)->GetWidget());
+  EXPECT_EQ(CountNormalWindows(), 2);
 }
 
 // The sidebar keeps its width across a switch to another profile's space:

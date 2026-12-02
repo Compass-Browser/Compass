@@ -519,6 +519,9 @@ void SidebarTint::OnViewIsDeleting(views::View* observed_view) {
 }
 
 void SidebarTint::OnSpaceSwitched() {
+  // A standby window back from a swap (WindowFeatures::ReturnFromStandby())
+  // shows its space again, not the one it swapped to.
+  swap_look_.reset();
   UpdateColor(/*animate=*/true);
   UpdateWindowTheme();
 }

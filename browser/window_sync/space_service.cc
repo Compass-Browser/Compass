@@ -18,6 +18,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+#include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "compass/browser/easels/easel_store.h"
@@ -226,6 +227,48 @@ void SpaceService::CloseParkingWindow() {
     parking->GetWindow()->Close();
   } else {
     parking->GetTabStripModel()->CloseAllTabs();
+  }
+}
+
+BrowserWindowInterface* SpaceService::standby_window() const {
+  return standby_window_ && !standby_window_->IsDeleteScheduled() &&
+                 !standby_window_->capabilities()->IsAttemptingToCloseBrowser()
+             ? standby_window_.get()
+             : nullptr;
+}
+
+bool SpaceService::OfferStandbyWindow(BrowserWindowInterface* browser) {
+  if (standby_window()) {
+    return false;
+  }
+  standby_window_ = browser;
+  return true;
+}
+
+BrowserWindowInterface* SpaceService::TakeStandbyWindow() {
+  BrowserWindowInterface* standby = standby_window();
+  standby_window_ = nullptr;
+  return standby;
+}
+
+void SpaceService::OnStandbyWindowGone(const BrowserWindowInterface* browser) {
+  if (standby_window_ == browser) {
+    standby_window_ = nullptr;
+  }
+}
+
+void SpaceService::CloseStandbyWindow() {
+  // Empty: kept open only as the standby window (KeepWindowWithNoTabs()).
+  if (BrowserWindowInterface* standby = TakeStandbyWindow()) {
+    standby->GetWindow()->Close();
+  }
+}
+
+void SpaceService::OnUnlisted() {
+  CloseStandbyWindow();
+  if (BrowserWindowInterface* parking = parking_window();
+      parking && parking->GetTabStripModel()->empty()) {
+    CloseParkingWindow();
   }
 }
 

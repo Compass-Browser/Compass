@@ -175,6 +175,7 @@ void SpaceDirectory::Unlist(Profile* profile) {
   }
   auto it = members_.find(profile->GetPath());
   if (it != members_.end() && it->second->service) {
+    it->second->service->OnUnlisted();
     for (const auto& space : it->second->service->space_list().spaces()) {
       if (!HasOtherSpaceWithId(*space)) {
         std::erase(order_, space->id());
