@@ -1083,6 +1083,7 @@ BrowserWindowInterface* SwitchWindowToSpace(BrowserWindowInterface* browser,
                                             Profile* profile,
                                             SpaceModel& space,
                                             bool reopen_last_entry) {
+  TRACE_EVENT0("browser", "Compass.SwitchWindowToSpace");
   WindowFeatures* features = WindowFeatures::From(browser);
   if (!features || features->is_parking_window() ||
       features->swapped_away() ||

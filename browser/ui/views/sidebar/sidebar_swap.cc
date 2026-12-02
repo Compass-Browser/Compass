@@ -15,6 +15,7 @@
 #include "base/scoped_observation.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "base/trace_event/trace_event.h"
 #include "chrome/browser/extensions/browser_extension_window_controller.h"
 #include "chrome/browser/lifetime/browser_shutdown.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -219,6 +220,7 @@ class ExchangeTransition : public content::WebContentsObserver,
   ~ExchangeTransition() override = default;
 
   void Start() {
+    TRACE_EVENT0("browser", "Compass.ExchangeTransition.Start");
     timeout_.Start(FROM_HERE, g_max_tree_wait,
                    base::BindOnce(&ExchangeTransition::Exchange,
                                   base::Unretained(this)));
@@ -351,6 +353,7 @@ class ExchangeTransition : public content::WebContentsObserver,
     if (exchanged_) {
       return;
     }
+    TRACE_EVENT0("browser", "Compass.ExchangeTransition.Exchange");
     exchanged_ = true;
     timeout_.Stop();
     Observe(nullptr);
@@ -424,6 +427,7 @@ class ExchangeTransition : public content::WebContentsObserver,
   }
 
   void Finish() {
+    TRACE_EVENT0("browser", "Compass.ExchangeTransition.Finish");
     // Tab-modal dialogs (JavaScript ones too) open in the leaving window
     // closed with it; it may stay now, hidden (WindowFeatures::standby()),
     // so they close as their tabs leave, which come back without them.

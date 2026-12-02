@@ -695,7 +695,10 @@ void SidebarTint::UpdateWindowTheme() {
   const std::optional<SkColor> user_color =
       keep_theme ? std::nullopt : GetSpaceTint(space.color());
   // Rebuilds the window's colors if the seed or the mode changed.
-  widget->SetUserColorOverride(user_color);
+  {
+    TRACE_EVENT0("browser", "Compass.SidebarTint.SetUserColorOverride");
+    widget->SetUserColorOverride(user_color);
+  }
   const std::optional<ui::ColorProviderKey> old_backdrop = backdrop_key_;
   backdrop_key_.reset();
   // Off the record stays dark.
@@ -716,6 +719,7 @@ void SidebarTint::UpdateWindowTheme() {
     if (mode) {
       key.color_mode = *mode;
     }
+    TRACE_EVENT0("browser", "Compass.SidebarTint.TextMode");
     const ui::ColorProvider* provider =
         ui::ColorProviderManager::Get().GetColorProviderFor(key);
     const ColorMode text =
@@ -725,7 +729,10 @@ void SidebarTint::UpdateWindowTheme() {
       text_mode = text;
     }
   }
-  widget->SetColorModeOverride(text_mode);
+  {
+    TRACE_EVENT0("browser", "Compass.SidebarTint.SetColorModeOverride");
+    widget->SetColorModeOverride(text_mode);
+  }
   // The backdrop's material in the window's mode.
   if (window_frame_ && translucent_) {
     SetWindowBackdrop(widget, true);

@@ -347,6 +347,7 @@ void SidebarPageHandler::StopObserving() {
 }
 
 void SidebarPageHandler::RequestTree() {
+  TRACE_EVENT0("browser", "Compass.SidebarPageHandler.RequestTree");
   SendSpaces();
   auto tree = sidebar::mojom::Tree::New();
   tree->favorites = ToMojo(*favorites().pinned_root());

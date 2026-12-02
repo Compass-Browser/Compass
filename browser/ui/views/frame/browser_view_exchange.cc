@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_active_state_manager/browser_active_state_manager.h"
@@ -52,6 +53,7 @@ std::vector<views::Widget*> GetChildWidgets(views::Widget& widget) {
 
 // static
 void BrowserViewExchange::Exchange(BrowserView& a, BrowserView& b) {
+  TRACE_EVENT0("browser", "Compass.BrowserViewExchange");
   BrowserWidget* widget_a = a.browser_widget_.get();
   BrowserWidget* widget_b = b.browser_widget_.get();
   const bool a_was_active = widget_a->IsActive();

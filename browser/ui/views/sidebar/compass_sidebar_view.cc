@@ -28,6 +28,7 @@
 #include "ui/compositor/layer.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "base/trace_event/trace_event.h"
 #include "cc/paint/paint_flags.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
@@ -250,6 +251,7 @@ void CompassSidebarView::LoadPage() {
 }
 
 void CompassSidebarView::TakePageFrom(CompassSidebarView& other) {
+  TRACE_EVENT0("browser", "Compass.TakePageFrom");
   if (std::unique_ptr<content::WebContents> contents = other.Detach()) {
     Detach();
     Attach(std::move(contents));

@@ -14,6 +14,7 @@
 #include "base/i18n/rtl.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/trace_event/trace_event.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -768,6 +769,7 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
 }
 
 void SidebarHeader::ContinueFrom(const SidebarHeader& old) {
+  TRACE_EVENT0("browser", "Compass.SidebarHeader.ContinueFrom");
   if (!gfx::Animation::ShouldRenderRichAnimation()) {
     return;
   }

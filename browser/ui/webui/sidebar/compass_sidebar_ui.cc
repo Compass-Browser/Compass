@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/trace_event/trace_event.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
 #include "chrome/browser/ui/webui/theme_source.h"
@@ -78,6 +79,7 @@ void CompassSidebarUI::CreatePageHandler(
 }
 
 void CompassSidebarUI::MaybeCreatePageHandler() {
+  TRACE_EVENT0("browser", "Compass.CompassSidebarUI.MaybeCreatePageHandler");
   BrowserWindowInterface* browser =
       webui::GetBrowserWindowInterface(web_ui()->GetWebContents());
   if (!browser) {
