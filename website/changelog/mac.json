@@ -2,6 +2,30 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261202.1624",
+   "channel": "canary",
+   "date": "2026-12-02",
+   "chromium": "159.0.8154.34",
+   "lead": "Your other profiles' spaces switch in about half the time.",
+   "items": [
+    {
+     "title": "Switching to another profile's space",
+     "text": "Compass keeps a hidden window ready for each of your other profiles instead of building one at every switch. A swipe, a click or Ctrl+1–9 to one of their spaces takes about half the time, the first switch included, and the space's color no longer stalls as the slide lands.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Favorites across profiles",
+     "text": "Another profile's favorites show at once with their icons, instead of fading in with blank icons.",
+     "glyph": "folder"
+    },
+    {
+     "title": "What's new",
+     "text": "The page's header has a drawing compass, the kind in Compass's logo, which draws a half circle.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
    "version": "20261201.2033",
    "channel": "stable",
    "date": "2026-12-01",
@@ -1054,30 +1078,6 @@
      "title": "",
      "text": "Claude's chat keeps its conversation when the panel is closed and opened again.",
      "glyph": "ai"
-    }
-   ]
-  },
-  {
-   "version": "20261111.1908",
-   "channel": "canary",
-   "date": "2026-11-11",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Chromium 157.",
-     "text": "",
-     "glyph": "sparkle"
-    },
-    {
-     "title": "Claude memory.",
-     "text": "Claude can save short facts about you (preferences, what you work on) and uses them in later chats. Each save shows in the chat with Undo, and Settings lists them to edit, delete or add, with switches to turn memory or saving off. Memories sync with your other devices.",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "New Live Folder has its own icon, a folder with a bolt, beside New Folder.",
-     "glyph": "folder"
     }
    ]
   }
