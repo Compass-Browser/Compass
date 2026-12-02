@@ -45,6 +45,14 @@ inline constexpr char kWebKitPlayerEnabled[] = "compass.webkit_player.enabled";
 // follow the built-in list (webkit_player_pref.h).
 inline constexpr char kWebKitPlayerSites[] = "compass.webkit_player.sites";
 
+// Sites moved to the WebKit player on their own: a Widevine session there
+// failed (licence refused, keys restricted, no licence within 10 seconds),
+// by registrable domain, each with the failure (webkit_player_pref.h,
+// MoveToWebKitPlayerAfterWidevineFailure()). The user's switch
+// (kWebKitPlayerSites) wins over them.
+inline constexpr char kWebKitPlayerAutoSites[] =
+    "compass.webkit_player.auto_sites";
+
 // Whether copying the page's link (Copy URL, the sidebar's Copy Link, and
 // Android's Copy URL) leaves out tracking parameters
 // (compass::RemoveTrackingParams(); docs/design/shortcuts.md "Clean

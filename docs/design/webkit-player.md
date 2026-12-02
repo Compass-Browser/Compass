@@ -104,10 +104,39 @@ renderer process                    browser process                  WebKit's pr
   registrable domain in `compass.webkit_player.sites` (only choices that
   differ from the list: true for a site that isn't listed, false for one
   that is). It applies from the site's next page, as the user agent does.
-  It's never "every DRM site" by default: offering FairPlay everywhere would
+  It's never "every DRM site" up front: offering FairPlay everywhere would
   move players that try it first (hls.js, Shaka, video.js) off Widevine on
   sites that work today, and Safari's user agent everywhere would change
   many sites.
+- **Any site whose Widevine fails** (2026-12-02) moves on its own. In the
+  renderer `WidevineWatch` (`media/webkit/renderer/widevine_watch.*`,
+  from `WebKitCdmFactory`) watches every Widevine CDM on pages that don't
+  present as Safari: the page's `update()` with the licence rejected (its
+  CDM is wrapped, `WatchedCdm`), a key `output-restricted` or
+  `internal-error` (no Verified Media Path, which Compass doesn't have),
+  no usable key 10 seconds after a session's licence request (the licence
+  server refused it, so the page had nothing to pass on), or a second
+  session in the frame that the page closed after its licence request and
+  before a usable key (`WidevineFrame`, across the frame's CDMs). Netflix
+  without VMP does the last: its server refuses, the page closes the
+  session without calling `update()` and starts over with a new CDM, five
+  times, then shows M7121-1957 (checked 2026-12-02, Netflix off the list
+  for the test: moved on its second try, the pill showed, and after
+  signing in again it played with FairPlay); one such session alone could
+  be a player's probe. Netflix signs the user out when a session made as
+  one browser comes back as another, so a moved site may ask to sign in
+  again once. The
+  first failure goes to the browser (`WebKitPlayerFactory.OnWidevineFailure()`),
+  which adds the site, by registrable domain, to
+  `compass.webkit_player.auto_sites` (with the failure) and reloads the
+  tab: the page comes back as Safari, with FairPlay, and a pill says so
+  ("Protected video here now plays with WebKit", **Turn Off**: the site's
+  switch off and the tab reloaded; `ToastId::kCompassWebKitPlayer`,
+  `compass_toasts.cc`, told through `SetSiteMovedToWebKitCallback()`,
+  only when the tab is the one shown). The user's switch
+  wins: a site turned off stays off, failures or not, and the popup says
+  when a site was moved this way. An iframe's player moves its top-level
+  site, whose page is the one that presents as Safari.
 - **The setting**, General › Protected video, "Play protected video with
   WebKit" (`compass.webkit_player.enabled`, on; macOS with the feature,
   which is on by default since 2026-11-30), turns it all off. The browser

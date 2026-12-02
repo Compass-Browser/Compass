@@ -17,6 +17,7 @@ class WebKitPlayerPrefTest : public testing::Test {
  protected:
   WebKitPlayerPrefTest() {
     prefs_.registry()->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
+    prefs_.registry()->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
   }
 
   TestingPrefServiceSimple prefs_;
@@ -56,6 +57,43 @@ TEST_F(WebKitPlayerPrefTest, SwitchOverridesTheList) {
   EXPECT_FALSE(IsWebKitPlayerOnFor(&prefs_, other));
   EXPECT_TRUE(IsWebKitPlayerOnFor(&prefs_, listed));
   EXPECT_TRUE(prefs_.GetDict(prefs::kWebKitPlayerSites).empty());
+}
+
+// A Widevine failure on a site that isn't listed moves the whole site, once;
+// the user's switch still wins.
+TEST_F(WebKitPlayerPrefTest, MovedAfterWidevineFailure) {
+  const GURL site("https://watch.example.com/film/1");
+  EXPECT_FALSE(IsWebKitPlayerOnFor(&prefs_, site));
+  EXPECT_TRUE(MoveToWebKitPlayerAfterWidevineFailure(
+      &prefs_, site, WidevineFailure::kKeysRestricted));
+  EXPECT_TRUE(IsWebKitPlayerOnFor(&prefs_, GURL("https://example.com/")));
+  EXPECT_TRUE(IsWebKitPlayerAutoSite(&prefs_, site));
+  EXPECT_EQ(*prefs_.GetDict(prefs::kWebKitPlayerAutoSites)
+                 .FindString("example.com"),
+            "keys-restricted");
+  // Already there: nothing to reload.
+  EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
+      &prefs_, site, WidevineFailure::kNoLicence));
+
+  // Turned off, it stays off, failures or not.
+  SetWebKitPlayerFor(&prefs_, site, false);
+  EXPECT_FALSE(IsWebKitPlayerOnFor(&prefs_, site));
+  EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
+      &prefs_, site, WidevineFailure::kLicenceRefused));
+  EXPECT_FALSE(IsWebKitPlayerOnFor(&prefs_, site));
+  // Back on: the user's choice is the default again, so not kept.
+  SetWebKitPlayerFor(&prefs_, site, true);
+  EXPECT_TRUE(IsWebKitPlayerOnFor(&prefs_, site));
+  EXPECT_TRUE(prefs_.GetDict(prefs::kWebKitPlayerSites).empty());
+}
+
+TEST_F(WebKitPlayerPrefTest, NotMovedWhenListedOrPlainHttp) {
+  EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
+      &prefs_, GURL("https://www.netflix.com/watch/1"),
+      WidevineFailure::kNoLicence));
+  EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
+      &prefs_, GURL("http://example.com/"), WidevineFailure::kNoLicence));
+  EXPECT_TRUE(prefs_.GetDict(prefs::kWebKitPlayerAutoSites).empty());
 }
 
 TEST_F(WebKitPlayerPrefTest, NotForPlainHttp) {

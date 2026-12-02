@@ -247,6 +247,11 @@ A wide toast shrinks to fit the card, as upstream's fits the window.
 - **Motion.** It drops 12 DIP into place (`kToastSlideOffset`, upstream's
   is 50) while growing from 92% toward its top trailing corner and fading
   in; it leaves the same way, upward. Upstream's timing stays.
+- **Compass's own.** `ToastId`s from 200 up (patched into upstream's
+  enum), registered for each window by
+  `compass::toasts::RegisterCompassToasts()` (`compass_toasts.cc`, called
+  at the end of `ToastService::RegisterToasts()`): for now the WebKit
+  player's (docs/design/webkit-player.md, "Which videos").
 - **Where.** `ToastView::GetBubbleBounds()` asks
   `compass::toasts::GetToastBounds()` first (patch); outside a browser
   window it gets an empty rect and places the toast as before. The

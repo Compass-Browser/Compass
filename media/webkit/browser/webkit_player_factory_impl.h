@@ -56,6 +56,7 @@ class WebKitPlayerFactoryImpl
                     CreatePlayerCallback callback) override;
   void IsWebKitPlayerSite(IsWebKitPlayerSiteCallback callback) override;
   void CreateCdm(CreateCdmCallback callback) override;
+  void OnWidevineFailure(mojom::WidevineFailure failure) override;
 
  private:
   ~WebKitPlayerFactoryImpl() override;

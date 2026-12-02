@@ -13,7 +13,15 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/browser/profiles/profile.h"
+#include "components/tabs/public/tab_interface.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/find_bar/find_bar.h"
+#include "compass/media/webkit/browser/webkit_player_pref.h"
+#include "components/prefs/pref_service.h"
+#include "ui/events/base_event_utils.h"
+#include "ui/views/controls/button/md_text_button.h"
+#include "ui/views/test/button_test_api.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/gfx/geometry/rect.h"
@@ -66,6 +74,27 @@ IN_PROC_BROWSER_TEST_F(ToastLookBrowserTest, UnderTheFindBar) {
   const gfx::Rect toast = ShowToast();
   EXPECT_GE(toast.y(), bar->GetBoundsInScreen().bottom() -
                            views::BubbleBorder::kShadowBlur);
+}
+
+// A site moved to WebKit after a Widevine failure gets Compass's pill, whose
+// "Turn Off" puts the site back on Widevine.
+IN_PROC_BROWSER_TEST_F(ToastLookBrowserTest, WebKitPlayerPill) {
+  const GURL site("https://video.example.com/film/1");
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  ASSERT_TRUE(webkit::MoveToWebKitPlayerAfterWidevineFailure(
+      prefs, site, webkit::WidevineFailure::kKeysRestricted));
+  webkit::NotifySiteMovedToWebKit(
+      browser()->GetActiveTabInterface()->GetContents(), site);
+  ASSERT_EQ(controller()->GetCurrentToastId(), ToastId::kCompassWebKitPlayer);
+
+  ::toasts::ToastView* view = controller()->GetToastViewForTesting();
+  ASSERT_TRUE(view && view->action_button_for_testing());
+  views::test::ButtonTestApi(view->action_button_for_testing())
+      .NotifyClick(ui::MouseEvent(ui::EventType::kMousePressed, gfx::Point(),
+                                  gfx::Point(), ui::EventTimeForNow(), 0, 0));
+  EXPECT_EQ(prefs->GetDict(prefs::kWebKitPlayerSites).FindBool("example.com"),
+            std::optional<bool>(false));
+  EXPECT_FALSE(webkit::IsWebKitPlayerOnFor(prefs, site));
 }
 
 }  // namespace

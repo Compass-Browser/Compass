@@ -13,6 +13,7 @@
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/controls/rich_controls_container_view.h"
 #include "compass/media/webkit/browser/webkit_player_pref.h"
+#include "compass/media/webkit/common/webkit_player_features.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/vector_icons/vector_icons.h"
@@ -82,9 +83,14 @@ class WebKitPlayerPageInfoRow : public views::View {
   void Update() {
     const bool on = webkit::IsWebKitPlayerOnFor(prefs_, url_);
     toggle_->SetIsOn(on);
-    subtitle_->SetText(l10n_util::GetStringUTF16(
-        on ? IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON
-           : IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF));
+    int text = on ? IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON
+                  : IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF;
+    // On by itself, after a Widevine failure.
+    if (on && !webkit::IsBuiltInWebKitPlayerSite(url_) &&
+        webkit::IsWebKitPlayerAutoSite(prefs_, url_)) {
+      text = IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO;
+    }
+    subtitle_->SetText(l10n_util::GetStringUTF16(text));
   }
 
   raw_ptr<PrefService> prefs_;

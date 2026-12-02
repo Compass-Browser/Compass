@@ -7,11 +7,14 @@
 
 #include <string>
 
+#include "base/functional/callback_forward.h"
+
 class GURL;
 class PrefService;
 
 namespace content {
 class BrowserContext;
+class WebContents;
 }
 
 namespace compass::webkit {
@@ -23,8 +26,9 @@ bool IsWebKitPlayerOn(content::BrowserContext* context);
 
 // Whether a page at `url` (a top-level page's) plays its protected video
 // with WebKit, presenting as Safari, in `context`: it's on there, and the
-// site is built in (IsBuiltInWebKitPlayerSite()) or the user turned it on
-// for the site, and not off (prefs::kWebKitPlayerSites).
+// site is built in (IsBuiltInWebKitPlayerSite()), moved there after a
+// Widevine failure (prefs::kWebKitPlayerAutoSites) or turned on by the user,
+// and not turned off by the user (prefs::kWebKitPlayerSites).
 bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url);
 
 // Whether the site's switch can be shown for a page at `url`: https.
@@ -32,8 +36,37 @@ bool CanChooseWebKitPlayerFor(const GURL& url);
 
 // The site's switch, as the site information popup shows it.
 bool IsWebKitPlayerOnFor(const PrefService* prefs, const GURL& url);
-// Sets it; a choice that's the built-in list's own isn't kept.
+// Sets it; a choice that's the site's default (built in, or moved after a
+// Widevine failure) isn't kept.
 void SetWebKitPlayerFor(PrefService* prefs, const GURL& url, bool on);
+
+// Whether the site is on because a Widevine session there failed (the
+// popup says so).
+bool IsWebKitPlayerAutoSite(const PrefService* prefs, const GURL& url);
+
+// How a Widevine session failed (mojom::WidevineFailure's values).
+enum class WidevineFailure {
+  kLicenceRefused,
+  kKeysRestricted,
+  kNoLicence,
+};
+
+// A Widevine session failed on a page at `url`: unless the site already
+// plays with WebKit or the user turned it off, it's added to
+// prefs::kWebKitPlayerAutoSites. Returns whether it was, so the page is
+// loaded again as Safari, with FairPlay.
+bool MoveToWebKitPlayerAfterWidevineFailure(PrefService* prefs,
+                                            const GURL& url,
+                                            WidevineFailure failure);
+
+// Told when a site was moved and `contents` loads it again as Safari: the
+// browser UI shows its pill (compass_toasts.cc), which this target can't
+// depend on.
+using SiteMovedToWebKitCallback =
+    base::RepeatingCallback<void(content::WebContents* contents,
+                                 const GURL& url)>;
+void SetSiteMovedToWebKitCallback(SiteMovedToWebKitCallback callback);
+void NotifySiteMovedToWebKit(content::WebContents* contents, const GURL& url);
 
 // What prefs::kWebKitPlayerSites keys `url`'s site by: its registrable
 // domain, or its host without one. Empty for what isn't https.

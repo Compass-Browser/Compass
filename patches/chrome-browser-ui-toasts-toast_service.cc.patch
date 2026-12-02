@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/toasts/toast_service.cc b/chrome/browser/ui/toasts/toast_service.cc
+index fbcae25566cf46409ebb358577586ae082b75a7a..9e4e5cb822b656f54987e8a1468d484bfd2c73db 100644
+--- a/chrome/browser/ui/toasts/toast_service.cc
++++ b/chrome/browser/ui/toasts/toast_service.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/toasts/toast_service.h"
+ 
++#include "compass/browser/ui/views/toast_look/compass_toasts.h"
++
+ #include <memory>
+ 
+ #include "base/feature_list.h"
+@@ -836,4 +838,7 @@ void ToastService::RegisterToasts() {
+                                   IDS_TAB_GROUP_FOCUS_EXITED_TOAST_BODY)
+           .AddGlobalScoped()
+           .Build());
++
++  // Compass's own toasts.
++  compass::toasts::RegisterCompassToasts(toast_registry_.get());
+ }  // RegisterToasts() end.

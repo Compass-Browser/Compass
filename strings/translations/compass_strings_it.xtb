@@ -708,6 +708,7 @@
 <translation id="4403562382301916395">L’AI legge e agisce in questa scheda</translation>
 <translation id="44137400475654851">Indirizza questo sito a uno spazio…</translation>
 <translation id="4419355662096054732">Cloudflare non ha concesso l’accesso a Compass. Riprova.</translation>
+<translation id="4419372260267062245">Widevine non ha funzionato qui, quindi il sito vede Compass come Safari, con FairPlay</translation>
 <translation id="4422785136492190364">Preferiti · <ph name="URL"/></translation>
 <translation id="4423850556153091468">Elimina <ph name="BOOST"/></translation>
 <translation id="4425340543530272269">Troppi tentativi di accesso. Riprova tra qualche minuto.</translation>
@@ -888,6 +889,7 @@
 <translation id="5255334428292855842">Le password salvate</translation>
 <translation id="526081135417232724">Avvio dell’accesso…</translation>
 <translation id="527605719918376753">Disattiva audio della scheda</translation>
+<translation id="5278100642662302145">Qui i video protetti ora vengono riprodotti con WebKit</translation>
 <translation id="5297206824372323988">Claude Code non si trova nel percorso impostato nelle impostazioni dell’AI in Compass.</translation>
 <translation id="5300589172476337783">Mostra</translation>
 <translation id="5313215542612761905">Creato dall’AI</translation>
@@ -1494,6 +1496,7 @@
 <translation id="8100066750428135993">Unisciti a “<ph name="NAME"/>”</translation>
 <translation id="810278524783785480">Ricerca sul web di “<ph name="QUERY"/>”</translation>
 <translation id="8103186246529958600">ChatGPT ha rifiutato l’accesso (<ph name="ERROR"/>).</translation>
+<translation id="8105368624971345109">Disattiva</translation>
 <translation id="8106024110623051095">Chatta con l’AI</translation>
 <translation id="8111142250381622108">Integrato</translation>
 <translation id="8114748585010498570">Questo plug-in non esiste.</translation>

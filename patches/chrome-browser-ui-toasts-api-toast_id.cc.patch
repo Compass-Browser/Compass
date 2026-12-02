@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/toasts/api/toast_id.cc b/chrome/browser/ui/toasts/api/toast_id.cc
+index 7ee44dc5d3402ed627ed56963ed7e51b99359e4c..4407a1a99229d5c8872120476b6ffd067ecb48c0 100644
+--- a/chrome/browser/ui/toasts/api/toast_id.cc
++++ b/chrome/browser/ui/toasts/api/toast_id.cc
+@@ -139,6 +139,8 @@ std::string_view GetToastName(ToastId toast_id) {
+       return "TtcInactivityTimeout";
+     case ToastId::kGlic:
+       return "Glic";
++    case ToastId::kCompassWebKitPlayer:
++      return "CompassWebKitPlayer";
+   }
+ 
+   NOTREACHED();

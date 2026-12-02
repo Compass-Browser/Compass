@@ -142,6 +142,7 @@ source_set("ui") {
     "views/tab_switcher/tab_switcher.h",
     "views/tab_switcher/tab_switcher_view.cc",
     "views/tab_switcher/tab_switcher_view.h",
+    "views/toast_look/compass_toasts.cc",
     "views/toast_look/toast_look.cc",
     "webui/arc_import/compass_arc_import_ui.cc",
     "webui/arc_import/compass_arc_import_ui.h",
@@ -613,7 +614,10 @@ source_set("page_info_hooks") {
 # Where upstream's toasts go and how they come in (see
 # patches/chrome-browser-ui-toasts-toast_view.cc.patch); defined in :ui.
 source_set("toast_look_hooks") {
-  public = [ "views/toast_look/toast_look.h" ]
+  public = [
+    "views/toast_look/compass_toasts.h",
+    "views/toast_look/toast_look.h",
+  ]
 }
 
 source_set("unit_tests") {
@@ -754,6 +758,7 @@ source_set("browser_tests") {
     "//compass/browser/downloads_folder",
     "//compass/browser/live_folders",
     "//compass/browser/prefs",
+    "//compass/media/webkit:pref",
     "//compass/browser/shortcuts",
     "//compass/browser/sidebar",
     "//compass/browser/sync",

@@ -56,6 +56,8 @@ source_set("renderer") {
     "renderer/webkit_renderer_hooks.h",
     "renderer/webkit_url_demuxer.cc",
     "renderer/webkit_url_demuxer.h",
+    "renderer/widevine_watch.cc",
+    "renderer/widevine_watch.h",
   ]
   public_deps = [ "//compass/media/webkit/public/mojom" ]
   deps = [
@@ -110,6 +112,7 @@ source_set("browser") {
       ":player_page",
       ":pref",
       "//compass/ui/external_layer",
+      "//components/user_prefs",
       "//compass/ui/external_layer/mojom",
       "//media",
       "//media/mojo/mojom",
@@ -192,6 +195,7 @@ source_set("unit_tests") {
     "browser/webkit_player_pref_unittest.cc",
     "renderer/webkit_mse_relay_unittest.cc",
     "renderer/webkit_url_demuxer_unittest.cc",
+    "renderer/widevine_watch_unittest.cc",
   ]
   deps = [
     ":pref",

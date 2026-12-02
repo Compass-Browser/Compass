@@ -4,6 +4,10 @@
 
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 
+#include <optional>
+
+#include "base/functional/callback.h"
+#include "base/no_destructor.h"
 #include "base/values.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/media/webkit/common/webkit_player_features.h"
@@ -45,18 +49,78 @@ std::string WebKitPlayerSiteKey(const GURL& url) {
   return domain.empty() ? std::string(url.host()) : domain;
 }
 
+namespace {
+
+SiteMovedToWebKitCallback& SiteMovedCallback() {
+  static base::NoDestructor<SiteMovedToWebKitCallback> callback;
+  return *callback;
+}
+
+// What the site does without the user's choice.
+bool IsDefaultOn(const PrefService* prefs, const GURL& url) {
+  return IsBuiltInWebKitPlayerSite(url) || IsWebKitPlayerAutoSite(prefs, url);
+}
+
+std::optional<bool> UserChoice(const PrefService* prefs,
+                               const std::string& key) {
+  if (!prefs) {
+    return std::nullopt;
+  }
+  return prefs->GetDict(compass::prefs::kWebKitPlayerSites).FindBool(key);
+}
+
+const char* FailureName(WidevineFailure failure) {
+  switch (failure) {
+    case WidevineFailure::kLicenceRefused:
+      return "licence-refused";
+    case WidevineFailure::kKeysRestricted:
+      return "keys-restricted";
+    case WidevineFailure::kNoLicence:
+      return "no-licence";
+  }
+  return "";
+}
+
+}  // namespace
+
 bool IsWebKitPlayerOnFor(const PrefService* prefs, const GURL& url) {
   const std::string key = WebKitPlayerSiteKey(url);
   if (key.empty()) {
     return false;
   }
-  if (prefs) {
-    if (std::optional<bool> choice =
-            prefs->GetDict(compass::prefs::kWebKitPlayerSites).FindBool(key)) {
-      return *choice;
-    }
+  if (std::optional<bool> choice = UserChoice(prefs, key)) {
+    return *choice;
   }
-  return IsBuiltInWebKitPlayerSite(url);
+  return IsDefaultOn(prefs, url);
+}
+
+void SetSiteMovedToWebKitCallback(SiteMovedToWebKitCallback callback) {
+  SiteMovedCallback() = std::move(callback);
+}
+
+void NotifySiteMovedToWebKit(content::WebContents* contents, const GURL& url) {
+  if (SiteMovedCallback()) {
+    SiteMovedCallback().Run(contents, url);
+  }
+}
+
+bool IsWebKitPlayerAutoSite(const PrefService* prefs, const GURL& url) {
+  const std::string key = WebKitPlayerSiteKey(url);
+  return prefs && !key.empty() &&
+         prefs->GetDict(compass::prefs::kWebKitPlayerAutoSites).contains(key);
+}
+
+bool MoveToWebKitPlayerAfterWidevineFailure(PrefService* prefs,
+                                            const GURL& url,
+                                            WidevineFailure failure) {
+  const std::string key = WebKitPlayerSiteKey(url);
+  if (!prefs || key.empty() || IsWebKitPlayerOnFor(prefs, url) ||
+      UserChoice(prefs, key).has_value()) {
+    return false;
+  }
+  ScopedDictPrefUpdate update(prefs, compass::prefs::kWebKitPlayerAutoSites);
+  update->Set(key, FailureName(failure));
+  return true;
 }
 
 void SetWebKitPlayerFor(PrefService* prefs, const GURL& url, bool on) {
@@ -65,7 +129,7 @@ void SetWebKitPlayerFor(PrefService* prefs, const GURL& url, bool on) {
     return;
   }
   ScopedDictPrefUpdate update(prefs, compass::prefs::kWebKitPlayerSites);
-  if (on == IsBuiltInWebKitPlayerSite(url)) {
+  if (on == IsDefaultOn(prefs, url)) {
     update->Remove(key);
   } else {
     update->Set(key, on);

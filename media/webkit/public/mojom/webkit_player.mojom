@@ -113,8 +113,26 @@ interface WebKitPlayerClient {
   OnEncrypted(string init_data_type, array<uint8> init_data);
 };
 
+// How a Widevine session failed (WidevineWatch in the renderer).
+enum WidevineFailure {
+  // The page's update() with the licence was rejected.
+  kLicenceRefused,
+  // A key came back output-restricted or with an internal error (no
+  // Verified Media Path, HDCP).
+  kKeysRestricted,
+  // No usable key 10 seconds after the licence request (the licence server
+  // refused it, so the page never passed one on).
+  kNoLicence,
+};
+
 // Exposed by the browser to renderer frames.
 interface WebKitPlayerFactory {
+  // A Widevine session of this document failed on a site that doesn't play
+  // with WebKit: the site is moved to the WebKit player
+  // (prefs::kWebKitPlayerAutoSites) and its tab's page loaded again, as
+  // Safari, with FairPlay (docs/design/webkit-player.md, "Which videos").
+  OnWidevineFailure(WidevineFailure failure);
+
   // `overlay_plane_id` names the video-hole overlay the renderer paints;
   // null if no player could be made. With `cdm_id` (a CDM this document
   // made with CreateCdm()), the player plays in that CDM's WKWebView, with

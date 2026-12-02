@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/toasts/api/toast_id.h b/chrome/browser/ui/toasts/api/toast_id.h
+index a5391757e171bf1fe437ced97fd13df269fb0156..cfe88e366ea4bc712c65861daf42beb8c019767c 100644
+--- a/chrome/browser/ui/toasts/api/toast_id.h
++++ b/chrome/browser/ui/toasts/api/toast_id.h
+@@ -87,7 +87,10 @@ enum class ToastId {
+   kEnterpriseCopyFailClosed = 64,
+   kTtcInactivityTimeout = 65,
+   kGlic = 66,
+-  kMaxValue = kGlic,
++  // Compass's own toasts (compass/browser/ui/views/toast_look/
++  // compass_toasts.h), well past upstream's.
++  kCompassWebKitPlayer = 200,
++  kMaxValue = kCompassWebKitPlayer,
+ };
+ // LINT.ThenChange(/tools/metrics/histograms/metadata/toasts/enums.xml:ToastId)
+ 

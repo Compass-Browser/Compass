@@ -85,6 +85,15 @@
   <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_ON" desc="Under the protected video row in the site information popup, when it&#x27;s on: the site sees the browser as Safari and its video uses FairPlay (Apple&#x27;s DRM; keep the name). The change applies to the next page loaded.">
     The site sees Compass as Safari, with FairPlay. Reload to apply
   </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_AUTO" desc="Under the protected video row in the site information popup, when Compass turned it on by itself because the site&#x27;s video failed with Widevine (Google&#x27;s DRM; keep the name): the site now sees the browser as Safari and its video uses FairPlay (Apple&#x27;s DRM; keep the name).">
+    Widevine failed here, so the site sees Compass as Safari, with FairPlay
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_TOAST" desc="A short notice (toast) shown as Compass reloads a page by itself because the site&#x27;s protected video failed with Google&#x27;s DRM: from now on the site&#x27;s protected video plays with WebKit (Apple&#x27;s web engine; keep the name), presenting as Safari.">
+    Protected video here now plays with WebKit
+  </message>
+  <message name="IDS_COMPASS_WEBKIT_PLAYER_TOAST_TURN_OFF" desc="The button on the notice that the site&#x27;s protected video now plays with WebKit: undoes it for the site and reloads the page.">
+    Turn Off
+  </message>
   <message name="IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF" desc="Under the protected video row in the site information popup, when it&#x27;s off: when to turn it on.">
     For video that won&#x27;t play, or not in HD
   </message>

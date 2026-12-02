@@ -18,6 +18,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kPipOnLeavingWindow, true);
   registry->RegisterBooleanPref(prefs::kWebKitPlayerEnabled, true);
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
+  registry->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   // On for local development servers until the user takes them off
   // (docs/design/dev-mode.md, "The sites").

@@ -8,10 +8,13 @@
 #include <memory>
 
 #include "base/functional/callback.h"
+#include "base/memory/scoped_refptr.h"
 #include "media/base/cdm_factory.h"
 #include "mojo/public/cpp/bindings/generic_pending_receiver.h"
 
 namespace compass::webkit {
+
+class WidevineFrame;
 
 // The frame's CDM factory, with com.apple.fps added: a media::MojoCdm for a
 // WebKitCdm in the browser (docs/design/webkit-player.md, "Keys: a proxy
@@ -39,6 +42,8 @@ class WebKitCdmFactory : public media::CdmFactory {
  private:
   const std::unique_ptr<media::CdmFactory> other_;
   const BindInterfaceCallback bind_interface_;
+  // The frame's Widevine failures, across its CDMs (widevine_watch.h).
+  scoped_refptr<WidevineFrame> widevine_frame_;
 };
 
 }  // namespace compass::webkit
