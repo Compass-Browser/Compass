@@ -7,20 +7,28 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/memory/scoped_refptr.h"
 #include "base/run_loop.h"
 #include "base/test/test_future.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/webui/chrome_web_ui_controller_factory.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "compass/browser/whats_new/whats_new_notes.h"
+#include "components/favicon_base/favicon_types.h"
+#include "components/grit/components_scaled_resources.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "net/http/http_status_code.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/resource/resource_bundle.h"
+#include "ui/base/resource/resource_scale_factor.h"
+#include "url/gurl.h"
 
 // The release notes behind the "Compass updated" card and compass://whats-new:
 // docs/design/whats-new.md.
@@ -186,6 +194,24 @@ IN_PROC_BROWSER_TEST_F(WhatsNewBrowserTest, PageWhenTheFetchFails) {
   base::test::TestFuture<std::optional<WhatsNew::Notes>> again;
   whats_new->GetNotes(again.GetCallback());
   EXPECT_FALSE(again.Get());
+}
+
+// The page's icon (tab, sidebar, history) is Compass's logo, not the NTP icon
+// of upstream's page on the same host
+// (chrome-browser-ui-webui-chrome_web_ui_controller_factory.cc.patch).
+IN_PROC_BROWSER_TEST_F(WhatsNewBrowserTest, FaviconIsCompasssLogo) {
+  using Results = std::vector<favicon_base::FaviconRawBitmapResult>;
+  base::test::TestFuture<const Results&> future;
+  ChromeWebUIControllerFactory::GetInstance()->GetFaviconForURL(
+      browser()->GetProfile(), GURL("chrome://whats-new/"), {16},
+      future.GetCallback());
+  const Results& results = future.Get();
+  ASSERT_EQ(1u, results.size());
+  scoped_refptr<base::RefCountedMemory> logo =
+      ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytesForScale(
+          IDR_PRODUCT_FAVICON, ui::k100Percent);
+  ASSERT_TRUE(logo);
+  EXPECT_TRUE(results[0].bitmap_data->Equals(logo));
 }
 
 }  // namespace

@@ -815,6 +815,11 @@
       "CompassSidebarBrowserTest.ListsTabs"
     ]
   },
+  "patches/chrome-browser-ui-webui-chrome_web_ui_controller_factory.cc.patch": {
+    "tests": [
+      "WhatsNewBrowserTest.FaviconIsCompasssLogo"
+    ]
+  },
   "patches/chrome-browser-ui-webui-downloads-BUILD.gn.patch": "build",
   "patches/chrome-browser-ui-webui-downloads-downloads_ui.cc.patch": {
     "tests": [

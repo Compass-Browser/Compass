@@ -62,10 +62,14 @@ source_set("browser_tests") {
     "//chrome/browser:browser_process",
     "//chrome/test:test_support",
     "//compass/browser/updates:hooks",
+    "//components/favicon_base",
     "//components/prefs",
+    "//components/resources",
     "//content/test:test_support",
     "//services/network:test_support",
     "//services/network/public/cpp",
     "//testing/gtest",
+    "//ui/base",
+    "//url",
   ]
 }

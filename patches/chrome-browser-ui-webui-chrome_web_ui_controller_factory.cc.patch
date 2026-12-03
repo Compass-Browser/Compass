@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+index 07fcf83b08c4d5ceeec59a562d499396c15d7752..7bf40f23b9a27c1339f5e0560292ca861dae7e02 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+@@ -448,7 +448,10 @@ ChromeWebUIControllerFactory::GetFaviconResourceBytes(
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+   if (page_url.host() == chrome::kChromeUIWhatsNewHost) {
+-    return WhatsNewUI::GetFaviconResourceBytes(scale_factor);
++    // Compass: compass://whats-new is Compass's page (//compass/browser/ui/
++    // webui/whats_new), so Compass's logo rather than Chrome's NTP icon.
++    return ui::ResourceBundle::GetSharedInstance()
++        .LoadDataResourceBytesForScale(IDR_PRODUCT_FAVICON, scale_factor);
+   }
+ #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+ 
