@@ -498,6 +498,15 @@ it without stopping its animator, and the next frame fails
 - The permission chip in the location bar never shows; prompts are
   bubbles under site info, and quiet prompts are icons in the pill.
 
+## Placement
+
+The bar opens a quarter of the way down, at least 48 from the top, centered
+on the page beside the sidebar (the contents container) by default. General
+› Appearance › **Center the command bar on** (`compass.command_bar.centering`,
+`prefs::CommandBarCentering`, a profile pref) can center it on the whole
+window instead, sidebar included, which puts it in the screen's middle when
+the window fills it (#12). `CommandBar::Show()` reads it each time it opens.
+
 ## Toolbar actions in site info
 
 Status: desktop, 29 November 2026. Asked for by users who want the sidebar

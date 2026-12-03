@@ -12,10 +12,12 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/app_menu_sync.h"
 #include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/views/tab_switcher/tab_switcher.h"
 #include "chrome/browser/platform_util.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
@@ -26,6 +28,7 @@
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/generated_resources.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "compass/browser/ui/webui/command_bar/command_bar_page_handler.h"
@@ -116,16 +119,10 @@ void CommandBar::Show(Mode mode) {
     return;
   }
 
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
-  if (!browser_view) {
+  if (!BrowserView::GetBrowserViewForBrowser(browser_)) {
     return;
   }
-  const gfx::Rect content =
-      browser_view->contents_container()->GetBoundsInScreen();
-  const gfx::Rect anchor(content.CenterPoint().x(),
-                         content.y() + std::max(kMinTopOffset,
-                                                content.height() / 4),
-                         0, 0);
+  const gfx::Rect anchor(GetAnchorPoint(), gfx::Size());
 
   WebUIContentsWrapper* contents = GetOrCreateContents();
   auto bubble = std::make_unique<WebUIBubbleDialogView>(
@@ -159,6 +156,25 @@ void CommandBar::Show(Mode mode) {
     handler->Open(mode_, text_);
   }
   // Otherwise the page is still loading; OnPageHandlerCreated() opens it.
+}
+
+gfx::Point CommandBar::GetAnchorPoint() const {
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
+  if (!browser_view) {
+    return gfx::Point();
+  }
+  // Centered on the page, or on the whole window, sidebar included, as the
+  // user chose (prefs::kCommandBarCentering).
+  const bool on_window =
+      browser_->GetProfile()->GetPrefs()->GetInteger(
+          prefs::kCommandBarCentering) ==
+      static_cast<int>(prefs::CommandBarCentering::kWindow);
+  const gfx::Rect content =
+      on_window ? browser_view->GetBoundsInScreen()
+                : browser_view->contents_container()->GetBoundsInScreen();
+  return gfx::Point(content.CenterPoint().x(),
+                    content.y() +
+                        std::max(kMinTopOffset, content.height() / 4));
 }
 
 void CommandBar::Close() {

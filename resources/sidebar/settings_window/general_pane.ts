@@ -32,6 +32,8 @@ export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
 export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';
+// compass::prefs::CommandBarCentering.
+export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 
 export type GeneralView = 'main'|'engines'|'languages'|'fonts';
 
@@ -71,6 +73,7 @@ const ALL_PREFS = [
   PREF_PIP_ON_LEAVING_WINDOW,
   PREF_AUTO_HIDE_TITLE_BAR,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
+  PREF_COMMAND_BAR_CENTERING,
   ...FONT_PREFS.map(f => f.pref),
 ];
 

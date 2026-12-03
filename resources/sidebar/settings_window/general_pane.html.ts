@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
@@ -239,6 +239,30 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
+    <div class="row control-row" data-row="commandBarCentering">
+      <span class="tile" data-color="blue">
+        <compass-settings-icon name="search"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneCommandBarCentering')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneCommandBarCenteringDetail')}
+        </span>
+      </span>
+      <select class="popup" aria-label="${i18n('generalPaneCommandBarCentering')}"
+          data-pref="${PREF_COMMAND_BAR_CENTERING}"
+          ?disabled="${this.isEnforced_(PREF_COMMAND_BAR_CENTERING)}"
+          @change="${this.onNumberSelectChange_}">
+        <option value="0" ?selected="${
+            this.getNumber_(PREF_COMMAND_BAR_CENTERING) === 0}">
+          ${i18n('generalPaneCommandBarCenteringPage')}
+        </option>
+        <option value="1" ?selected="${
+            this.getNumber_(PREF_COMMAND_BAR_CENTERING) === 1}">
+          ${i18n('generalPaneCommandBarCenteringWindow')}
+        </option>
+      </select>
+    </div>
     <label class="row control-row" data-row="toolbarActionsInSiteInfo">
       <span class="tile" data-color="orange">
         <compass-settings-icon name="extension"></compass-settings-icon>

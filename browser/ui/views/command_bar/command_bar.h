@@ -13,6 +13,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "compass/browser/ui/webui/command_bar/command_bar.mojom.h"
+#include "ui/gfx/geometry/point.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "ui/events/event_observer.h"
 #include "ui/views/widget/widget.h"
@@ -77,6 +78,11 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
 
   // The page's contents; null before Show() or Preload().
   content::WebContents* web_contents_for_testing();
+
+  // Where the bubble's top center goes, in screen coordinates: on the page
+  // or the whole window (prefs::kCommandBarCentering). The bubble moves from
+  // it only to stay on screen.
+  gfx::Point GetAnchorPoint() const;
 
   // views::WidgetObserver, for the bubble's widget and the window's:
   void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override;

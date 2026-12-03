@@ -28,6 +28,9 @@
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/views/widget/widget.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
+#include "chrome/browser/profiles/profile.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/empty_tab.h"
@@ -204,6 +207,27 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, SpaceShortcutSwitches) {
 // A press elsewhere in the window closes the bar even when the bubble never
 // got the activation (shown while the window was still coming forward), and
 // one on the bar doesn't.
+// Centered on the page by default, or on the whole window, sidebar
+// included, as the user chooses (prefs::kCommandBarCentering, #12). The
+// anchor, not the bubble: a test screen can be too narrow for the bubble to
+// be centered without leaving it.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, CentersOnThePageOrTheWindow) {
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  const gfx::Rect window = browser_view->GetBoundsInScreen();
+  const gfx::Rect page =
+      browser_view->contents_container()->GetBoundsInScreen();
+  // They differ by the sidebar, so the test tells them apart.
+  ASSERT_NE(window.CenterPoint().x(), page.CenterPoint().x());
+
+  EXPECT_EQ(bar()->GetAnchorPoint().x(), page.CenterPoint().x());
+  browser()->GetProfile()->GetPrefs()->SetInteger(
+      prefs::kCommandBarCentering,
+      static_cast<int>(prefs::CommandBarCentering::kWindow));
+  EXPECT_EQ(bar()->GetAnchorPoint().x(), window.CenterPoint().x());
+  // It still opens.
+  ASSERT_TRUE(OpenWith(IDC_NEW_TAB));
+}
+
 IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, PressOutsideCloses) {
   ASSERT_TRUE(OpenWith(IDC_NEW_TAB));
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());

@@ -55,6 +55,7 @@
 <translation id="1239905499208563226">Cookie e monitoraggio</translation>
 <translation id="1241131978124823237">Se l’opzione è attiva, può fare richieste a <ph name="SITE"/> a nome tuo, per ciò che la pagina non mostra (o quando la scheda non è caricata).</translation>
 <translation id="124580507225612819">Attiva · Si è verificato un problema</translation>
+<translation id="1253405944762976311">La pagina</translation>
 <translation id="1256073422845836036">Download della lingua per la traduzione (<ph name="LANGUAGE"/>): <ph name="RECEIVED"/> di <ph name="TOTAL"/> MB</translation>
 <translation id="1259544288255557806">Leggi il file dell’estensione <ph name="PATH"/></translation>
 <translation id="1272079795634619415">Interrompi</translation>
@@ -463,6 +464,7 @@
 <translation id="3088771486248127518">La sincronizzazione è già configurata.</translation>
 <translation id="3093004810561729002">Qualcuno</translation>
 <translation id="3094768441198570165">Una chiave API OpenAI di platform.openai.com, oppure accedi con ChatGPT qui sopra. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene.</translation>
+<translation id="3095225658779956586">La pagina accanto alla barra laterale, o l’intera finestra.</translation>
 <translation id="3107366022726261753">Libro</translation>
 <translation id="3115949235686460402">Easel</translation>
 <translation id="313179547346657895">Altri client: esegui <ph name="BEGIN_CODE"/><ph name="END_CODE"/> come server MCP stdio.</translation>
@@ -761,6 +763,7 @@
 <translation id="4665403550665100211">Persona</translation>
 <translation id="4670064810192446073">Realtà virtuale</translation>
 <translation id="4671242348783847064">Invia dopo questa risposta</translation>
+<translation id="4683660442250386782">L’intera finestra</translation>
 <translation id="4692623383562244444">Motori di ricerca</translation>
 <translation id="4699172675775169585">Immagini e file memorizzati nella cache</translation>
 <translation id="4700803878546696529">Claude è sovraccarico (529). Riprova tra un momento.</translation>
@@ -788,6 +791,7 @@
 <translation id="4803904249820541235">Trova nella pagina</translation>
 <translation id="4807098396393229769">Nome sulla carta</translation>
 <translation id="4813345808229079766">Connessione</translation>
+<translation id="4815324687385288264">Centra la barra dei comandi su</translation>
 <translation id="4815539145331199907">L’AI ha scelto di non rispondere.</translation>
 <translation id="4824107345395684639">cookie, cronologia, password, estensioni e impostazioni</translation>
 <translation id="4824929031358279553">Accedi per continuare a sincronizzare</translation>

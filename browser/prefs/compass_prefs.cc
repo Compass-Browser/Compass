@@ -29,6 +29,9 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kCtrlTabRecent, true);
   registry->RegisterBooleanPref(prefs::kAutoHideTitleBar, false);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
+  registry->RegisterIntegerPref(
+      prefs::kCommandBarCentering,
+      static_cast<int>(prefs::CommandBarCentering::kPage));
   registry->RegisterDictionaryPref(prefs::kTabPreviewPlugins);
   claude::prefs::RegisterProfilePrefs(registry);
   // Sharing: "Your name for sharing" (compass::rooms::kDisplayNamePref,

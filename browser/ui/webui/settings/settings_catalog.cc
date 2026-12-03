@@ -97,6 +97,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},
+    {compass::prefs::kCommandBarCentering, Type::INTEGER, false,
+     "What the command bar is centered on: 0 the page beside the sidebar, 1 "
+     "the whole window."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,

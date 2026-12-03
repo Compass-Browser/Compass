@@ -83,6 +83,16 @@ inline constexpr char kCtrlTabRecent[] = "compass.tabs.ctrl_tab_recent";
 inline constexpr char kToolbarActionsInSiteInfo[] =
     "compass.sidebar.toolbar_actions_in_site_info";
 
+// What the command bar centers itself on (#12; docs/design/command-bar.md,
+// "Placement"): CommandBarCentering. Default the page.
+inline constexpr char kCommandBarCentering[] = "compass.command_bar.centering";
+enum class CommandBarCentering {
+  // The page, beside the sidebar.
+  kPage = 0,
+  // The whole window, sidebar included.
+  kWindow = 1,
+};
+
 // Windows: whether the caption buttons (minimize, maximize, close) hide until
 // the pointer is at the window's top edge, so the page goes up to the frame's
 // top (compass::TitleBarAutoHide; docs/design/window-frame.md, "Auto-hiding

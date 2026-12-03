@@ -150,6 +150,11 @@ export const PANES: Pane[] = [
           keywords: 'drm fairplay netflix apple tv video safari webkit'
         }] : []),
         {
+          id: 'commandBarCentering',
+          label: i18n('generalPaneCommandBarCentering'),
+          keywords: 'command bar search center middle window page position'
+        },
+        {
           id: 'toolbarActionsInSiteInfo',
           label: i18n('generalPaneToolbarActionsInSiteInfo'),
           keywords: 'extensions downloads toolbar compact site info'
