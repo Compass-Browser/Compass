@@ -15,10 +15,12 @@
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/json/json_reader.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "base/time/time.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser.h"
@@ -113,6 +115,7 @@ class ClaudeGodBrowserTest : public InProcessBrowserTest {
       "name": "Godly", "version": "1", "manifest_version": 3,
       "background": {"service_worker": "sw.js"},
       "permissions": ["storage"],
+      "host_permissions": ["http://127.0.0.1/*"],
       "content_scripts": [{"matches": ["<all_urls>"], "js": ["content.js"],
                            "run_at": "document_start"}]
     })"));
@@ -296,6 +299,115 @@ IN_PROC_BROWSER_TEST_F(ClaudeGodBrowserTest, ExtensionsFilesAndCode) {
   EXPECT_EQ(asked_.size(), before + 2);
   EXPECT_FALSE(extensions::ExtensionRegistry::Get(browser()->GetProfile())
                    ->GetInstalledExtension(id));
+}
+
+// Installs come from the Web Store; what's refused is refused before any
+// download.
+IN_PROC_BROWSER_TEST_F(ClaudeGodBrowserTest, InstallRefusesBadIdsAndDuplicates) {
+  EXPECT_TRUE(Run("install_extension",
+                  R"({"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})")
+                  .is_error);
+  prefs()->SetBoolean(prefs::kGodMode, true);
+
+  for (const char* bad : {"", "not-an-id", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+                          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}) {
+    ToolResult result =
+        Run("install_extension", std::string(R"({"id": ")") + bad + "\"}");
+    EXPECT_TRUE(result.is_error) << bad;
+    EXPECT_THAT(Text(result), HasSubstr("isn't an extension id")) << bad;
+  }
+
+  const extensions::Extension* extension = LoadExtension();
+  ASSERT_TRUE(extension);
+  ToolResult again =
+      Run("install_extension", "{\"id\": \"" + extension->id() + "\"}");
+  EXPECT_TRUE(again.is_error);
+  EXPECT_THAT(Text(again), HasSubstr("installed already"));
+  EXPECT_TRUE(asked_.empty());
+}
+
+// A reload reads the folder again: a change made outside shows.
+IN_PROC_BROWSER_TEST_F(ClaudeGodBrowserTest, ReloadReadsTheFolderAgain) {
+  prefs()->SetBoolean(prefs::kGodMode, true);
+  const extensions::Extension* extension = LoadExtension();
+  ASSERT_TRUE(extension);
+  const std::string id = extension->id();
+
+  ToolResult unknown =
+      Run("reload_extension", R"({"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})");
+  EXPECT_TRUE(unknown.is_error);
+  EXPECT_THAT(Text(unknown), HasSubstr("No extension has the id"));
+
+  {
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    ASSERT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("manifest.json"),
+                                R"({
+      "name": "Godlier", "version": "2", "manifest_version": 3,
+      "background": {"service_worker": "sw.js"}
+    })"));
+  }
+  ToolResult reloaded = Run("reload_extension", "{\"id\": \"" + id + "\"}");
+  ASSERT_FALSE(reloaded.is_error) << Text(reloaded);
+  EXPECT_EQ(Text(reloaded), "Reloaded Godly.");
+  EXPECT_TRUE(asked_.empty());
+
+  auto* registry = extensions::ExtensionRegistry::Get(browser()->GetProfile());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    const extensions::Extension* now =
+        registry->enabled_extensions().GetByID(id);
+    return now && now->name() == "Godlier";
+  }));
+  EXPECT_EQ(registry->enabled_extensions().GetByID(id)->VersionString(), "2");
+  EXPECT_THAT(Text(Run("list_extensions")), HasSubstr("Godlier"));
+}
+
+// A worker's requests, from Claude's first use of it on; only_new (the
+// default) gives each once.
+IN_PROC_BROWSER_TEST_F(ClaudeGodBrowserTest, ExtensionNetwork) {
+  prefs()->SetBoolean(prefs::kGodMode, true);
+  const extensions::Extension* extension = LoadExtension();
+  ASSERT_TRUE(extension);
+  const std::string with_id = "{\"id\": \"" + extension->id() + "\"";
+  // "Don't ask again" for running code in it.
+  remember_ = true;
+
+  ToolResult first = Run("extension_network", with_id + "}");
+  ASSERT_FALSE(first.is_error) << Text(first);
+  EXPECT_THAT(Text(first), HasSubstr("No requests yet"));
+
+  const GURL url = embedded_test_server()->GetURL("/title3.html");
+  ToolResult fetched =
+      Run("extension_run_js",
+          with_id + R"js(, "code": "(await fetch(')js" + url.spec() +
+              R"js(')).status"})js");
+  ASSERT_FALSE(fetched.is_error) << Text(fetched);
+  EXPECT_EQ(Text(fetched), "200");
+
+  // The response's event may come just after the script's answer.
+  std::string requests;
+  for (int i = 0; i < 50; ++i) {
+    requests = Text(Run("extension_network", with_id + "}"));
+    if (requests.find("/title3.html") != std::string::npos) {
+      break;
+    }
+    base::test::TestFuture<void> wait;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE, wait.GetCallback(), base::Milliseconds(100));
+    ASSERT_TRUE(wait.Wait());
+  }
+  EXPECT_THAT(requests, HasSubstr("GET 200 "));
+  EXPECT_THAT(requests, HasSubstr("/title3.html"));
+
+  // Read once; all of them again with only_new off.
+  EXPECT_THAT(Text(Run("extension_network", with_id + "}")),
+              HasSubstr("No requests yet"));
+  EXPECT_THAT(
+      Text(Run("extension_network", with_id + R"(, "only_new": false})")),
+      HasSubstr("/title3.html"));
+
+  EXPECT_TRUE(Run("extension_network",
+                  R"({"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})")
+                  .is_error);
 }
 
 }  // namespace
