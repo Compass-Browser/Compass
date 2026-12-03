@@ -112,3 +112,30 @@ source_set("unit_tests") {
     "//url",
   ]
 }
+
+if (!is_android) {
+  source_set("browser_tests") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    sources = [ "room_service_browsertest.cc" ]
+    deps = [
+      ":rooms",
+      "//base",
+      "//base/test:test_support",
+      "//chrome/browser",
+      "//chrome/browser/profiles:profile",
+      "//chrome/test:test_support",
+      "//chrome/test:test_support_ui",
+      "//compass/browser/sync:spaces_bridge",
+      "//compass/components/sync/rooms:client",
+      "//compass/components/sync/rooms:crypto",
+      "//compass/strings:compass_strings",
+      "//components/prefs",
+      "//components/sync/protocol",
+      "//content/test:test_support",
+      "//testing/gmock",
+      "//testing/gtest",
+      "//ui/base",
+    ]
+  }
+}
