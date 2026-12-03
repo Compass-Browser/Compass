@@ -1000,7 +1000,12 @@ It costs:
     `UndoBarController` patch keeps Chrome's snackbar away.
     A Today tab brought back gets its entry back from the archive (P1).
   - **Settings** (`CompassSettings`, `CompassSettingsUi.kt`), from the
-    sidebar's gear and the page menu, a Material settings screen: Sync, then the Chrome settings pages
+    sidebar's gear and the page menu, a Material settings screen. It
+    moves on Material's shared axis X (30 dp and a fade, 300 ms): in from
+    the trailing edge and back out there, and each of its pages forward
+    from the list and back to it, over an opaque surface; the list keeps
+    its scroll (`SettingsHost`), and the view goes once it has closed
+    (`onClosed()`). Sync, then the Chrome settings pages
     Compass keeps, each opened at its page (passwords, clear browsing data,
     site settings, privacy, …), and Passwords in Other Apps, Claude and
     Extensions. Search Engine is Compass's own page (P8): the engines

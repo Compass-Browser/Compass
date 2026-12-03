@@ -39,6 +39,23 @@ import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -226,6 +243,9 @@ object CompassSettingsUi {
         fun onRemoveLinkRule(domain: String)
 
         fun onDismiss()
+
+        /** The closing animation is over: the view can go. */
+        fun onClosed()
     }
 
     /** A profile of the sync chain (Settings › Profiles): its name and how many spaces it has. */
@@ -289,20 +309,70 @@ object CompassSettingsUi {
         view.setViewTreeOnBackPressedDispatcherOwner(backOwner)
         view.setContent {
             CompassTheme(dark = isSystemInDarkTheme()) {
-                if (state.open) {
-                    when (state.page) {
-                        Page.SEARCH_ENGINE -> SearchEnginePage(state, listener)
-                        Page.PRIVACY -> PrivacyPage(state, listener)
-                        Page.AD_BLOCKER -> AdBlockerPage(state, listener)
-                        Page.SITE_SETTINGS -> SiteSettingsPage(state, listener)
-                        Page.SITES_IN_SPACES -> SitesInSpacesPage(state, listener)
-                        Page.LICENSES -> LicensesPage(state, listener)
-                        Page.MAIN -> Settings(state, listener)
-                    }
-                }
+                SettingsHost(state, listener)
             }
         }
         return view
+    }
+}
+
+// Material's shared axis X (motion: "forward and backward"): 30 dp and a fade, 300 ms, on its
+// emphasized curve; the outgoing side fades out in the first third, the incoming in after it.
+private const val AXIS_MS = 300
+private val AxisEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+@Composable
+private fun axisIn(forward: Boolean): EnterTransition {
+    val slide = with(LocalDensity.current) { 30.dp.roundToPx() }
+    return slideInHorizontally(tween(AXIS_MS, easing = AxisEasing)) { if (forward) slide else -slide } +
+        fadeIn(tween(AXIS_MS * 2 / 3, delayMillis = AXIS_MS / 3, easing = LinearOutSlowInEasing))
+}
+
+@Composable
+private fun axisOut(forward: Boolean): ExitTransition {
+    val slide = with(LocalDensity.current) { 30.dp.roundToPx() }
+    return slideOutHorizontally(tween(AXIS_MS, easing = AxisEasing)) { if (forward) -slide else slide } +
+        fadeOut(tween(AXIS_MS / 3, easing = FastOutLinearInEasing))
+}
+
+/**
+ * Settings while |state.open|: it comes in from the trailing edge and goes back there (shared axis
+ * X), and its pages move along the same axis, a page forward from the list and back to it. The
+ * list keeps where it was scrolled to. Tells the listener when it has gone (CompassSettings hides
+ * its view then).
+ */
+@Composable
+private fun SettingsHost(state: CompassSettingsUi.State, listener: CompassSettingsUi.Listener) {
+    val visible = remember { MutableTransitionState(false) }
+    visible.targetState = state.open
+    LaunchedEffect(visible.isIdle, visible.currentState) {
+        if (visible.isIdle && !visible.currentState) listener.onClosed()
+    }
+    val enter = axisIn(forward = true)
+    val exit = axisOut(forward = false)
+    AnimatedVisibility(visible, enter = enter, exit = exit) {
+        val saved = rememberSaveableStateHolder()
+        val forward = axisIn(forward = true) togetherWith axisOut(forward = true)
+        val backward = axisIn(forward = false) togetherWith axisOut(forward = false)
+        AnimatedContent(
+            state.page,
+            transitionSpec = { if (targetState == CompassSettingsUi.Page.MAIN) backward else forward },
+            // Opaque under the pages: as they cross, the browser behind doesn't show through.
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+            label = "settingsPage",
+        ) { page ->
+            saved.SaveableStateProvider(page.name) {
+                when (page) {
+                    CompassSettingsUi.Page.SEARCH_ENGINE -> SearchEnginePage(state, listener)
+                    CompassSettingsUi.Page.PRIVACY -> PrivacyPage(state, listener)
+                    CompassSettingsUi.Page.AD_BLOCKER -> AdBlockerPage(state, listener)
+                    CompassSettingsUi.Page.SITE_SETTINGS -> SiteSettingsPage(state, listener)
+                    CompassSettingsUi.Page.SITES_IN_SPACES -> SitesInSpacesPage(state, listener)
+                    CompassSettingsUi.Page.LICENSES -> LicensesPage(state, listener)
+                    CompassSettingsUi.Page.MAIN -> Settings(state, listener)
+                }
+            }
+        }
     }
 }
 

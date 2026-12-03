@@ -630,7 +630,13 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onDismiss() {
         stopFollowingAdBlock();
+        // The view goes when its closing animation is over (onClosed()).
         mState.setOpen(false);
-        mView.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onClosed() {
+        // Opened again while it was closing: it stays.
+        if (!mState.getOpen()) mView.setVisibility(View.GONE);
     }
 }
