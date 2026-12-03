@@ -148,6 +148,8 @@ object PeekUi {
         @JvmField val name: String,
         @JvmField val emoji: String,
         @JvmField val tint: String,
+        /** Its symbol (SpaceSymbols), or empty. */
+        @JvmField val symbol: String = "",
     )
 
     class State {
@@ -518,17 +520,12 @@ private fun OpenInSpace(state: PeekUi.State, listener: PeekUi.Listener) {
     }
 }
 
-/** A space's emoji, or its initial on its color. */
+/** A space's emoji, or its symbol or initial on its color. */
 @Composable
 private fun SpaceBadge(space: PeekUi.SpaceRow) {
     val color = CompassStyle.parse(space.tint) ?: MaterialTheme.colorScheme.surfaceContainerHighest
     Box(Modifier.size(24.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-        Text(
-            space.emoji.ifEmpty { space.name.take(1).uppercase() },
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (space.emoji.isEmpty()) Color.White else Color.Unspecified,
-        )
+        SpaceGlyph(space.emoji, space.symbol, space.name, Color.White, 12.dp)
     }
 }
 

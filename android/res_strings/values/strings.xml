@@ -472,6 +472,8 @@
   <string name="compass_settings_license_mpl2_about">The tracking parameters Remove Tracking from Copied Links leaves out.</string>
   <string name="compass_settings_license_lgpl_title">Firefox\'s strip-on-share list, from ClearURLs (LGPL 3.0)</string>
   <string name="compass_settings_license_lgpl_about">More tracking parameters for Remove Tracking from Copied Links.</string>
+  <string name="compass_settings_license_unicode_title">Unicode emoji data (Unicode License V3)</string>
+  <string name="compass_settings_license_unicode_about">The emoji, their names and keywords in the space emoji picker.</string>
   <string name="compass_settings_license_about">%1$s Source: %2$s.</string>
   <string name="compass_settings_license_missing">The license text is missing from this build.</string>
   <!-- ExtensionsUi.kt, Extensions.java -->
@@ -588,13 +590,56 @@
   <string name="compass_theme_aurora">Aurora</string>
   <string name="compass_theme_sand">Sand</string>
   <string name="compass_theme_slate">Slate</string>
+  <!-- SpaceIconUi.kt: a space's icon (docs/design/spaces.md, "Space icons"), the desktop's symbols and emoji picker. -->
+  <!-- A symbol's name, its accessible name in the icon chooser. "Compass" is the navigation instrument, not the browser. -->
+  <string name="compass_space_icon_home">Home</string>
+  <string name="compass_space_icon_work">Work</string>
+  <string name="compass_space_icon_person">Person</string>
+  <string name="compass_space_icon_code">Code</string>
+  <string name="compass_space_icon_database">Database</string>
+  <string name="compass_space_icon_tools">Tools</string>
+  <string name="compass_space_icon_school">School</string>
+  <string name="compass_space_icon_book">Book</string>
+  <string name="compass_space_icon_idea">Idea</string>
+  <string name="compass_space_icon_art">Art</string>
+  <string name="compass_space_icon_photos">Photos</string>
+  <string name="compass_space_icon_music">Music</string>
+  <string name="compass_space_icon_podcast">Podcast</string>
+  <string name="compass_space_icon_video">Video</string>
+  <string name="compass_space_icon_games">Games</string>
+  <string name="compass_space_icon_travel">Travel</string>
+  <string name="compass_space_icon_world">World</string>
+  <string name="compass_space_icon_compass">Compass</string>
+  <string name="compass_space_icon_car">Car</string>
+  <string name="compass_space_icon_shopping">Shopping</string>
+  <string name="compass_space_icon_wallet">Wallet</string>
+  <string name="compass_space_icon_finance">Finance</string>
+  <string name="compass_space_icon_science">Science</string>
+  <string name="compass_space_icon_law">Law</string>
+  <string name="compass_space_icon_security">Security</string>
+  <string name="compass_space_icon_private">Private</string>
+  <string name="compass_space_icon_party">Party</string>
+  <string name="compass_space_icon_energy">Energy</string>
+  <string name="compass_space_icon_none">No icon</string>
+  <string name="compass_space_icon_emoji">Emoji</string>
+  <!-- Emoji names are searched in English. -->
+  <string name="compass_emoji_search">Search emoji</string>
+  <string name="compass_emoji_categories">Emoji categories</string>
+  <string name="compass_emoji_no_results">No emoji found</string>
+  <string name="compass_emoji_group_smileys">Smileys &amp; emotion</string>
+  <string name="compass_emoji_group_people">People &amp; body</string>
+  <string name="compass_emoji_group_nature">Animals &amp; nature</string>
+  <string name="compass_emoji_group_food">Food &amp; drink</string>
+  <string name="compass_emoji_group_travel">Travel &amp; places</string>
+  <string name="compass_emoji_group_activities">Activities</string>
+  <string name="compass_emoji_group_objects">Objects</string>
+  <string name="compass_emoji_group_symbols">Symbols</string>
+  <string name="compass_emoji_group_flags">Flags</string>
   <!-- ThemeEditorUi.kt -->
   <string name="compass_theme_look">Look</string>
   <string name="compass_theme_intensity">Intensity</string>
   <string name="compass_theme_grain">Grain</string>
   <string name="compass_theme_icon">Icon</string>
-  <string name="compass_theme_emoji">Emoji</string>
-  <string name="compass_theme_emoji_placeholder">The name’s first letter</string>
   <string name="compass_theme_fewer_colors">Fewer colors</string>
   <string name="compass_theme_more_colors">More colors</string>
   <string name="compass_theme_colors">Colors</string>

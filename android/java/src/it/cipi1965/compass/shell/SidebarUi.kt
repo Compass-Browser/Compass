@@ -264,6 +264,9 @@ object SidebarUi {
 
         fun onEditSpace(spaceId: String, name: String, emoji: String)
 
+        /** The space's icon (SpacesBridge.setSpaceIcon): |kind| "emoji" or "symbol", "" for none. */
+        fun onSetSpaceIcon(spaceId: String, kind: String, value: String)
+
         /** The theme editor: the space's whole theme, at most every 50 ms while it's edited. */
         fun onSetSpaceTheme(spaceId: String, theme: SpaceTheme)
 
@@ -699,7 +702,7 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
         theming,
         space,
         onTheme = { listener.onSetSpaceTheme(space.id, it) },
-        onEmoji = { listener.onEditSpace(space.id, space.name, it) },
+        onIcon = { kind, value -> listener.onSetSpaceIcon(space.id, kind, value) },
         onDismiss = { theming = false },
     )
     ArchiveSheet(archive, state, listener) { archive = false }
@@ -1445,20 +1448,10 @@ private fun SpacesBar(state: SidebarState, listener: SidebarUi.Listener) {
     }
 }
 
-/** A space's icon: its emoji, or its initial (SpaceIcon). */
+/** A space's icon: its emoji, its symbol, or its initial (SpaceGlyph). */
 @Composable
 private fun SpaceIcon(space: SidebarState.Space, color: Color) {
-    if (space.emoji.isNotEmpty()) {
-        Text(space.emoji, fontSize = 20.sp)
-    } else {
-        Text(
-            space.name.take(1).uppercase().ifEmpty { "•" },
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.SansSerif,
-            color = color,
-        )
-    }
+    SpaceGlyph(space.emoji, space.symbol, space.name, color)
 }
 
 /** A split holds at most four panes (SpaceModel's kMaxSplitPanes). */

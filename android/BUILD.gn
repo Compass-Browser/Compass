@@ -139,6 +139,7 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/MarkdownParser.kt",
     "java/src/it/cipi1965/compass/shell/LittleWindow.java",
     "java/src/it/cipi1965/compass/shell/OnLaunch.java",
+    "java/src/it/cipi1965/compass/shell/EmojiData.kt",
     "java/src/it/cipi1965/compass/shell/PageMenu.java",
     "java/src/it/cipi1965/compass/shell/PageMenuState.kt",
     "java/src/it/cipi1965/compass/shell/PageMenuUi.kt",
@@ -153,6 +154,8 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/SiteSheetState.kt",
     "java/src/it/cipi1965/compass/shell/SiteSheetUi.kt",
     "java/src/it/cipi1965/compass/shell/SidebarUi.kt",
+    "java/src/it/cipi1965/compass/shell/SpaceIconUi.kt",
+    "java/src/it/cipi1965/compass/shell/SpaceSymbols.kt",
     "java/src/it/cipi1965/compass/shell/SpaceTheme.kt",
     "java/src/it/cipi1965/compass/shell/Spaces.java",
     "java/src/it/cipi1965/compass/shell/SplitBridge.java",
@@ -184,6 +187,7 @@ android_library("java") {
   ]
   deps = [
     ":base_java",
+    ":emoji_resources",
     ":hook_java",
     ":strings_resources",
     ":symbols_resources",
@@ -299,6 +303,34 @@ android_resources("strings_resources") {
 # Material Symbols, the icons (res_symbols/README.md).
 android_resources("symbols_resources") {
   sources = [
+    "res_symbols/drawable/compass_space_bolt.xml",
+    "res_symbols/drawable/compass_space_book.xml",
+    "res_symbols/drawable/compass_space_build.xml",
+    "res_symbols/drawable/compass_space_car.xml",
+    "res_symbols/drawable/compass_space_celebration.xml",
+    "res_symbols/drawable/compass_space_code.xml",
+    "res_symbols/drawable/compass_space_compass.xml",
+    "res_symbols/drawable/compass_space_database.xml",
+    "res_symbols/drawable/compass_space_finance.xml",
+    "res_symbols/drawable/compass_space_game.xml",
+    "res_symbols/drawable/compass_space_gavel.xml",
+    "res_symbols/drawable/compass_space_globe.xml",
+    "res_symbols/drawable/compass_space_graduation.xml",
+    "res_symbols/drawable/compass_space_home.xml",
+    "res_symbols/drawable/compass_space_image.xml",
+    "res_symbols/drawable/compass_space_lightbulb.xml",
+    "res_symbols/drawable/compass_space_lock.xml",
+    "res_symbols/drawable/compass_space_mic.xml",
+    "res_symbols/drawable/compass_space_music.xml",
+    "res_symbols/drawable/compass_space_palette.xml",
+    "res_symbols/drawable/compass_space_person.xml",
+    "res_symbols/drawable/compass_space_science.xml",
+    "res_symbols/drawable/compass_space_shield.xml",
+    "res_symbols/drawable/compass_space_shopping.xml",
+    "res_symbols/drawable/compass_space_travel.xml",
+    "res_symbols/drawable/compass_space_video.xml",
+    "res_symbols/drawable/compass_space_wallet.xml",
+    "res_symbols/drawable/compass_space_work.xml",
     "res_symbols/drawable/compass_sym_account_circle.xml",
     "res_symbols/drawable/compass_sym_add.xml",
     "res_symbols/drawable/compass_sym_archive.xml",
@@ -418,6 +450,12 @@ android_resources("symbols_resources") {
   ]
 }
 
+# The space emoji picker's emoji (EmojiData.kt), written with the desktop's
+# by tools/update_emoji_data.py.
+android_resources("emoji_resources") {
+  sources = [ "res_emoji/raw/compass_emoji_data.txt" ]
+}
+
 # The extras' resources (the widgets, the autofill service).
 android_resources("extras_resources") {
   sources = [
@@ -447,10 +485,12 @@ android_assets("license_assets") {
   renaming_sources = [
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
+    "//compass/third_party/unicode_emoji/LICENSE",
   ]
   renaming_destinations = [
     "licenses/strip_on_share_mpl2.txt",
     "licenses/strip_on_share_lgpl.txt",
+    "licenses/unicode_emoji.txt",
   ]
 }
 
@@ -537,6 +577,7 @@ robolectric_binary("compass_junit_tests") {
     "junit/src/it/cipi1965/compass/shell/ClaudeChatStateTest.java",
     "junit/src/it/cipi1965/compass/shell/CommandBarStateTest.java",
     "junit/src/it/cipi1965/compass/shell/DownloadsUiTest.java",
+    "junit/src/it/cipi1965/compass/shell/EmojiDataTest.java",
     "junit/src/it/cipi1965/compass/shell/HistoryUiTest.java",
     "junit/src/it/cipi1965/compass/shell/LittleWindowTest.java",
     "junit/src/it/cipi1965/compass/shell/MarkdownParserTest.java",

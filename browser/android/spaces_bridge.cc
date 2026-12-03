@@ -110,6 +110,23 @@ void SpacesBridge::EditSpace(JNIEnv* env,
   }
 }
 
+void SpacesBridge::SetSpaceIcon(JNIEnv* env,
+                                const std::string& space_id,
+                                const std::string& kind,
+                                const std::string& value) {
+  SpaceModel* space =
+      spaces_->list().FindSpace(base::Uuid::ParseLowercase(space_id));
+  if (!space) {
+    return;
+  }
+  std::optional<SpaceIcon> icon = kind == "emoji"    ? SpaceIcon::Emoji(value)
+                                   : kind == "symbol" ? SpaceIcon::Symbol(value)
+                                                      : SpaceIcon();
+  if (icon && *icon != space->icon()) {
+    space->SetIcon(*icon);
+  }
+}
+
 namespace {
 
 // "#rrggbb", or grey for anything else.

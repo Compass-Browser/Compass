@@ -550,6 +550,11 @@ The command bar's space results show it (`Result.space_emoji` and
 `space_symbol`, drawn as the switcher does), and so does the little
 window's "Open in space" picker ([little-window.md](little-window.md)).
 
+Android has the same icons, from the same files (android.md, "Space
+icons"): `tools/update_android_space_symbols.py` writes its symbols from
+`space_icons.ts`, and `tools/update_emoji_data.py` its emoji with the
+desktop's. iOS shows symbols as SF Symbols but doesn't edit icons yet.
+
 Not done: the space name at the top; skin tones and recently used emoji
 in the picker; names and keywords in other languages than English.
 

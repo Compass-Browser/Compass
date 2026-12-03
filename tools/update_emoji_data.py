@@ -2,7 +2,7 @@
 # Copyright 2026 The Compass Authors
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Writes resources/sidebar/emoji_data.ts, the space emoji picker's emoji.
+"""Writes the space emoji pickers' emoji: the desktop's and Android's.
 
   update_emoji_data.py [--emoji-test FILE] [--annotations FILE]
                        [--derived FILE]
@@ -11,7 +11,9 @@ Reads Unicode's emoji-test.txt (the emoji, their order and groups) and
 CLDR's English annotations (names and search keywords), downloading the
 latest of each unless given files. Keeps the fully-qualified emoji up to
 MAX_VERSION, without skin tone variants, and prints how many it wrote.
-See docs/design/spaces.md, "Space icons".
+Writes resources/sidebar/emoji_data.ts and, with the same emoji, the
+Android app's android/res_emoji/raw/compass_emoji_data.txt. See
+docs/design/spaces.md, "Space icons".
 """
 
 import argparse
@@ -29,6 +31,8 @@ DERIVED_URL = CLDR + '/annotationsDerived/en.xml'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'resources', 'sidebar', 'emoji_data.ts')
+ANDROID_OUT = os.path.join(ROOT, 'android', 'res_emoji', 'raw',
+                           'compass_emoji_data.txt')
 
 # The newest emoji offered. Pages draw emoji with the system's font, and
 # later ones are missing from macOS 13 and Windows 11's (a box instead).
@@ -120,9 +124,37 @@ def search_words(name, keywords):
   return ' '.join(words)
 
 
-def build(emoji_test, annotations):
-  """The module's text, and how many emoji it has."""
-  count = 0
+def build_groups(emoji_test, annotations):
+  """[(id, label, icon, lines)], a line per emoji: the emoji, its name and
+  its search keywords, separated by tabs."""
+  groups = []
+  for group, entries in emoji_test:
+    gid, label, icon = GROUPS[group]
+    lines = []
+    for emoji, fallback in entries:
+      name, keywords = annotations.get(emoji.replace('️', ''),
+                                       (None, []))
+      name = name or fallback
+      if '\t' in name or '\n' in name:
+        raise ValueError('%r: tab or newline in name' % name)
+      lines.append('\t'.join([emoji, name, search_words(name, keywords)]))
+    groups.append((gid, label, icon, lines))
+  return groups
+
+
+def build_android(groups):
+  """The Android app's file (EmojiData.kt reads it): a
+  "group<TAB><id><TAB><icon>" line starting each group (no emoji is the
+  word "group"; one starts with "#"), then its emoji's lines."""
+  out = []
+  for gid, _, icon, lines in groups:
+    out.append('group\t%s\t%s' % (gid, icon))
+    out.extend(lines)
+  return '\n'.join(out) + '\n'
+
+
+def build(groups):
+  """The module's text."""
   out = [
       '// Copyright 2026 The Compass Authors',
       '// Use of this source code is governed by a BSD-style license that '
@@ -148,17 +180,7 @@ def build(emoji_test, annotations):
       '',
       'export const EMOJI_GROUPS: EmojiGroupData[] = [',
   ]
-  for group, entries in emoji_test:
-    gid, label, icon = GROUPS[group]
-    lines = []
-    for emoji, fallback in entries:
-      name, keywords = annotations.get(emoji.replace('️', ''),
-                                       (None, []))
-      name = name or fallback
-      if '\t' in name or '\n' in name:
-        raise ValueError('%r: tab or newline in name' % name)
-      lines.append('\t'.join([emoji, name, search_words(name, keywords)]))
-      count += 1
+  for gid, label, icon, lines in groups:
     out.append('  {')
     out.append('    id: %s,' % json.dumps(gid))
     out.append('    label: %s,' % json.dumps(label))
@@ -168,7 +190,7 @@ def build(emoji_test, annotations):
     out.append('  },')
   out.append('];')
   out.append('')
-  return '\n'.join(out), count
+  return '\n'.join(out)
 
 
 def read(path, url):
@@ -189,10 +211,13 @@ def main():
   emoji_test = parse_emoji_test(read(args.emoji_test, EMOJI_TEST_URL))
   annotations = parse_annotations(read(args.annotations, ANNOTATIONS_URL),
                                   read(args.derived, DERIVED_URL))
-  text, count = build(emoji_test, annotations)
+  groups = build_groups(emoji_test, annotations)
   with open(OUT, 'w', encoding='utf-8') as f:
-    f.write(text)
-  print('%d emoji' % count)
+    f.write(build(groups))
+  os.makedirs(os.path.dirname(ANDROID_OUT), exist_ok=True)
+  with open(ANDROID_OUT, 'w', encoding='utf-8', newline='\n') as f:
+    f.write(build_android(groups))
+  print('%d emoji' % sum(len(lines) for _, _, _, lines in groups))
   return 0
 
 

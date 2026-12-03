@@ -45,6 +45,12 @@ class SpacesBridge : public SpacesAndroid::Observer {
                  const std::string& space_id,
                  const std::u16string& name,
                  const std::string& emoji);
+  // Its icon (docs/design/spaces.md, "Space icons"): |kind| "emoji" or
+  // "symbol" with |value|, anything else for none. An invalid one is ignored.
+  void SetSpaceIcon(JNIEnv* env,
+                    const std::string& space_id,
+                    const std::string& kind,
+                    const std::string& value);
   // Its theme (docs/design/spaces.md, "Theme editor"): |colors| the color
   // then the gradient, "#rrggbb" separated by commas, empty for grey;
   // |appearance| 0 automatic, 1 light, 2 dark.

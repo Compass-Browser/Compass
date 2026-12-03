@@ -1068,6 +1068,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     }
 
     @Override
+    public void onSetSpaceIcon(String spaceId, String kind, String value) {
+        mBridge.setSpaceIcon(spaceId, kind, value);
+    }
+
+    @Override
     public void onSetSpaceTheme(String spaceId, SpaceTheme theme) {
         mBridge.setSpaceTheme(
                 spaceId, theme.colorsCsv(), theme.intensity, theme.grain, theme.appearance.ordinal());

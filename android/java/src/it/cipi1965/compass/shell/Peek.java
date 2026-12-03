@@ -218,7 +218,7 @@ public class Peek implements PeekUi.Listener {
         mState.setSpaceName(shown != null ? shown.name : "");
         List<PeekUi.SpaceRow> rows = new ArrayList<>();
         for (SidebarState.Space space : sidebar.getSpaces()) {
-            rows.add(new PeekUi.SpaceRow(space.id, space.name, space.emoji, space.tint));
+            rows.add(new PeekUi.SpaceRow(space.id, space.name, space.emoji, space.tint, space.symbol));
         }
         mState.setSpaces(rows);
         mState.setTheme(shown != null && !mIncognito ? shown.theme : null);

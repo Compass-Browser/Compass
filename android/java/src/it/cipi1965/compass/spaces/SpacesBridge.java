@@ -87,6 +87,14 @@ public class SpacesBridge {
     }
 
     /**
+     * Sets a space's icon (docs/design/spaces.md, "Space icons"): |kind| "emoji" or "symbol" with
+     * |value|, or "" for none (the initial).
+     */
+    public void setSpaceIcon(String spaceId, String kind, String value) {
+        SpacesBridgeJni.get().setSpaceIcon(mNativeSpacesBridge, spaceId, kind, value);
+    }
+
+    /**
      * Moves a space to the profile in |profileDir| (its directory's name), with its entries;
      * returns the space's open tabs, which can't change profile and should close (without undo).
      * Nothing for the window's last space.
@@ -322,6 +330,12 @@ public class SpacesBridge {
                 @JniType("std::string") String spaceId,
                 @JniType("std::u16string") String name,
                 @JniType("std::string") String emoji);
+
+        void setSpaceIcon(
+                long nativeSpacesBridge,
+                @JniType("std::string") String spaceId,
+                @JniType("std::string") String kind,
+                @JniType("std::string") String value);
 
         void setSpaceTheme(
                 long nativeSpacesBridge,

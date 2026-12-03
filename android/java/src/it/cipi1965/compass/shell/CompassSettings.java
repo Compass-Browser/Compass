@@ -524,17 +524,29 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     // Third-Party Licenses: the license files Compass adds, from the APK's assets
     // (android/BUILD.gn :license_assets).
     private static final int[] LICENSE_TITLES = {
-        R.string.compass_settings_license_mpl2_title, R.string.compass_settings_license_lgpl_title,
+        R.string.compass_settings_license_mpl2_title,
+        R.string.compass_settings_license_lgpl_title,
+        R.string.compass_settings_license_unicode_title,
     };
     private static final int[] LICENSE_ABOUTS = {
-        R.string.compass_settings_license_mpl2_about, R.string.compass_settings_license_lgpl_about,
+        R.string.compass_settings_license_mpl2_about,
+        R.string.compass_settings_license_lgpl_about,
+        R.string.compass_settings_license_unicode_about,
     };
     private static final String[] LICENSE_FILES = {
-        "licenses/strip_on_share_mpl2.txt", "licenses/strip_on_share_lgpl.txt",
+        "licenses/strip_on_share_mpl2.txt",
+        "licenses/strip_on_share_lgpl.txt",
+        "licenses/unicode_emoji.txt",
     };
-    private static final String LICENSES_SOURCE =
+    private static final String STRIP_ON_SHARE_SOURCE =
             "https://github.com/mozilla-firefox/firefox,"
                     + " toolkit/components/antitracking/StripOnShareLists";
+    private static final String[] LICENSE_SOURCES = {
+        STRIP_ON_SHARE_SOURCE,
+        STRIP_ON_SHARE_SOURCE,
+        "https://unicode.org/Public/emoji/latest/emoji-test.txt,"
+                + " https://github.com/unicode-org/cldr (common/annotations)",
+    };
 
     private void loadLicenses() {
         List<CompassSettingsUi.License> licenses = new ArrayList<>();
@@ -554,7 +566,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
                             mActivity.getString(
                                     R.string.compass_settings_license_about,
                                     mActivity.getString(LICENSE_ABOUTS[i]),
-                                    LICENSES_SOURCE),
+                                    LICENSE_SOURCES[i]),
                             text));
         }
         mState.setLicenses(licenses);
@@ -568,7 +580,8 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         List<CompassSettingsUi.SpaceChoice> choices = new ArrayList<>();
         for (SidebarState.Space space : spaces.state().getSpaces()) {
             CompassSettingsUi.SpaceChoice choice =
-                    new CompassSettingsUi.SpaceChoice(space.id, space.name, space.emoji, space.tint);
+                    new CompassSettingsUi.SpaceChoice(
+                            space.id, space.name, space.emoji, space.tint, space.symbol);
             choices.add(choice);
             byId.put(space.id, choice);
         }

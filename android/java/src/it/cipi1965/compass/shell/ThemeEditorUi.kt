@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -67,11 +66,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.material3.SliderState
 import androidx.compose.ui.res.stringResource
 import it.cipi1965.compass.R
@@ -86,20 +80,20 @@ import kotlin.math.sin
  * A space's theme, edited as on the desktop and iOS (docs/design/spaces.md, "Theme editor";
  * ThemeEditor.swift): the mode, a pad with the space's colors as dots (hue round the center,
  * saturation out from it), one to three colors, the palette and lightness, whole gradients,
- * intensity and grain, and the space's emoji. What changes shows at once, here and in the
- * sidebar behind, and goes to the space (and sync) at most every 50 ms.
+ * intensity and grain, and the space's icon (SpaceIconChooser: none, a symbol or an emoji). What
+ * changes shows at once, here and in the sidebar behind, and goes to the space (and sync) at most
+ * every 50 ms.
  */
 @Composable
 internal fun ThemeEditor(
     open: Boolean,
     space: SidebarState.Space,
     onTheme: (SpaceTheme) -> Unit,
-    onEmoji: (String) -> Unit,
+    onIcon: (kind: String, value: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // The editor's own copy: what's dragged shows at once, the space follows.
     var draft by remember(space.id, open) { mutableStateOf(space.theme) }
-    val emojiField = remember(space.id, open) { TextFieldState(space.emoji) }
     val push by rememberUpdatedState(onTheme)
     if (open) {
         // At most every 50 ms (the desktop's CUSTOM_COLOR_MS), and the last one when it closes.
@@ -121,8 +115,6 @@ internal fun ThemeEditor(
     }
     val close = {
         if (draft != space.theme) onTheme(draft)
-        val typed = emojiField.text.toString().trim()
-        if (typed != space.emoji) onEmoji(typed)
         onDismiss()
     }
     CompassSheet(open, onDismiss = close, dragHandle = false, edgeToEdge = true) {
@@ -165,15 +157,7 @@ internal fun ThemeEditor(
                         }
                     }
                     CardSection(stringResource(R.string.compass_theme_icon)) {
-                        OutlinedTextField(
-                            state = emojiField,
-                            // An emoji or two (8 UTF-16 units, as before).
-                            inputTransformation = InputTransformation.maxLengthTrim(8),
-                            label = { Text(stringResource(R.string.compass_theme_emoji)) },
-                            placeholder = { Text(stringResource(R.string.compass_theme_emoji_placeholder)) },
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            modifier = Modifier.fillMaxWidth().padding(14.dp),
-                        )
+                        SpaceIconChooser(space, draft.accent, onIcon)
                     }
                     Spacer(Modifier.heightIn(min = 24.dp))
                 }

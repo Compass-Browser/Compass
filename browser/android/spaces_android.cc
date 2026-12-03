@@ -236,6 +236,11 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
     dict.Set("emoji", space->icon().kind() == SpaceIcon::Kind::kEmoji
                           ? space->icon().value()
                           : std::string());
+    // A symbol of SpaceSymbols.kt's (the desktop's space_icons.ts); one this
+    // version doesn't know shows the initial.
+    dict.Set("symbol", space->icon().kind() == SpaceIcon::Kind::kSymbol
+                           ? space->icon().value()
+                           : std::string());
     // Where the share target can pin to (Pin to Compass's picker).
     dict.Set("pinned_id", space->pinned_root()->id().AsLowercaseString());
     base::ListValue folders;

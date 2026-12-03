@@ -949,10 +949,22 @@ It costs:
     gradient along), − and + for one to three colors, the palette and a
     lightness slider (with the pad, any color: Android has no system color
     picker), the gradients (`SpaceTheme.PRESETS`), intensity and grain, and
-    the space's emoji. What changes goes to the space at most every 50 ms
-    and when the sheet closes. Renaming keeps a symbol icon picked on
-    another device (`SpacesBridge::EditSpace()`); symbols themselves don't
-    show on Android yet.
+    the space's icon. What changes goes to the space at most every 50 ms
+    and when the sheet closes.
+  - **Space icons** (spaces.md, "Space icons"), the desktop's: the theme
+    editor's Icon card (`SpaceIconChooser`, `SpaceIconUi.kt`) has no icon
+    (the initial), the 28 symbols and the emoji button, which opens the
+    emoji picker (`EmojiPickerSheet`): a search field, the groups as tabs
+    and the group's emoji or the search's results, by the desktop's rules
+    (`EmojiData.search()`), an emoji typed or pasted being the only one.
+    Picking sets the icon at once (`SpacesBridge::SetSpaceIcon()`). The
+    symbols are `SpaceSymbols.kt` and `res_symbols/drawable/
+    compass_space_*.xml`, which `tools/update_android_space_symbols.py`
+    writes from the desktop's `space_icons.ts`; the emoji are
+    `res_emoji/raw/compass_emoji_data.txt`, which
+    `tools/update_emoji_data.py` writes with the desktop's `emoji_data.ts`.
+    The sidebar's switcher, Peek's spaces and Sites in Spaces' rules draw
+    them (`SpaceGlyph`). Tests: `EmojiDataTest`.
   - Icons are Material Symbols Rounded, weight 500, in place of SF Symbols
     (`android/res_symbols`, `android/material_symbols.md`).
   - **The bar** (`CompassBarUi.kt`) is the iOS app's: back, forward, the

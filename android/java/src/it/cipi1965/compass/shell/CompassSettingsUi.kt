@@ -140,6 +140,8 @@ object CompassSettingsUi {
         @JvmField val name: String,
         @JvmField val emoji: String,
         @JvmField val tint: String,
+        /** Its symbol (SpaceSymbols), or empty. */
+        @JvmField val symbol: String = "",
     )
 
     /** A link rule (Sites in Spaces): its domain and space, or null when the space is gone. */
@@ -799,12 +801,11 @@ private fun SitesInSpacesPage(state: CompassSettingsUi.State, listener: CompassS
 private fun RuleSpaceBadge(space: CompassSettingsUi.SpaceChoice?) {
     val color = space?.let { CompassStyle.parse(it.tint) } ?: MaterialTheme.colorScheme.surfaceContainerHighest
     Box(Modifier.size(28.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-        Text(
-            space?.emoji?.ifEmpty { null } ?: space?.name?.take(1)?.uppercase() ?: "?",
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (space?.emoji.isNullOrEmpty()) Color.White else Color.Unspecified,
-        )
+        if (space == null) {
+            Text("?", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        } else {
+            SpaceGlyph(space.emoji, space.symbol, space.name, Color.White, 13.dp)
+        }
     }
 }
 

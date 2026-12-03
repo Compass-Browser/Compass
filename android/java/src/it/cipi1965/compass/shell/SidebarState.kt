@@ -28,6 +28,8 @@ class SidebarState {
         @JvmField val own: Boolean = true,
         /** Its profile's directory, for the window that shows it. */
         @JvmField val profileDir: String = "",
+        /** Its symbol's name (SpaceSymbols.kt), or empty; an icon is an emoji or a symbol. */
+        @JvmField val symbol: String = "",
     )
 
     /** A folder of a space's pinned tree; |depth| 0 is in the root. */
@@ -198,6 +200,7 @@ class SidebarState {
                     it.optString("profile"),
                     it.optBoolean("own", true),
                     it.optString("profile_dir"),
+                    it.optString("symbol"),
                 )
             }
         spaces = allSpaces.filter { it.own }
