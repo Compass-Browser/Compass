@@ -10,6 +10,7 @@ import android.view.View
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -78,6 +79,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -375,9 +377,24 @@ object SidebarUi {
         view.setViewTreeSavedStateRegistryOwner(savedStateOwner)
         view.setContent {
             SpaceThemed(state.activeSpace?.theme) {
+                // The space's accent, faint; a grey space keeps Material's divider. Fades with
+                // the tint (280 ms) when the space or its theme changes.
+                val theme = state.activeSpace?.theme
+                val divider by animateColorAsState(
+                    if (theme == null || theme.isGrey) MaterialTheme.colorScheme.outlineVariant
+                    else theme.accent.copy(alpha = 0.35f),
+                    tween(280),
+                    label = "paneDivider",
+                )
                 Box(
                     Modifier.fillMaxSize()
                         .spaceTint(state.activeSpace?.theme) { it.surfaceContainerLow }
+                        // A hairline between the pane and the page, at its end edge, full height.
+                        .drawWithContent {
+                            drawContent()
+                            val x = if (layoutDirection == LayoutDirection.Rtl) 0.5.dp.toPx() else size.width - 0.5.dp.toPx()
+                            drawLine(divider, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
+                        }
                         .windowInsetsPadding(WindowInsets.safeDrawing)
                 ) {
                     SidebarContent(state, listener, Modifier.padding(top = 8.dp))
