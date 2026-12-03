@@ -786,8 +786,9 @@ It costs:
 - **Wide windows (C10).** At 840dp and wider (tablets, unfolded
   foldables, desktop windows), the sidebar is a pane on the left, as on the
   desktop: `Spaces` moves Chrome's coordinator over by its width and puts
-  the pane next to it, and follows the window's size. Narrower, it's the
-  drawer. With a keyboard, the shell takes the desktop's Compass keys
+  the pane next to it, and follows the window's size. The bar then starts
+  with a sidebar button, as on iPad, that puts the pane away and brings it
+  back. Narrower, it's the drawer. With a keyboard, the shell takes the desktop's Compass keys
   (Ctrl for Cmd) before Chrome's (`CompassBar.dispatchKeyEvent`, through
   the activity patch): Ctrl+S puts the pane away or opens the drawer,
   Ctrl+T, Ctrl+L and Ctrl+K open the command bar, Ctrl+Shift+E opens

@@ -694,6 +694,8 @@
   <string name="compass_command_pinned">Fissate</string>
   <string name="compass_command_claude_not_set_up">L’AI non è configurata.</string>
   <!-- CompassBarUi.kt -->
+  <string name="compass_bar_show_sidebar">Mostra barra laterale</string>
+  <string name="compass_bar_hide_sidebar">Nascondi barra laterale</string>
   <string name="compass_bar_new_incognito_tab">Nuova scheda in incognito</string>
   <string name="compass_bar_copy_url">Copia URL</string>
   <string name="compass_bar_find_on_page">Trova nella pagina</string>

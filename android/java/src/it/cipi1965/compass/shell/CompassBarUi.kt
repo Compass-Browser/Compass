@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
@@ -45,6 +46,8 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,6 +69,9 @@ import kotlin.math.abs
 object CompassBarUi {
     interface Actions {
         fun showSidebar()
+
+        /** The sidebar button (wide windows): hides or shows the docked pane. */
+        fun toggleSidebar()
 
         fun openAddress()
 
@@ -174,6 +180,19 @@ private fun Bar(state: CompassBarState, actions: CompassBarUi.Actions) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            // A wide window: the sidebar pane's button, as on iPad (BrowserScreen.swift).
+            if (state.sidebarDocked) {
+                val label =
+                    stringResource(
+                        if (state.sidebarShown) R.string.compass_bar_hide_sidebar
+                        else R.string.compass_bar_show_sidebar
+                    )
+                // Material's glyph has its panel on the right; Compass's pane is at the start
+                // (autoMirrored flips it back in right-to-left layouts, where the pane is on the right).
+                BarIcon(R.drawable.compass_sym_view_sidebar, true, label = label, mirrored = true) {
+                    actions.toggleSidebar()
+                }
+            }
             BarIcon(R.drawable.compass_sym_arrow_back, state.canGoBack) { actions.goBack() }
             BarIcon(R.drawable.compass_sym_arrow_forward, state.canGoForward) { actions.goForward() }
             AddressPill(
@@ -190,14 +209,29 @@ private fun Bar(state: CompassBarState, actions: CompassBarUi.Actions) {
 
 /** A bar button: an 18 pt glyph in a 40×44 target, faint while it can't act (BarIcon). */
 @Composable
-private fun BarIcon(@DrawableRes icon: Int, enabled: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun BarIcon(
+    @DrawableRes icon: Int,
+    enabled: Boolean,
+    label: String? = null,
+    // Drawn mirrored (the sidebar glyph, whose panel is on the right).
+    mirrored: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     Box(
         Modifier.size(width = 40.dp, height = 44.dp)
             .clip(CircleShape)
-            .combinedClickable(enabled = enabled, onLongClick = onLongClick, onClick = onClick),
+            .combinedClickable(enabled = enabled, onLongClick = onLongClick, onClick = onClick)
+            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Sym(icon, 18f, modifier = Modifier.alpha(if (enabled) 1f else 0.3f))
+        Sym(
+            icon,
+            18f,
+            modifier =
+                Modifier.alpha(if (enabled) 1f else 0.3f)
+                    .then(if (mirrored) Modifier.scale(scaleX = -1f, scaleY = 1f) else Modifier),
+        )
     }
 }
 

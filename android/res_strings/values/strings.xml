@@ -703,6 +703,9 @@
   <string name="compass_command_pinned">Pinned</string>
   <string name="compass_command_claude_not_set_up">The AI isn\'t set up.</string>
   <!-- CompassBarUi.kt -->
+  <!-- The bar's sidebar button on wide windows (accessibility label), as on iPad. -->
+  <string name="compass_bar_show_sidebar">Show sidebar</string>
+  <string name="compass_bar_hide_sidebar">Hide sidebar</string>
   <string name="compass_bar_new_incognito_tab">New Incognito Tab</string>
   <string name="compass_bar_copy_url">Copy URL</string>
   <string name="compass_bar_find_on_page">Find on Page</string>

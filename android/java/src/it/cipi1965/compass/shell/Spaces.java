@@ -4,6 +4,9 @@
 
 package it.cipi1965.compass.shell;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -14,6 +17,7 @@ import android.graphics.drawable.Icon;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -60,6 +64,8 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     // Windows at least this wide (Material's "expanded") show the sidebar as a pane.
     private static final int PANE_MIN_WINDOW_DP = 840;
     private static final int PANE_WIDTH_DP = 300;
+    // The pane sliding in or out (the sidebar's button, Ctrl+S).
+    private static final long PANE_ANIMATION_MS = 250;
 
     private final ChromeTabbedActivity mActivity;
     private final TabModel mTabs;
@@ -70,7 +76,9 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     private @Nullable String mOpeningNode;
     private @Nullable Runnable mOnChanged;
     private @Nullable Runnable mOnOpenSettings;
+    private @Nullable Runnable mOnPaneChanged;
     private @Nullable View mPane;
+    private @Nullable ValueAnimator mPaneAnimator;
     private boolean mDocked;
     // Ctrl+S put the pane away (docked windows only).
     private boolean mPaneHidden;
@@ -213,6 +221,21 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
         return mDocked;
     }
 
+    /** Whether the docked pane is showing (not put away with Ctrl+S or the bar's button). */
+    public boolean isPaneShown() {
+        return mDocked && !mPaneHidden;
+    }
+
+    /** Runs |onChanged| now and whenever the window docks or undocks, or the pane shows or hides. */
+    public void setOnPaneChanged(Runnable onChanged) {
+        mOnPaneChanged = onChanged;
+        onChanged.run();
+    }
+
+    private void notifyPaneChanged() {
+        if (mOnPaneChanged != null) mOnPaneChanged.run();
+    }
+
     // On wide windows (tablets, unfolded foldables, desktop windows) the sidebar is a pane next to
     // the browser, as on the desktop: Chrome's coordinator moves over by its width.
     private void setUpDocking(ViewGroup coordinator) {
@@ -235,40 +258,91 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             if (dock) onDismiss();
         }
         showPane(mDocked && !mPaneHidden);
+        notifyPaneChanged();
     }
 
     private void showPane(boolean show) {
-        assert mCoordinator != null && mRoot != null;
-        boolean shown = mPane != null && mPane.getParent() == mRoot;
-        if (show == shown) return;
-        float density = mActivity.getResources().getDisplayMetrics().density;
-        int paneWidth = Math.round(PANE_WIDTH_DP * density);
-        if (mPane == null) {
-            mPane = SidebarUi.createPaneView(mActivity, mActivity, mActivity, mState, this);
-        }
-        ViewGroup.MarginLayoutParams params =
-                (ViewGroup.MarginLayoutParams) mCoordinator.getLayoutParams();
-        if (show) {
-            mRoot.addView(
-                    mPane,
-                    new FrameLayout.LayoutParams(
-                            paneWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
-            params.setMarginStart(paneWidth);
-        } else {
-            mRoot.removeView(mPane);
-            params.setMarginStart(0);
-        }
-        mCoordinator.setLayoutParams(params);
+        showPane(show, /* animate= */ false);
     }
 
     /**
-     * Ctrl+S, as on the desktop: puts the pane away or brings it back on wide windows, and opens or
-     * closes the drawer on narrow ones.
+     * Shows or hides the docked pane. Animated (the sidebar's button, Ctrl+S), the pane slides in
+     * from the start edge as the page narrows, and back; a window that docks or undocks changes at
+     * once. Follows the system's animator duration scale (off: no animation).
+     */
+    private void showPane(boolean show, boolean animate) {
+        assert mCoordinator != null && mRoot != null;
+        if (mPaneAnimator != null) {
+            // From where it is now, the other way.
+            mPaneAnimator.cancel();
+            mPaneAnimator = null;
+        }
+        boolean shown = mPane != null && mPane.getParent() == mRoot;
+        ViewGroup.MarginLayoutParams params =
+                (ViewGroup.MarginLayoutParams) mCoordinator.getLayoutParams();
+        float density = mActivity.getResources().getDisplayMetrics().density;
+        int paneWidth = Math.round(PANE_WIDTH_DP * density);
+        int target = show ? paneWidth : 0;
+        if (show == shown && params.getMarginStart() == target) return;
+        if (mPane == null) {
+            mPane = SidebarUi.createPaneView(mActivity, mActivity, mActivity, mState, this);
+        }
+        View pane = mPane;
+        if (!shown) {
+            mRoot.addView(
+                    pane,
+                    new FrameLayout.LayoutParams(
+                            paneWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START));
+        }
+        int from = shown ? params.getMarginStart() : 0;
+        if (!animate) {
+            setPaneOffset(params, pane, target, paneWidth);
+            if (!show) mRoot.removeView(pane);
+            return;
+        }
+        ValueAnimator animator = ValueAnimator.ofInt(from, target);
+        animator.setDuration(PANE_ANIMATION_MS);
+        animator.setInterpolator(new PathInterpolator(0.2f, 0f, 0f, 1f));
+        animator.addUpdateListener(
+                a -> setPaneOffset(params, pane, (int) a.getAnimatedValue(), paneWidth));
+        animator.addListener(
+                new AnimatorListenerAdapter() {
+                    private boolean mCancelled;
+
+                    @Override
+                    public void onAnimationCancel(Animator a) {
+                        mCancelled = true;
+                    }
+
+                    @Override
+                    public void onAnimationEnd(Animator a) {
+                        if (mPaneAnimator == animator) mPaneAnimator = null;
+                        if (!mCancelled && !show && mRoot != null) mRoot.removeView(pane);
+                    }
+                });
+        mPaneAnimator = animator;
+        animator.start();
+    }
+
+    // The page starts |margin| in from the start edge, and the pane ends where the page starts.
+    private void setPaneOffset(
+            ViewGroup.MarginLayoutParams params, View pane, int margin, int paneWidth) {
+        assert mCoordinator != null;
+        params.setMarginStart(margin);
+        mCoordinator.setLayoutParams(params);
+        boolean rtl = mRoot != null && mRoot.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        pane.setTranslationX((margin - paneWidth) * (rtl ? -1 : 1));
+    }
+
+    /**
+     * Ctrl+S, as on the desktop, and the bar's sidebar button: puts the pane away or brings it back
+     * on wide windows, and opens or closes the drawer on narrow ones.
      */
     public void toggleSidebar() {
         if (mDocked) {
             mPaneHidden = !mPaneHidden;
-            showPane(!mPaneHidden);
+            showPane(!mPaneHidden, /* animate= */ true);
+            notifyPaneChanged();
         } else if (mState.getOpen()) {
             onDismiss();
         } else {

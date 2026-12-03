@@ -234,6 +234,11 @@ public class CompassBar implements CompassBarUi.Actions {
         mCommandBar = new CommandBar(mActivity, coordinator);
         Spaces spaces = new Spaces(mActivity, coordinator);
         mSpaces = spaces;
+        spaces.setOnPaneChanged(
+                () -> {
+                    mState.setSidebarDocked(spaces.isDocked());
+                    mState.setSidebarShown(spaces.isPaneShown());
+                });
         SyncScreen sync = new SyncScreen(mActivity, coordinator);
         mSync = sync;
         ShareSheet share = new ShareSheet(mActivity, coordinator, spaces::refreshRooms);
@@ -854,6 +859,11 @@ public class CompassBar implements CompassBarUi.Actions {
     @Override
     public void showSidebar() {
         if (mSpaces != null) mSpaces.showSidebar();
+    }
+
+    @Override
+    public void toggleSidebar() {
+        if (mSpaces != null) mSpaces.toggleSidebar();
     }
 
     @Override

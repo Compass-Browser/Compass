@@ -26,4 +26,8 @@ class CompassBarState {
     /** Reader mode: the page reads as an article, and the tab is in Reader. */
     var readerable by mutableStateOf(false)
     var inReader by mutableStateOf(false)
+    /** The sidebar is a pane beside the page (wide windows): the bar has its button. */
+    var sidebarDocked by mutableStateOf(false)
+    /** The docked pane is showing (the button hides it). */
+    var sidebarShown by mutableStateOf(false)
 }
