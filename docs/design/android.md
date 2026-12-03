@@ -898,7 +898,16 @@ It costs:
   `AutocompleteController`, and tabs on other devices (command-bar.md:
   sync's open tabs through Chrome's `ForeignSessionHelper`, every word in
   the title, URL or device name, at most six, the most recently active
-  device first; one opens as a new Today entry).
+  device first; one opens as a new Today entry). On a phone it fills the
+  screen; on a wide window (the sidebar docked) it's the desktop's
+  floating box: a panel in the space's tint, at most 640 dp wide, near the
+  top of the page area over the page dimmed at 32%, growing with its
+  results down to the keyboard, closed by a tap outside it or Back. It
+  comes in fading and growing from 96% and a little above (250 ms, Material's
+  emphasized decelerate) as the page dims, and goes quicker the other way
+  (150 ms); on a phone it fades and rises 24 dp. The keyboard goes as it
+  starts closing, and `CommandBar` hides its view once the animation is over
+  (`onClosed()`).
 - **History** (`HistoryScreen`, `HistoryUi.kt`), from the page menu, in
   place of Chrome's: as the iOS app's, a search field over the visits
   (Chrome's `BrowsingHistoryBridge`, a page at a time as the list scrolls),

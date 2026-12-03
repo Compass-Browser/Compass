@@ -9,6 +9,28 @@ import android.view.View
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.activity.compose.BackHandler
 import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -77,7 +99,8 @@ import it.cipi1965.compass.R
  * The command bar, as the iOS app's (CommandBar.swift): a sheet in the space's tint with the field
  * ("New tab in <space>", or "Go to" for the page's address, all selected) and cards: the typed
  * address or search, the sidebar's entries to switch to, search suggestions, history and tabs on
- * other devices.
+ * other devices. On a wide window (the sidebar docked) it's a panel floating over the page, as on
+ * the desktop. Both come and go with an animation.
  */
 object CommandBarUi {
     interface Listener {
@@ -102,6 +125,9 @@ object CommandBarUi {
         fun onContinueInChat()
 
         fun onDismiss()
+
+        /** The closing animation is over: the view can go. */
+        fun onClosed()
     }
 
     @JvmStatic
@@ -119,31 +145,128 @@ object CommandBarUi {
         view.setViewTreeOnBackPressedDispatcherOwner(backOwner)
         view.setContent {
             SpaceThemed(if (state.incognito) null else state.theme, forceDark = state.incognito) {
-                if (state.open) CommandBar(state, listener)
+                CommandBarHost(state, listener)
             }
         }
         return view
     }
 }
 
+// Material 3's emphasized easing: in fast and settling; out quick.
+private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+
+/**
+ * Shows the bar while |state.open|, animated in and out, and tells the listener when it has gone
+ * (CommandBar hides its view then). The keyboard goes as it starts closing.
+ */
 @Composable
-private fun CommandBar(state: CommandBarState, listener: CommandBarUi.Listener) {
-    BackHandler { listener.onDismiss() }
-    // Material's full-screen search: the field at the top, the results under it.
+private fun CommandBarHost(state: CommandBarState, listener: CommandBarUi.Listener) {
+    val visible = remember { MutableTransitionState(false) }
+    visible.targetState = state.open
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    LaunchedEffect(state.open) {
+        if (!state.open) {
+            keyboard?.hide()
+            focus.clearFocus()
+        }
+    }
+    LaunchedEffect(visible.isIdle, visible.currentState) {
+        if (visible.isIdle && !visible.currentState) listener.onClosed()
+    }
+    // The children animate themselves (animateEnterExit); this keeps them until they're done.
+    AnimatedVisibility(visible, enter = EnterTransition.None, exit = ExitTransition.None) {
+        BackHandler(enabled = state.open) { listener.onDismiss() }
+        if (state.wide) FloatingCommandBar(state, listener) else FullScreenCommandBar(state, listener)
+    }
+}
+
+/** A phone: Material's full-screen search, the field at the top, the results under it. */
+@Composable
+private fun AnimatedVisibilityScope.FullScreenCommandBar(state: CommandBarState, listener: CommandBarUi.Listener) {
+    val drop = with(LocalDensity.current) { 24.dp.roundToPx() }
     Column(
         Modifier.fillMaxSize()
+            .animateEnterExit(
+                enter = fadeIn(tween(200, easing = EmphasizedDecelerate)) +
+                    slideInVertically(tween(250, easing = EmphasizedDecelerate)) { drop },
+                exit = fadeOut(tween(150, easing = EmphasizedAccelerate)),
+            )
             .spaceTint(if (state.incognito) null else state.theme) { it.surface }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime))
     ) {
-        Header(state, listener)
-        Results(state, listener)
+        Header(state, listener, floating = false)
+        Results(state, listener, Modifier.fillMaxSize())
+    }
+}
+
+/**
+ * A wide window: the desktop's floating box (docs/design/command-bar.md), a panel in the space's
+ * tint centered near the top of the page, over a dimmed page that closes it when tapped. It grows
+ * with its results, down to the keyboard. It comes in from a little above at 96%, fading and
+ * growing, while the page dims; it goes the other way, quicker.
+ */
+@Composable
+private fun AnimatedVisibilityScope.FloatingCommandBar(state: CommandBarState, listener: CommandBarUi.Listener) {
+    val drop = with(LocalDensity.current) { 16.dp.toPx() }
+    // 0 closed, 1 open. The panel's fade, scale, rise, shadow and rounded clip are one layer:
+    // faded on a layer of its own (animateEnterExit's fadeOut), its shadow showed square corners
+    // under the rounded panel.
+    val shown by transition.animateFloat(
+        transitionSpec = {
+            if (targetState == EnterExitState.Visible) tween(250, easing = EmphasizedDecelerate)
+            else tween(150, easing = EmphasizedAccelerate)
+        },
+        label = "panel",
+    ) { if (it == EnterExitState.Visible) 1f else 0f }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize()
+                .animateEnterExit(enter = fadeIn(tween(220)), exit = fadeOut(tween(150)))
+                .background(Color.Black.copy(alpha = 0.32f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                    listener.onDismiss()
+                }
+        )
+        BoxWithConstraints(
+            Modifier.fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime))
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            val shape = RoundedCornerShape(28.dp)
+            Column(
+                Modifier.widthIn(max = 640.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = maxHeight)
+                    .graphicsLayer {
+                        alpha = shown
+                        scaleX = 0.96f + 0.04f * shown
+                        scaleY = scaleX
+                        translationY = -drop * (1f - shown)
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                        shadowElevation = 16.dp.toPx()
+                        this.shape = shape
+                        clip = true
+                        // Faded as it draws, not through an offscreen copy: the shadow fades too.
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    }
+                    .spaceTint(if (state.incognito) null else state.theme) { it.surfaceContainerLow }
+                    // Taps in the panel stay in it.
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            ) {
+                Header(state, listener, floating = true)
+                Results(state, listener, Modifier.weight(1f, fill = false))
+            }
+        }
     }
 }
 
 // The TextFieldValue overload of BasicTextField: the page's address starts all selected.
 @Composable
-private fun Header(state: CommandBarState, listener: CommandBarUi.Listener) {
+private fun Header(state: CommandBarState, listener: CommandBarUi.Listener, floating: Boolean) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     // The page's address starts all selected, to type over.
@@ -155,7 +278,7 @@ private fun Header(state: CommandBarState, listener: CommandBarUi.Listener) {
         snapshotFlow { field.text.toString() }.collect { if (it != state.text) listener.onTextChanged(it) }
     }
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(start = if (floating) 12.dp else 16.dp, end = if (floating) 12.dp else 16.dp, top = if (floating) 12.dp else 8.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,8 +291,15 @@ private fun Header(state: CommandBarState, listener: CommandBarUi.Listener) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconButton(onClick = { listener.onDismiss() }) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f, MaterialTheme.colorScheme.onSurface)
+                if (floating) {
+                    // The panel closes by tapping outside it; the field's leading icon is search's.
+                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                        Sym(R.drawable.compass_sym_search, 20f, MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    IconButton(onClick = { listener.onDismiss() }) {
+                        Sym(R.drawable.compass_sym_arrow_back, 20f, MaterialTheme.colorScheme.onSurface)
+                    }
                 }
                 Box(Modifier.weight(1f)) {
                     if (text.isEmpty()) {
@@ -255,13 +385,13 @@ private fun AnswerCard(state: CommandBarState, listener: CommandBarUi.Listener) 
 }
 
 @Composable
-private fun Results(state: CommandBarState, listener: CommandBarUi.Listener) {
+private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, modifier: Modifier) {
     val text = state.text.trim()
     val searches = state.suggestions.withIndex().filter { it.value.isSearch && it.value.title != text }
     val pages = state.suggestions.withIndex().filter { !it.value.isSearch }
     LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 24.dp),
+        modifier,
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = if (state.wide) 14.dp else 24.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         // Claude's answer replaces the results until the text changes.

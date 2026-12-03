@@ -60,6 +60,11 @@ class CommandBarState {
     }
 
     var open by mutableStateOf(false)
+    /**
+     * A wide window (the sidebar docked): the bar floats as a panel over the page, as on the
+     * desktop, instead of filling the screen.
+     */
+    var wide by mutableStateOf(false)
     var text by mutableStateOf("")
     var suggestions by mutableStateOf<List<Suggestion>>(emptyList())
     var entries by mutableStateOf<List<Entry>>(emptyList())

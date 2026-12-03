@@ -155,6 +155,8 @@ public class CommandBar
         mInput.setPageUrl(url).setUserText(mState.getText());
         mController.startZeroSuggest(tab != null ? tab.getWebContents() : null, mInput);
 
+        Spaces spaces = bar != null ? bar.spaces() : null;
+        mState.setWide(spaces != null && spaces.isDocked());
         mView.setVisibility(View.VISIBLE);
         mView.bringToFront();
         mState.setOpen(true);
@@ -321,6 +323,12 @@ public class CommandBar
         close();
     }
 
+    @Override
+    public void onClosed() {
+        // Opened again while it was closing: it stays.
+        if (!mState.getOpen()) mView.setVisibility(View.GONE);
+    }
+
     // AutocompleteController.OnSuggestionsReceivedListener:
 
     @Override
@@ -385,7 +393,7 @@ public class CommandBar
             mSessions = null;
         }
         mState.setDeviceTabs(new ArrayList<>());
+        // The view goes when its closing animation is over (onClosed()).
         mState.setOpen(false);
-        mView.setVisibility(View.GONE);
     }
 }
