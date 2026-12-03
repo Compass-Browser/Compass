@@ -193,6 +193,11 @@ if (!is_android) {
     if (is_mac) {
       sources += [ "on_device_model_unittest.cc" ]
     }
+
+    # Runs /bin/sh scripts in place of `claude`.
+    if (is_posix) {
+      sources += [ "claude_code_process_unittest.cc" ]
+    }
     deps = [
       ":claude",
       ":memory",
