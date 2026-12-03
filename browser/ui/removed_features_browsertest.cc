@@ -6,6 +6,7 @@
 // tabs are the bookmarks), horizontal tabs, tab search and parts of the app
 // menu (compass::IsRemovedCommand()).
 
+#include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -26,6 +27,7 @@
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/native_theme/features/native_theme_features.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -121,6 +123,15 @@ IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, NoGoogleLens) {
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensOverlay));
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensStandalone));
 }
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// Not removed but replaced: pages get thin overlay scrollbars, not the
+// classic ones (feature_overrides.cc, #12).
+IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest,
+                       OverlayScrollbarsNotClassicOnes) {
+  EXPECT_TRUE(ui::IsFluentOverlayScrollbarEnabled());
+}
+#endif
 
 }  // namespace
 }  // namespace compass

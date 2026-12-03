@@ -500,8 +500,10 @@ it without stopping its animator, and the next frame fails
 
 ## Placement
 
-The bar opens a quarter of the way down, at least 48 from the top, centered
-on the page beside the sidebar (the contents container) by default. General
+The bar's top sits where its tallest (556: the field over the results at
+their max-height) would be centered vertically, but at least 48 from the
+top; it's centered horizontally on the page beside the sidebar (the
+contents container) by default. General
 › Appearance › **Center the command bar on** (`compass.command_bar.centering`,
 `prefs::CommandBarCentering`, a profile pref) can center it on the whole
 window instead, sidebar included, which puts it in the screen's middle when

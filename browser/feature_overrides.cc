@@ -16,6 +16,7 @@
 #include "components/variations/feature_overrides.h"
 #include "media/base/media_switches.h"
 #include "third_party/blink/public/common/features.h"
+#include "ui/native_theme/features/native_theme_features.h"
 
 #if BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/flags/android/chrome_feature_list.h"
@@ -82,6 +83,14 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   // Compass brings its sidebar back itself, and the bar's setting is about
   // upstream's session restore.
   overrides.DisableFeature(features::kSessionRestoreInfobar);
+#endif
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  // Pages' scrollbars are thin and show while the page scrolls or the
+  // pointer is on them (upstream's Fluent overlay scrollbars), as macOS's
+  // and Arc's, not the classic always-there ones (#12). macOS has them
+  // already, following its own setting.
+  overrides.EnableFeature(features::kOverlayScrollbar);
 #endif
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)

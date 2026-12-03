@@ -224,6 +224,10 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, CentersOnThePageOrTheWindow) {
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kWindow));
   EXPECT_EQ(bar()->GetAnchorPoint().x(), window.CenterPoint().x());
+  // Vertically, its tallest (556) would be centered, unless that's closer
+  // than 48 to the top.
+  EXPECT_EQ(bar()->GetAnchorPoint().y(),
+            window.y() + std::max(48, (window.height() - 556) / 2));
   // It still opens.
   ASSERT_TRUE(OpenWith(IDC_NEW_TAB));
 }

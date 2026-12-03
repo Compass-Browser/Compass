@@ -67,8 +67,12 @@ namespace {
 
 using command_bar::mojom::Mode;
 
-// How far below the top of the content area the bar hangs: a quarter of its
-// height, near the middle as Arc's, but at least this.
+// The bar's tallest: the field (59) over the results at their max-height
+// (480, with their 8 + 8 padding and the 1 divider above them), in
+// resources/sidebar/command_bar/app.css. It hangs so that at this height it
+// would be centered vertically, as it grows downward from its top.
+constexpr int kMaxHeight = 59 + 1 + 8 + 480 + 8;
+// But never closer than this to the top of the area it's centered on.
 constexpr int kMinTopOffset = 48;
 
 // The text the bar starts from in current-entry mode: the active tab's URL,
@@ -172,9 +176,10 @@ gfx::Point CommandBar::GetAnchorPoint() const {
   const gfx::Rect content =
       on_window ? browser_view->GetBoundsInScreen()
                 : browser_view->contents_container()->GetBoundsInScreen();
-  return gfx::Point(content.CenterPoint().x(),
-                    content.y() +
-                        std::max(kMinTopOffset, content.height() / 4));
+  return gfx::Point(
+      content.CenterPoint().x(),
+      content.y() +
+          std::max(kMinTopOffset, (content.height() - kMaxHeight) / 2));
 }
 
 void CommandBar::Close() {

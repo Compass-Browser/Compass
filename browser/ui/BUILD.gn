@@ -802,6 +802,7 @@ source_set("browser_tests") {
     "//chrome/browser/prefs",
     "//chrome/browser/ui/views:bubble_anchor_util_views",
     "//chrome/browser/ui/zoom",
+    "//ui/native_theme/features",
   ]
   if (enable_on_device_translation) {
     # SettingsWindowBrowserTest.TranslationLanguages.
