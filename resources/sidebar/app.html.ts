@@ -159,7 +159,7 @@ export function getHtml(this: CompassSidebarAppElement) {
       </div>
     </div>
     <button id="newTab" data-flip="new-tab" @click="${this.onNewTabClick_}">
-      <span class="plus">+</span>${i18n('sidebarNewTab')}
+      <span class="plus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></span>${i18n('sidebarNewTab')}
     </button>
   </div>
   ${repeat(this.previews_, (preview: Preview) => preview.space.id,

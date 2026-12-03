@@ -68,7 +68,7 @@ ${this.tree ? html`
         </compass-sidebar-node>`)}
     </div>
   </div>
-  <div id="newTab"><span class="plus">+</span>${i18n('sidebarNewTab')}</div>` : nothing}
+  <div id="newTab"><span class="plus"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></span>${i18n('sidebarNewTab')}</div>` : nothing}
 <!--_html_template_end_-->`;
   // clang-format on
 }
