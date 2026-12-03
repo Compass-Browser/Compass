@@ -28,9 +28,14 @@ Then:
    file was renamed or deleted, and the override is being ignored.
 2. Run `tools/compass gen debug` and fix GN arguments Chromium removed.
 3. Run `tools/compass build`, then `tools/compass test`.
-4. Do a manual smoke test: sidebar, spaces, window sync, PiP, the top
-   extensions.
-5. Commit `config/chromium_version`, `patches/` and any code fixes as one
+4. Run `tools/compass patches tests --run`: the tests that
+   `patches/tests.json` names for each patch and override. A patch can
+   apply cleanly and still stop working (the hook moved, the function it
+   wraps is no longer called), and these tests catch that.
+5. Go through `tools/compass patches tests --manual`, the checks only a
+   person can do (DRM, installers, window frames, Android UI), and do a
+   smoke test: sidebar, spaces, window sync, PiP, the top extensions.
+6. Commit `config/chromium_version`, `patches/` and any code fixes as one
    commit: `Update Chromium to <version>`.
 
 ## Keeping updates cheap

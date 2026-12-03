@@ -32,6 +32,23 @@ undone; anything else stops the build with the files to look at.
 Other commands: `compass patches status | apply | revert`. Applying is
 idempotent, so patches that are already applied are skipped.
 
+## What proves each patch
+
+`patches/tests.json` says, for every patch and every `chromium_src`
+override, how we know it still works after a Chromium update:
+
+| Entry | Meaning |
+|---|---|
+| `"build"` | Compiling proves it: a dependency, a constant, an icon |
+| `{"tests": ["Suite.Name"]}` | These gtests go through it (wildcards allowed; `unit_tests:Suite.*` names an upstream binary) |
+| `{"manual": "..."}` | A person checks it: DRM playback, the installer, window frames, Android UI |
+| `{"gap": "..."}` | Nothing proves it yet, and a test could |
+
+Add an entry with every new patch: the tooling tests fail without one, or
+when a named test no longer exists. After `compass update-chromium`, run
+`compass patches tests --run`, then go through `--manual`; `--gaps` lists
+the tests still to write.
+
 ## Keep patches tiny
 
 Every line here can conflict on each monthly Chromium update. A good patch

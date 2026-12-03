@@ -1,0 +1,1238 @@
+{
+  "chromium_src/chrome/browser/chrome_browser_interface_binders.cc": {
+    "tests": [
+      "PageTranslationBrowserTest.AsksBeforeDownloading",
+      "PageTranslationBrowserTest.TranslatesAndRestores"
+    ]
+  },
+  "chromium_src/chrome/browser/chrome_browser_interface_binders_webui_parts_android.cc": {
+    "manual": "On Android, Compass's WebUI pages (start page, settings) load and talk to the browser."
+  },
+  "chromium_src/chrome/browser/on_device_translation/installer_impl.cc": {
+    "gap": "PageTranslationBrowserTest: with model downloads allowed and a missing pack, translating goes through PackInstaller::Install (fake fetcher) via upstream's ComponentManager."
+  },
+  "chromium_src/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt.cc": {
+    "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: without --no-default-browser-check and not default, startup shows no default-browser infobar/prompt."
+  },
+  "chromium_src/chrome/browser/ui/views/session_crashed_bubble_view.cc": {
+    "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: after a PRE_ test that leaves the exit type crashed, no session-crashed bubble shows."
+  },
+  "chromium_src/components/sync/base/data_type.cc": {
+    "tests": [
+      "CompassHistorySyncTypesTest.HistoryEncryptableAndInLocalSync",
+      "CompassSyncTypesTest.SendTabToSelfSupportsLocalSync"
+    ]
+  },
+  "chromium_src/components/translate/core/browser/translate_language_list.cc": {
+    "tests": [
+      "PageTranslationBrowserTest.OffersTranslation"
+    ]
+  },
+  "chromium_src/components/translate/core/browser/translate_script.cc": {
+    "tests": [
+      "PageTranslationBrowserTest.AsksBeforeDownloading",
+      "PageTranslationBrowserTest.TranslatesAndRestores"
+    ]
+  },
+  "chromium_src/components/translate/core/common/translate_util.cc": {
+    "tests": [
+      "PageTranslationBrowserTest.OffersTranslation"
+    ]
+  },
+  "chromium_src/extensions/browser/manifest_v2_util.cc": {
+    "tests": [
+      "CompassManifestV2Test.*"
+    ]
+  },
+  "patches/.gn.patch": "build",
+  "patches/BUILD.gn.patch": "build",
+  "patches/base-version_info-nix-version_extra_utils.cc.patch": "build",
+  "patches/build-android-gyp-compile_kt.py.patch": "build",
+  "patches/build-config-BUILDCONFIG.gn.patch": "build",
+  "patches/build-config-android-internal_rules.gni.patch": "build",
+  "patches/build-toolchain-gcc_toolchain.gni.patch": "build",
+  "patches/build-toolchain-win-BUILD.gn.patch": "build",
+  "patches/build-toolchain-win-toolchain.gni.patch": "build",
+  "patches/build-win-reorder-imports.py.patch": "build",
+  "patches/chrome-BUILD.gn.patch": {
+    "tests": [
+      "TranslateKitBrowserTest.UsesTheBundledLibrary"
+    ]
+  },
+  "patches/chrome-android-BUILD.gn.patch": "build",
+  "patches/chrome-android-features-keyboard_accessory-internal-java-src-org-chromium-chrome-browser-keyboard_accessory-ManualFillingMediator.java.patch": {
+    "manual": "In Peek's card, the keyboard accessory offers and fills passwords/addresses."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-ChromeTabbedActivity.java.patch": {
+    "manual": "The Compass shell appears at launch, a link from another app opens in a little window, and the window shows its profile's spaces."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-LaunchIntentDispatcher.java.patch": {
+    "manual": "Links and Compass intents from other apps open in the Compass shell as expected."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-ServiceTabLauncher.java.patch": {
+    "manual": "Tapping a notification of another profile opens its page in that profile's window."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-app-tab_activity_glue-ActivityTabWebContentsDelegateAndroid.java.patch": {
+    "manual": "A pinned tab's link that opens a new tab peeks instead."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-compositor-CompositorViewHolder.java.patch": {
+    "manual": "A side-by-side split shows both panes with the page narrowed beside the other."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-contextmenu-ChromeContextMenuPopulator.java.patch": {
+    "manual": "A link's long-press menu starts with Peek, which opens Peek's card."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-contextmenu-ContextMenuHelper.java.patch": {
+    "manual": "A long press shows the shell's link menu; a mouse right-click still shows Chrome's popup."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadBroadcastManagerImpl.java.patch": {
+    "manual": "Download notification actions work for a download of a non-initial profile."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadManagerService.java.patch": {
+    "manual": "Downloads in a second profile's window show and complete in its downloads list."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-items-OfflineContentAggregatorNotificationBridgeUiFactory.java.patch": {
+    "manual": "Download notifications appear for downloads in every profile."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-firstrun-FirstRunFlowSequencer.java.patch": {
+    "manual": "A fresh install shows no first-run screens and a link's long-press menu has Open in new tab."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-fullscreen-BrowserControlsManager.java.patch": {
+    "manual": "Chrome's toolbar is never drawn under the shell; only split panes get top controls."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-incognito-IncognitoNotificationServiceImpl.java.patch": {
+    "manual": "The incognito notification's close action closes the incognito tabs."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-messages-MessageContainerCoordinator.java.patch": {
+    "manual": "Chrome's messages (e.g. save password) rise from the bottom above the bar."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-modaldialog-ChromeTabModalPresenter.java.patch": {
+    "manual": "A page's alert() and the extension install prompt show under the shell."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-native_page-NativePageFactory.java.patch": {
+    "manual": "A new regular tab shows Compass's start page; incognito keeps Chrome's."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-notifications-NotificationPlatformBridge.java.patch": {
+    "manual": "Tapping a web notification opens the page in its profile's window."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-settings-SettingsActivity.java.patch": {
+    "manual": "Chrome's settings screens opened from the shell work and look right."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-tab-TabArchiveSettings.java.patch": {
+    "manual": "Chrome's inactive-tab archiving and its promo don't appear under the shell."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-tab-TabContextMenuItemDelegate.java.patch": {
+    "manual": "The link menu's Peek item opens Peek's card, not Chrome's ephemeral tab."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-tabmodel-document-ChromeAsyncTabLauncher.java.patch": {
+    "manual": "A tab launched from a notification/service opens in the right profile's window."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-toolbar-ToolbarManager.java.patch": {
+    "manual": "Chrome's bottom bar and extensions toolbar don't appear under the shell; the shell's extensions sheet works."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-ui-RootUiCoordinator.java.patch": {
+    "manual": "The shell's bottom bar stacks correctly with the bottom controls."
+  },
+  "patches/chrome-android-javatests-src-org-chromium-chrome-browser-ServiceTabLauncherTest.java.patch": "build",
+  "patches/chrome-app-chrome_exe.ver.patch": "build",
+  "patches/chrome-app-theme-chromium-BRANDING.patch": "build",
+  "patches/chrome-app-theme-chromium-linux-product_logo_128.png.patch": "build",
+  "patches/chrome-app-theme-chromium-linux-product_logo_24.png.patch": "build",
+  "patches/chrome-app-theme-chromium-linux-product_logo_256.png.patch": "build",
+  "patches/chrome-app-theme-chromium-linux-product_logo_48.png.patch": "build",
+  "patches/chrome-app-theme-chromium-linux-product_logo_64.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo.svg.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_128.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_16.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_22_mono.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_24.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_256.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_48.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_64.png.patch": "build",
+  "patches/chrome-app-theme-chromium-product_logo_animation.svg.patch": "build",
+  "patches/chrome-app-theme-chromium-win-chromium.ico.patch": "build",
+  "patches/chrome-app-theme-chromium-win-tiles-Logo.png.patch": "build",
+  "patches/chrome-app-theme-chromium-win-tiles-SmallLogo.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-linux-product_logo_16.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-linux-product_logo_32.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-product_logo_16.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-product_logo_32.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-product_logo_name_22.png.patch": "build",
+  "patches/chrome-app-theme-default_100_percent-chromium-product_logo_name_22_white.png.patch": "build",
+  "patches/chrome-app-theme-default_200_percent-chromium-product_logo_16.png.patch": "build",
+  "patches/chrome-app-theme-default_200_percent-chromium-product_logo_32.png.patch": "build",
+  "patches/chrome-app-theme-default_200_percent-chromium-product_logo_name_22.png.patch": "build",
+  "patches/chrome-app-theme-default_200_percent-chromium-product_logo_name_22_white.png.patch": "build",
+  "patches/chrome-app-vector_icons-browser_logo_old.icon.patch": "build",
+  "patches/chrome-app-vector_icons-chrome_product.icon.patch": "build",
+  "patches/chrome-browser-BUILD.gn.patch": "build",
+  "patches/chrome-browser-android-send_tab_to_self-android_notification_handler.cc.patch": {
+    "manual": "On Android with two profiles, a sent tab's notification opens in the receiving profile's window."
+  },
+  "patches/chrome-browser-android-send_tab_to_self-android_notification_handler.h.patch": {
+    "manual": "On Android with two profiles, a sent tab's notification opens in the receiving profile's window."
+  },
+  "patches/chrome-browser-android-service_tab_launcher.cc.patch": {
+    "manual": "On Android, a web notification of a second profile opens its page in that profile's window."
+  },
+  "patches/chrome-browser-app_controller_mac.mm.patch": {
+    "tests": [
+      "LittleWindowBrowserTest.LinkFromAnotherApp",
+      "LittleWindowBrowserTest.LinksFromAnotherApp"
+    ]
+  },
+  "patches/chrome-browser-browser_controls-android-java-src-org-chromium-chrome-browser-browser_controls-BottomControlsStacker.java.patch": {
+    "manual": "The shell's bottom bar sits above the bottom chin and pages inset correctly."
+  },
+  "patches/chrome-browser-browser_controls-android-java-src-org-chromium-chrome-browser-browser_controls-TopControlsStacker.java.patch": {
+    "manual": "A split's panes and title strips show above the page."
+  },
+  "patches/chrome-browser-browser_process_impl.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.BlocksAndHides",
+      "AdBlockBrowserTest.CrossSiteFrame"
+    ]
+  },
+  "patches/chrome-browser-chrome_browser_field_trials.cc.patch": {
+    "tests": [
+      "PrivacyDefaultsBrowserTest.GoogleServicesOff",
+      "CompassRemovedFeaturesBrowserTest.NoGoogleLens",
+      "CompassAutoPipBrowserTest.LeavingAndComingBack"
+    ]
+  },
+  "patches/chrome-browser-chrome_browser_interface_binders.cc.patch": {
+    "tests": [
+      "WebKitPlayerBrowserTest.PlaysSeeksAndEnds",
+      "WebKitPlayerBrowserTest.PlaysEac3"
+    ]
+  },
+  "patches/chrome-browser-chrome_browser_interface_binders_webui_parts_desktop.cc.patch": {
+    "tests": [
+      "PageLookBrowserTest.*",
+      "CommandBarBrowserTest.*",
+      "SettingsWindowBrowserTest.*"
+    ]
+  },
+  "patches/chrome-browser-chrome_browser_main.cc.patch": {
+    "gap": "A browser test (e.g. CompassColorMixersBrowserTest) checking the window's ColorProvider has the space-tinted menu colors and that StartUpdater/native-messaging copy ran; StartAdBlock is covered by AdBlockBrowserTest."
+  },
+  "patches/chrome-browser-chrome_browser_main_android.cc.patch": {
+    "manual": "On Android, switching to a second profile of the sync chain doesn't crash and the app's one-time setup runs once."
+  },
+  "patches/chrome-browser-chrome_content_browser_client.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.CompassSchemeOpensChromePages",
+      "PageColorSchemeBrowserTest.PagesFollowTheSystem"
+    ]
+  },
+  "patches/chrome-browser-chrome_content_browser_client_navigation_throttles.cc.patch": {
+    "tests": [
+      "SettingsWindowBrowserTest.SettingsURLOpensTheWindow",
+      "AdBlockBrowserTest.BlocksAndHides"
+    ]
+  },
+  "patches/chrome-browser-component_updater-registration.cc.patch": {
+    "gap": "A browser test (e.g. in removed_features_browsertest.cc) asserting g_browser_process->component_updater()->GetComponentIDs() has no subresource-filter or TranslateKit component."
+  },
+  "patches/chrome-browser-defaults.cc.patch": {
+    "tests": [
+      "CompassRemovedFeaturesBrowserTest.NoBookmarks"
+    ]
+  },
+  "patches/chrome-browser-devtools-BUILD.gn.patch": "build",
+  "patches/chrome-browser-devtools-devtools_ui_bindings.cc.patch": {
+    "tests": [
+      "DevModeBrowserTest.NetworkPanelHasEarlierRequests"
+    ]
+  },
+  "patches/chrome-browser-download-android-download_manager_service.cc.patch": {
+    "manual": "On Android, downloads from a second profile's window appear in its downloads list."
+  },
+  "patches/chrome-browser-download-android-items-offline_content_aggregator_factory_android.cc.patch": {
+    "manual": "On Android, each profile's window's downloads home lists that profile's downloads."
+  },
+  "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-items-OfflineContentAggregatorFactory.java.patch": {
+    "manual": "Downloads home lists each window's profile's downloads."
+  },
+  "patches/chrome-browser-download-download_crx_util.cc.patch": {
+    "tests": [
+      "CompassCrxDownloadTest.*"
+    ]
+  },
+  "patches/chrome-browser-extensions-browser_extension_window_controller.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.ExtensionsSeeTheNewProfilesWindow"
+    ]
+  },
+  "patches/chrome-browser-extensions-browser_extension_window_controller.h.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.ExtensionsSeeTheNewProfilesWindow"
+    ]
+  },
+  "patches/chrome-browser-extensions-component_extensions_allowlist-allowlist.cc.patch": {
+    "tests": [
+      "BoostsBrowserTest.CssAppliesAtDocumentStart"
+    ]
+  },
+  "patches/chrome-browser-gcm-BUILD.gn.patch": "build",
+  "patches/chrome-browser-gcm-gcm_profile_service_factory.cc.patch": {
+    "manual": "On Android, a push message for a not-yet-loaded profile is delivered after that profile loads."
+  },
+  "patches/chrome-browser-global_features.h.patch": "build",
+  "patches/chrome-browser-global_keyboard_shortcuts_mac.mm.patch": {
+    "tests": [
+      "CompassShortcutsBrowserTest.ArcShortcuts",
+      "CompassShortcutsBrowserTest.CustomShortcuts",
+      "CompassShortcutsBrowserTest.RecordingHoldsKeysBack",
+      "CompassShortcutsBrowserTest.UndoCloseTab"
+    ]
+  },
+  "patches/chrome-browser-keyboard_accessory-android-java-src-org-chromium-chrome-browser-keyboard_accessory-ManualFillingComponent.java.patch": {
+    "manual": "In Peek's card, the keyboard accessory offers and fills passwords/addresses."
+  },
+  "patches/chrome-browser-lifetime-BUILD.gn.patch": "build",
+  "patches/chrome-browser-lifetime-application_lifetime_desktop.cc.patch": {
+    "gap": "browser/updates browser test: with a fake Updater whose InstallAndRelaunch() returns true, chrome::AttemptRestart() doesn't relaunch Chromium itself."
+  },
+  "patches/chrome-browser-notifications-android-java-src-org-chromium-chrome-browser-notifications-permissions-NotificationPermissionController.java.patch": {
+    "manual": "A fresh install shows no notification-permission prompt at startup."
+  },
+  "patches/chrome-browser-on_device_translation-on_device_translation_browsertest.cc.patch": {
+    "tests": [
+      "browser_tests:OnDeviceTranslationBrowserTest.*"
+    ]
+  },
+  "patches/chrome-browser-picture_in_picture-BUILD.gn.patch": "build",
+  "patches/chrome-browser-picture_in_picture-auto_picture_in_picture_tab_helper.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.LeavingTheWindow",
+      "CompassAutoPipBrowserTest.LeavingTheWindowTurnedOff",
+      "CompassAutoPipBrowserTest.TheTabLeftLastShows",
+      "CompassCallPipBrowserTest.CallInAFrame"
+    ]
+  },
+  "patches/chrome-browser-picture_in_picture-auto_picture_in_picture_tab_strip_observer_helper.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.SwappingProfiles"
+    ]
+  },
+  "patches/chrome-browser-policy-configuration_policy_handler_list_factory.cc.patch": "build",
+  "patches/chrome-browser-prefs-BUILD.gn.patch": "build",
+  "patches/chrome-browser-prefs-browser_prefs.cc.patch": {
+    "tests": [
+      "PrivacyDefaultsBrowserTest.NoProfilePickerAtStartup",
+      "DownloadsBubbleBrowserTest.ButtonIsPinned",
+      "CompassShortcutsBrowserTest.CustomShortcuts",
+      "AdBlockBrowserTest.OffEverywhere"
+    ]
+  },
+  "patches/chrome-browser-process_singleton_posix.cc.patch": {
+    "manual": "On an installed Linux package, launching compass again opens a window in the running browser instead of a second instance."
+  },
+  "patches/chrome-browser-profiles-BUILD.gn.patch": "build",
+  "patches/chrome-browser-profiles-chrome_browser_main_extra_parts_profiles.cc.patch": {
+    "tests": [
+      "BoostsBrowserTest.CssAppliesAtDocumentStart",
+      "McpBridgeBrowserTest.ListsAndCallsTools",
+      "SettingsWindowBrowserTest.SyncSwitchesAreTheDevices",
+      "RoomServiceBrowserTest.OnlyRegularProfiles"
+    ]
+  },
+  "patches/chrome-browser-profiles-keep_alive-profile_keep_alive_types.cc.patch": "build",
+  "patches/chrome-browser-profiles-keep_alive-profile_keep_alive_types.h.patch": "build",
+  "patches/chrome-browser-profiles-profile_impl.cc.patch": {
+    "manual": "On Android, add a second profile to the sync chain and check it starts with its own prefs, without a crash."
+  },
+  "patches/chrome-browser-profiles-profile_io_data.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.CompassSchemeOpensChromePages"
+    ]
+  },
+  "patches/chrome-browser-profiles-profile_shortcut_manager_win.cc.patch": {
+    "manual": "On Windows, create a second profile and check no per-profile desktop shortcut appears and the shortcut isn't renamed."
+  },
+  "patches/chrome-browser-push_messaging-push_messaging_service_impl.cc.patch": {
+    "manual": "On Android with two profiles, a web push for one profile's subscription reaches only that profile."
+  },
+  "patches/chrome-browser-push_messaging-push_messaging_service_impl.h.patch": "build",
+  "patches/chrome-browser-renderer_context_menu-BUILD.gn.patch": "build",
+  "patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch": {
+    "tests": [
+      "ReaderModeBrowserTest.ContextMenuOpensReader"
+    ]
+  },
+  "patches/chrome-browser-resources-downloads-downloads.html.patch": {
+    "tests": [
+      "PageLookBrowserTest.Downloads"
+    ]
+  },
+  "patches/chrome-browser-resources-extensions-extensions.html.patch": {
+    "tests": [
+      "PageLookBrowserTest.Extensions"
+    ]
+  },
+  "patches/chrome-browser-resources-intro-images-refresh_showcase_illustration_chromium.png.patch": "build",
+  "patches/chrome-browser-send_tab_to_self-send_tab_to_self_client_service_factory.cc.patch": {
+    "manual": "On Android with two profiles, a tab sent to the second profile opens from its notification in that profile's window."
+  },
+  "patches/chrome-browser-share-android-java-src-org-chromium-chrome-browser-share-send_tab_to_self-NotificationManager.java.patch": {
+    "manual": "On Android with two profiles, a tab sent to the second profile opens from its notification in that profile's window."
+  },
+  "patches/chrome-browser-share-android-javatests-src-org-chromium-chrome-browser-share-send_tab_to_self-NotificationManagerTest.java.patch": "build",
+  "patches/chrome-browser-shell_integration_win.cc.patch": {
+    "manual": "On Windows, windows of two profiles group under one taskbar button."
+  },
+  "patches/chrome-browser-signin-account_consistency_mode_manager.cc.patch": {
+    "gap": "PrivacyDefaultsBrowserTest: with an OAuth client faked as configured, DICE is off and signin.allowed stays false."
+  },
+  "patches/chrome-browser-subresource_filter-chrome_content_subresource_filter_web_contents_helper_factory.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.BlocksAndHides",
+      "AdBlockBrowserTest.SiteRulesAndExceptions"
+    ]
+  },
+  "patches/chrome-browser-sync-BUILD.gn.patch": "build",
+  "patches/chrome-browser-sync-chrome_sync_client.cc.patch": {
+    "tests": [
+      "LocalSyncFolderTest.ChromeSyncClientHasAFolderWithCompassPrefs"
+    ]
+  },
+  "patches/chrome-browser-sync-chrome_sync_client_unittest.cc.patch": {
+    "tests": [
+      "unit_tests:ChromeSyncClientTest.GetLocalSyncBackendFolderOnlyHonorsPolicyAndCommandLine"
+    ]
+  },
+  "patches/chrome-browser-sync-sync_service_factory.cc.patch": {
+    "gap": "A browser test in browser/sync (e.g. CompassSyncServiceBrowserTest) checking the profile's SyncService registers COMPASS_SPACES and not WEBAUTHN_CREDENTIAL."
+  },
+  "patches/chrome-browser-sync-test-integration-sync_test.cc.patch": "build",
+  "patches/chrome-browser-tab_ui-android-BUILD.gn.patch": "build",
+  "patches/chrome-browser-tab_ui-android-java-src-org-chromium-chrome-browser-tab_ui-undo_tab_close_snackbar-UndoBarController.java.patch": {
+    "manual": "On Android, closing a tab shows Compass's undo toast, not Chrome's snackbar, and undo restores the tab."
+  },
+  "patches/chrome-browser-taskbar-taskbar_decorator_win.cc.patch": {
+    "manual": "On Windows with two profiles, the taskbar button has no profile avatar overlay."
+  },
+  "patches/chrome-browser-translate-BUILD.gn.patch": "build",
+  "patches/chrome-browser-translate-chrome_translate_client.cc.patch": {
+    "tests": [
+      "PageTranslationBrowserTest.PillButtonOffers",
+      "PageTranslationBrowserTest.PillButtonTranslates"
+    ]
+  },
+  "patches/chrome-browser-translate-chrome_translate_client.h.patch": "build",
+  "patches/chrome-browser-ui-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-accelerator_table.cc.patch": {
+    "tests": [
+      "CompassShortcutsBrowserTest.ArcShortcuts",
+      "CompassShortcutsBrowserTest.CustomShortcuts"
+    ]
+  },
+  "patches/chrome-browser-ui-android-extensions-extension_action_popup_contents.cc.patch": {
+    "manual": "On Android, an extension's action popup from the extensions sheet fits in the rounded card within the window."
+  },
+  "patches/chrome-browser-ui-android-extensions-extension_action_popup_contents.h.patch": "build",
+  "patches/chrome-browser-ui-android-extensions-java-src-org-chromium-chrome-browser-ui-extensions-ExtensionActionPopupContents.java.patch": {
+    "manual": "On Android, an extension's action popup from the extensions sheet fits in the rounded card within the window."
+  },
+  "patches/chrome-browser-ui-android-tabstrip-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-android-tabstrip-java-src-org-chromium-chrome-browser-tabstrip-TabStripTopControlLayer.java.patch": {
+    "manual": "On an Android tablet, Chrome's tab strip never shows under Compass's shell."
+  },
+  "patches/chrome-browser-ui-android-toolbar-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-extensions-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-extensions-ExtensionActionPopup.java.patch": {
+    "manual": "On Android, an extension's action popup is a rounded card 12dp off the window edges and 8dp off its anchor."
+  },
+  "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-top-TopToolbarCoordinator.java.patch": {
+    "manual": "On Android, Chrome's top toolbar never shows under Compass's shell."
+  },
+  "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-top-TopToolbarOverlayMediator.java.patch": {
+    "manual": "On Android, no toolbar overlay (scrolling shadow/toolbar snapshot) shows under Compass's shell."
+  },
+  "patches/chrome-browser-ui-browser.cc.patch": {
+    "tests": [
+      "CommandBarBrowserTest.ClosingTheLastTabKeepsTheWindow",
+      "CompassWindowSyncBrowserTest.PlaceholderBringsTheTabBack"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_command_controller.cc.patch": {
+    "tests": [
+      "CompassRemovedFeaturesBrowserTest.NoBookmarks",
+      "ReaderModeBrowserTest.Commands",
+      "LittleWindowBrowserTest.NewLittleWindowCommand"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_commands.cc.patch": {
+    "tests": [
+      "DevModeBrowserTest.ReloadSkipsTheCache",
+      "FindBarBrowserTest.CommandsGoToTheCompassBar",
+      "SidebarHeaderBrowserTest.CompassSchemeOpensChromePages",
+      "CompassShortcutsBrowserTest.CopyLinkCopiesThePageURL"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_web_contents_delegate-browser_web_contents_delegate.cc.patch": {
+    "tests": [
+      "PeekBrowserTest.OptionClickPeeksInsteadOfDownloading",
+      "PeekBrowserTest.PinnedTabLinksToNewTabsPeek",
+      "CompassAutoPipBrowserTest.BackToTabSwitchesSpaces"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_window-internal-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-browser_window-internal-embedder_browser_window_features.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.*",
+      "CompassWindowSyncBrowserTest.*"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_window-public-embedder_browser_window_features.h.patch": "build",
+  "patches/chrome-browser-ui-chrome_pages.cc.patch": {
+    "tests": [
+      "SettingsWindowBrowserTest.ShowSettingsOpensTheWindow",
+      "SidebarHeaderBrowserTest.PageInfoSiteSettings"
+    ]
+  },
+  "patches/chrome-browser-ui-cocoa-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-cocoa-accelerators_cocoa.mm.patch": {
+    "tests": [
+      "CompassShortcutsBrowserTest.ArcShortcuts",
+      "CompassShortcutsBrowserTest.CustomShortcuts"
+    ]
+  },
+  "patches/chrome-browser-ui-cocoa-main_menu_builder.mm.patch": {
+    "tests": [
+      "CompassMainMenuBrowserTest.LeavesOutUnusedItems"
+    ]
+  },
+  "patches/chrome-browser-ui-cocoa-profiles-profile_menu_controller.mm.patch": {
+    "gap": "CompassMainMenuBrowserTest: with a second profile created, the Profiles menu item stays hidden."
+  },
+  "patches/chrome-browser-ui-side_panel-side_panel_entry_id.h.patch": "build",
+  "patches/chrome-browser-ui-startup-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-startup-first_run_service.cc.patch": {
+    "tests": [
+      "PrivacyDefaultsBrowserTest.NoFirstRunExperience"
+    ]
+  },
+  "patches/chrome-browser-ui-startup-infobar_utils.cc.patch": {
+    "gap": "PrivacyDefaultsBrowserTest: after startup without Google API keys, the first tab has no GOOGLE_API_KEYS infobar."
+  },
+  "patches/chrome-browser-ui-startup-startup_browser_creator_impl.cc.patch": {
+    "tests": [
+      "LittleWindowBrowserTest.LinkFromAnotherApp",
+      "LittleWindowBrowserTest.LinksFromAnotherApp"
+    ]
+  },
+  "patches/chrome-browser-ui-sync-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-sync-tab_contents_synced_tab_delegate.cc.patch": {
+    "gap": "CompassSidebarBrowserTest: a tab in a space that doesn't sync has TabContentsSyncedTabDelegate::ShouldSync() false, one in a synced space true."
+  },
+  "patches/chrome-browser-ui-tabs-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-tabs-recent_tabs_sub_menu_model.cc.patch": {
+    "tests": [
+      "CompassRemovedFeaturesBrowserTest.AppMenuLeavesOut"
+    ]
+  },
+  "patches/chrome-browser-ui-tabs-split_tab_menu_model.cc.patch": {
+    "gap": "CompassSidebarBrowserTest: build a SplitTabMenuModel for a 3- and 4-pane split without hitting its CHECK."
+  },
+  "patches/chrome-browser-ui-tabs-split_tab_metrics.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-tabs-split_tab_util.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-tabs-tab_features.cc.patch": {
+    "tests": [
+      "CompassCallPipBrowserTest.CallSites",
+      "BoostShareBrowserTest.LinkInAPageOpensThePreview",
+      "DevModeBrowserTest.NetworkPanelHasEarlierRequests",
+      "WebStoreBrandingBrowserTest.ButtonsSayCompass",
+      "PresentAsEdgeBrowserTest.ListedSitesPresentAsEdge"
+    ]
+  },
+  "patches/chrome-browser-ui-tabs-tab_strip_model.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-tabs-tab_strip_prefs.cc.patch": {
+    "gap": "CompassRemovedFeaturesBrowserTest: a new profile's kTabSearchPinnedToTabstrip and kEverythingMenuPinnedToTabstrip default to false and kVerticalTabsEnabled to true."
+  },
+  "patches/chrome-browser-ui-tabs-vertical_tab_strip_state.h.patch": {
+    "gap": "CompassSidebarBrowserTest.CollapsesAndResizes should expect the literal 180 minimum width (the 8 collapsed width is a static_assert in sidebar_header.cc)."
+  },
+  "patches/chrome-browser-ui-tabs-vertical_tab_strip_state_controller_impl.cc.patch": {
+    "tests": [
+      "CompassRemovedFeaturesBrowserTest.TabsStayVertical"
+    ]
+  },
+  "patches/chrome-browser-ui-toasts-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-toasts-api-toast_id.cc.patch": "build",
+  "patches/chrome-browser-ui-toasts-api-toast_id.h.patch": "build",
+  "patches/chrome-browser-ui-toasts-toast_service.cc.patch": {
+    "tests": [
+      "ToastLookBrowserTest.WebKitPlayerPill"
+    ]
+  },
+  "patches/chrome-browser-ui-toasts-toast_view.cc.patch": {
+    "tests": [
+      "ToastLookBrowserTest.TopTrailingCornerOfTheCard",
+      "ToastLookBrowserTest.UnderTheFindBar"
+    ]
+  },
+  "patches/chrome-browser-ui-toolbar-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-toolbar-app_menu_model.cc.patch": {
+    "tests": [
+      "CompassRemovedFeaturesBrowserTest.AppMenuLeavesOut"
+    ]
+  },
+  "patches/chrome-browser-ui-toolbar-chrome_location_bar_model_delegate.cc.patch": {
+    "gap": "SidebarHeaderBrowserTest: on chrome://version, the LocationBarModel's formatted full URL reads compass://version."
+  },
+  "patches/chrome-browser-ui-ui_features.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HoverCards"
+    ]
+  },
+  "patches/chrome-browser-ui-unload_controller.cc.patch": {
+    "tests": [
+      "CommandBarBrowserTest.ClosingTheLastTabKeepsTheWindow",
+      "CommandBarBrowserTest.ClosingTheEmptyTabClosesTheWindow"
+    ]
+  },
+  "patches/chrome-browser-ui-views-bubble_anchor_util_views.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.SiteInfoOpensPageInfo"
+    ]
+  },
+  "patches/chrome-browser-ui-views-chrome_views_delegate.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.BubblesAnchoredInTheHeaderOpenTowardThePage",
+      "SidebarHeaderSiteActionsBrowserTest.HiddenActionsBubblesAnchorToSiteInfo"
+    ]
+  },
+  "patches/chrome-browser-ui-views-color_provider_browser_helper.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.PageColorsComeFromTheShownWindow"
+    ]
+  },
+  "patches/chrome-browser-ui-views-color_provider_browser_helper.h.patch": "build",
+  "patches/chrome-browser-ui-views-download-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-views-download-bubble-download_dialog_view.cc.patch": {
+    "gap": "DownloadsBubbleBrowserTest: after a real download, the full bubble opened from the toolbar has the Downloads/Screenshots tabs (ExtendsUpstreamsDialog calls the hook directly)."
+  },
+  "patches/chrome-browser-ui-views-download-bubble-download_toolbar_ui_controller.cc.patch": {
+    "tests": [
+      "DownloadsBubbleBrowserTest.ListsTheFoldersWithoutRecentDownloads"
+    ]
+  },
+  "patches/chrome-browser-ui-views-extensions-extension_keybinding_registry_views.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.ExtensionShortcutsMoveWithTheView"
+    ]
+  },
+  "patches/chrome-browser-ui-views-extensions-extension_keybinding_registry_views.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-views-frame-base_tab_strip_region_view.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ListsTabs",
+      "CompassSidebarBrowserTest.ModelMovesReorderSidebarAndStrip"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-browser_caption_button_container_win.cc.patch": {
+    "manual": "On Windows the caption buttons draw over Compass's frame (transparent layer), not on an opaque strip."
+  },
+  "patches/chrome-browser-ui-views-frame-browser_desktop_window_tree_host_linux.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_desktop_window_tree_host_win.cc.patch": {
+    "manual": "On Windows the taskbar/Alt+Tab icon is the plain app icon, not badged with the profile avatar."
+  },
+  "patches/chrome-browser-ui-views-frame-browser_desktop_window_tree_host_win.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_frame_view_mac.mm.patch": {
+    "manual": "On macOS a translucent space shows the desktop backdrop through the window frame."
+  },
+  "patches/chrome-browser-ui-views-frame-browser_frame_view_win.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.AutoHidesTitleBar",
+      "CompassSidebarBrowserTest.WindowFrame"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-browser_native_widget_aura.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_native_widget_mac.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_native_widget_mac.mm.patch": {
+    "manual": "On macOS the traffic lights line up with the sidebar header row, and a little window has no title and lights on its bar's row."
+  },
+  "patches/chrome-browser-ui-views-frame-browser_root_view.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_view.cc.patch": {
+    "tests": [
+      "CompassWindowSyncBrowserTest.ClosingAWindowKeepsItsTabs",
+      "SidebarHeaderBrowserTest.HoldsTheToolbarControls",
+      "CompassSidebarBrowserTest.WindowFrame",
+      "LittleWindowBrowserTest.FrameDragsTheWindow",
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-browser_view.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_widget.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-contents_container_view.cc.patch": {
+    "tests": [
+      "DevModeBrowserTest.BarTakesTheTopOfThePane"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-layout-browser_view_popup_layout_impl.cc.patch": {
+    "tests": [
+      "LittleWindowBrowserTest.PageSitsInTheFrame"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-layout-browser_view_tabbed_layout_impl.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.WindowFrame",
+      "CompassSidebarBrowserTest.CollapsesAndResizes"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-multi_contents_view.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsShowSideBySide",
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-multi_contents_view.h.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-picture_in_picture_browser_frame_view.cc.patch": {
+    "tests": [
+      "CompassCallPipBrowserTest.SitesOwnWindow"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-system_menu_model_builder.cc.patch": {
+    "gap": "In removed_features_browsertest.cc (Windows/Linux), CompassRemovedFeaturesBrowserTest.SystemMenuHasNoVerticalTabsToggle: build the window's system menu and expect no IDC_TOGGLE_VERTICAL_TABS item."
+  },
+  "patches/chrome-browser-ui-views-frame-tab_modal_dialog_host.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.TabModalDialogLeavesWithItsWindow"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-vertical_tab_strip_region_view.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ReplacesNativeTabStrip",
+      "CompassSidebarBrowserTest.CollapsesAndResizes",
+      "CompassSidebarBrowserTest.ListsTabs"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-vertical_tab_strip_region_view.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-windows_caption_button.cc.patch": {
+    "gap": "In compass_sidebar_browsertest.cc (Windows), check the caption buttons' size equals compass::GetCompactCaptionButtonSize() (36x24)."
+  },
+  "patches/chrome-browser-ui-views-location_bar-location_bar_bubble_delegate_view.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.BubblesAnchoredInTheHeaderOpenTowardThePage",
+      "SidebarHeaderBrowserTest.PageActionBubblesAnchorToThePill"
+    ]
+  },
+  "patches/chrome-browser-ui-views-location_bar-location_bar_view.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ContentSettingIconsInThePill"
+    ]
+  },
+  "patches/chrome-browser-ui-views-overlay-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-views-overlay-back_to_tab_button.cc.patch": {
+    "gap": "Extend CompassAutoPipBrowserTest.PipStyle to expect the back-to-tab button 32 DIP tall."
+  },
+  "patches/chrome-browser-ui-views-overlay-close_image_button.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.PipStyle"
+    ]
+  },
+  "patches/chrome-browser-ui-views-overlay-minimize_button.cc.patch": {
+    "gap": "Extend CompassAutoPipBrowserTest.PipStyle to expect the minimize button 32x32 DIP."
+  },
+  "patches/chrome-browser-ui-views-overlay-video_overlay_window_views.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.PipStyle",
+      "CompassAutoPipBrowserTest.ClickThroughShortcut",
+      "CompassAutoPipBrowserTest.PipGestures"
+    ]
+  },
+  "patches/chrome-browser-ui-views-overlay-video_overlay_window_views.h.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.PipStyle"
+    ]
+  },
+  "patches/chrome-browser-ui-views-page_info-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-views-page_info-page_info_bubble_view.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.SiteInfoOpensPageInfo",
+      "SidebarHeaderBrowserTest.PageInfoTakesTheSpaceTint"
+    ]
+  },
+  "patches/chrome-browser-ui-views-page_info-page_info_main_view.cc.patch": {
+    "gap": "SidebarHeaderBrowserTest.PageInfoHasAdBlockAndDevModeSwitches: open page info and find the ad blocker's and development mode's rows."
+  },
+  "patches/chrome-browser-ui-views-profiles-profile_menu_view.cc.patch": {
+    "gap": "CompassRemovedFeaturesBrowserTest.ProfileMenuHasNoGoogleServicesButton: open the profile menu and expect no Google services settings button."
+  },
+  "patches/chrome-browser-ui-views-side_panel-side_panel.cc.patch": {
+    "tests": [
+      "ClaudePanelBrowserTest.WithoutAKeyAsksForOne"
+    ]
+  },
+  "patches/chrome-browser-ui-views-side_panel-side_panel_toolbar_pinning_controller.cc.patch": {
+    "tests": [
+      "ClaudePanelBrowserTest.WithoutAKeyAsksForOne"
+    ]
+  },
+  "patches/chrome-browser-ui-views-tabs-hovercard-tab_hover_card_bubble_view.cc.patch": {
+    "tests": [
+      "CompassSidebarPreviewBrowserTest.HoverCardPluginPreview",
+      "CompassSidebarPreviewBrowserTest.HoverCardPluginPreviewClicks"
+    ]
+  },
+  "patches/chrome-browser-ui-views-tabs-hovercard-tab_hover_card_bubble_view.h.patch": "build",
+  "patches/chrome-browser-ui-views-tabs-vertical-vertical_tab_strip_top_container.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ShownOnHoverCollapseButtonIsBesideTrafficLights"
+    ]
+  },
+  "patches/chrome-browser-ui-views-tabs-vertical-vertical_tab_strip_top_container.h.patch": {
+    "gap": "SidebarHeaderBrowserTest.ButtonsDontDragTheWindow: NonClientHitTest over a header button is HTCLIENT, over empty header HTCAPTION."
+  },
+  "patches/chrome-browser-ui-views-toolbar-toolbar_view.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.FocusToolbarFocusesTheHeader",
+      "SidebarHeaderBrowserTest.FocusMenuBarFocusesTheAppMenu",
+      "SidebarHeaderBrowserTest.PageActionBubblesAnchorToThePill",
+      "LittleWindowBrowserTest.TheAddressCanBeEdited"
+    ]
+  },
+  "patches/chrome-browser-ui-webui-chrome_web_ui_configs.cc.patch": {
+    "tests": [
+      "EaselUIBrowserTest.ListsBoards",
+      "CompassSidebarBrowserTest.ListsTabs"
+    ]
+  },
+  "patches/chrome-browser-ui-webui-downloads-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-webui-downloads-downloads_ui.cc.patch": {
+    "tests": [
+      "PageLookBrowserTest.Downloads"
+    ]
+  },
+  "patches/chrome-browser-ui-webui-extensions-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-webui-extensions-extensions_ui.cc.patch": {
+    "tests": [
+      "PageLookBrowserTest.Extensions"
+    ]
+  },
+  "patches/chrome-browser-ui-webui-help-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-webui-help-version_updater_basic.cc.patch": {
+    "gap": "Windows: a test in browser/updates sets a fake compass::updates::Updater and checks VersionUpdater::Create()->CheckForUpdate() reports its statuses."
+  },
+  "patches/chrome-browser-ui-webui-help-version_updater_mac.mm.patch": {
+    "gap": "macOS: a test in browser/updates sets a fake compass::updates::Updater and checks VersionUpdater::Create()->CheckForUpdate() reports its statuses."
+  },
+  "patches/chrome-browser-updater-BUILD.gn.patch": "build",
+  "patches/chrome-browser-updater-updater_no_updater.cc.patch": {
+    "gap": "UpdateHooksTest: after SetPendingVersion(), updater::CurrentlyInstalledVersion() returns it."
+  },
+  "patches/chrome-chrome_paks.gni.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ListsTabs",
+      "EaselUIBrowserTest.ServesAssets"
+    ]
+  },
+  "patches/chrome-chrome_proxy-chrome_proxy_main_win.cc.patch": {
+    "manual": "On Windows, launching via chrome_proxy.exe (an installed web app) starts compass.exe."
+  },
+  "patches/chrome-chrome_repack_locales.gni.patch": {
+    "tests": [
+      "SettingsWindowBrowserTest.SubpageRows"
+    ]
+  },
+  "patches/chrome-common-BUILD.gn.patch": "build",
+  "patches/chrome-common-chrome_constants.cc.patch": {
+    "gap": "In installer/win/legacy_chrome_exe_unittest.cc, expect chrome::kBrowserProcessExecutableName to be compass.exe."
+  },
+  "patches/chrome-common-chrome_content_client.cc.patch": {
+    "tests": [
+      "CompassUrlTest.CompassIsAStandardScheme",
+      "SidebarHeaderBrowserTest.CompassSchemeOpensChromePages"
+    ]
+  },
+  "patches/chrome-common-chrome_paths_mac.mm.patch": {
+    "gap": "UserDataDirMacTest.DefaultUserDataDirIsCompass: chrome::GetDefaultUserDataDirectory() ends in 'Compass'."
+  },
+  "patches/chrome-common-url_constants.h.patch": {
+    "gap": "A browser test runs IDC_HELP_PAGE_VIA_MENU and expects a tab at github.com/Compass-Browser/Compass/issues."
+  },
+  "patches/chrome-gpu-BUILD.gn.patch": "build",
+  "patches/chrome-gpu-browser_exposed_gpu_interfaces.cc.patch": {
+    "manual": "On macOS a WebKit player site (Apple TV+) shows the video picture, not a black hole."
+  },
+  "patches/chrome-install_static-chromium_install_modes.h.patch": {
+    "manual": "On Windows, install and check the product path, app ID, ProgIDs and default-browser registration are Compass's."
+  },
+  "patches/chrome-installer-mac-signing-chromium_config.py.patch": {
+    "manual": "compass sign on macOS signs without the pre-notarization spctl assessment failing."
+  },
+  "patches/chrome-installer-mac-signing-parts.py.patch": {
+    "manual": "compass sign on macOS signs all of Compass's bundle parts and the app passes notarization."
+  },
+  "patches/chrome-installer-mini_installer-BUILD.gn.patch": {
+    "manual": "Build the Windows installer and check it packs compass.exe, compass-mcp.exe, legacy_chrome.exe and is signed."
+  },
+  "patches/chrome-installer-mini_installer-chrome.release.patch": {
+    "manual": "The Windows installer installs compass.exe, compass-mcp.exe, legacy_chrome.exe and compass_translatekit.dll."
+  },
+  "patches/chrome-installer-setup-BUILD.gn.patch": "build",
+  "patches/chrome-installer-setup-install_worker.cc.patch": {
+    "manual": "Upgrade an old Windows install: compass-mcp.exe sits next to compass.exe and chrome.exe/shortcuts start compass.exe."
+  },
+  "patches/chrome-installer-setup-setup_constants.cc.patch": {
+    "gap": "In installer/win/legacy_chrome_exe_unittest.cc, expect installer::kVisualElementsManifest to be compass.VisualElementsManifest.xml."
+  },
+  "patches/chrome-installer-util-BUILD.gn.patch": {
+    "manual": "On Windows the installer's shortcuts are named Compass, not Chromium."
+  },
+  "patches/chrome-installer-util-util_constants.h.patch": {
+    "tests": [
+      "LegacyChromeExeTest.BrowserIsCompassExe"
+    ]
+  },
+  "patches/chrome-renderer-BUILD.gn.patch": "build",
+  "patches/chrome-renderer-chrome_content_renderer_client.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.BlocksAndHides",
+      "PageTranslationBrowserTest.TranslatesAndRestores",
+      "WebKitUrlPlayerBrowserTest.FairPlayTakesEac3",
+      "WebKitUrlPlayerBrowserTest.ClearsStaleSiteDataOnce",
+      "PresentAsEdgeBrowserTest.WidevineBesidePlayReady"
+    ]
+  },
+  "patches/chrome-tools-build-win-create_installer_archive.py.patch": {
+    "manual": "A Windows release with compass_win_sign_metadata set has signed staged binaries and setup.exe."
+  },
+  "patches/components-browser_ui-display_cutout-android-java-src-org-chromium-components-browser_ui-display_cutout-DisplayCutoutController.java.patch": {
+    "manual": "On Android a viewport-fit=cover page's fixed bottom UI sits above Compass's floating bar."
+  },
+  "patches/components-browser_ui-modaldialog-android-java-src-org-chromium-components-browser_ui-modaldialog-TabModalPresenter.java.patch": {
+    "manual": "On Android tab-modal dialogs dock at the bottom as a card."
+  },
+  "patches/components-cdm-common-playready.gni.patch": {
+    "manual": "On Windows a PlayReady site plays protected video (com.microsoft.playready offered)."
+  },
+  "patches/components-cdm-renderer-android_key_system_info.cc.patch": "build",
+  "patches/components-cdm-renderer-external_clear_key_key_system_info.cc.patch": "build",
+  "patches/components-content_settings-core-browser-content_settings_registry.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.LeavingAndComingBack"
+    ]
+  },
+  "patches/components-gcm_driver-android-java-src-org-chromium-components-gcm_driver-GCMDriver.java.patch": {
+    "manual": "On Android with a second profile, the app doesn't crash and push still arrives."
+  },
+  "patches/components-gcm_driver-gcm_app_handler.cc.patch": {
+    "manual": "On Android with two profiles, a push message reaches only the profile that owns its app ID."
+  },
+  "patches/components-gcm_driver-gcm_app_handler.h.patch": {
+    "manual": "On Android with two profiles, a push message reaches only the profile that owns its app ID."
+  },
+  "patches/components-gcm_driver-gcm_driver_android.cc.patch": {
+    "manual": "On Android with two profiles, a push message reaches only the profile that owns its app ID."
+  },
+  "patches/components-gcm_driver-gcm_driver_android.h.patch": {
+    "manual": "On Android with two profiles, a push message reaches only the profile that owns its app ID."
+  },
+  "patches/components-global_media_controls-public-views-media_progress_view.cc.patch": {
+    "manual": "The PiP/media controls timeline handle is a 12 DIP circle the played line runs up to."
+  },
+  "patches/components-history-core-browser-browsing_history_service.cc.patch": {
+    "tests": [
+      "CompassHistoryDeleteDirectivesTest.RemoveVisitsUnderLocalSync",
+      "CompassHistoryDeleteDirectivesTest.RemoveVisitsWithoutLocalSync"
+    ]
+  },
+  "patches/components-history-core-browser-history_service.cc.patch": {
+    "tests": [
+      "CompassHistoryDeleteDirectivesTest.TimeRangeWithoutWebHistory",
+      "CompassHistoryDeleteDirectivesTest.UrlWithoutWebHistory",
+      "CompassHistoryDeleteDirectivesTest.NothingWhenDirectivesDontSync"
+    ]
+  },
+  "patches/components-history-core-browser-sync-delete_directive_handler.cc.patch": {
+    "tests": [
+      "CompassKeptDirectivesTest.*"
+    ]
+  },
+  "patches/components-history-core-browser-sync-delete_directive_handler.h.patch": {
+    "tests": [
+      "CompassKeptDirectivesTest.*"
+    ]
+  },
+  "patches/components-history-core-browser-sync-history_data_type_controller.cc.patch": {
+    "tests": [
+      "CompassHistoryControllerTest.*"
+    ]
+  },
+  "patches/components-history-core-browser-sync-history_data_type_controller_helper.cc.patch": {
+    "tests": [
+      "CompassHistoryControllerTest.*"
+    ]
+  },
+  "patches/components-history-core-browser-sync-history_delete_directives_data_type_controller.cc.patch": {
+    "tests": [
+      "CompassHistoryControllerTest.*",
+      "CompassKeptDirectivesTest.*"
+    ]
+  },
+  "patches/components-messages-android-internal-java-src-org-chromium-components-messages-MessageBannerMediator.java.patch": {
+    "manual": "On Android, trigger a message (e.g. translate) and check it rises from the bottom above the bar and swipes correctly."
+  },
+  "patches/components-messages-android-internal-java-src-org-chromium-components-messages-MessageBannerView.java.patch": {
+    "manual": "On Android, trigger a message (e.g. translate) and check it rises from the bottom above the bar and swipes correctly."
+  },
+  "patches/components-messages-android-internal-java-src-org-chromium-components-messages-MessageBannerViewBinder.java.patch": {
+    "manual": "On Android, trigger a message (e.g. translate) and check it rises from the bottom above the bar and swipes correctly."
+  },
+  "patches/components-messages-android-java-src-org-chromium-components-messages-MessageContainer.java.patch": {
+    "manual": "On Android, trigger a message (e.g. translate) and check it rises from the bottom above the bar and swipes correctly."
+  },
+  "patches/components-omnibox-browser-vector_icons-chrome_product.icon.patch": "build",
+  "patches/components-omnibox-browser-vector_icons-product_chrome_refresh_old.icon.patch": "build",
+  "patches/components-omnibox-browser-vector_icons-product_old.icon.patch": "build",
+  "patches/components-on_device_translation-buildflags-features.gni.patch": {
+    "manual": "On Android, translate a page on device and check it works."
+  },
+  "patches/components-on_device_translation-public-language_pack.h.patch": {
+    "gap": "Add a TranslateKitBrowserTest case: the Translator API offers a Compass-added pair (e.g. ca->en) and installs it from the mirror."
+  },
+  "patches/components-on_device_translation-public-supported_languages.cc.patch": {
+    "gap": "Add a TranslateKitBrowserTest case: the Translator API offers a Compass-added pair (e.g. ca->en) and installs it from the mirror."
+  },
+  "patches/components-on_device_translation-public-supported_languages.h.patch": {
+    "gap": "Add a TranslateKitBrowserTest case: the Translator API offers a Compass-added pair (e.g. ca->en) and installs it from the mirror."
+  },
+  "patches/components-on_device_translation-service-translate_kit_client.cc.patch": {
+    "manual": "On Android, translate a page on device and check the TranslateKit library loads from the APK."
+  },
+  "patches/components-os_crypt-common-BUILD.gn.patch": "build",
+  "patches/components-os_crypt-common-keychain_password_mac.mm.patch": {
+    "tests": [
+      "CompassSafeStorageTest.*"
+    ]
+  },
+  "patches/components-resources-default_100_percent-chromium-favicon_product.png.patch": "build",
+  "patches/components-resources-default_100_percent-chromium-product_logo.png.patch": "build",
+  "patches/components-resources-default_100_percent-chromium-product_logo_white.png.patch": "build",
+  "patches/components-resources-default_200_percent-chromium-favicon_product.png.patch": "build",
+  "patches/components-resources-default_200_percent-chromium-product_logo.png.patch": "build",
+  "patches/components-resources-default_200_percent-chromium-product_logo_white.png.patch": "build",
+  "patches/components-subresource_filter-content-browser-profile_interaction_manager.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.NoAdsBlockedUi"
+    ]
+  },
+  "patches/components-subresource_filter-content-renderer-subresource_filter_agent.h.patch": {
+    "tests": [
+      "AdBlockBrowserTest.BlocksAndHides",
+      "AdBlockBrowserTest.CrossSiteFrame"
+    ]
+  },
+  "patches/components-sync-android-sync_service_android_bridge.cc.patch": {
+    "manual": "On Android with local sync, relaunch and check the device keeps its cache GUID (no new device per launch)."
+  },
+  "patches/components-sync-base-data_type.cc.patch": {
+    "gap": "Add CompassSyncTypesTest cases in components/sync/history_sync_unittest.cc: COMPASS_SPACES is in LocalSyncSupportedTypes, EncryptableUserTypes and AlwaysPreferredUserTypes."
+  },
+  "patches/components-sync-base-data_type.h.patch": {
+    "gap": "Add CompassSyncTypesTest cases in components/sync/history_sync_unittest.cc: COMPASS_SPACES is in LocalSyncSupportedTypes, EncryptableUserTypes and AlwaysPreferredUserTypes."
+  },
+  "patches/components-sync-base-user_selectable_type.cc.patch": "build",
+  "patches/components-sync-engine-cycle-data_type_tracker.cc.patch": "build",
+  "patches/components-sync-protocol-entity_specifics.proto.patch": "build",
+  "patches/components-sync-protocol-proto_visitors.h.patch": "build",
+  "patches/components-sync-protocol-protocol_sources.gni.patch": "build",
+  "patches/components-sync-service-BUILD.gn.patch": "build",
+  "patches/components-sync-service-sync_service_impl.cc.patch": {
+    "gap": "Add a compass_unittests test (components/sync/engine_unittest.cc) that SyncServiceImpl under local sync with a chain starts its engine with compass::sync::CreateEngineComponentsFactory() (talks to the chain's server)."
+  },
+  "patches/components-translate-content-android-translate_message.cc.patch": {
+    "manual": "On Android, translate a page needing a model download and check the message shows the download progress."
+  },
+  "patches/components-translate-content-android-translate_message.h.patch": {
+    "manual": "On Android, translate a page needing a model download and check the message shows the download progress."
+  },
+  "patches/components-unified_consent-unified_consent_service.cc.patch": {
+    "gap": "Add a test (e.g. PrivacyDefaultsBrowserTest or a UnifiedConsentService unit test) that turning on history sync leaves kUrlKeyedAnonymizedDataCollectionEnabled off."
+  },
+  "patches/components-vector_icons-chromium-product.icon.patch": "build",
+  "patches/components-vector_icons-chromium-product_refresh.icon.patch": "build",
+  "patches/components-viz-service-display-ca_layer_overlay.cc.patch": {
+    "gap": "Add a compass_unittests test feeding CALayerOverlayProcessor a kVideoHole quad (root and nested pass) and expecting an external_layer_id candidate / underlay."
+  },
+  "patches/components-viz-service-display-ca_layer_overlay.h.patch": "build",
+  "patches/components-viz-service-display-direct_renderer.cc.patch": {
+    "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
+  },
+  "patches/components-viz-service-display-overlay_candidate.h.patch": "build",
+  "patches/components-viz-service-display-overlay_processor_mac.cc.patch": {
+    "gap": "Add a compass_unittests test that OverlayProcessorMac turns a video hole in a non-root render pass into an underlay (HasNestedVideoHole path)."
+  },
+  "patches/components-viz-service-display_embedder-output_presenter_gl.cc.patch": {
+    "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
+  },
+  "patches/content-browser-media-session-media_session_impl.cc.patch": {
+    "tests": [
+      "CompassCallPipBrowserTest.CallInAFrame"
+    ]
+  },
+  "patches/content-renderer-BUILD.gn.patch": "build",
+  "patches/content-renderer-media-media_factory.cc.patch": {
+    "tests": [
+      "WebKitPlayerBrowserTest.PlaysSeeksAndEnds",
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"
+    ]
+  },
+  "patches/content-renderer-render_frame_impl.cc.patch": {
+    "tests": [
+      "PeekBrowserTest.OptionClickPeeksInsteadOfDownloading"
+    ]
+  },
+  "patches/crypto-subtle_passkey.h.patch": "build",
+  "patches/extensions-browser-sandboxed_unpacker.cc.patch": {
+    "gap": "Add a browser test (browser/extensions) installing an off-store .crx with Developer mode off and expecting Compass's 'turn on Developer mode' error text."
+  },
+  "patches/gin-BUILD.gn.patch": {
+    "manual": "Run an Android build made on a Mac on a BTI CPU (Pixel 8) and check pages with JS don't crash with SIGILL."
+  },
+  "patches/gin-v8_platform_page_allocator.cc.patch": {
+    "manual": "Run an Android build made on a Mac on a BTI CPU (Pixel 8) and check pages with JS don't crash with SIGILL."
+  },
+  "patches/media-base-android-media_drm_bridge.cc.patch": "build",
+  "patches/media-base-cdm_context.cc.patch": {
+    "manual": "Play FairPlay MSE video (Apple TV+) in Compass on macOS and check it plays through WebKit with picture and sound."
+  },
+  "patches/media-base-cdm_context.h.patch": {
+    "manual": "Play FairPlay MSE video (Apple TV+) in Compass on macOS and check it plays through WebKit with picture and sound."
+  },
+  "patches/media-base-demuxer.cc.patch": {
+    "tests": [
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"
+    ]
+  },
+  "patches/media-base-demuxer.h.patch": {
+    "tests": [
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"
+    ]
+  },
+  "patches/media-base-eme_constants.cc.patch": {
+    "gap": "Add a WebKitUrlPlayerBrowserTest case: requestMediaKeySystemAccess('com.apple.fps') with initDataTypes ['sinf'] and ['skd'] keeps them in the configuration."
+  },
+  "patches/media-base-eme_constants.h.patch": "build",
+  "patches/media-base-pipeline_impl.cc.patch": {
+    "tests": [
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"
+    ]
+  },
+  "patches/media-cdm-cdm_type_conversion.cc.patch": "build",
+  "patches/media-filters-chunk_demuxer.cc.patch": {
+    "tests": [
+      "WebKitPlayerBrowserTest.PlaysSeeksAndEnds",
+      "WebKitPlayerBrowserTest.PlaysEac3"
+    ]
+  },
+  "patches/media-filters-chunk_demuxer.h.patch": {
+    "tests": [
+      "WebKitPlayerBrowserTest.PlaysSeeksAndEnds"
+    ]
+  },
+  "patches/media-filters-demuxer_manager.cc.patch": {
+    "tests": [
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture",
+      "WebKitUrlPlayerBrowserTest.PlaysADataUrlPlaylist",
+      "WebKitUrlPlayerBrowserTest.HasWebKitsAudioTracks"
+    ]
+  },
+  "patches/media-filters-demuxer_manager.h.patch": {
+    "tests": [
+      "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"
+    ]
+  },
+  "patches/media-media_options.gni.patch": {
+    "tests": [
+      "WebKitPlayerDisabledBrowserTest.ChromiumPlaysEac3",
+      "WebKitPlayerBrowserTest.PlaysEac3",
+      "WebKitUrlPlayerBrowserTest.FairPlayTakesEac3"
+    ]
+  },
+  "patches/media-mojo-clients-BUILD.gn.patch": "build",
+  "patches/third_party-blink-renderer-core-html-html_anchor_element.cc.patch": {
+    "gap": "Add a PeekBrowserTest case that Option+click shows Peek without the ui::kDoubleClickTimeMs delay (e.g. a mock clock or a navigation started before the delay)."
+  },
+  "patches/third_party-blink-renderer-core-html-media-html_video_element.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.IgnoresDisableAttribute"
+    ]
+  },
+  "patches/third_party-blink-renderer-modules-document_picture_in_picture-picture_in_picture_controller_impl.cc.patch": {
+    "tests": [
+      "CompassAutoPipBrowserTest.IgnoresDisableAttribute"
+    ]
+  },
+  "patches/third_party-blink-renderer-modules-media_capabilities-media_capabilities.cc.patch": {
+    "gap": "Add a WebKitUrlPlayerBrowserTest case: decodingInfo() with a com.apple.fps keySystemConfiguration reports smooth and powerEfficient."
+  },
+  "patches/third_party-blink-renderer-platform-media-key_system_config_selector_unittest.cc.patch": "build",
+  "patches/third_party-blink-renderer-platform-media-web_content_decryption_module_session_impl.cc.patch": {
+    "manual": "Play FairPlay MSE video (Apple TV+) in Compass on macOS and check it plays through WebKit with picture and sound."
+  },
+  "patches/third_party-blink-renderer-platform-media-web_media_player_impl.cc.patch": {
+    "manual": "Play FairPlay MSE video (Apple TV+) in Compass on macOS and check it plays through WebKit with picture and sound."
+  },
+  "patches/third_party-libusb-src-libusb-os-darwin_usb.c.patch": {
+    "manual": "On macOS, unplug a USB device while a WebUSB/device chooser enumerates and check the browser doesn't crash."
+  },
+  "patches/third_party-lit-v3_0-BUILD.gn.patch": "build",
+  "patches/third_party-lzma_sdk-BUILD.gn.patch": "build",
+  "patches/third_party-wayland-BUILD.gn.patch": "build",
+  "patches/third_party-wayland-wayland_protocol.gni.patch": "build",
+  "patches/tools-grit-grit_rule.gni.patch": {
+    "gap": "Add a compass_unittests test that rebranded strings (e.g. IDS_PRODUCT_NAME, IDS_SETTINGS_ABOUT_PROGRAM) say Compass, not Chromium."
+  },
+  "patches/tools-gritsettings-resource_ids.spec.patch": "build",
+  "patches/tools-metrics-histograms-metadata-page-histograms.xml.patch": "build",
+  "patches/tools-metrics-histograms-metadata-profile-enums.xml.patch": "build",
+  "patches/tools-metrics-histograms-metadata-sync-enums.xml.patch": "build",
+  "patches/tools-metrics-histograms-metadata-sync-histograms.xml.patch": "build",
+  "patches/ui-accelerated_widget_mac-BUILD.gn.patch": "build",
+  "patches/ui-accelerated_widget_mac-ca_renderer_layer_tree.h.patch": "build",
+  "patches/ui-accelerated_widget_mac-ca_renderer_layer_tree.mm.patch": {
+    "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
+  },
+  "patches/ui-gl-ca_renderer_layer_params.h.patch": "build",
+  "patches/ui-message_center-vector_icons-chrome_product.icon.patch": "build",
+  "patches/ui-message_center-vector_icons-product_old.icon.patch": "build",
+  "patches/ui-views-controls-menu-menu_config.cc.patch": {
+    "manual": "Open a context menu and check rows highlight as inset rounded tiles with 12 DIP menu corners."
+  },
+  "patches/ui-views-widget-widget.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.*"
+    ]
+  },
+  "patches/ui-views-widget-widget.h.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.*"
+    ]
+  },
+  "patches/ui-webui-resources-cr_components-searchbox-icons-chrome_product_cr23.svg.patch": "build",
+  "patches/ui-webui-resources-cr_components-searchbox-icons-chrome_product_cr23_old.svg.patch": "build",
+  "patches/ui-webui-resources-cr_elements-icons.html.ts.patch": {
+    "manual": "Open chrome://certificate-manager and check the product icon is Compass's glyph."
+  },
+  "patches/ui-webui-resources-images-chrome_logo_dark.svg.patch": "build",
+  "patches/v8/src-wasm-wasm-objects.cc.patch": "build"
+}

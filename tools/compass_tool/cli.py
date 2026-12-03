@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Optional
 
 from . import (android, checkout, flatpak_remote, linux_package, mac_sign,
-               overrides, package_managers, patches, play, release, sparkle,
+               overrides, package_managers, patch_tests, patches, play, release,
+               sparkle,
                symbols,
                sync_server)
 from .layout import (CONFIGS, CROSS_TARGETS, LINUX_TOOLCHAIN_DIR, Layout,
@@ -193,11 +194,60 @@ def cmd_update_chromium(layout: Layout, args) -> None:
   if orphaned:
     print('\nOverrides whose upstream file no longer exists:\n  ' +
           '\n  '.join(orphaned))
-  print('\nNow on %s. Build, test, then commit patches/ and '
+  print('\nNow on %s. Build, run `compass patches tests --run` and go '
+        'through `compass patches tests --manual`, then commit patches/ and '
         'config/chromium_version.' % args.version)
 
 
+def cmd_patch_tests(layout: Layout, args) -> None:
+  """Checks patches/tests.json, then lists or runs what it names."""
+  index = patch_tests.test_index(layout.root)
+  problems = patch_tests.problems(layout.root, index)
+  if problems:
+    raise CommandError('patches/tests.json needs fixing:\n  ' +
+                       '\n  '.join(problems))
+  if args.gaps or args.manual:
+    wanted = 'gap' if args.gaps else 'manual'
+    for key, note in patch_tests.by_kind(layout.root, wanted).items():
+      print('%s\n    %s' % (key, note))
+    return
+  counts = {k: len(patch_tests.by_kind(layout.root, k))
+            for k in patch_tests.KINDS}
+  print('%d patches and overrides: %s' % (
+      sum(counts.values()),
+      ', '.join('%d %s' % (counts[k], k) for k in patch_tests.KINDS)))
+  filters = patch_tests.filters(layout.root, index)
+  ours = [b for b in (TEST_TARGET, BROWSER_TEST_TARGET) if b in filters]
+  for binary, patterns in filters.items():
+    print('%s --gtest_filter=%s' % (binary, ':'.join(patterns)))
+  if not args.run:
+    return
+  upstream = [b for b in filters if b not in ours]
+  if upstream:
+    print('\nNot run (upstream binaries, build them yourself): ' +
+          ', '.join(upstream))
+  require_checkout(layout)
+  out_dir = build(layout, args.config, ours, args.jobs, args.skip_patches,
+                  args.cpu)
+  failed = []
+  for binary in ours:
+    test_args = ['--gtest_filter=' + ':'.join(filters[binary])]
+    if binary == BROWSER_TEST_TARGET:
+      test_args = browser_test_args(test_args, headed=False)
+    exe = binary + ('.exe' if sys.platform == 'win32' else '')
+    if run([out_dir / exe] + test_args, layout.src,
+           check=False).returncode != 0:
+      failed.append(binary)
+  if failed:
+    raise CommandError('patch tests failed in ' + ', '.join(failed))
+  print('\nPatch tests pass. Now go through `compass patches tests '
+        '--manual`.')
+
+
 def cmd_patches(layout: Layout, args) -> None:
+  if args.action == 'tests':
+    cmd_patch_tests(layout, args)
+    return
   require_checkout(layout)
   if args.action == 'apply':
     failures = patches.apply(layout.patches_dir, layout.src, args.three_way)
@@ -1526,11 +1576,24 @@ def parser() -> argparse.ArgumentParser:
   s.set_defaults(func=cmd_update_chromium)
 
   s = sub.add_parser('patches', help='manage patches/')
-  s.add_argument('action', choices=['apply', 'revert', 'export', 'status'])
+  s.add_argument('action',
+                 choices=['apply', 'revert', 'export', 'status', 'tests'])
   s.add_argument('--three-way', action='store_true',
                  help='apply: fall back to a 3-way merge')
   s.add_argument('--repo', action='append',
                  help='export: also export this nested repo (e.g. v8)')
+  s.add_argument('--run', action='store_true',
+                 help='tests: build and run the tests that prove the patches '
+                 'still work (after `compass update-chromium`)')
+  s.add_argument('--gaps', action='store_true',
+                 help='tests: list the patches no test proves yet')
+  s.add_argument('--manual', action='store_true',
+                 help='tests: list the checks a person does')
+  s.add_argument('-c', '--config', choices=sorted(CONFIGS), default='debug',
+                 help='tests --run: the build to test')
+  add_cpu_argument(s)
+  add_skip_patches(s)
+  add_jobs_argument(s)
   s.set_defaults(func=cmd_patches)
 
   s = sub.add_parser('gen', help='write args.gn and run gn gen')
