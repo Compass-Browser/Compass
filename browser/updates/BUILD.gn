@@ -68,6 +68,7 @@ source_set("updates") {
     sources += [
       "sparkle_updater_mac.h",
       "sparkle_updater_mac.mm",
+      "sparkle_updater_mac_internal.h",
     ]
     configs += [ ":sparkle_headers" ]
     deps += [
@@ -130,4 +131,18 @@ source_set("unit_tests") {
     "//components/prefs:test_support",
     "//testing/gtest",
   ]
+
+  # The Sparkle updater with a fake SPUUpdater: no framework needed.
+  if (is_mac) {
+    sources += [ "sparkle_updater_mac_unittest.mm" ]
+    configs += [ ":sparkle_headers" ]
+    deps += [
+      ":updates",
+      "//chrome/browser:browser_process",
+      "//chrome/browser/upgrade_detector",
+      "//chrome/test:test_support",
+      "//components/version_info",
+    ]
+    frameworks = [ "Foundation.framework" ]
+  }
 }
