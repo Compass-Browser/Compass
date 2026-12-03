@@ -1163,6 +1163,98 @@ IN_PROC_BROWSER_TEST_F(ClaudeToolsBrowserTest, EmulateIsUndone) {
   EXPECT_TRUE(Run("emulate", R"({"device": "toaster"})").is_error);
 }
 
+// A device sets the viewport, touch and its user agent (for requests from
+// the next load); sizes are kept in bounds.
+IN_PROC_BROWSER_TEST_F(ClaudeToolsBrowserTest, EmulateDevices) {
+  AllowDevTools();
+  ToolResult iphone = Run("emulate", R"({"device": "iphone"})");
+  ASSERT_FALSE(iphone.is_error) << Text(iphone);
+  EXPECT_THAT(Text(iphone), HasSubstr("viewport: iPhone, 393×852 at 3x, touch"));
+  EXPECT_THAT(Text(iphone), HasSubstr("user agent: Mozilla/5.0 (iPhone"));
+  EXPECT_THAT(Text(iphone), HasSubstr("navigate with \"reload\""));
+  // A phone lays out at 980 px without a viewport tag: the screen is the
+  // device's.
+  EXPECT_TRUE(PageBecomes("screen.width", 393));
+  EXPECT_TRUE(PageBecomes("devicePixelRatio", 3));
+  EXPECT_TRUE(PageBecomes("navigator.maxTouchPoints > 0", true));
+
+  ASSERT_FALSE(Run("navigate", R"({"url": "reload"})").is_error);
+  EXPECT_TRUE(PageBecomes("navigator.userAgent.includes('iPhone')", true));
+
+  // The laptop has no touch and keeps the browser's user agent.
+  ToolResult laptop = Run("emulate", R"({"device": "laptop"})");
+  ASSERT_FALSE(laptop.is_error) << Text(laptop);
+  EXPECT_THAT(Text(laptop), HasSubstr("laptop, 1366×768 at 1x"));
+  EXPECT_THAT(Text(laptop), Not(HasSubstr("touch")));
+  EXPECT_TRUE(PageBecomes("innerWidth", 1366));
+  EXPECT_TRUE(PageBecomes("navigator.maxTouchPoints", 0));
+
+  // A given size and scale win over the device's, within bounds.
+  ToolResult sized = Run(
+      "emulate", R"({"device": "ipad", "width": 50, "height": 9000,
+                     "scale": 10, "user_agent": "TestAgent/1"})");
+  ASSERT_FALSE(sized.is_error) << Text(sized);
+  EXPECT_THAT(Text(sized), HasSubstr("iPad, 200×4000 at 4x, touch"));
+  EXPECT_THAT(Text(sized), HasSubstr("user agent: TestAgent/1"));
+  EXPECT_TRUE(PageBecomes("screen.width", 200));
+  ASSERT_FALSE(Run("navigate", R"({"url": "reload"})").is_error);
+  EXPECT_TRUE(PageBecomes("navigator.userAgent", std::string("TestAgent/1")));
+
+  EXPECT_FALSE(Run("emulate", R"({"reset": true})").is_error);
+  ASSERT_FALSE(Run("navigate", R"({"url": "reload"})").is_error);
+  EXPECT_TRUE(PageBecomes("navigator.userAgent.includes('TestAgent')", false));
+  EXPECT_TRUE(PageBecomes("navigator.maxTouchPoints", 0));
+}
+
+// The network goes offline and back; the CPU slowdown is said and bounded.
+IN_PROC_BROWSER_TEST_F(ClaudeToolsBrowserTest, EmulateNetworkAndCpu) {
+  AllowDevTools();
+  constexpr char kFetch[] =
+      "fetch('/title1.html', {cache: 'no-store'})"
+      ".then(() => 'ok', () => 'failed')";
+  ASSERT_EQ(content::EvalJs(contents(), kFetch), "ok");
+
+  ToolResult offline = Run("emulate", R"({"network": "offline"})");
+  ASSERT_FALSE(offline.is_error) << Text(offline);
+  EXPECT_THAT(Text(offline), HasSubstr("network: offline"));
+  EXPECT_TRUE(PageBecomes(kFetch, std::string("failed")));
+
+  ToolResult cpu = Run("emulate", R"({"cpu_slowdown": 100})");
+  ASSERT_FALSE(cpu.is_error) << Text(cpu);
+  EXPECT_THAT(Text(cpu), HasSubstr("CPU: 20x slower"));
+  // Still offline: emulation adds up.
+  EXPECT_THAT(Text(cpu), HasSubstr("network: offline"));
+
+  ToolResult slow = Run("emulate", R"({"network": "slow_4g",
+                                       "cpu_slowdown": 1})");
+  ASSERT_FALSE(slow.is_error) << Text(slow);
+  EXPECT_THAT(Text(slow), HasSubstr("network: slow_4g"));
+  EXPECT_THAT(Text(slow), Not(HasSubstr("CPU")));
+  EXPECT_TRUE(PageBecomes(kFetch, std::string("ok")));
+
+  ToolResult none = Run("emulate", R"({"network": "none",
+                                       "reduced_motion": true})");
+  ASSERT_FALSE(none.is_error) << Text(none);
+  EXPECT_THAT(Text(none), Not(HasSubstr("network")));
+  EXPECT_THAT(Text(none), HasSubstr("reduced motion: on"));
+  EXPECT_TRUE(PageBecomes(
+      "matchMedia('(prefers-reduced-motion: reduce)').matches", true));
+
+  EXPECT_THAT(Text(Run("emulate", R"({"network": "5g"})")),
+              HasSubstr("network must be"));
+  EXPECT_TRUE(Run("emulate", R"({"media": "tv"})").is_error);
+  EXPECT_TRUE(Run("emulate", R"({"color_scheme": "sepia"})").is_error);
+
+  // Offline again, then reset brings the network back.
+  ASSERT_FALSE(Run("emulate", R"({"network": "offline"})").is_error);
+  EXPECT_TRUE(PageBecomes(kFetch, std::string("failed")));
+  EXPECT_THAT(Text(Run("emulate", R"({"reset": true})")),
+              HasSubstr("Emulation undone"));
+  EXPECT_TRUE(PageBecomes(kFetch, std::string("ok")));
+  EXPECT_THAT(Text(Run("emulate", R"({"reset": true})")),
+              HasSubstr("Nothing was emulated"));
+}
+
 // Hover sends a real pointer move: handlers see trusted events. (Not
 // :hover styles: the test window is a real one, and the computer's own
 // pointer can move its hover state.)
