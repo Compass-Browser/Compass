@@ -180,6 +180,7 @@ if (!is_android) {
     sources = [
       "chatgpt_oauth_unittest.cc",
       "claude_api_unittest.cc",
+      "claude_boost_tools_unittest.cc",
       "claude_code_unittest.cc",
       "claude_files_unittest.cc",
       "claude_memory_unittest.cc",
@@ -204,7 +205,9 @@ if (!is_android) {
       ":prefs",
       "//base",
       "//base/test:test_support",
+      "//compass/browser/boosts:store",
       "//components/prefs:test_support",
+      "//content/test:test_support",
       "//net",
       "//services/network:test_support",
       "//services/network/public/cpp",
