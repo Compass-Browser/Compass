@@ -1,3 +1,3 @@
-- Tree-style tabs: links you open in the background from a Today tab go under it. Dragging or closing the tab takes its links along, and Undo brings the tree back.
-- What's New: after an update, a card in the sidebar shows what changed since your version. Also in Settings.
-- With more than one profile, notifications, sent tabs and downloads open in that profile's window, and other apps' password picker lists every profile.
+- Space icons: pick one of the desktop's 28 symbols or any emoji, with a searchable emoji picker, in Edit Theme.
+- On tablets: the command bar floats over the page, a sidebar button in the bar hides and shows the sidebar with an animation, and a thin line in the space's color separates the sidebar from the page.
+- Settings slide in and out, and between their pages.

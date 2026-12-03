@@ -2,6 +2,35 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261203.1829",
+   "channel": "beta",
+   "date": "2026-12-03",
+   "chromium": "159.0.8154.34",
+   "lead": "Space icons, and tablets that feel like the desktop.",
+   "items": [
+    {
+     "title": "Space icons",
+     "text": "Edit Theme now picks a space's icon as on the desktop: no icon, one of its 28 symbols, or any emoji from an emoji picker with search and categories. Icons sync, so a symbol picked on the Mac shows on Android too.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Command bar on tablets",
+     "text": "It floats over the page as a panel in the space's color, with the sidebar still in view, and fades and grows in as the page dims. On phones it fades in too.",
+     "glyph": "search"
+    },
+    {
+     "title": "Sidebar on tablets",
+     "text": "A button at the start of the bar hides and shows the sidebar, which slides in and out, and a thin line in the space's color separates it from the page.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Settings",
+     "text": "Slide in and out, and move forward to a page and back to the list, which keeps where you'd scrolled.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261201.2311",
    "channel": "canary",
    "date": "2026-12-01",
