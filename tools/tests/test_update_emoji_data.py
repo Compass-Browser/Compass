@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import json
 import os
 import re
 import sys
@@ -52,17 +53,44 @@ class UpdateEmojiDataTest(unittest.TestCase):
     with self.assertRaises(ValueError):
       update.parse_emoji_test('# group: Smileys & Emotion\n')
 
+  def _groups(self):
+    return update.build_groups(update.parse_emoji_test(EMOJI_TEST),
+                               update.parse_annotations(ANNOTATIONS))
+
   def test_names_and_keywords_from_cldr(self):
-    text, count = update.build(
-        update.parse_emoji_test(EMOJI_TEST),
-        update.parse_annotations(ANNOTATIONS))
-    self.assertEqual(count, 3)
+    groups = self._groups()
+    self.assertEqual(sum(len(lines) for _, _, _, lines in groups), 3)
+    text = update.build(groups)
     # Keywords leave out the name's words, lower case.
     self.assertIn('😀\\tgrinning face\\tgrin happy', text)
     # Found without U+FE0F, as CLDR has it.
     self.assertIn('☺️\\tsmiling face\\tsmile', text)
     # No annotation: emoji-test.txt's name.
     self.assertIn('👋\\twaving hand\\t', text)
+
+  def test_android_file_has_group_lines_then_emoji(self):
+    text = update.build_android(self._groups())
+    lines = text.splitlines()
+    self.assertEqual(lines[0], 'group\tsmileys\t😀')
+    self.assertIn('😀\tgrinning face\tgrin happy', lines)
+    self.assertIn('group\tpeople\t👋', lines)
+    self.assertTrue(text.endswith('\n'))
+
+  def test_shipped_android_data_matches_the_desktops(self):
+    # Both files come from one run: the same groups and emoji, in order.
+    with open(update.OUT, encoding='utf-8') as f:
+      ts = f.read()
+    with open(update.ANDROID_OUT, encoding='utf-8') as f:
+      android = f.read()
+    desktop = []
+    for gid, emoji in re.findall(r'id: "([a-z]+)",.*?emoji: (".*?"),\n', ts,
+                                 re.S):
+      desktop.append('group\t%s' % gid)
+      desktop.extend(json.loads(emoji).split('\n'))
+    shipped = [line if not line.startswith('group\t') else
+               '\t'.join(line.split('\t')[:2])
+               for line in android.splitlines()]
+    self.assertEqual(shipped, desktop)
 
   def test_shipped_data_is_current_format(self):
     with open(update.OUT, encoding='utf-8') as f:
