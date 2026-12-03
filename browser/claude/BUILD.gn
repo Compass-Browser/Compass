@@ -184,6 +184,7 @@ if (!is_android) {
       "claude_code_unittest.cc",
       "claude_files_unittest.cc",
       "claude_memory_unittest.cc",
+      "claude_plugin_tools_unittest.cc",
       "claude_quick_unittest.cc",
       "claude_request_unittest.cc",
       "devtools_format_unittest.cc",
