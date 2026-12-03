@@ -25,7 +25,8 @@ class SidebarNode;
 // profile (ARCHITECTURE.md §7). Each window's TabStripBridge registers the
 // tabs of its strip. A tab keeps its entry while it moves between windows.
 // It also follows the live tabs' sound, for the sidebar's speaker icons
-// (docs/design/sidebar.md, "Sound").
+// (docs/design/sidebar.md, "Sound"), and their favicons, so the sidebar
+// shows an icon that arrives after the page ("Favicons").
 class LiveTabRegistry {
  public:
   // What a node's tab sounds like.
@@ -44,6 +45,9 @@ class LiveTabRegistry {
     virtual void OnNodeLiveChanged(const SidebarNode& node, bool live) {}
     // GetAudioState(|node|) changed.
     virtual void OnNodeAudioChanged(const SidebarNode& node) {}
+    // |node|'s live tab got its favicon, or a new one. It's in the
+    // profile's favicon database by now.
+    virtual void OnNodeFaviconChanged(const SidebarNode& node) {}
     // The contents of |node|'s live tab were muted or unmuted, or a muted
     // tab gained |node|, which isn't muted(). Not called for the registry's
     // own muting (see Register()).
@@ -71,17 +75,19 @@ class LiveTabRegistry {
   void RemoveObserver(Observer* observer);
 
  private:
-  class AudioWatch;
+  class TabWatch;
 
   // A registered tab's sound changed.
   void OnAudioChanged(tabs::TabInterface* tab);
+  // A registered tab's favicon arrived or changed.
+  void OnFaviconChanged(tabs::TabInterface* tab);
   void OnMutingChanged(tabs::TabInterface* tab, bool muted);
   // Mutes |contents| if |tab|'s node is muted().
   void ApplyNodeMuted(tabs::TabInterface* tab, content::WebContents* contents);
 
   base::flat_map<tabs::TabHandle, raw_ptr<SidebarNode>> node_for_tab_;
   base::flat_map<const SidebarNode*, tabs::TabHandle> tab_for_node_;
-  base::flat_map<tabs::TabHandle, std::unique_ptr<AudioWatch>> audio_;
+  base::flat_map<tabs::TabHandle, std::unique_ptr<TabWatch>> watches_;
   base::ObserverList<Observer> observers_;
   // Set while ApplyNodeMuted() mutes a tab.
   bool applying_muted_ = false;

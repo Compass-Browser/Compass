@@ -318,6 +318,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // LiveTabRegistry::Observer:
   void OnNodeLiveChanged(const SidebarNode& node, bool live) override;
   void OnNodeAudioChanged(const SidebarNode& node) override;
+  void OnNodeFaviconChanged(const SidebarNode& node) override;
 
   // claude::ClaudeActivity::Observer:
   void OnClaudeActingChanged(content::WebContents* contents) override;

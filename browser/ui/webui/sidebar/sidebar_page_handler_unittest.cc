@@ -132,6 +132,7 @@ class FakePage : public sidebar::mojom::Page {
   void NodeLiveChanged(const std::string& id, bool live) override {
     events_.push_back(hosts_[id] + (live ? " live" : " unloaded"));
   }
+  void NodeFaviconChanged(const std::string& id) override {}
   void NodeAudioChanged(const std::string& id,
                         sidebar::mojom::AudioState audio) override {
     switch (audio) {

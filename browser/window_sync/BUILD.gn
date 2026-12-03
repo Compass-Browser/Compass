@@ -57,6 +57,8 @@ source_set("window_sync") {
     "//compass/browser/easels:store",
     "//compass/browser/ui/easels:titles",
     "//compass/strings:compass_strings",
+    "//components/favicon/content",
+    "//components/favicon/core",
     "//components/prefs",
     "//components/viz/common",
     "//content/public/browser",

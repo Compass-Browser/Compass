@@ -9,30 +9,34 @@
 #include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/functional/bind.h"
+#include "base/scoped_observation.h"
 #include "chrome/browser/ui/recently_audible_helper.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
 #include "compass/browser/sidebar/sidebar_node.h"
+#include "components/favicon/content/content_favicon_driver.h"
+#include "components/favicon/core/favicon_driver_observer.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 
 namespace compass {
 
-// Follows a registered tab's sound: whether its contents are muted, and
-// whether they played sound recently, through the contents the tab swaps to
-// when it's discarded.
-class LiveTabRegistry::AudioWatch : public content::WebContentsObserver {
+// Follows a registered tab's sound (whether its contents are muted, and
+// whether they played sound recently) and its favicon, through the contents
+// the tab swaps to when it's discarded.
+class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
+                                  public favicon::FaviconDriverObserver {
  public:
-  AudioWatch(LiveTabRegistry* registry, tabs::TabInterface* tab)
+  TabWatch(LiveTabRegistry* registry, tabs::TabInterface* tab)
       : registry_(registry), tab_(tab) {
     discard_subscription_ = tab->RegisterWillDiscardContents(
-        base::BindRepeating(&AudioWatch::OnWillDiscardContents,
+        base::BindRepeating(&TabWatch::OnWillDiscardContents,
                             base::Unretained(this)));
     Watch(tab->GetContents());
     state_ = ComputeState();
   }
-  AudioWatch(const AudioWatch&) = delete;
-  AudioWatch& operator=(const AudioWatch&) = delete;
-  ~AudioWatch() override = default;
+  TabWatch(const TabWatch&) = delete;
+  TabWatch& operator=(const TabWatch&) = delete;
+  ~TabWatch() override = default;
 
   AudioState state() const { return state_; }
 
@@ -40,8 +44,13 @@ class LiveTabRegistry::AudioWatch : public content::WebContentsObserver {
   void Watch(content::WebContents* contents) {
     Observe(contents);
     audible_subscription_ = {};
+    favicon_observation_.Reset();
     if (!contents) {
       return;
+    }
+    if (auto* driver =
+            favicon::ContentFaviconDriver::FromWebContents(contents)) {
+      favicon_observation_.Observe(driver);
     }
     // Every tab has one (a tab feature since Chromium 157); contents that
     // aren't in a tab don't.
@@ -51,7 +60,7 @@ class LiveTabRegistry::AudioWatch : public content::WebContentsObserver {
       return;
     }
     audible_subscription_ = helper->RegisterRecentlyAudibleChangedCallback(
-        base::BindRepeating([](AudioWatch* watch, bool) { watch->Update(); },
+        base::BindRepeating([](TabWatch* watch, bool) { watch->Update(); },
                             base::Unretained(this)));
   }
 
@@ -71,6 +80,25 @@ class LiveTabRegistry::AudioWatch : public content::WebContentsObserver {
       registry_->OnMutingChanged(tab_, muted);
     }
     Update();
+  }
+
+  // content::WebContentsObserver: the driver goes with the contents' user
+  // data, which can be before the tab leaves the registry (a profile that
+  // closes with its windows).
+  void WebContentsDestroyed() override { favicon_observation_.Reset(); }
+
+  // favicon::FaviconDriverObserver: the tab's icon arrived or changed. The
+  // driver saved it to history first (FaviconHandler::SetFavicon()), where
+  // the sidebar's chrome://favicon2 requests read it.
+  void OnFaviconUpdated(favicon::FaviconDriver* favicon_driver,
+                        NotificationIconType notification_icon_type,
+                        const GURL& icon_url,
+                        bool icon_url_changed,
+                        const gfx::Image& image) override {
+    if (notification_icon_type == TOUCH_LARGEST) {
+      return;
+    }
+    registry_->OnFaviconChanged(tab_);
   }
 
   AudioState ComputeState() const {
@@ -101,6 +129,9 @@ class LiveTabRegistry::AudioWatch : public content::WebContentsObserver {
   AudioState state_ = AudioState::kNone;
   base::CallbackListSubscription discard_subscription_;
   base::CallbackListSubscription audible_subscription_;
+  base::ScopedObservation<favicon::FaviconDriver,
+                          favicon::FaviconDriverObserver>
+      favicon_observation_{this};
 };
 
 LiveTabRegistry::LiveTabRegistry() = default;
@@ -115,9 +146,9 @@ void LiveTabRegistry::Register(tabs::TabInterface* tab, SidebarNode* node) {
   tab_for_node_[node] = tab->GetHandle();
   // Before anyone hears of it, so observers see it muted.
   ApplyNodeMuted(tab, tab->GetContents());
-  auto& watch = audio_[tab->GetHandle()];
+  auto& watch = watches_[tab->GetHandle()];
   if (!watch) {
-    watch = std::make_unique<AudioWatch>(this, tab);
+    watch = std::make_unique<TabWatch>(this, tab);
   }
   for (auto& observer : observers_) {
     observer.OnNodeLiveChanged(*node, true);
@@ -145,11 +176,11 @@ void LiveTabRegistry::Unregister(tabs::TabInterface* tab) {
   SidebarNode* node = it->second;
   node_for_tab_.erase(it);
   tab_for_node_.erase(node);
-  auto watch = audio_.find(tab->GetHandle());
+  auto watch = watches_.find(tab->GetHandle());
   const bool had_audio =
-      watch != audio_.end() && watch->second->state() != AudioState::kNone;
-  if (watch != audio_.end()) {
-    audio_.erase(watch);
+      watch != watches_.end() && watch->second->state() != AudioState::kNone;
+  if (watch != watches_.end()) {
+    watches_.erase(watch);
   }
   for (auto& observer : observers_) {
     observer.OnNodeLiveChanged(*node, false);
@@ -180,14 +211,22 @@ LiveTabRegistry::AudioState LiveTabRegistry::GetAudioState(
   if (!tab) {
     return AudioState::kNone;
   }
-  auto it = audio_.find(tab->GetHandle());
-  return it == audio_.end() ? AudioState::kNone : it->second->state();
+  auto it = watches_.find(tab->GetHandle());
+  return it == watches_.end() ? AudioState::kNone : it->second->state();
 }
 
 void LiveTabRegistry::OnAudioChanged(tabs::TabInterface* tab) {
   if (SidebarNode* node = GetNode(tab)) {
     for (auto& observer : observers_) {
       observer.OnNodeAudioChanged(*node);
+    }
+  }
+}
+
+void LiveTabRegistry::OnFaviconChanged(tabs::TabInterface* tab) {
+  if (SidebarNode* node = GetNode(tab)) {
+    for (auto& observer : observers_) {
+      observer.OnNodeFaviconChanged(*node);
     }
   }
 }

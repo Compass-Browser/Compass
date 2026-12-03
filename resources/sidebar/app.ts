@@ -8,7 +8,7 @@ import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {SidebarBrowserProxy} from './browser_proxy.js';
-import {getFaviconUrl} from './favicon.js';
+import {faviconChanged, getFaviconUrl} from './favicon.js';
 import {i18n, i18nF, i18nPlural} from './i18n.js';
 import './node.js';
 import './now_playing.js';
@@ -316,6 +316,13 @@ export class CompassSidebarAppElement extends CrLitElement {
       router.nodeRemoved.addListener(this.onNodeRemoved_.bind(this)),
       router.nodeLiveChanged.addListener(this.onNodeLiveChanged_.bind(this)),
       router.nodeAudioChanged.addListener(this.onNodeAudioChanged_.bind(this)),
+      router.nodeFaviconChanged.addListener((id: string) => {
+        const node = this.nodes_.get(id);
+        if (node?.url) {
+          faviconChanged(node.url);
+          this.requestUpdate();
+        }
+      }),
       router.nodeClaudeChanged.addListener(
           this.onNodeClaudeChanged_.bind(this)),
       router.nodeBadgeChanged.addListener((id: string, count: number) => {

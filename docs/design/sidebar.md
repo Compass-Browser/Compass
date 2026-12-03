@@ -988,6 +988,25 @@ muted Today entry after a relaunch, comes back muted.
   `SidebarPageHandlerTest.AMutedEntryReopensMuted`, and the Arc import's
   `SidebarImportTest.MutedTabsStayMuted`.
 
+## Favicons
+
+Rows and tiles show a page's icon from the profile's favicon database,
+through `chrome://compass-favicon` (`CompassFaviconSource`, which serves
+`chrome://favicon2` for any profile's entries). The `<img>` URL depends only
+on the page, so a row that asked before the icon was saved (a page still
+loading, a site visited for the first time) kept the default globe until a
+restart (issue #11).
+
+- `LiveTabRegistry` watches each live tab's `ContentFaviconDriver`
+  (`FaviconDriverObserver::OnFaviconUpdated()`, skipping touch icons) and
+  reports `Observer::OnNodeFaviconChanged()`. The driver saves the icon to
+  history before it notifies, and history runs requests in order, so the
+  next request finds it.
+- `Page.NodeFaviconChanged(id)` sends it. The page counts the changes per
+  page URL (`favicon.ts`) and adds the count as `v` to the icon's URL, so
+  every row, pane and tile of that page loads it again on the next render.
+  `chrome://favicon2` ignores parameters it doesn't know.
+
 ## Now playing
 
 Goal: as in Arc, a tab that plays media (or paused it) and isn't on screen

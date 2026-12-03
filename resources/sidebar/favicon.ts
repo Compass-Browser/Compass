@@ -17,6 +17,17 @@ export function isEaselUrl(url: string): boolean {
   return EASEL_URL.test(url);
 }
 
+// How many times each page's live tab got a new favicon. An <img> keeps the
+// image its URL first loaded, the default icon if the page's own wasn't
+// saved yet, so the URL carries this to ask again (docs/design/sidebar.md,
+// "Favicons"). chrome://favicon2 ignores the parameter.
+const faviconVersions = new Map<string, number>();
+
+// |pageUrl|'s tab got its favicon, or a new one: the next render asks for it.
+export function faviconChanged(pageUrl: string) {
+  faviconVersions.set(pageUrl, (faviconVersions.get(pageUrl) ?? 0) + 1);
+}
+
 // The icon of |pageUrl| in profile |profileId| (a ProfileOption ID), or in
 // the page's own profile without one. The page can show another profile's
 // entries: a preview of its space, or the window's own after a switch to its
@@ -34,6 +45,10 @@ export function getFaviconUrl(
   });
   if (profileId) {
     params.set('profile', profileId);
+  }
+  const version = faviconVersions.get(pageUrl);
+  if (version) {
+    params.set('v', `${version}`);
   }
   return `chrome://compass-favicon/?${params.toString()}`;
 }

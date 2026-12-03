@@ -1705,6 +1705,10 @@ void SidebarPageHandler::OnNodeAudioChanged(const SidebarNode& node) {
                           ToMojoAudio(registry().GetAudioState(&node)));
 }
 
+void SidebarPageHandler::OnNodeFaviconChanged(const SidebarNode& node) {
+  page_->NodeFaviconChanged(node.id().AsLowercaseString());
+}
+
 void SidebarPageHandler::OnTabStripModelChanged(
     TabStripModel* tab_strip_model,
     const TabStripModelChange& change,
