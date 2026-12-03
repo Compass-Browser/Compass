@@ -801,6 +801,16 @@
   "patches/chrome-browser-ui-views-tabs-vertical-vertical_tab_strip_top_container.h.patch": {
     "gap": "SidebarHeaderBrowserTest.ButtonsDontDragTheWindow: NonClientHitTest over a header button is HTCLIENT, over empty header HTCAPTION."
   },
+  "patches/chrome-browser-ui-views-toolbar-toolbar_button.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ReloadLinesUpWithTheAppMenuAndButtonsAreRoundedRects"
+    ]
+  },
+  "patches/chrome-browser-ui-views-toolbar-toolbar_ink_drop_util.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ReloadLinesUpWithTheAppMenuAndButtonsAreRoundedRects"
+    ]
+  },
   "patches/chrome-browser-ui-views-toolbar-toolbar_view.cc.patch": {
     "tests": [
       "SidebarHeaderBrowserTest.FocusToolbarFocusesTheHeader",

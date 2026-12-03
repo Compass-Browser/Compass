@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc b/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+index 248c12416379d5f1bc92ddc53121b664bc7630b2..02c788ead0d232d9ad2c145efae31e3f1d133e67 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.cc
+@@ -10,6 +10,7 @@
+ #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/views/chrome_layout_provider.h"
++#include "compass/browser/ui/views/sidebar/sidebar_header.h"
+ #include "components/user_education/common/user_education_class_properties.h"
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "third_party/skia/include/core/SkPath.h"
+@@ -61,8 +62,11 @@ gfx::Insets GetToolbarInkDropInsets(const views::View* host_view) {
+   // Inset the inkdrop insets so that the end result matches the target inkdrop
+   // dimensions.
+   const gfx::Size host_size = host_view->size();
++  // Compass: in the sidebar header, as tall as its pill and the sidebar's
++  // rows.
+   const int inkdrop_dimensions =
+-      GetLayoutConstant(LayoutConstant::kLocationBarHeight);
++      compass::GetSidebarHeaderButtonHighlightSize(host_view)
++          .value_or(GetLayoutConstant(LayoutConstant::kLocationBarHeight));
+   gfx::Insets inkdrop_insets =
+       margin_insets +
+       gfx::Insets(std::max(0, (host_size.height() - inkdrop_dimensions) / 2));

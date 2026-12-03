@@ -45,6 +45,8 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_action_view.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
@@ -427,7 +429,13 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
   // On the pill's row, after the pill.
   views::View* pill = header()->pill_for_testing();
   gfx::Rect menu_bounds = app_menu->GetBoundsInScreen();
-  EXPECT_GE(menu_bounds.x(), pill->GetBoundsInScreen().right());
+  // With a gap, so the menu's hover doesn't touch the pill, and the hover
+  // ends where the header (and the sidebar's rows) do.
+  gfx::Rect menu_hover(app_menu->size());
+  menu_hover.Inset(GetToolbarInkDropInsets(app_menu));
+  views::View::ConvertRectToScreen(app_menu, &menu_hover);
+  EXPECT_EQ(menu_hover.x() - pill->GetBoundsInScreen().right(), 6);
+  EXPECT_EQ(menu_hover.right(), header()->GetBoundsInScreen().right());
   EXPECT_EQ(menu_bounds.CenterPoint().y(),
             pill->GetBoundsInScreen().CenterPoint().y());
   // The extensions and pinned actions in a row under the pill, however wide
@@ -499,6 +507,8 @@ IN_PROC_BROWSER_TEST_P(SidebarHeaderRowAlignmentBrowserTest,
   // region's padding (12): the dots' gap after the pill matches the one
   // after them.
   EXPECT_EQ(header()->bounds().right(), header()->parent()->width() - 8);
+  // And start where they do, so the pill lines up with the rows (#12).
+  EXPECT_EQ(header()->bounds().x(), 8);
 }
 
 INSTANTIATE_TEST_SUITE_P(, SidebarHeaderRowAlignmentBrowserTest,
@@ -506,6 +516,37 @@ INSTANTIATE_TEST_SUITE_P(, SidebarHeaderRowAlignmentBrowserTest,
                          [](const testing::TestParamInfo<bool>& info) {
                            return info.param ? "PoppedOut" : "Pinned";
                          });
+
+// One column of icons down the sidebar's trailing side (#12): reload ends
+// where the app menu under it does, and the header's buttons hover as
+// rounded rectangles, as the sidebar's rows, not upstream's circles.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
+                       ReloadLinesUpWithTheAppMenuAndButtonsAreRoundedRects) {
+  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
+  ReloadButton* reload = header()->reload_button_for_testing();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return app_menu->IsDrawn() && reload->IsDrawn();
+  }));
+  EXPECT_EQ(reload->GetBoundsInScreen().CenterPoint().x(),
+            app_menu->GetBoundsInScreen().CenterPoint().x())
+      << "reload " << reload->GetBoundsInScreen().ToString() << " menu "
+      << app_menu->GetBoundsInScreen().ToString();
+
+  auto* menu_button = views::AsViewClass<ToolbarButton>(app_menu);
+  ASSERT_TRUE(menu_button);
+  for (ToolbarButton* button :
+       std::initializer_list<ToolbarButton*>{reload, menu_button}) {
+    const float radius =
+        button->GetCornerRadiusFor(ToolbarButton::Edge::kTopLeft);
+    EXPECT_GT(radius, 0);
+    EXPECT_LT(radius, button->height() / 2.f);
+    // The hover is as tall as the pill, and square.
+    gfx::Rect hover(button->size());
+    hover.Inset(GetToolbarInkDropInsets(button));
+    EXPECT_EQ(hover.height(), header()->pill_for_testing()->height());
+    EXPECT_EQ(hover.width(), hover.height());
+  }
+}
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, SiteInfoOpensPageInfo) {
   views::ImageButton* site_info = header()->site_info_button_for_testing();

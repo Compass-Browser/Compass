@@ -422,6 +422,9 @@ compass-sidebar-preview[side='next'] {
   height: 26px;
   justify-content: space-between;
   opacity: 0.8;
+  /* 6px at the end: the buttons' centers fall on the header's column of
+   * icons, reload's and the app menu's, 16 from the rows' end
+   * (SidebarHeader's layout). */
   padding: 4px 6px 2px 10px;
   text-transform: uppercase;
 }
@@ -610,9 +613,10 @@ compass-sidebar-preview[side='next'] {
   padding: 8px 10px;
 }
 
+/* As wide as the rows, the pill and the hint over it. */
 .divider {
   border-top: 1px solid rgba(128, 128, 128, 0.25);
-  margin: 4px 6px;
+  margin: 4px 0;
 }
 
 compass-sidebar-node {
@@ -1144,8 +1148,11 @@ input.title-input {
   width: 100%;
 }
 
+/* Centered in the favicons' column: the glyph is narrower than its box. */
 .plus {
+  flex-shrink: 0;
   font-size: 16px;
+  text-align: center;
   width: 16px;
 }
 

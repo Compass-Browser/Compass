@@ -343,10 +343,24 @@ std::unique_ptr<VerticalTabStripTopContainer> CreateSidebarHeader(
     actions::ActionItem* root_action_item,
     BrowserWindowInterface* browser);
 
+// For ToolbarButton::GetRoundedCornerRadius() (see patches/): the corner
+// radius of a toolbar button the header holds (the nav buttons, the app
+// menu, extensions and pinned actions), which hover as rounded rectangles,
+// as the sidebar's rows do; nullopt for upstream's own.
+std::optional<int> GetSidebarHeaderButtonCornerRadius(
+    const views::View* button);
+// For GetToolbarInkDropInsets() (see patches/): the height of the hover of
+// a toolbar button the header holds, the pill's and the sidebar's rows', so
+// they line up; nullopt for upstream's own.
+std::optional<int> GetSidebarHeaderButtonHighlightSize(
+    const views::View* button);
+
 // How far the header reaches past the region's padding on its trailing
 // side, to end where the sidebar's tabs do: its menu and the row under it
 // line up with them. Called from VerticalTabStripRegionView (see patches/).
 int GetSidebarHeaderTrailingOutset();
+// The same on its leading side: the pill starts where the sidebar's rows do.
+int GetSidebarHeaderLeadingOutset();
 
 // Hooks for BrowserView (see patches/): whether the toolbar is hidden because
 // the sidebar holds its controls; the toolbar has been initialized; the

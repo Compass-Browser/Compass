@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717f5a8f377 100644
+index 6aab2644ff83c3301010734cc6d2797d8fbf671b..4432e3616d0b511ffc552ec2d7abefb76a330c2b 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -4,6 +4,9 @@
@@ -47,7 +47,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
        if (tab_strip_view()) {
          tab_strip_view()->SetIsAnimatingSize(true);
        }
-@@ -439,8 +448,17 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -439,8 +448,18 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
      button_available_size.set_width(blend_target_width -
                                      2 * horizontal_padding);
    } else if (button_available_size.width().is_bounded()) {
@@ -63,22 +63,32 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
 +        compass::GetSidebarSlideOffset(
 +            width, target_collapse_state_.uncollapsed_width,
 +            IsAnimatingSize()) -
-+        2 * horizontal_padding + compass::GetSidebarHeaderTrailingOutset());
++        2 * horizontal_padding + compass::GetSidebarHeaderTrailingOutset() +
++        compass::GetSidebarHeaderLeadingOutset());
    }
    const gfx::Size button_size =
        top_button_container_->GetPreferredSize(button_available_size);
-@@ -473,7 +491,9 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
-            horizontal_padding, 0,
+@@ -470,10 +489,17 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+       {.child_view = top_button_container_.get(),
+        .visible = true,
+        .bounds = gfx::Rect(
+-           horizontal_padding, 0,
++           // Compass: from the sidebar page's rows on the leading side.
++           blending_with_organizer_tray
++               ? horizontal_padding
++               : horizontal_padding - compass::GetSidebarHeaderLeadingOutset(),
++           0,
             blending_with_organizer_tray
                 ? button_size.width()
 -               : std::max(0, available.width() - 2 * horizontal_padding),
 +               // Compass: to the sidebar page's edge on the trailing side.
 +               : std::max(0, available.width() - 2 * horizontal_padding +
-+                                 compass::GetSidebarHeaderTrailingOutset()),
++                                 compass::GetSidebarHeaderTrailingOutset() +
++                                 compass::GetSidebarHeaderLeadingOutset()),
             button_size.height())});
    available.Inset(gfx::Insets::TLBR(button_size.height(), 0, 0, 0));
  
-@@ -501,12 +521,43 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -501,12 +527,43 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
           .bounds = organizer_bounds});
    }
  
@@ -122,7 +132,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
    // Manually position the resize area as it overlaps views handled by the flex
    // layout.
    resize_area_->SetBoundsRect(gfx::Rect(bounds().right() - resize_area_width_,
-@@ -733,8 +784,9 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
+@@ -733,8 +790,9 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
  
  void VerticalTabStripRegionView::OnResize(int resize_amount,
                                            bool done_resizing) {
@@ -134,7 +144,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
    if (!starting_width_on_resize_.has_value()) {
      starting_width_on_resize_ = width();
      state_controller_->SetIsResizing(true);
-@@ -820,7 +872,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
+@@ -820,7 +878,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
    // attached. target_collapse_state_ is still set so that when
    // SetTabStripView() is eventually called, the region view and all child
    // views initialize directly in the target collapse state.
@@ -143,7 +153,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
      return;
    }
    const auto motion =
-@@ -911,6 +963,56 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
+@@ -911,6 +969,56 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
    return BaseTabStripRegionView::RemoveTabStripView(view);
  }
  
@@ -200,7 +210,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..6cc90d4790e82812a269815846914717
  void VerticalTabStripRegionView::OnCollapseStateChanged(
      tabs::VerticalTabStripCollapseState state) {
    // Apply padding immediately at the start of the animation by including
-@@ -1071,7 +1173,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1071,7 +1179,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
      return;
    }
  

@@ -100,6 +100,7 @@
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/image_button_factory.h"
 #include "ui/views/controls/button/label_button.h"
+#include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/layout/proposed_layout.h"
@@ -124,13 +125,27 @@ constexpr base::TimeDelta kContinueDuration = base::Milliseconds(280);
 
 // Space between the nav buttons, and between them and their neighbors.
 constexpr int kButtonGap = 2;
+// Rounded rectangles, as the sidebar's rows (resources/sidebar/app.css):
+// the pill, and the hover of the toolbar buttons the header holds
+// (GetSidebarHeaderButtonCornerRadius()). The buttons inside the pill are
+// smaller, with smaller corners.
+constexpr int kHeaderCornerRadius = 8;
+constexpr int kPillButtonCornerRadius = 6;
 constexpr int kPillHeight = 32;
-// Space above and below the pill.
+// Space above and below the pill, and between it and the app menu.
 constexpr int kPillMargin = 6;
-constexpr int kPillHorizontalPadding = 12;
+constexpr int kPillMenuGap = kPillMargin;
+// Text without site info starts where the section labels do
+// (.section-header's padding in resources/sidebar/app.css).
+constexpr int kPillHorizontalPadding = 10;
 // The site info button sits inside the pill, at its left.
 constexpr int kSiteInfoSize = 24;
-constexpr int kSiteInfoInset = 4;
+// Centers site info's icon where the rows' favicons are, 18 from their
+// start (resources/sidebar/app.css: .tab's padding, 10, and a 16 icon), and
+// starts the text where their titles do, 34 (the 8 gap after it).
+constexpr int kSiteInfoInset = 6;
+// Between site info and the text: 34 in all.
+constexpr int kSiteInfoTextGap = 4;
 constexpr int kSiteInfoIconSize = 16;
 // Between the translate icon and the download's progress beside it.
 constexpr int kTranslateLabelSpacing = 4;
@@ -154,8 +169,8 @@ class PillBackground : public views::Background {
     cc::PaintFlags flags;
     flags.setAntiAlias(true);
     flags.setColor(GetPillWash(provider));
-    canvas->DrawRoundRect(gfx::RectF(view->GetLocalBounds()), kPillHeight / 2.f,
-                          flags);
+    canvas->DrawRoundRect(gfx::RectF(view->GetLocalBounds()),
+                          kHeaderCornerRadius, flags);
   }
 };
 
@@ -182,6 +197,14 @@ views::View* FindChildWithElementId(views::View* parent,
     }
   }
   return nullptr;
+}
+
+// The buttons inside the pill hover as rounded rectangles, as the rest of
+// the header, not upstream's circles.
+void InstallPillButtonHighlight(views::View* button) {
+  views::HighlightPathGenerator::Install(
+      button, std::make_unique<views::RoundRectHighlightPathGenerator>(
+                  gfx::Insets(), kPillButtonCornerRadius));
 }
 
 std::unique_ptr<views::View> CreateSlot() {
@@ -467,6 +490,9 @@ SidebarHeader::SidebarHeader(
   pill->SetEnabledTextColors(kColorOmniboxText);
   pill->SetTooltipText(
       l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_HEADER_PILL_TOOLTIP));
+  views::HighlightPathGenerator::Install(
+      pill.get(), std::make_unique<views::RoundRectHighlightPathGenerator>(
+                      gfx::Insets(), kHeaderCornerRadius));
   pill_ = AddChildView(std::move(pill));
 
   // After the pill, so it gets events over it.
@@ -477,6 +503,7 @@ SidebarHeader::SidebarHeader(
   site_info->SetProperty(views::kElementIdentifierKey,
                          kSiteInfoButtonElementId);
   site_info_ = AddChildView(std::move(site_info));
+  InstallPillButtonHighlight(site_info_);
   auto ring = std::make_unique<ProgressRing>();
   progress_ring_ = ring.get();
   site_info_->SetBackground(std::move(ring));
@@ -489,6 +516,7 @@ SidebarHeader::SidebarHeader(
       &SidebarHeader::OnReaderPressed, base::Unretained(this)));
   reader->SetVisible(false);
   reader_ = AddChildView(std::move(reader));
+  InstallPillButtonHighlight(reader_);
   // Hidden until the active tab is in a language to translate.
   auto translate = std::make_unique<views::LabelButton>(base::BindRepeating(
       &SidebarHeader::OnTranslatePressed, base::Unretained(this)));
@@ -502,6 +530,7 @@ SidebarHeader::SidebarHeader(
                           base::Unretained(this)));
   translate->set_context_menu_controller(translate_context_menu_.get());
   translate_ = AddChildView(std::move(translate));
+  InstallPillButtonHighlight(translate_);
   RegisterTranslationCallbacks();
 
   extensions_slot_ = AddChildView(CreateSlot());
@@ -624,7 +653,9 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     for (views::ChildLayout& child : layout.child_layouts) {
       if (child.visible &&
           child.bounds.CenterPoint().y() == row_center_y) {
-        child.bounds.Offset(0, shift);
+        // Upstream counts the caption buttons from the region's padding;
+        // the header starts GetSidebarHeaderLeadingOutset() before it.
+        child.bounds.Offset(GetSidebarHeaderLeadingOutset(), shift);
         bottom = std::max(bottom, child.bounds.bottom());
       }
     }
@@ -642,9 +673,17 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   const views::ChildLayout* collapse =
       FindChildLayout(layout, collapse_button_);
   const views::ChildLayout* combo = FindChildLayout(layout, combo_button_);
+  // The trailing column: the toolbar buttons' hover (kPillHeight square,
+  // GetSidebarHeaderButtonHighlightSize()) ends at the header's edge, where
+  // the sidebar's rows do, so the buttons overhang it by the rest.
+  const int column_end =
+      width +
+      (GetLayoutConstant(LayoutConstant::kToolbarButtonHeight) - kPillHeight) /
+          2;
   int left = collapse && collapse->visible ? collapse->bounds.right() : 0;
-  int right = width;
-  if (combo && combo->visible && !combo->bounds.IsEmpty()) {
+  int right = column_end;
+  const bool combo_shown = combo && combo->visible && !combo->bounds.IsEmpty();
+  if (combo_shown) {
     right = combo->bounds.x();
   }
   int center_y =
@@ -652,12 +691,16 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
                                     : bottom / 2;
   if (right - left - 2 * kButtonGap < buttons_width) {
     // No room: a row of their own.
-    right = width;
+    right = column_end;
     center_y = bottom + buttons_height / 2;
     bottom += buttons_height;
-  } else {
+  } else if (combo_shown) {
     right -= kButtonGap;
   }
+  // Without the combo button, reload ends at the header's edge, as the app
+  // menu under it and the pinned actions do: one column of icons down the
+  // sidebar's trailing side, with the page's section buttons
+  // (.section-header in resources/sidebar/app.css).
   int x = right - buttons_width;
   for (views::View* view : buttons) {
     const gfx::Size size = view->GetPreferredSize();
@@ -696,7 +739,8 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     return visible ? right_edge - size.width() - kButtonGap : right_edge;
   };
 
-  const int pill_right = place(app_menu_slot_, width, pill_center_y, width);
+  const int pill_right =
+      place(app_menu_slot_, column_end, pill_center_y, width);
   int content_bottom = pill_y + kPillHeight;
   if (ShowsToolbarActionsInSiteInfo()) {
     // Held but not drawn: site info lists them. They still size themselves
@@ -717,14 +761,20 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     }
     const int row_center_y = content_bottom + kPillMargin + row_height / 2;
     place(extensions_slot_,
-          place(pinned_actions_slot_, width, row_center_y, pinned_available),
+          place(pinned_actions_slot_, column_end, row_center_y,
+                pinned_available),
           row_center_y, extensions_available);
     if (row_height > 0) {
       content_bottom += kPillMargin + row_height;
     }
   }
-  // place() leaves a gap after the last slot it placed.
-  const int pill_width = pill_right == width ? width : pill_right + kButtonGap;
+  // place() leaves a gap after the last slot it placed; the pill keeps its
+  // own from the app menu's hover, which starts the column's overhang after
+  // the menu does.
+  const int pill_width =
+      pill_right == column_end
+          ? width
+          : pill_right + kButtonGap + (column_end - width) - kPillMenuGap;
 
   const gfx::Rect pill_bounds(0, pill_y, pill_width, kPillHeight);
   layout.child_layouts.emplace_back(pill_.get(), true, pill_bounds);
@@ -1234,7 +1284,7 @@ void SidebarHeader::UpdateForActiveTab() {
 
 void SidebarHeader::UpdatePillInsets() {
   const int text_left = show_site_info_
-                            ? kSiteInfoInset + kSiteInfoSize + kSiteInfoInset
+                            ? kSiteInfoInset + kSiteInfoSize + kSiteInfoTextGap
                             : kPillHorizontalPadding;
   int icons_width = content_settings_->GetPreferredSize().width();
   if (show_reader_) {
@@ -1457,6 +1507,35 @@ void SidebarHeader::OnSiteInfoPressed() {
   bubble->SetHighlightedElement(kSiteInfoButtonElementId);
   bubble->SetArrow(views::BubbleBorder::TOP_LEFT);
   bubble->GetWidget()->Show();
+}
+
+namespace {
+
+bool IsInSidebarHeader(const views::View* button) {
+  for (const views::View* view = button; view; view = view->parent()) {
+    if (views::IsViewClass<SidebarHeader>(view)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+}  // namespace
+
+std::optional<int> GetSidebarHeaderButtonCornerRadius(
+    const views::View* button) {
+  return IsInSidebarHeader(button) ? std::optional<int>(kHeaderCornerRadius)
+                                   : std::nullopt;
+}
+
+std::optional<int> GetSidebarHeaderButtonHighlightSize(
+    const views::View* button) {
+  return IsInSidebarHeader(button) ? std::optional<int>(kPillHeight)
+                                   : std::nullopt;
+}
+
+int GetSidebarHeaderLeadingOutset() {
+  return GetSidebarHeaderTrailingOutset();
 }
 
 int GetSidebarHeaderTrailingOutset() {
