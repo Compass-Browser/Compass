@@ -59,6 +59,24 @@ std::string Describe(const base::DictValue& dict, const char* key) {
   return value ? *value : std::string();
 }
 
+// An element the page agent describes ({ref, role, name}), as find lists
+// it: e12 button "Send". A string ("page") is kept; none is "".
+std::string DescribeElement(const base::DictValue& dict, const char* key) {
+  if (const std::string* text = dict.FindString(key)) {
+    return *text;
+  }
+  const base::DictValue* element = dict.FindDict(key);
+  if (!element) {
+    return std::string();
+  }
+  std::string text = base::StrCat({Describe(*element, "ref"), " ",
+                                   Describe(*element, "role")});
+  if (const std::string name = Describe(*element, "name"); !name.empty()) {
+    base::StrAppend(&text, {" \"", name, "\""});
+  }
+  return std::string(base::TrimWhitespaceASCII(text, base::TRIM_ALL));
+}
+
 std::string Json(const base::Value& value) {
   std::string json;
   base::JSONWriter::WriteWithOptions(
@@ -1089,8 +1107,8 @@ void ClaudeTools::Locate(
                 Point point;
                 point.x = rect->FindDouble("x").value_or(0);
                 point.y = rect->FindDouble("y").value_or(0);
-                point.element = Describe(*rect, "element");
-                point.covered = Describe(*rect, "covered");
+                point.element = DescribeElement(*rect, "element");
+                point.covered = DescribeElement(*rect, "covered");
                 std::move(callback).Run(std::move(point));
               },
               std::move(callback)));
@@ -1116,7 +1134,7 @@ void ClaudeTools::Locate(
                    callback,
                Point point, Result at) {
               if (at.has_value()) {
-                point.element = Describe(*at, "element");
+                point.element = DescribeElement(*at, "element");
               }
               std::move(callback).Run(std::move(point));
             },
@@ -1536,7 +1554,7 @@ void ClaudeTools::Type(base::DictValue input) {
           self->Finish(ToolResult::Error(focused.error()));
           return;
         }
-        const std::string target = Describe(*focused, "focused");
+        const std::string target = DescribeElement(*focused, "focused");
         std::string done = base::StrCat(
             {"Typed ", base::NumberToString(text.size()), " characters",
              target.empty() ? std::string() : " into " + target, "."});
@@ -1627,7 +1645,8 @@ void ClaudeTools::Scroll(base::DictValue input) {
                 return;
               }
               const int by = scrolled->FindInt("scrolled").value_or(0);
-              const std::string container = Describe(*scrolled, "container");
+              const std::string container =
+                  DescribeElement(*scrolled, "container");
               self->Finish(ToolResult::Text(
                   by == 0 ? base::StrCat({"Nothing scrolled: ", container,
                                           " is at its end."})
