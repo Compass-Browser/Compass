@@ -72,6 +72,9 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   SpaceList& list() { return list_; }
   // The name SpaceDirectory uses (the desktop's SpaceService's).
   SpaceList& space_list() { return list_; }
+  // SpaceDirectory took the profile off the list. The desktop's SpaceService
+  // closes its standby and empty parking windows here; Android has neither.
+  void OnUnlisted() {}
   bool loaded() const { return loaded_; }
   // Runs |callback| once the saved spaces are in (now, if they are).
   void RunWhenLoaded(base::OnceClosure callback);
