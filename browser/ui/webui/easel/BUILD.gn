@@ -15,7 +15,7 @@ mojom("mojo_bindings") {
 }
 
 # The page's data to and from the sync messages, and link cards' metadata:
-# no browser dependencies, so the unit tests need none.
+# no browser dependencies.
 source_set("conversions") {
   sources = [
     "easel_conversions.cc",
@@ -74,16 +74,26 @@ source_set("unit_tests") {
   testonly = true
   sources = [
     "easel_conversions_unittest.cc",
+    "link_card_fetch_unittest.cc",
     "link_metadata_unittest.cc",
   ]
   deps = [
     ":conversions",
+    ":easel",
     ":mojo_bindings",
     "//base",
+    "//base/test:test_support",
     "//compass/browser/easels:store",
     "//components/sync/protocol",
+    "//net",
+    "//services/data_decoder/public/cpp:test_support",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//skia",
     "//testing/gmock",
     "//testing/gtest",
+    "//ui/gfx",
     "//url",
   ]
 }
