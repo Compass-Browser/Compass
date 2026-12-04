@@ -1214,6 +1214,7 @@
 <translation id="6797560711563186146">Il server ha troppi inviti o persone. Rimuovine prima qualcuno.</translation>
 <translation id="6801430444505099180">Salvato in memoria: <ph name="TEXT"/></translation>
 <translation id="6803623194952949570">Link di invito</translation>
+<translation id="6811184796241292310">Le scorciatoie del browser hanno la precedenza</translation>
 <translation id="6813640721289683998">Nuovo spazio in <ph name="PROFILE_NAME"/></translation>
 <translation id="6816952623588724244">Fine dell’emulazione</translation>
 <translation id="6831043979455480757">Traduci</translation>
@@ -1403,6 +1404,7 @@
 <translation id="7654829590078009226">Questo Easel non è su questo dispositivo. Potrebbe essere stato eliminato o non essere ancora stato sincronizzato qui.</translation>
 <translation id="7656721520530864426">Nessun sito</translation>
 <translation id="7658239707568436148">Annulla</translation>
+<translation id="7671025490851026264">Le scorciatoie qui sotto funzionano anche sui siti che usano gli stessi tasti, come Notion e Figma. Indietro e Avanti lasciano sempre i loro tasti al sito.</translation>
 <translation id="7671561314074826499">Salvato in <ph name="FOLDER"/> come <ph name="FILE_NAME"/></translation>
 <translation id="76794590093075959">Questo Easel è pieno (<ph name="MAX_OBJECTS"/> oggetti). Eliminane qualcuno prima.</translation>
 <translation id="7683107057190447527">Riavvia Compass per avviare la sincronizzazione.</translation>

@@ -458,6 +458,19 @@ void ShortcutsPageHandler::SetCtrlTabRecent(bool enabled,
   std::move(callback).Run();
 }
 
+void ShortcutsPageHandler::GetBrowserShortcutsFirst(
+    GetBrowserShortcutsFirstCallback callback) {
+  std::move(callback).Run(
+      profile_->GetPrefs()->GetBoolean(prefs::kBrowserShortcutsFirst));
+}
+
+void ShortcutsPageHandler::SetBrowserShortcutsFirst(
+    bool enabled,
+    SetBrowserShortcutsFirstCallback callback) {
+  profile_->GetPrefs()->SetBoolean(prefs::kBrowserShortcutsFirst, enabled);
+  std::move(callback).Run();
+}
+
 void ShortcutsPageHandler::ResetAllShortcuts(
     ResetAllShortcutsCallback callback) {
   ShortcutSettings::Get().ResetAll();

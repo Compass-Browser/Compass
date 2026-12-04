@@ -945,6 +945,11 @@ interface SettingsHandler {
   // (compass.tabs.ctrl_tab_recent; docs/design/sidebar.md "Recent tabs").
   GetCtrlTabRecent() => (bool enabled);
   SetCtrlTabRecent(bool enabled) => ();
+  // Whether the listed shortcuts run before sites that use the same keys
+  // (compass.keyboard.browser_shortcuts_first; docs/design/shortcuts.md
+  // "Before the page").
+  GetBrowserShortcutsFirst() => (bool enabled);
+  SetBrowserShortcutsFirst(bool enabled) => ();
   // While the page records keys, the browser's shortcuts don't run, so the
   // keys reach it.
   SetRecording(bool recording);

@@ -11,6 +11,7 @@
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -29,6 +30,7 @@
 #include "ui/views/widget/widget.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "components/prefs/pref_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/sidebar/space_list.h"
@@ -202,6 +204,53 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, SpaceShortcutSwitches) {
   EXPECT_FALSE(bar()->IsShowing());
   // It opens again as usual.
   EXPECT_TRUE(OpenWith(IDC_NEW_TAB));
+}
+
+// "Browser shortcuts come first" (#9): the listed shortcuts run before the
+// page sees their keys, so Ctrl+S opens the sidebar in Notion, which saves on
+// it. Back and Forward, and keys the page doesn't list (Esc stops loading),
+// stay the page's first.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, BrowserShortcutsFirst) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  chrome::BrowserCommandController* controller =
+      chrome::BrowserCommandController::From(browser());
+  input::NativeWebKeyboardEvent key(blink::WebInputEvent::Type::kRawKeyDown,
+                                    blink::WebInputEvent::kControlKey,
+                                    base::TimeTicks::Now());
+  key.windows_key_code = ui::VKEY_S;
+  auto reserved = [&](int command) {
+    return controller->IsReservedCommandOrKey(command, key);
+  };
+
+  // Off by default, as upstream.
+  EXPECT_FALSE(reserved(IDC_TOGGLE_VERTICAL_TABS_COLLAPSE));
+  EXPECT_FALSE(reserved(IDC_FIND));
+  // Upstream's own reserved keys stay reserved.
+  EXPECT_TRUE(reserved(IDC_NEW_WINDOW));
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kBrowserShortcutsFirst, true);
+  EXPECT_TRUE(reserved(IDC_TOGGLE_VERTICAL_TABS_COLLAPSE));
+  EXPECT_TRUE(reserved(IDC_COPY_URL));
+  EXPECT_TRUE(reserved(IDC_FIND));
+  EXPECT_TRUE(reserved(kToggleClaudeCommand));
+  EXPECT_FALSE(reserved(IDC_BACK));
+  EXPECT_FALSE(reserved(IDC_FORWARD));
+  EXPECT_FALSE(reserved(IDC_STOP));
+
+#if !BUILDFLAG(IS_MAC)
+  // As the renderer host does with a key press, before the page: the window
+  // runs Ctrl+S itself instead of handing it to the page first.
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_EQ(contents->GetDelegate()->PreHandleKeyboardEvent(contents, key),
+            content::KeyboardEventProcessingResult::HANDLED);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      prefs::kBrowserShortcutsFirst, false);
+  EXPECT_EQ(contents->GetDelegate()->PreHandleKeyboardEvent(contents, key),
+            content::KeyboardEventProcessingResult::NOT_HANDLED_IS_SHORTCUT);
+#endif
 }
 
 // A press elsewhere in the window closes the bar even when the bubble never

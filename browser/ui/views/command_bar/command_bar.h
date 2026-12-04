@@ -139,6 +139,15 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id);
 // BrowserCommandController::IsCommandEnabled() (see patches/).
 bool IsBrowserCommandEnabled(BrowserWindowInterface* browser, int id);
 
+// Whether browser command |id| runs before the page sees its keys, where
+// upstream would let the page have them first: with "Browser shortcuts come
+// first" on (prefs::kBrowserShortcutsFirst), the commands the shortcuts page
+// lists, but Back and Forward (Cmd+Left moves the cursor in text) and undo
+// and redo of closing tabs (only after the page, as Edit's Undo). Called from
+// BrowserCommandController::IsReservedCommandOrKey() (see patches/), which
+// both views' PreHandleKeyboardEvent() and macOS's key equivalents ask.
+bool IsBrowserCommandReserved(BrowserWindowInterface* browser, int id);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_VIEWS_COMMAND_BAR_COMMAND_BAR_H_

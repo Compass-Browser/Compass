@@ -109,6 +109,10 @@ constexpr CatalogPref kCatalog[] = {
      "Ctrl+Tab goes through tabs in recently used order (off: sidebar "
      "order).",
      false, /*ai_only=*/true},
+    {compass::prefs::kBrowserShortcutsFirst, Type::BOOLEAN, false,
+     "The browser's listed shortcuts (sidebar, copy link, find, ...) run "
+     "before sites that use the same keys (off: sites have them first).",
+     false, /*ai_only=*/true},
     // The ad blocker's switch (Privacy), for every profile.
     {compass::adblock::prefs::kEnabled, Type::BOOLEAN, true,
      "Block ads and trackers (every profile)."},

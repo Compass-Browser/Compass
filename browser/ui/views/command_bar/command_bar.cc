@@ -11,10 +11,12 @@
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
+#include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/app_menu_sync.h"
 #include "compass/browser/ui/compass_command_ids.h"
+#include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/ui/views/tab_switcher/tab_switcher.h"
 #include "chrome/browser/platform_util.h"
 #include "chrome/browser/profiles/profile.h"
@@ -60,6 +62,12 @@
 #include "ui/views/window/frame_view.h"
 #include "ui/views/window/non_client_view.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_MAC)
+#include "compass/browser/ui/cocoa/shortcuts_mac.h"
+#elif BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "compass/browser/shortcuts/shortcuts_table.h"
+#endif
 
 namespace compass {
 
@@ -352,6 +360,29 @@ content::WebContents* GetEditingContents(BrowserWindowInterface* browser) {
 
 bool IsBrowserCommandEnabled(BrowserWindowInterface* browser, int id) {
   return id == IDC_RESTORE_TAB && CanUndoClose(browser);
+}
+
+bool IsBrowserCommandReserved(BrowserWindowInterface* browser, int id) {
+  if (!browser->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kBrowserShortcutsFirst)) {
+    return false;
+  }
+  // While the settings page records keys, every key is the page's.
+  if (ShortcutSettings::Get().recording()) {
+    return false;
+  }
+  if (id == IDC_BACK || id == IDC_FORWARD || id == kUndoCloseTabCommand ||
+      id == kRedoCloseTabCommand) {
+    return false;
+  }
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  return std::ranges::any_of(GetCustomizableCommands(),
+                             [id](const CustomizableCommand& command) {
+                               return command.command == id;
+                             });
+#else
+  return false;
+#endif
 }
 
 bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {

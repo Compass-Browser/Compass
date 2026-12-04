@@ -853,6 +853,12 @@
   <message name="IDS_COMPASS_SETTINGS_PLUGINS_VIEW_SOURCE" desc="Button that shows a plugin&#x27;s source code.">
     View source
   </message>
+  <message name="IDS_COMPASS_SETTINGS_SHORTCUTS_BROWSER_FIRST" desc="Label of a switch: when on, the browser&#x27;s keyboard shortcuts listed on the page work even on websites that use the same keys for their own shortcuts.">
+    Browser shortcuts come first
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_SHORTCUTS_BROWSER_FIRST_HINT" desc="Explains the switch that gives the browser&#x27;s shortcuts priority over websites&#x27; shortcuts. Notion and Figma are websites. Back and Forward are the names of two shortcuts in the list.">
+    The shortcuts below work even on sites that use the same keys, such as Notion and Figma. Back and Forward always leave their keys to the site.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_SHORTCUTS_CLICK_TO_CHANGE" desc="Tooltip of a keyboard shortcut&#x27;s keys, which the user clicks to change them.">
     Click to change
   </message>

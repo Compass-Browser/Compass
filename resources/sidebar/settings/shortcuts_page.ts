@@ -79,6 +79,13 @@ export class CompassShortcutsPageElement extends CompassSettingsPage {
     this.handler_.getCtrlTabRecent().then(
         ({enabled}) => ctrlTab.checked = enabled);
 
+    const browserFirst = this.$<HTMLInputElement>('browserShortcutsFirst');
+    browserFirst.addEventListener(
+        'change',
+        () => this.handler_.setBrowserShortcutsFirst(browserFirst.checked));
+    this.handler_.getBrowserShortcutsFirst().then(
+        ({enabled}) => browserFirst.checked = enabled);
+
     this.refresh_();
   }
 

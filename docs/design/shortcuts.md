@@ -129,6 +129,31 @@ recent tabs switcher (sidebar.md, "Recent tabs"). They're upstream's own
 cycle commands, not Next and Previous tab, whose keys stay in sidebar
 order.
 
+### Before the page
+
+A page sees most keys before the browser does, and a shortcut runs only if
+the page passes on them: upstream reserves a few (Ctrl+T, Ctrl+W, Ctrl+N,
+Ctrl+Tab) and lets pages have the rest. So Ctrl+S saves in Notion and
+Figma instead of opening the sidebar (#9).
+
+Below the Ctrl+Tab switch, "Browser shortcuts come first"
+(`compass.keyboard.browser_shortcuts_first`, a profile pref, off; on the
+settings catalog for Claude's god tools) reserves every shortcut the page
+lists: it runs before the page, which never sees the keys. Not Back and
+Forward (Cmd+Left moves the cursor in text on macOS), nor undo and redo of
+closing tabs (Cmd+Z, which runs only after the page by design), nor keys
+the page doesn't list (Esc stops loading, copy and paste).
+
+How: `BrowserCommandController::IsReservedCommandOrKey()` asks
+`compass::IsBrowserCommandReserved()` (`command_bar.{h,cc}`, patch) after
+upstream's fullscreen and Linux text-editing checks, which still win.
+Both platforms already ask it: views' `BrowserView::PreHandleKeyboardEvent()`
+runs a reserved command at once, and on macOS `prePerformKeyEquivalent:`
+runs it before the first responder. While the page records keys, nothing
+is reserved.
+
+Test: `CommandBarBrowserTest.BrowserShortcutsFirst`.
+
 ### Storage
 
 The Local State pref `compass.shortcuts` (ARCHITECTURE.md D19), browser-wide

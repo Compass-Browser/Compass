@@ -89,6 +89,11 @@ class ShortcutsPageHandler : public sidebar::mojom::SettingsHandler,
   void GetCtrlTabRecent(GetCtrlTabRecentCallback callback) override;
   void SetCtrlTabRecent(bool enabled,
                         SetCtrlTabRecentCallback callback) override;
+  void GetBrowserShortcutsFirst(
+      GetBrowserShortcutsFirstCallback callback) override;
+  void SetBrowserShortcutsFirst(
+      bool enabled,
+      SetBrowserShortcutsFirstCallback callback) override;
   void SetRecording(bool recording) override;
   void CheckShortcut(const std::string& id,
                      sidebar::mojom::ShortcutKeysPtr keys,
