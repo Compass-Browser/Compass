@@ -20,7 +20,11 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
+#include "components/prefs/pref_service.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/empty_tab.h"
@@ -62,6 +66,12 @@ void CompassEmptyUI::ShowCommandBar() {
   if (!browser || browser->GetActiveTabInterface() != tab) {
     return;
   }
+  // With the toolbar shown, its address field is where the bar opens: the
+  // empty pane opens nothing, as it comes into view (at startup, say) or on
+  // a click. New Tab still opens it, from the command.
+  if (HasToolbarInCard(BrowserView::GetBrowserViewForBrowser(browser))) {
+    return;
+  }
   if (CommandBar* bar = CommandBar::From(browser)) {
     if (!bar->IsShowing()) {
       bar->Show(command_bar::mojom::Mode::kNewEntry);
@@ -89,6 +99,21 @@ void CompassEmptyUI::SetPage(
         &CompassEmptyUI::OnTabWillDetach, base::Unretained(this)));
   }
   ObserveWindow(tab);
+  PrefService* prefs = Profile::FromWebUI(web_ui())->GetPrefs();
+  pref_change_registrar_.Reset();
+  pref_change_registrar_.Init(prefs);
+  pref_change_registrar_.Add(
+      prefs::kShowToolbar,
+      base::BindRepeating(&CompassEmptyUI::SendToolbarShown,
+                          base::Unretained(this)));
+  SendToolbarShown();
+}
+
+void CompassEmptyUI::SendToolbarShown() {
+  if (page_) {
+    page_->SetToolbarShown(Profile::FromWebUI(web_ui())->GetPrefs()->GetBoolean(
+        prefs::kShowToolbar));
+  }
 }
 
 void CompassEmptyUI::ObserveWindow(tabs::TabInterface* tab) {

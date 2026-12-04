@@ -612,6 +612,7 @@
 <translation id="388423098448918407">L’AI chiede conferma nella chat prima di salvare o modificare ogni file: Consenti, Consenti per questa chat o Nega.</translation>
 <translation id="3895389602475075402">Lettura del testo della pagina</translation>
 <translation id="3897110455190554242">È il nome che vedono le persone con cui condividi, a meno che non sia l’accesso della tua azienda a fornirlo.</translation>
+<translation id="3902992218116497649">Indietro, Avanti, la barra degli indirizzi e le estensioni in una barra in alto, come in Chrome. La barra laterale tiene le tue schede.</translation>
 <translation id="3905637528818647466">Inserisci l’indirizzo completo dell’elenco, che inizia con https://</translation>
 <translation id="392022937632389725">Compass aggiornato</translation>
 <translation id="3921510379912723893">Usa Download</translation>
@@ -710,6 +711,7 @@
 <translation id="4393614136920675736">{COUNT, plural, =1 {Non è stato possibile decriptare 1 password, che non è stata importata.} other {Non è stato possibile decriptare # password, che non sono state importate.}}</translation>
 <translation id="4403562382301916395">L’AI legge e agisce in questa scheda</translation>
 <translation id="44137400475654851">Indirizza questo sito a uno spazio…</translation>
+<translation id="4413957709561852762">Mostra la barra degli strumenti</translation>
 <translation id="4419355662096054732">Cloudflare non ha concesso l’accesso a Compass. Riprova.</translation>
 <translation id="4419372260267062245">Widevine non ha funzionato qui, quindi il sito vede Compass come Safari, con FairPlay</translation>
 <translation id="4422785136492190364">Preferiti · <ph name="URL"/></translation>
@@ -1037,6 +1039,7 @@
 <translation id="5978993583445158266">Dispositivo aggiunto. Inizierà la sincronizzazione dopo un riavvio.</translation>
 <translation id="5985899926376570122">Protezione avanzata</translation>
 <translation id="5986991083941117787">L’area è fuori dalla pagina.</translation>
+<translation id="5988477933491693127">Cerca o inserisci un URL nella barra degli indirizzi qui sopra</translation>
 <translation id="5994099745472015862">Mostra le sue anteprime</translation>
 <translation id="6000751386387010341">Incolla il tuo token Cloudflare.</translation>
 <translation id="6010987499165032005">Esporta…</translation>

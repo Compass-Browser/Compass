@@ -119,9 +119,14 @@ export class CompassCommandBarAppElement extends CrLitElement {
     return this.shadowRoot.querySelector<HTMLInputElement>('#input')!;
   }
 
-  private onOpen_(mode: Mode, text: string, compact: boolean) {
+  private onOpen_(mode: Mode, text: string, compact: boolean, width: number) {
     // The shorter field and denser rows (app.css).
     this.toggleAttribute('compact', compact);
+    // The address field's width when over it, else command_bar.html's; the
+    // bubble sizes itself to the page.
+    for (const element of [document.documentElement, document.body]) {
+      element.style.width = width ? `${width}px` : '';
+    }
     this.mode_ = mode;
     this.typed_ = text;
     this.completion_ = '';

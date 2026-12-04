@@ -397,6 +397,36 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, NewTabPageIsTheEmptyPage) {
   EXPECT_EQ(model->GetActiveWebContents()->GetVisibleURL(), url);
 }
 
+// With the toolbar shown ("Show the toolbar"), the empty pane opens no
+// command bar, neither as it comes into view (as at startup) nor on a
+// click: the address field is where the bar opens. New Tab still opens it.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, EmptyPaneWithToolbar) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  chrome::NewTab(browser(), NewTabTypes::kNewTabCommand);
+  content::WebContents* empty =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(empty));
+  ASSERT_TRUE(IsEmptyTab(empty));
+  // Its hint points at the address field, not at the pane.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(empty,
+                           "document.getElementById('hint').hidden && "
+                           "!document.getElementById('toolbarHint').hidden")
+        .ExtractBool();
+  }));
+
+  ASSERT_TRUE(content::ExecJs(empty, "document.body.click()"));
+  // A round trip to the page, so its messages to the browser have come.
+  ASSERT_TRUE(content::ExecJs(empty, "true"));
+  base::RunLoop().RunUntilIdle();
+  EXPECT_FALSE(bar()->IsShowing());
+
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  EXPECT_TRUE(base::test::RunUntil([&] { return bar()->IsShowing(); }));
+}
+
 // Switching to a space with nothing open doesn't load one of its entries:
 // the window shows the empty page, with the command bar up.
 IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest,

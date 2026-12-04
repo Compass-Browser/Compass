@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..36b9d67d0dba80caade0b3d44a6dcf38b8402766 100644
+index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c54a8aa8b6b0e693f06864a7ad02cfc55a2c661a 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -4,6 +4,9 @@
@@ -12,17 +12,30 @@ index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..36b9d67d0dba80caade0b3d44a6dcf38
  #include <algorithm>
  #include <memory>
  #include <ranges>
-@@ -1499,7 +1502,8 @@ void LocationBarView::RefreshBackground() {
+@@ -1499,8 +1502,21 @@ void LocationBarView::RefreshBackground() {
      border_color = color_provider->GetColor(kColorLocationBarBorderOnMismatch);
    }
  
 -  if (is_popup_mode_) {
++  // Compass: in Compass's toolbar, the space's color, as its bubbles' cards.
++  if (std::optional<SkColor> color =
++          compass::GetToolbarLocationBarColor(this)) {
++    background_color_ = *color;
++  }
++
 +  // Compass: a little window's location bar is a pill, as the sidebar's.
 +  if (is_popup_mode_ && !compass::IsLittleWindow(browser_)) {
      SetBackground(views::CreateSolidBackground(background_color_));
++  } else if (std::unique_ptr<views::Background> background =
++                 compass::GetToolbarLocationBarBackground(
++                     this, background_color_, border_color)) {
++    // Compass: in Compass's toolbar, a rounded rectangle as the sidebar's
++    // pill.
++    SetBackground(std::move(background));
    } else {
      SetBackground(CreateRoundRectBackground(
-@@ -1529,6 +1533,9 @@ bool LocationBarView::RefreshContentSettingViews() {
+         background_color_, border_color, size(),
+@@ -1529,6 +1545,9 @@ bool LocationBarView::RefreshContentSettingViews() {
      }
    }
  
@@ -31,4 +44,15 @@ index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..36b9d67d0dba80caade0b3d44a6dcf38
 +
    bool visibility_changed = false;
    bool dashboard_updated = false;
+ 
+@@ -1666,6 +1685,10 @@ void LocationBarView::FocusSearch() {
+ }
+ 
+ void LocationBarView::UpdateFocusBehavior(bool toolbar_visible) {
++  // Compass: in Compass's toolbar the field opens the command bar instead.
++  if (compass::AddressFieldOpensCommandBar(this)) {
++    toolbar_visible = false;
++  }
+   const bool is_ready = IsFullWebUiOmniboxReady();
+   is_toolbar_visible_ = toolbar_visible;
  

@@ -3695,6 +3695,39 @@ IN_PROC_BROWSER_TEST_F(CompassWindowSyncBrowserTest,
   EXPECT_EQ(second->GetTabStripModel()->count(), 2);
 }
 
+// With the toolbar shown ("Show the toolbar"), the load bar runs along the
+// toolbar's bottom edge, the page's full width, right above it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LoadBarAlongToolbar) {
+  net::test_server::ControllableHttpResponse response(embedded_test_server(),
+                                                      "/slow");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+  LoadBar* bar = FindDescendant<LoadBar>(browser_view());
+  ASSERT_TRUE(bar);
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !bar->IsShownForTesting(); }));
+
+  contents->GetController().LoadURL(embedded_test_server()->GetURL("/slow"),
+                                    content::Referrer(),
+                                    ui::PAGE_TRANSITION_TYPED, std::string());
+  response.WaitForRequest();
+  ASSERT_TRUE(base::test::RunUntil([&] { return bar->IsShownForTesting(); }));
+
+  views::View* card =
+      BrowserView::GetBrowserViewForBrowser(browser())->multi_contents_view();
+  const gfx::Rect card_bounds = views::View::ConvertRectToTarget(
+      card, browser_view(), card->GetLocalBounds());
+  EXPECT_EQ(bar->bounds().x(), card_bounds.x());
+  EXPECT_EQ(bar->bounds().width(), card_bounds.width());
+  EXPECT_EQ(bar->bounds().bottom(), card_bounds.y());
+
+  response.Send("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n");
+  response.Done();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+}
+
 // The load bar sits in the frame's gap above the page: sweeping while the
 // server hasn't answered, then a line that fills, then gone.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LoadBarSweepsWhileConnecting) {

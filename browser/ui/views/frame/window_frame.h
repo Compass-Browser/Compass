@@ -72,10 +72,14 @@ class WindowFrame : public views::ViewObserver {
                                bool visible) override;
   void OnViewIsDeleting(views::View* observed_view) override;
 
- private:
+ public:
   // Fades the caption buttons with the sidebar's width, hidden while it's
-  // only the frame's edge. Not in fullscreen, where they're how to leave it.
+  // only the frame's edge. Not in fullscreen, where they're how to leave it,
+  // nor while the toolbar shows ("Show the toolbar"), which keeps room for
+  // them at its start. The sidebar header asks again when that changes.
   void UpdateCaptionButtons();
+
+ private:
 
   raw_ptr<views::View> region_;
   const raw_ptr<BrowserWindowInterface> browser_;
@@ -106,7 +110,8 @@ inline constexpr int kCaptionButtonsCenterY = 13 + 7;
 // The title bar height macOS centers the caption buttons of |browser_view|'s
 // window on (BrowserNativeWidgetMac::GetWindowFrameTitlebarHeight(), see
 // patches/), if the window has the frame and isn't fullscreen. Upstream's
-// height comes from the toolbar, which isn't shown.
+// height comes from the toolbar, which isn't shown; with "Show the toolbar"
+// they're centered on its middle, as the sidebar header's row.
 std::optional<int> GetWindowTitlebarHeight(views::View* browser_view);
 
 // Windows: the caption buttons' size (minimize, maximize, close), each, in

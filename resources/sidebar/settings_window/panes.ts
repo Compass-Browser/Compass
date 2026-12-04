@@ -155,6 +155,11 @@ export const PANES: Pane[] = [
           keywords: 'command bar search center middle window page position'
         },
         {
+          id: 'showToolbar',
+          label: i18n('generalPaneShowToolbar'),
+          keywords: 'toolbar top bar address bar url omnibox chrome classic layout'
+        },
+        {
           id: 'commandBarCompact',
           label: i18n('generalPaneCommandBarCompact'),
           keywords: 'command bar search compact dense small rows list spacing'

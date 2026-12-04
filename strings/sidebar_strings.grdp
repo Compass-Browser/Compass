@@ -673,6 +673,9 @@
   <message name="IDS_COMPASS_EMPTY_PAGE_HINT" desc="Shown on the empty page of a window with no tab open.">
     Click anywhere to search or enter a URL
   </message>
+  <message name="IDS_COMPASS_EMPTY_PAGE_TOOLBAR_HINT" desc="Shown on the empty page of a window with no tab open, when the window shows its toolbar at the top: the address bar there is where to search.">
+    Search or enter a URL in the address bar above
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_IMPORT_TITLE" desc="Title of the page that imports data from another browser.">
     Import from Another Browser
   </message>

@@ -509,6 +509,69 @@ contents container) by default. General
 window instead, sidebar included, which puts it in the screen's middle when
 the window fills it (#12). `CommandBar::Show()` reads it each time it opens.
 
+## Toolbar on top
+
+General › Appearance › **Show the toolbar** (`compass.toolbar.show`,
+`prefs::kShowToolbar`, a profile pref, off; on Claude's settings catalog)
+keeps upstream's toolbar: back, forward, reload, the address field, the
+extensions, pinned actions and the app menu, across the top of the window
+beside the sidebar, as Chrome's vertical tabs have it. The sidebar keeps
+its tabs.
+
+- `SidebarHeader::ShouldHoldToolbarControls()` is vertical tab mode and not
+  this pref; `UpdateToolbarControls()` takes or returns the controls as for
+  the horizontal switch (Slice 3), live when the pref changes. Every hook
+  that redirects to the header (bubble anchors, page info, focus) already
+  asks `HoldsToolbarControls()`, so upstream's own behaviour comes back.
+- The header keeps upstream's top row only (traffic lights, the collapse
+  button), which upstream lines up with the toolbar's height
+  (`SetToolbarHeightForLayout()`): no back, forward, reload or pill.
+- Ctrl+L focuses the address field, as upstream (`HandleBrowserCommand()`
+  passes `IDC_FOCUS_LOCATION` on); New Tab still opens the command bar.
+- "Extensions and downloads in site info" is greyed out: the toolbar has
+  them.
+
+### Its look
+
+The toolbar is the top of the page's card (window-frame.md), in Compass's
+look rather than Chrome's (`SidebarHeader::StylesToolbar()`,
+`UpdateToolbarStyle()`):
+
+- The toolbar has the card's top corners (`kContentCornerRadius`), and the
+  page's are square, so the two are one card: upstream's tabbed layout asks
+  `compass::HasToolbarInCard()` (`content_frame.h`, patch) for the card's
+  radii, the toolbar's corners and the top container's behind them.
+- It takes the space's look, as Compass's bubbles (`ComputeBubbleLook()`,
+  bubble_look.h): `ToolbarLook`, the toolbar's first child (ignored by its
+  layout), paints the look's background with the card's top corners and
+  its hairline along the bottom, between the toolbar and the page;
+  upstream's background is off meanwhile. The address field is the look's
+  card color (`GetToolbarLocationBarColor()`, patch). A space switch
+  reseeds the window's theme, which repaints both.
+- The load bar runs along the toolbar's bottom edge, over the hairline,
+  full width (window-frame.md, "Load bar").
+- The empty pane opens no bar, neither as it comes into view (at startup,
+  say) nor on a click: the address field is where it opens. New Tab still
+  opens it, centered.
+  Its hint says "Search or enter a URL in the address bar above" instead
+  of "Click anywhere…" (`EmptyPage.SetToolbarShown()`, sent when the page
+  binds and when the pref changes).
+- Buttons hover as the header's: 8 DIP rounded rectangles as tall as its
+  pill (`GetSidebarHeaderButtonCornerRadius()`/`HighlightSize()`).
+- The address field is a rounded rectangle (8 DIP), as the header's pill,
+  not a capsule (`GetToolbarLocationBarBackground()`, patch in
+  `LocationBarView::RefreshBackground()`), with a matching focus ring; the
+  site chip ("Not secure") has 6 DIP corners, as the buttons inside the
+  pill.
+- No profile button (the sidebar's ⋯ menu has the profile) and no dividers
+  after the extensions or the pinned actions.
+- The sidebar's top row and macOS's traffic lights are centered on the
+  toolbar's middle (`GetToolbarCenterYInWidget()`; `GetWindowTitlebarHeight()`).
+
+Switching back gives each of these upstream's again.
+
+Test: `SidebarHeaderBrowserTest.ShowToolbar`.
+
 ## Compact
 
 General › Appearance › **Compact command bar** (`compass.command_bar.compact`,

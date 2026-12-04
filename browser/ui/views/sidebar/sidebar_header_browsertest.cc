@@ -37,13 +37,20 @@
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_bubble_delegate_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
+#include "chrome/browser/ui/omnibox/omnibox_controller.h"
+#include "chrome/browser/ui/views/location_bar/location_icon_view.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_view_base.h"
 #include "chrome/browser/ui/views/page_info/page_info_view_factory.h"
+#include "chrome/browser/ui/views/profiles/avatar_toolbar_button.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_action_view.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
+#include "third_party/skia/include/core/SkRRect.h"
+#include "ui/views/controls/highlight_path_generator.h"
+#include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
@@ -459,6 +466,164 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
                 ->GetAnchor()
                 .GetIfView(),
             app_menu);
+}
+
+// "Show the toolbar" (prefs::kShowToolbar): the toolbar keeps its controls
+// across the top beside the sidebar, the header only its top row, and
+// Ctrl+L focuses the address field instead of opening the command bar.
+// Turning it off takes them back.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbar) {
+  ToolbarView* toolbar = browser_view_impl()->toolbar();
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return header()->HoldsToolbarControls(); }));
+  const int full_height = header()->height();
+
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  EXPECT_FALSE(header()->HoldsToolbarControls());
+  EXPECT_TRUE(browser_view_impl()->IsToolbarVisible());
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return toolbar->IsDrawn() && toolbar->height() > 0;
+  }));
+  for (views::View* view : toolbar_controls()) {
+    ASSERT_TRUE(view);
+    EXPECT_TRUE(toolbar->Contains(view));
+    EXPECT_FALSE(header()->Contains(view));
+  }
+  EXPECT_TRUE(browser_view()->GetViewByID(VIEW_ID_APP_MENU)->IsDrawn());
+  // Only upstream's row: no back, forward, reload or pill.
+  EXPECT_FALSE(header()->back_button_for_testing()->IsDrawn());
+  EXPECT_FALSE(header()->pill_for_testing()->IsDrawn());
+  EXPECT_LT(header()->height(), full_height);
+  // The toolbar is beside the sidebar, not over it.
+  EXPECT_GE(toolbar->GetBoundsInScreen().x(),
+            header()->GetBoundsInScreen().right());
+  // Compass's look: no profile button, the header's rounded hovers, and the
+  // sidebar's row level with the toolbar.
+  EXPECT_TRUE(header()->StylesToolbar());
+  if (views::View* avatar = toolbar->avatar_toolbar_button()) {
+    EXPECT_FALSE(avatar->GetVisible());
+  }
+  EXPECT_EQ(compass::GetSidebarHeaderButtonCornerRadius(browser_view_impl()->toolbar_button_provider()->GetBackButton()),
+            8);
+  // Pinned actions (downloads) too: rounded rectangles, not circles.
+  for (views::View* button : toolbar_controls()[1]->children()) {
+    if (!views::IsViewClass<PinnedActionToolbarButton>(button) ||
+        !button->GetVisible() || button->size().IsEmpty()) {
+      continue;
+    }
+    SkRRect rrect;
+    views::HighlightPathGenerator* generator =
+        button->GetProperty(views::kHighlightPathGeneratorKey);
+    ASSERT_TRUE(generator);
+    ASSERT_TRUE(generator->GetHighlightPath(button).isRRect(&rrect));
+    EXPECT_EQ(rrect.getSimpleRadii().x(), 8) << rrect.width();
+  }
+  views::View* collapse = header()->children().front();
+  EXPECT_NEAR(collapse->GetBoundsInScreen().CenterPoint().y(),
+              toolbar->GetBoundsInScreen().CenterPoint().y(), 1);
+
+  // Page info from the toolbar's site button fits its cards: none is cut
+  // off (compass::InstallPageInfoLook() sizes it again).
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  LocationIconView* site_chip =
+      browser_view_impl()->GetLocationBarView()->location_icon_view();
+  ASSERT_TRUE(
+      RunUntilLaidOut(browser_view(), [&] { return site_chip->IsDrawn(); }));
+  Click(site_chip);
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+  views::BubbleDialogDelegateView* page_info =
+      PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return page_info->height() >= page_info->GetPreferredSize().height();
+  })) << page_info->height() << " < "
+      << page_info->GetPreferredSize().height();
+  page_info->GetWidget()->CloseNow();
+
+  // Ctrl+L, and a press on the address field, open the command bar over the
+  // field, at its width; New Tab, centered.
+  CommandBar* bar = CommandBar::From(browser());
+  ASSERT_TRUE(bar);
+  LocationBarView* location_bar = browser_view_impl()->GetLocationBarView();
+  const gfx::Rect field = location_bar->GetBoundsInScreen();
+  auto expect_over_field = [&] {
+    ASSERT_TRUE(base::test::RunUntil([&] { return bar->IsShowing(); }));
+    EXPECT_EQ(bar->GetAddressFieldBounds(), field);
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return content::EvalJs(bar->web_contents_for_testing(),
+                             "document.body.getBoundingClientRect().width")
+                 .ExtractDouble() == field.width();
+    }));
+    bar->Close();
+    ASSERT_TRUE(base::test::RunUntil([&] { return !bar->IsShowing(); }));
+  };
+  // The field itself never takes focus, so upstream's suggestions never
+  // open over the bar.
+  EXPECT_FALSE(location_bar->omnibox_view()->IsFocusable());
+  chrome::ExecuteCommand(browser(), IDC_FOCUS_LOCATION);
+  expect_over_field();
+  EXPECT_FALSE(location_bar->omnibox_view()->HasFocus());
+  // As a press on it: the field, not a button.
+  EXPECT_TRUE(location_bar->omnibox_view()->OnMousePressed(ui::MouseEvent(
+      ui::EventType::kMousePressed, gfx::Point(4, 4), gfx::Point(4, 4),
+      ui::EventTimeForNow(), ui::EF_LEFT_MOUSE_BUTTON,
+      ui::EF_LEFT_MOUSE_BUTTON)));
+  // Its release asks upstream for no suggestions (they opened over the bar
+  // on an empty field).
+  location_bar->omnibox_view()->OnMouseReleased(ui::MouseEvent(
+      ui::EventType::kMouseReleased, gfx::Point(4, 4), gfx::Point(4, 4),
+      ui::EventTimeForNow(), ui::EF_LEFT_MOUSE_BUTTON,
+      ui::EF_LEFT_MOUSE_BUTTON));
+  EXPECT_FALSE(location_bar->GetOmniboxController()->IsPopupOpen());
+  expect_over_field();
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  ASSERT_TRUE(base::test::RunUntil([&] { return bar->IsShowing(); }));
+  EXPECT_TRUE(bar->GetAddressFieldBounds().IsEmpty());
+  bar->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !bar->IsShowing(); }));
+
+  prefs->SetBoolean(prefs::kShowToolbar, false);
+  EXPECT_TRUE(header()->HoldsToolbarControls());
+  EXPECT_FALSE(header()->StylesToolbar());
+  EXPECT_FALSE(browser_view_impl()->IsToolbarVisible());
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return !toolbar->GetVisible(); }));
+  for (views::View* view : toolbar_controls()) {
+    EXPECT_TRUE(header()->Contains(view));
+  }
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return header()->pill_for_testing()->IsDrawn();
+  }));
+  EXPECT_TRUE(RunUntilLaidOut(
+      browser_view(), [&] { return header()->height() == full_height; }))
+      << "height " << header()->height() << ", was " << full_height;
+}
+
+// "Show the toolbar" on at startup: the toolbar is styled while the window
+// is still being built, the address field included (its site button's
+// corners, and it never takes focus).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, PRE_ShowToolbarAtStartup) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbarAtStartup) {
+  ASSERT_TRUE(header()->StylesToolbar());
+  net::EmbeddedTestServer https(net::EmbeddedTestServer::TYPE_HTTPS);
+  https.ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(https.Start());
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), https.GetURL("/title1.html")));
+  LocationBarView* location_bar = browser_view_impl()->GetLocationBarView();
+  // A secure page's button is the icon alone: a rounded square, not a
+  // circle.
+  EXPECT_EQ(location_bar->location_icon_view()->GetCornerRadii().upper_left(),
+            6);
+  EXPECT_FALSE(location_bar->omnibox_view()->IsFocusable());
 }
 
 // The row's last button lines up with the app menu above it: pinned, or

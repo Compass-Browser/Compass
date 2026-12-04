@@ -96,8 +96,9 @@ interface PageHandler {
 interface Page {
   // The bar is about to show. Resets the field to |text|, all selected, and
   // queries it. |compact|: the shorter field and denser rows the user can
-  // choose (compass.command_bar.compact).
-  Open(Mode mode, string text, bool compact);
+  // choose (compass.command_bar.compact). |width|: the page's width, the
+  // toolbar's address field's when the bar opens over it, 0 for its own.
+  Open(Mode mode, string text, bool compact, uint32 width);
   // The results for |text|, best first. The page ignores results for text it
   // no longer shows. |inline_autocompletion| completes |text| as the first
   // result would; empty for none.

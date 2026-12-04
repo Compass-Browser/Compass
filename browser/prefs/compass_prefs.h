@@ -90,6 +90,13 @@ inline constexpr char kBrowserShortcutsFirst[] =
 inline constexpr char kToolbarActionsInSiteInfo[] =
     "compass.sidebar.toolbar_actions_in_site_info";
 
+// Whether the window keeps upstream's toolbar (back, forward, reload, the
+// address field, extensions, the app menu) across the top beside the
+// sidebar, instead of the sidebar header holding them under the pill
+// (docs/design/command-bar.md, "Toolbar on top"). The sidebar header then
+// keeps only its top row. Default off.
+inline constexpr char kShowToolbar[] = "compass.toolbar.show";
+
 // What the command bar centers itself on (#12; docs/design/command-bar.md,
 // "Placement"): CommandBarCentering. Default the page.
 inline constexpr char kCommandBarCentering[] = "compass.command_bar.centering";

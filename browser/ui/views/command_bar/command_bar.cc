@@ -14,6 +14,8 @@
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/app_menu_sync.h"
 #include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
@@ -122,14 +124,20 @@ CommandBar* CommandBar::From(BrowserWindowInterface* browser) {
   return Get(browser->GetUnownedUserDataHost());
 }
 
-void CommandBar::Show(Mode mode) {
+void CommandBar::Show(Mode mode, bool at_address_field) {
+  // Elsewhere than it is: it opens again there.
+  if (bubble_ && at_address_field != at_address_field_) {
+    Close();
+  }
+  at_address_field_ = at_address_field;
   mode_ = mode;
   text_ = mode == Mode::kCurrentEntry ? GetCurrentUrlText(browser_)
                                       : std::u16string();
   if (bubble_) {
     // Start over in the new mode.
     if (CommandBarPageHandler* handler = GetPageHandler()) {
-      handler->Open(mode_, text_, IsCompact());
+      handler->Open(mode_, text_, IsCompact(),
+                    GetAddressFieldBounds().width());
     }
     return;
   }
@@ -137,12 +145,17 @@ void CommandBar::Show(Mode mode) {
   if (!BrowserView::GetBrowserViewForBrowser(browser_)) {
     return;
   }
-  const gfx::Rect anchor(GetAnchorPoint(), gfx::Size());
+  // Centered, or with its top left on the address field's, covering it.
+  const gfx::Rect field = GetAddressFieldBounds();
+  const gfx::Rect anchor =
+      field.IsEmpty() ? gfx::Rect(GetAnchorPoint(), gfx::Size())
+                      : gfx::Rect(field.origin(), gfx::Size(field.width(), 0));
 
   WebUIContentsWrapper* contents = GetOrCreateContents();
   auto bubble = std::make_unique<WebUIBubbleDialogView>(
       views::BubbleAnchor(), contents->GetWeakPtr(), anchor,
-      views::BubbleBorder::TOP_CENTER);
+      field.IsEmpty() ? views::BubbleBorder::TOP_CENTER
+                      : views::BubbleBorder::TOP_LEFT);
   bubble->set_parent_window(platform_util::GetViewForWindow(
       browser_->GetWindow()->GetNativeWindow()));
   const bool translucent = IsBubbleBackdropSupported();
@@ -168,7 +181,8 @@ void CommandBar::Show(Mode mode) {
   space_shortcuts_->Register(widget->GetFocusManager());
 
   if (CommandBarPageHandler* handler = GetPageHandler()) {
-    handler->Open(mode_, text_, IsCompact());
+    handler->Open(mode_, text_, IsCompact(),
+                    GetAddressFieldBounds().width());
   }
   // Otherwise the page is still loading; OnPageHandlerCreated() opens it.
 }
@@ -194,6 +208,18 @@ gfx::Point CommandBar::GetAnchorPoint() const {
                    (content.height() -
                     (IsCompact() ? kCompactMaxHeight : kMaxHeight)) /
                        2));
+}
+
+gfx::Rect CommandBar::GetAddressFieldBounds() const {
+  if (!at_address_field_) {
+    return gfx::Rect();
+  }
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
+  LocationBarView* location_bar =
+      browser_view ? browser_view->GetLocationBarView() : nullptr;
+  return location_bar && location_bar->IsDrawn()
+             ? location_bar->GetBoundsInScreen()
+             : gfx::Rect();
 }
 
 bool CommandBar::IsCompact() const {
@@ -312,7 +338,8 @@ void CommandBar::Preload() {
 
 void CommandBar::OnPageHandlerCreated(CommandBarPageHandler* handler) {
   if (bubble_) {
-    handler->Open(mode_, text_, IsCompact());
+    handler->Open(mode_, text_, IsCompact(),
+                    GetAddressFieldBounds().width());
   }
 }
 
@@ -448,7 +475,12 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
   if (!bar) {
     return false;
   }
-  bar->Show(id == IDC_NEW_TAB ? Mode::kNewEntry : Mode::kCurrentEntry);
+  // With the toolbar shown ("Show the toolbar"), Ctrl+L opens the bar over
+  // its address field, as a click on the field does; New Tab, centered.
+  bar->Show(id == IDC_NEW_TAB ? Mode::kNewEntry : Mode::kCurrentEntry,
+            id == IDC_FOCUS_LOCATION &&
+                HasToolbarInCard(
+                    BrowserView::GetBrowserViewForBrowser(browser)));
   return true;
 }
 

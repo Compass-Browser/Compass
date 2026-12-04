@@ -65,7 +65,10 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
 
   // Opens the bar in |mode|: empty for a new entry, on the active tab's URL
   // for the current one. If it's open already, starts over in |mode|.
-  void Show(command_bar::mojom::Mode mode);
+  // |at_address_field|: over the toolbar's address field, at its width,
+  // its results dropping below ("Show the toolbar", docs/design/
+  // command-bar.md "Toolbar on top"), instead of centered.
+  void Show(command_bar::mojom::Mode mode, bool at_address_field = false);
   void Close();
   bool IsShowing() const;
 
@@ -87,6 +90,10 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
   // Whether the user chose the compact bar (prefs::kCommandBarCompact),
   // read each time it opens.
   bool IsCompact() const;
+
+  // The toolbar's address field, in screen coordinates, while the bar opens
+  // over it (Show()'s |at_address_field|); empty otherwise.
+  gfx::Rect GetAddressFieldBounds() const;
 
   // views::WidgetObserver, for the bubble's widget and the window's:
   void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override;
@@ -117,6 +124,8 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
   std::unique_ptr<SpaceShortcuts> space_shortcuts_;
   base::WeakPtr<WebUIBubbleDialogView> bubble_;
   command_bar::mojom::Mode mode_ = command_bar::mojom::Mode::kNewEntry;
+  // Show()'s |at_address_field|.
+  bool at_address_field_ = false;
   std::u16string text_;
   // While the bubble shows: presses in the window, and its activation.
   std::unique_ptr<views::EventMonitor> press_monitor_;

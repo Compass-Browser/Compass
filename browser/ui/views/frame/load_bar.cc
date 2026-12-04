@@ -164,6 +164,13 @@ void LoadBar::UpdateBounds() {
   }
   gfx::Rect bounds =
       views::View::ConvertRectToTarget(card, parent(), card->GetLocalBounds());
+  // With the toolbar as the card's top ("Show the toolbar"), along its
+  // bottom edge, over its hairline, the card's full width.
+  if (HasToolbarInCard(browser_view)) {
+    SetBoundsRect(
+        gfx::Rect(bounds.x(), bounds.y() - kHeight, bounds.width(), kHeight));
+    return;
+  }
   // Centered in the frame's gap above the card; none when the card is at
   // the window's top (fullscreen).
   if (bounds.y() < kContentFrameInset) {

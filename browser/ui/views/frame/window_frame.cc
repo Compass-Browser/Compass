@@ -12,10 +12,13 @@
 #include "build/build_config.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/view_ids.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "compass/browser/ui/views/find_bar/find_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/load_bar.h"
 #include "compass/browser/ui/views/frame/space_fade.h"
+#include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "ui/base/class_property.h"
 #include "ui/gfx/geometry/point.h"
@@ -130,7 +133,7 @@ void WindowFrame::UpdateCaptionButtons() {
   // (empty, it's yet to be laid out). In between, it's opening or closing.
   float opacity = 1.f;
   if (region_->GetVisible() && region_->width() > 0 &&
-      !widget->IsFullscreen()) {
+      !widget->IsFullscreen() && !HasToolbarInCard(region_->parent())) {
     const tabs::VerticalTabStripStateController* controller =
         tabs::VerticalTabStripStateController::From(browser_);
     const int range =
@@ -180,6 +183,14 @@ std::optional<int> GetWindowTitlebarHeight(views::View* browser_view) {
       browser_view->GetWidget()->IsFullscreen() ||
       !HasWindowFrame(browser_view)) {
     return std::nullopt;
+  }
+  // With the toolbar shown ("Show the toolbar"), on its middle, as the
+  // sidebar header's row.
+  if (HasToolbarInCard(browser_view)) {
+    if (auto* view = views::AsViewClass<BrowserView>(browser_view);
+        view && view->toolbar()) {
+      return 2 * GetToolbarCenterYInWidget(view->toolbar());
+    }
   }
   return 2 * kCaptionButtonsCenterY;
 }

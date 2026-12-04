@@ -155,6 +155,9 @@ server answers it becomes a line that eases toward the load's progress
 in 0.25 s. Switching tabs starts over with the new tab's state. There's
 none in fullscreen, where the card has no gap above it. On Windows the
 gap is under the caption buttons, and the line sits just above the card.
+With the toolbar shown ("Show the toolbar", command-bar.md "Toolbar on
+top") it runs along the toolbar's bottom edge instead, over its hairline,
+the card's full width.
 
 ## Dragging
 

@@ -164,6 +164,7 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
       {"emojiPickerNoResults", IDS_COMPASS_EMOJI_PICKER_NO_RESULTS},
       {"emojiPickerSearch", IDS_COMPASS_EMOJI_PICKER_SEARCH},
       {"emptyPageHint", IDS_COMPASS_EMPTY_PAGE_HINT},
+      {"emptyPageToolbarHint", IDS_COMPASS_EMPTY_PAGE_TOOLBAR_HINT},
       {"findBarCloseTooltip", IDS_COMPASS_FIND_BAR_CLOSE_TOOLTIP},
       {"findBarFindInPage", IDS_COMPASS_FIND_BAR_FIND_IN_PAGE},
       {"findBarNext", IDS_COMPASS_FIND_BAR_NEXT},

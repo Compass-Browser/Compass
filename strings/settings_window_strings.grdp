@@ -202,6 +202,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT_DETAIL" desc="Explains the compact command bar setting.">
     A smaller search field and results closer together, so more fit at once.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR" desc="Setting in General › Appearance: a switch that shows the classic browser toolbar (back, forward, reload, the address field, extensions, the menu) in a bar across the top of the window, beside the sidebar, instead of in the sidebar.">
+    Show the toolbar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR_DETAIL" desc="Explains the 'Show the toolbar' setting.">
+    Back, forward, the address field and extensions in a bar across the top, as in Chrome. The sidebar keeps your tabs.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO" desc="Setting in General › Appearance: show the extensions and the downloads button in the site information popup (opened from the button at the left of the sidebar's address pill) instead of in a row of their own under the address.">
     Extensions and downloads in site info
   </message>

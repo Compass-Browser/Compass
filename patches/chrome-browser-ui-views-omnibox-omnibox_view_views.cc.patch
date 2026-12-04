@@ -1,0 +1,47 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
+index bc9c0200a55223847d0427e9066523dc55535d1a..3f286a64af42d549f0fb4a84f259182a1ae1212f 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
+ 
++#include "compass/browser/ui/views/sidebar/sidebar_header.h"
++
+ #include <algorithm>
+ #include <memory>
+ #include <set>
+@@ -1434,6 +1436,11 @@ bool OmniboxViewViews::SupportsDrag() const {
+ }
+ 
+ bool OmniboxViewViews::OnMousePressed(const ui::MouseEvent& event) {
++  // Compass: in Compass's toolbar, the command bar opens over the field.
++  if (event.IsOnlyLeftMouseButton() &&
++      compass::OpenCommandBarForAddressField(this)) {
++    return true;
++  }
+   PermitExternalProtocolHandler();
+ 
+   // Clear focus of buttons, but do not clear keyword mode.
+@@ -1590,6 +1597,10 @@ bool OmniboxViewViews::OnMousePressed(const ui::MouseEvent& event) {
+ }
+ 
+ bool OmniboxViewViews::OnMouseDragged(const ui::MouseEvent& event) {
++  // Compass: the press opened the command bar; nothing to select.
++  if (compass::AddressFieldOpensCommandBar(this)) {
++    return true;
++  }
+   if (filter_drag_events_for_unelision_ &&
+       !ExceededDragThreshold(event.root_location() -
+                              GetLastClickRootLocation())) {
+@@ -1613,6 +1624,10 @@ bool OmniboxViewViews::OnMouseDragged(const ui::MouseEvent& event) {
+ }
+ 
+ void OmniboxViewViews::OnMouseReleased(const ui::MouseEvent& event) {
++  // Compass: the press opened the command bar; no suggestions of its own.
++  if (compass::AddressFieldOpensCommandBar(this)) {
++    return;
++  }
+   PermitExternalProtocolHandler();
+ 
+   views::Textfield::OnMouseReleased(event);

@@ -61,6 +61,12 @@ int GetContentsTopBarHeight(const views::View* container);
 // patches/); defined with the window frame, in //compass/browser/ui.
 bool IsFrameTranslucent(const views::View* browser_view);
 
+// Whether |browser_view|'s toolbar shows as the top of the card ("Show the
+// toolbar", docs/design/command-bar.md "Toolbar on top"): it takes the
+// card's top corners, and the page's are square. Upstream's layout asks
+// (see patches/); defined with the sidebar header, in //compass/browser/ui.
+bool HasToolbarInCard(const views::View* browser_view);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_VIEWS_FRAME_CONTENT_FRAME_H_

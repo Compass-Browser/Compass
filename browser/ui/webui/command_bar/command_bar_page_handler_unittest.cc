@@ -55,7 +55,10 @@ class FakePage : public command_bar::mojom::Page {
   }
 
   // command_bar::mojom::Page:
-  void Open(Mode mode, const std::string& text, bool compact) override {
+  void Open(Mode mode,
+            const std::string& text,
+            bool compact,
+            uint32_t width) override {
     opened_ = text;
   }
   void SetResults(const std::string& text,

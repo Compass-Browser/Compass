@@ -30,6 +30,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kBrowserShortcutsFirst, false);
   registry->RegisterBooleanPref(prefs::kAutoHideTitleBar, false);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
+  registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));

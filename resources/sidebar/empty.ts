@@ -80,6 +80,10 @@ router.setTint.addListener((stops: number[], opacity: number) => {
   grainOpacity = opacity;
   setGrainOpacity();
 });
+router.setToolbarShown.addListener((shown: boolean) => {
+  document.getElementById('hint')!.hidden = shown;
+  document.getElementById('toolbarHint')!.hidden = !shown;
+});
 handler.setPage(router.$.bindNewPipeAndPassRemote());
 
 function showCommandBarIfVisible() {

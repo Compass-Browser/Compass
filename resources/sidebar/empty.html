@@ -49,7 +49,9 @@
     </style>
   </head>
   <body>
-    <p>$i18n{emptyPageHint}</p>
+    <p id="hint">$i18n{emptyPageHint}</p>
+    <!-- With the toolbar shown, its address field is where to search. -->
+    <p id="toolbarHint" hidden>$i18n{emptyPageToolbarHint}</p>
     <script type="module" src="empty.js"></script>
   </body>
 </html>

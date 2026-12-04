@@ -634,7 +634,8 @@ interface PlaceholderHandler {
 // else to show shows.
 interface EmptyPageHandler {
   // Opens the window's command bar, unless it's open. A window without one
-  // loads the new tab page instead.
+  // loads the new tab page instead. Nothing while the window shows its
+  // toolbar ("Show the toolbar"), whose address field opens the bar.
   ShowCommandBar();
 
   // Sends the page its window's space's tint now and whenever it changes.
@@ -647,6 +648,10 @@ interface EmptyPage {
   // three evenly spaced stops from the top left corner to the bottom right
   // one, ARGB (all transparent for a grey space), and the grain's opacity.
   SetTint(array<uint32> stops, float grain_opacity);
+  // Whether the window shows its toolbar ("Show the toolbar"), whose address
+  // field is then where to search: the page's hint says so instead of
+  // "Click anywhere". Sent when the page binds and whenever it changes.
+  SetToolbarShown(bool shown);
 };
 
 // An Arc space chrome://compass-import offers.

@@ -249,14 +249,15 @@ CommandBarPageHandler::~CommandBarPageHandler() {
 
 void CommandBarPageHandler::Open(Mode mode,
                                  const std::u16string& text,
-                                 bool compact) {
+                                 bool compact,
+                                 uint32_t width) {
   CancelAnswer();
   mode_ = mode;
   // The page queries |text| first; that isn't an edit.
   text_ = text;
   ids_.clear();
   first_edit_time_ = base::TimeTicks();
-  page_->Open(mode, base::UTF16ToUTF8(text), compact);
+  page_->Open(mode, base::UTF16ToUTF8(text), compact, width);
 }
 
 void CommandBarPageHandler::ShowUI() {
