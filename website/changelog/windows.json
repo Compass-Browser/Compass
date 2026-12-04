@@ -2,6 +2,50 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261204.0631",
+   "channel": "canary",
+   "date": "2026-12-04",
+   "chromium": "159.0.8154.34",
+   "lead": "The sidebar's header lines up with your tabs to the pixel, and site icons show up as soon as a page has one.",
+   "items": [
+    {
+     "title": "Site icons",
+     "text": "A favorite, pinned or new tab gets its site's icon as soon as the page has loaded it, instead of a globe until you restart Compass.",
+     "glyph": "palette"
+    },
+    {
+     "title": "The sidebar's header",
+     "text": "The address pill, the buttons and the tabs under them now share the same edges and columns, so the pill's icon and text sit right over your tabs' icons and titles, and reload, the menu and the section buttons form one column on the right. The pill and the buttons' hover are rounded rectangles, like the tabs, with a little room between the pill and the menu.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "New Tab",
+     "text": "Its + is drawn like the other icons, centered over the tabs' icons.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Command bar",
+     "text": "General › Appearance › “Center the command bar on” picks the page beside the sidebar, as before, or the whole window. Either way the bar now opens near the middle, so a full list of results is centered rather than low.",
+     "glyph": "search"
+    },
+    {
+     "title": "Scrollbars",
+     "text": "Pages have thin scrollbars that show while you scroll or point at them, instead of the wide ones that were always there.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Protected video with PlayReady",
+     "text": "On Netflix, Prime Video and sites you turn on in the site information popup, pages see Compass as Microsoft Edge and play with PlayReady, the DRM built into Windows, where your PC supports it. A site whose video fails with Widevine moves by itself, with a notice that has Turn Off. General › “Play protected video with PlayReady” turns it off everywhere. Not yet tried with each service.",
+     "glyph": "video"
+    },
+    {
+     "title": "What’s new",
+     "text": "Its tab shows Compass’s logo.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261202.2058",
    "channel": "canary",
    "date": "2026-12-02",
@@ -1014,20 +1058,6 @@
      "title": "",
      "text": "Settings no longer have an On Startup section: the sidebar brings your spaces and tabs back by itself.",
      "glyph": "settings"
-    }
-   ]
-  },
-  {
-   "version": "20261112.1200",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "",
-     "text": "Web pages follow the system's light or dark mode, not your space's.",
-     "glyph": "sidebar"
     }
    ]
   }
