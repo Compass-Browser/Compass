@@ -84,6 +84,10 @@ class CommandBar : public views::WidgetObserver, public ui::EventObserver {
   // it only to stay on screen.
   gfx::Point GetAnchorPoint() const;
 
+  // Whether the user chose the compact bar (prefs::kCommandBarCompact),
+  // read each time it opens.
+  bool IsCompact() const;
+
   // views::WidgetObserver, for the bubble's widget and the window's:
   void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override;
   void OnWidgetActivationChanged(views::Widget* widget, bool active) override;

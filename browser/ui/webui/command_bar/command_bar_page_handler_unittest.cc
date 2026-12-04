@@ -55,7 +55,9 @@ class FakePage : public command_bar::mojom::Page {
   }
 
   // command_bar::mojom::Page:
-  void Open(Mode mode, const std::string& text) override { opened_ = text; }
+  void Open(Mode mode, const std::string& text, bool compact) override {
+    opened_ = text;
+  }
   void SetResults(const std::string& text,
                   std::vector<command_bar::mojom::ResultPtr> results,
                   const std::string& inline_autocompletion) override {

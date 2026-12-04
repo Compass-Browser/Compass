@@ -509,6 +509,20 @@ contents container) by default. General
 window instead, sidebar included, which puts it in the screen's middle when
 the window fills it (#12). `CommandBar::Show()` reads it each time it opens.
 
+## Compact
+
+General › Appearance › **Compact command bar** (`compass.command_bar.compact`,
+a profile pref, off; on Claude's settings catalog) makes the bar denser for
+people who find Arc's spacing too loose (#12): the field is 44 tall instead
+of 59 (15px text instead of 18px), result rows 32 instead of 46 with 2
+between them instead of 4, and 4 above and below the list instead of 8.
+The list's max-height stays 480, so more rows fit. `CommandBar` reads the
+pref each time the bar opens and passes it in `Page.Open()`; the page sets
+a `compact` attribute on its host, which `app.css` styles. Placement (above)
+centers its tallest, 533 instead of 556 (`kCompactMaxHeight`).
+
+Test: `CommandBarBrowserTest.Compact`.
+
 ## Toolbar actions in site info
 
 Status: desktop, 29 November 2026. Asked for by users who want the sidebar

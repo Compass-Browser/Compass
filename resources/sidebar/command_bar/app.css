@@ -231,6 +231,35 @@
   opacity: 0.5;
 }
 
+/* Compact (compass.command_bar.compact, #12): a shorter field and denser
+ * rows. CommandBar's kCompactMaxHeight follows the field's 44 (12 + 20 +
+ * 12) and the results' 4 + 4 padding. */
+:host([compact]) #field {
+  gap: 10px;
+  padding: 12px 18px;
+}
+
+:host([compact]) #input {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:host([compact]) #results {
+  gap: 2px;
+  padding: 4px 0;
+}
+
+:host([compact]) .result {
+  border-radius: 6px;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+}
+
+:host([compact]) #answer {
+  padding: 10px 12px;
+}
+
 .continue .key {
   margin-inline-start: 6px;
   opacity: 0.75;

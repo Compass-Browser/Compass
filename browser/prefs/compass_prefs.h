@@ -93,6 +93,9 @@ inline constexpr char kToolbarActionsInSiteInfo[] =
 // What the command bar centers itself on (#12; docs/design/command-bar.md,
 // "Placement"): CommandBarCentering. Default the page.
 inline constexpr char kCommandBarCentering[] = "compass.command_bar.centering";
+// Whether the command bar is compact (#12; docs/design/command-bar.md,
+// "Compact"): a shorter field and denser rows. Default off.
+inline constexpr char kCommandBarCompact[] = "compass.command_bar.compact";
 enum class CommandBarCentering {
   // The page, beside the sidebar.
   kPage = 0,

@@ -118,7 +118,9 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
   ~CommandBarPageHandler() override;
 
   // Tells the page the bar is about to show, in |mode|, starting from |text|.
-  void Open(command_bar::mojom::Mode mode, const std::u16string& text);
+  void Open(command_bar::mojom::Mode mode,
+            const std::u16string& text,
+            bool compact = false);
 
   // command_bar::mojom::PageHandler:
   void ShowUI() override;

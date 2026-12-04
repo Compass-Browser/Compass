@@ -7,6 +7,7 @@
 #include <string>
 
 #include "base/run_loop.h"
+#include "base/strings/string_split.h"
 #include "build/build_config.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -279,6 +280,54 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, CentersOnThePageOrTheWindow) {
             window.y() + std::max(48, (window.height() - 556) / 2));
   // It still opens.
   ASSERT_TRUE(OpenWith(IDC_NEW_TAB));
+}
+
+// Compact (prefs::kCommandBarCompact, #12): a 44 field instead of 59 and
+// 32 rows, which CommandBar's anchor follows (its tallest is 533, not 556).
+// Read each time the bar opens.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, Compact) {
+  constexpr char kFieldHeight[] = R"(
+    document.querySelector('compass-command-bar-app').shadowRoot
+        .querySelector('#field').getBoundingClientRect().height)";
+  constexpr char kRowHeights[] = R"(
+    (async () => {
+      const root =
+          document.querySelector('compass-command-bar-app').shadowRoot;
+      while (!root.querySelector('.result')) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return [...root.querySelectorAll('.result')].map(
+          r => r.getBoundingClientRect().height).join(',');
+    })())";
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  const gfx::Rect page =
+      browser_view->contents_container()->GetBoundsInScreen();
+
+  content::WebContents* contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_TRUE(contents);
+  EXPECT_EQ(content::EvalJs(contents, kFieldHeight), 59);
+  EXPECT_EQ(bar()->GetAnchorPoint().y(),
+            page.y() + std::max(48, (page.height() - 556) / 2));
+  bar()->Close();
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kCommandBarCompact,
+                                                  true);
+  contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_TRUE(contents);
+  EXPECT_EQ(content::EvalJs(contents, kFieldHeight), 44);
+  // Every row is the compact height (an empty query lists recent entries).
+  const std::string rows =
+      content::EvalJs(contents, kRowHeights).ExtractString();
+  EXPECT_FALSE(rows.empty());
+  for (const std::string_view height :
+       base::SplitStringPiece(rows, ",", base::TRIM_WHITESPACE,
+                              base::SPLIT_WANT_NONEMPTY)) {
+    EXPECT_EQ(height, "32");
+  }
+  EXPECT_EQ(bar()->GetAnchorPoint().y(),
+            page.y() + std::max(48, (page.height() - 533) / 2));
 }
 
 IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, PressOutsideCloses) {

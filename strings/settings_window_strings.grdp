@@ -196,6 +196,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_CENTERING_WINDOW" desc="Option of the 'Center the command bar on' menu: centered on the whole window, sidebar included.">
     The whole window
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT" desc="Setting in General › Appearance: a switch that makes the command bar (the search box that opens over the page, as in Arc) smaller, with its results closer together.">
+    Compact command bar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT_DETAIL" desc="Explains the compact command bar setting.">
+    A smaller search field and results closer together, so more fit at once.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO" desc="Setting in General › Appearance: show the extensions and the downloads button in the site information popup (opened from the button at the left of the sidebar's address pill) instead of in a row of their own under the address.">
     Extensions and downloads in site info
   </message>

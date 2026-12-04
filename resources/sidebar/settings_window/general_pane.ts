@@ -34,6 +34,7 @@ export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';
 // compass::prefs::CommandBarCentering.
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
+export const PREF_COMMAND_BAR_COMPACT = 'compass.command_bar.compact';
 
 export type GeneralView = 'main'|'engines'|'languages'|'fonts';
 
@@ -74,6 +75,7 @@ const ALL_PREFS = [
   PREF_AUTO_HIDE_TITLE_BAR,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
   PREF_COMMAND_BAR_CENTERING,
+  PREF_COMMAND_BAR_COMPACT,
   ...FONT_PREFS.map(f => f.pref),
 ];
 

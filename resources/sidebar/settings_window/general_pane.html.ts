@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_HARDWARE_ACCELERATION, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
@@ -263,6 +263,22 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
         </option>
       </select>
     </div>
+    <label class="row control-row" data-row="commandBarCompact">
+      <span class="tile" data-color="blue">
+        <compass-settings-icon name="search"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneCommandBarCompact')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneCommandBarCompactDetail')}
+        </span>
+      </span>
+      <input type="checkbox" class="switch"
+          data-pref="${PREF_COMMAND_BAR_COMPACT}"
+          .checked="${this.getBool_(PREF_COMMAND_BAR_COMPACT)}"
+          ?disabled="${this.isEnforced_(PREF_COMMAND_BAR_COMPACT)}"
+          @change="${this.onSwitchChange_}">
+    </label>
     <label class="row control-row" data-row="toolbarActionsInSiteInfo">
       <span class="tile" data-color="orange">
         <compass-settings-icon name="extension"></compass-settings-icon>

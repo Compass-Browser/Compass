@@ -33,6 +33,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
+  registry->RegisterBooleanPref(prefs::kCommandBarCompact, false);
   registry->RegisterDictionaryPref(prefs::kTabPreviewPlugins);
   claude::prefs::RegisterProfilePrefs(registry);
   // Sharing: "Your name for sharing" (compass::rooms::kDisplayNamePref,

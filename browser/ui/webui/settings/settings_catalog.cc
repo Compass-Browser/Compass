@@ -100,6 +100,8 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kCommandBarCentering, Type::INTEGER, false,
      "What the command bar is centered on: 0 the page beside the sidebar, 1 "
      "the whole window."},
+    {compass::prefs::kCommandBarCompact, Type::BOOLEAN, false,
+     "Compact command bar: a shorter field and denser result rows."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,

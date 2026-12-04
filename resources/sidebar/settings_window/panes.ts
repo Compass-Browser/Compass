@@ -155,6 +155,11 @@ export const PANES: Pane[] = [
           keywords: 'command bar search center middle window page position'
         },
         {
+          id: 'commandBarCompact',
+          label: i18n('generalPaneCommandBarCompact'),
+          keywords: 'command bar search compact dense small rows list spacing'
+        },
+        {
           id: 'toolbarActionsInSiteInfo',
           label: i18n('generalPaneToolbarActionsInSiteInfo'),
           keywords: 'extensions downloads toolbar compact site info'

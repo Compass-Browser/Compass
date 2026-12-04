@@ -119,7 +119,9 @@ export class CompassCommandBarAppElement extends CrLitElement {
     return this.shadowRoot.querySelector<HTMLInputElement>('#input')!;
   }
 
-  private onOpen_(mode: Mode, text: string) {
+  private onOpen_(mode: Mode, text: string, compact: boolean) {
+    // The shorter field and denser rows (app.css).
+    this.toggleAttribute('compact', compact);
     this.mode_ = mode;
     this.typed_ = text;
     this.completion_ = '';

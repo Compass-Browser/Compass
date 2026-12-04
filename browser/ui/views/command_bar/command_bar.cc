@@ -80,6 +80,9 @@ using command_bar::mojom::Mode;
 // resources/sidebar/command_bar/app.css. It hangs so that at this height it
 // would be centered vertically, as it grows downward from its top.
 constexpr int kMaxHeight = 59 + 1 + 8 + 480 + 8;
+// The same when compact (prefs::kCommandBarCompact): a 44 field, and 4 + 4
+// padding around the results.
+constexpr int kCompactMaxHeight = 44 + 1 + 4 + 480 + 4;
 // But never closer than this to the top of the area it's centered on.
 constexpr int kMinTopOffset = 48;
 
@@ -126,7 +129,7 @@ void CommandBar::Show(Mode mode) {
   if (bubble_) {
     // Start over in the new mode.
     if (CommandBarPageHandler* handler = GetPageHandler()) {
-      handler->Open(mode_, text_);
+      handler->Open(mode_, text_, IsCompact());
     }
     return;
   }
@@ -165,7 +168,7 @@ void CommandBar::Show(Mode mode) {
   space_shortcuts_->Register(widget->GetFocusManager());
 
   if (CommandBarPageHandler* handler = GetPageHandler()) {
-    handler->Open(mode_, text_);
+    handler->Open(mode_, text_, IsCompact());
   }
   // Otherwise the page is still loading; OnPageHandlerCreated() opens it.
 }
@@ -187,7 +190,15 @@ gfx::Point CommandBar::GetAnchorPoint() const {
   return gfx::Point(
       content.CenterPoint().x(),
       content.y() +
-          std::max(kMinTopOffset, (content.height() - kMaxHeight) / 2));
+          std::max(kMinTopOffset,
+                   (content.height() -
+                    (IsCompact() ? kCompactMaxHeight : kMaxHeight)) /
+                       2));
+}
+
+bool CommandBar::IsCompact() const {
+  return browser_->GetProfile()->GetPrefs()->GetBoolean(
+      prefs::kCommandBarCompact);
 }
 
 void CommandBar::Close() {
@@ -301,7 +312,7 @@ void CommandBar::Preload() {
 
 void CommandBar::OnPageHandlerCreated(CommandBarPageHandler* handler) {
   if (bubble_) {
-    handler->Open(mode_, text_);
+    handler->Open(mode_, text_, IsCompact());
   }
 }
 
