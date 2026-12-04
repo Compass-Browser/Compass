@@ -71,11 +71,13 @@ class PageInfoLook : public views::ViewObserver {
     } else {
       StyleSection(observed);
     }
+    Resize();
   }
 
   void OnChildViewRemoved(views::View* observed, views::View* child) override {
     if (observed != pages_ && observed != bubble_) {
       StyleSection(observed);
+      Resize();
     }
   }
 
@@ -102,6 +104,17 @@ class PageInfoLook : public views::ViewObserver {
       for (views::View* page : pages_->children()) {
         StylePage(page);
       }
+    }
+    Resize();
+  }
+
+  // The cards' margins and padding make the bubble taller than it was sized
+  // for: the theme comes once it has its widget, and upstream sizes it
+  // again only when its anchor moves (which a sidebar opening for it does,
+  // the toolbar's site button doesn't), so its last row was cut off.
+  void Resize() {
+    if (bubble_ && bubble_->GetWidget()) {
+      bubble_->SizeToContents();
     }
   }
 
