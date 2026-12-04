@@ -1,0 +1,33 @@
+diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
+index ae93fe9bd90c4d63983cf824cf2c23ef39b36eed..0e34d23fa0655c434c6648cdbfef39dbe9f1b111 100644
+--- a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
++++ b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
+@@ -6,6 +6,7 @@
+ 
+ #import <AppKit/AppKit.h>
+ 
++#include <objc/runtime.h>
+ #include "base/mac/mac_util.h"
+ #include "components/remote_cocoa/app_shim/native_widget_ns_window_bridge.h"
+ #include "components/remote_cocoa/common/native_widget_ns_window_host.mojom.h"
+@@ -69,13 +70,18 @@ WEAK_IMPORT_ATTRIBUTE
+ }
+ 
+ - (CGFloat)_minXTitlebarWidgetInset {
++  // Compass: moved right, clear of the page card's edge, while they're on
++  // its toolbar (compass::SetCaptionButtonsShift()).
++  NSNumber* compassShift = objc_getAssociatedObject(
++      self.window, sel_registerName("compassCaptionButtonsShift"));
++  const CGFloat shift = compassShift ? compassShift.doubleValue : 0;
+   if (@available(macOS 26, *)) {
+     // On macOS 26, position the leading window widget the same distance from
+     // the leading edge of the window as it is from the top of the window. That
+     // way the window corner can be adjusted to make the widget concentric.
+-    return 13.0;
++    return 13.0 + shift;
+   }
+-  return [super _minXTitlebarWidgetInset];
++  return [super _minXTitlebarWidgetInset] + shift;
+ }
+ 
+ // Override -_getCachedWindowCornerRadius rather than -_cornerRadius because the

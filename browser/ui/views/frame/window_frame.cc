@@ -111,6 +111,17 @@ void WindowFrame::OnViewIsDeleting(views::View* observed_view) {
   region_ = nullptr;
 }
 
+void WindowFrame::RelayoutCaptionButtons() {
+  views::Widget* widget = region_ ? region_->GetWidget() : nullptr;
+  if (!widget) {
+    return;
+  }
+  // The toolbar's middle, where it is now.
+  widget->LayoutRootViewIfNecessary();
+  UpdateCaptionButtons();
+  compass::RelayoutCaptionButtons(widget);
+}
+
 void WindowFrame::UpdateCaptionButtons() {
   views::Widget* widget = region_ ? region_->GetWidget() : nullptr;
   if (!widget) {
@@ -145,6 +156,13 @@ void WindowFrame::UpdateCaptionButtons() {
                                      0.f, 1.f)
                         : (region_->width() <= kCollapsedSidebarWidth ? 0.f
                                                                        : 1.f);
+  }
+  // On the toolbar, clear of the card's edge (GetCaptionButtonsShift()).
+  const int shift = GetCaptionButtonsShift(region_->parent());
+  if (shift != caption_buttons_shift_) {
+    caption_buttons_shift_ = shift;
+    SetCaptionButtonsShift(widget, shift);
+    region_->parent()->InvalidateLayout();
   }
   if (opacity == caption_buttons_opacity_) {
     return;
@@ -229,7 +247,36 @@ bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point) {
 
 #if !BUILDFLAG(IS_MAC)
 void SetCaptionButtonsOpacity(views::Widget* widget, float opacity) {}
+void SetCaptionButtonsShift(views::Widget* widget, int shift) {}
+void RelayoutCaptionButtons(views::Widget* widget) {}
+int GetSystemCaptionButtonsInset() {
+  return 0;
+}
 #endif
+
+int GetCaptionButtonsShift(const views::View* browser_view) {
+#if BUILDFLAG(IS_MAC)
+  const auto* view = views::AsViewClass<BrowserView>(browser_view);
+  if (!view || !HasToolbarInCard(browser_view)) {
+    return 0;
+  }
+  if (!view->GetWidget() || view->GetWidget()->IsFullscreen()) {
+    return 0;
+  }
+  // The buttons are centered on the toolbar's middle
+  // (GetWindowTitlebarHeight()); their top is that far from the card's.
+  constexpr int kCaptionButtonRadius = 7;
+  ToolbarView* toolbar = const_cast<BrowserView*>(view)->toolbar();
+  const int height = toolbar && toolbar->height() > 0
+                         ? toolbar->height()
+                         : toolbar ? toolbar->GetPreferredSize().height() : 0;
+  const int from_top = height / 2 - kCaptionButtonRadius;
+  return std::max(
+      0, kContentFrameInset + from_top - GetSystemCaptionButtonsInset());
+#else
+  return 0;
+#endif
+}
 
 bool IsFrameTranslucent(const views::View* browser_view) {
   return browser_view && browser_view->GetProperty(kFrameTranslucentKey) &&

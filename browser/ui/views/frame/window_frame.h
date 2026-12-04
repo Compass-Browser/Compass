@@ -78,6 +78,11 @@ class WindowFrame : public views::ViewObserver {
   // nor while the toolbar shows ("Show the toolbar"), which keeps room for
   // them at its start. The sidebar header asks again when that changes.
   void UpdateCaptionButtons();
+  // Has the system lay the caption buttons out again, at the title bar
+  // height and shift as they are now (GetWindowTitlebarHeight(),
+  // GetCaptionButtonsShift()): after the toolbar shows or hides, which
+  // changes both and which the system doesn't notice.
+  void RelayoutCaptionButtons();
 
  private:
 
@@ -92,6 +97,8 @@ class WindowFrame : public views::ViewObserver {
 #endif
   bool caption_buttons_hidden_ = false;
   float caption_buttons_opacity_ = 1.f;
+  // GetCaptionButtonsShift(), as last set.
+  int caption_buttons_shift_ = 0;
   // Windows: the widget whose caption buttons were made to ask for their
   // size again (a profile switch brings the view to another widget). Only
   // compared, never followed: that widget may be gone.
@@ -145,6 +152,32 @@ bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point);
 
 // Sets |widget|'s caption buttons' opacity, hidden at 0. Only macOS has any.
 void SetCaptionButtonsOpacity(views::Widget* widget, float opacity);
+
+// How far right of where the system puts them |browser_view|'s caption
+// buttons go: with the toolbar as the card's top, as far from the card's
+// leading edge as from its top when they're on the toolbar (the sidebar
+// collapsed; the system's spot is for the window's edge, a few DIPs from
+// the card's), and there all along, the sidebar open or not, so they don't
+// move as it collapses. 0 otherwise, in fullscreen and off macOS. The
+// toolbar's leading inset and the sidebar header's row move by as much
+// (SetToolbarLeadingInset(), SidebarHeader).
+int GetCaptionButtonsShift(const views::View* browser_view);
+
+// Moves |widget|'s caption buttons |shift| DIPs right of the system's spot.
+// Only macOS has any.
+void SetCaptionButtonsShift(views::Widget* widget, int shift);
+
+// Has the system lay out |widget|'s caption buttons again. Only macOS has
+// any.
+void RelayoutCaptionButtons(views::Widget* widget);
+
+// Where the system puts the leading caption button, from the window's
+// leading edge. 0 off macOS.
+int GetSystemCaptionButtonsInset();
+
+// |widget|'s leading caption button, from the window's top left; empty
+// without one. macOS only.
+gfx::Rect GetCaptionButtonBoundsForTesting(views::Widget* widget);
 
 // Translucency (docs/design/spaces.md, "Translucency"): where the window
 // paints nothing, the system shows what's behind it, blurred (macOS's sidebar

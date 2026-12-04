@@ -177,6 +177,10 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   BackForwardButton* forward_button_for_testing() { return forward_; }
   ReloadButton* reload_button_for_testing() { return reload_; }
   views::LabelButton* pill_for_testing() { return pill_; }
+  views::View* collapse_button_for_testing() { return collapse_button_; }
+  views::LabelButton* toolbar_expand_button_for_testing() {
+    return toolbar_expand_;
+  }
   views::ImageButton* site_info_button_for_testing() { return site_info_; }
   views::ImageButton* reader_button_for_testing() { return reader_; }
   views::LabelButton* translate_button_for_testing() { return translate_; }
@@ -262,6 +266,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // hovers repaint (GetToolbarLocationBarBackground(),
   // GetSidebarHeaderButtonCornerRadius()).
   void UpdateToolbarStyle();
+  // The toolbar's button that expands the collapsed sidebar, at its start:
+  // shown while it's styled and the sidebar is collapsed, with the collapse
+  // button's icon and tooltip (they say "expand" then).
+  void UpdateToolbarExpandButton();
+  void OnToolbarExpandPressed();
   // Shows the downloads' progress around the site info button while the
   // toolbar actions are in site info (the downloads button isn't drawn).
   void UpdateDownloadRing();
@@ -358,6 +367,13 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   bool toolbar_styled_ = false;
   // Paints the toolbar in the space's look while styled (ToolbarLook).
   raw_ptr<views::View> toolbar_look_ = nullptr;
+  // Expands the collapsed sidebar, in the styled toolbar
+  // (UpdateToolbarExpandButton()).
+  raw_ptr<views::LabelButton> toolbar_expand_ = nullptr;
+  base::CallbackListSubscription collapse_subscription_;
+  base::CallbackListSubscription collapse_action_subscription_;
+  // Upstream's actions, for the expand button's.
+  raw_ptr<actions::ActionItem> actions_root_ = nullptr;
   std::array<gfx::Size, 2> toolbar_divider_sizes_;
   std::array<gfx::Insets, 2> toolbar_divider_margins_;
   // Downloads in progress, watched while the toolbar actions are in site

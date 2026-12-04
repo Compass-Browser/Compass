@@ -1,18 +1,19 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index e100adfcc856496dc0bc7769b3bc053ca0c96551..6361f24f80bcde4ee4320bda53771e9d2ebc9375 100644
+index e100adfcc856496dc0bc7769b3bc053ca0c96551..6d3c187e86352ab6db23cf87c48fb05c566e3a94 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  
  #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
  
++#include "compass/browser/ui/views/frame/content_frame.h"
 +#include "compass/browser/ui/views/little_window/little_window.h"
 +#include "compass/browser/ui/views/sidebar/sidebar_header.h"
 +
  #include <algorithm>
  #include <memory>
  #include <utility>
-@@ -355,7 +358,9 @@ void ToolbarView::Init() {
+@@ -355,7 +359,9 @@ void ToolbarView::Init() {
      location_bar_view = std::make_unique<LocationBarView>(
          browser_, browser_->GetProfile(),
          chrome::BrowserCommandController::From(browser_), this,
@@ -23,7 +24,7 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6361f24f80bcde4ee4320bda53771e9d
    }
  
    // Make sure the toolbar shows by default.
-@@ -1306,6 +1311,10 @@ void ToolbarView::ResetTabState(WebContents* tab) {
+@@ -1306,6 +1312,10 @@ void ToolbarView::ResetTabState(WebContents* tab) {
  }
  
  void ToolbarView::SetPaneFocusAndFocusAppMenu() {
@@ -34,7 +35,17 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6361f24f80bcde4ee4320bda53771e9d
    AppMenuControl* app_menu_control = GetAppMenuControl();
    if (app_menu_control) {
      app_menu_control->Focus(GetAsAccessiblePaneView());
-@@ -2038,6 +2047,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
+@@ -1747,6 +1757,9 @@ void ToolbarView::LayoutCommon() {
+ 
+   gfx::Insets interior_margin =
+       GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN);
++  // Compass: room for the caption buttons, as the page card's top.
++  interior_margin.set_left(interior_margin.left() +
++                           compass::GetToolbarLeadingInset(this));
+ 
+   const bool is_trailing_contextual_tasks_visible =
+       IsTrailingContextualTasksButtonVisible();
+@@ -2038,6 +2051,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
  }
  
  void ToolbarView::FocusToolbar() {
@@ -45,7 +56,7 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6361f24f80bcde4ee4320bda53771e9d
    SetPaneFocus(nullptr);
    if (toolbar_webview_) {
      toolbar_webview_->AdjustForToolbarFocus();
-@@ -2075,7 +2088,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
+@@ -2075,7 +2092,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
    if (anchor_not_drawn && browser_view_) {
      auto* top_container = browser_view_->top_container();
      CHECK(top_container);
@@ -54,7 +65,7 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6361f24f80bcde4ee4320bda53771e9d
    }
    return anchor;
  }
-@@ -2085,7 +2098,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
+@@ -2085,7 +2102,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
    page_actions::PageActionViewInterface* view =
        GetPageActionViewInterface(action_id);
    if (view) {

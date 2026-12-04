@@ -567,10 +567,30 @@ look rather than Chrome's (`SidebarHeader::StylesToolbar()`,
   after the extensions or the pinned actions.
 - The sidebar's top row and macOS's traffic lights are centered on the
   toolbar's middle (`GetToolbarCenterYInWidget()`; `GetWindowTitlebarHeight()`).
+- It is as wide as the card. Upstream keeps the toolbar clear of the
+  caption buttons (`GetBoundsWithExclusion()`), which left a gap on
+  Windows, where they sit above the card, and, with the sidebar collapsed
+  on macOS, a strip of the top container's color beside the traffic
+  lights. In the card, the toolbar takes the card's width, the top
+  container isn't widened over the collapsed sidebar, and caption buttons
+  beside it go in its leading inset (`SetToolbarLeadingInset()`, patches
+  in the tabbed layout and `ToolbarView::LayoutCommon()`), on its look.
+- There, macOS's traffic lights would sit 13 DIPs from the window's edge,
+  only 5 from the card's: they move right until they're as far from the
+  card's edge as from its top (`GetCaptionButtonsShift()`), gliding with
+  the sidebar's collapse (the card's leading edge, so not as it shows on
+  hover). `SetCaptionButtonsShift()` moves the buttons at once, and
+  upstream's frame adds the shift to their inset
+  (`-_minXTitlebarWidgetInset`, patch) so AppKit's own layouts agree; the
+  toolbar's leading inset grows by as much.
+- With the sidebar collapsed, a button at the toolbar's start (after the
+  traffic lights) expands it, with the collapse button's icon and tooltip
+  (`UpdateToolbarExpandButton()`, upstream's
+  `kActionToggleCollapseVertical`).
 
 Switching back gives each of these upstream's again.
 
-Test: `SidebarHeaderBrowserTest.ShowToolbar`.
+Tests: `SidebarHeaderBrowserTest.ShowToolbar`, `ToolbarSpansTheCard`.
 
 ## Compact
 

@@ -6,6 +6,8 @@
 
 #include "compass/browser/ui/views/frame/window_frame.h"
 
+#include <objc/runtime.h>
+
 #import "components/remote_cocoa/app_shim/native_widget_mac_nswindow.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/gfx/geometry/rect.h"
@@ -160,6 +162,75 @@ void SetCaptionButtonsOpacity(views::Widget* widget, float opacity) {
     button.alphaValue = opacity;
     button.hidden = opacity == 0;
   }
+}
+
+void SetCaptionButtonsShift(views::Widget* widget, int shift) {
+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+  if (!window) {
+    return;
+  }
+  // Upstream's frame (BrowserWindowFrame, patch) adds it to the buttons'
+  // inset.
+  objc_setAssociatedObject(window, sel_registerName("compassCaptionButtonsShift"),
+                           shift ? @(shift) : nil,
+                           OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  // Moved now, by what's left to go: AppKit lays them out only now and
+  // then (it asks the frame's inset then, which agrees). Cheap enough for
+  // every frame of the sidebar's animation.
+  NSButton* close = [window standardWindowButton:NSWindowCloseButton];
+  if (!close) {
+    return;
+  }
+  const CGFloat x = [close convertRect:close.bounds toView:nil].origin.x;
+  const CGFloat delta = GetSystemCaptionButtonsInset() + shift - x;
+  if (delta == 0) {
+    return;
+  }
+  for (NSWindowButton type :
+       {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton}) {
+    NSButton* button = [window standardWindowButton:type];
+    NSPoint origin = button.frame.origin;
+    origin.x += delta;
+    [button setFrameOrigin:origin];
+  }
+}
+
+void RelayoutCaptionButtons(views::Widget* widget) {
+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+  if (!window) {
+    return;
+  }
+  // As upstream's BrowserFrameViewMac::OnTabStripStateChanged(): toggling
+  // the full size content view lays the buttons out again (asking the
+  // title bar height and the inset, shift included).
+  const NSRect frame = window.frame;
+  const NSUInteger style_mask = window.styleMask;
+  window.styleMask = style_mask ^ NSWindowStyleMaskFullSizeContentView;
+  window.styleMask = style_mask;
+  [window setFrame:frame display:YES];
+}
+
+gfx::Rect GetCaptionButtonBoundsForTesting(views::Widget* widget) {
+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+  NSButton* close = [window standardWindowButton:NSWindowCloseButton];
+  if (!close) {
+    return gfx::Rect();
+  }
+  // From the window's top left (AppKit's y goes up from its bottom).
+  const NSRect rect = [close convertRect:close.bounds toView:nil];
+  const NSRect frame = window.frame;
+  return gfx::Rect(rect.origin.x,
+                   NSHeight(frame) - NSMaxY(rect), NSWidth(rect),
+                   NSHeight(rect));
+}
+
+int GetSystemCaptionButtonsInset() {
+  // Upstream's BrowserWindowFrame -_minXTitlebarWidgetInset; AppKit's
+  // before macOS 26.
+  if (@available(macOS 26, *)) {
+    return 13;
+  }
+  return 20;
 }
 
 }  // namespace compass

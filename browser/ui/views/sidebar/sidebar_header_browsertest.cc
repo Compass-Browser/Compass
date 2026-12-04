@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
@@ -34,6 +35,7 @@
 #include "chrome/browser/ui/views/extensions/extension_popup.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/multi_contents_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_bubble_delegate_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
@@ -74,6 +76,7 @@
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/bubble_look.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
+#include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
@@ -472,6 +475,76 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
 // across the top beside the sidebar, the header only its top row, and
 // Ctrl+L focuses the address field instead of opening the command bar.
 // Turning it off takes them back.
+// The toolbar spans the card (no room kept for caption buttons beside or
+// above it), and collapsed, the sidebar comes back from a button at its
+// start, after the caption buttons if they're beside it (macOS).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ToolbarSpansTheCard) {
+  ToolbarView* toolbar = browser_view_impl()->toolbar();
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return toolbar->IsDrawn() && toolbar->height() > 0;
+  }));
+  views::View* card = browser_view_impl()->multi_contents_view();
+  auto check_spans = [&] {
+    ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+      return toolbar->GetBoundsInScreen().x() ==
+                 card->GetBoundsInScreen().x() &&
+             toolbar->GetBoundsInScreen().right() ==
+                 card->GetBoundsInScreen().right();
+    })) << toolbar->GetBoundsInScreen().ToString() << " "
+        << card->GetBoundsInScreen().ToString();
+  };
+  check_spans();
+  views::LabelButton* expand = header()->toolbar_expand_button_for_testing();
+  ASSERT_TRUE(expand);
+  EXPECT_FALSE(expand->IsDrawn());
+
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  Collapse(region, true);
+  check_spans();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return expand->IsDrawn() && !expand->size().IsEmpty();
+  }));
+  // Before back, clear of the caption buttons.
+  views::View* back =
+      browser_view_impl()->toolbar_button_provider()->GetBackButton();
+  EXPECT_LT(expand->GetBoundsInScreen().x(), back->GetBoundsInScreen().x());
+  EXPECT_FALSE(expand->GetTooltipText().empty());
+#if BUILDFLAG(IS_MAC)
+  // The traffic lights, moved clear of the card's edge, and room for them.
+  const int shift = compass::GetCaptionButtonsShift(browser_view());
+  EXPECT_GT(shift, 0);
+  EXPECT_GT(compass::GetToolbarLeadingInset(toolbar), shift);
+  EXPECT_EQ(compass::GetCaptionButtonBoundsForTesting(browser_view()->GetWidget()).x(),
+            compass::GetSystemCaptionButtonsInset() + shift);
+#endif
+
+  views::test::ButtonTestApi(expand).NotifyClick(ui::MouseEvent(
+      ui::EventType::kMousePressed, gfx::Point(), gfx::Point(),
+      base::TimeTicks::Now(), 0, 0));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !tabs::VerticalTabStripStateController::From(browser())
+                ->IsCollapsed();
+  }));
+  BrowserAnimationController::From(browser())->Reset(
+      TabStripAnimations::kVerticalTabStrip, TabStripAnimations::kExpand);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return !expand->IsDrawn();
+  }));
+  EXPECT_EQ(compass::GetToolbarLeadingInset(toolbar), 0);
+#if BUILDFLAG(IS_MAC)
+  // Padded still, open or not, with the header's row after them.
+  EXPECT_EQ(compass::GetCaptionButtonsShift(browser_view()), shift);
+  EXPECT_EQ(compass::GetCaptionButtonBoundsForTesting(browser_view()->GetWidget()).x(),
+            compass::GetSystemCaptionButtonsInset() + shift);
+  views::View* collapse = header()->collapse_button_for_testing();
+  EXPECT_GT(collapse->GetBoundsInScreen().x() -
+                browser_view()->GetWidget()->GetWindowBoundsInScreen().x(),
+            compass::GetSystemCaptionButtonsInset() + shift + 54);
+#endif
+}
+
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbar) {
   ToolbarView* toolbar = browser_view_impl()->toolbar();
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
@@ -602,6 +675,16 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbar) {
   EXPECT_TRUE(RunUntilLaidOut(
       browser_view(), [&] { return header()->height() == full_height; }))
       << "height " << header()->height() << ", was " << full_height;
+#if BUILDFLAG(IS_MAC)
+  // The traffic lights back on the header's row, at the system's spot.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    const gfx::Rect lights = compass::GetCaptionButtonBoundsForTesting(
+        browser_view()->GetWidget());
+    return lights.x() == compass::GetSystemCaptionButtonsInset() &&
+           std::abs(lights.CenterPoint().y() - compass::kCaptionButtonsCenterY) <= 1;
+  })) << compass::GetCaptionButtonBoundsForTesting(browser_view()->GetWidget())
+             .ToString();
+#endif
 }
 
 // "Show the toolbar" on at startup: the toolbar is styled while the window

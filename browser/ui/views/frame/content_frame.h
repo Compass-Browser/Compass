@@ -67,6 +67,13 @@ bool IsFrameTranslucent(const views::View* browser_view);
 // (see patches/); defined with the sidebar header, in //compass/browser/ui.
 bool HasToolbarInCard(const views::View* browser_view);
 
+// The toolbar's extra leading inset as the card's top: room for the caption
+// buttons beside it (macOS, the sidebar collapsed). Upstream's layout sets
+// it and the toolbar's adds it to its margin (see patches/); defined with
+// the sidebar header.
+void SetToolbarLeadingInset(views::View* toolbar, int inset);
+int GetToolbarLeadingInset(const views::View* toolbar);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_VIEWS_FRAME_CONTENT_FRAME_H_
