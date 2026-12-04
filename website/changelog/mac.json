@@ -2,6 +2,20 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261204.1007",
+   "channel": "canary",
+   "date": "2026-12-04",
+   "chromium": "159.0.8154.34",
+   "lead": "Compass’s shortcuts can win over a site’s own, so Cmd+S opens the sidebar in Notion and Figma.",
+   "items": [
+    {
+     "title": "Shortcuts",
+     "text": "Settings › Shortcuts › “Browser shortcuts come first” makes the shortcuts listed there work even on sites that use the same keys for their own, such as Cmd+S in Notion and Figma. Back and Forward always leave their keys to the site. Off by default.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261204.0631",
    "channel": "canary",
    "date": "2026-12-04",
@@ -1099,20 +1113,6 @@
      "title": "",
      "text": "Web pages follow the system's light or dark mode, not your space's.",
      "glyph": "sidebar"
-    }
-   ]
-  },
-  {
-   "version": "20261112.0825",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Tab in the command bar",
-     "text": "Takes the inline completion so you can keep typing; with no completion, it fills the field with the selected search suggestion.",
-     "glyph": "search"
     }
    ]
   }
