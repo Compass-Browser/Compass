@@ -61,7 +61,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <header class="page-head">
 <p class="eyebrow">Compare</p>
 <h1>Compass compared with other browsers</h1>
-<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass column updated on 29 November 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
+<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass column updated on 5 December 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
 </header>
 <ul><li>The Compass column comes from this repository's code (<code>main</code>).</li><li>The Crest column comes from its site, changelog and repository; the Ardia and Cra columns from their repositories (25 November 2026).</li><li>The other columns come from public reviews and the vendors' sites.</li></ul>
 <p class="legend">✅ yes · ~ partial or different · ❌ no · ? not confirmed by any source found · — not applicable</p>
@@ -268,6 +268,22 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>~ pinned tabs, tab groups</td>
 </tr>
 <tr>
+<td>Pinned tabs go back to their pinned URL</td>
+<td class="compass">✅ from the menu or a double-click on the favicon; pinned tabs keep their page's icon; favorites show the site they moved to</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+</tr>
+<tr>
 <td>Auto-archive of unused tabs</td>
 <td class="compass">✅ Today, 12 h default</td>
 <td>✅ Space cleanup, 12 h–30 days</td>
@@ -317,7 +333,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Tree-style tabs</td>
-<td class="compass">✅ desktop: a page's background links go under it, as deep as they go; collapsible</td>
+<td class="compass">✅ a page's background links go under it, as deep as they go; collapsible; desktop, iOS and Android</td>
 <td>~</td>
 <td>~ ⌘-click groups a link with its opener</td>
 <td>~ nested folders, made by hand</td>
@@ -333,7 +349,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Custom shortcuts</td>
-<td class="compass">✅</td>
+<td class="compass">✅ can come before the page's</td>
 <td>✅</td>
 <td>✅ mouse buttons too</td>
 <td>✅</td>
@@ -363,10 +379,42 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>?</td>
 <td>?</td>
 </tr>
+<tr>
+<td>Select several tabs and act on them together</td>
+<td class="compass">✅ Shift+click and Cmd/Ctrl+click: pin, mute, move to a space, new folder, drag, close as one undo; desktop</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Cmd+D pins or unpins the tab, as in Arc</td>
+<td class="compass">✅ desktop; Android, iPhone and iPad with a keyboard</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>❌ bookmarks</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+</tr>
 <tr class="group"><td colspan="14"><span><strong>Arc-style extras</strong></span></td></tr>
 <tr>
 <td>Command bar, no toolbar</td>
-<td class="compass">✅</td>
+<td class="compass">✅ a toolbar as an option; a compact mode</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
@@ -378,6 +426,22 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>❌</td>
 <td>✅</td>
 <td>✅</td>
+<td>?</td>
+</tr>
+<tr>
+<td>Start page for new tabs</td>
+<td class="compass">✅ an option: empty, a picture or a website (otherwise New Tab opens the command bar); desktop</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>❌ New Tab opens the command bar</td>
+<td>?</td>
+<td>?</td>
+<td>?</td>
+<td>✅</td>
+<td>✅</td>
+<td>?</td>
+<td>?</td>
 <td>?</td>
 </tr>
 <tr>
@@ -430,7 +494,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Auto picture-in-picture</td>
-<td class="compass">✅ including Teams, Meet and Zoom calls; iPhone and iPad on leaving the app</td>
+<td class="compass">✅ including Teams, Meet and Zoom calls; iPhone and iPad on leaving the app; any region of a page, live</td>
 <td>✅</td>
 <td>✅ Meet, YouTube</td>
 <td>✅ including Meet</td>
@@ -607,7 +671,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Full-quality DRM video</td>
-<td class="compass">❌ no Widevine VMP</td>
+<td class="compass">~ FairPlay through WebKit on the Mac (Netflix up to 1080p; sites whose Widevine fails move to it); PlayReady on Windows 11; not on Linux</td>
 <td>✅ FairPlay through WebKit</td>
 <td>~ FairPlay through WebKit for streaming sites</td>
 <td>✅ FairPlay through WebKit when Widevine fails</td>
@@ -640,7 +704,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr class="group"><td colspan="14"><span><strong>AI</strong></span></td></tr>
 <tr>
 <td>AI chat panel that reads and acts on the page</td>
-<td class="compass">✅ Claude, with developer tools (network, elements, storage, performance) when allowed</td>
+<td class="compass">✅ Claude, with developer tools (network, elements, storage, performance) when allowed; god mode for settings and extensions</td>
 <td>❌</td>
 <td>❌ on desktop, by choice; summaries on the phone</td>
 <td>~ Ask on Page reads it, Apple Intelligence</td>
@@ -770,7 +834,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr class="group"><td colspan="14"><span><strong>Moving in</strong></span></td></tr>
 <tr>
 <td>Import</td>
-<td class="compass">Arc (macOS, Windows): profiles, cookies, sidebar, archive; Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Cra, Crest, Yab: also as a whole new profile, cookies included (Yab's Chromium ones); Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Firefox, Zen, Safari, Cra, Crest, Yab (the last four macOS): bookmarks, open tabs, history, passwords, Zen, Vivaldi, Ardia, Cra, Crest and Yab spaces, Safari tab groups</td>
+<td class="compass">Arc (macOS, Windows): profiles, cookies, sidebar, archive; Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Cra, Crest, Yab: also as a whole new profile, cookies included (Yab's Chromium ones); Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Firefox, Zen, Safari, Cra, Crest, Yab (the last four macOS): bookmarks, open tabs, history, passwords, Zen, Vivaldi, Dia, Ardia, Cra, Crest and Yab spaces, Safari tab groups</td>
 <td>Arc, Zen, Chrome, Safari, Firefox, Brave, Edge, Vivaldi, Opera, Dia, Comet and more</td>
 <td>Arc spaces, splits and rules; Dia's sidebar; Zen spaces; Chrome, Edge, Brave, Opera, Vivaldi, Helium, Firefox, Safari and more: bookmarks, history, tabs, passwords, cookies, extensions</td>
 <td>Arc, Ardia and Yab spaces and sign-ins; Zen spaces; Dia, Chrome, Brave, Edge, Opera, Vivaldi, Helium: tabs, bookmarks, history, passwords, sign-ins; Firefox; Safari's export file</td>
@@ -823,7 +887,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <h2>Compass and Crest</h2>
 <p>Crest is the closest project to Compass: also open source, also an Arc replacement, also with spaces, Peek, small windows, splits and an MCP server.</p>
 <p>Crest has, Compass doesn't:</p>
-<ul><li>A WebKit engine per site: full-quality DRM video on those pages.</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>A Homebrew cask in Homebrew itself (Compass has its own tap).</li></ul>
+<ul><li>A WebKit engine for any site (Compass uses WebKit only for protected video, on the Mac).</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>A Homebrew cask in Homebrew itself (Compass has its own tap).</li></ul>
 <p>Compass has, Crest doesn't:</p>
 <ul><li>Windows, Linux and Android.</li><li>Account-free, end-to-end encrypted, self-hostable sync (Crest uses iCloud).</li><li>A Claude chat panel in the browser (Crest has only the MCP server).</li><li>Chrome extensions on the phone.</li><li>Live folders and tab previews from plugins, call picture-in-picture, send tab to phone, favorites shared across all spaces.</li><li>Ctrl+Tab in recently used order, sharing with other people, and a development mode for sites you build.</li></ul>
 <h2>Gaps</h2>
@@ -837,12 +901,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr>
 <td>Full-quality DRM video</td>
 <td>Chrome, Edge, Arc, Dia, Crest, Cra (Ardia for streaming sites)</td>
-<td class="compass">Blocked: no Widevine VMP signature (docs/design/widevine.md)</td>
-</tr>
-<tr>
-<td>Tree-style tabs on the phone</td>
-<td>Orion</td>
-<td class="compass">Desktop only: iOS and Android show the desktop's tab trees as folders</td>
+<td class="compass">Mac: FairPlay through WebKit on streaming sites (docs/design/webkit-player.md); Windows 11: PlayReady, not yet checked with each service (docs/design/present-as-edge.md); Linux and elsewhere: blocked, no Widevine VMP signature (docs/design/widevine.md)</td>
 </tr>
 <tr>
 <td>Android release</td>
