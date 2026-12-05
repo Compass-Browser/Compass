@@ -52,8 +52,9 @@ std::unique_ptr<media::CdmFactory> WrapCdmFactory(
 // (patches/chrome-renderer-chrome_content_renderer_client.cc.patch). macOS:
 // on WebKit player sites, com.apple.fps is added and Widevine taken out (as
 // in Safari; Apple's player takes Widevine whenever it's there). Windows:
-// on a page that presents as Edge (`edge_page`, IsEdgePage()), Widevine is
-// taken out while PlayReady is offered (docs/design/present-as-edge.md).
+// the key systems stay as they are, also on a page that presents as Edge
+// (`edge_page`, IsEdgePage(), unused: Edge has Widevine too), and whether
+// PlayReady is offered is noted (docs/design/present-as-edge.md).
 // `bind_interface` is used before this returns.
 media::GetSupportedKeySystemsCB WrapKeySystemsCallback(
     media::GetSupportedKeySystemsCB callback,

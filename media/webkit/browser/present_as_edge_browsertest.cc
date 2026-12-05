@@ -116,17 +116,12 @@ IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, SwitchAndMovedSites) {
   EXPECT_FALSE(PresentsAsEdge());
 }
 
-// Edge's pages lose Widevine only while PlayReady is offered (this machine
-// has hardware DRM); other pages keep it.
+// Edge's pages keep Widevine, as Edge has it, whether or not PlayReady is
+// offered (Disney+ is sent to Widevine on Edge); other pages too.
 IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, WidevineBesidePlayReady) {
   Open(kListed);
-  const bool playready =
-      content::EvalJs(web_contents(),
-                      AccessScript("com.microsoft.playready.recommendation"))
-          .ExtractString() == "ok";
   EXPECT_EQ(content::EvalJs(web_contents(), AccessScript("com.widevine.alpha")),
-            playready ? "NotSupportedError" : "ok")
-      << "PlayReady " << (playready ? "offered" : "not offered");
+            "ok");
   Open(kOther);
   EXPECT_EQ(content::EvalJs(web_contents(), AccessScript("com.widevine.alpha")),
             "ok");

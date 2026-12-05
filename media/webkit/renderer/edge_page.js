@@ -8,8 +8,8 @@
 // in the main world at document start, before the page's scripts.
 //
 // Netflix's Edge profile asks only MSMediaKeys which key systems to use:
-// without it, it asks for Widevine alone (which Edge mode hides), and fails
-// with D7701-1003. It never constructs MSMediaKeys, so only the statics are
+// without it, it asks for Widevine alone, which Compass's Widevine (no VMP)
+// can't play: D7701-1003. It never constructs MSMediaKeys, so only the statics are
 // here:
 //   MSMediaKeys.isTypeSupported(keySystem, type) -> boolean
 //   MSMediaKeys.isTypeSupportedWithFeatures(keySystem, typeWithFeatures)

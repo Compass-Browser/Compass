@@ -231,12 +231,12 @@ std::atomic<bool>& PlayReadyUsable() {
   return usable;
 }
 
-// Windows: Chrome's key systems, with Widevine taken out on pages that
-// present as Edge while PlayReady is there (Edge's players take Widevine
-// when it's offered, and Compass's fails without VMP). Without PlayReady
-// (no hardware DRM on this machine) they keep Widevine.
-void FilterForEdge(media::GetSupportedKeySystemsCB callback,
-                   bool edge_page,
+// Windows: Chrome's key systems, unchanged, also on pages that present as
+// Edge: Edge has Widevine too, and players that Edge's server config sends
+// to Widevine (Disney+) need it. Players that pick PlayReady in Edge ask
+// MSMediaKeys first (edge_page.js). This only notes whether PlayReady is
+// offered.
+void NotePlayReady(media::GetSupportedKeySystemsCB callback,
                    media::KeySystemInfos key_systems,
                    base::flat_set<std::string> pending_key_systems) {
   const bool playready = std::ranges::any_of(key_systems, [](const auto& info) {
@@ -244,12 +244,6 @@ void FilterForEdge(media::GetSupportedKeySystemsCB callback,
   });
   if (playready) {
     PlayReadyUsable() = true;
-  }
-  if (edge_page && playready) {
-    std::erase_if(key_systems, [](const auto& info) {
-      return info->GetBaseKeySystemName() == "com.widevine.alpha";
-    });
-    pending_key_systems.erase("com.widevine.alpha");
   }
   callback.Run(std::move(key_systems), std::move(pending_key_systems));
 }
@@ -269,7 +263,7 @@ media::GetSupportedKeySystemsCB WrapKeySystemsCallback(
     base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface,
     bool edge_page) {
   if (IsPresentAsEdgeEnabled()) {
-    return base::BindRepeating(&FilterForEdge, std::move(callback), edge_page);
+    return base::BindRepeating(&NotePlayReady, std::move(callback));
   }
   if (!IsFairPlayEnabled()) {
     return callback;

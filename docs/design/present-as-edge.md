@@ -33,13 +33,12 @@ display), and Windows refused PlayReady there
   (`EdgeUserAgentMetadata()`). The user agent alone isn't enough: a test
   with `--user-agent` left `navigator.userAgentData.brands` as Chromium's.
 - **Edge's `window.MSMediaKeys`** (`edge_page.js`, "MSMediaKeys" below).
-- **Widevine hidden** on pages that present as Edge (`IsEdgePage()`, by
-  the user agent their navigation committed with), but only while PlayReady
-  is offered: `WrapKeySystemsCallback()` takes it out when Chrome's key
-  systems include `com.microsoft.playready.recommendation`. Edge's players
-  take Widevine when it's there. Without PlayReady (no hardware DRM on the
-  machine, or a virtual display), the page keeps Widevine rather than
-  getting no DRM at all.
+- **Widevine kept** on pages that present as Edge, as Edge has it. Until
+  2026-12-06 it was taken out while PlayReady was offered, since Compass's
+  Widevine has no VMP; but Disney+'s server config sends Edge to Widevine
+  (720p), and without it the player spun forever. Netflix still picks
+  PlayReady, through `MSMediaKeys` (below), before it would ask for
+  Widevine.
 - **The move after a Widevine failure** (`WidevineWatch`, the macOS rules):
   only while this renderer was told PlayReady is offered
   (`CanMoveAfterWidevineFailure()`), since presenting as Edge can't help
@@ -66,7 +65,7 @@ picks its key systems only from its two static methods (found on
   "com.microsoft.playready.recommendation", 'video/mp4;codecs="avc1,mp4a";
   features="audio-endpoint-codec=DD+JOC"')` is "probably".
 - Then `[".3000", ".2000"]`, with `.3000` dropped below 1440 pixels; else
-  Widevine alone, which Edge mode hides: D7701-1003.
+  Widevine alone, which Compass's Widevine (no VMP) can't play: D7701-1003.
 
 Afterwards it asks them about every stream profile, with Media Foundation's
 `IsTypeSupportedEx` feature strings (`decode-res-x`, `hdr=1`,
@@ -117,5 +116,5 @@ the hardware gate answer above); Netflix's `.2000` request works too.
   hints, the list).
 - `compass_browsertests` (Windows): `PresentAsEdgeBrowserTest.*`: listed
   sites present as Edge (user agent and brands) and others don't; the
-  setting off; the switch and a moved site; Widevine hidden only beside
-  PlayReady (the expectation follows what the machine offers).
+  setting off; the switch and a moved site; Widevine kept beside
+  PlayReady.
