@@ -6696,7 +6696,7 @@
       }
     },
     "Pin Tab" : {
-      "comment" : "Command bar command.",
+      "comment" : "Command bar command.\nKeyboard menu (⌘D): move the shown tab into Pinned.",
       "localizations" : {
         "it" : {
           "stringUnit" : {
@@ -9945,7 +9945,7 @@
       }
     },
     "Unpin Tab" : {
-      "comment" : "Command bar command.",
+      "comment" : "Command bar command.\nKeyboard menu (⌘D): move the shown tab out of Pinned.",
       "localizations" : {
         "it" : {
           "stringUnit" : {

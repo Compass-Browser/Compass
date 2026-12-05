@@ -418,6 +418,22 @@ public final class SpaceStore {
     return true
   }
 
+  /// The desktop's Cmd+D (shortcuts.md, issue #13): pins `node`'s entry
+  /// (a split's pane pins its split) at the end of its space's Pinned, or
+  /// unpins it to the top of Today (the end of `today.children`: Today
+  /// shows newest first). Favorites, the archive and incognito (no Pinned)
+  /// stay. Returns whether it moved.
+  @discardableResult
+  public func togglePinned(_ node: SidebarNode) -> Bool {
+    let entry = node.parent?.isSplit == true ? node.parent! : node
+    guard let space = space(of: entry), !space.isIncognito else { return false }
+    switch entry.section {
+    case .pinned: return move(entry, to: space.today, at: space.today.children.count)
+    case .today: return move(entry, to: space.pinned, at: space.pinned.children.count)
+    default: return false
+    }
+  }
+
   /// Moves a node to another space's root of the same section.
   public func move(_ node: SidebarNode, toSpace target: Space, section: Section, at index: Int = 0) -> Bool {
     guard let root = target.root(section) else { return false }

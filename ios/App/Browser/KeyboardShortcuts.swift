@@ -9,7 +9,7 @@ import WebKit
 /// Keyboard shortcuts with a hardware keyboard (iPad, or an iPhone with
 /// one), the desktop's where it has them (shortcuts.md): ⌘T and ⌘L the
 /// command bar, ⌘O Peek's Open, ⌘S the sidebar, ⌃1–9 the spaces, ⌘⇧C copy the link, ⌘⇧T
-/// reopen a closed tab, ⌘⌥R Reader.
+/// reopen a closed tab, ⌘D pin or unpin the tab, ⌘⌥R Reader.
 /// iPadOS lists them in the menu bar and in the overlay ⌘ held down shows.
 struct BrowserCommands: Commands {
   let services: AppServices
@@ -103,6 +103,15 @@ struct BrowserCommands: Commands {
       // The desktop's Reopen Closed Tab: undoes the same stack as a shake.
       Button("Reopen Closed Tab") { app?.undoClose() }
         .keyboardShortcut("t", modifiers: [.command, .shift])
+      // The desktop's Cmd+D (Arc's): pins the shown entry, or unpins it.
+      Button(app?.shownTab?.section == .pinned
+        ? String(localized: "Unpin Tab", comment: "Keyboard menu (⌘D): move the shown tab out of Pinned.")
+        : String(localized: "Pin Tab", comment: "Keyboard menu (⌘D): move the shown tab into Pinned.")) {
+        if let tab = app?.shownTab { withAnimation(SidebarStyle.motion) { _ = app?.store.togglePinned(tab) } }
+      }
+        .keyboardShortcut("d")
+        .disabled(peek != nil || app?.shownTab == nil || app?.isIncognito == true
+          || !(app?.shownTab?.section == .pinned || app?.shownTab?.section == .today))
       Divider()
       ForEach(Array((app?.visibleSpaces ?? []).prefix(9).enumerated()), id: \.element.id) { index, space in
         Button(space.name.isEmpty ? String(localized: "Space \(index + 1)", comment: "Keyboard menu: an unnamed space; the argument is its position (1–9).") : space.name) { app?.selectSpace(at: index) }
@@ -223,7 +232,7 @@ struct BrowserCommands: Commands {
   static func isReserved(_ characters: String, _ flags: UIKeyModifierFlags) -> Bool {
     guard characters.count == 1 else { return false }
     switch flags {
-    case .command: return "tnlofsr[]wcvxazqh,".contains(characters)
+    case .command: return "tnlofsrd[]wcvxazqh,".contains(characters)
     case [.command, .shift]: return "crtnez".contains(characters)
     case .control: return characters == "\t" || "123456789".contains(characters)
     case [.control, .shift]: return characters == "\t"

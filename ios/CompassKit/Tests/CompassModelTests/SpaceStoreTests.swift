@@ -31,6 +31,34 @@ struct SpaceStoreTests {
     #expect(space.pinned.children.first === first)
   }
 
+  /// ⌘D pins to the end of Pinned and unpins to the top of Today; a
+  /// pane takes its split; favorites, the archive and incognito stay.
+  @Test func togglePinned() {
+    let (store, space, _) = make()
+    let mail = store.addTab(url: "https://mail", to: space.pinned)!
+    let news = store.addTab(url: "https://news", to: space.today)!
+    let docs = store.addTab(url: "https://docs", to: space.today)!
+
+    #expect(store.togglePinned(news))
+    #expect(space.pinned.children.map(\.id) == [mail.id, news.id])
+    #expect(store.togglePinned(news))
+    #expect(news.section == .today)
+    #expect(space.today.children.last === news)
+
+    let split = store.split(docs, with: news)!
+    #expect(store.togglePinned(docs))
+    #expect(split.section == .pinned && docs.parent === split)
+    #expect(store.togglePinned(news))
+    #expect(split.section == .today)
+
+    let tile = store.addTab(url: "https://tile", to: store.favorites)!
+    #expect(!store.togglePinned(tile))
+    #expect(tile.section == .favorites)
+    let secret = store.addTab(url: "https://secret", to: store.incognito.today)!
+    #expect(!store.togglePinned(secret))
+    #expect(secret.section == .today)
+  }
+
   @Test func foldersInPinnedAndToday() {
     let (store, space, _) = make()
     #expect(store.addFolder(name: "T", to: space.today) != nil)
