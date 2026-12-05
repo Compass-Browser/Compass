@@ -122,8 +122,11 @@ per change:
 - **Omnibox suggestions** from an `AutocompleteController` with the default
   omnibox providers, as `chrome://omnibox` builds it. Results come in
   several passes; each one resends the list. The default match is first,
-  and Enter takes it. Its inline autocompletion is shown selected in the
-  field, as in the omnibox. Tab takes the completion as typed text, caret
+  and Enter takes it. Its inline autocompletion shows after the typed
+  text, in the selection's colors, while the caret is at the end; it's
+  drawn over the field, never put in it ("Input methods" below). Right or
+  End takes it as typed text, Delete removes it, Backspace deletes the
+  last typed character. Tab takes the completion as typed text, caret
   at its end, and queries again, so more words can follow; with no
   completion in the field, Tab fills it with the selected search
   suggestion. Tab never moves focus out of the field. Up and Down work as
@@ -235,6 +238,28 @@ default suggestion. The page remembers the pointer's screen position from
 the first event after opening; a move selects only from a different
 position, and only with a nonzero `movementX` or `movementY`.
 
+### Input methods
+
+The field's value is always what was typed (or, after Up and Down, the
+row's text): the inline completion is `#ghost`, a layer over the input
+that repeats the typed text invisibly and shows the completion after it.
+It was a selection in the field, as the omnibox shows it, which broke
+Vietnamese typing (#16):
+
+- **An IME composing** (Windows' Vietnamese Telex, any CJK IME): results
+  arriving mid-composition rewrote the value under the composition, and
+  the IME's next replacement landed in the wrong place ("goôoogle"). The
+  omnibox doesn't touch the text while composing either; it shows the
+  completion in a label instead (`OmniboxViewViews`,
+  `SetImeInlineAutocompletion()`), as the layer does all the time.
+- **A keyboard that edits by Backspace and retyping** (EVKey, UniKey):
+  for "oo" to become "ô" it sends Backspace and "ô". With the completion
+  selected, Backspace deleted the completion, not the "o": "go" + "ô".
+
+Keys an IME is composing with (`isComposing`, key code 229) don't act on
+the results. The layer hides while the caret isn't at the end
+(`selectionchange`) and when the typed text overflows the field.
+
 ### Tests
 
 `CommandBarPageHandlerTest` (unit): result order for empty and typed
@@ -242,8 +267,10 @@ queries, other spaces' entries, stable IDs within a query, accepting each
 kind of result, including a stale ID, and the omnibox log of an accepted
 suggestion. `CommandBarBrowserTest`: Cmd+T then a URL and Enter makes a
 Today entry, Cmd+L starts from the page's URL and loads in place, opening
-again starts over, Esc closes it without a new tab, and a pointer event
-without movement doesn't change the selection. The Esc test hands the key
+again starts over, Esc closes it without a new tab, a pointer event
+without movement doesn't change the selection, and the inline completion
+stays out of the field through a Backspace and retype and through an IME
+composition (`CompletionStaysOutOfTheField`, `CompletionDuringComposition`). The Esc test hands the key
 to the contents' delegate (the bubble's wrapper), which closes it before
 the renderer sees it; `SimulateKeyPress()` never reached it with the test
 window in the background.

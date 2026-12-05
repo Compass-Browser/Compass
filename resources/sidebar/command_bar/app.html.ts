@@ -17,10 +17,17 @@ export function getHtml(this: CompassCommandBarAppElement) {
   <compass-icon class="search" name="search"></compass-icon>
   ${this.site_ ? html`
     <span id="siteChip">${this.site_.name}</span>` : nothing}
-  <input id="input" type="text" spellcheck="false" autocomplete="off"
-      aria-label="${i18n('commandBarTitle')}" aria-controls="results"
-      placeholder="${this.getPlaceholder_()}"
-      @input="${this.onInput_}" @keydown="${this.onKeydown_}">
+  <div id="edit">
+    <input id="input" type="text" spellcheck="false" autocomplete="off"
+        aria-label="${i18n('commandBarTitle')}" aria-controls="results"
+        placeholder="${this.getPlaceholder_()}"
+        @input="${this.onInput_}" @keydown="${this.onKeydown_}"
+        @selectionchange="${this.onSelectionchange_}">
+    ${this.ghost_ ? html`
+      <div id="ghost" aria-hidden="true"><span class="typed">${
+          this.ghostTyped_}</span><span class="completion">${
+          this.ghost_}</span></div>` : nothing}
+  </div>
   ${this.getSiteHint_() ? html`
     <span id="siteHint">${this.getSiteHint_()}
       <span class="key" aria-hidden="true">${i18n('commandBarTabKey')}</span>

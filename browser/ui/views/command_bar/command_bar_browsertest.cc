@@ -53,7 +53,14 @@
 #include "ui/gfx/codec/png_codec.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "chrome/browser/history/history_service_factory.h"
+#include "components/history/core/browser/history_service.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/render_widget_host.h"
+#include "content/public/test/text_input_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/page_transition_types.h"
+#include "ui/gfx/range/range.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -79,6 +86,42 @@ constexpr char kTypeAndEnter[] = R"(
     input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
   })($1))";
 
+// The field's text and the inline completion shown after it, as
+// "text|completion" ("text|" without one).
+constexpr char kFieldAndCompletion[] = R"(
+  (() => {
+    const root = document.querySelector('compass-command-bar-app').shadowRoot;
+    const ghost = root.querySelector('#ghost .completion');
+    return root.querySelector('#input').value + '|' +
+        (ghost ? ghost.textContent : '');
+  })())";
+
+// Types $1 in the field as the keyboard would (an insertText edit), again
+// every half second until the history's inline completion of it shows (the
+// history's in-memory index may not have the page yet), and returns
+// kFieldAndCompletion's text.
+constexpr char kTypeUntilCompleted[] = R"(
+  (async (text) => {
+    const root = document.querySelector('compass-command-bar-app').shadowRoot;
+    const input = root.querySelector('#input');
+    input.focus();
+    for (let i = 0; i < 250; i++) {
+      if (i % 25 === 0) {
+        input.select();
+        document.execCommand('insertText', false, text);
+      }
+      const ghost = root.querySelector('#ghost .completion');
+      if (ghost && input.value === text) {
+        return input.value + '|' + ghost.textContent;
+      }
+      await new Promise(r => setTimeout(r, 20));
+    }
+    return input.value + '|';
+  })($1))";
+
+// A page typed in the omnibox once, which the omnibox completes inline.
+constexpr char kTypedPage[] = "http://www.compass-telex.com/";
+
 class CommandBarBrowserTest : public InProcessBrowserTest {
  protected:
   void SetUpOnMainThread() override {
@@ -93,6 +136,19 @@ class CommandBarBrowserTest : public InProcessBrowserTest {
     chrome::ExecuteCommand(browser(), command);
     EXPECT_TRUE(base::test::RunUntil([&] { return bar()->IsShowing(); }));
     return bar()->web_contents_for_testing();
+  }
+
+  // Adds |url| to history as typed, so it's completed inline.
+  void AddTypedPage(const GURL& url) {
+    history::HistoryService* history =
+        HistoryServiceFactory::GetForProfile(
+            browser()->GetProfile(), ServiceAccessType::EXPLICIT_ACCESS);
+    ui_test_utils::WaitForHistoryToLoad(history);
+    history->AddPage(url, base::Time::Now(), /*context_id=*/0,
+                     /*nav_entry_id=*/0, GURL(), history::RedirectList(),
+                     ui::PAGE_TRANSITION_TYPED, history::SOURCE_BROWSED,
+                     history::VisitResponseCodeCategory::kNot404,
+                     /*did_replace_entry=*/false);
   }
 };
 
@@ -852,6 +908,76 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, HoverNeedsRealMovement) {
   // The pointer moves.
   EXPECT_EQ(2, content::EvalJs(contents, content::JsReplace(
                                              kPointerMove, 2, 140, 100, 20)));
+}
+
+// The inline completion is drawn after the typed text, not put in the field,
+// so a keyboard that edits by Backspace and retyping (EVKey's Telex turning
+// "oo" into "ô") deletes what was typed, not the completion (#16).
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, CompletionStaysOutOfTheField) {
+  AddTypedPage(GURL(kTypedPage));
+  content::WebContents* contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_TRUE(contents);
+
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(kTypeUntilCompleted, "co")),
+            "co|mpass-telex.com");
+  // Backspace, then "ô". With the completion selected in the field, the
+  // Backspace deleted it and left "coô".
+  EXPECT_EQ(content::EvalJs(contents, R"(
+    document.execCommand('delete');
+    document.execCommand('insertText', false, 'ô');
+    document.querySelector('compass-command-bar-app').shadowRoot
+        .querySelector('#input').value)"),
+            "cô");
+
+  // Right takes the completion as typed text.
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(kTypeUntilCompleted, "co")),
+            "co|mpass-telex.com");
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    document.querySelector('compass-command-bar-app').shadowRoot
+        .querySelector('#input').dispatchEvent(
+            new KeyboardEvent('keydown', {key: 'ArrowRight'})))"));
+  EXPECT_EQ(content::EvalJs(contents, kFieldAndCompletion),
+            "compass-telex.com|");
+}
+
+// Results arriving while an IME composes (Windows' Vietnamese Telex) leave
+// the field to it: the completion shows after the composition, and the
+// IME's own replacement and commit land where it expects (#16).
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, CompletionDuringComposition) {
+  AddTypedPage(GURL(kTypedPage));
+  content::WebContents* contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_TRUE(contents);
+  // The history's index has the page once a typed "co" completes.
+  ASSERT_EQ(content::EvalJs(contents,
+                            content::JsReplace(kTypeUntilCompleted, "co")),
+            "co|mpass-telex.com");
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    const input = document.querySelector('compass-command-bar-app')
+        .shadowRoot.querySelector('#input');
+    input.value = '';
+    input.dispatchEvent(new InputEvent('input', {inputType: 'deleteContent'}));
+    input.focus();)"));
+
+  content::RenderWidgetHost* widget =
+      contents->GetPrimaryMainFrame()->GetRenderWidgetHost();
+  content::SendImeSetCompositionTextToWidget(widget, u"co", {},
+                                             gfx::Range::InvalidRange(), 2, 2);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(contents, kFieldAndCompletion) ==
+           "co|mpass-telex.com";
+  }));
+  // Telex: the second "o" makes the composition "cô".
+  content::SendImeSetCompositionTextToWidget(widget, u"cô", {},
+                                             gfx::Range::InvalidRange(), 2, 2);
+  content::SendImeCommitTextToWidget(widget, u"cô", {},
+                                     gfx::Range::InvalidRange(), 0);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(contents, kFieldAndCompletion)
+               .ExtractString()
+               .starts_with("cô|");
+  }));
 }
 
 }  // namespace

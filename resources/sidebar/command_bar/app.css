@@ -32,16 +32,53 @@
   color: var(--color-tab-search-primary-foreground);
 }
 
+/* The field, and the inline completion drawn over it after the typed text
+ * (app.ts, updateGhost_()). */
+#edit {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+/* The two share the page's font, so the completion starts where the typed
+ * text ends. */
+#input,
+#ghost {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 500;
+}
+
 #input {
   background: none;
   border: none;
   color: inherit;
   flex: 1;
-  font-size: 18px;
-  font-weight: 500;
   min-width: 0;
   outline: none;
   padding: 0;
+}
+
+#ghost {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  white-space: pre;
+}
+
+#ghost .typed {
+  visibility: hidden;
+}
+
+/* Looks as it did selected in the field (the system selection colors),
+ * though it isn't text there. */
+#ghost .completion {
+  background: Highlight;
+  color: HighlightText;
 }
 
 #input::placeholder {
@@ -228,7 +265,8 @@
   padding: 12px 18px;
 }
 
-:host([compact]) #input {
+:host([compact]) #input,
+:host([compact]) #ghost {
   font-size: 15px;
   line-height: 20px;
 }

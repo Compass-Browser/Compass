@@ -44,6 +44,8 @@ export class CompassCommandBarAppElement extends CrLitElement {
       answerDone_: {type: Boolean},
       answerError_: {type: String},
       asked_: {type: String},
+      ghostTyped_: {type: String},
+      ghost_: {type: String},
       mode_: {type: Number},
       results_: {type: Array},
       selectedIndex_: {type: Number},
@@ -78,8 +80,16 @@ export class CompassCommandBarAppElement extends CrLitElement {
 
   // What the user typed, without the inline autocompletion.
   private typed_: string = '';
-  // The inline autocompletion the field shows after |typed_|, if any.
+  // The default match's inline autocompletion of |typed_|, if any.
   private completion_: string = '';
+  // The completion as the field shows it: never in the field's value, but
+  // drawn after the caret (#ghost, app.html.ts), with the typed text it
+  // follows. An IME composing in the field, or a Vietnamese keyboard that
+  // edits by Backspace and retyping (EVKey), then always edits what was
+  // typed (docs/design/command-bar.md, "Input methods"). Empty while there's
+  // none to show.
+  protected accessor ghostTyped_: string = '';
+  protected accessor ghost_: string = '';
   // The arrow keys moved off the first row: the field shows the selected
   // row's text (Result.fillText), as the omnibox does, until the user types
   // or comes back to the first row.
@@ -158,6 +168,7 @@ export class CompassCommandBarAppElement extends CrLitElement {
     input.value = text;
     input.select();
     input.focus();
+    this.updateGhost_();
     // Starting from the page's URL, don't complete it into another.
     this.query_(text, text !== '');
   }
@@ -199,17 +210,11 @@ export class CompassCommandBarAppElement extends CrLitElement {
       this.showTyped_();
     } else {
       this.selectedIndex_ = 0;
-      // Complete the text in the field, selected, while the caret is at its
-      // end.
-      const input = this.input_;
-      if (input.value === this.typed_ &&
-          input.selectionStart === this.typed_.length &&
-          input.selectionEnd === this.typed_.length) {
-        this.completion_ = inlineAutocompletion;
-        this.showTyped_();
-      } else if (!this.hasCompletion_()) {
-        this.completion_ = '';
-      }
+      // Shown after the typed text while the caret is at its end
+      // (updateGhost_()). The field's value isn't touched: an IME may be
+      // composing in it.
+      this.completion_ = inlineAutocompletion;
+      this.updateGhost_();
     }
 
     if (this.showPending_) {
@@ -226,11 +231,24 @@ export class CompassCommandBarAppElement extends CrLitElement {
     this.typed_ = this.input_.value;
     this.completion_ = '';
     this.filled_ = false;
+    this.updateGhost_();
     // After a deletion, completing would put back what was just deleted.
     this.query_(this.typed_, e.inputType.startsWith('delete'));
   }
 
+  // The caret moved (a click, Left, Home): the completion shows only while
+  // it's at the end.
+  protected onSelectionchange_() {
+    this.updateGhost_();
+  }
+
   protected onKeydown_(e: KeyboardEvent) {
+    // Keys an IME is composing with are its own (Enter commits, the arrows
+    // pick a candidate): they mustn't act on the results or rewrite the
+    // field under the composition.
+    if (e.isComposing || e.keyCode === 229) {
+      return;
+    }
     if (this.asked_) {
       // The answer shows: Enter (or Tab) continues in the chat; Esc closes
       // the bar, as always.
@@ -291,6 +309,27 @@ export class CompassCommandBarAppElement extends CrLitElement {
         const newEntry = navigator.platform.startsWith('Mac') ? e.metaKey :
                                                                 e.ctrlKey;
         this.accept_(result ? result.id : 0, newEntry);
+        break;
+      }
+      case 'ArrowRight':
+      case 'End': {
+        // At the field's end, takes the shown completion, as the omnibox.
+        if (this.ghost_ && !e.shiftKey && !e.altKey && !e.ctrlKey &&
+            !e.metaKey) {
+          e.preventDefault();
+          this.takeCompletion_();
+        }
+        break;
+      }
+      case 'Delete': {
+        // Removes the shown completion, as deleting it did when it was
+        // selected in the field: the first row is then the typed text.
+        if (this.ghost_) {
+          e.preventDefault();
+          this.completion_ = '';
+          this.updateGhost_();
+          this.query_(this.typed_, true);
+        }
         break;
       }
     }
@@ -376,22 +415,29 @@ export class CompassCommandBarAppElement extends CrLitElement {
         i18n('commandBarAboutPageOff');
   }
 
-  // Whether the field shows an inline completion: selected after the
-  // typed text, as onSetResults_() put it.
-  private hasCompletion_(): boolean {
+  // Shows the completion after the typed text while the field holds just
+  // that, caret at its end, and the text fits: past the field's edge the
+  // completion wouldn't be seen, and the field would scroll under it.
+  private updateGhost_() {
     const input = this.input_;
-    return input.value.length > this.typed_.length &&
-        input.value.startsWith(this.typed_) &&
+    const shown = this.completion_ !== '' && !this.filled_ &&
+        input.value === this.typed_ &&
         input.selectionStart === this.typed_.length &&
-        input.selectionEnd === input.value.length;
+        input.selectionEnd === this.typed_.length &&
+        input.scrollWidth <= input.clientWidth;
+    this.ghostTyped_ = shown ? this.typed_ : '';
+    this.ghost_ = shown ? this.completion_ : '';
   }
 
-  // The typed text and its inline completion, selected, as the first row
-  // (the default match) has them.
+  // The typed text, caret at its end, and its completion after it, as the
+  // first row (the default match) has them.
   private showTyped_() {
     const input = this.input_;
-    input.value = this.typed_ + this.completion_;
-    input.setSelectionRange(this.typed_.length, input.value.length);
+    if (input.value !== this.typed_) {
+      input.value = this.typed_;
+    }
+    input.setSelectionRange(this.typed_.length, this.typed_.length);
+    this.updateGhost_();
   }
 
   // Up and Down, as the omnibox: the field shows the selected row's text
@@ -411,17 +457,19 @@ export class CompassCommandBarAppElement extends CrLitElement {
         this.results_[this.selectedIndex_]?.fillText || this.typed_;
     input.setSelectionRange(input.value.length, input.value.length);
     this.filled_ = true;
+    this.updateGhost_();
   }
 
-  // Tab: the field's inline completion becomes typed text, caret at its end;
+  // Tab: the shown inline completion becomes typed text, caret at its end;
   // without one, a selected search suggestion fills the field. Then queries
   // the new text, so more words can follow.
   private takeCompletion_() {
     const input = this.input_;
     let text = '';
-    if (this.hasCompletion_() ||
-        (this.filled_ && input.value !== this.typed_)) {
-      // The completion, or the row the arrows filled the field from.
+    if (this.ghost_) {
+      text = this.typed_ + this.completion_;
+    } else if (this.filled_ && input.value !== this.typed_) {
+      // The row the arrows filled the field from.
       text = input.value;
     } else {
       const result = this.results_[this.selectedIndex_];
@@ -438,6 +486,7 @@ export class CompassCommandBarAppElement extends CrLitElement {
     this.typed_ = text;
     this.completion_ = '';
     this.filled_ = false;
+    this.updateGhost_();
     this.query_(text, false);
   }
 
@@ -454,6 +503,7 @@ export class CompassCommandBarAppElement extends CrLitElement {
     this.selectedIndex_ = 0;
     const input = this.input_;
     input.value = '';
+    this.updateGhost_();
     this.enteringSite_ = false;
     clearTimeout(this.enteringTimer_);
     // A frame later, so the animation starts over.
@@ -477,6 +527,7 @@ export class CompassCommandBarAppElement extends CrLitElement {
     const input = this.input_;
     input.value = text;
     input.setSelectionRange(text.length, text.length);
+    this.updateGhost_();
     this.query_(text, true);
   }
 
