@@ -278,6 +278,16 @@ int GetCaptionButtonsShift(const views::View* browser_view) {
 #endif
 }
 
+int GetCaptionButtonsTrailingEdge(const views::View* browser_view) {
+#if BUILDFLAG(IS_MAC)
+  // 12 + 62 from macOS 26, 20 + 54 before.
+  constexpr int kCaptionButtonsRight = 74;
+  return kCaptionButtonsRight + GetCaptionButtonsShift(browser_view);
+#else
+  return 0;
+#endif
+}
+
 bool IsFrameTranslucent(const views::View* browser_view) {
   return browser_view && browser_view->GetProperty(kFrameTranslucentKey) &&
          browser_view->GetWidget() &&

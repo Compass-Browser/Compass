@@ -584,8 +584,13 @@ look rather than Chrome's (`SidebarHeader::StylesToolbar()`,
   (`-_minXTitlebarWidgetInset`, patch) so AppKit's own layouts agree; the
   toolbar's leading inset grows by as much.
 - With the sidebar collapsed, a button at the toolbar's start (after the
-  traffic lights) expands it, with the collapse button's icon and tooltip
-  (`UpdateToolbarExpandButton()`, upstream's
+  traffic lights) expands it. It takes over from the header's collapse
+  button where that one is, centered on it (`RecordToggleCenter()`): it
+  shows once the card's edge has passed under it as the sidebar collapses
+  and hides as it passes back, and meanwhile back and the rest already
+  sit where they'll be beside it (`GetToolbarExpandButtonInset()`), so
+  neither the toggle nor the toolbar jumps. It has the collapse button's
+  icon and tooltip (`UpdateToolbarExpandButton()`, upstream's
   `kActionToggleCollapseVertical`).
 
 Switching back gives each of these upstream's again.

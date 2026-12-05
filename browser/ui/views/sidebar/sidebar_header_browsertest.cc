@@ -87,6 +87,7 @@
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/base/clipboard/test/test_clipboard.h"
 #include "ui/gfx/animation/animation.h"
+#include "ui/gfx/animation/animation_container.h"
 #include "ui/gfx/animation/animation_test_api.h"
 #include "ui/events/base_event_utils.h"
 #include "ui/events/event.h"
@@ -511,11 +512,15 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ToolbarSpansTheCard) {
       browser_view_impl()->toolbar_button_provider()->GetBackButton();
   EXPECT_LT(expand->GetBoundsInScreen().x(), back->GetBoundsInScreen().x());
   EXPECT_FALSE(expand->GetTooltipText().empty());
+  // Where the sidebar's collapse button is: the same button, in place.
+  const gfx::Point expand_center = expand->GetBoundsInScreen().CenterPoint();
 #if BUILDFLAG(IS_MAC)
   // The traffic lights, moved clear of the card's edge, and room for them.
   const int shift = compass::GetCaptionButtonsShift(browser_view());
   EXPECT_GT(shift, 0);
-  EXPECT_GT(compass::GetToolbarLeadingInset(toolbar), shift);
+  EXPECT_GT(expand->GetBoundsInScreen().x() -
+                browser_view()->GetWidget()->GetWindowBoundsInScreen().x(),
+            compass::GetSystemCaptionButtonsInset() + shift + 54);
   EXPECT_EQ(compass::GetCaptionButtonBoundsForTesting(browser_view()->GetWidget()).x(),
             compass::GetSystemCaptionButtonsInset() + shift);
 #endif
@@ -534,12 +539,32 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ToolbarSpansTheCard) {
   }));
   EXPECT_EQ(compass::GetToolbarLeadingInset(toolbar), 0);
 #if BUILDFLAG(IS_MAC)
+  EXPECT_EQ(header()->collapse_button_for_testing()
+                ->GetBoundsInScreen()
+                .CenterPoint()
+                .ToString(),
+            expand_center.ToString());
   // Padded still, open or not, with the header's row after them.
   EXPECT_EQ(compass::GetCaptionButtonsShift(browser_view()), shift);
   EXPECT_EQ(compass::GetCaptionButtonBoundsForTesting(browser_view()->GetWidget()).x(),
             compass::GetSystemCaptionButtonsInset() + shift);
   views::View* collapse = header()->collapse_button_for_testing();
   EXPECT_GT(collapse->GetBoundsInScreen().x() -
+                browser_view()->GetWidget()->GetWindowBoundsInScreen().x(),
+            compass::GetSystemCaptionButtonsInset() + shift + 54);
+#endif
+
+  // Collapsed again, after expanding: in place still, clear of the caption
+  // buttons, and back after it.
+  Collapse(region, true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return expand->IsDrawn() && !expand->size().IsEmpty();
+  }));
+  EXPECT_EQ(expand->GetBoundsInScreen().CenterPoint().ToString(),
+            expand_center.ToString());
+  EXPECT_GE(back->GetBoundsInScreen().x(), expand->GetBoundsInScreen().right());
+#if BUILDFLAG(IS_MAC)
+  EXPECT_GT(expand->GetBoundsInScreen().x() -
                 browser_view()->GetWidget()->GetWindowBoundsInScreen().x(),
             compass::GetSystemCaptionButtonsInset() + shift + 54);
 #endif
@@ -1548,6 +1573,73 @@ class SidebarHeaderAnimatedBrowserTest : public SidebarHeaderBrowserTest {
     return dir;
   }
 };
+
+// With the toolbar, as the sidebar collapses and expands (animated, as in
+// the app): the toggle stays in place, the collapse button handing over to
+// the toolbar's expand button, and nothing goes under the caption buttons.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderAnimatedBrowserTest,
+                       ToolbarToggleStaysInPlace) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+  ToolbarView* toolbar = browser_view_impl()->toolbar();
+  views::Widget* widget = browser_view()->GetWidget();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return toolbar->IsDrawn() && toolbar->height() > 0 &&
+           header()->collapse_button_for_testing()->IsDrawn();
+  }));
+  widget->LayoutRootViewIfNecessary();
+  const int toggle_x = header()
+                           ->collapse_button_for_testing()
+                           ->GetBoundsInScreen()
+                           .CenterPoint()
+                           .x();
+  views::LabelButton* expand = header()->toolbar_expand_button_for_testing();
+  ASSERT_TRUE(expand);
+  views::View* back =
+      browser_view_impl()->toolbar_button_provider()->GetBackButton();
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+
+  auto container = base::MakeRefCounted<gfx::AnimationContainer>();
+  auto* controller = BrowserAnimationController::From(browser());
+  controller->SetAnimationContainerForTesting(
+      TabStripAnimations::kVerticalTabStrip, container.get());
+  gfx::AnimationContainerTestApi test_api(container.get());
+
+  auto play = [&](bool collapse) {
+    SCOPED_TRACE(collapse ? "collapsing" : "expanding");
+    region->RequestCollapse(collapse);
+    for (int step = 0;
+         step < 200 &&
+         controller->IsAnimating(TabStripAnimations::kVerticalTabStrip);
+         ++step) {
+      test_api.IncrementTime(base::Milliseconds(10));
+      widget->LayoutRootViewIfNecessary();
+      SCOPED_TRACE(testing::Message() << "step " << step);
+      const int window_x = widget->GetWindowBoundsInScreen().x();
+      if (expand->IsDrawn()) {
+        EXPECT_NEAR(expand->GetBoundsInScreen().CenterPoint().x(), toggle_x,
+                    1);
+        EXPECT_GE(expand->GetBoundsInScreen().x() - window_x,
+                  compass::GetCaptionButtonsTrailingEdge(browser_view()));
+        EXPECT_GE(back->GetBoundsInScreen().x(),
+                  expand->GetBoundsInScreen().right());
+      }
+      if (back->IsDrawn()) {
+        EXPECT_GE(back->GetBoundsInScreen().x() - window_x,
+                  compass::GetCaptionButtonsTrailingEdge(browser_view()));
+      }
+    }
+    EXPECT_FALSE(controller->IsAnimating(TabStripAnimations::kVerticalTabStrip));
+    widget->LayoutRootViewIfNecessary();
+  };
+  play(true);
+  EXPECT_TRUE(expand->IsDrawn());
+  play(false);
+  EXPECT_FALSE(expand->IsDrawn());
+  play(true);
+  EXPECT_TRUE(expand->IsDrawn());
+  EXPECT_NEAR(expand->GetBoundsInScreen().CenterPoint().x(), toggle_x, 1);
+}
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderAnimatedBrowserTest,
                        PRE_PinnedExtensionShowsAtStartup) {

@@ -14,6 +14,7 @@
 #include "base/i18n/rtl.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/auto_reset.h"
 #include "base/trace_event/trace_event.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -55,6 +56,8 @@
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+#include "chrome/browser/ui/views/animations/tab_strip_animations.h"
+#include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "ui/base/class_property.h"
 #include "base/functional/callback_helpers.h"
@@ -136,6 +139,9 @@ namespace {
 
 // The toolbar's extra leading inset (SetToolbarLeadingInset()).
 DEFINE_UI_CLASS_PROPERTY_KEY(int, kToolbarLeadingInsetKey, 0)
+// The toolbar's x in the browser view, as upstream's layout lays it out
+// (SetToolbarLayoutX()); -1 before.
+DEFINE_UI_CLASS_PROPERTY_KEY(int, kToolbarLayoutXKey, -1)
 
 // How long the header takes to settle after a switch to another profile's
 // space: the sidebar's slide (SLIDE_MS in the page).
@@ -273,6 +279,11 @@ class ToolbarLook : public views::View, public views::ViewObserver {
   // views::ViewObserver:
   void OnViewBoundsChanged(views::View* observed_view) override {
     SetBoundsRect(observed_view->GetLocalBounds());
+    // The card moves as the sidebar collapses or expands: the expand
+    // button shows once it's over the collapse button's place.
+    if (SidebarHeader* header = SidebarHeader::From(browser_)) {
+      header->UpdateToolbarExpandButton();
+    }
   }
   void OnViewIsDeleting(views::View* observed_view) override {
     observation_.Reset();
@@ -409,6 +420,30 @@ void RegisterTranslationCallbacks() {
 }
 
 }  // namespace
+
+// Tells the header where its collapse button is laid out, for the
+// toolbar's expand button (SidebarHeader::RecordToggleCenter()).
+class CollapseButtonWatcher : public views::ViewObserver {
+ public:
+  CollapseButtonWatcher(views::View* button,
+                        base::RepeatingClosure on_bounds_changed)
+      : on_bounds_changed_(std::move(on_bounds_changed)) {
+    observation_.Observe(button);
+  }
+
+  // views::ViewObserver:
+  void OnViewBoundsChanged(views::View* observed_view) override {
+    on_bounds_changed_.Run();
+  }
+  void OnViewIsDeleting(views::View* observed_view) override {
+    observation_.Reset();
+  }
+
+ private:
+  base::RepeatingClosure on_bounds_changed_;
+  base::ScopedObservation<views::View, views::ViewObserver> observation_{
+      this};
+};
 
 // The downloads in progress in the window's profile, for the ring around
 // site info while the downloads button isn't drawn.
@@ -622,6 +657,12 @@ SidebarHeader::SidebarHeader(
   mode_subscription_ = state_controller_->RegisterOnModeChanged(
       base::BindRepeating(&SidebarHeader::OnModeChanged,
                           base::Unretained(this)));
+  if (collapse_button_) {
+    collapse_button_watcher_ = std::make_unique<CollapseButtonWatcher>(
+        collapse_button_,
+        base::BindRepeating(&SidebarHeader::RecordToggleCenter,
+                            base::Unretained(this)));
+  }
   collapse_subscription_ = state_controller_->RegisterOnCollapseChanged(
       base::IgnoreArgs<tabs::VerticalTabStripCollapseState>(
           base::BindRepeating(&SidebarHeader::UpdateToolbarExpandButton,
@@ -1413,10 +1454,11 @@ void SidebarHeader::UpdateToolbarStyle() {
 }
 
 void SidebarHeader::UpdateToolbarExpandButton() {
+  RecordToggleCenter();
   if (!toolbar_expand_) {
     return;
   }
-  const bool shown = state_controller_->IsCollapsed();
+  const bool shown = ToolbarExpandButtonFits();
   // The action's icon and text say "expand" while collapsed; upstream
   // updates them after the collapse callbacks, so this follows the action.
   if (actions::ActionItem* action = actions::ActionManager::Get().FindAction(
@@ -1435,8 +1477,110 @@ void SidebarHeader::UpdateToolbarExpandButton() {
   }
   if (toolbar_expand_->GetVisible() != shown) {
     toolbar_expand_->SetVisible(shown);
-    toolbar_->InvalidateLayout();
+    if (!in_toolbar_layout_) {
+      toolbar_->InvalidateLayout();
+    }
   }
+}
+
+void SidebarHeader::RecordToggleCenter() {
+  // Open, with the toolbar: as the sidebar collapses, the button stays put
+  // and the toolbar's takes over there.
+  // Laid out open and at rest: the header slides sideways as the sidebar
+  // collapses or expands, its button with it.
+  const BrowserAnimationController* animations =
+      BrowserAnimationController::From(browser_);
+  if (!show_toolbar_ || !toolbar_ || state_controller_->IsCollapsed() ||
+      (animations &&
+       animations->IsAnimating(TabStripAnimations::kVerticalTabStrip)) ||
+      IsLaidOutCollapsed(width()) || !collapse_button_->GetVisible() ||
+      collapse_button_->size().IsEmpty() || !collapse_button_->GetWidget()) {
+    return;
+  }
+  const gfx::Rect bounds =
+      collapse_button_->ConvertRectToWidget(collapse_button_->GetLocalBounds());
+  if (toolbar_->ConvertRectToWidget(toolbar_->GetLocalBounds()).x() <
+      bounds.right()) {
+    return;
+  }
+  toggle_center_x_ = bounds.CenterPoint().x();
+}
+
+int SidebarHeader::GetToolbarXInWidget() const {
+  // As this layout lays it out (SetToolbarLayoutX()), not where it was.
+  const int layout_x = toolbar_->GetProperty(kToolbarLayoutXKey);
+  if (layout_x >= 0) {
+    for (const views::View* view = toolbar_->parent(); view;
+         view = view->parent()) {
+      if (views::IsViewClass<BrowserView>(view)) {
+        gfx::Point origin(layout_x, 0);
+        views::View::ConvertPointToWidget(view, &origin);
+        return origin.x();
+      }
+    }
+  }
+  return toolbar_->ConvertRectToWidget(toolbar_->GetLocalBounds()).x();
+}
+
+std::optional<int> SidebarHeader::GetToolbarToggleCenterX() const {
+  if (!toggle_center_x_ || !toolbar_ || !toolbar_expand_) {
+    return std::nullopt;
+  }
+  // No further left than the toolbar's start with the sidebar collapsed
+  // (where there's no room before it, off macOS).
+  return std::max(*toggle_center_x_,
+                  kCollapsedSidebarWidth +
+                      GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN)
+                          .left() +
+                      toolbar_expand_->GetPreferredSize().width() / 2);
+}
+
+void SidebarHeader::UpdateToolbarExpandButtonInLayout() {
+  base::AutoReset<bool> in_layout(&in_toolbar_layout_, true);
+  UpdateToolbarExpandButton();
+}
+
+bool SidebarHeader::ToolbarExpandButtonFits() const {
+  const std::optional<int> center = GetToolbarToggleCenterX();
+  if (!center) {
+    // Never laid out open with the toolbar: collapsed or not.
+    return state_controller_->IsCollapsed();
+  }
+  // Once the card's edge (the toolbar's) has passed under the collapse
+  // button: it's the same button then, in the same place.
+  const int toolbar_x = GetToolbarXInWidget();
+  return toolbar_x +
+             GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN).left() +
+             toolbar_expand_->GetPreferredSize().width() / 2 <=
+         *center;
+}
+
+std::optional<int> SidebarHeader::GetToolbarExpandButtonInset() const {
+  const std::optional<int> center = GetToolbarToggleCenterX();
+  if (!center || !StylesToolbar()) {
+    return std::nullopt;
+  }
+  const int toolbar_x = GetToolbarXInWidget();
+  const int half = toolbar_expand_->GetPreferredSize().width() / 2;
+  const int margin =
+      GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN).left();
+  // Shown, the expand button is centered there; hidden, back starts where
+  // it will be after it, so nothing jumps as it shows or hides.
+  const int start = toolbar_expand_->GetVisible() ? *center - half
+                                                   : *center + half;
+  // Never over caption buttons beside it (macOS, collapsed).
+  int clear = 0;
+  if (toolbar_->GetProperty(kToolbarLeadingInsetKey) > 0) {
+    if (const views::View* view = toolbar_->parent(); view) {
+      for (; view && !views::IsViewClass<BrowserView>(view);
+           view = view->parent()) {
+      }
+      if (view) {
+        clear = GetCaptionButtonsTrailingEdge(view) + kButtonGap;
+      }
+    }
+  }
+  return std::max(0, std::max(start, clear) - margin - toolbar_x);
 }
 
 void SidebarHeader::OnToolbarExpandPressed() {
@@ -1960,7 +2104,22 @@ void SetToolbarLeadingInset(views::View* toolbar, int inset) {
   toolbar->InvalidateLayout();
 }
 
+void SetToolbarLayoutX(views::View* toolbar, int x) {
+  toolbar->SetProperty(kToolbarLayoutXKey, x);
+}
+
 int GetToolbarLeadingInset(const views::View* toolbar) {
+  // The expand button where the sidebar's collapse button is.
+  if (const auto* view = views::AsViewClass<ToolbarView>(toolbar)) {
+    if (SidebarHeader* header = SidebarHeader::From(
+            const_cast<ToolbarView*>(view)->browser())) {
+      // Shown or not as the toolbar is now, in this same layout.
+      header->UpdateToolbarExpandButtonInLayout();
+      if (std::optional<int> inset = header->GetToolbarExpandButtonInset()) {
+        return *inset;
+      }
+    }
+  }
   return toolbar->GetProperty(kToolbarLeadingInsetKey);
 }
 

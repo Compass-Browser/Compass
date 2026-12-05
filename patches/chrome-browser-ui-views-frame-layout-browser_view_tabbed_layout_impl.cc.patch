@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1fedcdbb6 100644
+index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890cfe111c9a 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -4,6 +4,8 @@
@@ -74,7 +74,16 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
      if (bottom_corner_visible) {
        auto preferred =
            views().vertical_tab_strip_bottom_corner->GetPreferredSize();
-@@ -1065,7 +1081,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1055,6 +1071,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+     // Calculate the params for laying out the top container.
+     auto top_container_params =
+         params.InLocalCoordinates(params.visual_client_area);
++    // Compass: where the toolbar goes in this layout, before it's there.
++    compass::SetToolbarLayoutX(views().toolbar, params.visual_client_area.x());
+ 
+     const gfx::Rect top_container_local_bounds = CalculateTopContainerLayout(
+         top_container_layout, top_container_params, needs_exclusion);
+@@ -1065,7 +1083,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      // Possibly bump the leading margin of the top container out to cover the
      // caption buttons, leaving all of the child views in the same absolute
      // position.
@@ -86,7 +95,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
        top_container_layout.bounds.Outset(
            gfx::Outsets::TLBR(0, collapsed_vertical_tab_strip_adjustment, 0, 0));
        for (auto& [child, child_layout] : top_container_layout.children) {
-@@ -1092,7 +1111,11 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1092,7 +1113,11 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      } else {
        main_background_bounds = params.visual_client_area;
      }
@@ -99,7 +108,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
      main_background_layout =
          &layout.AddChild(views().main_background_region, main_background_bounds,
                           main_background_visibility);
-@@ -1226,8 +1249,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1226,8 +1251,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
    // especially obvious in split view, where turning the separator off provides
    // the required top padding.
    const auto& separator_info = layout_data_->separator_info;
@@ -111,7 +120,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
  
    // Updating the top, left and right insets for contents container view when
    // in split view. This is dependent on a number of other browser states.
-@@ -1457,7 +1482,26 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
+@@ -1457,7 +1484,26 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
    const bool toolbar_visible = delegate().IsToolbarVisible();
    if (IsParentedTo(views().toolbar, views().top_container)) {
      gfx::Rect toolbar_bounds;
@@ -139,7 +148,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
        toolbar_bounds =
            needs_exclusion
                ? GetBoundsWithExclusion(params, views().toolbar)
-@@ -1550,6 +1594,15 @@ void BrowserViewTabbedLayoutImpl::ConfigureTopContainerBackground(
+@@ -1550,6 +1596,15 @@ void BrowserViewTabbedLayoutImpl::ConfigureTopContainerBackground(
            background->GetWindowCorner(/*upper=*/true);
      }
    }
@@ -155,7 +164,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
  
    background->SetCorners(corners);
  }
-@@ -1604,6 +1657,18 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1604,6 +1659,18 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
      }
      views().multi_contents_view->SetBackgroundRadii(content_corners);
    }
@@ -174,7 +183,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
  
    // Want to cut the vertical tabstrip and its decorations out of the top
    // container in transparency mode.
-@@ -1647,6 +1712,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1647,6 +1714,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            (1.0 - flyover_background_base_opacity) * frame_color.opacity +
            flyover_background_base_opacity * flyover_panel_opacity);
        vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
@@ -190,7 +199,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
      } else {
        vertical_tabs_background->SetPrimaryColor(frame_color);
      }
-@@ -1691,6 +1765,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1691,6 +1767,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            vertical_tabs_bottom_corner_size;
      }
  
@@ -199,7 +208,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
      vertical_tabs_background->SetCorners(vertical_tabs_corners);
  
      // Apply shadow for expand-on-hover.
-@@ -1726,6 +1802,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1726,6 +1804,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
      if (animation.expand_on_hover_width > 0.0) {
        vertical_tabs_outline.bottom = true;
      }
@@ -210,7 +219,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..c5134cf3e52e8ab4f21f5e752e6d89c1
      vertical_tabs_background->SetOutline(vertical_tabs_outline);
  
      // Cut the vertical tab strip out of the top container.
-@@ -1890,6 +1970,14 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1890,6 +1972,14 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
          toolbar_corners[CornerOrientation::kTopTrailing] =
              toolbar_background->GetWindowCorner(/*upper=*/true);
        }

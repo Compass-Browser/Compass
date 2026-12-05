@@ -63,6 +63,8 @@ class ContextMenuController;
 
 namespace compass {
 
+class CollapseButtonWatcher;
+
 class TranslateContextMenu;
 class TranslatePillMenu;
 struct SiteActionsBubble;
@@ -178,6 +180,18 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   ReloadButton* reload_button_for_testing() { return reload_; }
   views::LabelButton* pill_for_testing() { return pill_; }
   views::View* collapse_button_for_testing() { return collapse_button_; }
+
+  // The toolbar's button that expands the collapsed sidebar, at its start:
+  // shown while it's styled and the card covers the collapse button's
+  // place, as the same button (its icon and tooltip are upstream's collapse
+  // action's, which say "expand" then).
+  void UpdateToolbarExpandButton();
+  // The toolbar's leading inset that puts it where the collapse button is
+  // centered, while it shows; none otherwise.
+  std::optional<int> GetToolbarExpandButtonInset() const;
+  // UpdateToolbarExpandButton() from the toolbar's layout, which lays it
+  // out next.
+  void UpdateToolbarExpandButtonInLayout();
   views::LabelButton* toolbar_expand_button_for_testing() {
     return toolbar_expand_;
   }
@@ -269,8 +283,16 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // The toolbar's button that expands the collapsed sidebar, at its start:
   // shown while it's styled and the sidebar is collapsed, with the collapse
   // button's icon and tooltip (they say "expand" then).
-  void UpdateToolbarExpandButton();
   void OnToolbarExpandPressed();
+  // Whether the card's edge has passed under the collapse button's place.
+  bool ToolbarExpandButtonFits() const;
+  // The collapse button's center as the toolbar's expand button takes over
+  // (toggle_center_x_), no further left than the collapsed toolbar allows.
+  std::optional<int> GetToolbarToggleCenterX() const;
+  // The toolbar's x in the window, as the layout under way puts it.
+  int GetToolbarXInWidget() const;
+  // Notes where the collapse button is (toggle_center_x_), open.
+  void RecordToggleCenter();
   // Shows the downloads' progress around the site info button while the
   // toolbar actions are in site info (the downloads button isn't drawn).
   void UpdateDownloadRing();
@@ -372,6 +394,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   raw_ptr<views::LabelButton> toolbar_expand_ = nullptr;
   base::CallbackListSubscription collapse_subscription_;
   base::CallbackListSubscription collapse_action_subscription_;
+  // The collapse button's center from the window's leading edge, laid out
+  // open with the toolbar (RecordToggleCenter()).
+  std::optional<int> toggle_center_x_;
+  bool in_toolbar_layout_ = false;
+  std::unique_ptr<CollapseButtonWatcher> collapse_button_watcher_;
   // Upstream's actions, for the expand button's.
   raw_ptr<actions::ActionItem> actions_root_ = nullptr;
   std::array<gfx::Size, 2> toolbar_divider_sizes_;

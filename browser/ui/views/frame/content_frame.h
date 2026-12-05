@@ -73,6 +73,10 @@ bool HasToolbarInCard(const views::View* browser_view);
 // the sidebar header.
 void SetToolbarLeadingInset(views::View* toolbar, int inset);
 int GetToolbarLeadingInset(const views::View* toolbar);
+// Where upstream's layout puts the toolbar (its top container) in the
+// browser view, set as it lays it out: ahead of the toolbar's bounds while
+// the sidebar's motion moves it.
+void SetToolbarLayoutX(views::View* toolbar, int x);
 
 }  // namespace compass
 

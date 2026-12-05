@@ -163,6 +163,11 @@ void SetCaptionButtonsOpacity(views::Widget* widget, float opacity);
 // (SetToolbarLeadingInset(), SidebarHeader).
 int GetCaptionButtonsShift(const views::View* browser_view);
 
+// Where |browser_view|'s caption buttons end, from the window's leading
+// edge (upstream's BrowserFrameViewMac::GetCaptionButtonBounds(), moved by
+// GetCaptionButtonsShift()). 0 off macOS.
+int GetCaptionButtonsTrailingEdge(const views::View* browser_view);
+
 // Moves |widget|'s caption buttons |shift| DIPs right of the system's spot.
 // Only macOS has any.
 void SetCaptionButtonsShift(views::Widget* widget, int shift);
