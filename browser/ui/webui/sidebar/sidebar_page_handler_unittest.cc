@@ -118,8 +118,12 @@ class FakePage : public sidebar::mojom::Page {
                    const std::string& custom_title,
                    const GURL& url,
                    bool collapsed,
-                   bool tab_tree) override {
+                   bool tab_tree,
+                   const GURL& saved_url,
+                   bool off_saved_site) override {
     hosts_[id] = std::string(url.host());
+    saved_urls_[id] = saved_url;
+    off_saved_site_[id] = off_saved_site;
     // Folders have no host: their title, and whether they're collapsed.
     events_.push_back("changed " +
                       (url.is_empty() ? title + (collapsed ? " collapsed" : "") +
@@ -207,6 +211,8 @@ class FakePage : public sidebar::mojom::Page {
   bool synced() const { return synced_; }
   bool tidy_available() const { return tidy_available_; }
   std::string short_title(const std::string& id) { return short_titles_[id]; }
+  GURL saved_url(const std::string& id) { return saved_urls_[id]; }
+  bool off_saved_site(const std::string& id) { return off_saved_site_[id]; }
   bool tidy_busy() const { return tidy_busy_; }
   std::vector<std::string> TakeToasts() { return std::move(toasts_); }
   int32_t last_undo_tidy_id() const { return last_undo_tidy_id_; }
@@ -227,6 +233,8 @@ class FakePage : public sidebar::mojom::Page {
   std::map<std::string, std::string> hosts_;
   // Short titles by node id (NodeShortTitleChanged()).
   std::map<std::string, std::string> short_titles_;
+  std::map<std::string, GURL> saved_urls_;
+  std::map<std::string, bool> off_saved_site_;
   std::vector<std::string> events_;
   std::string spaces_;
   uint32_t archive_after_hours_ = 0;
@@ -1311,6 +1319,65 @@ TEST_F(SidebarPageHandlerTest, ChangesThePinnedUrlFromTheMenu) {
   Settle();
   EXPECT_EQ(node->url(), GURL("https://z.test/"));
   EXPECT_NE(pinned_url, node->saved_url());
+}
+
+// A pinned row shows its pinned URL's icon, so the page gets the pinned URL,
+// which navigating never changes; double-clicking the favicon while the tab
+// is away from it goes back (issue #15). On another site, a favorite's tile
+// shows that site's icon in its corner.
+TEST_F(SidebarPageHandlerTest, GoesBackToThePinnedUrlFromTheFavicon) {
+  const std::string b = TodayId(1);
+  Choose(b, Command::kPin);
+  SidebarNode* node = space_model().pinned_root()->children()[0].get();
+  const GURL pinned_url = node->url();
+  EXPECT_EQ(GetTree()->pinned->children[0]->saved_url, pinned_url);
+
+  content::WebContents* contents =
+      tab_strip_model()->GetTabAtIndex(0)->GetContents();
+  NavigateAndCommit(contents, GURL("https://z.test/"));
+  Settle();
+  EXPECT_EQ(node->saved_url(), pinned_url);
+  EXPECT_EQ(page_.saved_url(b), pinned_url);
+  EXPECT_EQ(GetTree()->pinned->children[0]->url, GURL("https://z.test/"));
+  EXPECT_EQ(GetTree()->pinned->children[0]->saved_url, pinned_url);
+  // On another site: a favorite's tile marks it.
+  EXPECT_TRUE(page_.off_saved_site(b));
+  EXPECT_TRUE(GetTree()->pinned->children[0]->off_saved_site);
+  // Another page of its own site isn't.
+  NavigateAndCommit(contents, pinned_url.Resolve("/other"));
+  Settle();
+  EXPECT_NE(node->url(), pinned_url);
+  EXPECT_FALSE(page_.off_saved_site(b));
+
+  handler_->BackToSavedUrl(b);
+  CommitPendingLoad(&contents->GetController());
+  Settle();
+  EXPECT_EQ(node->url(), pinned_url);
+  EXPECT_EQ(node->saved_url(), pinned_url);
+
+  // Unloaded, the entry points back at it.
+  NavigateAndCommit(contents, GURL("https://y.test/"));
+  Settle();
+  Choose(b, Command::kCloseTab);
+  Settle();
+  space_model().SetUrl(node, GURL("https://x.test/"));
+  Settle();
+  EXPECT_EQ(page_.saved_url(b), pinned_url);
+  handler_->BackToSavedUrl(b);
+  Settle();
+  EXPECT_EQ(node->url(), pinned_url);
+
+  // Only the user changes it, and the page hears of it.
+  space_model().SetUrl(node, GURL("https://w.test/"));
+  Choose(b, Command::kSetSavedUrl);
+  Settle();
+  EXPECT_EQ(page_.saved_url(b), GURL("https://w.test/"));
+
+  // Today's tabs have none.
+  const std::string a = TodayId(0);
+  EXPECT_TRUE(GetTree()->today->children[0]->saved_url.is_empty());
+  handler_->BackToSavedUrl(a);
+  EXPECT_NE(space_model().today_root()->children()[0]->url(), pinned_url);
 }
 
 TEST_F(SidebarPageHandlerTest, RemovesPinnedEntriesFromTheMenu) {

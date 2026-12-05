@@ -262,6 +262,21 @@ clears it when the tab leaves; moves within Pinned keep it.
   Page as Pinned URL** (`kSetSavedUrl`) and **Back to Pinned URL**
   (`kBackToSavedUrl`, which navigates the live tab, or points the unloaded
   entry back); favorites say "Favorite URL".
+- A pinned row shows its pinned URL's icon, not its page's, so the icon
+  changes only when the user sets another pinned URL. The page gets
+  `Node.saved_url`, which `NodeChanged()` also carries.
+- A favorite's tile shows its favorite URL's icon too. On another site
+  (`Node.off_saved_site`: another registrable domain, or host where there
+  is none, so mail.google.com and docs.google.com are one site), that
+  site's icon sits in the tile's bottom corner, ringed like the badge, and
+  the tooltip's second line says "Now on <host>". Away from its favorite
+  URL, double-clicking the tile goes back, as the menu item does (a
+  double click on its speaker doesn't); the tooltip's last line says so.
+- As in Arc, double-clicking such a pinned tab's favicon goes back too
+  (`PageHandler.BackToSavedUrl()`, issue #15). While the tab is away, the
+  favicon says so in its tooltip and shows the hover background × has. At
+  its pinned URL, or in Today, the double click names the tab, as on the
+  rest of the row.
 - Saved in the sidebar file (`saved_url`, `saved_title`; a file from before
   gives each pinned tab the page it had) and synced
   (`CompassNode.saved_url`/`saved_title`; a node without them, from an older

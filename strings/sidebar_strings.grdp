@@ -985,6 +985,15 @@
   <message name="IDS_COMPASS_SIDEBAR_SHARING_MENU" desc="Button that opens the share sheet for an item that is shared.">
     Sharing…
   </message>
+  <message name="IDS_COMPASS_TILE_BACK_TO_FAVORITE_URL" desc="Last line of a favorite tile's tooltip in the sidebar, when the favorite navigated away from its saved address: double-clicking the tile goes back to it.">
+    Double-click to go back to the favorite URL
+  </message>
+  <message name="IDS_COMPASS_TILE_ON_ANOTHER_SITE" desc="Second line of a favorite tile's tooltip in the sidebar, when the favorite navigated to another website than its saved one. SITE is the website's host name.">
+    Now on <ph name="SITE">$1<ex>example.com</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_NODE_BACK_TO_PINNED_URL" desc="Tooltip on the favicon of a pinned tab in the sidebar that navigated away from its saved address: double-clicking the favicon goes back to it.">
+    Double-click to go back to the pinned URL
+  </message>
   <message name="IDS_COMPASS_NODE_TAB_NAME" desc="Accessible name of the field for renaming a tab.">
     Tab name
   </message>

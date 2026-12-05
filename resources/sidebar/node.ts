@@ -225,8 +225,16 @@ export class CompassSidebarNodeElement extends CrLitElement {
     return i18nPlural('nodeUnseen', count);
   }
 
+  // A pinned tab shows its pinned URL's icon wherever it navigates: it
+  // changes only when the user sets another pinned URL (sidebar.md, "Pinned
+  // URL").
   protected getFaviconUrl_(node: Node): string {
-    return getFaviconUrl(node.url, 16, this.profileId);
+    return getFaviconUrl(node.savedUrl || node.url, 16, this.profileId);
+  }
+
+  // A pinned tab on another page than its pinned URL.
+  protected isAwayFromSavedUrl_(node: Node): boolean {
+    return !!node.savedUrl && !!node.url && node.url !== node.savedUrl;
   }
 
   protected getNodeId_(e: Event): string {
@@ -345,6 +353,27 @@ export class CompassSidebarNodeElement extends CrLitElement {
   protected onFolderTitleDblclick_(e: Event) {
     e.stopPropagation();
     this.startRename(this.node!.id);
+  }
+
+  // A pinned tab on another page than its pinned URL says, over its
+  // favicon, that a double click there goes back (sidebar.md, "Pinned
+  // URL"). Others keep the row's tooltip.
+  protected getFaviconTitle_(node: Node): string|undefined {
+    return this.isAwayFromSavedUrl_(node) ? i18n('nodeBackToPinnedUrl') :
+                                            undefined;
+  }
+
+  // As in Arc, double-clicking the favicon of a pinned tab that left its
+  // pinned URL goes back there. Elsewhere, or at its pinned URL, the double
+  // click names the tab, as on the rest of the row.
+  protected onFaviconDblclick_(e: Event) {
+    const id = this.getNodeId_(e);
+    const node = this.findNode_(id);
+    if (!node || !this.isAwayFromSavedUrl_(node)) {
+      return;
+    }
+    e.stopPropagation();
+    SidebarBrowserProxy.getInstance().handler.backToSavedUrl(id);
   }
 
   // As in Arc, double-clicking a tab names it.

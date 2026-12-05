@@ -60,6 +60,16 @@ struct Node {
   // row's tooltip and the hover card keep the title. Empty if none.
   string short_title;
   url.mojom.Url url;
+  // A pinned tab's or favorite's pinned URL (docs/design/sidebar.md,
+  // "Pinned URL"); empty for other nodes. A pinned row shows its icon, not
+  // the page's, so the icon changes only when the user sets another. While
+  // |url| is another page, double-clicking the favicon goes back there
+  // (PageHandler.BackToSavedUrl()).
+  url.mojom.Url saved_url;
+  // |url| is on another site than |saved_url| (another registrable domain,
+  // or host where there's none): a favorite's tile shows the site's icon in
+  // its corner.
+  bool off_saved_site;
   // Whether a tab node has a tab in this window. Pinned tab nodes can be
   // unloaded; Today's are always live.
   bool live;
@@ -412,6 +422,10 @@ interface PageHandler {
   // Mutes or unmutes a tab node's live tab: its speaker was clicked.
   // Ignored for other nodes.
   SetNodeMuted(string id, bool muted);
+  // Sends a pinned tab or favorite back to its pinned URL, as the menu's
+  // "Back to Pinned URL" does: its favicon was double-clicked. Ignored for
+  // other nodes.
+  BackToSavedUrl(string id);
 
   // Drag and drop. |index| is the slot among |new_parent_id|'s current
   // children, counted with the node still in place. Invalid moves are
@@ -557,9 +571,12 @@ interface Page {
   // |index| is counted after the node left its old parent.
   NodeMoved(string id, string new_parent_id, uint32 index);
   // |tab_tree|: as Node.tab_tree (a folder made a tab tree, restored as one,
-  // or made a plain folder).
+  // or made a plain folder). |saved_url|: as Node.saved_url (set, changed
+  // by the user, or cleared as the tab left Pinned). |off_saved_site|: as
+  // Node.off_saved_site.
   NodeChanged(string id, string title, string custom_title, url.mojom.Url url,
-              bool collapsed, bool tab_tree);
+              bool collapsed, bool tab_tree, url.mojom.Url saved_url,
+              bool off_saved_site);
   NodeRemoved(string id);
   NodeLiveChanged(string id, bool live);
   NodeAudioChanged(string id, AudioState audio);

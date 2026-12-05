@@ -81,6 +81,7 @@
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -99,6 +100,24 @@ namespace {
 // The share bubble opened from a row's menu points at the row: this far
 // above and below where the menu was opened (a row is 32 high).
 constexpr int kShareAnchorHalfHeight = 16;
+
+// A pinned tab or favorite showing another page than its pinned URL
+// (docs/design/sidebar.md, "Pinned URL"). Today's tabs have none.
+bool IsAwayFromSavedUrl(const SidebarNode& node) {
+  return node.type() == SidebarNode::Type::kTab &&
+         !node.saved_url().is_empty() && node.url().is_valid() &&
+         node.url() != node.saved_url();
+}
+
+// Away from its pinned URL, on another site: another registrable domain
+// (mail.google.com and docs.google.com are one site), or another host
+// where there's none (localhost, IP addresses, chrome://).
+bool IsOffSavedSite(const SidebarNode& node) {
+  return IsAwayFromSavedUrl(node) &&
+         !net::registry_controlled_domains::SameDomainOrHost(
+             node.url(), node.saved_url(),
+             net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+}
 
 sidebar::mojom::LiveFolderPtr ToMojoLiveFolder(const SidebarNode& node) {
   if (!node.is_live_folder()) {
@@ -473,6 +492,24 @@ void SidebarPageHandler::SetNodeMuted(const std::string& id, bool muted) {
   if (tabs::TabInterface* tab = registry().GetTab(node)) {
     SetTabAudioMuted(tab->GetContents(), muted,
                      TabMutedReason::kAudioIndicator, std::string());
+  }
+}
+
+void SidebarPageHandler::BackToSavedUrl(const std::string& id) {
+  SidebarNode* node = FindNode(id);
+  if (!node || node->type() != SidebarNode::Type::kTab ||
+      node->saved_url().is_empty()) {
+    return;
+  }
+  if (tabs::TabInterface* tab = registry().GetTab(node)) {
+    // The bridge follows the navigation to the node.
+    tab->GetContents()->GetController().LoadURL(
+        node->saved_url(), content::Referrer(),
+        ui::PAGE_TRANSITION_AUTO_BOOKMARK, std::string());
+  } else {
+    SpaceModel& model = GetModelOf(node);
+    model.SetUrl(node, node->saved_url());
+    model.SetTitle(node, node->saved_title());
   }
 }
 
@@ -1149,8 +1186,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
     if (tabs::TabInterface* tab = registry().GetTab(node)) {
       bridge().UpdateNode(tab);
     }
-    if (!node->saved_url().is_empty() && node->url().is_valid() &&
-        node->url() != node->saved_url()) {
+    if (IsAwayFromSavedUrl(*node)) {
       menu->AddItem(kSetSavedUrl,
                     favorite ? l10n_util::GetStringUTF16(
                                    IDS_COMPASS_SIDEBAR_MENU_SET_FAVORITE_URL)
@@ -1387,20 +1423,7 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
       }
       break;
     case kBackToSavedUrl:
-      if (node->type() != SidebarNode::Type::kTab ||
-          node->saved_url().is_empty()) {
-        break;
-      }
-      if (tabs::TabInterface* tab = registry().GetTab(node)) {
-        // The bridge follows the navigation to the node.
-        tab->GetContents()->GetController().LoadURL(
-            node->saved_url(), content::Referrer(),
-            ui::PAGE_TRANSITION_AUTO_BOOKMARK, std::string());
-      } else {
-        SpaceModel& model = GetModelOf(node);
-        model.SetUrl(node, node->saved_url());
-        model.SetTitle(node, node->saved_title());
-      }
+      BackToSavedUrl(id);
       break;
     case kCloseTab:
       CloseNode(id);
@@ -1491,7 +1514,8 @@ void SidebarPageHandler::OnNodeChanged(const SidebarNode& node) {
   page_->NodeChanged(node.id().AsLowercaseString(),
                      base::UTF16ToUTF8(node.title()),
                      base::UTF16ToUTF8(node.custom_title()), node.url(),
-                     node.collapsed(), node.tab_tree());
+                     node.collapsed(), node.tab_tree(), node.saved_url(),
+                     IsOffSavedSite(node));
   if (node.type() == SidebarNode::Type::kTab) {
     page_->NodeLiveItemChanged(node.id().AsLowercaseString(),
                                node.is_live_item(), node.unseen());
@@ -1872,6 +1896,8 @@ sidebar::mojom::NodePtr SidebarPageHandler::ToMojo(
   result->custom_title = base::UTF16ToUTF8(node.custom_title());
   result->short_title = base::UTF16ToUTF8(node.short_title());
   result->url = node.url();
+  result->saved_url = node.saved_url();
+  result->off_saved_site = IsOffSavedSite(node);
   // Live in any window: activating it here moves it here.
   result->live = registry.GetTab(&node) != nullptr;
   result->audio = ToMojoAudio(registry.GetAudioState(&node));

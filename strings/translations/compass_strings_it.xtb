@@ -521,6 +521,7 @@
 <translation id="3360306038446926262">Finestre</translation>
 <translation id="3363081124853319107">Può chiedere i tuoi cookie per: <ph name="SITES"/></translation>
 <translation id="3369370255324121009">{COUNT, plural, =1 {1 riutilizzata} other {# riutilizzate}}</translation>
+<translation id="3372613189777276988">Fai doppio clic per tornare all’URL fissato</translation>
 <translation id="3381641607663174390">In <ph name="FOLDER"/></translation>
 <translation id="338933939216479625">Avvio: connessione al server di sincronizzazione…</translation>
 <translation id="3408919886384412254">Apri pannello Rete</translation>
@@ -1550,6 +1551,7 @@
 <translation id="8202211518884578496">Suggerisci un nome</translation>
 <translation id="8207986400090336327">Avvio della sincronizzazione…</translation>
 <translation id="8210170396681840271">Un video o una chiamata in corso passa in Picture in picture quando la sua finestra viene coperta o ridotta a icona, o quando passi a un’altra app.</translation>
+<translation id="8210837227269712628">Ora su <ph name="SITE"/></translation>
 <translation id="8212388460228771668">Leggi le richieste di un’estensione</translation>
 <translation id="8213146275062996953">Apple Intelligence è disattivato in Impostazioni di Sistema.</translation>
 <translation id="8223295325435703569">Il server è configurato ma non risponde ancora. Riprova tra qualche minuto.</translation>
@@ -1728,6 +1730,7 @@
 <translation id="9078732837198607167">Questo è il dispositivo in uso. Per interromperne la sincronizzazione, esci dalla sincronizzazione.</translation>
 <translation id="9080794110430656043">Testi, disegni, immagini e link vengono eliminati su tutti i dispositivi. Le schede che lo mostrano restano aperte e indicano che non esiste più.</translation>
 <translation id="9081066935355166402">Le impostazioni sono state ripristinate.</translation>
+<translation id="9081310785685058225">Fai doppio clic per tornare all’URL del preferito</translation>
 <translation id="9094205627643854977">Plug-in <ph name="PLUGIN"/> eliminato</translation>
 <translation id="9095188814789335916">Modifica spazio</translation>
 <translation id="9097988179186722185">Compass</translation>

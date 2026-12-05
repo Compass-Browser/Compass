@@ -171,6 +171,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void UndoTidy(int32_t undo_tidy_id) override;
   void NewTab() override;
   void SetNodeMuted(const std::string& id, bool muted) override;
+  void BackToSavedUrl(const std::string& id) override;
   void MoveNode(const std::string& id,
                 const std::string& new_parent_id,
                 uint32_t index) override;

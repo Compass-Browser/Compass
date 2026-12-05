@@ -467,6 +467,26 @@ export class CompassSidebarAppElement extends CrLitElement {
         Math.round(rect.height));
   }
 
+  // A favorite's name, the site it went to when that's another one than its
+  // favorite URL's (its corner shows that site's icon), and, away from its
+  // favorite URL, that a double click goes back.
+  protected getTileTitle_(node: Node): string {
+    const lines = [node.customTitle || node.title || node.url];
+    if (node.offSavedSite) {
+      let site = node.url;
+      try {
+        site = new URL(node.url).host || node.url;
+      } catch {
+        // Not a URL the page can parse: the whole of it.
+      }
+      lines.push(i18nF('tileOnAnotherSite', site));
+    }
+    if (this.isTileAway_(node)) {
+      lines.push(i18n('tileBackToFavoriteUrl'));
+    }
+    return lines.join('\n');
+  }
+
   protected getFaviconUrl_(url: string, size: number = 16): string {
     return getFaviconUrl(url, size, this.getProfileId_());
   }
@@ -672,6 +692,26 @@ export class CompassSidebarAppElement extends CrLitElement {
   protected onTileClick_(e: Event) {
     this.browserProxy_.handler.activateNode(
         (e.currentTarget as HTMLElement).dataset['nodeId']!);
+  }
+
+  // A favorite on another page than its favorite URL.
+  protected isTileAway_(node: Node): boolean {
+    return !!node.savedUrl && !!node.url && node.url !== node.savedUrl;
+  }
+
+  // As a pinned tab's favicon does (node.ts), double-clicking a favorite
+  // away from its favorite URL goes back there; the tile is all icon.
+  protected onTileDblclick_(e: Event) {
+    const id = (e.currentTarget as HTMLElement).dataset['nodeId']!;
+    const node = this.nodes_.get(id);
+    if (node && this.isTileAway_(node)) {
+      this.browserProxy_.handler.backToSavedUrl(id);
+    }
+  }
+
+  protected onTileAudioDblclick_(e: Event) {
+    // Quick clicks on the speaker don't send the favorite back.
+    e.stopPropagation();
   }
 
   // As on a tab's row (node.ts).
@@ -2362,7 +2402,8 @@ export class CompassSidebarAppElement extends CrLitElement {
 
   private onNodeChanged_(
       id: string, title: string, customTitle: string, url: string,
-      collapsed: boolean, tabTree: boolean) {
+      collapsed: boolean, tabTree: boolean, savedUrl: string,
+      offSavedSite: boolean) {
     const node = this.nodes_.get(id);
     if (!node) {
       return;
@@ -2377,6 +2418,8 @@ export class CompassSidebarAppElement extends CrLitElement {
     node.url = url;
     node.collapsed = collapsed;
     node.tabTree = tabTree;
+    node.savedUrl = savedUrl;
+    node.offSavedSite = offSavedSite;
     this.requestUpdate();
   }
 

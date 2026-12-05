@@ -152,6 +152,25 @@ input {
   opacity: 0.5;
 }
 
+/* A favorite on another site than its favorite URL's: that site's icon in
+ * the corner, ringed like the badge (docs/design/sidebar.md, "Pinned
+ * URL"). */
+.tile-site {
+  background: var(--color-sys-base, #fff);
+  border: 2px solid var(--color-sys-base, #fff);
+  border-radius: 4px;
+  height: 14px;
+  inset-block-end: 3px;
+  inset-inline-end: 3px;
+  pointer-events: none;
+  position: absolute;
+  width: 14px;
+}
+
+.tile[unloaded] .tile-site {
+  opacity: 0.5;
+}
+
 .tile[drop='before'] {
   box-shadow: inset 2px 0 0 var(--color-sys-primary, #8ab4f8);
 }
@@ -1005,6 +1024,14 @@ input.title-input {
   flex-shrink: 0;
   height: 16px;
   width: 16px;
+}
+
+/* A pinned tab away from its pinned URL: its favicon is a button that goes
+   back (double click), and hovering it shows that, as × does. */
+.tab .favicon[away]:hover {
+  background: rgba(128, 128, 128, 0.2);
+  border-radius: 4px;
+  box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
 }
 
 .title {

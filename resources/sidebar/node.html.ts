@@ -30,7 +30,11 @@ ${this.isTab_() ? html`
           @dblclick="${this.onTreeToggleDblclick_}">
         <svg viewBox="0 0 8 8"><path d="M2.5 1.5L5.5 4L2.5 6.5"></path></svg>
       </button>` : nothing}
-    <img class="favicon" src="${this.getFaviconUrl_(this.node!)}" alt="">
+    <img class="favicon" src="${this.getFaviconUrl_(this.node!)}" alt=""
+        data-node-id="${this.node!.id}"
+        ?away="${this.isAwayFromSavedUrl_(this.node!)}"
+        title="${this.getFaviconTitle_(this.node!) ?? nothing}"
+        @dblclick="${this.onFaviconDblclick_}">
     ${this.isEditing_(this.node!) ? html`
       <input class="title-input tab-title-input" spellcheck="false"
           autocomplete="off"
@@ -92,7 +96,10 @@ ${this.isSplit_() ? html`
           @mousedown="${this.onTabMousedown_}"
           @auxclick="${this.onTabAuxclick_}"
           @pointerleave="${this.onTabPointerleave_}">
-        <img class="favicon" src="${this.getFaviconUrl_(pane)}" alt="">
+        <img class="favicon" src="${this.getFaviconUrl_(pane)}" alt=""
+            data-node-id="${pane.id}" ?away="${this.isAwayFromSavedUrl_(pane)}"
+            title="${this.getFaviconTitle_(pane) ?? nothing}"
+            @dblclick="${this.onFaviconDblclick_}">
         ${this.isEditing_(pane) ? html`
           <input class="title-input tab-title-input" spellcheck="false"
           autocomplete="off"
