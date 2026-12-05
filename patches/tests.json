@@ -593,6 +593,11 @@
   "patches/chrome-browser-ui-toolbar-chrome_location_bar_model_delegate.cc.patch": {
     "gap": "SidebarHeaderBrowserTest: on chrome://version, the LocationBarModel's formatted full URL reads compass://version."
   },
+  "patches/chrome-browser-ui-toolbar-pinned_toolbar-pinned_toolbar_actions_model.cc.patch": {
+    "tests": [
+      "DownloadsBubbleBrowserTest.ButtonStaysPinned"
+    ]
+  },
   "patches/chrome-browser-ui-ui_features.cc.patch": {
     "tests": [
       "CompassSidebarBrowserTest.HoverCards"
@@ -805,6 +810,11 @@
   },
   "patches/chrome-browser-ui-views-tabs-vertical-vertical_tab_strip_top_container.h.patch": {
     "gap": "SidebarHeaderBrowserTest.ButtonsDontDragTheWindow: NonClientHitTest over a header button is HTCLIENT, over empty header HTCAPTION."
+  },
+  "patches/chrome-browser-ui-views-toolbar-pinned_action_toolbar_button_menu_model.cc.patch": {
+    "tests": [
+      "DownloadsBubbleBrowserTest.ButtonStaysPinned"
+    ]
   },
   "patches/chrome-browser-ui-views-toolbar-toolbar_button.cc.patch": {
     "tests": [

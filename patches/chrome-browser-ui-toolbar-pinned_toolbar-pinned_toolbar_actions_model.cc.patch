@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.cc b/chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.cc
+index 89c09007178cbe92c08fbec9b0d9bab2b8e3979b..f5959b6635411336c053478ed6c81a2d55e08c89 100644
+--- a/chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.cc
++++ b/chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.cc
+@@ -78,6 +78,14 @@ void PinnedToolbarActionsModel::UpdatePinnedState(actions::ActionId action_id,
+     return;
+   }
+ 
++  // Compass: the downloads button is always pinned; the views that asked
++  // to unpin it show it pinned again.
++  if (!should_pin && action_id == kActionShowDownloads) {
++    for (Observer& observer : observers_) {
++      observer.OnActionsChanged();
++    }
++    return;
++  }
+   const bool is_pinned = Contains(action_id);
+   const std::optional<std::string> metrics_name =
+       actions::ActionIdMap::ActionIdToString(action_id);
+@@ -207,6 +215,10 @@ void PinnedToolbarActionsModel::UpdatePinnedActionIds() {
+       pinned_action_ids_.push_back(id.value());
+     }
+   }
++  // Compass: also when the list was saved, or synced, without it.
++  if (!Contains(kActionShowDownloads)) {
++    pinned_action_ids_.push_back(kActionShowDownloads);
++  }
+ 
+   for (Observer& observer : observers_) {
+     observer.OnActionsChanged();

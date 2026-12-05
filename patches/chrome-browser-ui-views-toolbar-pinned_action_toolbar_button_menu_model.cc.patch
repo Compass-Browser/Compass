@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.cc b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.cc
+index 9bd733cf1bdb568de7b9a68ba12f5d59cbba2938..6cbde1e66c2bce818862541493ab05dbe8cd41e7 100644
+--- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.cc
++++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.cc
+@@ -203,6 +203,11 @@ bool PinnedActionToolbarButtonMenuModel::IsVisibleAt(size_t index) const {
+   if (!is_pinned && items_[index].action_id == kActionUnpinActionFromToolbar) {
+     return false;
+   }
++  // Compass: the downloads button is always pinned.
++  if (action_id_ == kActionShowDownloads &&
++      items_[index].action_id == kActionUnpinActionFromToolbar) {
++    return false;
++  }
+   return GetActionItemFor(items_[index].action_id)->GetVisible();
+ }
+ 

@@ -151,8 +151,11 @@ The downloads button is pinned by default: `toolbar.pinned_actions` gets
 `kActionShowDownloads` after upstream's defaults
 (`compass::OverrideProfilePrefDefaults()`), so it stays in the sidebar
 header (command-bar.md, "Moving the controls") with nothing downloaded.
-Unpinning it from its menu brings back upstream's button that comes and
-goes. A profile that already changed its pinned actions keeps its list.
+It's always pinned: its menu has no Unpin, and upstream's
+`PinnedToolbarActionsModel` refuses to unpin it (from Customize Chrome
+too) and adds it to a list saved or synced without it
+(`pinned_toolbar_actions_model.cc` and
+`pinned_action_toolbar_button_menu_model.cc` patches).
 
 Pressed with no recent downloads, upstream opens chrome://downloads.
 Compass shows its own bubble instead (`ShowWithoutRecentDownloads()`): the

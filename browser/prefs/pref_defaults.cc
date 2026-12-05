@@ -51,8 +51,10 @@ void OverrideProfilePrefDefaults(PrefRegistrySimple* registry) {
                                 base::Value(false));
   // The downloads button stays in the sidebar's header, also with no recent
   // downloads: its bubble lists the download folder and the screenshots
-  // (docs/design/downloads-bubble.md). Unpinning it from its menu brings
-  // back upstream's button that comes and goes.
+  // (docs/design/downloads-bubble.md). It can't be unpinned
+  // (patches/chrome-browser-ui-toolbar-pinned_toolbar-
+  // pinned_toolbar_actions_model.cc.patch); the default pins it in the list
+  // from the start.
   const base::Value* pinned = nullptr;
   if (registry->defaults()->GetValue(kPinnedActions, &pinned) &&
       pinned->is_list()) {

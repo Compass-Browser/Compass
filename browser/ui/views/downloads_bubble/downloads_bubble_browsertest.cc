@@ -12,14 +12,18 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.h"
+#include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
 #include "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
+#include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "compass/browser/downloads_folder/folder_files.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_bubble_hooks.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_library_view.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/views/controls/label.h"
@@ -63,12 +67,46 @@ class DownloadsBubbleBrowserTest : public InProcessBrowserTest {
   base::ScopedTempDir screenshots_;
 };
 
-// Pinned by default, so it's there before anything is downloaded.
+// Pinned, so it's there before anything is downloaded.
 IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest, ButtonIsPinned) {
   PinnedToolbarActions* actions =
       browser_view()->toolbar_button_provider()->GetPinnedToolbarActions();
   ASSERT_TRUE(actions);
   EXPECT_TRUE(actions->IsActionPinned(kActionShowDownloads));
+}
+
+// And it stays pinned: its menu has no Unpin, asking the model to unpin it
+// does nothing, and a list saved or synced without it still shows it.
+IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest, ButtonStaysPinned) {
+  PinnedToolbarActionsModel* model =
+      PinnedToolbarActionsModel::Get(browser()->GetProfile());
+  ASSERT_TRUE(model->Contains(kActionShowDownloads));
+
+  PinnedActionToolbarButtonMenuModel menu(browser(), kActionShowDownloads);
+  bool has_unpin = false;
+  for (size_t i = 0; i < menu.GetItemCount(); ++i) {
+    if (menu.GetElementIdentifierAt(i) == kPinnedActionToolbarUnpinElementId) {
+      has_unpin = true;
+      EXPECT_FALSE(menu.IsVisibleAt(i));
+    }
+  }
+  EXPECT_TRUE(has_unpin);
+
+  model->UpdatePinnedState(kActionShowDownloads, false);
+  EXPECT_TRUE(model->Contains(kActionShowDownloads));
+
+  browser()->GetProfile()->GetPrefs()->SetList(prefs::kPinnedActions,
+                                               base::ListValue());
+  EXPECT_TRUE(model->Contains(kActionShowDownloads));
+  PinnedToolbarActions* actions =
+      browser_view()->toolbar_button_provider()->GetPinnedToolbarActions();
+  EXPECT_TRUE(actions->IsActionPinned(kActionShowDownloads));
+
+  // Other actions still unpin.
+  model->UpdatePinnedState(kActionShowChromeLabs, true);
+  ASSERT_TRUE(model->Contains(kActionShowChromeLabs));
+  model->UpdatePinnedState(kActionShowChromeLabs, false);
+  EXPECT_FALSE(model->Contains(kActionShowChromeLabs));
 }
 
 // With no recent downloads, the button opens the tabs on the folders.
