@@ -2,6 +2,20 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261205.1538",
+   "channel": "beta",
+   "date": "2026-12-05",
+   "chromium": "159.0.8154.34",
+   "lead": "Ctrl+D pins the tab, as on the desktop.",
+   "items": [
+    {
+     "title": "Ctrl+D",
+     "text": "With a keyboard pins the tab you're on, or unpins it, as on the desktop. On a split, it pins the whole split.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261203.1829",
    "channel": "beta",
    "date": "2026-12-03",

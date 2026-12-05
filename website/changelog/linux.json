@@ -2,6 +2,50 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261205.1506",
+   "channel": "canary",
+   "date": "2026-12-05",
+   "chromium": "159.0.8154.34",
+   "lead": "Select several tabs at once, pin with Ctrl+D, an optional toolbar and start page, and pinned tabs that remember their page.",
+   "items": [
+    {
+     "title": "Select several tabs",
+     "text": "Ctrl+click adds a tab in the sidebar to a selection, Shift+click selects a range. Right-click one to pin, unpin, mute, move or close them all, or put them in a new folder; drag them together; Delete closes them, and Ctrl+Z brings them back.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Ctrl+D",
+     "text": "Pins the tab, or unpins it, as in Arc. It replaces Bookmark This Tab and works on a selection too. You can change it in Settings › Shortcuts.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "Pinned tabs",
+     "text": "Keep their pinned page’s icon wherever they go. When one has moved on, double-click its icon to go back. A favorite that went to another site shows that site’s icon in its corner; double-click it to go back.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Show the toolbar",
+     "text": "(Settings › General › Appearance): back, forward, reload, the address field and extensions across the top of the page, in the space’s colors.",
+     "glyph": "settings"
+    },
+    {
+     "title": "New Tab opens a tab",
+     "text": "(Settings › General › Appearance): a start page instead of the command bar alone, empty, with a picture of your choice, or a website.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Compact command bar",
+     "text": "(Settings › General › Appearance): smaller rows, so more results fit.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "Page info no longer cuts off its last row, and the sidebar’s downloads and extensions buttons hover as rounded rectangles.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
    "version": "20261204.1007",
    "channel": "canary",
    "date": "2026-12-04",
@@ -1039,20 +1083,6 @@
      "title": "",
      "text": "Settings no longer have an On Startup section: the sidebar brings your spaces and tabs back by itself.",
      "glyph": "settings"
-    }
-   ]
-  },
-  {
-   "version": "20261112.1152",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "",
-     "text": "Web pages follow the system's light or dark mode, not your space's.",
-     "glyph": "sidebar"
     }
    ]
   }

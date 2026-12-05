@@ -1,3 +1,1 @@
-- Icone degli spazi: scegli uno dei 28 simboli del desktop o un'emoji qualsiasi, con un selettore di emoji con ricerca, in Modifica tema.
-- Sui tablet: la barra dei comandi fluttua sopra la pagina, un pulsante nella barra nasconde e mostra la barra laterale con un'animazione, e una linea sottile nel colore dello spazio separa la barra laterale dalla pagina.
-- Le Impostazioni scorrono in entrata e in uscita, e tra le loro pagine.
+- Con una tastiera: Ctrl+D fissa la scheda o la rimuove dalle fissate, come sul desktop. Su una vista divisa, la fissa intera.

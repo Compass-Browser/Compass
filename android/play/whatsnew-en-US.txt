@@ -1,3 +1,1 @@
-- Space icons: pick one of the desktop's 28 symbols or any emoji, with a searchable emoji picker, in Edit Theme.
-- On tablets: the command bar floats over the page, a sidebar button in the bar hides and shows the sidebar with an animation, and a thin line in the space's color separates the sidebar from the page.
-- Settings slide in and out, and between their pages.
+- With a keyboard: Ctrl+D pins the tab, or unpins it, as on the desktop. On a split, it pins the whole split.

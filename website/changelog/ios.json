@@ -2,6 +2,20 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261205.1507",
+   "channel": "beta",
+   "date": "2026-12-05",
+   "chromium": "",
+   "lead": "⌘D pins the tab, as on the desktop.",
+   "items": [
+    {
+     "title": "⌘D",
+     "text": "With a hardware keyboard pins the tab you see, or unpins it, as on the desktop. The Tabs menu lists it as Pin Tab or Unpin Tab; a split pins whole.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261201.2312",
    "channel": "beta",
    "date": "2026-12-01",
