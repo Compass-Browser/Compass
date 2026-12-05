@@ -267,6 +267,10 @@ void SpacesBridge::Pin(JNIEnv* env, int32_t tab_id, bool favorite) {
   spaces_->Pin(tab_id, favorite);
 }
 
+bool SpacesBridge::TogglePin(JNIEnv* env, int32_t tab_id) {
+  return spaces_->TogglePin(tab_id);
+}
+
 void SpacesBridge::MoveNode(JNIEnv* env,
                             const std::string& node_id,
                             const std::string& space_id,

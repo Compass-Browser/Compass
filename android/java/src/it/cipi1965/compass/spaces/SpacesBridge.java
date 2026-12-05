@@ -124,6 +124,14 @@ public class SpacesBridge {
     }
 
     /**
+     * Ctrl+D: pins a tab's entry, or unpins it to the top of Today, as the desktop's Cmd+D (a
+     * split's pane pins its split; a favorite stays). Returns whether it moved.
+     */
+    public boolean togglePin(int tabId) {
+        return SpacesBridgeJni.get().togglePin(mNativeSpacesBridge, tabId);
+    }
+
+    /**
      * Moves an entry, with its tab, to a space's "pinned" tree or "today" (|spaceId| empty: this
      * window's space), or to the "favorites".
      */
@@ -354,6 +362,8 @@ public class SpacesBridge {
                 @JniType("std::string") String profileDir);
 
         void pin(long nativeSpacesBridge, int tabId, boolean favorite);
+
+        boolean togglePin(long nativeSpacesBridge, int tabId);
 
         void moveNode(
                 long nativeSpacesBridge,

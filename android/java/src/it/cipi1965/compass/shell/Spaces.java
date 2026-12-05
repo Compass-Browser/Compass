@@ -517,6 +517,12 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
         if (tab != null && !tab.isIncognito()) mBridge.pin(tab.getId(), favorite);
     }
 
+    /** Ctrl+D: pins the current tab, or unpins it (SpacesBridge.togglePin()). */
+    public void togglePinCurrentTab() {
+        Tab tab = mActivity.getActivityTabProvider().get();
+        if (tab != null && !tab.isIncognito()) mBridge.togglePin(tab.getId());
+    }
+
     /**
      * "Pin" in a link's long-press menu (LinkMenu): the link in a background tab, pinned to the
      * shown space's Pinned, as iOS's.

@@ -633,6 +633,7 @@ public class CompassBar implements CompassBarUi.Actions {
                 shift
                         ? key == KeyEvent.KEYCODE_E || key == KeyEvent.KEYCODE_C
                         : key == KeyEvent.KEYCODE_S
+                                || key == KeyEvent.KEYCODE_D
                                 || key == KeyEvent.KEYCODE_T
                                 || key == KeyEvent.KEYCODE_L
                                 || key == KeyEvent.KEYCODE_K;
@@ -645,6 +646,10 @@ public class CompassBar implements CompassBarUi.Actions {
             copyUrl();
         } else if (key == KeyEvent.KEYCODE_S) {
             if (mSpaces != null) mSpaces.toggleSidebar();
+        } else if (key == KeyEvent.KEYCODE_D) {
+            // Pins the tab, or unpins it, in place of Chrome's bookmark (pinned tabs are
+            // Compass's bookmarks).
+            if (mSpaces != null) mSpaces.togglePinCurrentTab();
         } else if (key == KeyEvent.KEYCODE_T) {
             newTab();
         } else {

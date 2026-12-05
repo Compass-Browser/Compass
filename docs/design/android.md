@@ -792,7 +792,10 @@ It costs:
   (Ctrl for Cmd) before Chrome's (`CompassBar.dispatchKeyEvent`, through
   the activity patch): Ctrl+S puts the pane away or opens the drawer,
   Ctrl+T, Ctrl+L and Ctrl+K open the command bar, Ctrl+Shift+E opens
-  Claude and Ctrl+Shift+C copies the URL. Chrome's other shortcuts stay.
+  Claude, Ctrl+Shift+C copies the URL and Ctrl+D pins the tab or unpins
+  it, as the desktop's (`SpacesBridge.togglePin()`, the shared
+  `TogglePinned()`; in place of Chrome's bookmark). Chrome's other
+  shortcuts stay.
 - **Multiple windows (C10).** Each window shows a space of its own, as on
   the desktop (`SpacesBridge`, one per window, keeps it; the start page
   follows its window's). The list's active space is the last one a window

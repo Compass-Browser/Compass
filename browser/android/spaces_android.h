@@ -182,6 +182,10 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // favorites; the tab stays open on it.
   void Pin(int tab_id, bool favorite);
 
+  // Ctrl+D: pins |tab_id|'s entry, or unpins it, as the desktop's Cmd+D
+  // (TogglePinned()). Returns whether it moved.
+  bool TogglePin(int tab_id);
+
   // Where MoveNode() puts an entry.
   enum class Section { kPinned, kToday, kFavorites };
   // Moves |node_id| (with its tab, if it has one) to |space_id|'s pinned

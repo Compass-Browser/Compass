@@ -20,6 +20,7 @@
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/sidebar/pin_toggle.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/ui/easels/easel_titles.h"
@@ -958,6 +959,16 @@ void SpacesAndroid::Pin(int tab_id, bool favorite) {
   }
   MoveNode(node->id(), space->id(),
            favorite ? Section::kFavorites : Section::kPinned);
+}
+
+bool SpacesAndroid::TogglePin(int tab_id) {
+  auto it = tabs_.find(tab_id);
+  if (it == tabs_.end()) {
+    return false;
+  }
+  SidebarNode* node = FindNode(it->second);
+  SpaceModel* space = SpaceOf(node);
+  return space && TogglePinned(*space, node);
 }
 
 void SpacesAndroid::MoveNode(const base::Uuid& node_id,

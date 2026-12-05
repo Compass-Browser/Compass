@@ -71,6 +71,8 @@ class SpacesBridge : public SpacesAndroid::Observer {
                                           const std::string& space_id,
                                           const std::string& profile_dir);
   void Pin(JNIEnv* env, int32_t tab_id, bool favorite);
+  // Ctrl+D (SpacesAndroid::TogglePin()).
+  bool TogglePin(JNIEnv* env, int32_t tab_id);
   // |section|: "pinned", "today" or "favorites" (SpacesAndroid::MoveNode()).
   void MoveNode(JNIEnv* env,
                 const std::string& node_id,
