@@ -81,5 +81,43 @@ TEST(PinToggleTest, FavoritesAndIncognitoStay) {
   EXPECT_FALSE(TogglePinned(other, nullptr));
 }
 
+// Several entries: the others are pinned, in their order, unless every one
+// is; then all unpin to the top of Today, in their order.
+TEST(PinToggleTest, SeveralEntries) {
+  SpaceModel model;
+  SidebarNode* mail = Tab(model, model.pinned_root(), "mail");
+  SidebarNode* news = Tab(model, model.today_root(), "news");
+  SidebarNode* docs = Tab(model, model.today_root(), "docs");
+  Tab(model, model.today_root(), "maps");
+
+  // Mixed: news and docs join mail.
+  EXPECT_FALSE(ArePinned(model, {news, mail, docs}));
+  EXPECT_TRUE(TogglePinnedAll(model, {news, mail, docs}));
+  ASSERT_EQ(model.pinned_root()->children().size(), 3u);
+  EXPECT_EQ(model.pinned_root()->children()[1].get(), news);
+  EXPECT_EQ(model.pinned_root()->children()[2].get(), docs);
+
+  // All pinned: they unpin, keeping their order at the top of Today.
+  EXPECT_TRUE(ArePinned(model, {news, docs}));
+  EXPECT_TRUE(TogglePinnedAll(model, {news, docs}));
+  EXPECT_EQ(model.today_root()->children()[0].get(), news);
+  EXPECT_EQ(model.today_root()->children()[1].get(), docs);
+  EXPECT_EQ(model.pinned_root()->children().size(), 1u);
+
+  // A pane counts as its split, once.
+  SidebarNode* split = model.Split(news, docs);
+  EXPECT_TRUE(TogglePinnedAll(model, {news, docs}));
+  EXPECT_EQ(split->parent(), model.pinned_root());
+  EXPECT_EQ(model.pinned_root()->children().size(), 2u);
+
+  // Favorites and nodes of other models change nothing.
+  SpaceModel favorites(SpaceModel::Kind::kFavorites);
+  SidebarNode* tile = Tab(favorites, favorites.pinned_root(), "tile");
+  EXPECT_FALSE(ArePinned(favorites, {tile}));
+  EXPECT_FALSE(TogglePinnedAll(favorites, {tile}));
+  EXPECT_FALSE(TogglePinnedAll(model, {tile}));
+  EXPECT_FALSE(ArePinned(model, {}));
+}
+
 }  // namespace
 }  // namespace compass

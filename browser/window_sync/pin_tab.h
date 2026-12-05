@@ -14,7 +14,8 @@ namespace compass {
 // do (docs/design/shortcuts.md, issue #13). A split's pane pins its split;
 // pinned, it goes to the end of Pinned, unpinned to the top of Today. A
 // favorite, incognito (no Pinned) and a window that isn't the sidebar's
-// change nothing. Returns whether it moved.
+// change nothing. With several entries selected in the sidebar, it acts on
+// them instead (TogglePinnedAll()). Returns whether anything moved.
 bool TogglePinActiveEntry(BrowserWindowInterface* browser);
 
 }  // namespace compass

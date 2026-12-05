@@ -427,6 +427,21 @@ interface PageHandler {
   // other nodes.
   BackToSavedUrl(string id);
 
+  // Several entries selected (docs/design/sidebar.md, "Selecting several
+  // entries"): tabs and splits of the window's space, in the order the
+  // sidebar shows them. Sent whenever the selection changes; empty for none
+  // (one is no selection). Cmd+D pins or unpins them.
+  SetSelection(array<string> ids);
+  // Their native menu, at (x, y) in the page: Close, Pin or Unpin, Mute or
+  // Unmute, New Folder with them, Move to Space.
+  ShowSelectionMenu(array<string> ids, int32 x, int32 y);
+  // Closes them as CloseNode() closes each, as one step for Cmd+Z.
+  CloseNodes(array<string> ids);
+  // Moves them, in their order, to |index| among |new_parent_id|'s
+  // children, counted as MoveNode() counts it, with them in place. Each
+  // move is checked as MoveNode()'s; those that can't go stay.
+  MoveNodes(array<string> ids, string new_parent_id, uint32 index);
+
   // Drag and drop. |index| is the slot among |new_parent_id|'s current
   // children, counted with the node still in place. Invalid moves are
   // ignored. Moving a tab entry into the favorites root makes it a favorite,

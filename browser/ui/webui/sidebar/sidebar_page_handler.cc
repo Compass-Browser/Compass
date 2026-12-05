@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -80,6 +81,7 @@
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/web_contents.h"
+#include "compass/browser/sidebar/pin_toggle.h"
 #include "content/public/common/referrer.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
@@ -259,6 +261,62 @@ class NodeMenu : public ui::SimpleMenuModel,
   std::vector<std::string> space_ids_;
   ui::SimpleMenuModel devices_menu_;
   std::vector<syncer::RemoteDeviceInfo> devices_;
+};
+
+// The menu of several selected entries (docs/design/sidebar.md, "Selecting
+// several entries"). Its commands act on the entries by ID, as the page
+// sent them.
+class SelectionMenu : public ui::SimpleMenuModel,
+                      public ui::SimpleMenuModel::Delegate {
+ public:
+  SelectionMenu(base::WeakPtr<SidebarPageHandler> handler,
+                std::vector<std::string> ids)
+      : ui::SimpleMenuModel(this),
+        handler_(std::move(handler)),
+        ids_(std::move(ids)),
+        spaces_menu_(this) {}
+  SelectionMenu(const SelectionMenu&) = delete;
+  SelectionMenu& operator=(const SelectionMenu&) = delete;
+  ~SelectionMenu() override = default;
+
+  // As NodeMenu's.
+  void AddMoveToSpace(const std::vector<std::unique_ptr<SpaceModel>>& spaces,
+                      const SpaceModel& current) {
+    for (const auto& space : spaces) {
+      if (space.get() == &current) {
+        continue;
+      }
+      spaces_menu_.AddItem(
+          SidebarPageHandler::kMoveToSpaceFirst + space_ids_.size(),
+          space->name());
+      space_ids_.push_back(space->id().AsLowercaseString());
+    }
+    if (!space_ids_.empty()) {
+      AddSubMenu(
+          SidebarPageHandler::kMoveToSpace,
+          l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_MOVE_TO_SPACE),
+          &spaces_menu_);
+    }
+  }
+
+  // ui::SimpleMenuModel::Delegate:
+  void ExecuteCommand(int command_id, int event_flags) override {
+    if (!handler_) {
+      return;
+    }
+    if (command_id >= SidebarPageHandler::kMoveToSpaceFirst) {
+      handler_->MoveNodesToSpace(
+          ids_, space_ids_.at(command_id - SidebarPageHandler::kMoveToSpaceFirst));
+      return;
+    }
+    handler_->ExecuteSelectionCommand(ids_, command_id);
+  }
+
+ private:
+  const base::WeakPtr<SidebarPageHandler> handler_;
+  const std::vector<std::string> ids_;
+  ui::SimpleMenuModel spaces_menu_;
+  std::vector<std::string> space_ids_;
 };
 
 }  // namespace
@@ -510,6 +568,266 @@ void SidebarPageHandler::BackToSavedUrl(const std::string& id) {
     SpaceModel& model = GetModelOf(node);
     model.SetUrl(node, node->saved_url());
     model.SetTitle(node, node->saved_title());
+  }
+}
+
+std::vector<SidebarNode*> SidebarPageHandler::FindSelectedEntries(
+    const std::vector<std::string>& ids) {
+  std::vector<SidebarNode*> entries;
+  SpaceModel& space = space_model();
+  for (const std::string& id : ids) {
+    SidebarNode* node = FindNode(id);
+    if (!node || !space.Contains(node) || IsViewOnly(node)) {
+      continue;
+    }
+    if (node->parent() &&
+        node->parent()->type() == SidebarNode::Type::kSplit) {
+      node = node->parent();
+    }
+    if ((node->type() == SidebarNode::Type::kTab ||
+         node->type() == SidebarNode::Type::kSplit) &&
+        !std::ranges::contains(entries, node)) {
+      entries.push_back(node);
+    }
+  }
+  return entries;
+}
+
+void SidebarPageHandler::SetSelection(const std::vector<std::string>& ids) {
+  std::vector<base::Uuid> selection;
+  for (const std::string& id : ids) {
+    const base::Uuid uuid = base::Uuid::ParseLowercase(id);
+    if (uuid.is_valid()) {
+      selection.push_back(uuid);
+    }
+  }
+  features_->set_sidebar_selection(std::move(selection));
+}
+
+void SidebarPageHandler::ShowSelectionMenu(const std::vector<std::string>& ids,
+                                           int32_t x,
+                                           int32_t y) {
+  SidebarContextMenu* menu = context_menu();
+  if (!menu) {
+    return;
+  }
+  if (std::unique_ptr<ui::SimpleMenuModel> model = CreateSelectionMenu(ids)) {
+    HideHoverCard();
+    menu->Show(std::move(model), gfx::Point(x, y));
+  }
+}
+
+void SidebarPageHandler::CloseNodes(const std::vector<std::string>& ids) {
+  // By ID: closing one can dissolve a split or a folder.
+  std::vector<base::Uuid> entries;
+  for (SidebarNode* entry : FindSelectedEntries(ids)) {
+    entries.push_back(entry->id());
+  }
+  // One step for Cmd+Z, which brings them all back.
+  ClosedEntries::ScopedStep step(closed_entries());
+  for (const base::Uuid& id : entries) {
+    if (SidebarNode* node = space_model().FindById(id)) {
+      CloseSidebarEntry(*features_, node);
+    }
+  }
+}
+
+void SidebarPageHandler::MoveNodes(const std::vector<std::string>& ids,
+                                   const std::string& new_parent_id,
+                                   uint32_t index) {
+  SidebarNode* new_parent = FindNode(new_parent_id);
+  if (!new_parent || IsViewOnly(new_parent) ||
+      index > new_parent->children().size()) {
+    return;
+  }
+  const std::vector<SidebarNode*> entries = FindSelectedEntries(ids);
+  // Each goes before the first child at |index| or after that isn't
+  // moving, so they keep their order there.
+  const SidebarNode* before = nullptr;
+  for (size_t i = index; i < new_parent->children().size(); ++i) {
+    const SidebarNode* child = new_parent->children()[i].get();
+    if (!std::ranges::contains(entries, child)) {
+      before = child;
+      break;
+    }
+  }
+  const base::Uuid before_id = before ? before->id() : base::Uuid();
+  std::vector<std::string> moving;
+  for (SidebarNode* entry : entries) {
+    moving.push_back(entry->id().AsLowercaseString());
+  }
+  for (const std::string& id : moving) {
+    // Earlier moves can change the tree (a split or a tab tree giving way).
+    new_parent = FindNode(new_parent_id);
+    if (!new_parent) {
+      return;
+    }
+    const SidebarNode* anchor = nullptr;
+    if (before_id.is_valid()) {
+      for (const auto& child : new_parent->children()) {
+        if (child->id() == before_id) {
+          anchor = child.get();
+          break;
+        }
+      }
+    }
+    MoveNode(id, new_parent_id,
+             anchor ? new_parent->GetIndexOf(anchor)
+                    : new_parent->children().size());
+  }
+}
+
+std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateSelectionMenu(
+    const std::vector<std::string>& ids) {
+  const std::vector<SidebarNode*> entries = FindSelectedEntries(ids);
+  if (entries.size() < 2) {
+    return nullptr;
+  }
+  SpaceModel& space = space_model();
+  auto menu = std::make_unique<SelectionMenu>(weak_factory_.GetWeakPtr(), ids);
+  const int count = static_cast<int>(entries.size());
+
+  // Pin or Unpin; neither in incognito, which has no Pinned.
+  const bool pinned = ArePinned(space, entries);
+  if (pinned || space.has_pinned()) {
+    menu->AddItem(pinned ? kUnpin : kPin,
+                  l10n_util::GetPluralStringFUTF16(
+                      pinned ? IDS_COMPASS_SIDEBAR_MENU_UNPIN_SELECTION
+                             : IDS_COMPASS_SIDEBAR_MENU_PIN_SELECTION,
+                      count));
+  }
+  // Mute or Unmute their live tabs, panes too: Unmute when every one is
+  // muted.
+  int live = 0;
+  bool all_muted = true;
+  for (const SidebarNode* entry : entries) {
+    std::vector<const SidebarNode*> tabs;
+    if (entry->type() == SidebarNode::Type::kSplit) {
+      for (const auto& pane : entry->children()) {
+        tabs.push_back(pane.get());
+      }
+    } else {
+      tabs.push_back(entry);
+    }
+    for (const SidebarNode* tab : tabs) {
+      if (registry().GetTab(tab)) {
+        ++live;
+        all_muted = all_muted && registry().GetAudioState(tab) ==
+                                     LiveTabRegistry::AudioState::kMuted;
+      }
+    }
+  }
+  if (live) {
+    menu->AddItem(all_muted ? kUnmute : kMute,
+                  l10n_util::GetPluralStringFUTF16(
+                      all_muted ? IDS_COMPASS_SIDEBAR_MENU_UNMUTE_SELECTION
+                                : IDS_COMPASS_SIDEBAR_MENU_MUTE_SELECTION,
+                      live));
+  }
+  // A folder where the first of them is, if one can go there.
+  SidebarNode* parent = entries.front()->parent();
+  if (parent && (parent->type() == SidebarNode::Type::kRoot ||
+                 parent->type() == SidebarNode::Type::kFolder) &&
+      space.CanContain(parent, SidebarNode::Type::kFolder)) {
+    menu->AddItem(kNewFolder,
+                  l10n_util::GetPluralStringFUTF16(
+                      IDS_COMPASS_SIDEBAR_MENU_NEW_FOLDER_WITH_SELECTION,
+                      count));
+  }
+  menu->AddMoveToSpace(features_->service().space_list().spaces(), space);
+  menu->AddSeparator(ui::NORMAL_SEPARATOR);
+  menu->AddItem(kCloseTab,
+                l10n_util::GetPluralStringFUTF16(
+                    IDS_COMPASS_SIDEBAR_MENU_CLOSE_SELECTION, count));
+  return menu;
+}
+
+void SidebarPageHandler::ExecuteSelectionCommand(
+    const std::vector<std::string>& ids,
+    int command) {
+  const std::vector<SidebarNode*> entries = FindSelectedEntries(ids);
+  if (entries.empty()) {
+    return;
+  }
+  SpaceModel& space = space_model();
+  switch (command) {
+    case kCloseTab:
+      CloseNodes(ids);
+      break;
+    case kPin:
+    case kUnpin:
+      // The menu said which; it can't have changed since without the menu
+      // closing.
+      if ((command == kUnpin) == ArePinned(space, entries)) {
+        TogglePinnedAll(space, entries);
+      }
+      break;
+    case kMute:
+    case kUnmute:
+      for (const SidebarNode* entry : entries) {
+        if (entry->type() == SidebarNode::Type::kSplit) {
+          for (const auto& pane : entry->children()) {
+            SetNodeMuted(pane->id().AsLowercaseString(), command == kMute);
+          }
+        } else {
+          SetNodeMuted(entry->id().AsLowercaseString(), command == kMute);
+        }
+      }
+      break;
+    case kNewFolder: {
+      SidebarNode* parent = entries.front()->parent();
+      if (!parent ||
+          !space.CanContain(parent, SidebarNode::Type::kFolder) ||
+          (parent->type() != SidebarNode::Type::kRoot &&
+           parent->type() != SidebarNode::Type::kFolder)) {
+        break;
+      }
+      // Where the first of them is; they go in, in order, and its name
+      // shows to be typed.
+      SidebarNode* folder = space.AddFolder(
+          parent, parent->GetIndexOf(entries.front()),
+          l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER));
+      if (!folder) {
+        break;
+      }
+      const std::string folder_id = folder->id().AsLowercaseString();
+      std::vector<std::string> moving;
+      for (SidebarNode* entry : entries) {
+        moving.push_back(entry->id().AsLowercaseString());
+      }
+      for (const std::string& id : moving) {
+        SidebarNode* target = FindNode(folder_id);
+        if (!target) {
+          break;
+        }
+        MoveNode(id, folder_id, target->children().size());
+      }
+      if (FindNode(folder_id)) {
+        page_->StartRename(folder_id);
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+void SidebarPageHandler::MoveNodesToSpace(const std::vector<std::string>& ids,
+                                          const std::string& space_id) {
+  SpaceModel* target = FindSpace(space_id);
+  if (!target) {
+    return;
+  }
+  // By ID: each leaves the tree as it goes. In order: each goes to the end
+  // of its section there.
+  std::vector<base::Uuid> entries;
+  for (SidebarNode* entry : FindSelectedEntries(ids)) {
+    entries.push_back(entry->id());
+  }
+  for (const base::Uuid& id : entries) {
+    if (SidebarNode* node = space_model().FindById(id)) {
+      MoveEntryToSpace(browser_->GetProfile(), node, *target);
+    }
   }
 }
 

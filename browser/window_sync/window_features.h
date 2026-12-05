@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "base/auto_reset.h"
@@ -139,6 +140,17 @@ class WindowFeatures : public SpaceList::Observer {
   SpaceModel* preview_space();
   double preview_progress() const { return preview_progress_; }
 
+  // The entries selected in this window's sidebar (docs/design/sidebar.md,
+  // "Selecting several entries"), as its page last sent them, in its order;
+  // empty for none. Cmd+D acts on them (TogglePinActiveEntry()). Their
+  // nodes may have gone since: look them up.
+  const std::vector<base::Uuid>& sidebar_selection() const {
+    return sidebar_selection_;
+  }
+  void set_sidebar_selection(std::vector<base::Uuid> selection) {
+    sidebar_selection_ = std::move(selection);
+  }
+
   void AddObserver(Observer* observer);
   void RemoveObserver(Observer* observer);
 
@@ -188,6 +200,7 @@ class WindowFeatures : public SpaceList::Observer {
   // The empty tab the window opened on entering its space, having nothing of
   // it to show (EnterCurrentSpace()). See OnSpaceTabsArrived().
   tabs::TabHandle entered_empty_tab_;
+  std::vector<base::Uuid> sidebar_selection_;
 
   base::ObserverList<Observer> observers_;
   base::CallbackListSubscription active_tab_subscription_;

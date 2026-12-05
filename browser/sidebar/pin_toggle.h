@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_SIDEBAR_PIN_TOGGLE_H_
 #define COMPASS_BROWSER_SIDEBAR_PIN_TOGGLE_H_
 
+#include <vector>
+
 namespace compass {
 
 class SidebarNode;
@@ -17,6 +19,16 @@ class SpaceModel;
 // and Unpin do. The favorites, a space without Pinned (incognito) and moves
 // the model refuses change nothing. Returns whether |node|'s entry moved.
 bool TogglePinned(SpaceModel& space, SidebarNode* node);
+
+// Several selected entries (docs/design/sidebar.md, "Selecting several
+// entries"), by the same rules: whether every one of |nodes| (a pane
+// counting as its split) that |space| holds is pinned; false for none.
+bool ArePinned(const SpaceModel& space, const std::vector<SidebarNode*>& nodes);
+
+// Unpins them all to the top of Today, in their order, when every one is
+// pinned; else pins the others at the end of Pinned, in their order.
+// Returns whether any moved.
+bool TogglePinnedAll(SpaceModel& space, const std::vector<SidebarNode*>& nodes);
 
 }  // namespace compass
 

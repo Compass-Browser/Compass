@@ -172,6 +172,14 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void NewTab() override;
   void SetNodeMuted(const std::string& id, bool muted) override;
   void BackToSavedUrl(const std::string& id) override;
+  void SetSelection(const std::vector<std::string>& ids) override;
+  void ShowSelectionMenu(const std::vector<std::string>& ids,
+                         int32_t x,
+                         int32_t y) override;
+  void CloseNodes(const std::vector<std::string>& ids) override;
+  void MoveNodes(const std::vector<std::string>& ids,
+                 const std::string& new_parent_id,
+                 uint32_t index) override;
   void MoveNode(const std::string& id,
                 const std::string& new_parent_id,
                 uint32_t index) override;
@@ -279,6 +287,19 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // Carries out |command|, other than a move to a space or a send, on node
   // |id|.
   void ExecuteMenuCommand(const std::string& id, int command);
+  // The menu of several selected entries (docs/design/sidebar.md,
+  // "Selecting several entries"), or null when fewer than two of |ids| are
+  // still entries of the window's space. Its commands act on those still
+  // there, while this handler lives.
+  std::unique_ptr<ui::SimpleMenuModel> CreateSelectionMenu(
+      const std::vector<std::string>& ids);
+  // Carries out the selection menu's |command| (kCloseTab, kPin, kUnpin,
+  // kMute, kUnmute or kNewFolder) on |ids|.
+  void ExecuteSelectionCommand(const std::vector<std::string>& ids,
+                               int command);
+  // The selection menu's "Move to Space": |ids|, in order, to |space_id|.
+  void MoveNodesToSpace(const std::vector<std::string>& ids,
+                        const std::string& space_id);
   // Sends node |id|'s page to |device| (send tab to self,
   // docs/design/send-tab.md).
   void SendNodeToDevice(const std::string& id,
@@ -384,6 +405,11 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // The node with |id| in the window's space or the favorites, or null if
   // there is none (the page can be behind).
   SidebarNode* FindNode(const std::string& id);
+  // The entries of |ids| a selection acts on: tabs and splits of the
+  // window's space (a pane counts as its split), once each, in order, and
+  // none a viewer can't change.
+  std::vector<SidebarNode*> FindSelectedEntries(
+      const std::vector<std::string>& ids);
   // The window's profile's space with |id|, or null.
   SpaceModel* FindSpace(const std::string& id);
   // The space with |id| of any profile the switcher lists, or an empty entry.

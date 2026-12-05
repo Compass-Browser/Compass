@@ -1149,6 +1149,86 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ClickingATabActivatesIt) {
   EXPECT_TRUE(base::test::RunUntil([&] { return model->active_index() == 0; }));
 }
 
+// Cmd+click (Ctrl+click) and Shift+click select entries without showing
+// them; the browser hears of the selection, Esc ends it, and Delete closes
+// the selected entries (docs/design/sidebar.md, "Selecting several
+// entries", issue #14).
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SelectsSeveralEntries) {
+  for (int i = 0; i < 3; ++i) {
+    ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(), GURL("about:blank"),
+        WindowOpenDisposition::kNewForegroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  }
+  TabStripModel* model = browser()->tab_strip_model();
+  ASSERT_EQ(model->count(), 4);
+  const int active = model->active_index();
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_TRUE(
+      content::ExecJs(contents, content::JsReplace(kWaitForTabRows, 4)));
+  WindowFeatures* features = WindowFeatures::From(browser());
+
+  // Clicks row |i| of the list with |modifier|: 'cmd' (Ctrl off macOS) or
+  // 'shift'. Returns how many rows are selected.
+  constexpr char kClick[] = R"(
+    (async (i, modifier) => {
+      const app = document.querySelector('compass-sidebar-app');
+      const row = app.shadowRoot.querySelectorAll('#sections .tab')[i];
+      const mac = navigator.userAgent.includes('Mac OS X');
+      row.dispatchEvent(new MouseEvent('click', {
+        bubbles: true, composed: true,
+        metaKey: modifier === 'cmd' && mac,
+        ctrlKey: modifier === 'cmd' && !mac,
+        shiftKey: modifier === 'shift',
+      }));
+      await app.updateComplete;
+      return app.shadowRoot.querySelectorAll('#sections .tab[selected]').length;
+    }))";
+  // New tabs go to the top: row 0 is the active one. Cmd+click row 1:
+  // with the active one, two are selected.
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(std::string(kClick) + "($1, $2)",
+                                               1, "cmd")),
+            2);
+  // Shift+click row 3: from row 1, the last clicked, to it.
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(std::string(kClick) + "($1, $2)",
+                                               3, "shift")),
+            3);
+  EXPECT_EQ(model->active_index(), active);
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return features->sidebar_selection().size() == 3u; }));
+
+  // Esc ends it.
+  EXPECT_EQ(content::EvalJs(contents, R"(
+    (async () => {
+      const app = document.querySelector('compass-sidebar-app');
+      const row = app.shadowRoot.querySelectorAll('#sections .tab')[0];
+      row.focus();
+      row.dispatchEvent(new KeyboardEvent(
+          'keydown', {key: 'Escape', bubbles: true, composed: true}));
+      await app.updateComplete;
+      return app.shadowRoot.querySelectorAll('#sections .tab[selected]').length;
+    })())"),
+            0);
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return features->sidebar_selection().empty(); }));
+
+  // Two selected again (the active one and row 1); Delete on row 1 closes
+  // both.
+  ASSERT_EQ(content::EvalJs(contents, content::JsReplace(
+      std::string(kClick) + "($1, $2)", 1, "cmd")), 2);
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    (() => {
+      const app = document.querySelector('compass-sidebar-app');
+      const row = app.shadowRoot.querySelectorAll('#sections .tab')[1];
+      row.focus();
+      row.dispatchEvent(new KeyboardEvent(
+          'keydown', {key: 'Delete', bubbles: true, composed: true}));
+    })())"));
+  EXPECT_TRUE(base::test::RunUntil([&] { return model->count() == 2; }));
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
                        NewTabButtonOpensTheCommandBar) {
   content::WebContents* contents = sidebar_contents();

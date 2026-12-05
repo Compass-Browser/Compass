@@ -18,6 +18,7 @@ ${this.isTab_() ? html`
       aria-expanded="${this.getTreeExpanded_() ?? nothing}"
       aria-selected="${this.isActive_(this.node!)}"
       ?active="${this.isActive_(this.node!)}" ?unloaded="${!this.node!.live}"
+      ?selected="${this.isSelected_(this.node!)}"
       ?claude="${this.node!.claude}" ?unseen="${this.node!.unseen}"
       title="${this.getFullTitle_(this.node!)}" @click="${this.onTabClick_}"
       @dblclick="${this.onTabDblclick_}" @mousedown="${this.onTabMousedown_}"
@@ -77,6 +78,7 @@ ${this.isTab_() ? html`
   </div>` : nothing}
 ${this.isSplit_() ? html`
   <div class="split row" draggable="true" data-node-id="${this.node!.id}"
+      ?selected="${this.isSelected_(this.node!)}"
       data-drag-id="${this.tree?.id ?? nothing}">
     ${this.hasTreeChildren_() ? html`
       <button class="tree-toggle" tabindex="-1" aria-hidden="true"
@@ -127,14 +129,14 @@ ${this.isSplit_() ? html`
   </div>` : nothing}
 ${this.isTabTree_() ? html`
   <compass-sidebar-node .node="${this.getTreeHead_()}" .tree="${this.node}"
-      .activeId="${this.activeId}" .profileId="${this.profileId}"
+      .activeId="${this.activeId}" .selectedIds="${this.selectedIds}" .profileId="${this.profileId}"
       .pinned="${this.pinned}">
   </compass-sidebar-node>
   ${!this.isCollapsed_() ? html`
     <div class="folder-children tree-children" role="group">
       ${repeat(this.getChildren_().slice(1), (child: Node) => child.id,
                (child: Node) => html`
-        <compass-sidebar-node .node="${child}" .activeId="${this.activeId}"
+        <compass-sidebar-node .node="${child}" .activeId="${this.activeId}" .selectedIds="${this.selectedIds}"
             .profileId="${this.profileId}" .pinned="${this.pinned}">
         </compass-sidebar-node>`)}
     </div>` : nothing}` : nothing}
@@ -186,7 +188,7 @@ ${this.isFolder_() ? html`
     <div class="folder-children" role="group">
       ${repeat(this.getChildren_(), (child: Node) => child.id,
                (child: Node) => html`
-        <compass-sidebar-node .node="${child}" .activeId="${this.activeId}"
+        <compass-sidebar-node .node="${child}" .activeId="${this.activeId}" .selectedIds="${this.selectedIds}"
             .profileId="${this.profileId}" .pinned="${this.pinned}">
         </compass-sidebar-node>`)}
     </div>` : nothing}` : nothing}

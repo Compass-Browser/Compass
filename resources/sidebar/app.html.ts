@@ -72,7 +72,8 @@ export function getHtml(this: CompassSidebarAppElement) {
         @dragstart="${this.onDragstart_}"
         @dragover="${this.onDragover_}" @dragleave="${this.onDragleave_}"
         @drop="${this.onDrop_}" @dragend="${this.onDragend_}"
-        @folder-toggle="${this.onFolderToggle_}">
+        @folder-toggle="${this.onFolderToggle_}"
+        @tab-click="${this.onTabClick_}">
       ${this.roomNotices_.map((notice: RoomNotice) => html`
         <div class="room-notice" role="status">
           <span>${notice.text}</span>
@@ -117,7 +118,7 @@ export function getHtml(this: CompassSidebarAppElement) {
             </div>` : nothing}
           ${repeat(this.getPinned_(), (node: Node) => node.id,
                    (node: Node) => html`
-            <compass-sidebar-node .node="${node}" .activeId="${this.activeId_}"
+            <compass-sidebar-node .node="${node}" .activeId="${this.activeId_}" .selectedIds="${this.selectedIds_}"
                 .profileId="${this.getProfileId_()}" pinned>
             </compass-sidebar-node>`)}
         </div>
@@ -159,7 +160,7 @@ export function getHtml(this: CompassSidebarAppElement) {
           ?dragging="${this.dragActive_ || this.linkDragging_}">
         ${repeat(this.getToday_(), (node: Node) => node.id,
                  (node: Node) => html`
-          <compass-sidebar-node .node="${node}" .activeId="${this.activeId_}"
+          <compass-sidebar-node .node="${node}" .activeId="${this.activeId_}" .selectedIds="${this.selectedIds_}"
               .profileId="${this.getProfileId_()}">
           </compass-sidebar-node>`)}
       </div>

@@ -11,6 +11,9 @@ import {getHtml} from './node.html.js';
 import type {LiveFolderState, Node} from './sidebar.mojom-webui.js';
 import {AudioState, NodeType} from './sidebar.mojom-webui.js';
 
+// Cmd selects on macOS, Ctrl elsewhere (as the settings window's keys).
+const IS_MAC = navigator.userAgent.includes('Mac OS X');
+
 // A node with its live folder's state, which comes apart from the tree
 // (Page.LiveFolderStateChanged()).
 export type LiveNode = Node&{liveState?: LiveFolderState};
@@ -51,6 +54,9 @@ export class CompassSidebarNodeElement extends CrLitElement {
       // re-renders its children.
       node: {type: Object, hasChanged: () => true},
       activeId: {type: String},
+      // The entries selected together (docs/design/sidebar.md, "Selecting
+      // several entries"): tabs and splits. A new set at each change.
+      selectedIds: {type: Object},
       // Whose icons the entries show: the tree's profile.
       profileId: {type: String},
       // In the Pinned section, where × on an unloaded entry asks for a
@@ -67,6 +73,7 @@ export class CompassSidebarNodeElement extends CrLitElement {
 
   accessor node: Node|null = null;
   accessor activeId: string|null = null;
+  accessor selectedIds: Set<string> = new Set();
   accessor profileId: string|null = null;
   accessor pinned: boolean = false;
   accessor tree: Node|null = null;
@@ -241,8 +248,22 @@ export class CompassSidebarNodeElement extends CrLitElement {
     return (e.currentTarget as HTMLElement).dataset['nodeId']!;
   }
 
-  protected onTabClick_(e: Event) {
-    SidebarBrowserProxy.getInstance().handler.activateNode(this.getNodeId_(e));
+  // A click shows the tab. With Shift (a range) or Cmd (Ctrl on Windows and
+  // Linux; on macOS Ctrl+click is the context menu) it only selects: the app
+  // keeps the selection (docs/design/sidebar.md, "Selecting several
+  // entries").
+  protected onTabClick_(e: MouseEvent) {
+    const toggle = IS_MAC ? e.metaKey : e.ctrlKey;
+    this.fire('tab-click', {
+      id: this.getNodeId_(e),
+      range: e.shiftKey,
+      toggle,
+    });
+  }
+
+  // Whether |node| (a tab or split row) is selected.
+  protected isSelected_(node: Node): boolean {
+    return this.selectedIds.has(node.id);
   }
 
   // This node, or one of its panes.

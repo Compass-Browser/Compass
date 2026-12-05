@@ -654,6 +654,24 @@
   <message name="IDS_COMPASS_SIDEBAR_MENU_MUTE_TAB" desc="Sidebar context menu of a tab.">
     Mute Tab
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_CLOSE_SELECTION" desc="Sidebar context menu of several selected tabs: close them all. COUNT is how many.">
+    {COUNT, plural, =1 {Close Tab} other {Close # Tabs}}
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_PIN_SELECTION" desc="Sidebar context menu of several selected tabs: move them into the Pinned section. COUNT is how many are selected.">
+    {COUNT, plural, =1 {Pin Tab} other {Pin # Tabs}}
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_UNPIN_SELECTION" desc="Sidebar context menu of several selected pinned tabs: move them out of the Pinned section. COUNT is how many.">
+    {COUNT, plural, =1 {Unpin Tab} other {Unpin # Tabs}}
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_MUTE_SELECTION" desc="Sidebar context menu of several selected tabs: mute the open ones. COUNT is how many open tabs.">
+    {COUNT, plural, =1 {Mute Tab} other {Mute # Tabs}}
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_UNMUTE_SELECTION" desc="Sidebar context menu of several selected tabs, all muted: unmute them. COUNT is how many open tabs.">
+    {COUNT, plural, =1 {Unmute Tab} other {Unmute # Tabs}}
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_NEW_FOLDER_WITH_SELECTION" desc="Sidebar context menu of several selected tabs: make a new folder and put them in it. COUNT is how many.">
+    {COUNT, plural, =1 {New Folder with Tab} other {New Folder with # Tabs}}
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_ADD_TO_FAVORITES" desc="Sidebar context menu of a tab: add it to the favorites at the top of the sidebar.">
     Add to Favorites
   </message>

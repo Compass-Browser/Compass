@@ -47,6 +47,7 @@
 <translation id="1197088940767939838">Arancione</translation>
 <translation id="1198999884271776907">L’AI conserva brevi informazioni su di te, ad esempio come preferisci le risposte, e inizia ogni nuova chat con queste. Si sincronizzano con i tuoi spazi, con crittografia end-to-end. Se l’opzione è disattivata, l’AI non le vede né le salva; ciò che è già salvato resta finché non lo elimini.</translation>
 <translation id="1201402288615127009">Successivo</translation>
+<translation id="1210451196277016291">{COUNT, plural, =1 {Nuova cartella con la scheda} other {Nuova cartella con # schede}}</translation>
 <translation id="1213901923716093606">Gli elenchi vengono scaricati dai rispettivi autori e aggiornati una volta al giorno. Gli scriptlet e alcune regole di uBlock Origin non sono supportati.</translation>
 <translation id="1218019973480401406">Filtra le lingue</translation>
 <translation id="1224146699641109893">Disattivato per questo sito</translation>
@@ -67,6 +68,7 @@
 <translation id="1292919151316420943">Ricarica senza cache</translation>
 <translation id="1293556467332435079">File</translation>
 <translation id="1295235505933609087">Un aggiornamento è pronto</translation>
+<translation id="1296723140051471788">{COUNT, plural, =1 {Fissa scheda} other {Fissa # schede}}</translation>
 <translation id="129845968345750954">Test di un’anteprima della scheda</translation>
 <translation id="1299655714621448778">Chiudi vista divisa</translation>
 <translation id="1307336627087462543">Viaggi e luoghi</translation>
@@ -548,6 +550,7 @@
 <translation id="3548542983669789793">Codice di recupero</translation>
 <translation id="3551320343578183772">Chiudi scheda</translation>
 <translation id="3554812199404765922">Sposta <ph name="SPACE_NAME"/> giù</translation>
+<translation id="3560029392810655872">{COUNT, plural, =1 {Riattiva audio scheda} other {Riattiva audio di # schede}}</translation>
 <translation id="3560187641999143775">Clic</translation>
 <translation id="356290932628326579">Porta i tuoi profili Arc in Compass: resti connesso ai tuoi siti e porti con te cronologia, password, estensioni e impostazioni, insieme a spazi, schede fissate e preferiti.</translation>
 <translation id="3566375799645232616">Password e passkey salvate</translation>
@@ -1167,6 +1170,7 @@
 <translation id="6548209003687047079">Usa questa pagina come URL preferito</translation>
 <translation id="655062862107011622">Home</translation>
 <translation id="655076518506207057">Apri in <ph name="SPACE_NAME"/></translation>
+<translation id="6551322000118402341">{COUNT, plural, =1 {Rimuovi scheda dalle fissate} other {Rimuovi # schede dalle fissate}}</translation>
 <translation id="6551597152445865876">Tieni premuto Ctrl per vedere le schede in anteprima; premi di nuovo Tab per andare più indietro. Se disattivata, Ctrl+Tab scende lungo la barra laterale.</translation>
 <translation id="6556866813142980365">Ripeti</translation>
 <translation id="6557675638803015305">Conferma sull’altro dispositivo.</translation>
@@ -1321,6 +1325,7 @@
 <translation id="7233885569012610139">{COUNT, plural, =1 {Impossibile importare un profilo. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.} other {Impossibile importare # profili. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.}}</translation>
 <translation id="72393384879519786">Intestazione</translation>
 <translation id="7240392505102507087">Colore sfumatura <ph name="NUMBER"/></translation>
+<translation id="7242649388558077792">{COUNT, plural, =1 {Chiudi scheda} other {Chiudi # schede}}</translation>
 <translation id="7268243244514377721">Il server ha rifiutato questo dispositivo.</translation>
 <translation id="7275274450247495401">Per tutti i profili su questo dispositivo.</translation>
 <translation id="728175971438949689">Usa la memoria</translation>
@@ -1684,6 +1689,7 @@
 <translation id="8925161336885365847">Fai domande sulla pagina in cui ti trovi o su qualsiasi altra cosa.</translation>
 <translation id="8926389886865778422">Non chiedere più</translation>
 <translation id="8946542003033106993">Legge le pagine su <ph name="HOSTS"/> per mostrare le novità quando passi il puntatore sulle loro schede. Funziona separato dalla pagina e non può inviare altrove ciò che legge.</translation>
+<translation id="8950138573749474912">{COUNT, plural, =1 {Disattiva audio scheda} other {Disattiva audio di # schede}}</translation>
 <translation id="8957762313041272117">Sottotitoli in tempo reale</translation>
 <translation id="8960368101973517544">Rimuovi dall’archivio</translation>
 <translation id="8963580025412941296">Il ricaricamento ignora la cache; la barra DevTools è visibile</translation>
