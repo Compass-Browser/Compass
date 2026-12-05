@@ -1,5 +1,4 @@
-Le novità dopo un aggiornamento.
+Fissa con ⌘D.
 
-- Dopo un aggiornamento di Compass, la barra laterale lo segnala con il riquadro "Compass aggiornato". Novità mostra cosa è cambiato dalla versione che avevi: le novità principali in riquadri, le versioni intermedie e un link al registro completo delle modifiche (si apre in Compass).
-- Da questa versione Compass tiene traccia della tua versione, quindi il riquadro compare dal prossimo aggiornamento. Impostazioni › Novità mostra la pagina in qualsiasi momento.
-- Segnalaci se il riquadro non compare dopo il prossimo aggiornamento o se la pagina non si carica.
+- Con una tastiera fisica (iPad, o un iPhone con una tastiera), ⌘D fissa la scheda mostrata o la rimuove dalle fissate, come sul desktop. Tieni premuto ⌘ per vederla nel menu Schede come Fissa scheda o Non fissare la scheda. Una vista divisa viene fissata intera.
+- Segnalaci se ⌘D non fa nulla o se un sito la usa al suo posto.

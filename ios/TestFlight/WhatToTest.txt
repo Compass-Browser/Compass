@@ -1,5 +1,4 @@
-What's New after an update.
+Pin with ⌘D.
 
-- After Compass updates, the sidebar says so with a "Compass updated" card. What's New opens what changed since the version you had: the highlights as cards, the releases in between, and a link to the full changelog (it opens in Compass).
-- This build starts keeping track of your version, so the card first shows after the next update. Settings › What's New shows the page any time.
-- Please tell us if the card doesn't show after the next update, or the page doesn't load.
+- With a hardware keyboard (iPad, or an iPhone with one), ⌘D pins the shown tab, or unpins it, as on the desktop. Hold ⌘ to see it in the Tabs menu as Pin Tab or Unpin Tab. A split pins whole.
+- Please tell us if ⌘D does nothing, or a site takes it instead.
