@@ -1,0 +1,35 @@
+diff --git a/media/base/key_systems_impl.cc b/media/base/key_systems_impl.cc
+index a26328f865b21190335aeec5503f045ffdb7a96d..81ab2980a6a69a382665c6121d3ef8f520109c3c 100644
+--- a/media/base/key_systems_impl.cc
++++ b/media/base/key_systems_impl.cc
+@@ -405,6 +405,16 @@ const KeySystemInfo* KeySystemsImpl::GetKeySystemInfo(
+     }
+   }
+ 
++  // Compass: a name that's neither a key system's base name nor below it,
++  // but that the key system takes as its own: PlayReady's legacy
++  // "com.microsoft.playready", the parent of its base name
++  // "com.microsoft.playready.recommendation" (docs/design/playready.md).
++  for (const auto& key_system_info : key_system_info_vector_) {
++    if (key_system_info->IsSupportedKeySystem(key_system)) {
++      return key_system_info.get();
++    }
++  }
++
+   return nullptr;
+ }
+ 
+@@ -414,8 +424,12 @@ bool KeySystemsImpl::IsKeySystemPending(const std::string& key_system) const {
+   // "...playready.recommendation.3000") must match against their pending base
+   // key system.
+   for (const auto& pending_key_system : pending_key_systems_) {
++    // Compass: and a parent of one, such as PlayReady's legacy
++    // "com.microsoft.playready", which GetKeySystemInfo() lets through once
++    // the key system is there; until then it waits like the others.
+     if (key_system == pending_key_system ||
+-        IsSubKeySystemOf(key_system, pending_key_system)) {
++        IsSubKeySystemOf(key_system, pending_key_system) ||
++        IsSubKeySystemOf(pending_key_system, key_system)) {
+       return true;
+     }
+   }

@@ -1,8 +1,8 @@
 diff --git a/components/cdm/common/playready_cdm_common.h b/components/cdm/common/playready_cdm_common.h
-index 77c22f1d62f367bb8a70c5a4cde25c0c01dca149..0f270f57d59ea5519ccdef0f3f4af9894a269929 100644
+index 77c22f1d62f367bb8a70c5a4cde25c0c01dca149..e8ace36e77822e24cbff698ca8d8b35c545ae5c4 100644
 --- a/components/cdm/common/playready_cdm_common.h
 +++ b/components/cdm/common/playready_cdm_common.h
-@@ -32,19 +32,30 @@ inline constexpr media::CdmType kPlayReadyCdmType{0xCAF6576F591C4162ull,
+@@ -32,19 +32,41 @@ inline constexpr media::CdmType kPlayReadyCdmType{0xCAF6576F591C4162ull,
  // level to be specified. This always represents hardware secure (security
  // level 3000). If a robustness of "3000" is specified with this key system
  // string then it is ignored.
@@ -10,24 +10,35 @@ index 77c22f1d62f367bb8a70c5a4cde25c0c01dca149..0f270f57d59ea5519ccdef0f3f4af989
 +// Compass: software secure (SL2000) is supported too, through the same OS
 +// CDM: "com.microsoft.playready.recommendation" with no robustness or "2000",
 +// and "com.microsoft.playready.recommendation.2000" (docs/design/playready.md).
++// "com.microsoft.playready", Edge's legacy name, is the default key system
++// under another name (KeySystemsImpl::GetKeySystemInfo() lets it through).
  inline constexpr char kPlayReadyKeySystemRecommendationDefault[] =
      "com.microsoft.playready.recommendation";
  inline constexpr char kPlayReadyKeySystemRecommendationHwSecure[] =
      "com.microsoft.playready.recommendation.3000";
 +inline constexpr char kPlayReadyKeySystemRecommendationSwSecure[] =
 +    "com.microsoft.playready.recommendation.2000";
++
++inline constexpr char kPlayReadyKeySystemLegacy[] = "com.microsoft.playready";
  
 -inline constexpr std::array<const char*, 2> kPlayReadyKeySystems = {
-+inline constexpr std::array<const char*, 3> kPlayReadyKeySystems = {
++inline constexpr std::array<const char*, 4> kPlayReadyKeySystems = {
      kPlayReadyKeySystemRecommendationDefault,
 -    kPlayReadyKeySystemRecommendationHwSecure};
 +    kPlayReadyKeySystemRecommendationHwSecure,
-+    kPlayReadyKeySystemRecommendationSwSecure};
++    kPlayReadyKeySystemRecommendationSwSecure, kPlayReadyKeySystemLegacy};
  
  inline bool IsPlayReadyHwSecureKeySystem(const std::string& key_system) {
    return key_system == kPlayReadyKeySystemRecommendationHwSecure;
  }
  
++// The default key system, or (Compass) its legacy name: robustness picks
++// the security level.
++inline bool IsPlayReadyDefaultKeySystem(const std::string& key_system) {
++  return key_system == kPlayReadyKeySystemRecommendationDefault ||
++         key_system == kPlayReadyKeySystemLegacy;
++}
++
 +inline bool IsPlayReadySwSecureKeySystem(const std::string& key_system) {
 +  return key_system == kPlayReadyKeySystemRecommendationSwSecure;
 +}

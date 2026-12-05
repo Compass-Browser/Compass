@@ -29,6 +29,15 @@ Widevine (docs/design/widevine.md), as Edge and Chrome do.
 - Software-secure PlayReady (SL2000), which upstream doesn't register (see
   "Software secure" below): `com.microsoft.playready.recommendation.2000`,
   and `com.microsoft.playready.recommendation` with no robustness or `2000`.
+- `com.microsoft.playready`, Edge's legacy name, as the default key system:
+  robustness `3000` is SL3000, `2000` or none SL2000. Chromium only looks
+  up a requested name that is a key system's base name or below it, and
+  this one is the parent of PlayReady's base name, so
+  `KeySystemsImpl::GetKeySystemInfo()` (`media/base/key_systems_impl.cc`)
+  also asks each key system whether it takes the name as its own.
+  While PlayReady's capability is still being found at startup, the name
+  waits like the others (`IsKeySystemPending()` counts a parent of a pending
+  key system), instead of being refused.
 - Only on Windows 11, with a GPU and driver that support Media Foundation
   encrypted playback (`media::SupportMediaFoundationEncryptedPlayback()`).
   On anything else the key system isn't registered, and sites fall back to

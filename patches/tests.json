@@ -1189,6 +1189,11 @@
     "gap": "Add a WebKitUrlPlayerBrowserTest case: requestMediaKeySystemAccess('com.apple.fps') with initDataTypes ['sinf'] and ['skd'] keeps them in the configuration."
   },
   "patches/media-base-eme_constants.h.patch": "build",
+  "patches/media-base-key_systems_impl.cc.patch": {
+    "tests": [
+      "PresentAsEdgeBrowserTest.LegacyPlayReadyName"
+    ]
+  },
   "patches/media-base-pipeline_impl.cc.patch": {
     "tests": [
       "WebKitUrlPlayerBrowserTest.PlaysWithAPicture"

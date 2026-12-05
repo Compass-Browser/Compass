@@ -154,5 +154,29 @@ IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, MSMediaKeysOnEdgePages) {
   EXPECT_EQ(content::EvalJs(web_contents(), "'MSMediaKeys' in window"), false);
 }
 
+// Edge's legacy PlayReady name, com.microsoft.playready, gets what the
+// default key system gets, at each robustness: PlayReady where this machine
+// has it, NotSupportedError where it doesn't (media/base/key_systems_impl.cc
+// patch).
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, LegacyPlayReadyName) {
+  Open(kListed);
+  auto access = [&](const std::string& key_system,
+                    const std::string& robustness) {
+    return content::EvalJs(
+               web_contents(),
+               "navigator.requestMediaKeySystemAccess('" + key_system +
+                   R"(', [{initDataTypes: ['cenc'], videoCapabilities: [{
+                       contentType: 'video/mp4; codecs="avc1.640028"',
+                       robustness: ')" +
+                   robustness + R"('}]}]).then(() => 'ok', e => e.name))")
+        .ExtractString();
+  };
+  for (const char* robustness : {"", "2000", "3000"}) {
+    EXPECT_EQ(access("com.microsoft.playready", robustness),
+              access("com.microsoft.playready.recommendation", robustness))
+        << "robustness '" << robustness << "'";
+  }
+}
+
 }  // namespace
 }  // namespace compass::webkit
