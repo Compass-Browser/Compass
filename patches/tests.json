@@ -739,6 +739,11 @@
       "SidebarHeaderBrowserTest.ContentSettingIconsInThePill"
     ]
   },
+  "patches/chrome-browser-ui-views-omnibox-omnibox_view_views.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ShowToolbar"
+    ]
+  },
   "patches/chrome-browser-ui-views-overlay-BUILD.gn.patch": "build",
   "patches/chrome-browser-ui-views-overlay-back_to_tab_button.cc.patch": {
     "gap": "Extend CompassAutoPipBrowserTest.PipStyle to expect the back-to-tab button 32 DIP tall."
@@ -1037,6 +1042,11 @@
   "patches/components-os_crypt-common-keychain_password_mac.mm.patch": {
     "tests": [
       "CompassSafeStorageTest.*"
+    ]
+  },
+  "patches/components-remote_cocoa-app_shim-browser_native_widget_window_mac.mm.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.ToolbarSpansTheCard"
     ]
   },
   "patches/components-resources-default_100_percent-chromium-favicon_product.png.patch": "build",
