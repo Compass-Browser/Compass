@@ -385,7 +385,7 @@ export class CompassSidebarAppElement extends CrLitElement {
               this.editLiveFolder_(
                   parentId, folderId, this.getRow_((folderId ?? parentId)!))),
       router.activeNodeChanged.addListener(
-          (id: string|null) => this.activeId_ = id),
+          (id: string|null) => this.onActiveNodeChanged_(id)),
       router.setNowPlaying.addListener(
           (items: NowPlaying[]) => this.nowPlaying_ = items),
       router.setUpdateReady.addListener(
@@ -1096,6 +1096,65 @@ export class CompassSidebarAppElement extends CrLitElement {
 
   private getSections_(): HTMLElement {
     return this.shadowRoot.querySelector<HTMLElement>('#sections')!;
+  }
+
+  // A tab opened or switched to off the list's edges, a new tab most of all,
+  // scrolls into sight. After the frame's FLIP has measured where the rows
+  // went, so the scroll doesn't play as every row gliding.
+  private onActiveNodeChanged_(id: string|null) {
+    if (id === this.activeId_) {
+      return;
+    }
+    this.activeId_ = id;
+    if (!id) {
+      return;
+    }
+    this.updateComplete.then(() => requestAnimationFrame(() => {
+      if (this.activeId_ === id && !this.slide_ && !this.swipe_ &&
+          !this.pendingScroll_) {
+        this.revealRow_(id);
+      }
+    }));
+  }
+
+  // Scrolls the entries just enough to show |id|'s row, if it's among them.
+  private revealRow_(id: string) {
+    const sections = this.getSections_();
+    const row = sections.querySelector<HTMLElement>(
+        `.tab[data-node-id="${id}"], .folder-row[data-node-id="${id}"]`);
+    if (!row) {
+      return;
+    }
+    const rect = row.getBoundingClientRect();
+    if (rect.height === 0) {
+      return;
+    }
+    // Where the row ends up, not where its fade-in or glide (FLIP) has it
+    // this frame.
+    let shift = 0;
+    for (let el: HTMLElement|null = row; el && el !== sections;
+         el = el.parentElement) {
+      const transform = getComputedStyle(el).transform;
+      if (transform !== 'none') {
+        shift += new DOMMatrixReadOnly(transform).m42;
+      }
+    }
+    const top = rect.top - shift;
+    const bottom = rect.bottom - shift;
+    const view = sections.getBoundingClientRect();
+    let delta = 0;
+    if (top < view.top) {
+      delta = top - view.top;
+    } else if (bottom > view.bottom) {
+      delta = Math.min(bottom - view.bottom, top - view.top);
+    }
+    if (Math.abs(delta) < 1) {
+      return;
+    }
+    sections.scrollBy({
+      top: delta,
+      behavior: this.motionAllowed_() ? 'smooth' : 'instant',
+    });
   }
 
   // Tabbing into the sidebar lands on the active entry. While a row or a

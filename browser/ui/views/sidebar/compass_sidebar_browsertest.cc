@@ -378,6 +378,65 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SpacesKeepTheirScroll) {
             base::ListValue().Append("Home").Append(300).Append(0));
 }
 
+// A new tab opened below the list's edge scrolls into sight.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NewTabScrollsIntoSight) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  for (int i = 0; i < 60; ++i) {
+    model.AddTab(model.pinned_root(), model.pinned_root()->children().size(),
+                 GURL("https://pinned" + base::NumberToString(i) + ".test/"),
+                 u"Pinned " + base::NumberToString16(i));
+  }
+  content::WebContents* contents = sidebar_contents();
+  // Whether the row with |title| is within the entries' view, once the list
+  // has 60 pinned rows and that row; false if it doesn't show up in 5s.
+  constexpr char kInSight[] = R"(
+    (async (title) => {
+      const app = document.querySelector('compass-sidebar-app');
+      const r = app.shadowRoot;
+      const sections = r.querySelector('#sections');
+      const row = () => Array.from(r.querySelectorAll('#today .tab'))
+          .find(tab => tab.textContent.includes(title));
+      const inSight = () => {
+        const view = sections.getBoundingClientRect();
+        const rect = row().getBoundingClientRect();
+        return rect.top >= view.top - 1 && rect.bottom <= view.bottom + 1;
+      };
+      const end = performance.now() + 5000;
+      while (r.querySelectorAll('#pinned .tab').length !== 60 || !row() ||
+             !inSight()) {
+        if (row() && performance.now() > end) {
+          return false;
+        }
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      return true;
+    })($1))";
+  // The first tab's row starts below the pinned ones, out of sight.
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    (async () => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      while (r.querySelectorAll('#pinned .tab').length !== 60) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      r.querySelector('#sections').scrollTop = 0;
+    })())"));
+  EXPECT_EQ(content::EvalJs(contents, R"(
+    (() => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      const sections = r.querySelector('#sections');
+      return r.querySelector('#today').getBoundingClientRect().top >
+          sections.getBoundingClientRect().bottom;
+    })())"),
+            true);
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("data:text/html,<title>Brand new</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  EXPECT_EQ(content::EvalJs(contents, content::JsReplace(kInSight, "Brand new")),
+            true);
+}
+
 // An empty Today takes no room: New Tab sits right under its header. It left
 // a blank gap there, a drop zone that only matters while something is
 // dragged, when it comes back.
