@@ -69,6 +69,11 @@ handed to the CDM differs: none instead of `3000`
   `key_system_support_update.cc`: the software-secure codecs and encryption
   schemes, and the robustness rules above.
 
+- Sessions: temporary and persistent-license, at both levels: the OS CDM
+  makes persistent-license sessions, and Disney+'s player asks for them on
+  its PlayReady path. Loading a stored session (`load()`) isn't implemented
+  (`MediaFoundationCdm::LoadSession`), and rejects with NotSupportedError.
+
 ## Limits
 
 - Sites pick the DRM system. Most ask for Widevine first. Some use PlayReady

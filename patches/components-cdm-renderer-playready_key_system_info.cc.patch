@@ -1,5 +1,5 @@
 diff --git a/components/cdm/renderer/playready_key_system_info.cc b/components/cdm/renderer/playready_key_system_info.cc
-index 4a81fe43b6c38ec4581d46941c169fadbddc4ec7..f31ee67fd427b4becaca5f9353df7da122be4100 100644
+index 4a81fe43b6c38ec4581d46941c169fadbddc4ec7..dacfbdb43ff078b60e1476032d61f3ad64e2dde1 100644
 --- a/components/cdm/renderer/playready_key_system_info.cc
 +++ b/components/cdm/renderer/playready_key_system_info.cc
 @@ -23,9 +23,13 @@ using media::SupportedCodecs;
@@ -53,7 +53,7 @@ index 4a81fe43b6c38ec4581d46941c169fadbddc4ec7..f31ee67fd427b4becaca5f9353df7da1
  }
  
  SupportedCodecs PlayReadyKeySystemInfo::GetSupportedHwSecureCodecs() const {
-@@ -106,7 +119,16 @@ EmeConfig::Rule PlayReadyKeySystemInfo::GetRobustnessConfigRule(
+@@ -106,13 +119,26 @@ EmeConfig::Rule PlayReadyKeySystemInfo::GetRobustnessConfigRule(
      return EmeConfig{.hw_secure_codecs = EmeConfigRuleState::kRequired};
    }
  
@@ -71,3 +71,14 @@ index 4a81fe43b6c38ec4581d46941c169fadbddc4ec7..f31ee67fd427b4becaca5f9353df7da1
    return EmeConfig::UnsupportedRule();
  }
  
+ EmeConfig::Rule PlayReadyKeySystemInfo::GetPersistentLicenseSessionSupport()
+     const {
+-  return EmeConfig::UnsupportedRule();
++  // Compass: the OS CDM makes persistent-license sessions at both levels
++  // (the Media Foundation service reports them); persistent state, which
++  // they need, is always on. Loading a stored session isn't implemented
++  // (MediaFoundationCdm::LoadSession).
++  return EmeConfig::SupportedRule();
+ }
+ 
+ EmeFeatureSupport PlayReadyKeySystemInfo::GetPersistentStateSupport() const {

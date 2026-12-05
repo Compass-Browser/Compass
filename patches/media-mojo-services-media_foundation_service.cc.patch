@@ -1,5 +1,5 @@
 diff --git a/media/mojo/services/media_foundation_service.cc b/media/mojo/services/media_foundation_service.cc
-index 3257f7fa407baec99d6bc1d27532f5ce1e9e383b..556ef4be04157b67b092520e733ffb2a9e7537b7 100644
+index 3257f7fa407baec99d6bc1d27532f5ce1e9e383b..a310ac37394e51c4026d85c95f1e97fdf69a6003 100644
 --- a/media/mojo/services/media_foundation_service.cc
 +++ b/media/mojo/services/media_foundation_service.cc
 @@ -68,6 +68,10 @@ const char kDolbyVisionSupportUmaPrefix[] =
@@ -29,7 +29,18 @@ index 3257f7fa407baec99d6bc1d27532f5ce1e9e383b..556ef4be04157b67b092520e733ffb2a
    bool supported = is_supported_or_error.value_or(false);
    // The above function may take seconds to run. Report UMA to understand the
    // actual performance impact. Report UMA only for success cases.
-@@ -616,14 +624,17 @@ void MediaFoundationService::IsKeySystemSupported(
+@@ -540,6 +548,10 @@ CdmCapabilityOrStatus GetCdmCapability(
+   // IsTypeSupported does not support session type yet. So just use temporary
+   // session which is required by EME spec.
+   capability.session_types.insert(CdmSessionType::kTemporary);
++  // Compass: the OS PlayReady CDM makes persistent-license sessions too
++  // (MF_MEDIAKEYSESSION_TYPE_PERSISTENT_LICENSE), and players such as
++  // Disney+'s ask for them before they take PlayReady.
++  capability.session_types.insert(CdmSessionType::kPersistentLicense);
+ 
+   auto uma_name = "Media.EME.MediaFoundationService." +
+                   GetKeySystemNameForUMA(key_system, is_hw_secure) +
+@@ -616,14 +628,17 @@ void MediaFoundationService::IsKeySystemSupported(
      return;
    }
  
