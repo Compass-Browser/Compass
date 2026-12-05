@@ -132,5 +132,27 @@ IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, WidevineBesidePlayReady) {
             "ok");
 }
 
+// Edge's pages have Edge's legacy window.MSMediaKeys (edge_page.js), which
+// Netflix asks before it picks PlayReady: its statics answer, Widevine is
+// never a yes, and Dolby Vision never "probably". Other pages don't have it.
+IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, MSMediaKeysOnEdgePages) {
+  Open(kListed);
+  EXPECT_EQ(content::EvalJs(web_contents(), R"(
+      typeof MSMediaKeys.isTypeSupported + ' ' +
+      typeof MSMediaKeys.isTypeSupportedWithFeatures)"),
+            "function function");
+  EXPECT_EQ(content::EvalJs(web_contents(),
+                            "MSMediaKeys.isTypeSupported('com.widevine.alpha',"
+                            " 'video/mp4; codecs=\"avc1.640028\"')"),
+            false);
+  EXPECT_EQ(content::EvalJs(web_contents(), R"(
+      MSMediaKeys.isTypeSupportedWithFeatures(
+          'com.microsoft.playready.recommendation.3000',
+          'video/mp4;codecs="hvc1,mp4a";features="ext-profile=dvhe.05"'))"),
+            "");
+  Open(kOther);
+  EXPECT_EQ(content::EvalJs(web_contents(), "'MSMediaKeys' in window"), false);
+}
+
 }  // namespace
 }  // namespace compass::webkit

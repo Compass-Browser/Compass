@@ -1,0 +1,54 @@
+diff --git a/media/mojo/services/media_foundation_service.cc b/media/mojo/services/media_foundation_service.cc
+index 3257f7fa407baec99d6bc1d27532f5ce1e9e383b..556ef4be04157b67b092520e733ffb2a9e7537b7 100644
+--- a/media/mojo/services/media_foundation_service.cc
++++ b/media/mojo/services/media_foundation_service.cc
+@@ -68,6 +68,10 @@ const char kDolbyVisionSupportUmaPrefix[] =
+ 
+ const char kPlayReadyKeySystemRecommendationHwSecure[] =
+     "com.microsoft.playready.recommendation.3000";
++// Compass: software secure PlayReady (SL2000) is queried with the default key
++// system, which means SL2000 when no robustness is given.
++const char kPlayReadyKeySystemRecommendationDefault[] =
++    "com.microsoft.playready.recommendation";
+ // We need this char array to query the Windows Media Foundation API
+ // to know which codecs have the clear lead fix enabled on the computer.
+ // We do not check cbcs-clearlead because clearlead fix itself should be
+@@ -120,9 +124,13 @@ bool IsTypeSupported(ComPtr<IMFExtendedDRMTypeSupport> mf_type_support,
+                      bool is_hw_secure,
+                      const std::string& content_type) {
+   const base::TimeTicks start_time = base::TimeTicks::Now();
+-  // Force the use of the hardware based PlayReady key system.
++  // Force the use of the hardware based PlayReady key system, or (Compass)
++  // the software based one for software secure queries.
+   auto is_supported_or_error = IsMediaFoundationContentTypeSupported(
+-      mf_type_support, kPlayReadyKeySystemRecommendationHwSecure, content_type);
++      mf_type_support,
++      is_hw_secure ? kPlayReadyKeySystemRecommendationHwSecure
++                   : kPlayReadyKeySystemRecommendationDefault,
++      content_type);
+   bool supported = is_supported_or_error.value_or(false);
+   // The above function may take seconds to run. Report UMA to understand the
+   // actual performance impact. Report UMA only for success cases.
+@@ -616,14 +624,17 @@ void MediaFoundationService::IsKeySystemSupported(
+     return;
+   }
+ 
+-  // Use empty software secure capability as it is not used.
+-  auto sw_cdm_capability_or_status =
++  // Compass: fill in the capability for the robustness asked for, software
++  // secure (SL2000) included; upstream only ever fills in hardware secure.
++  CdmCapabilityOrStatus empty_capability =
+       base::unexpected(CdmCapabilityQueryStatus::kNoSupportedVideoCodec);
+-  auto hw_cdm_capability_or_status = GetCdmCapability(
++  CdmCapabilityOrStatus cdm_capability_or_status = GetCdmCapability(
+       cdm_factory, key_system, is_hw_secure,
+       base::BindRepeating(&IsTypeSupported, mf_type_support, key_system));
+-  auto key_system_capability = KeySystemCapability(sw_cdm_capability_or_status,
+-                                                   hw_cdm_capability_or_status);
++  auto key_system_capability =
++      is_hw_secure
++          ? KeySystemCapability(empty_capability, cdm_capability_or_status)
++          : KeySystemCapability(cdm_capability_or_status, empty_capability);
+   if (!key_system_capability.sw_cdm_capability_or_status.has_value() &&
+       !key_system_capability.hw_cdm_capability_or_status.has_value()) {
+     DVLOG(2)

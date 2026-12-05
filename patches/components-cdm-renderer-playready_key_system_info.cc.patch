@@ -1,0 +1,73 @@
+diff --git a/components/cdm/renderer/playready_key_system_info.cc b/components/cdm/renderer/playready_key_system_info.cc
+index 4a81fe43b6c38ec4581d46941c169fadbddc4ec7..f31ee67fd427b4becaca5f9353df7da122be4100 100644
+--- a/components/cdm/renderer/playready_key_system_info.cc
++++ b/components/cdm/renderer/playready_key_system_info.cc
+@@ -23,9 +23,13 @@ using media::SupportedCodecs;
+ namespace cdm {
+ 
+ PlayReadyKeySystemInfo::PlayReadyKeySystemInfo(
++    media::SupportedCodecs codecs,
++    base::flat_set<media::EncryptionScheme> encryption_schemes,
+     media::SupportedCodecs hw_secure_codecs,
+     base::flat_set<media::EncryptionScheme> hw_secure_encryption_schemes)
+-    : hw_secure_codecs_(hw_secure_codecs),
++    : codecs_(codecs),
++      encryption_schemes_(std::move(encryption_schemes)),
++      hw_secure_codecs_(hw_secure_codecs),
+       hw_secure_encryption_schemes_(std::move(hw_secure_encryption_schemes)) {}
+ 
+ PlayReadyKeySystemInfo::~PlayReadyKeySystemInfo() = default;
+@@ -54,7 +58,8 @@ bool PlayReadyKeySystemInfo::IsSupportedInitDataType(
+   // in Chromium. If software secure codecs (aka. codecs_) is used here when
+   // the keysystem is "com.microsoft.playready.recommendation", then this will
+   // always return false which is not correct when robustness=3000.
+-  const media::SupportedCodecs codecs = hw_secure_codecs_;
++  // Compass: software secure codecs count too.
++  const media::SupportedCodecs codecs = codecs_ | hw_secure_codecs_;
+ 
+   if (init_data_type == EmeInitDataType::WEBM) {
+     return (codecs & media::EME_CODEC_WEBM_ALL) != 0;
+@@ -71,7 +76,15 @@ bool PlayReadyKeySystemInfo::IsSupportedInitDataType(
+ 
+ EmeConfig::Rule PlayReadyKeySystemInfo::GetEncryptionSchemeConfigRule(
+     media::EncryptionScheme encryption_scheme) const {
+-  if (hw_secure_encryption_schemes_.count(encryption_scheme)) {
++  const bool sw = encryption_schemes_.contains(encryption_scheme);
++  const bool hw = hw_secure_encryption_schemes_.contains(encryption_scheme);
++  if (sw && hw) {
++    return EmeConfig::SupportedRule();
++  }
++  if (sw) {
++    return EmeConfig{.hw_secure_codecs = EmeConfigRuleState::kNotAllowed};
++  }
++  if (hw) {
+     return EmeConfig{.hw_secure_codecs = EmeConfigRuleState::kRequired};
+   }
+ 
+@@ -79,7 +92,7 @@ EmeConfig::Rule PlayReadyKeySystemInfo::GetEncryptionSchemeConfigRule(
+ }
+ 
+ SupportedCodecs PlayReadyKeySystemInfo::GetSupportedCodecs() const {
+-  return media::EME_CODEC_NONE;
++  return codecs_;
+ }
+ 
+ SupportedCodecs PlayReadyKeySystemInfo::GetSupportedHwSecureCodecs() const {
+@@ -106,7 +119,16 @@ EmeConfig::Rule PlayReadyKeySystemInfo::GetRobustnessConfigRule(
+     return EmeConfig{.hw_secure_codecs = EmeConfigRuleState::kRequired};
+   }
+ 
+-  // Software secure PlayReady is not supported in Chromium.
++  // Compass: software secure PlayReady (SL2000), when the OS CDM has it:
++  // the ".2000" key system with no robustness or "2000", and the default key
++  // system with no robustness or "2000".
++  if (codecs_ != media::EME_CODEC_NONE &&
++      (IsPlayReadySwSecureKeySystem(key_system) ||
++       key_system == kPlayReadyKeySystemRecommendationDefault) &&
++      (requested_robustness.empty() || requested_robustness == "2000")) {
++    return EmeConfig{.hw_secure_codecs = EmeConfigRuleState::kNotAllowed};
++  }
++
+   return EmeConfig::UnsupportedRule();
+ }
+ 

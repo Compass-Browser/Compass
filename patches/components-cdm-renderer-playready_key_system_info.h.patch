@@ -1,0 +1,23 @@
+diff --git a/components/cdm/renderer/playready_key_system_info.h b/components/cdm/renderer/playready_key_system_info.h
+index 3cf3dba4fdc96d428a86f94e2b7beb0e007c297f..ee40a2848b149895d082788a63cdf2dcad743de9 100644
+--- a/components/cdm/renderer/playready_key_system_info.h
++++ b/components/cdm/renderer/playready_key_system_info.h
+@@ -17,6 +17,8 @@ namespace cdm {
+ class PlayReadyKeySystemInfo : public media::KeySystemInfo {
+  public:
+   PlayReadyKeySystemInfo(
++      media::SupportedCodecs codecs,
++      base::flat_set<media::EncryptionScheme> encryption_schemes,
+       media::SupportedCodecs hw_secure_codecs,
+       base::flat_set<media::EncryptionScheme> hw_secure_encryption_schemes);
+   ~PlayReadyKeySystemInfo() override;
+@@ -40,6 +42,9 @@ class PlayReadyKeySystemInfo : public media::KeySystemInfo {
+   media::EmeFeatureSupport GetDistinctiveIdentifierSupport() const override;
+ 
+  private:
++  // Software secure (SL2000), Compass only.
++  const media::SupportedCodecs codecs_;
++  const base::flat_set<media::EncryptionScheme> encryption_schemes_;
+   const media::SupportedCodecs hw_secure_codecs_;
+   const base::flat_set<media::EncryptionScheme> hw_secure_encryption_schemes_;
+ };

@@ -1,0 +1,18 @@
+diff --git a/content/browser/media/cdm_registry_impl.cc b/content/browser/media/cdm_registry_impl.cc
+index 8025a8a0bdba274fa957f1c3ecdceadd5fe3ff3f..6f109f0832b5538b2d32b3f728049f5b87be6562 100644
+--- a/content/browser/media/cdm_registry_impl.cc
++++ b/content/browser/media/cdm_registry_impl.cc
+@@ -594,6 +594,13 @@ void CdmRegistryImpl::LazyInitializeCapability(
+     GetMediaFoundationServiceCdmCapability(
+         key_system, cdm_info->type, cdm_info->path,
+         /*is_hw_secure=*/true, std::move(cdm_capability_cb));
++  } else if (auto cdm_info = GetCdmInfo(key_system, robustness);
++             cdm_info && cdm_info->path.empty()) {
++    // Compass: a software secure CDM with no library is the OS's Media
++    // Foundation CDM (software secure PlayReady, SL2000).
++    GetMediaFoundationServiceCdmCapability(
++        key_system, cdm_info->type, cdm_info->path,
++        /*is_hw_secure=*/false, std::move(cdm_capability_cb));
+   } else {
+     // kSoftwareSecure should have been determined from the manifest.
+     std::move(cdm_capability_cb)

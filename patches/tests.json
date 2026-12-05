@@ -895,6 +895,9 @@
   "patches/chrome-common-chrome_paths_mac.mm.patch": {
     "gap": "UserDataDirMacTest.DefaultUserDataDirIsCompass: chrome::GetDefaultUserDataDirectory() ends in 'Compass'."
   },
+  "patches/chrome-common-media-cdm_registration.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
   "patches/chrome-common-url_constants.h.patch": {
     "gap": "A browser test runs IDC_HELP_PAGE_VIA_MENU and expects a tab at github.com/Compass-Browser/Compass/issues."
   },
@@ -939,7 +942,8 @@
       "PageTranslationBrowserTest.TranslatesAndRestores",
       "WebKitUrlPlayerBrowserTest.FairPlayTakesEac3",
       "WebKitUrlPlayerBrowserTest.ClearsStaleSiteDataOnce",
-      "PresentAsEdgeBrowserTest.WidevineBesidePlayReady"
+      "PresentAsEdgeBrowserTest.WidevineBesidePlayReady",
+      "PresentAsEdgeBrowserTest.MSMediaKeysOnEdgePages"
     ]
   },
   "patches/chrome-tools-build-win-create_installer_archive.py.patch": {
@@ -954,8 +958,20 @@
   "patches/components-cdm-common-playready.gni.patch": {
     "manual": "On Windows a PlayReady site plays protected video (com.microsoft.playready offered)."
   },
+  "patches/components-cdm-common-playready_cdm_common.h.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
   "patches/components-cdm-renderer-android_key_system_info.cc.patch": "build",
   "patches/components-cdm-renderer-external_clear_key_key_system_info.cc.patch": "build",
+  "patches/components-cdm-renderer-key_system_support_update.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
+  "patches/components-cdm-renderer-playready_key_system_info.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
+  "patches/components-cdm-renderer-playready_key_system_info.h.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
   "patches/components-content_settings-core-browser-content_settings_registry.cc.patch": {
     "tests": [
       "CompassAutoPipBrowserTest.LeavingAndComingBack"
@@ -1119,6 +1135,12 @@
   "patches/components-viz-service-display_embedder-output_presenter_gl.cc.patch": {
     "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
   },
+  "patches/content-browser-media-cdm_registry_impl.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
+  "patches/content-browser-media-media_interface_proxy.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
   "patches/content-browser-media-session-media_session_impl.cc.patch": {
     "tests": [
       "CompassCallPipBrowserTest.CallInAFrame"
@@ -1204,6 +1226,9 @@
     ]
   },
   "patches/media-mojo-clients-BUILD.gn.patch": "build",
+  "patches/media-mojo-services-media_foundation_service.cc.patch": {
+    "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
+  },
   "patches/third_party-blink-renderer-core-html-html_anchor_element.cc.patch": {
     "gap": "Add a PeekBrowserTest case that Option+click shows Peek without the ui::kDoubleClickTimeMs delay (e.g. a mock clock or a navigation started before the delay)."
   },

@@ -1,0 +1,56 @@
+diff --git a/components/cdm/renderer/key_system_support_update.cc b/components/cdm/renderer/key_system_support_update.cc
+index e7e33885e0f79fd96f620dbd6f8ee7a576878508..7e34f72495c46772f6991a21e9118ec3ed4ade48 100644
+--- a/components/cdm/renderer/key_system_support_update.cc
++++ b/components/cdm/renderer/key_system_support_update.cc
+@@ -434,15 +434,29 @@ void AddPlayReady(const media::KeySystemCapability& capability,
+     return;
+   }
+ 
+-  if (capability.sw_cdm_capability_or_status.has_value()) {
+-    DVLOG(2) << "Software secure PlayReady supported but not expected";
++  // Compass: software secure PlayReady (SL2000), from the same OS CDM.
++  SupportedCodecs codecs = media::EME_CODEC_NONE;
++  base::flat_set<::media::EncryptionScheme> encryption_schemes;
++  if (capability.sw_cdm_capability_or_status.has_value() &&
++      capability.sw_cdm_capability_or_status->session_types.contains(
++          CdmSessionType::kTemporary)) {
++    codecs = GetSupportedCodecs(capability.sw_cdm_capability_or_status.value());
++    encryption_schemes =
++        capability.sw_cdm_capability_or_status->encryption_schemes;
++    DVLOG(2) << __func__ << ": Software secure PlayReady supported";
+   }
+ 
+   // Codecs and encryption schemes.
+   SupportedCodecs hw_secure_codecs = media::EME_CODEC_NONE;
+   base::flat_set<::media::EncryptionScheme> hw_secure_encryption_schemes;
+-  if (!capability.hw_cdm_capability_or_status.has_value()) {
++  if (!capability.hw_cdm_capability_or_status.has_value() ||
++      !capability.hw_cdm_capability_or_status->session_types.contains(
++          CdmSessionType::kTemporary)) {
+     DVLOG(2) << __func__ << ": Hardware secure PlayReady NOT supported";
++    if (codecs != media::EME_CODEC_NONE) {
++      key_systems->emplace_back(new PlayReadyKeySystemInfo(
++          codecs, encryption_schemes, media::EME_CODEC_NONE, {}));
++    }
+     return;
+   }
+ 
+@@ -453,16 +467,11 @@ void AddPlayReady(const media::KeySystemCapability& capability,
+   hw_secure_codecs = GetSupportedCodecs(hw_secure_capability);
+   hw_secure_encryption_schemes =
+       capability.hw_cdm_capability_or_status->encryption_schemes;
+-  if (!capability.hw_cdm_capability_or_status->session_types.contains(
+-          CdmSessionType::kTemporary)) {
+-    DVLOG(1) << "Temporary sessions must be supported for hardware secure "
+-                "PlayReady";
+-    return;
+-  }
+   DVLOG(2) << __func__ << ": Hardware secure PlayReady supported";
+ 
+   key_systems->emplace_back(new PlayReadyKeySystemInfo(
+-      hw_secure_codecs, hw_secure_encryption_schemes));
++      codecs, encryption_schemes, hw_secure_codecs,
++      hw_secure_encryption_schemes));
+ }
+ #endif  // BUILDFLAG(ENABLE_PLAYREADY)
+ 

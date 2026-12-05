@@ -5,6 +5,7 @@
 #include "compass/media/webkit/renderer/safari_page.h"
 
 #include "compass/media/webkit/common/webkit_player_features.h"
+#include "compass/media/webkit/renderer/edge_page_js.h"
 #include "compass/media/webkit/renderer/safari_page_js.h"
 #include "third_party/blink/public/platform/web_runtime_features.h"
 #include "third_party/blink/public/platform/web_string.h"
@@ -28,6 +29,13 @@ bool IsEdgePage(blink::WebLocalFrame* frame) {
 }
 
 void MaybeInjectSafariPage(blink::WebLocalFrame* frame) {
+  if (IsEdgePage(frame)) {
+    // Edge's legacy window.MSMediaKeys, which Netflix asks before it picks
+    // PlayReady (edge_page.js).
+    frame->ExecuteScript(blink::WebScriptSource(
+        blink::WebString::FromUtf8(assets::kEdgePageJs)));
+    return;
+  }
   if (!IsSafariPage(frame)) {
     return;
   }

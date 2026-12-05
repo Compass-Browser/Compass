@@ -1,0 +1,33 @@
+diff --git a/content/browser/media/media_interface_proxy.cc b/content/browser/media/media_interface_proxy.cc
+index 985e260a0b196bc44939accd3ae8263b8929106e..cd1afc10b152da27c88924551be2230d0e4cf9e6 100644
+--- a/content/browser/media/media_interface_proxy.cc
++++ b/content/browser/media/media_interface_proxy.cc
+@@ -582,8 +582,11 @@ void MediaInterfaceProxy::CreateCdm(const media::CdmConfig& cdm_config,
+       return;
+     }
+ 
++    // Compass: software secure Media Foundation CDMs too (SL2000 PlayReady).
+     auto cdm_info = CdmRegistryImpl::GetInstance()->GetCdmInfo(
+-        cdm_config.key_system, CdmInfo::Robustness::kHardwareSecure);
++        cdm_config.key_system, cdm_config.use_hw_secure_codecs
++                                   ? CdmInfo::Robustness::kHardwareSecure
++                                   : CdmInfo::Robustness::kSoftwareSecure);
+     if (cdm_info) {
+       // The MediaFoundation CDM path has no off-the-record dimension:
+       // CdmDocumentServiceImpl::GetMediaFoundationCdmData reads the REGULAR
+@@ -770,7 +773,14 @@ bool MediaInterfaceProxy::ShouldUseMediaFoundationServiceForCdm(
+   // TODO(xhwang): Refine this after we populate support info during EME
+   // requestMediaKeySystemAccess() query, e.g. to check the `key_system` in
+   // `cdm_config`.
+-  return cdm_config.use_hw_secure_codecs;
++  if (cdm_config.use_hw_secure_codecs) {
++    return true;
++  }
++  // Compass: a software secure CDM with no library is the OS's Media
++  // Foundation CDM (software secure PlayReady, SL2000).
++  auto cdm_info = CdmRegistryImpl::GetInstance()->GetCdmInfo(
++      cdm_config.key_system, CdmInfo::Robustness::kSoftwareSecure);
++  return cdm_info && cdm_info->path.empty();
+ }
+ #endif  // BUILDFLAG(IS_WIN)
+ 

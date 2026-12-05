@@ -18,8 +18,7 @@ bool IsSafariPage(blink::WebLocalFrame* frame);
 
 // Whether `frame`'s page presents as Edge (Windows): its navigation committed
 // with EdgeUserAgent(), which the browser gives protected video sites there
-// (docs/design/present-as-edge.md). Edge's pages need no script of their
-// own: Edge is Chromium.
+// (docs/design/present-as-edge.md).
 bool IsEdgePage(blink::WebLocalFrame* frame);
 
 // Runs safari_page.js in `frame`'s main world if its page presents as
@@ -28,6 +27,9 @@ bool IsEdgePage(blink::WebLocalFrame* frame);
 // ChromeContentRendererClient::RunScriptsAtDocumentStart()
 // (patches/chrome-renderer-chrome_content_renderer_client.cc.patch), before
 // the page's scripts.
+//
+// On a page that presents as Edge, it runs edge_page.js instead: Edge's
+// legacy window.MSMediaKeys (docs/design/present-as-edge.md, "MSMediaKeys").
 void MaybeInjectSafariPage(blink::WebLocalFrame* frame);
 
 }  // namespace compass::webkit

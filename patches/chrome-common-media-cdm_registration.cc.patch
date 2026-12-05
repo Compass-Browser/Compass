@@ -1,0 +1,20 @@
+diff --git a/chrome/common/media/cdm_registration.cc b/chrome/common/media/cdm_registration.cc
+index 60a79ace428e9c9479097593165e7dec921b7f5c..e6b43825bcbf48c989aa2f2ab53c9682f0f4a301 100644
+--- a/chrome/common/media/cdm_registration.cc
++++ b/chrome/common/media/cdm_registration.cc
+@@ -375,6 +375,15 @@ void AddPlayReady(std::vector<content::CdmInfo>* cdms) {
+                      kPlayReadyCdmDisplayName, kPlayReadyCdmType,
+                      playready_version_info->GetFileVersion(),
+                      /*path=*/base::FilePath());
++  // Compass: software secure PlayReady (SL2000) from the same OS CDM. The
++  // empty path tells content it's a Media Foundation CDM, not a library.
++  cdms->emplace_back(kPlayReadyKeySystemRecommendationDefault,
++                     content::CdmInfo::Robustness::kSoftwareSecure,
++                     /*capability=*/std::nullopt,
++                     /*supports_sub_key_systems=*/true,
++                     kPlayReadyCdmDisplayName, kPlayReadyCdmType,
++                     playready_version_info->GetFileVersion(),
++                     /*path=*/base::FilePath());
+ }
+ #endif  // BUILDFLAG(ENABLE_PLAYREADY)
+ 

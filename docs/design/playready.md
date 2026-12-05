@@ -23,10 +23,12 @@ Widevine (docs/design/widevine.md), as Edge and Chrome do.
 
 ## What sites get
 
-- Only hardware-secure PlayReady (SL3000):
-  `com.microsoft.playready.recommendation` and
-  `com.microsoft.playready.recommendation.3000`. Upstream doesn't register
-  software PlayReady (SL2000).
+- Hardware-secure PlayReady (SL3000):
+  `com.microsoft.playready.recommendation.3000`, and
+  `com.microsoft.playready.recommendation` with robustness `3000`.
+- Software-secure PlayReady (SL2000), which upstream doesn't register (see
+  "Software secure" below): `com.microsoft.playready.recommendation.2000`,
+  and `com.microsoft.playready.recommendation` with no robustness or `2000`.
 - Only on Windows 11, with a GPU and driver that support Media Foundation
   encrypted playback (`media::SupportMediaFoundationEncryptedPlayback()`).
   On anything else the key system isn't registered, and sites fall back to
@@ -36,6 +38,36 @@ Widevine (docs/design/widevine.md), as Edge and Chrome do.
 - After crashes or repeated failures, Chromium can turn hardware-secure
   decryption off for a while (`kHardwareSecureDecryptionFallback`), and
   sites then get Widevine alone.
+
+## Software secure
+
+Edge offers SL2000 next to SL3000, and some players depend on it. Netflix in
+Edge mode asks for `.3000` first and `.2000` second, and skips `.3000` when
+`screen.height * devicePixelRatio < 1440`. On a 1080p screen, Compass without
+SL2000 got D7701-1003 (`EME_CREATE_MEDIAKEYS_SYSTEMACCESS_FAILED`) on
+2026-12-05.
+
+SL2000 runs in the same OS CDM, in the Media Foundation service, and plays
+through the `MediaFoundationRenderer`, like SL3000. Only the robustness
+handed to the CDM differs: none instead of `3000`
+(`media/cdm/win/media_foundation_cdm_util.cc`). The patches:
+
+- `chrome/common/media/cdm_registration.cc`: a second PlayReady `CdmInfo`,
+  software secure, with an empty path. In content, a software-secure CDM
+  with no library is a Media Foundation CDM.
+- `content/browser/media/cdm_registry_impl.cc`: its capability is queried
+  lazily from the Media Foundation service, as for hardware secure.
+- `media/mojo/services/media_foundation_service.cc`: `IsKeySystemSupported`
+  fills in the capability for the robustness asked for, and queries
+  `IsTypeSupportedEx` with the default key system (SL2000) instead of
+  `.3000` for software secure.
+- `content/browser/media/media_interface_proxy.cc`: CDMs for such a
+  software-secure `CdmInfo` are made in the Media Foundation service, not
+  as a library CDM.
+- `components/cdm/common/playready_cdm_common.h`: the `.2000` key system.
+- `components/cdm/renderer/playready_key_system_info.{h,cc}` and
+  `key_system_support_update.cc`: the software-secure codecs and encryption
+  schemes, and the robustness rules above.
 
 ## Limits
 

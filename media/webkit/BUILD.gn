@@ -41,6 +41,20 @@ action("safari_page_js") {
   ]
 }
 
+# edge_page.js as a string constant (edge_page_js.h).
+action("edge_page_js") {
+  script = "//compass/build/embed_text.py"
+  inputs = [ "renderer/edge_page.js" ]
+  outputs = [ "$target_gen_dir/renderer/edge_page_js.h" ]
+  args = [
+    "--out",
+    rebase_path(outputs[0], root_build_dir),
+    "--namespace",
+    "compass::webkit::assets",
+    "kEdgePageJs=" + rebase_path(inputs[0], root_build_dir),
+  ]
+}
+
 source_set("renderer") {
   sources = [
     "renderer/safari_page.cc",
@@ -63,6 +77,7 @@ source_set("renderer") {
   public_deps = [ "//compass/media/webkit/public/mojom" ]
   deps = [
     ":common",
+    ":edge_page_js",
     ":safari_page_js",
     "//base",
     "//media",
