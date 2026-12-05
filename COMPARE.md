@@ -3,7 +3,7 @@
 How Compass compares with Arc, its successor Dia, and the browsers people
 move to from Arc. Written on 10 November 2026; the other columns checked on 14 November
 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass
-column updated on 5 December 2026. Other browsers change
+column updated on 6 December 2026. Other browsers change
 quickly, so check their sites before relying on a cell.
 
 - The Compass column comes from this repository's code (`main`).
@@ -80,7 +80,7 @@ since October 2025).
 | Chrome extensions, desktop / phone | ✅ / ✅ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ✅ / ❌ | ❌ Firefox add-ons | ✅ / ❌ | ✅ / ❌ | ~ / ❌ | ✅ / ❌ | ✅ / ✅ also Firefox add-ons |
 | Built-in ad blocker | ✅ EasyList, EasyPrivacy and cookie banners on desktop, Android and iPhone; your own lists on desktop and Android (docs/design/ad-blocker.md) | ✅ both engines, Mac, iPhone, iPad | ✅ uBlock Origin, cookie banners, your own lists | ✅ cookie banners, your own lists; Mac and iPhone | ❌ | ❌ | ✅ per profile | ❌ | ✅ | ~ | ✅ | ✅ | ✅ |
 | Reader mode, on-device translation | ✅ Reader mode; on-device translation on desktop, Android, iPhone and iPad (Firefox's models, and Apple's on iOS) | ✅ Reader on WebKit pages, translation in both engines | ✅ translation on macOS 26 | ~ Google translation on the Mac; Reader and on-device translation on iPhone | ❌ | ? | ~ Reader View | ✅ | ✅ | ✅ | ? | ✅ | ✅ on-device on macOS 26+ |
-| Full-quality DRM video | ~ FairPlay through WebKit on the Mac (Netflix up to 1080p; sites whose Widevine fails move to it); PlayReady on Windows 11; not on Linux | ✅ FairPlay through WebKit | ~ FairPlay through WebKit for streaming sites | ✅ FairPlay through WebKit when Widevine fails | ✅ | ✅ | ~ Widevine since 2.13 | ~ | ✅ | ✅ | ✅ | ~ FairPlay, no Widevine | ? |
+| Full-quality DRM video | ✅ FairPlay through WebKit on the Mac (Netflix up to 1080p), PlayReady as Edge on Windows 11 (Netflix 1080p; Disney+ and Prime Video as they play in Edge); sites whose Widevine fails move there by themselves; Linux: Widevine L3, as Chrome on Linux (Netflix, Disney+) | ✅ FairPlay through WebKit | ~ FairPlay through WebKit for streaming sites | ✅ FairPlay through WebKit when Widevine fails | ✅ | ✅ | ~ Widevine since 2.13 | ~ | ✅ | ✅ | ✅ | ~ FairPlay, no Widevine | ? |
 | Mail, calendar, web panels | ❌ | ❌ | ❌ | ~ preview cards on favorites (Gmail, Outlook, Google Calendar…) | ❌ | ❌ | ❌ | ❌ | ✅ | ~ | ❌ | ❌ | ? |
 | **AI** | | | | | | | | | | | | | |
 | AI chat panel that reads and acts on the page | ✅ Claude, with developer tools (network, elements, storage, performance) when allowed; god mode for settings and extensions | ❌ | ❌ on desktop, by choice; summaries on the phone | ~ Ask on Page reads it, Apple Intelligence | ~ Arc Max | ✅ | ✅ | ❌ | ❌ by choice | ✅ Copilot | ✅ Airis | ❌ agents through MCP | ? |
@@ -141,7 +141,6 @@ Features other browsers have that Compass doesn't, checked against the code:
 
 | Missing | Who has it | State in Compass |
 |---|---|---|
-| Full-quality DRM video | Chrome, Edge, Arc, Dia, Crest, Cra (Ardia for streaming sites) | Mac: FairPlay through WebKit on streaming sites (docs/design/webkit-player.md); Windows 11: PlayReady, not yet checked with each service (docs/design/present-as-edge.md); Linux and elsewhere: blocked, no Widevine VMP signature (docs/design/widevine.md) |
 | Android release | Vivaldi, Edge | In closed testing on Google Play (beta); production needs 12 testers for 14 days first |
 
 ## Sources
