@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_HARDWARE_ACCELERATION, PREF_SHOW_TOOLBAR, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
@@ -279,6 +279,80 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
           ?disabled="${this.isEnforced_(PREF_COMMAND_BAR_COMPACT)}"
           @change="${this.onSwitchChange_}">
     </label>
+    <label class="row control-row" data-row="newTabOpensTab">
+      <span class="tile" data-color="teal">
+        <compass-settings-icon name="external"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneNewTabOpensTab')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneNewTabOpensTabDetail')}
+        </span>
+      </span>
+      <input type="checkbox" class="switch"
+          data-pref="${PREF_NEW_TAB_OPENS_TAB}"
+          .checked="${this.getBool_(PREF_NEW_TAB_OPENS_TAB)}"
+          ?disabled="${this.isEnforced_(PREF_NEW_TAB_OPENS_TAB)}"
+          @change="${this.onSwitchChange_}">
+    </label>
+    ${this.getBool_(PREF_NEW_TAB_OPENS_TAB) ? html`
+    <div class="row control-row" data-row="startPage">
+      <span class="tile" data-color="teal">
+        <compass-settings-icon name="home"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneStartPage')}</span>
+        <span class="row-detail">${i18n('generalPaneStartPageDetail')}</span>
+      </span>
+      <select class="popup" aria-label="${i18n('generalPaneStartPage')}"
+          data-pref="${PREF_NEW_TAB_PAGE}"
+          ?disabled="${this.isEnforced_(PREF_NEW_TAB_PAGE)}"
+          @change="${this.onNumberSelectChange_}">
+        <option value="0" ?selected="${this.getNumber_(PREF_NEW_TAB_PAGE) === 0}">
+          ${i18n('generalPaneStartPageEmpty')}
+        </option>
+        <option value="1" ?selected="${this.getNumber_(PREF_NEW_TAB_PAGE) === 1}">
+          ${i18n('generalPaneStartPageImage')}
+        </option>
+        <option value="2" ?selected="${this.getNumber_(PREF_NEW_TAB_PAGE) === 2}">
+          ${i18n('generalPaneStartPageWebsite')}
+        </option>
+      </select>
+    </div>
+    ${this.getNumber_(PREF_NEW_TAB_PAGE) === 1 ? html`
+    <div class="row control-row" data-row="startPageImage">
+      <span class="tile" data-color="teal">
+        <compass-settings-icon name="display"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneStartPageImage')}</span>
+        <span class="row-detail ${this.newTabImageFailed_ ? 'error' : ''}">
+          ${this.getNewTabImageText_()}
+        </span>
+      </span>
+      <button class="pill" @click="${this.onChooseNewTabImageClick_}">
+        ${i18n('generalPaneNewTabImageChoose')}
+      </button>
+    </div>` : nothing}
+    ${this.getNumber_(PREF_NEW_TAB_PAGE) === 2 ? html`
+    <div class="row control-row" data-row="startPageWebsite">
+      <span class="tile" data-color="teal">
+        <compass-settings-icon name="globe"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneStartPageWebsite')}</span>
+        <span class="row-detail ${this.newTabUrlInvalid_ ? 'error' : ''}">
+          ${this.newTabUrlInvalid_ ? i18n('generalPaneNewTabUrlInvalid') :
+                                     i18n('generalPaneNewTabUrlDetail')}
+        </span>
+      </span>
+      <input class="field" type="url" placeholder="example.com"
+          aria-label="${i18n('generalPaneStartPageWebsite')}"
+          .value="${this.getString_(PREF_NEW_TAB_URL)}"
+          ?disabled="${this.isEnforced_(PREF_NEW_TAB_URL)}"
+          @change="${this.onNewTabUrlChange_}"
+          @keydown="${this.onNewTabUrlKeydown_}">
+    </div>` : nothing}` : nothing}
     <label class="row control-row" data-row="showToolbar">
       <span class="tile" data-color="slate">
         <compass-settings-icon name="titlebar"></compass-settings-icon>

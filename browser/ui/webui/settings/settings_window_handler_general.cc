@@ -35,8 +35,10 @@
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "chrome/browser/ui/webui/settings/settings_utils.h"
 #include "chrome/common/pref_names.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/translate/translation_manifest.h"
 #include "compass/browser/translate/translation_pack_installer.h"
+#include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/ui/webui/settings/settings_window_handler.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/on_device_translation/component_manager.h"
@@ -52,6 +54,7 @@
 #include "content/public/browser/web_contents.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/shell_dialogs/selected_file_info.h"
+#include "url/gurl.h"
 
 namespace compass {
 
@@ -515,6 +518,43 @@ void SettingsWindowHandler::ChooseDownloadLocation() {
       base::FilePath::StringType(), web_contents_->GetTopLevelNativeWindow());
 }
 
+void SettingsWindowHandler::ChooseNewTabImage(
+    ChooseNewTabImageCallback callback) {
+  if (folder_dialog_ || !web_contents_) {
+    std::move(callback).Run(/*failed=*/false);
+    return;
+  }
+  pending_new_tab_image_ = std::move(callback);
+  folder_dialog_ = ui::SelectFileDialog::Create(
+      this, std::make_unique<ChromeSelectFilePolicy>(web_contents_.get()));
+  ui::SelectFileDialog::FileTypeInfo info;
+  info.allowed_paths = ui::SelectFileDialog::FileTypeInfo::NATIVE_PATH;
+  info.extensions = {{FILE_PATH_LITERAL("jpg"), FILE_PATH_LITERAL("jpeg"),
+                      FILE_PATH_LITERAL("png"), FILE_PATH_LITERAL("webp"),
+                      FILE_PATH_LITERAL("gif"), FILE_PATH_LITERAL("avif")}};
+  info.include_all_files = false;
+  folder_dialog_->SelectFile(
+      ui::SelectFileDialog::SELECT_OPEN_FILE,
+      l10n_util::GetStringUTF16(
+          IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_DIALOG_TITLE),
+      base::FilePath(), &info, 1, base::FilePath::StringType(),
+      web_contents_->GetTopLevelNativeWindow());
+}
+
+void SettingsWindowHandler::SetNewTabUrl(const std::string& text,
+                                         SetNewTabUrlCallback callback) {
+  std::optional<GURL> url = FixupNewTabURL(text);
+  if (!url) {
+    std::move(callback).Run(std::string());
+    return;
+  }
+  PrefService* prefs = profile_->GetPrefs();
+  prefs->SetString(prefs::kNewTabURL, url->spec());
+  prefs->SetInteger(prefs::kNewTabPage,
+                    static_cast<int>(prefs::NewTabPage::kWebsite));
+  std::move(callback).Run(url->spec());
+}
+
 namespace {
 
 // Export Spaces' file, off the UI thread.
@@ -535,6 +575,12 @@ void WriteSpacesExport(const base::FilePath& path, std::string html) {
 void SettingsWindowHandler::FileSelected(const ui::SelectedFileInfo& file,
                                          int index) {
   folder_dialog_.reset();
+  if (pending_new_tab_image_) {
+    SetNewTabImage(profile_, file.path(),
+                   base::BindOnce([](bool set) { return !set; })
+                       .Then(std::move(pending_new_tab_image_)));
+    return;
+  }
   if (std::optional<std::string> html = std::exchange(pending_export_, {})) {
     WriteSpacesExport(file.path(), std::move(*html));
     return;
@@ -548,6 +594,9 @@ void SettingsWindowHandler::FileSelected(const ui::SelectedFileInfo& file,
 void SettingsWindowHandler::FileSelectionCanceled() {
   folder_dialog_.reset();
   pending_export_.reset();
+  if (pending_new_tab_image_) {
+    std::move(pending_new_tab_image_).Run(/*failed=*/false);
+  }
 }
 
 // Fonts and system ------------------------------------------------------------

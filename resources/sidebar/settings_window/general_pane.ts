@@ -37,6 +37,11 @@ export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 // compass::prefs::kShowToolbar.
 export const PREF_SHOW_TOOLBAR = 'compass.toolbar.show';
 export const PREF_COMMAND_BAR_COMPACT = 'compass.command_bar.compact';
+// The start page (compass::prefs::kNewTabOpensTab and the rest; NewTabPage).
+export const PREF_NEW_TAB_OPENS_TAB = 'compass.new_tab.opens_tab';
+export const PREF_NEW_TAB_PAGE = 'compass.new_tab.page';
+export const PREF_NEW_TAB_IMAGE = 'compass.new_tab.image';
+export const PREF_NEW_TAB_URL = 'compass.new_tab.url';
 
 export type GeneralView = 'main'|'engines'|'languages'|'fonts';
 
@@ -79,6 +84,10 @@ const ALL_PREFS = [
   PREF_COMMAND_BAR_CENTERING,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,
+  PREF_NEW_TAB_OPENS_TAB,
+  PREF_NEW_TAB_PAGE,
+  PREF_NEW_TAB_IMAGE,
+  PREF_NEW_TAB_URL,
   ...FONT_PREFS.map(f => f.pref),
 ];
 
@@ -135,6 +144,8 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
       prefsVersion_: {type: Number},
       hardwareAccelerationAtStart_: {type: Boolean},
       view_: {type: String},
+      newTabImageFailed_: {type: Boolean},
+      newTabUrlInvalid_: {type: Boolean},
     };
   }
 
@@ -148,6 +159,10 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected accessor prefsVersion_: number = 0;
   protected accessor hardwareAccelerationAtStart_: boolean|null = null;
   protected accessor view_: GeneralView = 'main';
+  // The picture last chosen couldn't be used.
+  protected accessor newTabImageFailed_: boolean = false;
+  // What was last typed as the start page's website isn't one.
+  protected accessor newTabUrlInvalid_: boolean = false;
   // What the path asked to scroll to.
   private focus_ = '';
 
@@ -352,6 +367,41 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected onFontChange_(e: Event) {
     const select = e.target as HTMLSelectElement;
     prefs.set(select.dataset['pref']!, select.value);
+  }
+
+  // The start page.
+
+  protected getNewTabImageText_(): string {
+    if (this.newTabImageFailed_) {
+      return i18n('generalPaneNewTabImageFailed');
+    }
+    return this.getString_(PREF_NEW_TAB_IMAGE) ?
+        i18n('generalPaneNewTabImageSet') :
+        i18n('generalPaneNewTabImageNone');
+  }
+
+  protected async onChooseNewTabImageClick_() {
+    const {failed} = await this.handler_.chooseNewTabImage();
+    this.newTabImageFailed_ = failed;
+  }
+
+  protected async onNewTabUrlChange_(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (!input.value.trim()) {
+      this.newTabUrlInvalid_ = false;
+      return;
+    }
+    const {url} = await this.handler_.setNewTabUrl(input.value);
+    this.newTabUrlInvalid_ = !url;
+    if (url) {
+      input.value = url;
+    }
+  }
+
+  protected onNewTabUrlKeydown_(e: KeyboardEvent) {
+    if (e.key === 'Enter') {
+      (e.target as HTMLInputElement).blur();
+    }
   }
 
   protected onZoomChange_(e: Event) {

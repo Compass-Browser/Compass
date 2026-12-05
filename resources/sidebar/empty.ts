@@ -4,11 +4,13 @@
 
 import {ColorChangeUpdater} from '//resources/cr_components/color_change_listener/colors_css_updater.js';
 
+import {i18n} from './i18n.js';
 import {EmptyPageCallbackRouter, EmptyPageHandler} from './sidebar.mojom-webui.js';
 
 // chrome://compass-empty: what a window with nothing else to show shows. There
 // is no new tab page: the command bar opens whenever this page comes into view,
-// and on a click. See docs/design/command-bar.md, "No new tab page".
+// and on a click. See docs/design/command-bar.md, "No new tab page". A New Tab
+// entry ("New Tab opens a tab") shows it too, opening the bar only on a click.
 const handler = EmptyPageHandler.getRemote();
 
 // Follows the window's theme, which follows its space.
@@ -84,14 +86,25 @@ router.setToolbarShown.addListener((shown: boolean) => {
   document.getElementById('hint')!.hidden = shown;
   document.getElementById('toolbarHint')!.hidden = !shown;
 });
+// The start page ("New Tab opens a tab", docs/design/command-bar.md, "Start
+// page"): a New Tab entry's title, and the picture the user chose.
+router.setStartPage.addListener((entry: boolean, imageUrl: string) => {
+  document.title = entry ? i18n('emptyPageNewTabTitle') : 'Compass';
+  root.toggleAttribute('has-image', !!imageUrl);
+  if (imageUrl) {
+    root.style.setProperty('--image', `url(${JSON.stringify(imageUrl)})`);
+  } else {
+    root.style.removeProperty('--image');
+  }
+});
 handler.setPage(router.$.bindNewPipeAndPassRemote());
 
 function showCommandBarIfVisible() {
   if (document.visibilityState === 'visible') {
-    handler.showCommandBar();
+    handler.showCommandBar(/*clicked=*/ false);
   }
 }
 
 document.addEventListener('visibilitychange', showCommandBarIfVisible);
-document.addEventListener('click', () => handler.showCommandBar());
+document.addEventListener('click', () => handler.showCommandBar(/*clicked=*/ true));
 showCommandBarIfVisible();

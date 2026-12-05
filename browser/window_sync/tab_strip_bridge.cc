@@ -40,6 +40,7 @@
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "components/strings/grit/components_strings.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/sessions/core/tab_restore_service.h"
 #include "components/split_tabs/split_tab_visual_data.h"
@@ -306,6 +307,19 @@ tabs::TabInterface* TabStripBridge::OpenTabNode(SidebarNode* tab_node,
   return GetTab(tab_node);
 }
 
+tabs::TabInterface* TabStripBridge::OpenNewTabEntry() {
+  if (!tab_strip_model_ || !mirrors_tabs_) {
+    return nullptr;
+  }
+  NavigateParams params(browser_, GURL(chrome::kChromeUINewTabURL),
+                        ui::PAGE_TRANSITION_TYPED);
+  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  base::AutoReset<bool> opening(&opening_new_tab_entry_, true);
+  Navigate(&params);
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  return tab && GetNode(tab) ? tab : nullptr;
+}
+
 SidebarNode* TabStripBridge::GetPlaceholderNode(
     const tabs::TabInterface* tab) const {
   if (!tab) {
@@ -437,8 +451,10 @@ void TabStripBridge::OnTabStripModelChanged(
       ScheduleClosePlaceholders();
     }
     // And its empty tab.
+    // A New Tab entry is a tab like any other here.
     if (IsEmptyTab(selection.old_tab.get()) &&
-        !IsEmptyTab(selection.new_tab.get())) {
+        (!IsEmptyTab(selection.new_tab.get()) || opening_new_tab_entry_ ||
+         GetNode(selection.new_tab))) {
       base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
           FROM_HERE, base::BindOnce(&TabStripBridge::CloseHiddenEmptyTabs,
                                     weak_factory_.GetWeakPtr()));
@@ -897,14 +913,22 @@ void TabStripBridge::AddNodeForTab(tabs::TabInterface* tab, int index) {
     adopting_node_ = nullptr;
     return;
   }
-  // Not an entry until it shows a page.
-  if (IsEmptyTab(tab)) {
+  // Not an entry until it shows a page, unless New Tab opened it as one.
+  const bool new_tab_entry = opening_new_tab_entry_ && IsEmptyTab(tab);
+  if (IsEmptyTab(tab) && !new_tab_entry) {
     return;
   }
   content::WebContents* contents = tab->GetContents();
-  const GURL url = GetTabURL(contents);
+  const GURL url = new_tab_entry ? GURL() : GetTabURL(contents);
   const bool restored = IsRestoredTab(contents);
   base::AutoReset<bool> updating(&updating_, true);
+  if (new_tab_entry) {
+    SidebarNode* node = space_model_->AddTab(
+        space_model_->today_root(), GetTodayIndexAfter(index, nullptr), url,
+        l10n_util::GetStringUTF16(IDS_NEW_TAB_TITLE));
+    registry_->Register(tab, node);
+    return;
+  }
   if (restored) {
     if (SidebarNode* entry = restored_tab_matcher_->FindEntry(url)) {
       registry_->Register(tab, entry);
@@ -1166,6 +1190,10 @@ SidebarNode* TabStripBridge::FindNode(const base::Uuid& id) const {
 void TabStripBridge::UpdateNode(tabs::TabInterface* tab) {
   SidebarNode* node = GetNode(tab);
   if (!node) {
+    return;
+  }
+  // A New Tab entry keeps its title and no URL until it shows a page.
+  if (IsEmptyTab(tab)) {
     return;
   }
   SpaceModel* model = favorites_->Contains(node) ? favorites_.get()

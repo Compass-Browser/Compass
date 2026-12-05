@@ -636,7 +636,9 @@ interface EmptyPageHandler {
   // Opens the window's command bar, unless it's open. A window without one
   // loads the new tab page instead. Nothing while the window shows its
   // toolbar ("Show the toolbar"), whose address field opens the bar.
-  ShowCommandBar();
+  // |clicked|: on a click, rather than as the page comes into view; a New Tab
+  // entry ("New Tab opens a tab") opens it only then, in current-entry mode.
+  ShowCommandBar(bool clicked);
 
   // Sends the page its window's space's tint now and whenever it changes.
   SetPage(pending_remote<EmptyPage> page);
@@ -652,6 +654,12 @@ interface EmptyPage {
   // field is then where to search: the page's hint says so instead of
   // "Click anywhere". Sent when the page binds and whenever it changes.
   SetToolbarShown(bool shown);
+  // The start page (docs/design/command-bar.md, "Start page"). |entry|:
+  // the tab is a New Tab entry in the sidebar, titled New Tab. |image_url|:
+  // the picture the user chose, shown over the whole page instead of the
+  // tint; empty for none. Sent when the page binds and whenever either
+  // changes.
+  SetStartPage(bool entry, string image_url);
 };
 
 // An Arc space chrome://compass-import offers.
@@ -1321,6 +1329,16 @@ interface SettingsWindowHandler {
   // A folder picker for the download folder; the pref changes if one is
   // picked.
   ChooseDownloadLocation();
+  // A file picker for the start page's picture ("New Tab opens a tab"):
+  // the picture is copied into the profile and becomes the start page
+  // (compass.new_tab.image and .page). |failed|: one was picked but couldn't
+  // be used (not a picture, too big); false once it's set, or if the picker
+  // was cancelled.
+  ChooseNewTabImage() => (bool failed);
+  // Sets the start page's website to what the user typed, as a URL
+  // ("example.com" is https://example.com/). |url|: the URL set, empty if
+  // the text isn't a website (nothing changes then).
+  SetNewTabUrl(string text) => (string url);
   // The system's font families: each [name, display name].
   GetFonts() => (array<array<string>> fonts);
   // The system's proxy settings.

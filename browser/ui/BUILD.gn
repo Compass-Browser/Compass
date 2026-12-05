@@ -64,6 +64,8 @@ source_set("ui") {
     "live_folders/preview_session_fetcher.h",
     "live_folders/tab_preview_service.cc",
     "live_folders/tab_preview_service.h",
+    "new_tab/new_tab_page.cc",
+    "new_tab/new_tab_page.h",
     "views/adblock/adblock_page_info.cc",
     "views/bubble_look.cc",
     "views/bubble_look.h",
@@ -297,6 +299,7 @@ source_set("ui") {
     "//compass/browser/ui/easels:capture",
     "//compass/browser/ui/easels:refresh",
     "//compass/browser/ui/zap",
+    "//components/strings",
     "//components/history/core/browser",
     "//components/password_manager/core/browser:password_form",
 

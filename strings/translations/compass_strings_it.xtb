@@ -131,6 +131,7 @@
 <translation id="1556359609085810287">Aggiungi immagine…</translation>
 <translation id="1559504330307834889">Usa una scorciatoia senza spazi che nessun altro motore di ricerca usa.</translation>
 <translation id="156485444968529017">Riavvia Compass per completare</translation>
+<translation id="1566049601598938765">Sito web</translation>
 <translation id="156679947651677625">macOS chiederà se Compass può usare “Arc Safe Storage”, la chiave con cui Arc cripta i tuoi cookie e le tue password. Scegli <ph name="BEGIN_BOLD"/>Consenti sempre<ph name="END_BOLD"/> (o Consenti) per permettere a Compass di importarli.</translation>
 <translation id="1573271591339697829">Chiudi Arc, poi scegli Importa di nuovo gli Easel.</translation>
 <translation id="1576267000826801835">Questo dispositivo è stato rimosso dalla sincronizzazione su un altro dispositivo. I suoi dati restano qui. Esci dalla sincronizzazione per configurarla di nuovo.</translation>
@@ -144,6 +145,7 @@
 <translation id="1622758337054019046">Piccole attività che l’AI svolge nella barra laterale, ciascuna con la propria opzione e il proprio modello. Vengono inviati all’endpoint indicato sopra solo i titoli e i siti delle schede, mai il contenuto delle pagine; nulla dalle finestre di navigazione in incognito. Al massimo 30 richieste automatiche all’ora.</translation>
 <translation id="1637433031333799671">Apri <ph name="BEGIN_LINK"/>API Tokens<ph name="END_LINK"/>, scegli Create Token e usa il modello Edit Cloudflare Workers.</translation>
 <translation id="1639239939417640764">Messaggi in coda</translation>
+<translation id="1640316863169536020">Le nuove schede caricano questa pagina.</translation>
 <translation id="1641113438599504367">Navigazione sicura</translation>
 <translation id="164166365630241275">L’AI assegna un nome alle cartelle che raccolgono i link di una pagina, in base ai titoli e ai siti delle loro schede, e i menu delle cartelle offrono “Suggerisci un nome”. Ogni nuovo nome si può annullare dal menu della cartella.</translation>
 <translation id="1642803015383835462">{COUNT, plural, =1 {1 Easel è stato importato vuoto: Arc non l’ha scaricato su questo Mac. Aprilo in Arc, poi importa di nuovo.} other {# Easel sono stati importati vuoti: Arc non li ha scaricati su questo Mac. Aprili in Arc, poi importa di nuovo.}}</translation>
@@ -298,6 +300,7 @@
 <translation id="2288100614902888354">Modifica spazi</translation>
 <translation id="2288188466226482423">{COUNT, plural, =1 {Un’altra in attesa} other {Altre # in attesa}}</translation>
 <translation id="2291643155573394834">Scheda successiva</translation>
+<translation id="2292391800608894345">Una voce Nuova scheda con la pagina iniziale scelta qui sotto, invece della sola barra dei comandi.</translation>
 <translation id="2295788919150706251">Annullato</translation>
 <translation id="2299825101240957277">{COUNT, plural, =1 {Impossibile importare un profilo. Verifica che Arc sia chiuso, poi riprova.} other {Impossibile importare # profili. Verifica che Arc sia chiuso, poi riprova.}}</translation>
 <translation id="2306087621238753700">Ricarica l’estensione <ph name="EXTENSION"/></translation>
@@ -404,6 +407,7 @@
 <translation id="2744221223678373668">Condiviso</translation>
 <translation id="2762000892062317888">poco fa</translation>
 <translation id="2765217105034171413">Piccola</translation>
+<translation id="2767345292393073212">Cosa mostrano le nuove schede e le finestre vuote.</translation>
 <translation id="2772117313891188952">Aggiunto a “<ph name="EASEL_TITLE"/>”</translation>
 <translation id="2795035501472213941">Rimuovi <ph name="NAME"/></translation>
 <translation id="2799223571221894425">Riavvia</translation>
@@ -471,6 +475,7 @@
 <translation id="313179547346657895">Altri client: esegui <ph name="BEGIN_CODE"/><ph name="END_CODE"/> come server MCP stdio.</translation>
 <translation id="3134250796660957805">Continua con ChatGPT</translation>
 <translation id="3143929679574520204">Fa già parte della condivisione.</translation>
+<translation id="3145749222484124349">Nuova scheda apre una scheda</translation>
 <translation id="3156826526521556673">Salvato.</translation>
 <translation id="315904146450749926">Separato dagli script della pagina</translation>
 <translation id="3166038559744832897">Inchiostro</translation>
@@ -557,6 +562,7 @@
 <translation id="3609173526965753907">Questo server richiede l’accesso.</translation>
 <translation id="3610041351087301930">Nascondi Lettura</translation>
 <translation id="3610645591947744550">Impossibile riordinare Oggi: l’AI non è raggiungibile.</translation>
+<translation id="3630877863484370262">Impossibile usare quell’immagine. Prova un JPEG, PNG o WebP sotto i 32 MB.</translation>
 <translation id="3631795324664682832">Chiave (se il server la richiede)</translation>
 <translation id="3636940436873918441">Lingue preferite</translation>
 <translation id="3639517204884285021">Le pagine che hai visitato</translation>
@@ -571,6 +577,7 @@
 <translation id="3673140321746889341">L’elemento è tuo: eliminalo invece per tutti.</translation>
 <translation id="3675481471213573741">Ardesia</translation>
 <translation id="3679035082291999691">Il caricamento della pagina ha richiesto troppo tempo.</translation>
+<translation id="3684154112210773576">Mostrata su tutta la pagina</translation>
 <translation id="3685185363911132916">Quando un aggiornamento è pronto, proponi di riavviare in fondo alla barra laterale.</translation>
 <translation id="3686225439406983871">Facoltativo.</translation>
 <translation id="3691089693793767375">{COUNT, plural, =1 {1 scheda, in Oggi} other {# schede, in Oggi}}</translation>
@@ -708,6 +715,7 @@
 <translation id="4380150687014768093">Beta e Canary ricevono prima le nuove funzionalità, con più bug.</translation>
 <translation id="4382388980885270520">cronologia</translation>
 <translation id="438291413798373749">Nuova finestrella</translation>
+<translation id="4383890078828681853">Inserisci l’indirizzo di un sito, ad esempio example.com.</translation>
 <translation id="4393614136920675736">{COUNT, plural, =1 {Non è stato possibile decriptare 1 password, che non è stata importata.} other {Non è stato possibile decriptare # password, che non sono state importate.}}</translation>
 <translation id="4403562382301916395">L’AI legge e agisce in questa scheda</translation>
 <translation id="44137400475654851">Indirizza questo sito a uno spazio…</translation>
@@ -959,6 +967,7 @@
 <translation id="5602164698934526670">Esecuzione di <ph name="COMMAND"/></translation>
 <translation id="5606956309514726608">Apri sempre <ph name="DOMAIN"/> in</translation>
 <translation id="5620623783375517304">Risposte nella barra dei comandi</translation>
+<translation id="5633029987065897167">Vuota</translation>
 <translation id="5638525293651134379">Niente da inviare.</translation>
 <translation id="5641097847554623613">Risposta in corso</translation>
 <translation id="5646376287012673985">Posizione</translation>
@@ -1149,6 +1158,7 @@
 <translation id="6525297031601498167">Questo Boost esegue JavaScript su <ph name="SITE"/>. Aggiungilo solo se ti fidi di chi l’ha condiviso.</translation>
 <translation id="6526176297989860223">scade il <ph name="DATE"/></translation>
 <translation id="6527303717912515753">Condividi</translation>
+<translation id="6530747117994053057">Scegli un’immagine per la pagina iniziale</translation>
 <translation id="6535083575128637056">Questo elenco è già stato aggiunto</translation>
 <translation id="6545637143212566454">Accedi a <ph name="PROVIDER"/> per sincronizzare.</translation>
 <translation id="6545864417968258051">Ricerca Bluetooth</translation>
@@ -1304,6 +1314,7 @@
 <translation id="7215893123789531173">Questo server richiede l’accesso con <ph name="PROVIDER"/>.</translation>
 <translation id="7217255557533336121">Lettura di “<ph name="FILE"/>”</translation>
 <translation id="7217323268296324003">Elimina spazio…</translation>
+<translation id="7226601474844773259">Pagina iniziale</translation>
 <translation id="7230367438659422189">Tutti gli Easel</translation>
 <translation id="7233885569012610139">{COUNT, plural, =1 {Impossibile importare un profilo. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.} other {Impossibile importare # profili. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.}}</translation>
 <translation id="72393384879519786">Intestazione</translation>
@@ -1459,6 +1470,7 @@
 <translation id="7837376463646278825">Nessun indirizzo salvato.</translation>
 <translation id="783843852374664855">Elenco di “<ph name="PATH"/>”</translation>
 <translation id="784934925303690534">Intervallo di tempo</translation>
+<translation id="785175666795830171">Immagine</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7854828454628913325">Avvio: preparazione dei dati da sincronizzare…</translation>
 <translation id="7857032427665811647">Scrivi il file dell’estensione <ph name="PATH"/></translation>
@@ -1687,6 +1699,7 @@
 <translation id="8992117551007229513">{COUNT, plural, =1 {1 elemento} other {# elementi}}</translation>
 <translation id="8993069092174683065">Il server è occupato. Riprova tra qualche minuto.</translation>
 <translation id="8993764040348158697">Nessuna risposta a quell’URL (404). Controlla l’URL dell’endpoint.</translation>
+<translation id="8994818212670330826">Nessuna immagine scelta</translation>
 <translation id="8997665313128081133">Boost eliminato per <ph name="SITES"/></translation>
 <translation id="9000620965499140325">Indirizzo del file manifest.json del plug-in</translation>
 <translation id="901056932090678152">Su siti come Apple TV+ e Netflix, i video protetti vengono riprodotti con il motore di Safari, così possono usare FairPlay. Questi siti vedono Compass come Safari. Attivala o disattivala per un sito nelle sue informazioni.</translation>

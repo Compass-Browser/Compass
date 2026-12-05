@@ -37,6 +37,7 @@ source_set("window_sync") {
   ]
   deps = [
     "//base",
+    "//components/strings",
     "//chrome/browser:browser_process",
     "//chrome/browser/lifetime",
     "//chrome/browser/profiles:profile",

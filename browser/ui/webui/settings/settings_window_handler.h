@@ -111,6 +111,9 @@ class SettingsWindowHandler
   void RemoveAllTranslationPacks() override;
   void GetDownloadLocation(GetDownloadLocationCallback callback) override;
   void ChooseDownloadLocation() override;
+  void ChooseNewTabImage(ChooseNewTabImageCallback callback) override;
+  void SetNewTabUrl(const std::string& text,
+                    SetNewTabUrlCallback callback) override;
   void GetFonts(GetFontsCallback callback) override;
   void ShowProxySettings() override;
   void GetProfiles(GetProfilesCallback callback) override;
@@ -268,6 +271,8 @@ class SettingsWindowHandler
   // What folder_dialog_ is choosing for: an export's bookmarks file when
   // set, the download folder otherwise.
   std::optional<std::string> pending_export_;
+  // Set while folder_dialog_ chooses the start page's picture.
+  ChooseNewTabImageCallback pending_new_tab_image_;
   scoped_refptr<extensions::PasswordsPrivateDelegate> passwords_delegate_;
   std::unique_ptr<ProfileResetter> resetter_;
   // Manage search engines' rules (made once the service has loaded).

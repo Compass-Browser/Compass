@@ -208,6 +208,48 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR_DETAIL" desc="Explains the 'Show the toolbar' setting.">
     Back, forward, the address field and extensions in a bar across the top, as in Chrome. The sidebar keeps your tabs.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_OPENS_TAB" desc="Setting in General › Appearance: a switch. On, New Tab (Ctrl/Cmd+T, the sidebar&#x27;s New Tab button) opens a tab showing a start page; off, it only opens the command bar (the search box over the page, as in Arc) and a tab opens once a result is picked.">
+    New Tab opens a tab
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_OPENS_TAB_DETAIL" desc="Explains the &#x27;New Tab opens a tab&#x27; setting.">
+    A New Tab entry with the start page below, instead of only the command bar.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_START_PAGE" desc="Setting in General › Appearance, shown when New Tab opens a tab: a menu choosing what a new tab shows (empty, a picture, or a website).">
+    Start page
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_START_PAGE_DETAIL" desc="Explains the start page setting: what new tabs, and windows with nothing open, show.">
+    What new tabs and empty windows show.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_START_PAGE_EMPTY" desc="Option of the &#x27;Start page&#x27; menu: the empty page, tinted with the space&#x27;s color.">
+    Empty
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_START_PAGE_IMAGE" desc="Option of the &#x27;Start page&#x27; menu, and the label of the row choosing it: a picture the user chooses, shown over the whole page.">
+    Picture
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_START_PAGE_WEBSITE" desc="Option of the &#x27;Start page&#x27; menu, and the label of the row where its address is typed: a website new tabs load.">
+    Website
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_NONE" desc="Detail of the start page&#x27;s Picture row when none has been chosen yet.">
+    No picture chosen
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_SET" desc="Detail of the start page&#x27;s Picture row once one has been chosen.">
+    Shown over the whole page
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_FAILED" desc="Shown in the start page&#x27;s Picture row when the chosen file couldn&#x27;t be used.">
+    Couldn’t use that picture. Try a JPEG, PNG or WebP under 32 MB.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_CHOOSE" desc="Button in the start page&#x27;s Picture row: opens a file picker.">
+    Choose…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_DIALOG_TITLE" desc="Title of the file picker choosing the start page&#x27;s picture.">
+    Choose a picture for the start page
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_URL_DETAIL" desc="Detail of the start page&#x27;s Website row, which has a field for the address.">
+    New tabs load this page.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_URL_INVALID" desc="Shown in the start page&#x27;s Website row when what was typed isn&#x27;t a website address.">
+    Enter a website address, like example.com.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO" desc="Setting in General › Appearance: show the extensions and the downloads button in the site information popup (opened from the button at the left of the sidebar's address pill) instead of in a row of their own under the address.">
     Extensions and downloads in site info
   </message>

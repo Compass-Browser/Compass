@@ -104,6 +104,12 @@ class TabStripBridge : public TabStripModelObserver,
   tabs::TabInterface* ReopenNode(SidebarNode* tab_node,
                                  std::optional<SessionID> history);
 
+  // New Tab with "New Tab opens a tab" (prefs::kNewTabOpensTab): a tab in the
+  // foreground showing the empty page, with an entry of its own in Today,
+  // titled New Tab, that stays when the window shows another tab. Navigating
+  // the tab gives the entry its page. Returns the tab.
+  tabs::TabInterface* OpenNewTabEntry();
+
   // The node a placeholder tab stands for, or null if |tab| isn't one (or its
   // node is gone).
   SidebarNode* GetPlaceholderNode(const tabs::TabInterface* tab) const;
@@ -317,6 +323,8 @@ class TabStripBridge : public TabStripModelObserver,
   // Set from KeepWindowWithNoTabs() until the empty tab opens.
   bool keeping_window_ = false;
 
+  // Set while OpenNewTabEntry() inserts its tab: that empty tab gets an entry.
+  bool opening_new_tab_entry_ = false;
   // Set while OpenNode() inserts a tab: that tab belongs to this node.
   raw_ptr<SidebarNode> adopting_node_ = nullptr;
   // Set while InsertPlaceholder() inserts a placeholder for this node.

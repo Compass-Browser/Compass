@@ -28,6 +28,17 @@
         background: var(--tint), var(--color-frame-active, #dee3eb);
       }
 
+      /* The start page's picture, over the whole page instead of the tint
+         ("New Tab opens a tab"). */
+      :root[has-image] body {
+        background: center / cover no-repeat var(--image),
+            var(--color-frame-active, #dee3eb);
+      }
+
+      :root[has-image] body::before {
+        display: none;
+      }
+
       body::before {
         background-image: var(--grain-tile);
         background-size: var(--grain-size);
@@ -45,6 +56,19 @@
         margin: 0;
         opacity: 0.5;
         position: relative;
+      }
+
+      /* Readable over any picture: a pill at the bottom. */
+      :root[has-image] p {
+        backdrop-filter: blur(12px);
+        background: rgba(0, 0, 0, 0.35);
+        border-radius: 999px;
+        bottom: 24px;
+        color: #fff;
+        font-size: 12px;
+        opacity: 1;
+        padding: 6px 12px;
+        position: fixed;
       }
     </style>
   </head>

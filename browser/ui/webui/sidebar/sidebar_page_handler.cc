@@ -51,6 +51,7 @@
 #include "compass/browser/ui/live_folders/live_plugin_registry.h"
 #include "compass/browser/ui/views/archive_bubble/archive_bubble.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
+#include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/little_window/little_window.h"
 #include "compass/browser/ui/views/live_folder_editor_bubble/live_folder_editor_bubble.h"
@@ -451,6 +452,10 @@ void SidebarPageHandler::ClearToday() {
 }
 
 void SidebarPageHandler::NewTab() {
+  // "New Tab opens a tab": the start page.
+  if (OpenStartPage(browser_)) {
+    return;
+  }
   if (CommandBar* bar = CommandBar::From(browser_)) {
     bar->Show(command_bar::mojom::Mode::kNewEntry);
     return;

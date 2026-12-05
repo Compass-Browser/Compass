@@ -15,6 +15,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/app_menu_sync.h"
 #include "compass/browser/ui/compass_command_ids.h"
@@ -470,6 +471,10 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
   }
   if (id != IDC_NEW_TAB && id != IDC_FOCUS_LOCATION) {
     return false;
+  }
+  // "New Tab opens a tab": the start page, not the bar alone.
+  if (id == IDC_NEW_TAB && OpenStartPage(browser)) {
+    return true;
   }
   CommandBar* bar = CommandBar::From(browser);
   if (!bar) {

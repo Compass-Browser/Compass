@@ -46,7 +46,7 @@ class CompassEmptyUI : public ui::MojoWebUIController,
       mojo::PendingReceiver<sidebar::mojom::EmptyPageHandler> receiver);
 
   // sidebar::mojom::EmptyPageHandler:
-  void ShowCommandBar() override;
+  void ShowCommandBar(bool clicked) override;
   void SetPage(
       mojo::PendingRemote<sidebar::mojom::EmptyPage> page) override;
 
@@ -64,6 +64,11 @@ class CompassEmptyUI : public ui::MojoWebUIController,
   void SendTint();
   // The page's hint: prefs::kShowToolbar.
   void SendToolbarShown();
+  // The start page: whether the tab is a New Tab entry, and the picture.
+  void SendStartPage();
+  // Whether the tab is a New Tab entry ("New Tab opens a tab"): an empty tab
+  // with an entry in the sidebar.
+  bool IsEntry();
 
   mojo::Receiver<sidebar::mojom::EmptyPageHandler> receiver_{this};
   mojo::Remote<sidebar::mojom::EmptyPage> page_;

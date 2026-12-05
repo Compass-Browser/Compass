@@ -108,6 +108,9 @@ Compass has no new tab page; the command bar is how a page opens.
   `chrome://new-tab-page`, upstream's NTP, for its search box, and Cmd+Option+N
   opens that directly.
 
+With "New Tab opens a tab" on, New Tab opens a start page instead ("Start
+page").
+
 Tests: `CommandBarBrowserTest.NewTabPageIsTheEmptyPage`,
 `ClosingTheLastTabKeepsTheWindow`, `ClosingTheEmptyTabClosesTheWindow`.
 
@@ -610,6 +613,45 @@ a `compact` attribute on its host, which `app.css` styles. Placement (above)
 centers its tallest, 533 instead of 556 (`kCompactMaxHeight`).
 
 Test: `CommandBarBrowserTest.Compact`.
+
+## Start page
+
+Off by default: New Tab opens the command bar alone, and a tab exists once a
+result is picked ("No new tab page"). General › Appearance › "New Tab opens a
+tab" (`compass.new_tab.opens_tab`) turns on a start page, as Compass had
+before the command bar.
+
+- **New Tab opens a tab.** `IDC_NEW_TAB` and the sidebar's New Tab button go
+  to `OpenStartPage()` (`ui/new_tab/new_tab_page.h`) first.
+  `TabStripBridge::OpenNewTabEntry()` opens `chrome://newtab` in the
+  foreground and gives the empty tab a Today entry, titled New Tab
+  (`IDS_NEW_TAB_TITLE`) with no URL, that keeps both until the tab shows a
+  page. Unlike the window's own empty tab, it stays when the window shows
+  another tab, and a window's own empty tab goes when one opens. Being
+  today's and having no restorable URL, it isn't saved.
+- **The bar over it**, as over a fresh window: in current-entry mode (at the
+  address field with the toolbar shown), so what's picked loads in that tab
+  and the entry takes its page. Coming back to it opens nothing; a click
+  does (`EmptyPageHandler.ShowCommandBar(clicked)`).
+- **What it shows** (`compass.new_tab.page`, `NewTabPage`), a menu under the
+  switch:
+  - *Empty*: the empty page, with the space's tint.
+  - *Picture*: "Choose…" copies the file (JPEG, PNG, WebP, GIF, AVIF, up to
+    32 MB) into the profile's folder under a new name
+    (`compass.new_tab.image`, read only to Claude) and deletes the previous
+    one. `chrome://compass-start-page/<file>` serves only the current one,
+    with its MIME type; the empty page covers itself with it instead of the
+    tint, the hint on a dark pill at the bottom. A window's own empty page
+    shows it too.
+  - *Website*: the field takes what's typed as `FixupNewTabURL()` reads it
+    ("example.com" is https://example.com/; http(s) only) into
+    `compass.new_tab.url`. New Tab loads it in a new foreground tab, a
+    Today entry like any other, with no bar.
+- **The page knows** through `EmptyPage.SetStartPage(entry, image_url)`:
+  the entry's tab title, and the picture.
+
+Tests: `CommandBarBrowserTest.StartPageNewTabOpensAnEntry`,
+`StartPageEntryReplacesTheEmptyTab`, `StartPageImage`, `StartPageWebsite`.
 
 ## Toolbar actions in site info
 

@@ -4,6 +4,8 @@
 
 #include "compass/browser/prefs/compass_prefs.h"
 
+#include <string>
+
 #include "base/values.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
@@ -35,6 +37,11 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
   registry->RegisterBooleanPref(prefs::kCommandBarCompact, false);
+  registry->RegisterBooleanPref(prefs::kNewTabOpensTab, false);
+  registry->RegisterIntegerPref(prefs::kNewTabPage,
+                                static_cast<int>(prefs::NewTabPage::kEmpty));
+  registry->RegisterStringPref(prefs::kNewTabImage, std::string());
+  registry->RegisterStringPref(prefs::kNewTabURL, std::string());
   registry->RegisterDictionaryPref(prefs::kTabPreviewPlugins);
   claude::prefs::RegisterProfilePrefs(registry);
   // Sharing: "Your name for sharing" (compass::rooms::kDisplayNamePref,

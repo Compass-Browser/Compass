@@ -37,6 +37,16 @@
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/empty_tab.h"
+#include "compass/browser/window_sync/tab_strip_bridge.h"
+#include "compass/browser/ui/new_tab/new_tab_page.h"
+#include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
+#include "base/test/test_future.h"
+#include "base/threading/thread_restrictions.h"
+#include "components/strings/grit/components_strings.h"
+#include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/base/l10n/l10n_util.h"
+#include "ui/gfx/codec/png_codec.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -425,6 +435,168 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, EmptyPaneWithToolbar) {
 
   chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
   EXPECT_TRUE(base::test::RunUntil([&] { return bar()->IsShowing(); }));
+}
+
+// "New Tab opens a tab" (docs/design/command-bar.md, "Start page"): New Tab
+// opens a New Tab entry on the empty page, with the bar over it; what's typed
+// loads in that tab, and the entry stays when the window shows another tab.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, StartPageNewTabOpensAnEntry) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kNewTabOpensTab,
+                                                  true);
+  const GURL url = embedded_test_server()->GetURL("/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  TabStripBridge& bridge = WindowFeatures::From(browser())->tab_strip_bridge();
+  TabStripModel* model = browser()->tab_strip_model();
+
+  content::WebContents* contents = OpenWith(IDC_NEW_TAB);
+  ASSERT_EQ(model->count(), 2);
+  content::WebContents* empty = model->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(empty));
+  EXPECT_TRUE(IsEmptyTab(empty));
+  SidebarNode* node = bridge.GetNode(model->GetActiveTab());
+  ASSERT_TRUE(node);
+  EXPECT_EQ(node->parent(),
+            WindowFeatures::From(browser())->space_model().today_root());
+  EXPECT_EQ(node->title(), l10n_util::GetStringUTF16(IDS_NEW_TAB_TITLE));
+  EXPECT_TRUE(node->url().is_empty());
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return empty->GetTitle() == l10n_util::GetStringUTF16(IDS_NEW_TAB_TITLE);
+  }));
+
+  // Away and back: the entry stays, and coming into view opens no bar.
+  bar()->Close();
+  model->ActivateTabAt(0);
+  base::RunLoop().RunUntilIdle();
+  ASSERT_EQ(model->count(), 2);
+  model->ActivateTabAt(1);
+  ASSERT_TRUE(content::ExecJs(empty, "true"));
+  base::RunLoop().RunUntilIdle();
+  EXPECT_FALSE(bar()->IsShowing());
+  EXPECT_EQ(bridge.GetNode(model->GetActiveTab()), node);
+
+  // A click opens it; what's typed loads in place.
+  ASSERT_TRUE(content::ExecJs(empty, "document.body.click()"));
+  EXPECT_TRUE(base::test::RunUntil([&] { return bar()->IsShowing(); }));
+  contents = bar()->web_contents_for_testing();
+  const GURL next = embedded_test_server()->GetURL("/title2.html");
+  ASSERT_TRUE(content::ExecJs(contents,
+                              content::JsReplace(kTypeAndEnter, next.spec())));
+  EXPECT_TRUE(base::test::RunUntil([&] { return node->url() == next; }));
+  EXPECT_EQ(model->count(), 2);
+  EXPECT_EQ(model->GetActiveWebContents(), empty);
+}
+
+// From a window's own empty tab, a New Tab entry takes its place.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest,
+                       StartPageEntryReplacesTheEmptyTab) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kNewTabOpensTab,
+                                                  true);
+  TabStripModel* model = browser()->tab_strip_model();
+  // The window's own empty tab: its last tab closed.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  chrome::CloseTab(browser());
+  ASSERT_TRUE(base::test::RunUntil([&] { return ShowsEmptyTab(browser()); }));
+  ASSERT_FALSE(WindowFeatures::From(browser())->tab_strip_bridge().GetNode(
+      model->GetActiveTab()));
+  bar()->Close();
+  OpenWith(IDC_NEW_TAB);
+  EXPECT_TRUE(base::test::RunUntil([&] { return model->count() == 1; }));
+  EXPECT_TRUE(WindowFeatures::From(browser())->tab_strip_bridge().GetNode(
+      model->GetActiveTab()));
+}
+
+// The start page's picture: copied into the profile, shown over the empty
+// page instead of the tint, and gone with the start page set back to empty.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, StartPageImage) {
+  Profile* profile = browser()->GetProfile();
+  profile->GetPrefs()->SetBoolean(prefs::kNewTabOpensTab, true);
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  base::ScopedTempDir temp;
+  ASSERT_TRUE(temp.CreateUniqueTempDir());
+  const base::FilePath source = temp.GetPath().AppendASCII("picture.png");
+  SkBitmap bitmap;
+  bitmap.allocN32Pixels(4, 3);
+  bitmap.eraseColor(SK_ColorRED);
+  ASSERT_TRUE(base::WriteFile(source, gfx::PNGCodec::EncodeBGRASkBitmap(
+                                          bitmap, /*discard_transparency=*/false)
+                                          .value()));
+  base::test::TestFuture<bool> set;
+  SetNewTabImage(profile, source, set.GetCallback());
+  ASSERT_TRUE(set.Get());
+  const base::FilePath copy = GetNewTabImagePath(profile);
+  ASSERT_FALSE(copy.empty());
+  EXPECT_EQ(copy.DirName(), profile->GetPath());
+  EXPECT_TRUE(base::PathExists(copy));
+  EXPECT_EQ(prefs::NewTabPage::kImage, GetNewTabPage(profile));
+
+  OpenWith(IDC_NEW_TAB);
+  content::WebContents* page =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(page));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(page, "document.documentElement.hasAttribute("
+                                 "'has-image')")
+        .ExtractBool();
+  }));
+  // The page can load it: 4 wide.
+  EXPECT_EQ(4, content::EvalJs(page, R"(new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image.naturalWidth);
+    image.onerror = () => resolve(-1);
+    image.src = getComputedStyle(document.documentElement)
+        .getPropertyValue('--image').trim().slice(5, -2);
+  }))"));
+
+  // Another picture replaces the file.
+  base::test::TestFuture<bool> again;
+  SetNewTabImage(profile, source, again.GetCallback());
+  ASSERT_TRUE(again.Get());
+  EXPECT_NE(GetNewTabImagePath(profile), copy);
+  EXPECT_FALSE(base::PathExists(copy));
+
+  profile->GetPrefs()->SetInteger(prefs::kNewTabPage,
+                                  static_cast<int>(prefs::NewTabPage::kEmpty));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return !content::EvalJs(page, "document.documentElement.hasAttribute("
+                                  "'has-image')")
+                .ExtractBool();
+  }));
+
+  // Not a picture: refused.
+  base::test::TestFuture<bool> refused;
+  SetNewTabImage(profile, temp.GetPath().AppendASCII("notes.txt"),
+                 refused.GetCallback());
+  EXPECT_FALSE(refused.Get());
+}
+
+// The start page's website: New Tab loads it, as a Today entry.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, StartPageWebsite) {
+  EXPECT_EQ(FixupNewTabURL("example.com"), GURL("https://example.com/"));
+  EXPECT_EQ(FixupNewTabURL(" http://example.com/a "),
+            GURL("http://example.com/a"));
+  EXPECT_FALSE(FixupNewTabURL("javascript:alert(1)"));
+  EXPECT_FALSE(FixupNewTabURL("chrome://settings"));
+  EXPECT_FALSE(FixupNewTabURL(""));
+
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  const GURL url = embedded_test_server()->GetURL("/title2.html");
+  prefs->SetString(prefs::kNewTabURL, url.spec());
+  prefs->SetInteger(prefs::kNewTabPage,
+                    static_cast<int>(prefs::NewTabPage::kWebsite));
+  // Off, New Tab still opens the bar alone.
+  OpenWith(IDC_NEW_TAB);
+  EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+  bar()->Close();
+
+  prefs->SetBoolean(prefs::kNewTabOpensTab, true);
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  TabStripModel* model = browser()->tab_strip_model();
+  ASSERT_EQ(model->count(), 2);
+  ASSERT_TRUE(content::WaitForLoadStop(model->GetActiveWebContents()));
+  EXPECT_EQ(model->GetActiveWebContents()->GetLastCommittedURL(), url);
+  EXPECT_TRUE(base::test::RunUntil([&] { return HasTodayEntry(browser(), url); }));
+  EXPECT_FALSE(bar()->IsShowing());
 }
 
 // Switching to a space with nothing open doesn't load one of its entries:

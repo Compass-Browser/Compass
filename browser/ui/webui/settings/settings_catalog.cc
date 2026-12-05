@@ -10,6 +10,7 @@
 #include "compass/browser/adblock/adblock_prefs.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
@@ -106,6 +107,19 @@ constexpr CatalogPref kCatalog[] = {
      "the whole window."},
     {compass::prefs::kCommandBarCompact, Type::BOOLEAN, false,
      "Compact command bar: a shorter field and denser result rows."},
+    {compass::prefs::kNewTabOpensTab, Type::BOOLEAN, false,
+     "New Tab opens a tab, a New Tab entry showing the start page, instead "
+     "of only the command bar (a tab opens once a result is picked)."},
+    {compass::prefs::kNewTabPage, Type::INTEGER, false,
+     "With New Tab opening a tab, what the start page is: 0 the empty page, "
+     "1 the user's picture (chosen in Settings), 2 a website "
+     "(compass.new_tab.url)."},
+    {compass::prefs::kNewTabURL, Type::STRING, false,
+     "The website new tabs load when the start page is a website "
+     "(compass.new_tab.page 2): an http(s) URL."},
+    {compass::prefs::kNewTabImage, Type::STRING, false,
+     "The start page's picture, a file in the profile's folder; set by "
+     "choosing one in Settings, read only."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,
@@ -206,6 +220,13 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
   if (name == ::prefs::kCookieControlsMode) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
   }
+  if (name == compass::prefs::kNewTabPage) {
+    return value.GetInt() >= 0 && value.GetInt() <= 2;
+  }
+  if (name == compass::prefs::kNewTabURL) {
+    return value.GetString().empty() ||
+           FixupNewTabURL(value.GetString()).has_value();
+  }
   if (name == ::prefs::kDnsOverHttpsMode) {
     // Only on (automatic) or off; a custom provider is upstream's to set.
     return value.GetString() == "off" || value.GetString() == "automatic";
@@ -214,8 +235,10 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
 }
 
 bool IsReadOnly(std::string_view name) {
+  // The start page's picture: chosen with a file picker, which copies it in.
   return name == ::prefs::kSafeBrowsingEnabled ||
-         name == ::prefs::kSafeBrowsingEnhanced;
+         name == ::prefs::kSafeBrowsingEnhanced ||
+         name == compass::prefs::kNewTabImage;
 }
 
 PrefService* ServiceFor(const CatalogPref& pref, Profile* profile) {
