@@ -50,6 +50,8 @@ constexpr CustomizableCommand kCustomizableCommands[] = {
      IDS_COMPASS_SHORTCUTS_SECTION_TABS, IDS_COMPASS_SHORTCUTS_PREVIOUS_TAB},
     {"mute-tab", kToggleTabMuteCommand, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_MUTE_TAB},
+    {"pin-tab", IDC_WINDOW_PIN_TAB, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
+     IDS_COMPASS_SHORTCUTS_PIN_TAB},
     {"reload", IDC_RELOAD, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_RELOAD},
     {"hard-reload", IDC_RELOAD_BYPASSING_CACHE,
@@ -124,6 +126,9 @@ constexpr CompassDefault kCompassDefaults[] = {
     // Was upstream's Reading mode, which Compass's Reader replaces.
     {ui::VKEY_R, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
      kToggleReaderModeCommand},
+    // Was Bookmark This Tab: pinned tabs are Compass's bookmarks (Arc's
+    // Cmd+D).
+    {ui::VKEY_D, ui::EF_CONTROL_DOWN, IDC_WINDOW_PIN_TAB},
     // Was Bookmark All Tabs: Compass has no bookmarks.
     {ui::VKEY_D, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN,
      kToggleDevModeCommand},

@@ -423,6 +423,9 @@
   <message name="IDS_COMPASS_SHORTCUTS_MUTE_TAB" desc="Keyboard shortcut name in Settings.">
     Mute or unmute the tab
   </message>
+  <message name="IDS_COMPASS_SHORTCUTS_PIN_TAB" desc="Keyboard shortcut name in Settings: moves the active tab into the sidebar&#x27;s Pinned section, or out of it.">
+    Pin or unpin the tab
+  </message>
   <message name="IDS_COMPASS_SHORTCUTS_RELOAD" desc="Keyboard shortcut name in Settings: reloads the page.">
     Reload
   </message>

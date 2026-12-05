@@ -11,6 +11,8 @@ source_set("window_sync") {
     "empty_tab.h",
     "live_tab_registry.cc",
     "live_tab_registry.h",
+    "pin_tab.cc",
+    "pin_tab.h",
     "restored_tab_matcher.cc",
     "restored_tab_matcher.h",
     "space_directory.cc",

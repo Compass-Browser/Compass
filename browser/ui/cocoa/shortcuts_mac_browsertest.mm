@@ -136,6 +136,9 @@ IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ArcShortcuts) {
   // Ctrl+Cmd+P: a region in picture-in-picture.
   EXPECT_EQ(CommandForKeys(kVK_ANSI_P, kCommand | NSEventModifierFlagControl),
             kRegionPipCommand);
+  // Cmd+D: Pin Tab, as in Arc (was Bookmark This Tab, which Compass
+  // removes).
+  EXPECT_EQ(CommandForKeys(kVK_ANSI_D, kCommand), IDC_WINDOW_PIN_TAB);
 }
 
 // Cmd+Shift+M mutes the active tab, and unmutes it. It was upstream's

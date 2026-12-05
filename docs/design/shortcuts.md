@@ -25,6 +25,11 @@ wins and upstream's command loses it. The user can change them (see
 | Ctrl+Cmd+P | Picture in picture of a region: drag over part of the page and it shows, live, in a picture-in-picture window (`kRegionPipCommand`, screenshots.md "Picture in Picture") | New tab group (Compass's groups are the sidebar's folders) |
 | Ctrl+Shift+Y (Windows, Linux) | The same, as Ctrl+Cmd+P (Ctrl+Shift+P prints with the system's dialog; Shift+Alt+P is click-through on Windows and upstream's New tab group) | Nothing |
 | Cmd+Shift+M | Mutes the active tab, or unmutes it (`kToggleTabMuteCommand`, sidebar.md "Sound") | The profile menu (`IDC_SHOW_AVATAR_MENU`), which no longer has a shortcut |
+| Cmd+D | Pins the active entry in the sidebar, or unpins it to the top of Today, as its menu's Pin and Unpin do (a split's pane pins its split; a favorite stays). Upstream's `IDC_WINDOW_PIN_TAB`, whose Tab menu item ("Pin Tab", which shows the keys) and Option alternate `IDC_PIN_TARGET_TAB` do the same (`TogglePinActiveEntry()`, `window_sync/pin_tab.h`; issue #13) | Bookmark This Tab, which Compass removes with bookmarks (pinned tabs are its bookmarks) |
+| Ctrl+D (Windows, Linux) | The same, as Cmd+D | Bookmark This Tab |
+
+Android (Ctrl+D, a hardware keyboard) and iOS (⌘D, iPad or a keyboard)
+pin and unpin the same way: android.md and ios.md, "Keyboard shortcuts".
 | Cmd+Z, Cmd+Shift+Z | Outside text, and only when the page passes on the keys: undo and redo closing sidebar entries (`kUndoCloseTabCommand`, `kRedoCloseTabCommand`, sidebar.md "Undo closing"). Cmd+Shift+T undoes the same | The Edit menu's Undo and Redo, which text keeps |
 
 Cmd+T and Cmd+L open the command bar (command-bar.md "Keyboard").
@@ -87,6 +92,7 @@ On Windows and Linux the same shortcuts come with Ctrl for Cmd (see
 Ctrl+Shift+C copies the link (inspect element keeps F12's developer tools
 and Ctrl+Shift+I), Ctrl+S opens or closes the sidebar (Save Page As keeps
 its menu item), Ctrl+Shift+M mutes the tab (the profile menu loses it),
+Ctrl+D pins or unpins it (Bookmark This Tab loses it),
 Ctrl+Shift+E chats with Claude, Shift+Alt+R shows Reader. Undo and redo of
 closing tabs have no keys there: Ctrl+Z would come before the page.
 

@@ -47,6 +47,7 @@
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/command_bar/command_bar_ui.h"
 #include "compass/browser/window_sync/empty_tab.h"
+#include "compass/browser/window_sync/pin_tab.h"
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/common/compass_url.h"
 #include "third_party/skia/include/core/SkColor.h"
@@ -449,6 +450,13 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
   // loaded or not. Upstream's restore takes what Compass doesn't have (a
   // closed window).
   if (id == IDC_RESTORE_TAB && UndoClose(browser)) {
+    return true;
+  }
+  // Cmd+D and the Tab menu's Pin Tab (and its Option alternate) pin the
+  // active entry in the sidebar, or unpin it. Upstream's own pinned flag
+  // isn't Compass's Pinned: it never runs.
+  if (id == IDC_WINDOW_PIN_TAB || id == IDC_PIN_TARGET_TAB) {
+    TogglePinActiveEntry(browser);
     return true;
   }
   if (id == kToggleTabMuteCommand) {

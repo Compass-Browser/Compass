@@ -99,7 +99,8 @@ class CompassShortcutsBrowserTest : public InProcessBrowserTest {
 };
 
 // Ctrl+Shift+C copies the page's link, Ctrl+S opens or closes the sidebar,
-// Ctrl+Shift+M mutes the tab, Ctrl+Shift+E chats with Claude, Shift+Alt+N
+// Ctrl+Shift+M mutes the tab, Ctrl+D pins it, Ctrl+Shift+E chats with
+// Claude, Shift+Alt+N
 // opens a little window, Shift+Alt+R shows Reader (upstream's Reading mode
 // keys) and Ctrl+Shift+R reloads without the cache.
 IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ArcShortcuts) {
@@ -115,6 +116,8 @@ IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ArcShortcuts) {
                 ui::VKEY_R, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN)),
             kToggleReaderModeCommand);
   EXPECT_EQ(CommandForKeys(CtrlShift(ui::VKEY_Y)), kRegionPipCommand);
+  // Was Bookmark This Tab.
+  EXPECT_EQ(CommandForKeys(Ctrl(ui::VKEY_D)), IDC_WINDOW_PIN_TAB);
   EXPECT_EQ(CommandForKeys(CtrlShift(ui::VKEY_R)),
             IDC_RELOAD_BYPASSING_CACHE);
   // What they replace: inspect element keeps Ctrl+Shift+I's developer tools.
@@ -198,7 +201,7 @@ IN_PROC_BROWSER_TEST_F(CompassShortcutsBrowserTest, ListsBrowserCommands) {
   }
   for (const char* id : {"new-tab", "open-location", "toggle-sidebar",
                          "copy-url", "little-window", "claude", "next-tab",
-                         "mute-tab", "reload", "new-window", "history",
+                         "mute-tab", "pin-tab", "reload", "new-window", "history",
                          "devtools", "view-source"}) {
     EXPECT_TRUE(std::ranges::contains(ids, id)) << id;
   }

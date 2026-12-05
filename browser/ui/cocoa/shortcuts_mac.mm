@@ -63,6 +63,8 @@ constexpr CustomizableCommand kCustomizableCommands[] = {
      IDS_COMPASS_SHORTCUTS_SECTION_TABS, IDS_COMPASS_SHORTCUTS_PREVIOUS_TAB},
     {"mute-tab", kToggleTabMuteCommand, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_MUTE_TAB},
+    {"pin-tab", IDC_WINDOW_PIN_TAB, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
+     IDS_COMPASS_SHORTCUTS_PIN_TAB},
     {"reload", IDC_RELOAD, IDS_COMPASS_SHORTCUTS_SECTION_TABS,
      IDS_COMPASS_SHORTCUTS_RELOAD},
     {"hard-reload", IDC_RELOAD_BYPASSING_CACHE,
@@ -315,6 +317,11 @@ void AdjustMenuAccelerators(std::map<int, ui::Accelerator>& accelerators) {
   // Cmd+Option+N is a new little window's (AdjustShortcutsNotInMenu()).
   // Compass splits by dragging a tab onto another, or from its menu.
   accelerators.erase(IDC_NEW_SPLIT_TAB);
+  // Cmd+D pins the tab, as in Arc: pinned tabs are Compass's bookmarks, and
+  // Bookmark This Tab is removed. The Tab menu's Pin Tab shows it.
+  accelerators.erase(IDC_BOOKMARK_THIS_TAB);
+  accelerators[IDC_WINDOW_PIN_TAB] =
+      ui::Accelerator(ui::VKEY_D, ui::EF_COMMAND_DOWN);
   // In place of Cmd+Shift+L. The View menu's item shows it.
   accelerators[IDC_TOGGLE_VERTICAL_TABS_COLLAPSE] =
       ui::Accelerator(ui::VKEY_S, ui::EF_COMMAND_DOWN);

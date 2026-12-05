@@ -303,6 +303,32 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LongPinnedScrollsWithToday) {
 
 // Each space's entries keep their scroll position: the new space's showed
 // the old one's, and jumped to it as its preview made way.
+// Cmd+D (Ctrl+D) and the Tab menu's Pin Tab pin the active tab in the
+// sidebar, and unpin it to the top of Today (issue #13). Upstream's own
+// pinned flag stays off.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PinTabCommandPinsAndUnpins) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>Pin me</title>")));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  tabs::TabInterface* tab = browser()->tab_strip_model()->GetActiveTab();
+  SidebarNode* node = features->tab_strip_bridge().GetShownNode(tab);
+  ASSERT_TRUE(node);
+  ASSERT_TRUE(model.today_root()->Contains(node));
+
+  chrome::ExecuteCommand(browser(), IDC_WINDOW_PIN_TAB);
+  EXPECT_TRUE(model.pinned_root()->Contains(node));
+  EXPECT_EQ(model.pinned_root()->children().back().get(), node);
+  EXPECT_EQ(browser()->tab_strip_model()->GetActiveTab(), tab);
+  EXPECT_FALSE(browser()->tab_strip_model()->IsTabPinned(
+      browser()->tab_strip_model()->active_index()));
+
+  chrome::ExecuteCommand(browser(), IDC_WINDOW_PIN_TAB);
+  EXPECT_FALSE(model.pinned_root()->Contains(node));
+  EXPECT_EQ(model.today_root()->children().front().get(), node);
+  EXPECT_EQ(browser()->tab_strip_model()->GetActiveTab(), tab);
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SpacesKeepTheirScroll) {
   WindowFeatures* features = WindowFeatures::From(browser());
   SpaceModel* home = &features->space_model();

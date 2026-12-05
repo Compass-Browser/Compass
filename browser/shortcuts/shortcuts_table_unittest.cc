@@ -31,6 +31,7 @@ std::vector<CommandAccelerator> UpstreamTable() {
       {CtrlShift(ui::VKEY_C), IDC_DEV_TOOLS_INSPECT},
       {CtrlShift(ui::VKEY_I), IDC_DEV_TOOLS},
       {Ctrl(ui::VKEY_S), IDC_SAVE_PAGE},
+      {Ctrl(ui::VKEY_D), IDC_BOOKMARK_THIS_TAB},
       {CtrlShift(ui::VKEY_M), IDC_SHOW_AVATAR_MENU},
       {Ctrl(ui::VKEY_R), IDC_RELOAD},
       {ui::Accelerator(ui::VKEY_F5, ui::EF_NONE), IDC_RELOAD},
@@ -82,6 +83,7 @@ TEST_F(ShortcutsTableTest, CompassKeysThenTheUsers) {
                                                              ui::EF_ALT_DOWN)),
             kToggleReaderModeCommand);
   EXPECT_EQ(CommandFor(list, CtrlShift(ui::VKEY_D)), kToggleDevModeCommand);
+  EXPECT_EQ(CommandFor(list, Ctrl(ui::VKEY_D)), IDC_WINDOW_PIN_TAB);
   EXPECT_EQ(CommandFor(list, CtrlShift(ui::VKEY_Y)), kRegionPipCommand);
   EXPECT_EQ(CommandFor(list, Ctrl(ui::VKEY_R)), IDC_RELOAD);
   EXPECT_EQ(GetDefaultAccelerators(IDC_COPY_URL),
