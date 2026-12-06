@@ -2,6 +2,20 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261206.1533",
+   "channel": "canary",
+   "date": "2026-12-06",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Restarting",
+     "text": "Opens windows only for the profiles you had a window open in. Switching to another profile’s space keeps a hidden window ready for it, and a restart used to reopen a window for each of those profiles.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261206.0023",
    "channel": "canary",
    "date": "2026-12-06",
@@ -1064,30 +1078,6 @@
      "title": "",
      "text": "Larger icons on the Pinned and Today headers.",
      "glyph": "folder"
-    }
-   ]
-  },
-  {
-   "version": "20261112.2020",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "A model menu",
-     "text": "In the Claude chat's header: pick another model and the conversation goes on with it.",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "A simpler app menu: no profile row, tab groups, Search Tabs or Your Devices, which spaces, folders and the command bar take care of.",
-     "glyph": "search"
-    },
-    {
-     "title": "",
-     "text": "Compass's logo in place of Chrome's in Settings, Safety Hub and the certificate manager, and no more gap where its ribbons cross.",
-     "glyph": "settings"
     }
    ]
   }
