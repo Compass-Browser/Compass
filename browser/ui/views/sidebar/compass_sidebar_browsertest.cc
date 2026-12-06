@@ -1098,6 +1098,16 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, WindowFrame) {
                                 bounds.CenterPoint().y())),
             HTCAPTION);
   EXPECT_EQ(hit_test(bounds.CenterPoint()), HTCLIENT);
+  // On macOS a band at the page's top drags too.
+  const int x = bounds.CenterPoint().x();
+#if BUILDFLAG(IS_MAC)
+  EXPECT_EQ(hit_test(gfx::Point(x, bounds.y() + kPageDragBandHeight - 1)),
+            HTCAPTION);
+#else
+  EXPECT_EQ(hit_test(gfx::Point(x, bounds.y() + 1)), HTCLIENT);
+#endif
+  EXPECT_EQ(hit_test(gfx::Point(x, bounds.y() + kPageDragBandHeight)),
+            HTCLIENT);
 
   WindowFrame* frame = WindowFrame::FromRegion(region);
   ASSERT_TRUE(frame);

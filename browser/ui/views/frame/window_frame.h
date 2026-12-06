@@ -148,6 +148,7 @@ bool AreCaptionButtonsShown(const views::View *browser_view);
 
 // Whether |point| (in |browser_view|'s coordinates) is on the frame around
 // the page, where nothing else is: it drags the window, as a title bar does.
+// On macOS also on a band at the top of the page (kPageDragBandHeight).
 bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point);
 
 // Sets |widget|'s caption buttons' opacity, hidden at 0. Only macOS has any.

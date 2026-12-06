@@ -23,6 +23,12 @@ inline constexpr int kContentFrameInset = 8;
 // corners.
 inline constexpr float kContentCornerRadius = 12.f;
 
+// macOS: how far into the top of a page the frame's drag reaches, a band
+// that drags the window as the frame above it does, so the window is easy
+// to grab without a title bar: 24 DIP with the frame. The page gets no
+// clicks there.
+inline constexpr int kPageDragBandHeight = 16;
+
 // A collapsed sidebar is only the frame's leading edge, where hovering shows
 // the sidebar over the page.
 inline constexpr int kCollapsedSidebarWidth = kContentFrameInset;

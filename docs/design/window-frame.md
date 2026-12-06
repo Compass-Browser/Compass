@@ -167,6 +167,14 @@ The frame drags the window like a title bar: `BrowserView::NonClientHitTest()`
 the browser view but the tint. The collapsed region's strip stays client
 area, for hovering.
 
+On macOS, which has no title bar, the frame's 8 DIP top is hard to grab, so
+the drag reaches into the page: a band of `kPageDragBandHeight` (16 DIP) at
+the top of a page whose top is the card's (a `ContentsWebView` under the
+point, within 24 DIP of the window's top; not under the toolbar or a bar,
+nor in fullscreen) drags the window too, and double-clicks zoom it. The page
+gets no clicks there, and AppKit sends wheel events over a draggable area to
+the views, not the page, so the page doesn't scroll from the band either.
+
 ## Windows
 
 On Windows the caption buttons (minimize, maximize, close) belong to the
@@ -263,7 +271,8 @@ A wide toast shrinks to fit the card, as upstream's fits the window.
 ## Tests
 
 Browser tests: `WindowFrame` (card insets and corners; the frame tint
-matches the region's; the frame drags and the page doesn't; collapsed, the
+matches the region's; the frame drags and the page doesn't, but for the
+top band on macOS; collapsed, the
 region is the frame's edge, the card has the frame all round, and the
 caption buttons hide until expanded),
 `LoadBarSweepsWhileConnecting` (sweeps until the server answers, sits

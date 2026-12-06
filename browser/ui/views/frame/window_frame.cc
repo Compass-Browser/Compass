@@ -13,6 +13,7 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "compass/browser/ui/views/find_bar/find_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
@@ -240,9 +241,31 @@ bool AreCaptionButtonsShown(const views::View *browser_view) {
 }
 
 bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point) {
+  if (!browser_view->GetLocalBounds().Contains(point)) {
+    return false;
+  }
   // The tint doesn't take events, so only the browser view itself is there.
-  return browser_view->GetLocalBounds().Contains(point) &&
-         browser_view->GetEventHandlerForPoint(point) == browser_view;
+  views::View* target = browser_view->GetEventHandlerForPoint(point);
+  if (target == browser_view) {
+    return true;
+  }
+#if BUILDFLAG(IS_MAC)
+  // The band at the top of a page whose top is the card's (not under the
+  // toolbar or a bar), below the frame above it. Never in
+  // fullscreen, where there's no frame.
+  views::Widget* widget = browser_view->GetWidget();
+  if (point.y() >= kContentFrameInset + kPageDragBandHeight || !widget ||
+      widget->IsFullscreen()) {
+    return false;
+  }
+  for (views::View* view = target; view && view != browser_view;
+       view = view->parent()) {
+    if (views::IsViewClass<ContentsWebView>(view)) {
+      return true;
+    }
+  }
+#endif
+  return false;
 }
 
 #if !BUILDFLAG(IS_MAC)
