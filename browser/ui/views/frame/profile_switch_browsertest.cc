@@ -266,6 +266,26 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
             BrowserView::GetBrowserViewForBrowser(first)->GetWidget());
 }
 
+// After a switch the two windows hold each other's first widget. The one
+// holding the standby window's first widget closes first, then the standby
+// window: nothing of the standby window still watches the destroyed widget.
+// The Windows taskbar icon updater did, and closing the standby window
+// crashed (20261202.2058 canary).
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       WindowsCloseAfterASwitch) {
+  BrowserWindowInterface* first = browser();
+  BrowserWindowInterface* shown = SwitchToOther(first);
+  ASSERT_TRUE(shown);
+  ASSERT_TRUE(WindowFeatures::From(first)->standby());
+  ASSERT_EQ(widget(), BrowserView::GetBrowserViewForBrowser(shown)->GetWidget());
+  // Keeps the app running once both have closed.
+  SetBrowser(CreateBrowser(profile_));
+
+  CloseBrowserSynchronously(shown);
+  CloseBrowserSynchronously(first);
+  EXPECT_EQ(CountNormalWindows(), 1);
+}
+
 // Once a window has settled, the other listed profiles' standby windows are
 // built ahead, so even the first switch to one of their spaces builds
 // nothing.

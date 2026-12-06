@@ -754,6 +754,11 @@
   "patches/chrome-browser-ui-views-frame-windows_caption_button.cc.patch": {
     "gap": "In compass_sidebar_browsertest.cc (Windows), check the caption buttons' size equals compass::GetCompactCaptionButtonSize() (36x24)."
   },
+  "patches/chrome-browser-ui-views-frame-windows_taskbar_icon_updater.cc.patch": {
+    "tests": [
+      "CompassProfileSwitchBrowserTest.WindowsCloseAfterASwitch"
+    ]
+  },
   "patches/chrome-browser-ui-views-location_bar-location_bar_bubble_delegate_view.cc.patch": {
     "tests": [
       "SidebarHeaderBrowserTest.BubblesAnchoredInTheHeaderOpenTowardThePage",

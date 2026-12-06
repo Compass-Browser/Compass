@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc b/chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc
+index 5d7b326d3dea17a99cf90c8e97704deafebea8c6..d2d8d5f40e68586cd5ea7cca0790bf39ca2a72e1 100644
+--- a/chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc
++++ b/chrome/browser/ui/views/frame/windows_taskbar_icon_updater.cc
+@@ -50,8 +50,10 @@ void WindowsTaskbarIconUpdater::OnViewAddedToWidget(
+     views::View* observed_view) {
+   // When the browser view is created, it does not yet have a widget; this
+   // attaches the widget when it is created.
++  // Compass: and again when the view moves to another widget
++  // (compass::BrowserViewExchange), which can be destroyed before this.
++  browser_widget_observer_.Reset();
+   browser_widget_observer_.Observe(observed_view->GetWidget());
+-  browser_view_observer_.Reset();
+ }
+ 
+ void WindowsTaskbarIconUpdater::OnWidgetVisibilityChanged(views::Widget* widget,
