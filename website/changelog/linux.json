@@ -2,6 +2,25 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261206.0023",
+   "channel": "canary",
+   "date": "2026-12-06",
+   "chromium": "159.0.8154.34",
+   "lead": "The downloads button stays in the sidebar, and switching tabs scrolls the list to the one you picked.",
+   "items": [
+    {
+     "title": "Downloads",
+     "text": "The sidebar’s downloads button is always there. It could be unpinned but not pinned back; if you had unpinned it, it’s back.",
+     "glyph": "download"
+    },
+    {
+     "title": "The sidebar",
+     "text": "Scrolls just enough to show the tab you switch to, such as a new tab that opens past the bottom of the list.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261205.1506",
    "channel": "canary",
    "date": "2026-12-05",
@@ -1068,20 +1087,6 @@
     {
      "title": "",
      "text": "Compass's logo in place of Chrome's in Settings, Safety Hub and the certificate manager, and no more gap where its ribbons cross.",
-     "glyph": "settings"
-    }
-   ]
-  },
-  {
-   "version": "20261112.1856",
-   "channel": "canary",
-   "date": "2026-11-12",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "",
-     "text": "Settings no longer have an On Startup section: the sidebar brings your spaces and tabs back by itself.",
      "glyph": "settings"
     }
    ]

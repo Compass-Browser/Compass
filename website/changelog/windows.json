@@ -2,6 +2,40 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261206.0023",
+   "channel": "canary",
+   "date": "2026-12-06",
+   "chromium": "159.0.8154.34",
+   "lead": "Netflix plays in Compass on Windows, in full HD, and Disney+ and Prime Video play as they do in Edge.",
+   "items": [
+    {
+     "title": "Netflix",
+     "text": "Plays in Compass at up to 1080p, with Windows’ own PlayReady protection, in HDR and SDR. Compass shows Netflix the parts of Edge its player looks for, so it picks PlayReady instead of failing with error D7701-1003.",
+     "glyph": "video"
+    },
+    {
+     "title": "Disney+ and Prime Video",
+     "text": "Play as they do in Edge: Disney+ up to 720p and Prime Video in standard definition, the quality those services give Edge.",
+     "glyph": "video"
+    },
+    {
+     "title": "PlayReady",
+     "text": "Works for more sites, as in Edge: software protection next to hardware, licenses kept between visits, and the older name some players still ask for.",
+     "glyph": "ai"
+    },
+    {
+     "title": "Downloads",
+     "text": "The sidebar’s downloads button is always there. It could be unpinned but not pinned back; if you had unpinned it, it’s back.",
+     "glyph": "download"
+    },
+    {
+     "title": "The sidebar",
+     "text": "Scrolls just enough to show the tab you switch to, such as a new tab that opens past the bottom of the list.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261205.1506",
    "channel": "canary",
    "date": "2026-12-05",
@@ -1054,30 +1088,6 @@
      "title": "",
      "text": "Picture in picture: the controls at the bottom stay inside the window on videos with no next track, such as YouTube's.",
      "glyph": "pip"
-    }
-   ]
-  },
-  {
-   "version": "20261113.2136",
-   "channel": "canary",
-   "date": "2026-11-13",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Claude and files.",
-     "text": "In Claude's settings, Files lets Claude save files (into Downloads or a folder you choose) or work in one folder, listing, reading and writing files there. Each save or change asks you first: Allow, Allow for This Chat, or Deny. In Claude Code mode with a folder, Claude Code can also use its own tools there, asking the same way.",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "Picture in picture: click-through (Shift+Alt+P) stays on, for the next videos and after a restart, until you turn it off.",
-     "glyph": "pip"
-    },
-    {
-     "title": "",
-     "text": "Undocked developer tools open as a window only, not as a tab in the space.",
-     "glyph": "sidebar"
     }
    ]
   }
