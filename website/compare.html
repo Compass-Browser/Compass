@@ -61,7 +61,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <header class="page-head">
 <p class="eyebrow">Compare</p>
 <h1>Compass compared with other browsers</h1>
-<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass column updated on 5 December 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
+<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, and the Compass column updated on 6 December 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
 </header>
 <ul><li>The Compass column comes from this repository's code (<code>main</code>).</li><li>The Crest column comes from its site, changelog and repository; the Ardia and Cra columns from their repositories (25 November 2026).</li><li>The other columns come from public reviews and the vendors' sites.</li></ul>
 <p class="legend">✅ yes · ~ partial or different · ❌ no · ? not confirmed by any source found · — not applicable</p>
@@ -671,7 +671,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Full-quality DRM video</td>
-<td class="compass">~ FairPlay through WebKit on the Mac (Netflix up to 1080p; sites whose Widevine fails move to it); PlayReady on Windows 11; not on Linux</td>
+<td class="compass">✅ FairPlay through WebKit on the Mac (Netflix up to 1080p), PlayReady as Edge on Windows 11 (Netflix 1080p; Disney+ and Prime Video as they play in Edge); sites whose Widevine fails move there by themselves; Linux: Widevine L3, as Chrome on Linux (Netflix, Disney+)</td>
 <td>✅ FairPlay through WebKit</td>
 <td>~ FairPlay through WebKit for streaming sites</td>
 <td>✅ FairPlay through WebKit when Widevine fails</td>
@@ -898,11 +898,6 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <th>Who has it</th>
 <th class="compass">State in Compass</th>
 </tr></thead><tbody>
-<tr>
-<td>Full-quality DRM video</td>
-<td>Chrome, Edge, Arc, Dia, Crest, Cra (Ardia for streaming sites)</td>
-<td class="compass">Mac: FairPlay through WebKit on streaming sites (docs/design/webkit-player.md); Windows 11: PlayReady, not yet checked with each service (docs/design/present-as-edge.md); Linux and elsewhere: blocked, no Widevine VMP signature (docs/design/widevine.md)</td>
-</tr>
 <tr>
 <td>Android release</td>
 <td>Vivaldi, Edge</td>
