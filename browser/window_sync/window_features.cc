@@ -37,6 +37,7 @@
 #include "compass/browser/sidebar/sidebar_serializer.h"
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/window_sync/empty_tab.h"
+#include "compass/browser/window_sync/last_active_profiles.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/startup_space.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -351,6 +352,8 @@ WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
   if (!outside_sidebar_) {
     MaybeShowFirstSpaceAtStartup(browser_);
   }
+  WatchLastActiveProfiles();
+  OnWindowShownOrHidden();
 }
 
 WindowFeatures::~WindowFeatures() {
@@ -360,6 +363,7 @@ WindowFeatures::~WindowFeatures() {
     return;
   }
   service_->OnStandbyWindowGone(browser_);
+  OnWindowShownOrHidden();
   // Quitting closes every window but may never destroy the profile, so don't
   // leave pending changes to the store's destructor.
   if (SidebarStore* store = service_->store()) {
@@ -481,6 +485,7 @@ void WindowFeatures::BeginSwap() {
   for (Observer& observer : observers_) {
     observer.OnSwappedAway();
   }
+  OnWindowShownOrHidden();
 }
 
 void WindowFeatures::LeaveForSwap() {
@@ -511,6 +516,7 @@ void WindowFeatures::ReturnFromStandby(SpaceModel& space) {
   // The swipe that swapped it away pulled in the other profile's space.
   preview_space_id_ = base::Uuid();
   preview_progress_ = 0;
+  OnWindowShownOrHidden();
 }
 
 void WindowFeatures::WakeFromStandby() {

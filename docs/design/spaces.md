@@ -846,6 +846,23 @@ profile (`compass::MaybeShowFirstSpaceAtStartup()`, `startup_space.cc`):
   swap for another profile's.
 - With one profile the window keeps the space used last.
 
+### Restarting
+
+A restart opens a window for each profile in local state's
+`profile.last_active_profiles`, which `ProfileManager` writes with every
+profile that has a window, hidden ones included. Other profiles' parking and
+standby windows put every listed profile there, so a restart came back with
+a window per profile. `compass::WatchLastActiveProfiles()`
+(`last_active_profiles.cc`) takes out of the list each profile whose windows
+are all hidden (parking windows, and windows swapped away: standby windows
+and ones leaving for a swap), as `ProfileManager` writes it, and puts it back
+when one of its windows shows again. It also updates the list after a window
+opens or closes, is swapped away or comes back from standby, which
+`ProfileManager` doesn't write for unless a profile's first window opens or
+its last closes. As `ProfileManager` does, it stops once every window starts
+closing: the list written then, with every window still open, is the one the
+next start reads.
+
 ### Known gaps (slice 3)
 
 - To extensions and the session, the window is another window after a

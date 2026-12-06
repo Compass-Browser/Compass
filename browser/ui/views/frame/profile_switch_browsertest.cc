@@ -36,12 +36,14 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/profile_destruction_waiter.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -284,6 +286,42 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
   EXPECT_EQ(widget(), BrowserView::GetBrowserViewForBrowser(shown)->GetWidget());
   EXPECT_TRUE(FindSidebar(BrowserView::GetBrowserViewForBrowser(shown))
                   ->GetWebContents());
+}
+
+// A restart opens the profiles in local state's last active list: only
+// those with a window the person sees. A standby window (built ahead or left
+// by a switch) doesn't put its profile there, or a restart would come back
+// with a window per profile.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       HiddenWindowsAreNotRestarted) {
+  auto last_active = [] {
+    std::vector<std::string> names;
+    for (const base::Value& entry : g_browser_process->local_state()->GetList(
+             prefs::kProfilesLastActive)) {
+      names.push_back(entry.GetString());
+    }
+    return names;
+  };
+  const std::string name = profile_->GetBaseName().AsUTF8Unsafe();
+  const std::string other_name = other_->GetBaseName().AsUTF8Unsafe();
+
+  SetStandbyPrebuildDelayForTesting(base::TimeDelta());
+  ScheduleStandbyPrebuild(browser());
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return SpaceService::Get(other_)->standby_window(); }));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return last_active() == std::vector<std::string>{name}; }));
+
+  BrowserWindowInterface* first = browser();
+  BrowserWindowInterface* shown = SwitchToOther(first);
+  ASSERT_TRUE(shown);
+  ASSERT_TRUE(WindowFeatures::From(first)->standby());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return last_active() == std::vector<std::string>{other_name}; }));
+
+  SwitchBack(shown);
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return last_active() == std::vector<std::string>{name}; }));
 }
 
 // A tab put in the standby window by something other than a switch (here as
