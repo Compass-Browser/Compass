@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import org.chromium.chrome.browser.ChromeTabbedActivity;
+import org.chromium.chrome.browser.download.DangerousDownloadDialogBridge;
 import org.chromium.chrome.browser.download.items.OfflineContentAggregatorFactory;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.components.browser_ui.settings.SettingsNavigation.SettingsFragment;
@@ -105,7 +106,12 @@ public class DownloadsScreen implements DownloadsUi.Listener, OfflineContentProv
                 case OfflineItemState.PAUSED, OfflineItemState.INTERRUPTED ->
                         status = DownloadsUi.Status.PAUSED;
                 case OfflineItemState.FAILED -> status = DownloadsUi.Status.FAILED;
-                default -> status = DownloadsUi.Status.RUNNING;
+                // A dangerous download under way waits for the user's OK.
+                default ->
+                        status =
+                                item.isDangerous
+                                        ? DownloadsUi.Status.WAITING
+                                        : DownloadsUi.Status.RUNNING;
             }
             int percent =
                     item.progress != null && !item.progress.isIndeterminate()
@@ -172,6 +178,14 @@ public class DownloadsScreen implements DownloadsUi.Listener, OfflineContentProv
         } else {
             provider().pauseDownload(item.id);
         }
+    }
+
+    @Override
+    public void onReview(String key) {
+        OfflineItem item = mItems.get(key);
+        if (item == null || item.id == null) return;
+        // A download's ID is its GUID.
+        DangerousDownloadDialogBridge.review(item.id.id, mActivity);
     }
 
     @Override

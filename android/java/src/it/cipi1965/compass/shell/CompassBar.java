@@ -577,6 +577,8 @@ public class CompassBar implements CompassBarUi.Actions {
             showClaude();
         } else if (CompassIntents.ACTION_SIDEBAR.equals(action)) {
             showSidebar();
+        } else if (CompassIntents.ACTION_DOWNLOADS.equals(action)) {
+            showDownloads();
         } else if (CompassIntents.ACTION_OPEN_ENTRY.equals(action)) {
             String nodeId = intent.getStringExtra(CompassIntents.EXTRA_NODE_ID);
             String url = intent.getStringExtra(CompassIntents.EXTRA_URL);

@@ -1,0 +1,92 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadNotificationService.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadNotificationService.java
+index 089c6933e02d13862831de78949e40f0c93f92d8..c1658ffc6c57a34b626c5f242c9de23e865f0891 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadNotificationService.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadNotificationService.java
+@@ -191,6 +191,41 @@ public class DownloadNotificationService {
+             @Nullable Bitmap icon,
+             GURL originalUrl,
+             boolean shouldPromoteOrigin) {
++        notifyDownloadProgress(
++                id,
++                fileName,
++                progress,
++                bytesReceived,
++                timeRemainingInMillis,
++                startTime,
++                otrProfileId,
++                canDownloadWhileMetered,
++                isTransient,
++                icon,
++                originalUrl,
++                shouldPromoteOrigin,
++                DownloadDangerType.NOT_DANGEROUS);
++    }
++
++    /**
++     * Compass: as above, for a download that may be dangerous (|dangerType|, NOT_DANGEROUS for
++     * none): one waits for the user's OK, and its notification says so (DownloadNotificationFactory
++     * patch).
++     */
++    public void notifyDownloadProgress(
++            ContentId id,
++            String fileName,
++            @Nullable Progress progress,
++            long bytesReceived,
++            long timeRemainingInMillis,
++            long startTime,
++            @Nullable OtrProfileId otrProfileId,
++            boolean canDownloadWhileMetered,
++            boolean isTransient,
++            @Nullable Bitmap icon,
++            GURL originalUrl,
++            boolean shouldPromoteOrigin,
++            @DownloadDangerType int dangerType) {
+         updateActiveDownloadNotification(
+                 id,
+                 fileName,
+@@ -203,7 +238,8 @@ public class DownloadNotificationService {
+                 icon,
+                 originalUrl,
+                 shouldPromoteOrigin,
+-                PendingState.NOT_PENDING);
++                PendingState.NOT_PENDING,
++                dangerType);
+     }
+ 
+     /**
+@@ -242,7 +278,8 @@ public class DownloadNotificationService {
+                 icon,
+                 originalUrl,
+                 shouldPromoteOrigin,
+-                pendingState);
++                pendingState,
++                DownloadDangerType.NOT_DANGEROUS);
+     }
+ 
+     /**
+@@ -261,6 +298,7 @@ public class DownloadNotificationService {
+      * @param originalUrl The original url of the downloaded file.
+      * @param shouldPromoteOrigin Whether the origin should be displayed in the notification.
+      * @param pendingState Reason download is pending.
++     * @param dangerType Compass: the download's danger type, NOT_DANGEROUS for none.
+      */
+     private void updateActiveDownloadNotification(
+             ContentId id,
+@@ -274,7 +312,8 @@ public class DownloadNotificationService {
+             @Nullable Bitmap icon,
+             @Nullable GURL originalUrl,
+             boolean shouldPromoteOrigin,
+-            @PendingState int pendingState) {
++            @PendingState int pendingState,
++            @DownloadDangerType int dangerType) {
+         int notificationId = getNotificationId(id);
+         Context context = ContextUtils.getApplicationContext();
+ 
+@@ -292,6 +331,7 @@ public class DownloadNotificationService {
+                         .setShouldPromoteOrigin(shouldPromoteOrigin)
+                         .setNotificationId(notificationId)
+                         .setPendingState(pendingState)
++                        .setDangerType(dangerType)
+                         .build();
+         Notification notification =
+                 DownloadNotificationFactory.buildNotification(

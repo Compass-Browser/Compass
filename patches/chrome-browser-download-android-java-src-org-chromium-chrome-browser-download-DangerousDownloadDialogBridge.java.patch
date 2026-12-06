@@ -1,0 +1,74 @@
+diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DangerousDownloadDialogBridge.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DangerousDownloadDialogBridge.java
+index ed7589a5895e39b6e896a8ca25e423838af1828f..b1063c0b1bc5d24176a31a9c393e0c8f912ba320 100644
+--- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DangerousDownloadDialogBridge.java
++++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/DangerousDownloadDialogBridge.java
+@@ -21,7 +21,6 @@ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.browser.download.dialogs.DangerousDownloadDialog;
+ import org.chromium.chrome.browser.download.dialogs.DangerousDownloadDialog.DangerousDownloadDialogEvent;
+ import org.chromium.chrome.browser.download.interstitial.NewDownloadTab;
+-import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.ui.base.WindowAndroid;
+ import org.chromium.ui.modaldialog.ModalDialogManager;
+ import org.chromium.ui.modaldialog.ModalDialogManagerHolder;
+@@ -77,6 +76,34 @@ public class DangerousDownloadDialogBridge {
+     public DangerousDownloadDialogBridge(
+             JniRawPtr<NativeDangerousDownloadDialogBridge> nativeDangerousDownloadDialogBridge) {
+         mNativeDangerousDownloadDialogBridge = nativeDangerousDownloadDialogBridge;
++        sCompassInstance = this;
++    }
++
++    // Compass: the bridge (DownloadController has one), for review().
++    private static @Nullable DangerousDownloadDialogBridge sCompassInstance;
++
++    /**
++     * Compass: prompts always wait for an activity and come back until answered, as with
++     * MALICIOUS_APK_DOWNLOAD_CHECK, which stays off (no Safe Browsing APK checks): a dismissed or
++     * missed prompt no longer cancels the download (docs/design/android.md, "Downloads").
++     */
++    private static boolean queuesPrompts() {
++        return true;
++    }
++
++    /**
++     * Compass: shows the waiting prompt for the download |guid| in |activity| (the Downloads
++     * screen's Review). False if no prompt waits for it or |activity| can't show one.
++     */
++    public static boolean review(String guid, Activity activity) {
++        DangerousDownloadDialogBridge bridge = sCompassInstance;
++        if (bridge == null) return false;
++        PendingDialog pending = bridge.mPendingDialogs.get(guid);
++        if (pending == null) return false;
++        if (bridge.mShowingDialogs.containsKey(guid)) return true;
++        if (!isValidResumedActivity(activity)) return false;
++        bridge.showDialogInternal(pending, activity);
++        return true;
+     }
+ 
+     @CalledByNative
+@@ -105,7 +132,7 @@ public class DangerousDownloadDialogBridge {
+             @JniType("std::u16string") String downloadDomain,
+             int iconId,
+             boolean isDangerous) {
+-        if (!ChromeFeatureList.isEnabled(ChromeFeatureList.MALICIOUS_APK_DOWNLOAD_CHECK)) {
++        if (!queuesPrompts()) {
+             Activity activity =
+                     (windowAndroid != null && windowAndroid.getActivity() != null)
+                             ? windowAndroid.getActivity().get()
+@@ -238,8 +265,7 @@ public class DangerousDownloadDialogBridge {
+                         onAccepted(pending.mGuid);
+                     } else if (result
+                                     == DangerousDownloadDialogEvent.DANGEROUS_DOWNLOAD_DIALOG_CANCEL
+-                            || !ChromeFeatureList.isEnabled(
+-                                    ChromeFeatureList.MALICIOUS_APK_DOWNLOAD_CHECK)) {
++                            || !queuesPrompts()) {
+                         mPendingDialogs.remove(pending.mGuid);
+                         cleanUpListenerIfEmpty();
+                         onCancel(pending.mGuid, pending.mWindowAndroid);
+@@ -274,6 +300,7 @@ public class DangerousDownloadDialogBridge {
+ 
+     @CalledByNative
+     private void destroy() {
++        if (sCompassInstance == this) sCompassInstance = null;
+         if (mNativeDangerousDownloadDialogBridge != null) {
+             mNativeDangerousDownloadDialogBridge.release();
+             mNativeDangerousDownloadDialogBridge = null;

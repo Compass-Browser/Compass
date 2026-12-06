@@ -124,4 +124,22 @@ public interface CompassShellHook {
     default @Nullable String profileDir(Profile profile) {
         return null;
     }
+
+    /**
+     * The notification text of a download that waits for the user's OK (the "File might be
+     * harmful" prompt), in place of its progress (docs/design/android.md, "Downloads"); null for
+     * Chrome's progress.
+     */
+    default @Nullable String downloadAwaitingOkText(Context context) {
+        return null;
+    }
+
+    /**
+     * Chrome's code wants its download home (a download notification's tap, DownloadUtils patch):
+     * true if the shell showed its Downloads screen instead, from |context| (an activity, or the
+     * application's). Called on an instance of its own.
+     */
+    default boolean showDownloads(Context context) {
+        return false;
+    }
 }

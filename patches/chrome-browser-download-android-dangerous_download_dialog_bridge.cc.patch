@@ -1,0 +1,18 @@
+diff --git a/chrome/browser/download/android/dangerous_download_dialog_bridge.cc b/chrome/browser/download/android/dangerous_download_dialog_bridge.cc
+index b303da3171fccaf6ebd8413b85e9abb7210e8374..4c2e9487b9cb4c96c2fbb2663228bc774978861f 100644
+--- a/chrome/browser/download/android/dangerous_download_dialog_bridge.cc
++++ b/chrome/browser/download/android/dangerous_download_dialog_bridge.cc
+@@ -68,11 +68,8 @@ void DangerousDownloadDialogBridge::Show(download::DownloadItem* download_item,
+   }
+   // When kMaliciousApkDownloadCheck is enabled, a null `window_android` is
+   // forwarded to Java so the dialog is queued until a valid Activity resumes.
+-  if (!window_android && !base::FeatureList::IsEnabled(
+-                             safe_browsing::kMaliciousApkDownloadCheck)) {
+-    DownloadController::ScheduleRemoveDownloadItem(download_item);
+-    return;
+-  }
++  // Compass: always, without the feature (no Safe Browsing APK checks): a
++  // download whose tab is gone waits for its prompt instead of being removed.
+   download_item->AddObserver(this);
+   download_items_.push_back(download_item);
+ 

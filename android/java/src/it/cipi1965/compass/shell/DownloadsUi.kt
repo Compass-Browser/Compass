@@ -62,13 +62,16 @@ import java.util.Locale
 /**
  * Downloads, in the shell's style, in place of Chrome's download home: newest first, with the
  * progress of those under way (pause, resume, cancel); a tap opens a finished one, a long press
- * deletes it. Chrome's download settings stay behind Settings.
+ * deletes it. One that waits for the user's OK offers Review (the "File might be harmful" prompt)
+ * and cancel. Chrome's download settings stay behind Settings.
  */
 object DownloadsUi {
     /** What a download is doing (Chrome's OfflineItemState, simplified). */
     enum class Status {
         RUNNING,
         PAUSED,
+        /** Its data is in, and it waits for the user's OK (the "File might be harmful" prompt). */
+        WAITING,
         DONE,
         FAILED,
     }
@@ -91,6 +94,9 @@ object DownloadsUi {
         fun onOpen(key: String)
 
         fun onPauseOrResume(key: String)
+
+        /** Shows the prompt a WAITING download waits on. */
+        fun onReview(key: String)
 
         fun onCancel(key: String)
 
@@ -140,6 +146,8 @@ object DownloadsUi {
                 if (download.percent >= 0) res.getString(R.string.compass_downloads_running, download.percent, sizes)
                 else sizes
             Status.PAUSED -> res.getString(R.string.compass_downloads_paused, sizes)
+            Status.WAITING ->
+                res.getString(R.string.compass_downloads_waiting, formatSize(maxOf(download.totalBytes, download.receivedBytes)))
             Status.FAILED -> res.getString(R.string.compass_downloads_failed)
             Status.DONE ->
                 listOf(formatSize(maxOf(download.totalBytes, download.receivedBytes)), download.host)
@@ -233,7 +241,11 @@ private fun Downloads(context: Context, state: DownloadsUi.State, listener: Down
                             .clip(RoundedCornerShape(16.dp))
                             .combinedClickable(
                                 onClick = {
-                                    if (download.status == DownloadsUi.Status.DONE) listener.onOpen(download.key)
+                                    when (download.status) {
+                                        DownloadsUi.Status.DONE -> listener.onOpen(download.key)
+                                        DownloadsUi.Status.WAITING -> listener.onReview(download.key)
+                                        else -> {}
+                                    }
                                 },
                                 onLongClick = {
                                     if (download.status == DownloadsUi.Status.DONE) deleting = download
@@ -278,6 +290,17 @@ private fun Downloads(context: Context, state: DownloadsUi.State, listener: Down
                             DownloadsUi.Status.RUNNING, DownloadsUi.Status.PAUSED -> {
                                 TextButton(onClick = { listener.onPauseOrResume(download.key) }) {
                                     Text(stringResource(if (download.status == DownloadsUi.Status.PAUSED) R.string.compass_downloads_resume else R.string.compass_downloads_pause))
+                                }
+                                Box(
+                                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onCancel(download.key) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Sym(R.drawable.compass_sym_close, 18f, MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            DownloadsUi.Status.WAITING -> {
+                                TextButton(onClick = { listener.onReview(download.key) }) {
+                                    Text(stringResource(R.string.compass_downloads_review))
                                 }
                                 Box(
                                     Modifier.size(48.dp).clip(CircleShape).clickable { listener.onCancel(download.key) },

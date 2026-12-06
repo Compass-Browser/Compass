@@ -10,7 +10,8 @@ import android.content.Intent;
 
 /**
  * Intents from Compass's extras (the Quick Settings tile, the widget, shortcuts, the share target)
- * to its browser, handled by the shell (CompassBar).
+ * and from Chrome's code (a download notification's tap) to its browser, handled by the shell
+ * (CompassBar).
  */
 public final class CompassIntents {
     /** Opens the command bar for a new tab. */
@@ -30,6 +31,9 @@ public final class CompassIntents {
 
     /** Shows the sidebar. */
     public static final String ACTION_SIDEBAR = "it.cipi1965.compass.action.SIDEBAR";
+
+    /** Shows the Downloads screen (from Chrome's code, in place of its download home). */
+    public static final String ACTION_DOWNLOADS = "it.cipi1965.compass.action.DOWNLOADS";
 
     /** Opens a Today entry ({@link #EXTRA_NODE_ID}), or its page ({@link #EXTRA_URL}) if it's gone. */
     public static final String ACTION_OPEN_ENTRY = "it.cipi1965.compass.action.OPEN_ENTRY";
@@ -70,6 +74,7 @@ public final class CompassIntents {
                 || ACTION_INCOGNITO.equals(action)
                 || ACTION_CLAUDE.equals(action)
                 || ACTION_SIDEBAR.equals(action)
+                || ACTION_DOWNLOADS.equals(action)
                 || ACTION_OPEN_ENTRY.equals(action);
     }
 

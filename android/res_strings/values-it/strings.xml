@@ -756,6 +756,9 @@
   <string name="compass_downloads_none">Nessun download</string>
   <string name="compass_downloads_resume">Riprendi</string>
   <string name="compass_downloads_pause">Pausa</string>
+  <string name="compass_downloads_waiting">In attesa della tua conferma · %1$s</string>
+  <string name="compass_downloads_review">Rivedi</string>
+  <string name="compass_download_awaiting_ok">In attesa della tua conferma · Tocca per rivedere</string>
   <!-- HistoryUi.kt -->
   <string name="compass_history_today">Oggi</string>
   <string name="compass_history_yesterday">Ieri</string>

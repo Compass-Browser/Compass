@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.KeyEvent;
 
+import it.cipi1965.compass.extras.CompassIntents;
 import it.cipi1965.compass.profiles.ProfilesBridge;
 import it.cipi1965.compass.profiles.WindowProfiles;
 import it.cipi1965.compass.shell.CompassBar;
@@ -68,6 +69,18 @@ public class CompassShellHookImpl implements CompassShellHook {
     @Override
     public @Nullable String profileDir(Profile profile) {
         return ProfilesBridge.profileDir(profile);
+    }
+
+    @Override
+    public boolean showDownloads(Context context) {
+        // To the browser's window, which shows the Downloads screen (CompassBar.handleIntent()).
+        context.startActivity(CompassIntents.create(context, CompassIntents.ACTION_DOWNLOADS));
+        return true;
+    }
+
+    @Override
+    public @Nullable String downloadAwaitingOkText(Context context) {
+        return context.getString(R.string.compass_download_awaiting_ok);
     }
 
     @Override

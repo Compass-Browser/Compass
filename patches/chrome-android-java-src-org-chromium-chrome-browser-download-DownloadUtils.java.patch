@@ -1,0 +1,31 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
+index 7241e8e929315878011155331dbc8315097bc4bc..fea1776e6d4ebcb66babd51b9aed8ebcebbab019 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/download/DownloadUtils.java
+@@ -43,6 +43,7 @@ import org.chromium.base.FileUtils;
+ import org.chromium.base.IntentUtils;
+ import org.chromium.base.Log;
+ import org.chromium.base.PackageManagerUtils;
++import org.chromium.base.ServiceLoaderUtil;
+ import org.chromium.base.StrictModeContext;
+ import org.chromium.base.TriState;
+ import org.chromium.build.annotations.Contract;
+@@ -146,6 +147,18 @@ public class DownloadUtils {
+             @Nullable OtrProfileId otrProfileId,
+             @DownloadOpenSource int source,
+             boolean showPrefetchedContent) {
++        // Compass: its Downloads screen instead (a notification's tap), for regular profiles
++        // (compass/docs/design/android.md, "Downloads").
++        if (!OtrProfileId.isOffTheRecord(otrProfileId)) {
++            it.cipi1965.compass.CompassShellHook compass =
++                    ServiceLoaderUtil.maybeCreate(it.cipi1965.compass.CompassShellHook.class);
++            if (compass != null
++                    && compass.showDownloads(
++                            activity != null ? activity : ContextUtils.getApplicationContext())) {
++                return true;
++            }
++        }
++
+         // Figure out what tab was last being viewed by the user.
+         if (activity == null) activity = ApplicationStatus.getLastTrackedFocusedActivity();
+         Context appContext = ContextUtils.getApplicationContext();

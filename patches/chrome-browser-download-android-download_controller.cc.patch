@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/download/android/download_controller.cc b/chrome/browser/download/android/download_controller.cc
+index 6da1128a2e08206d9448ce7bab4dde79ea158cd6..6e97e980f95f8dbd52a864da9baa24fac0884490 100644
+--- a/chrome/browser/download/android/download_controller.cc
++++ b/chrome/browser/download/android/download_controller.cc
+@@ -566,8 +566,10 @@ bool DownloadController::OnDangerousDownload(download::DownloadItem* item) {
+     return false;
+   }
+ 
++  // Compass: a download whose tab is gone isn't removed; its prompt waits for
++  // a window (dangerous_download_dialog_bridge.cc patch).
+   ui::WindowAndroid* window_android =
+-      GetWindowHelper(item, /*should_schedule_removal=*/true);
++      GetWindowHelper(item, /*should_schedule_removal=*/false);
+ 
+   if (!dangerous_download_bridge_) {
+     dangerous_download_bridge_ =

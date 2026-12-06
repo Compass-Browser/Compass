@@ -50,5 +50,9 @@ public class DownloadsUiTest {
         assertEquals(
                 "Failed",
                 DownloadsUi.subtitle(download(DownloadsUi.Status.FAILED, 0, 0, -1), res));
+        assertEquals(
+                "Waiting for your OK · 10 MB",
+                DownloadsUi.subtitle(
+                        download(DownloadsUi.Status.WAITING, 10_000_000, 10_000_000, 100), res));
     }
 }

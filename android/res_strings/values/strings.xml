@@ -769,6 +769,9 @@
   <string name="compass_downloads_done_date" translatable="false">%1$s · %2$s</string>
   <string name="compass_downloads_resume">Resume</string>
   <string name="compass_downloads_pause">Pause</string>
+  <string name="compass_downloads_waiting">Waiting for your OK · %1$s</string>
+  <string name="compass_downloads_review">Review</string>
+  <string name="compass_download_awaiting_ok">Waiting for your OK · Tap to review</string>
   <!-- HistoryUi.kt -->
   <string name="compass_history_today">Today</string>
   <string name="compass_history_yesterday">Yesterday</string>

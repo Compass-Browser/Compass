@@ -90,6 +90,18 @@
   "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadManagerService.java.patch": {
     "manual": "Downloads in a second profile's window show and complete in its downloads list."
   },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadNotificationFactory.java.patch": {
+    "manual": "On Android, an APK download waiting for its prompt shows \"Waiting for your OK · Tap to review\" in its notification, without Pause; other downloads show their progress."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadNotificationService.java.patch": {
+    "manual": "On Android, an APK download waiting for its prompt shows \"Waiting for your OK · Tap to review\" in its notification, without Pause."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-DownloadUtils.java.patch": {
+    "manual": "On Android, tapping a download notification that opens the downloads (one waiting for its prompt, or one that can't be opened) shows Compass's Downloads screen, not Chrome's download home."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-download-SystemDownloadNotifier.java.patch": {
+    "manual": "On Android, an APK download waiting for its prompt shows \"Waiting for your OK · Tap to review\" in its notification, without Pause."
+  },
   "patches/chrome-android-java-src-org-chromium-chrome-browser-download-items-OfflineContentAggregatorNotificationBridgeUiFactory.java.patch": {
     "manual": "Download notifications appear for downloads in every profile."
   },
@@ -244,11 +256,20 @@
       "DevModeBrowserTest.NetworkPanelHasEarlierRequests"
     ]
   },
+  "patches/chrome-browser-download-android-dangerous_download_dialog_bridge.cc.patch": {
+    "manual": "On Android, an APK download whose tab was closed before it finished still shows its \"File might be harmful\" prompt and isn't removed."
+  },
+  "patches/chrome-browser-download-android-download_controller.cc.patch": {
+    "manual": "On Android, an APK download whose tab was closed before it finished still shows its \"File might be harmful\" prompt and isn't removed."
+  },
   "patches/chrome-browser-download-android-download_manager_service.cc.patch": {
     "manual": "On Android, downloads from a second profile's window appear in its downloads list."
   },
   "patches/chrome-browser-download-android-items-offline_content_aggregator_factory_android.cc.patch": {
     "manual": "On Android, each profile's window's downloads home lists that profile's downloads."
+  },
+  "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-DangerousDownloadDialogBridge.java.patch": {
+    "manual": "On Android, Back on an APK's \"File might be harmful\" prompt keeps the download waiting: the prompt comes back when Compass returns and from the Downloads screen's Review."
   },
   "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-items-OfflineContentAggregatorFactory.java.patch": {
     "manual": "Downloads home lists each window's profile's downloads."

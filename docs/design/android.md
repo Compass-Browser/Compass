@@ -923,6 +923,33 @@ It costs:
   progress with Pause or Resume and ×; a tap opens a finished one, a long
   press deletes it (after asking). Settings opens Chrome's download
   settings.
+  - **Files that might be harmful.** Chromium asks "File might be harmful
+    – Download anyway?" for an APK and other dangerous types once their
+    data is in; until the user answers, the download stays under way (a
+    hidden `.pending-` file in Downloads). Upstream, with
+    `kMaliciousApkDownloadCheck` off (Chrome turns it on from its servers,
+    with Safe Browsing's APK checks Compass doesn't have), Back on the
+    prompt cancelled the download and one whose tab was gone was removed
+    without asking, while the notification sat at 100%. Compass always
+    takes the feature's way for the prompt alone (`DangerousDownloadDialogBridge`,
+    `dangerous_download_dialog_bridge.cc` and `download_controller.cc`
+    patches): the prompt waits for a window, comes back each time one
+    resumes until answered, and only Cancel (or ×) discards the download.
+    Its notification says "Waiting for your OK · Tap to review", without
+    Pause or progress (`SystemDownloadNotifier`,
+    `DownloadNotificationService` and `DownloadNotificationFactory`
+    patches; the text from `CompassShellHook.downloadAwaitingOkText()`);
+    a tap opens Compass's Downloads screen, with the prompt over it. Where
+    Chrome's code would open its download home (that tap, a download that
+    can't be opened), `DownloadUtils.showDownloadManager()` asks
+    `CompassShellHook.showDownloads()` first (patch), which sends
+    `CompassIntents.ACTION_DOWNLOADS` to the window; Incognito's keep
+    Chrome's, as Compass's screen lists no Incognito downloads. The Downloads
+    screen shows such a download as waiting, with Review (or a tap on it),
+    which shows the prompt again (`DangerousDownloadDialogBridge.review()`),
+    and ×. Finished downloads go to the shared Downloads folder through
+    MediaStore, as upstream; the app's private folder Chromium reports
+    is only where it starts.
 - **The start page** (`StartPage`, `StartPageUi.kt`) replaces Chrome's new
   tab page (`NativePageFactory` patch): as the iOS app's empty page, the
   space's tint; for an incognito tab, a dark page with what incognito
