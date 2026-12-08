@@ -11,6 +11,7 @@
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/new_tab/new_tab_page.h"
+#include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
@@ -77,8 +78,8 @@ constexpr CatalogPref kCatalog[] = {
     {::prefs::kSafeBrowsingEnhanced, Type::BOOLEAN, false,
      "Enhanced Safe Browsing protection (read-only here).", true},
     // Passwords.
-    {::password_manager::prefs::kCredentialsEnableService, Type::BOOLEAN,
-     false, "Offer to save passwords.", true},
+    {::password_manager::prefs::kCredentialsEnableService, Type::BOOLEAN, false,
+     "Offer to save passwords.", true},
     {::password_manager::prefs::kCredentialsEnableAutosignin, Type::BOOLEAN,
      false, "Sign in to sites automatically with saved passwords.", true},
     {::autofill::prefs::kAutofillCreditCardEnabled, Type::BOOLEAN, false,
@@ -95,6 +96,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kAutoHideTitleBar, Type::BOOLEAN, false,
      "Windows: hide the title bar's buttons until the pointer is at the top "
      "edge."},
+    {compass::prefs::kFrameWidth, Type::INTEGER, false,
+     "How far the page is from the window's edges, in DIP: 0 (none), 2, 4, 8 "
+     "(the default) or 12."},
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},
@@ -222,6 +226,9 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
   }
   if (name == compass::prefs::kNewTabPage) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
+  }
+  if (name == compass::prefs::kFrameWidth) {
+    return SanitizeContentFrameInset(value.GetInt()) == value.GetInt();
   }
   if (name == compass::prefs::kNewTabURL) {
     return value.GetString().empty() ||

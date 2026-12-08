@@ -255,8 +255,12 @@ bool TitleBarAutoHide::IsInRevealZone(const gfx::Point& screen_point) const {
   // sidebar, whose own top is the header's.
   const gfx::Rect window = widget_->GetWindowBoundsInScreen();
   const gfx::Rect view = browser_view_->GetBoundsInScreen();
+  // At least the collapsed sidebar's width, the frame's hover strip, with a
+  // thinner frame.
   gfx::Rect strip(view.x(), window.y(), view.width(),
-                  std::max(0, view.y() - window.y()) + kContentFrameInset);
+                  std::max(0, view.y() - window.y()) +
+                      std::max(GetContentFrameInset(browser_view_),
+                               kCollapsedSidebarWidth));
   if (region_ && region_->GetVisible() && region_->width() > 0) {
     const gfx::Rect sidebar = region_->GetBoundsInScreen();
     if (base::i18n::IsRTL()) {

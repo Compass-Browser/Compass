@@ -16,35 +16,65 @@ namespace compass {
 // As in Arc, the page sits in a rounded card inside a frame of the space's
 // color: the window's edges and the sidebar. See docs/design/window-frame.md.
 
-// How far the card is from the window's top, trailing and bottom edges.
-inline constexpr int kContentFrameInset = 8;
+// How far the card is from the window's top, trailing and bottom edges by
+// default: General › Appearance › "Page frame" (prefs::kFrameWidth) picks
+// one of kContentFrameInsets.
+inline constexpr int kDefaultContentFrameInset = 8;
+inline constexpr int kContentFrameInsets[] = {0, 2, 4, 8, 12};
 
-// The card's corner radius. With the inset, concentric with macOS's window
-// corners.
+// |width| if it's one of kContentFrameInsets, else the default.
+constexpr int SanitizeContentFrameInset(int width) {
+  for (int inset : kContentFrameInsets) {
+    if (inset == width) {
+      return inset;
+    }
+  }
+  return kDefaultContentFrameInset;
+}
+
+// The frame's width in |view|'s window: how far the card is from its top,
+// trailing and bottom edges (the setting; the default outside a browser
+// window). Defined with the window frame, in //compass/browser/ui.
+int GetContentFrameInset(const views::View* view);
+
+// The card's corner radius by default. With the default inset, concentric
+// with macOS's window corners.
 inline constexpr float kContentCornerRadius = 12.f;
+
+// The card's corner radius in |view|'s window: on macOS, concentric with
+// the window's corners at any frame width; elsewhere kContentCornerRadius.
+// Square with no frame, where the window's own corners round the card.
+// Defined with the window frame.
+float GetContentCornerRadius(const views::View* view);
 
 // macOS: how far into the top of a page the frame's drag reaches, a band
 // that drags the window as the frame above it does, so the window is easy
-// to grab without a title bar: 24 DIP with the frame. The page gets no
-// clicks there.
+// to grab without a title bar: 24 DIP with the default frame. The page gets
+// no clicks there.
 inline constexpr int kPageDragBandHeight = 16;
 
-// A collapsed sidebar is only the frame's leading edge, where hovering shows
-// the sidebar over the page.
-inline constexpr int kCollapsedSidebarWidth = kContentFrameInset;
+// A collapsed sidebar is the frame's leading edge, where hovering shows the
+// sidebar over the page: 8 DIP whatever the frame's width, so it's as easy
+// to reach. A thinner frame's card overlaps its trailing part, a wider
+// frame's is further in (GetContentFrameLeadingInset()).
+inline constexpr int kCollapsedSidebarWidth = kDefaultContentFrameInset;
 
-// The card's insets in the area beside the sidebar, which sets the leading
-// edge. |trailing_caption_height| is how far down the window's caption
-// buttons reach at its top trailing corner (Windows, Linux; 0 on macOS,
-// where the traffic lights are in the sidebar): the card starts below them,
-// as they paint over the frame (docs/design/window-frame.md, "Windows").
-inline constexpr gfx::Insets GetContentFrameInsets(
-    int trailing_caption_height = 0) {
-  return gfx::Insets::TLBR(
-      trailing_caption_height > kContentFrameInset ? trailing_caption_height
-                                                   : kContentFrameInset,
-      0, kContentFrameInset, kContentFrameInset);
-}
+// The card's insets in the area beside the sidebar, in |browser_view|'s
+// window, which sets the leading edge. |trailing_caption_height| is how far
+// down the window's caption buttons reach at its top trailing corner
+// (Windows, Linux; 0 on macOS, where the traffic lights are in the
+// sidebar): the card starts below them, as they paint over the frame
+// (docs/design/window-frame.md, "Windows"). Defined with the window frame.
+gfx::Insets GetContentFrameInsets(const views::View* browser_view,
+                                  int trailing_caption_height = 0);
+
+// The card's leading inset past the sidebar, which takes |sidebar_width|
+// from it: collapsed, what makes the frame's leading edge as wide as the
+// others, negative for a frame thinner than the collapsed sidebar (the card
+// overlaps it); 0 once the sidebar is wider than the frame. Defined with the
+// window frame.
+int GetContentFrameLeadingInset(const views::View* browser_view,
+                                int sidebar_width);
 
 // The card's insets in a popup's |browser_view| under its toolbar: the
 // frame's in a little window (docs/design/little-window.md), none in other

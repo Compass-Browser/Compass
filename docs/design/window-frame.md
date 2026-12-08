@@ -18,9 +18,9 @@ dependencies, which upstream's layout and the region header include:
 
 | Constant | Value | |
 |---|---|---|
-| `kContentFrameInset` | 8 DIP | The card's distance from the window's top, trailing and bottom edges |
-| `kContentCornerRadius` | 12 DIP | The card's corners; with the inset, concentric with macOS's 20 DIP window corners |
-| `kCollapsedSidebarWidth` | `kContentFrameInset` | A collapsed region is exactly the frame's leading edge |
+| `kDefaultContentFrameInset` | 8 DIP | The card's distance from the window's top, trailing and bottom edges, by default ("Frame width" below; `GetContentFrameInset()` gives a window's) |
+| `kContentCornerRadius` | 12 DIP | The card's corners; with the default inset, concentric with macOS's 20 DIP window corners (`GetContentCornerRadius()` gives a window's) |
+| `kCollapsedSidebarWidth` | 8 DIP | A collapsed region is the frame's leading edge, and its hover strip, at any frame width |
 
 ## Layout
 
@@ -28,7 +28,8 @@ Upstream's `BrowserViewTabbedLayoutImpl` does the work, with a few patches
 (`browser_view_tabbed_layout_impl.cc`):
 
 - After placing the vertical tab strip region, it insets the rest of the
-  client area by `GetContentFrameInsets()` (top, trailing, bottom), so the
+  client area by `GetContentFrameInsets()` (top, trailing, bottom) and
+  `GetContentFrameLeadingInset()` (below, "Frame width"), so the
   page, the top container, infobars and side panels sit inside the frame.
   The region itself provides the leading edge.
 - The page's `MultiContentsView` gets `kContentCornerRadius` on every corner
@@ -72,6 +73,71 @@ buttons (`-[NSWindow standardWindowButton:]`'s `alphaValue`,
 `window_frame_mac.mm`) with its width, from opaque at the expanded width
 to hidden at the collapsed width, so they go and come with the sidebar's
 slide (Cmd+S, the collapse button, hover). Not in fullscreen.
+
+## Frame width
+
+General › Appearance › "Page frame" (`compass.window.frame_width`, profile
+pref, 8; issue #18): None, Extra thin, Thin, Default or Thick, 0, 2, 4, 8 or
+12 DIP
+(`kContentFrameInsets`; another value reads as 8,
+`SanitizeContentFrameInset()`, and the settings catalog refuses it). It's
+the card's distance from the window's top, trailing and bottom edges, and
+from its leading edge with the sidebar collapsed.
+
+- **Reading it.** `GetContentFrameInset(view)` finds the view's
+  `BrowserView` and reads its profile's pref, at each layout; outside a
+  browser window, the default. Upstream's layout (patch), the load bar,
+  the little window's insets, the title bar's auto-hide strip and the macOS
+  drag band and caption buttons' shift ask it. The find bar stays 8 DIP
+  inside the page: it isn't the frame.
+- **Corners.** On macOS the card's radius follows, concentric with the
+  window's 20 DIP corners (`GetContentCornerRadius()`: 18 down to 8);
+  elsewhere it stays 12. With no frame it's square everywhere: the window's
+  own corners round the page where it meets them, and it meets the sidebar
+  with straight edges. A 20 DIP card there showed the frame's color in a
+  thin crescent along macOS's window corners, which are continuous curves
+  that no circular radius matches.
+- **No frame.** The page goes to the window's edges (on Windows, below the
+  caption buttons' strip, unless the title bar auto-hides). The load bar
+  hides where there's no gap above the page, as in fullscreen; on macOS
+  only the page's top band drags the window. Collapsed, the card covers the
+  whole collapsed region, which is clear, and the hover strip still works
+  (below).
+- **The collapsed edge.** Upstream's collapsed width is a constant
+  (`tabs::kVerticalTabStripCollapsedWidth`, used across its tab strip), so
+  the collapsed region stays 8 DIP: the hover strip that shows the sidebar
+  is as easy to reach at any width. `GetContentFrameLeadingInset()` moves
+  the card so the leading edge matches the others: a Thick frame's card is
+  4 DIP further in, a thinner one's overlaps the region's trailing part
+  (with no frame, all of it). A Thick frame's card stays where it is until
+  the sidebar opens past 12 DIP, then follows it. A thinner frame's overlap
+  shrinks as the sidebar opens, in proportion, to none once it's open
+  (upstream's uncollapsed width), so the card's edge moves at the sidebar's
+  pace through the whole slide, with no jump at its start or end (a first
+  version only moved the card over the region once the sidebar was
+  collapsed: the slide ended with the card jumping 8 DIP and the region
+  turning clear).
+- **A thinner frame.** Where the card overlaps the collapsed region:
+  - The region is clear (layout patch, as with a translucent frame: its
+    background, and its tint with it, at the opacity it has shown on hover),
+    so the card shows, and the frame's own tint shows beside it. Open too,
+    so nothing changes as it opens or closes; opaque only as it shows on
+    hover over the page.
+  - The page under the pointer takes its mouse events there, so the region
+    wouldn't hear of the pointer. `FrameWidth` (`frame_width.{h,cc}`, owned
+    by the `WindowFrame`) watches the window's mouse moves with a
+    `views::EventMonitor` while the frame is thinner than 8 and the region
+    collapsed, and passes a move inside the region's bounds on to it
+    (`OnMouseMoved()`), as its own would; upstream's expand on hover then
+    reads the pointer's place itself (`IsMouseHovered()`, its velocity
+    heuristic), so it shows the sidebar after its delay and gives up if the
+    pointer moves on into the page. The page still gets those moves and
+    clicks.
+- **Windows' auto-hide.** The strip at the top that reveals the caption
+  buttons is at least 8 DIP high, also over a thinner frame.
+- **Changing it.** `FrameWidth` follows the pref: it lays the window out
+  again and relays out the caption buttons (their shift on macOS follows
+  the card's top).
 
 ## Width
 
@@ -153,7 +219,8 @@ segment a third as wide sweeps back and forth, 1.2 s a pass. Once the
 server answers it becomes a line that eases toward the load's progress
 (`GetLoadProgress()`), never back. When the load ends it fills, then fades
 in 0.25 s. Switching tabs starts over with the new tab's state. There's
-none in fullscreen, where the card has no gap above it. On Windows the
+none in fullscreen or with no frame ("Frame width"), where the card has no
+gap above it. On Windows the
 gap is under the caption buttons, and the line sits just above the card.
 With the toolbar shown ("Show the toolbar", command-bar.md "Toolbar on
 top") it runs along the toolbar's bottom edge instead, over its hairline,
@@ -270,7 +337,12 @@ A wide toast shrinks to fit the card, as upstream's fits the window.
 
 ## Tests
 
-Browser tests: `WindowFrame` (card insets and corners; the frame tint
+Browser tests: `FrameWidth` (each width, none included: the card's insets and
+corners, the collapsed leading edge as wide as the others, the region clear
+with a thinner frame and opaque otherwise; a value that isn't a choice is
+the default), `CompassSidebarMotionBrowserTest.ThinFrameSlidesWithoutJump`
+(0 and 4 DIP: closing and opening, the card's edge moves at the sidebar's
+pace, never on its own, and ends at the frame's width), `WindowFrame` (card insets and corners; the frame tint
 matches the region's; the frame drags and the page doesn't, but for the
 top band on macOS; collapsed, the
 region is the frame's edge, the card has the frame all round, and the
@@ -303,6 +375,10 @@ ToastIsALightPillWithTheWindowsText`.
   space's gradient or grain, nor translucent with a translucent frame; the
   buttons can't be reached from the keyboard while hidden (Alt+Space still
   opens the system menu).
+- A little window already open keeps its frame width until it's laid out
+  again (resized); only windows with the sidebar follow the setting at once.
+  The hover strip over a thinner frame isn't checked by a test (it needs
+  real pointer moves).
 - Right to left layouts aren't mirrored (the inset is on the right; toasts
   stay on the right too).
 - A toast already showing doesn't move when the find bar opens or closes

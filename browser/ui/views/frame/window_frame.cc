@@ -5,10 +5,10 @@
 #include "compass/browser/ui/views/frame/window_frame.h"
 
 #include <algorithm>
-
 #include <memory>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/view_ids.h"
@@ -17,6 +17,7 @@
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "compass/browser/ui/views/find_bar/find_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
+#include "compass/browser/ui/views/frame/frame_width.h"
 #include "compass/browser/ui/views/frame/load_bar.h"
 #include "compass/browser/ui/views/frame/space_fade.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
@@ -89,6 +90,12 @@ WindowFrame::WindowFrame(views::View* region, BrowserWindowInterface* browser)
   FindBar::Install(region->parent(), browser);
   // The pages fade from one space to the next.
   space_fade_ = std::make_unique<SpaceFade>(region->parent(), browser);
+  // The caption buttons' shift follows the card's top (macOS, with the
+  // toolbar shown).
+  frame_width_ = std::make_unique<FrameWidth>(
+      region, browser,
+      base::BindRepeating(&WindowFrame::RelayoutCaptionButtons,
+                          base::Unretained(this)));
 #if BUILDFLAG(IS_WIN)
   title_bar_auto_hide_ = std::make_unique<TitleBarAutoHide>(region, browser);
 #endif
@@ -254,8 +261,8 @@ bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point) {
   // toolbar or a bar), below the frame above it. Never in
   // fullscreen, where there's no frame.
   views::Widget* widget = browser_view->GetWidget();
-  if (point.y() >= kContentFrameInset + kPageDragBandHeight || !widget ||
-      widget->IsFullscreen()) {
+  if (point.y() >= GetContentFrameInset(browser_view) + kPageDragBandHeight ||
+      !widget || widget->IsFullscreen()) {
     return false;
   }
   for (views::View* view = target; view && view != browser_view;
@@ -294,8 +301,8 @@ int GetCaptionButtonsShift(const views::View* browser_view) {
                          ? toolbar->height()
                          : toolbar ? toolbar->GetPreferredSize().height() : 0;
   const int from_top = height / 2 - kCaptionButtonRadius;
-  return std::max(
-      0, kContentFrameInset + from_top - GetSystemCaptionButtonsInset());
+  return std::max(0, GetContentFrameInset(browser_view) + from_top -
+                         GetSystemCaptionButtonsInset());
 #else
   return 0;
 #endif

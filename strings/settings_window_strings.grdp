@@ -202,6 +202,27 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT_DETAIL" desc="Explains the compact command bar setting.">
     A smaller search field and results closer together, so more fit at once.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH" desc="Setting in General › Appearance: a menu choosing how wide the border of the space's color around the web page is, between the page and the window's edges.">
+    Page frame
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_DETAIL" desc="Explains the 'Page frame' setting.">
+    The border of the space's color around the page.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_NONE" meaning="Page frame width" desc="Option of the 'Page frame' menu: no border, the page goes to the window's edges.">
+    None
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_EXTRA_THIN" desc="Option of the 'Page frame' menu: the thinnest border around the page.">
+    Extra thin
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_THIN" desc="Option of the 'Page frame' menu: a thin border around the page.">
+    Thin
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_DEFAULT" meaning="Page frame width" desc="Option of the 'Page frame' menu: the border's usual width.">
+    Default
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_THICK" desc="Option of the 'Page frame' menu: a wider border around the page.">
+    Thick
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR" desc="Setting in General › Appearance: a switch that shows the classic browser toolbar (back, forward, reload, the address field, extensions, the menu) in a bar across the top of the window, beside the sidebar, instead of in the sidebar.">
     Show the toolbar
   </message>

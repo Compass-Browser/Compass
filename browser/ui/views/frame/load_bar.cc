@@ -172,15 +172,16 @@ void LoadBar::UpdateBounds() {
     return;
   }
   // Centered in the frame's gap above the card; none when the card is at
-  // the window's top (fullscreen).
-  if (bounds.y() < kContentFrameInset) {
+  // the window's top (fullscreen, no frame).
+  // With no frame, in the strip under Windows' caption buttons, if any.
+  const int gap = std::max(GetContentFrameInset(browser_view), kHeight);
+  if (bounds.y() < gap) {
     SetBoundsRect(gfx::Rect());
     return;
   }
-  const int corner = static_cast<int>(kContentCornerRadius);
+  const int corner = static_cast<int>(GetContentCornerRadius(browser_view));
   bounds.Inset(gfx::Insets::VH(0, corner));
-  SetBoundsRect(gfx::Rect(bounds.x(),
-                          bounds.y() - (kContentFrameInset + kHeight) / 2,
+  SetBoundsRect(gfx::Rect(bounds.x(), bounds.y() - (gap + kHeight) / 2,
                           bounds.width(), kHeight));
 }
 

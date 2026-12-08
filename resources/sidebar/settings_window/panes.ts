@@ -160,6 +160,11 @@ export const PANES: Pane[] = [
           keywords: 'new tab page start page home page ntp blank empty background wallpaper picture image website url'
         },
         {
+          id: 'frameWidth',
+          label: i18n('generalPaneFrameWidth'),
+          keywords: 'frame border margin edge padding thin thick width window'
+        },
+        {
           id: 'showToolbar',
           label: i18n('generalPaneShowToolbar'),
           keywords: 'toolbar top bar address bar url omnibox chrome classic layout'

@@ -581,7 +581,7 @@ void Decorate(BrowserWindowInterface* browser) {
   toolbar->AddChildView(std::move(spaces));
 
   browser_view->multi_contents_view()->SetBackgroundRadii(
-      gfx::RoundedCornersF(kContentCornerRadius));
+      gfx::RoundedCornersF(GetContentCornerRadius(browser_view)));
   browser_view->InvalidateLayout();
 }
 
@@ -594,8 +594,8 @@ gfx::Insets GetPopupContentFrameInsets(const views::View* view) {
   if (!browser_view || !IsLittleWindow(browser_view->browser())) {
     return gfx::Insets();
   }
-  return gfx::Insets::TLBR(0, kContentFrameInset, kContentFrameInset,
-                           kContentFrameInset);
+  const int inset = GetContentFrameInset(browser_view);
+  return gfx::Insets::TLBR(0, inset, inset, inset);
 }
 
 bool CanOpenInLittleWindows(const std::vector<StartupTab>& tabs) {

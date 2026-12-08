@@ -259,9 +259,9 @@ IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, PageSitsInTheFrame) {
   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(little);
   browser_view->GetWidget()->LayoutRootViewIfNecessary();
   const gfx::Rect page = browser_view->multi_contents_view()->bounds();
-  EXPECT_EQ(page.x(), kContentFrameInset);
-  EXPECT_EQ(browser_view->width() - page.right(), kContentFrameInset);
-  EXPECT_EQ(browser_view->height() - page.bottom(), kContentFrameInset);
+  EXPECT_EQ(page.x(), kDefaultContentFrameInset);
+  EXPECT_EQ(browser_view->width() - page.right(), kDefaultContentFrameInset);
+  EXPECT_EQ(browser_view->height() - page.bottom(), kDefaultContentFrameInset);
   // Other popups keep upstream's layout.
   EXPECT_TRUE(GetPopupContentFrameInsets(
                   BrowserView::GetBrowserViewForBrowser(browser()))

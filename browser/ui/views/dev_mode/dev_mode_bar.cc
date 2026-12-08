@@ -202,7 +202,7 @@ void DevModeBar::OnPaintBackground(gfx::Canvas* canvas) {
     return;
   }
   // The card's top corners, which the bar now holds.
-  const SkScalar r = kContentCornerRadius;
+  const SkScalar r = GetContentCornerRadius(this);
   const SkVector radii[4] = {{r, r}, {r, r}, {0, 0}, {0, 0}};
   SkRRect rrect;
   rrect.setRectRadii(gfx::RectFToSkRect(gfx::RectF(GetLocalBounds())), radii);

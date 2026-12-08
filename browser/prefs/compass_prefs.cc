@@ -31,6 +31,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kCtrlTabRecent, true);
   registry->RegisterBooleanPref(prefs::kBrowserShortcutsFirst, false);
   registry->RegisterBooleanPref(prefs::kAutoHideTitleBar, false);
+  // compass::kDefaultContentFrameInset, which this target can't include.
+  registry->RegisterIntegerPref(prefs::kFrameWidth, 8);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterIntegerPref(

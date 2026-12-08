@@ -139,6 +139,12 @@ enum class CommandBarCentering {
 inline constexpr char kAutoHideTitleBar[] =
     "compass.window.auto_hide_title_bar";
 
+// How far the page's card is from the window's edges, in DIP: one of
+// compass::kContentFrameInsets (0, 2, 4, 8, 12; content_frame.h), others read
+// as the default, 8. General › Appearance › "Page frame"
+// (docs/design/window-frame.md, "Frame width").
+inline constexpr char kFrameWidth[] = "compass.window.frame_width";
+
 // Whether sidebar hover cards show plugins' tab previews
 // (docs/design/live-folders.md, "Tab previews"). Default on.
 inline constexpr char kTabPreviewsEnabled[] = "compass.tab_previews.enabled";

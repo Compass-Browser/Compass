@@ -103,6 +103,7 @@
 <translation id="147094983782326112">Già importato, come profilo <ph name="PROFILE"/>.</translation>
 <translation id="1477413734052063341"><ph name="BROWSER"/> <ph name="VERSION"/> è più recente di Compass, quindi alcuni dati potrebbero non essere importati.</translation>
 <translation id="1480966670186491064">Verifica di Apple Intelligence in corso…</translation>
+<translation id="1482372785911828880">Sottilissima</translation>
 <translation id="1483493594462132177">Invia</translation>
 <translation id="1486110291928255972">I tuoi spazi: nomi, icone, temi e il profilo di ciascuno.</translation>
 <translation id="1489000516601269757">Ancora nessuno screenshot.</translation>
@@ -156,6 +157,7 @@
 <translation id="1652537482601978482">Esci dalla sincronizzazione</translation>
 <translation id="1653319726851146466">Dispositivo senza nome</translation>
 <translation id="1654375383803038263">Hai ricevuto un invito a un Easel condiviso su <ph name="SERVER"/>. La persona che l’ha condiviso decide se puoi modificarlo o solo visualizzarlo.</translation>
+<translation id="1658140338857421958">Nessuna</translation>
 <translation id="1662550410081243962">Salva e compila i metodi di pagamento</translation>
 <translation id="1662751967334337406">Zoom al 100%</translation>
 <translation id="1662892844679939432">Lettura della richiesta <ph name="REQUEST"/></translation>
@@ -296,6 +298,7 @@
 <translation id="2245007488813216650">Traduzione in corso…</translation>
 <translation id="224931607895663886">Disattiva l’estensione <ph name="EXTENSION"/></translation>
 <translation id="2249734006322577433">Rimuovi l’estensione <ph name="EXTENSION"/></translation>
+<translation id="2252402250586745771">Cornice della pagina</translation>
 <translation id="2277348798695860037">Accesso a ChatGPT effettuato</translation>
 <translation id="2283340219607151381">Salva e compila gli indirizzi</translation>
 <translation id="2283599456633275070">Viaggi</translation>
@@ -524,6 +527,7 @@
 <translation id="3363081124853319107">Può chiedere i tuoi cookie per: <ph name="SITES"/></translation>
 <translation id="3369370255324121009">{COUNT, plural, =1 {1 riutilizzata} other {# riutilizzate}}</translation>
 <translation id="3372613189777276988">Fai doppio clic per tornare all’URL fissato</translation>
+<translation id="3377642479079205807">Sottile</translation>
 <translation id="3381641607663174390">In <ph name="FOLDER"/></translation>
 <translation id="338933939216479625">Avvio: connessione al server di sincronizzazione…</translation>
 <translation id="3408919886384412254">Apri pannello Rete</translation>
@@ -617,6 +621,7 @@
 <translation id="3842900706164423826">{COUNT, plural, =1 {1 non supportata} other {# non supportate}}</translation>
 <translation id="385051799172605136">Indietro</translation>
 <translation id="3852096532709290582">Il tuo codice di recupero</translation>
+<translation id="3852257280076954464">Predefinita</translation>
 <translation id="3865361532114470820">Risposte nella barra dei comandi richiede una chiave API (o quella di un gateway) qui sopra.</translation>
 <translation id="3872834068356954457">Scienza</translation>
 <translation id="3876659954022176793">Sposta questa pagina in una scheda (⌘O)</translation>
@@ -1415,6 +1420,7 @@
 <translation id="7608619752233383356">Reimposta la sincronizzazione</translation>
 <translation id="7609004974827039329">Auto</translation>
 <translation id="7610541582755894669">Sfumature</translation>
+<translation id="761261689936461781">Spessa</translation>
 <translation id="7618629676709048510">Nuovo spazio su questo dispositivo</translation>
 <translation id="7621951248021169624">Profilo di <ph name="SPACE_NAME"/></translation>
 <translation id="7628318183237446928">L’utilizzo del piano ChatGPT non è al momento disponibile. Riprova tra un momento.</translation>
@@ -1615,6 +1621,7 @@
 <translation id="8458341576712814616">Scorciatoia</translation>
 <translation id="8460932807646981183">Gestisci motori di ricerca e ricerca sui siti</translation>
 <translation id="8473813720773506490">La chiave del server, se ne richiede una. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai.</translation>
+<translation id="8476630625611024297">Il bordo del colore dello spazio attorno alla pagina.</translation>
 <translation id="8477905688899519689">Mondo</translation>
 <translation id="8480278969520874264">Video protetti con PlayReady</translation>
 <translation id="8482923895804769934">Persone sul tuo server</translation>

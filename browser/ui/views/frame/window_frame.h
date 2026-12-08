@@ -28,6 +28,7 @@ class Widget;
 
 namespace compass {
 
+class FrameWidth;
 class SpaceFade;
 class TitleBarAutoHide;
 
@@ -90,6 +91,8 @@ class WindowFrame : public views::ViewObserver {
   const raw_ptr<BrowserWindowInterface> browser_;
   // The pages' fade between spaces.
   std::unique_ptr<SpaceFade> space_fade_;
+  // Follows the frame's width ("Page frame").
+  std::unique_ptr<FrameWidth> frame_width_;
 #if BUILDFLAG(IS_WIN)
   // Hides the caption buttons until the pointer is at the top edge, with the
   // setting on.

@@ -258,7 +258,7 @@ class ToolbarLook : public views::View, public views::ViewObserver {
     const BubbleLook look =
         ComputeBubbleLook(provider, GetBubbleTint(browser_));
     const gfx::RectF bounds(GetLocalBounds());
-    const SkScalar r = kContentCornerRadius;
+    const SkScalar r = GetContentCornerRadius(this);
     const SkVector radii[4] = {{r, r}, {r, r}, {0, 0}, {0, 0}};
     SkRRect rrect;
     rrect.setRectRadii(gfx::RectFToSkRect(bounds), radii);
@@ -2078,7 +2078,7 @@ int GetToolbarCenterYInWidget(const views::View* toolbar) {
   gfx::Rect bounds = toolbar->bounds();
   if (bounds.IsEmpty()) {
     // Not laid out yet: where it will be, at the card's top.
-    bounds = gfx::Rect(gfx::Point(0, GetContentFrameInsets().top()),
+    bounds = gfx::Rect(gfx::Point(0, GetContentFrameInsets(toolbar).top()),
                        toolbar->GetPreferredSize());
   } else if (toolbar->parent()) {
     bounds = toolbar->parent()->ConvertRectToWidget(bounds);

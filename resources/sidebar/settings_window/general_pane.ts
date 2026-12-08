@@ -30,6 +30,8 @@ export const PREF_HARDWARE_ACCELERATION = 'hardware_acceleration_mode.enabled';
 export const PREF_PIP_ON_LEAVING_WINDOW = 'compass.pip.on_leaving_window';
 export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
+// compass::prefs::kFrameWidth, one of compass::kContentFrameInsets.
+export const PREF_FRAME_WIDTH = 'compass.window.frame_width';
 export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';
 // compass::prefs::CommandBarCentering.
@@ -80,6 +82,7 @@ const ALL_PREFS = [
   PREF_HARDWARE_ACCELERATION,
   PREF_PIP_ON_LEAVING_WINDOW,
   PREF_AUTO_HIDE_TITLE_BAR,
+  PREF_FRAME_WIDTH,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
   PREF_COMMAND_BAR_CENTERING,
   PREF_COMMAND_BAR_COMPACT,
@@ -103,6 +106,15 @@ export const FONT_SIZES: Choice[] = [
   {value: 16, label: i18n('generalPaneFontSizeMedium')},
   {value: 20, label: i18n('generalPaneFontSizeLarge')},
   {value: 24, label: i18n('generalPaneFontSizeVeryLarge')},
+];
+
+// The page frame's widths, in DIP (compass::kContentFrameInsets).
+export const FRAME_WIDTHS: Choice[] = [
+  {value: 0, label: i18n('generalPaneFrameWidthNone')},
+  {value: 2, label: i18n('generalPaneFrameWidthExtraThin')},
+  {value: 4, label: i18n('generalPaneFrameWidthThin')},
+  {value: 8, label: i18n('generalPaneFrameWidthDefault')},
+  {value: 12, label: i18n('generalPaneFrameWidthThick')},
 ];
 
 export const MINIMUM_FONT_SIZES: Choice[] = [
@@ -169,6 +181,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected readonly fontPrefs = FONT_PREFS;
   protected readonly fontSizes = FONT_SIZES;
   protected readonly minimumFontSizes = MINIMUM_FONT_SIZES;
+  protected readonly frameWidths = FRAME_WIDTHS;
   protected readonly zoomFactors = ZOOM_FACTORS;
 
   private handler_ = SettingsWindowBrowserProxy.getInstance().handler;
@@ -242,6 +255,13 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected getNumber_(name: string): number {
     const value = prefs.get(name)?.value;
     return typeof value === 'number' ? value : 0;
+  }
+
+  // The frame's width, as the browser reads it: a value that isn't one of
+  // the choices is the default (compass::SanitizeContentFrameInset()).
+  protected getFrameWidth_(): number {
+    const width = this.getNumber_(PREF_FRAME_WIDTH);
+    return FRAME_WIDTHS.some(choice => choice.value === width) ? width : 8;
   }
 
   protected getString_(name: string): string {

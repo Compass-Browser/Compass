@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
@@ -353,6 +353,25 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
           @change="${this.onNewTabUrlChange_}"
           @keydown="${this.onNewTabUrlKeydown_}">
     </div>` : nothing}` : nothing}
+    <div class="row control-row" data-row="frameWidth">
+      <span class="tile" data-color="slate">
+        <compass-settings-icon name="display"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneFrameWidth')}</span>
+        <span class="row-detail">${i18n('generalPaneFrameWidthDetail')}</span>
+      </span>
+      <select class="popup" aria-label="${i18n('generalPaneFrameWidth')}"
+          data-pref="${PREF_FRAME_WIDTH}"
+          ?disabled="${this.isEnforced_(PREF_FRAME_WIDTH)}"
+          @change="${this.onNumberSelectChange_}">
+        ${this.frameWidths.map(width => html`
+          <option value="${width.value}"
+              ?selected="${width.value === this.getFrameWidth_()}">
+            ${width.label}
+          </option>`)}
+      </select>
+    </div>
     <label class="row control-row" data-row="showToolbar">
       <span class="tile" data-color="slate">
         <compass-settings-icon name="titlebar"></compass-settings-icon>

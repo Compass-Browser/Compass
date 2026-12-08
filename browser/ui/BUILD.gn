@@ -90,6 +90,8 @@ source_set("ui") {
     "views/find_bar/find_bar.h",
     "views/frame/browser_view_exchange.cc",
     "views/frame/browser_view_exchange.h",
+    "views/frame/frame_width.cc",
+    "views/frame/frame_width.h",
     "views/frame/load_bar.cc",
     "views/frame/load_bar.h",
     "views/frame/space_fade.cc",

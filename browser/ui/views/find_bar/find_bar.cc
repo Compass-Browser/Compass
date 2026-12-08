@@ -46,8 +46,9 @@ namespace compass {
 namespace {
 
 // The bar's distance from the page's top and trailing edges, past its
-// shadow: the frame's inset, as the page's from the window.
-constexpr int kMargin = kContentFrameInset;
+// shadow: the default frame's inset, as the page's from the window (the
+// same with any frame width: it's inside the page).
+constexpr int kMargin = kDefaultContentFrameInset;
 // Around the bar the page draws, inside the view: room for its shadow
 // (find_bar/app.css, --shadow-room).
 constexpr int kShadowRoom = 12;

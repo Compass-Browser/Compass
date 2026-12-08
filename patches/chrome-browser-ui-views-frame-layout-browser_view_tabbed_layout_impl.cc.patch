@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890cfe111c9a 100644
+index 87b2cca2a37cf11275148f49e8cde0125aaeb566..719631aa96d724329a2b00402408c5a97c26eb6e 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -4,6 +4,8 @@
@@ -36,22 +36,29 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
    VerticalTabStripAnimation animation;
    animation.current_motion =
        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
-@@ -989,6 +1000,14 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -989,6 +1000,21 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
                      layout_data_->tab_strip_type == TabStripType::kVertical);
    }
  
-+  // Compass: beside the sidebar, the page sits in a card inside the frame.
++  // Compass: beside the sidebar, the page sits in a card inside the frame,
++  // whose leading edge is as wide as the others with the sidebar collapsed.
 +  if (layout_data_->tab_strip_type == TabStripType::kVertical) {
-+    params = params.WithInsets(compass::GetContentFrameInsets(base::ClampCeil(
-+        params.trailing_exclusion.ContentWithPadding().height())));
-+    unclipped_contents_region.Inset(
-+        gfx::Insets().set_right(compass::kContentFrameInset));
++    params = params.WithInsets(
++        compass::GetContentFrameInsets(
++            views().browser_view,
++            base::ClampCeil(
++                params.trailing_exclusion.ContentWithPadding().height()))
++            .set_left(compass::GetContentFrameLeadingInset(
++                views().browser_view,
++                horizontal_layout.vertical_tab_strip_width)));
++    unclipped_contents_region.Inset(gfx::Insets().set_right(
++        compass::GetContentFrameInset(views().browser_view)));
 +  }
 +
    if (IsParentedTo(views().vertical_tab_strip_background_blur_backdrop,
                     views().browser_view)) {
      layout.AddChild(
-@@ -1004,9 +1023,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1004,9 +1030,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
                     views().browser_view)) {
      gfx::Rect corner_bounds;
      const double top_corner = layout_data_->vertical_tabs_top_corner();
@@ -63,7 +70,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
  
      // The top corner is drawn when the tabstrip goes all the way to the top.
      if (top_corner_visible) {
-@@ -1027,9 +1045,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1027,9 +1052,7 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
                     views().browser_view)) {
      gfx::Rect corner_bounds;
      const double bottom_corner = layout_data_->vertical_tabs_bottom_corner();
@@ -74,7 +81,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
      if (bottom_corner_visible) {
        auto preferred =
            views().vertical_tab_strip_bottom_corner->GetPreferredSize();
-@@ -1055,6 +1071,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1055,6 +1078,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      // Calculate the params for laying out the top container.
      auto top_container_params =
          params.InLocalCoordinates(params.visual_client_area);
@@ -83,7 +90,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
  
      const gfx::Rect top_container_local_bounds = CalculateTopContainerLayout(
          top_container_layout, top_container_params, needs_exclusion);
-@@ -1065,7 +1083,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1065,7 +1090,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      // Possibly bump the leading margin of the top container out to cover the
      // caption buttons, leaving all of the child views in the same absolute
      // position.
@@ -95,7 +102,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
        top_container_layout.bounds.Outset(
            gfx::Outsets::TLBR(0, collapsed_vertical_tab_strip_adjustment, 0, 0));
        for (auto& [child, child_layout] : top_container_layout.children) {
-@@ -1092,7 +1113,11 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1092,7 +1120,11 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      } else {
        main_background_bounds = params.visual_client_area;
      }
@@ -108,7 +115,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
      main_background_layout =
          &layout.AddChild(views().main_background_region, main_background_bounds,
                           main_background_visibility);
-@@ -1226,8 +1251,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1226,8 +1258,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
    // especially obvious in split view, where turning the separator off provides
    // the required top padding.
    const auto& separator_info = layout_data_->separator_info;
@@ -120,7 +127,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
  
    // Updating the top, left and right insets for contents container view when
    // in split view. This is dependent on a number of other browser states.
-@@ -1457,7 +1484,26 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
+@@ -1457,7 +1491,26 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
    const bool toolbar_visible = delegate().IsToolbarVisible();
    if (IsParentedTo(views().toolbar, views().top_container)) {
      gfx::Rect toolbar_bounds;
@@ -148,7 +155,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
        toolbar_bounds =
            needs_exclusion
                ? GetBoundsWithExclusion(params, views().toolbar)
-@@ -1550,6 +1596,15 @@ void BrowserViewTabbedLayoutImpl::ConfigureTopContainerBackground(
+@@ -1550,6 +1603,16 @@ void BrowserViewTabbedLayoutImpl::ConfigureTopContainerBackground(
            background->GetWindowCorner(/*upper=*/true);
      }
    }
@@ -157,20 +164,22 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
 +  if (compass::HasToolbarInCard(views().browser_view)) {
 +    const CustomCornersBackground::Corner card_corner{
 +        CustomCornersBackground::CornerType::kRounded,
-+        static_cast<int>(compass::kContentCornerRadius)};
++        static_cast<int>(
++            compass::GetContentCornerRadius(views().browser_view))};
 +    corners[CornerOrientation::kTopLeading] = card_corner;
 +    corners[CornerOrientation::kTopTrailing] = card_corner;
 +  }
  
    background->SetCorners(corners);
  }
-@@ -1604,6 +1659,18 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1604,6 +1667,19 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
      }
      views().multi_contents_view->SetBackgroundRadii(content_corners);
    }
 +  // Compass: the card's corners.
 +  if (layout_data_->tab_strip_type == TabStripType::kVertical) {
-+    gfx::RoundedCornersF card_corners(compass::kContentCornerRadius);
++    gfx::RoundedCornersF card_corners(
++        compass::GetContentCornerRadius(views().browser_view));
 +    // With the toolbar as its top, the toolbar has the top corners.
 +    if (compass::HasToolbarInCard(views().browser_view)) {
 +      card_corners.set_upper_left(0);
@@ -183,7 +192,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
  
    // Want to cut the vertical tabstrip and its decorations out of the top
    // container in transparency mode.
-@@ -1647,6 +1714,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1647,6 +1723,26 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            (1.0 - flyover_background_base_opacity) * frame_color.opacity +
            flyover_background_base_opacity * flyover_panel_opacity);
        vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
@@ -196,10 +205,21 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
 +      vertical_tabs_background_color.opacity = static_cast<float>(
 +          layout_data_->vertical_tabs_background_base_opacity());
 +      vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
++    } else if (compass::GetContentFrameInset(views().browser_view) <
++               compass::kCollapsedSidebarWidth) {
++      // Compass: with a frame thinner than the collapsed region, the card
++      // overlaps the region's trailing part, collapsed and as it opens or
++      // closes, so the region is clear, and the frame's tint under it shows
++      // (as a translucent frame's); opaque as it shows on hover over the
++      // page. Clear open too, so nothing changes as it closes.
++      auto vertical_tabs_background_color = frame_color;
++      vertical_tabs_background_color.opacity *= static_cast<float>(
++          layout_data_->vertical_tabs_background_base_opacity());
++      vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
      } else {
        vertical_tabs_background->SetPrimaryColor(frame_color);
      }
-@@ -1691,6 +1767,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1691,6 +1787,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            vertical_tabs_bottom_corner_size;
      }
  
@@ -208,7 +228,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
      vertical_tabs_background->SetCorners(vertical_tabs_corners);
  
      // Apply shadow for expand-on-hover.
-@@ -1726,6 +1804,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1726,6 +1824,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
      if (animation.expand_on_hover_width > 0.0) {
        vertical_tabs_outline.bottom = true;
      }
@@ -219,7 +239,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
      vertical_tabs_background->SetOutline(vertical_tabs_outline);
  
      // Cut the vertical tab strip out of the top container.
-@@ -1890,6 +1972,14 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1890,6 +1992,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
          toolbar_corners[CornerOrientation::kTopTrailing] =
              toolbar_background->GetWindowCorner(/*upper=*/true);
        }
@@ -227,7 +247,8 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..fb24571413039f6cbcffd3eeaea2890c
 +      if (compass::HasToolbarInCard(views().browser_view)) {
 +        const CustomCornersBackground::Corner card_corner{
 +            CustomCornersBackground::CornerType::kRounded,
-+            static_cast<int>(compass::kContentCornerRadius)};
++            static_cast<int>(
++                compass::GetContentCornerRadius(views().browser_view))};
 +        toolbar_corners[CornerOrientation::kTopLeading] = card_corner;
 +        toolbar_corners[CornerOrientation::kTopTrailing] = card_corner;
 +      }
