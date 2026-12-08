@@ -7,6 +7,7 @@
 
 #include <vector>
 
+#include "base/functional/function_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
 
@@ -27,12 +28,16 @@ struct RecentEntry {
 
 // The window's entries in recently used order (docs/design/sidebar.md,
 // "Recent tabs"): its space's Pinned and Today, and the favorites, those
-// that were ever shown (SidebarNode::last_active()), newest first, with
-// |shown| (the window's entry, a tab or a split's pane) first whatever its
-// time. Folders are walked into; a split is one entry.
-std::vector<RecentEntry> GetRecentEntries(SpaceModel& space,
-                                          SpaceModel& favorites,
-                                          const SidebarNode* shown);
+// that were ever shown (SidebarNode::last_active()) and are open
+// (|is_open|: a pinned entry or favorite closed with its × stays, unloaded,
+// and isn't listed), newest first, with |shown| (the window's entry, a tab
+// or a split's pane) first whatever its time. Folders are walked into; a
+// split is one entry, of its open panes.
+std::vector<RecentEntry> GetRecentEntries(
+    SpaceModel& space,
+    SpaceModel& favorites,
+    const SidebarNode* shown,
+    base::FunctionRef<bool(const SidebarNode&)> is_open);
 
 }  // namespace compass
 

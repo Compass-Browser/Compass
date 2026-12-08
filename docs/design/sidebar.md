@@ -815,9 +815,10 @@ as Arc's does, rather than down the sidebar.
 - **Which entries.** The window's space (Pinned and Today) and the
   favorites, by `SidebarNode::last_active()` (the time `TabStripBridge`
   records as the window leaves and shows a tab), newest first, the shown one
-  first; entries never shown aren't listed. A split is one entry: it opens
-  its newest pane. At most 8 (`TabSwitcher::kMaxEntries`). An unloaded
-  entry opens, as a click in the sidebar does
+  first; entries never shown aren't listed, nor unloaded ones: a pinned
+  entry or favorite closed with its × stays in the sidebar, but Ctrl+Tab
+  goes through open tabs only (#19; a first version opened them again). A split is one entry, of its open panes: it opens its newest
+  one. At most 8 (`TabSwitcher::kMaxEntries`)
   (`GetRecentEntries()`, `browser/ui/views/tab_switcher/recent_entries.*`).
 - **How.** `compass::HandleBrowserCommand()` (command_bar.cc) first asks
   `HandleTabSwitcherCommand()`, which takes Ctrl+Tab's and Ctrl+Shift+Tab's

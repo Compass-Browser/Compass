@@ -16,17 +16,21 @@ namespace {
 void Collect(SidebarNode& node,
              bool favorite,
              const SidebarNode* shown,
+             base::FunctionRef<bool(const SidebarNode&)> is_open,
              std::vector<RecentEntry>& out) {
   switch (node.type()) {
     case SidebarNode::Type::kTab:
-      out.push_back({&node, &node, node.last_active(), favorite});
+      if (&node == shown || is_open(node)) {
+        out.push_back({&node, &node, node.last_active(), favorite});
+      }
       return;
     case SidebarNode::Type::kSplit: {
-      // One entry: its time is its newest pane's, and it opens that pane
-      // (or the one the window shows).
+      // One entry: its time is its newest open pane's, and it opens that
+      // pane (or the one the window shows).
       RecentEntry split{&node, nullptr, base::Time(), favorite};
       for (const auto& pane : node.children()) {
-        if (pane->type() != SidebarNode::Type::kTab) {
+        if (pane->type() != SidebarNode::Type::kTab ||
+            (pane.get() != shown && !is_open(*pane))) {
           continue;
         }
         if (!split.tab || pane.get() == shown ||
@@ -42,20 +46,22 @@ void Collect(SidebarNode& node,
     }
     default:
       for (const auto& child : node.children()) {
-        Collect(*child, favorite, shown, out);
+        Collect(*child, favorite, shown, is_open, out);
       }
   }
 }
 
 }  // namespace
 
-std::vector<RecentEntry> GetRecentEntries(SpaceModel& space,
-                                          SpaceModel& favorites,
-                                          const SidebarNode* shown) {
+std::vector<RecentEntry> GetRecentEntries(
+    SpaceModel& space,
+    SpaceModel& favorites,
+    const SidebarNode* shown,
+    base::FunctionRef<bool(const SidebarNode&)> is_open) {
   std::vector<RecentEntry> all;
-  Collect(*favorites.pinned_root(), /*favorite=*/true, shown, all);
-  Collect(*space.pinned_root(), /*favorite=*/false, shown, all);
-  Collect(*space.today_root(), /*favorite=*/false, shown, all);
+  Collect(*favorites.pinned_root(), /*favorite=*/true, shown, is_open, all);
+  Collect(*space.pinned_root(), /*favorite=*/false, shown, is_open, all);
+  Collect(*space.today_root(), /*favorite=*/false, shown, is_open, all);
 
   auto is_shown = [shown](const RecentEntry& e) {
     return shown && (e.entry == shown || e.entry->Contains(shown));

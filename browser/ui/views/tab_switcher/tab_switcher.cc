@@ -88,8 +88,14 @@ bool TabSwitcher::Step(int step) {
   }
   const SidebarNode* shown = features->tab_strip_bridge().GetShownNode(
       browser_->GetActiveTabInterface());
+  // Only open entries: a pinned entry or favorite closed with its × stays,
+  // unloaded, and Ctrl+Tab shouldn't open it again (#19).
+  const LiveTabRegistry& registry = features->registry();
   std::vector<RecentEntry> recent = GetRecentEntries(
-      features->space_model(), Favorites(*features), shown);
+      features->space_model(), Favorites(*features), shown,
+      [&registry](const SidebarNode& node) {
+        return registry.GetTab(&node) != nullptr;
+      });
   if (recent.size() < 2) {
     return false;
   }
