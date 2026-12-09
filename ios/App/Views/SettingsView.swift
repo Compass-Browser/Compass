@@ -14,6 +14,8 @@ import SwiftUI
 struct SettingsView: View {
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
+  /// A section to scroll to on opening: "sync" (the onboarding's sync step).
+  var scrollTo: String? = nil
   /// The sheet Settings shows (SettingsSheet).
   @State private var presented: SettingsSheet?
   @State private var confirmLeave = false
@@ -264,6 +266,11 @@ struct SettingsView: View {
       ) { _ in
         Button("OK", role: .cancel) {}
       } message: { Text($0) }
+      .task {
+        guard let scrollTo else { return }
+        try? await Task.sleep(for: .milliseconds(300))
+        withAnimation { scroller.scrollTo(scrollTo, anchor: .top) }
+      }
       #if DEBUG
         // With -CompassSettings YES, simulator checks of the sync screens:
         //   -CompassSyncScreen start: "Start Sync" (on -CompassServer's server);

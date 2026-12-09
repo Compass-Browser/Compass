@@ -232,6 +232,8 @@ struct WindowRoot: View {
       model.attach(showing: target?.entry)
       // A little window's page opened in a space while no window was.
       if let pending = AppServices.shared.takePendingAdopt() { model.adopt(pending.peek, in: pending.space) }
+      // A fresh install's first window: the onboarding, never with What's new.
+      if AppServices.shared.takeOnboarding(), !model.showingWhatsNew { model.showingOnboarding = true }
       #if DEBUG
         // -CompassSecondWindow YES: the first window's entry, 8 s in, in a
         // window of its own (as "Open in New Window").
@@ -526,6 +528,7 @@ struct RootView: View {
         PeekCard(peek: peek, store: app.store, open: { app.openPeek(in: $0) }, close: { app.closePeek() })
       }
       .sheet(isPresented: $app.showingWhatsNew) { WhatsNewView() }
+      .fullScreenCover(isPresented: $app.showingOnboarding) { OnboardingView() }
       .sheet(isPresented: $app.showingDownloads) {
         NavigationStack {
           DownloadsView().toolbar { Button("Done") { app.showingDownloads = false } }

@@ -114,6 +114,9 @@ final class AppModel {
   /// The What's New sheet (WhatsNewView), from the sidebar's "Compass
   /// updated" card or Settings.
   var showingWhatsNew = false
+  /// The first-run onboarding (OnboardingView), over the first window of a
+  /// fresh install.
+  var showingOnboarding = false
   /// The page Peek's card shows (Peek.swift).
   var peek: Peek?
   /// Tabs in Reader (Reader.swift), by tab ID: shown while the tab is,

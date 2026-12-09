@@ -1,6 +1,6 @@
 # First-run onboarding
 
-Status: desktop done (Mac, Windows, Linux). Android and iOS are designed
+Status: desktop (Mac, Windows, Linux) and iOS done. Android is designed
 below and not built yet.
 
 ## Goal
@@ -80,12 +80,34 @@ Import, sync and AI say Skip until their page was opened, then Continue.
   goes, with a patch.
 - No import step (Android has no import).
 
-## iOS (to do)
+## iOS
 
-- The decision in CompassKit (`CompassModel/Onboarding.swift`), the flag
-  `OnboardingDone` in UserDefaults; fresh means What's new recorded its
-  first version and `AppServices` created the default space.
-- A `fullScreenCover` in `WindowRoot`, first window only, never with
-  What's new; `-CompassOnboarding YES` opens it in debug builds.
-- Default browser: Settings (`openSettingsURLString`); on iOS 18.2+,
-  `isDefault(.webBrowser)` says when it's done already.
+- **Decision:** `Onboarding.shows()` in CompassKit
+  (`CompassModel/Onboarding.swift`, with the steps' order and "Step n of
+  m"). Fresh means no What's new version was recorded before this launch
+  (`WhatsNewModel.seenAtLaunch`) and the sidebar was empty, so `AppServices`
+  made the first space (not when a debug flag such as -CompassFreshStore or
+  -CompassDemo emptied it). The UserDefaults flag `OnboardingDone` stops it
+  for good.
+- **View:** `App/Views/OnboardingView.swift`, a `fullScreenCover` from
+  `RootView`, over the space's tint. `WindowRoot` gives it to the first
+  window of the launch only (`AppServices.takeOnboarding()`), never with
+  What's new.
+- **Steps:** as the desktop's, without import. Default browser opens Settings ›
+  Apps › Default Apps on iOS 18.3+ (`openDefaultApplicationsSettingsURLString`),
+  else the app's page in Settings (`openSettingsURLString`), where Default
+  Browser App is (the simulator's unsigned build has no `web-browser`
+  entitlement, and both links land on Settings' main page there); on iOS 18.2+ `UIApplication.isDefault(.webBrowser)`
+  says when that's done (asked when the step shows and on coming back,
+  since iOS rate-limits it). The space step renames the window's space on
+  leaving the step, and sets a palette color and an icon from the desktop's
+  symbols (`SpaceStore.setIcon()`, `SpaceIcon.symbolOrder`) at once. Sync
+  opens Settings scrolled to Sync (`SettingsView(scrollTo: "sync")`), and
+  says so when sync is on already; AI opens Settings › AI; ad blocking is
+  Global Site Settings' Block Ads and Trackers (`SiteSettings`, `.blockAds`).
+- **Done:** `AppServices.finishOnboarding()`, from Start Browsing or Skip
+  Setup, and when the cover goes away any other way.
+- **Trying it:** `-CompassOnboarding YES` (debug builds) on any launch,
+  with `-CompassOnboardingStep <step>` to open on one (`space`, `ai`…).
+- **Tests:** `CompassModelTests/OnboardingTests.swift`, and `setIcon` in
+  `SpaceStoreTests`.

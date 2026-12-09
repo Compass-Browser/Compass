@@ -55,6 +55,9 @@ final class AppServices {
   /// The "Compass updated" card and the What's New sheet
   /// (docs/design/whats-new.md, "iOS").
   let whatsNew = WhatsNewModel()
+  /// The first-run onboarding (docs/design/onboarding.md, "iOS") waits for
+  /// the first window to take it (`takeOnboarding()`).
+  @ObservationIgnored private var onboardingPending = false
 
   /// The open windows, in the order they opened.
   private(set) var windows: [AppModel] = []
@@ -153,9 +156,20 @@ final class AppServices {
     #endif
     if !fresh { try? store.load(from: directory.appendingPathComponent("Sidebar.json")) }
     if demo { store.applyingRemote { Self.addDemoSpaces(to: store) } }
+    // A fresh install: the sidebar was empty (not because of a debug flag).
+    let sidebarWasEmpty = !fresh && store.spaces.isEmpty
     if store.spaces.isEmpty {
       store.applyingRemote { _ = store.addSpace(name: "Home") }
     }
+    #if DEBUG
+      // -CompassOnboarding YES: the onboarding on any launch.
+      let forceOnboarding = UserDefaults.standard.bool(forKey: "CompassOnboarding")
+    #else
+      let forceOnboarding = false
+    #endif
+    onboardingPending = Onboarding.shows(
+      done: UserDefaults.standard.bool(forKey: Onboarding.doneKey), seenVersion: whatsNew.seenAtLaunch,
+      sidebarWasEmpty: sidebarWasEmpty, forced: forceOnboarding)
     siteSettings = SiteSettings(directory: directory)
     extensions = WebExtensions(directory: directory)
     tabs = TabManager(store: store, siteSettings: siteSettings, contentBlocking: contentBlocking)
@@ -304,6 +318,17 @@ final class AppServices {
         try? await Task.sleep(for: .seconds(60))
       }
     }
+  }
+
+  /// True once, for the first window of a launch that shows the onboarding.
+  func takeOnboarding() -> Bool {
+    defer { onboardingPending = false }
+    return onboardingPending
+  }
+
+  /// The onboarding closed, finished or skipped: never again.
+  func finishOnboarding() {
+    UserDefaults.standard.set(true, forKey: Onboarding.doneKey)
   }
 
   /// Ask in the command bar (docs/design/ai-sidebar.md): one per command

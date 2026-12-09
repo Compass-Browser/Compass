@@ -240,6 +240,14 @@ public final class SpaceStore {
     record { $0.putSpaces.insert(space.id) }
   }
 
+  /// `symbol:<name>` (SpaceIcon.symbols), `emoji:<emoji>`, or "" for the
+  /// name's first letter, as the desktop stores it.
+  public func setIcon(_ space: Space, _ icon: String) {
+    guard space.icon != icon else { return }
+    space.icon = icon
+    record { $0.putSpaces.insert(space.id) }
+  }
+
   public func setArchiveAfter(_ space: Space, _ interval: TimeInterval?) {
     space.archiveAfter = interval
     record { $0.putSpaces.insert(space.id) }

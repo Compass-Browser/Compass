@@ -170,6 +170,7 @@
 		D9D8815C4107DF4474DC2FD4 /* CompassSync in Frameworks */ = {isa = PBXBuildFile; productRef = 15AEEA8D528A69A946C7E01B /* CompassSync */; };
 		DC7CC89BA34E3FCF8F18A976 /* KeyboardShortcutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E5E4C521DD74CEBD175150 /* KeyboardShortcutsTests.swift */; };
 		DCBDB12799741D07DFD63BCA /* gamma.html in Resources */ = {isa = PBXBuildFile; fileRef = F5EE2F89FE7C9405BED8A756 /* gamma.html */; };
+		DD0703ECE8B8101AC623313C /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85431B4970CB8792A7E41A66 /* OnboardingView.swift */; };
 		DF5A2FEAA7314FD697E62C7A /* ClaudeChatSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950B2D1C1AF0CBC338C181A6 /* ClaudeChatSheet.swift */; };
 		DFB02BF326D4B44B34C55AF8 /* ThemeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65277AB39215D86443B8364F /* ThemeEditor.swift */; };
 		DFC3D119FC6F0613E9500099 /* Readability-readerable.js in Resources */ = {isa = PBXBuildFile; fileRef = 956236B2B30A91963A11AA21 /* Readability-readerable.js */; };
@@ -355,6 +356,7 @@
 		8368F000FB7DB7DC78422554 /* TreeTabsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeTabsTests.swift; sourceTree = "<group>"; };
 		83B4F27BCD2607B29E252EDD /* builtin */ = {isa = PBXFileReference; lastKnownFileType = folder; name = builtin; path = ../plugins/builtin; sourceTree = SOURCE_ROOT; };
 		83B8330DEB6EB26B4DBFA4BF /* ExtensionPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPackage.swift; sourceTree = "<group>"; };
+		85431B4970CB8792A7E41A66 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		86F0182977981D5DDCAFCD94 /* WidgetSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSupport.swift; sourceTree = "<group>"; };
 		8804941572C42DBEA67AD7AA /* CloudflareViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudflareViews.swift; sourceTree = "<group>"; };
 		8D043417FCEFA16DD5C4110B /* WebStoreButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebStoreButton.swift; sourceTree = "<group>"; };
@@ -621,6 +623,7 @@
 				C8869F83B348CDAA446122C7 /* DownloadsView.swift */,
 				1EB9E782B7E6520842234F5D /* ExtensionsView.swift */,
 				A8BB49FB7D90C6FB1CC5ECC8 /* LiveFolderViews.swift */,
+				85431B4970CB8792A7E41A66 /* OnboardingView.swift */,
 				CF8F914BD392DD404C347B1D /* PageMenu.swift */,
 				4E455C53F4AADF06D3632F37 /* QRScannerView.swift */,
 				79254E7DBBF744D531F94471 /* SettingsView.swift */,
@@ -1382,6 +1385,7 @@
 				0D76BE83326730393C9D18BE /* Keychain.swift in Sources */,
 				BA7C6B8B4A54982738CAA1E8 /* LiveFolderViews.swift in Sources */,
 				0E676486C9655F69A2601BD3 /* LiveFolders.swift in Sources */,
+				DD0703ECE8B8101AC623313C /* OnboardingView.swift in Sources */,
 				0E02B88F8146B47E7AD85278 /* PageMenu.swift in Sources */,
 				F3F0081DEDB6744DFCFEAEE0 /* PasswordManager.swift in Sources */,
 				72F8C63524881FB3B1F47014 /* PasswordScript.swift in Sources */,

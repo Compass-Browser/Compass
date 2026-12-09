@@ -330,6 +330,13 @@ struct SpaceIcon: View {
     return nil
   }
 
+  /// The desktop's symbols in its order (SPACE_SYMBOLS), for pickers.
+  static let symbolOrder = [
+    "home", "work", "person", "code", "database", "build", "graduation", "book", "lightbulb", "palette", "image",
+    "music", "mic", "video", "game", "travel", "globe", "compass", "car", "shopping", "wallet", "finance", "science",
+    "gavel", "shield", "lock", "celebration", "bolt",
+  ]
+
   /// The desktop's symbols (resources/sidebar/space_icons.ts) as SF Symbols.
   static let symbols: [String: String] = [
     "home": "house.fill", "work": "briefcase.fill", "person": "person.fill",

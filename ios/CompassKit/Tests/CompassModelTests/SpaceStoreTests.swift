@@ -147,6 +147,16 @@ struct SpaceStoreTests {
     #expect(synced.parent === space.today)
   }
 
+  /// The onboarding's icon row: a change syncs, the same icon doesn't.
+  @Test func setIconReportsTheSpace() {
+    let (store, space, log) = make()
+    store.setIcon(space, "symbol:work")
+    #expect(space.icon == "symbol:work")
+    #expect(log().last?.putSpaces == [space.id])
+    store.setIcon(space, "symbol:work")
+    #expect(log().count == 1)
+  }
+
   @Test func removeReportsTheSubtree() {
     let (store, space, log) = make()
     let folder = store.addFolder(name: "F", to: space.pinned)!
