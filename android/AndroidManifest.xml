@@ -7,7 +7,8 @@
    Chrome's manifest, as Compass, with Compass's extras
    (it.cipi1965.compass.extras): a Quick Settings tile, search, quick
    actions, Today and Other Devices widgets, and a "Pin to Compass" share
-   target; and its passwords in other apps (it.cipi1965.compass.autofill). #}
+   target; its passwords in other apps (it.cipi1965.compass.autofill); and
+   Reader's read aloud, a media foreground service. #}
 
 {# Screen sharing (getDisplayMedia) is on only on desktop Android
    (chrome_browser_field_trials.cc, IS_DESKTOP_ANDROID), so Compass doesn't
@@ -27,6 +28,10 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <!-- Reader's Listen (ReadAloudService): reading on with the screen off. -->
+        <service android:name="it.cipi1965.compass.extras.ReadAloudService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <receiver android:name="it.cipi1965.compass.extras.SearchWidgetProvider"
             android:exported="false"
             android:label="@string/compass_extras_search_widget">

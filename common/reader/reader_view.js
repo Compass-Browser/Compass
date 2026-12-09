@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// The reader view's script (docs/design/reader-mode.md), shared by desktop
-// and iOS. Loaded by reader.html after reader.js.
+// The reader view's script (docs/design/reader-mode.md), shared by desktop,
+// iOS and Android. Loaded by reader.html after reader.js.
 //
 // The article comes from either
 //   - the page's URL, `?article=<url>` of a JSON file to fetch (desktop:
@@ -14,6 +14,14 @@
 //   loadSettings() -> settings object or null
 //   saveSettings(settings)
 //   close()             leave Reader (default: window.close())
+//   listen(json)        read aloud {title, site, lang, parts} (default: Web
+//                       Speech, here); with it, also
+//   resume()            play on after a pause from outside the page
+//   stopListening()
+// A host that reads aloud says how it's going in <html data-compass-listen>
+// ("playing", "paused" or "" when it's over) and a compass-reader-listen
+// event on the document (Android: its notification and lock screen can
+// pause and stop it).
 // Without one, the settings live in this origin's localStorage, which is
 // per profile.
 //
@@ -160,8 +168,11 @@
   }
 
   // Read aloud with the system's own voices (localService), so the text
-  // never leaves the device.
+  // never leaves the device: with Web Speech, or the host's (Android, where
+  // Web Speech stops with the screen off).
   let speaking = false;
+  // Paused from outside the page (the host's): Listen plays on.
+  let paused = false;
 
   function localVoice() {
     if (!globalThis.speechSynthesis) {
@@ -184,16 +195,32 @@
   }
 
   function stopListening() {
-    if (speaking && globalThis.speechSynthesis) {
+    if (host.listen) {
+      if (speaking || paused) {
+        host.stopListening();
+      }
+    } else if (speaking && globalThis.speechSynthesis) {
       speechSynthesis.cancel();
     }
     speaking = false;
+    paused = false;
+  }
+
+  function onHostListen() {
+    const state = root.dataset.compassListen || '';
+    speaking = state === 'playing';
+    paused = state === 'paused';
+    updateListen();
   }
 
   function listen() {
     if (speaking) {
       stopListening();
       updateListen();
+      return;
+    }
+    if (paused && host.resume) {
+      host.resume();
       return;
     }
     const voice = localVoice();
@@ -206,6 +233,16 @@
     // one utterance.
     const parts = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     speaking = true;
+    if (host.listen) {
+      host.listen(JSON.stringify({
+        title: $('title').textContent || document.title,
+        site: $('site').textContent,
+        lang: voice.lang,
+        parts,
+      }));
+      updateListen();
+      return;
+    }
     parts.forEach((part, i) => {
       const utterance = new SpeechSynthesisUtterance(part);
       utterance.voice = voice;
@@ -267,6 +304,7 @@
       speechSynthesis.addEventListener('voiceschanged', updateListen);
     }
     window.addEventListener('pagehide', stopListening);
+    document.addEventListener('compass-reader-listen', onHostListen);
   }
 
   async function loadFromUrl() {

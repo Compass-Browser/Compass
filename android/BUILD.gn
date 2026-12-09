@@ -66,8 +66,8 @@ generate_jni("jni_headers") {
   ]
 }
 
-# The services the system binds by their class: the Quick Settings tile and
-# the autofill service. In the app bundle they have to be in the base module,
+# The services the system binds by their class: the Quick Settings tile, the
+# autofill service and Reader's read aloud. In the app bundle they have to be in the base module,
 # not the "chrome" split with the rest (b/169196314, create_app_bundle.py's
 # service check), so they use only Android's classes and name the activities
 # they start.
@@ -76,9 +76,11 @@ android_library("base_java") {
     "java/src/it/cipi1965/compass/autofill/CompassAutofillService.java",
     "java/src/it/cipi1965/compass/extras/CompassIntents.java",
     "java/src/it/cipi1965/compass/extras/NewTabTileService.java",
+    "java/src/it/cipi1965/compass/extras/ReadAloudService.java",
   ]
   deps = [
     ":strings_resources",
+    ":symbols_resources",
     "//build/android:build_java",
   ]
 
@@ -412,10 +414,12 @@ android_resources("symbols_resources") {
     "res_symbols/drawable/compass_sym_open_in_browser.xml",
     "res_symbols/drawable/compass_sym_open_in_new.xml",
     "res_symbols/drawable/compass_sym_palette.xml",
+    "res_symbols/drawable/compass_sym_pause_fill.xml",
     "res_symbols/drawable/compass_sym_person_add.xml",
     "res_symbols/drawable/compass_sym_photo_camera.xml",
     "res_symbols/drawable/compass_sym_piano.xml",
     "res_symbols/drawable/compass_sym_picture_in_picture.xml",
+    "res_symbols/drawable/compass_sym_play_arrow_fill.xml",
     "res_symbols/drawable/compass_sym_power.xml",
     "res_symbols/drawable/compass_sym_print.xml",
     "res_symbols/drawable/compass_sym_psychology.xml",
@@ -444,6 +448,7 @@ android_resources("symbols_resources") {
     "res_symbols/drawable/compass_sym_star.xml",
     "res_symbols/drawable/compass_sym_star_fill.xml",
     "res_symbols/drawable/compass_sym_stop.xml",
+    "res_symbols/drawable/compass_sym_stop_fill.xml",
     "res_symbols/drawable/compass_sym_sync.xml",
     "res_symbols/drawable/compass_sym_tab.xml",
     "res_symbols/drawable/compass_sym_text_fields.xml",

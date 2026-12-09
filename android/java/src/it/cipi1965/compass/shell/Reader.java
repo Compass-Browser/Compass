@@ -7,6 +7,7 @@ package it.cipi1965.compass.shell;
 import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
 import android.widget.FrameLayout;
 
 import androidx.activity.OnBackPressedCallback;
@@ -15,6 +16,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import org.chromium.base.ThreadUtils;
 import org.chromium.base.version_info.VersionInfo;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.build.annotations.UsedByReflection;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.content.WebContentsFactory;
 import org.chromium.chrome.browser.tab.Tab;
@@ -26,6 +28,7 @@ import org.chromium.components.thinwebview.ThinWebView;
 import org.chromium.components.thinwebview.ThinWebViewAttachParams;
 import org.chromium.components.thinwebview.ThinWebViewConstraints;
 import org.chromium.components.thinwebview.ThinWebViewFactory;
+import org.chromium.content_public.browser.JavascriptInjector;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.content_public.browser.WebContents;
@@ -34,8 +37,15 @@ import org.chromium.content_public.common.ResourceRequestBody;
 import org.chromium.ui.base.PageTransition;
 import org.chromium.ui.base.ViewAndroidDelegate;
 import org.chromium.url.GURL;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
+import it.cipi1965.compass.extras.ReadAloudService;
+
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -47,8 +57,12 @@ import java.util.Map;
  *
  * <p>The reader page is a WebContents of the tab's profile in a ThinWebView over the page (under
  * the bar), as Peek's card; ReaderBridge runs the desktop's scripts in the page's isolated world.
+ *
+ * <p>Listen reads aloud in ReadAloudService, not with the page's Web Speech, which Chromium stops
+ * when the screen goes off: the page hands its text to compassReaderHost (ReaderHost), and hears
+ * back how it's going (ReaderBridge.setListenState()). Leaving Reader or closing the tab ends it.
  */
-public class Reader {
+public class Reader implements ReadAloudService.Listener {
     /** The bar's book: whether the tab shown reads as an article, and whether it's in Reader. */
     public interface Listener {
         void onReaderChanged(boolean readerable, boolean showing);
@@ -88,6 +102,8 @@ public class Reader {
         @Nullable String mToken;
         // The page the article was read from: another document leaves Reader.
         String mArticleUrl = "";
+        // Its read aloud (ReadAloudService), while it's on; 0 if none.
+        int mListenSession;
 
         TabReader(int tabId) {
             mTabId = tabId;
@@ -105,6 +121,10 @@ public class Reader {
             mView = null;
             mContents = null;
             mToken = null;
+            if (mListenSession != 0) {
+                ReadAloudService.stop(mListenSession);
+                mListenSession = 0;
+            }
             if (view != null) {
                 mHost.removeView(view.getView());
                 view.destroy();
@@ -128,6 +148,7 @@ public class Reader {
                 new CoordinatorLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         activity.getOnBackPressedDispatcher().addCallback(activity, mBack);
+        ReadAloudService.addListener(this);
     }
 
     private TabReader readerOf(Tab tab) {
@@ -300,6 +321,12 @@ public class Reader {
                         .setWebContentsDelegate(new Delegate(tab))
                         .build());
         new LinkObserver(contents, tab);
+        // Before the page loads: injected objects show from the next document on.
+        JavascriptInjector injector = JavascriptInjector.fromWebContents(contents);
+        if (injector != null) {
+            injector.addPossiblyUnsafeInterface(
+                    new ReaderHost(reader), "compassReaderHost", JavascriptInterface.class);
+        }
         reader.mContents = contents;
         reader.mView = view;
         reader.mToken = token;
@@ -342,9 +369,81 @@ public class Reader {
     }
 
     public void destroy() {
+        ReadAloudService.removeListener(this);
         for (TabReader reader : mTabs.values()) reader.close();
         mTabs.clear();
         mBack.remove();
+    }
+
+    @Override
+    public void onReadAloudChanged(int session, String state) {
+        for (TabReader reader : mTabs.values()) {
+            if (reader.mListenSession != session) continue;
+            if (ReadAloudService.STATE_IDLE.equals(state)) reader.mListenSession = 0;
+            if (reader.mContents != null) ReaderBridge.setListenState(reader.mContents, state);
+        }
+    }
+
+    // The reader page's compassReaderHost (reader_view.js): Listen. Its methods run on the Java
+    // bridge's thread; only those annotated @JavascriptInterface show to the page, which is only
+    // ever chrome-untrusted://compass-reader (LinkObserver). @UsedByReflection keeps R8 from
+    // dropping them: only the bridge calls them.
+    private class ReaderHost {
+        private final TabReader mReader;
+
+        ReaderHost(TabReader reader) {
+            mReader = reader;
+        }
+
+        /** Reads |json| aloud: {title, site, lang, parts: [paragraph, ...]}. */
+        @JavascriptInterface
+        @UsedByReflection("compassReaderHost")
+        public void listen(String json) {
+            String title;
+            String site;
+            String lang;
+            List<String> parts = new ArrayList<>();
+            try {
+                JSONObject article = new JSONObject(json);
+                title = article.optString("title");
+                site = article.optString("site");
+                lang = article.optString("lang");
+                JSONArray array = article.getJSONArray("parts");
+                for (int i = 0; i < array.length(); i++) parts.add(array.getString(i));
+            } catch (JSONException e) {
+                return;
+            }
+            ThreadUtils.postOnUiThread(
+                    () -> {
+                        // One already on ends as this one starts (ReadAloudService.start()).
+                        if (!mReader.showing()) return;
+                        mReader.mListenSession =
+                                ReadAloudService.start(mActivity, title, site, lang, parts);
+                    });
+        }
+
+        /** Plays on from where it paused (the notification's or the lock screen's pause). */
+        @JavascriptInterface
+        @UsedByReflection("compassReaderHost")
+        public void resume() {
+            ThreadUtils.postOnUiThread(
+                    () -> {
+                        if (mReader.mListenSession != 0) {
+                            ReadAloudService.resume(mReader.mListenSession);
+                        }
+                    });
+        }
+
+        @JavascriptInterface
+        @UsedByReflection("compassReaderHost")
+        public void stopListening() {
+            ThreadUtils.postOnUiThread(
+                    () -> {
+                        if (mReader.mListenSession != 0) {
+                            ReadAloudService.stop(mReader.mListenSession);
+                        }
+                    });
+        }
     }
 
     // The reader page's delegate: × (window.close()) leaves; links that open a tab open one, as

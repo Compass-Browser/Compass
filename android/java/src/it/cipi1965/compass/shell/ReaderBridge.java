@@ -38,6 +38,11 @@ final class ReaderBridge {
         ReaderBridgeJni.get().release(token);
     }
 
+    /** Tells the reader page in |contents| its read aloud's state (ReadAloudService). */
+    static void setListenState(WebContents contents, String state) {
+        ReaderBridgeJni.get().setListenState(contents, state);
+    }
+
     @NativeMethods
     interface Natives {
         void check(
@@ -52,5 +57,9 @@ final class ReaderBridge {
         String pageUrl(@JniType("std::string") String token);
 
         void release(@JniType("std::string") String token);
+
+        void setListenState(
+                @JniType("content::WebContents*") WebContents contents,
+                @JniType("std::string") String state);
     }
 }

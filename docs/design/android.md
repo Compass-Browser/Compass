@@ -386,6 +386,28 @@ It costs:
     the article loads in the tab (which leaves Reader); one that opens a
     tab opens one. Reader is per tab: switching away takes the view away
     and coming back shows it again.
+  - **Listen** reads on with the screen off or in another app. Chromium's
+    Web Speech can't: on Android it stops all speech once the app has no
+    visible activity (`TtsEnvironmentAndroidImpl::CanSpeakNow()`), so the
+    reader page hands its text to the app instead. `Reader` gives the page
+    a `compassReaderHost` (Chromium's Java bridge, as Lens's overlay does;
+    only its `@JavascriptInterface` methods show) whose `listen()` starts
+    `ReadAloudService`: Android's own text-to-speech (the voices Web Speech
+    has there) in a `mediaPlayback` foreground service, with a media
+    notification and lock-screen controls (play/pause, stop) through a
+    `MediaSession`. Engines can't pause, so a pause stops and play starts
+    that paragraph over. It pauses for a call or directions (audio focus)
+    and when headphones come out; the page hears how it's going
+    (`ReaderBridge.setListenState()`: `<html data-compass-listen>` and a
+    `compass-reader-listen` event, from the isolated world). Leaving Reader
+    or closing its tab stops it; one article at a time. The service is in
+    `:base_java` with the other services the system starts by class; the
+    host's methods carry `@UsedByReflection`, or R8 drops them. Not yet:
+    headset and keyboard media keys. Android sends them to the session of
+    the app whose audio plays, and that's the TTS engine's, not Compass's.
+    Tried on the emulator (2026-12-09): reading on with the screen off and
+    from the home screen, pause/play/stop from the notification and from the
+    page, and leaving Reader.
   - Tried on a Pixel 8a: Wikipedia's book, the article with Listen and Aa,
     ×, Back, and a link loading in the tab.
 - **Splits (P6)** (ios.md, splits on the phone; sidebar.md, "Split tabs"):

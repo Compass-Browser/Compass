@@ -848,4 +848,8 @@
   <string name="compass_onboarding_done_title">È tutto pronto</string>
   <string name="compass_onboarding_done_text">Trovi tutto anche nelle Impostazioni, quando vuoi cambiarlo.</string>
   <string name="compass_onboarding_done_button">Inizia a navigare</string>
+  <string name="compass_read_aloud">Lettura ad alta voce</string>
+  <string name="compass_read_aloud_play">Riproduci</string>
+  <string name="compass_read_aloud_pause">Pausa</string>
+  <string name="compass_read_aloud_stop">Interrompi</string>
 </resources>

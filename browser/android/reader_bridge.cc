@@ -13,6 +13,7 @@
 #include "base/android/jni_android.h"
 #include "base/android/jni_string.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/json/json_writer.h"
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
@@ -128,6 +129,23 @@ static std::string JNI_ReaderBridge_PageUrl(JNIEnv* env,
 
 static void JNI_ReaderBridge_Release(JNIEnv* env, const std::string& token) {
   ReaderArticleStore::Get().Remove(token);
+}
+
+// Tells the reader page how its read aloud (ReadAloudService.java) is going:
+// <html data-compass-listen> and a compass-reader-listen event, which
+// reader_view.js hears. From the isolated world, as the page's own world
+// can't take scripts from the browser (it has no WebUI bindings); the DOM is
+// the same.
+static void JNI_ReaderBridge_SetListenState(JNIEnv* env,
+                                            content::WebContents* contents,
+                                            const std::string& state) {
+  std::string quoted;
+  base::JSONWriter::Write(base::Value(state), &quoted);
+  RunInPage(contents,
+            base::UTF8ToUTF16(base::StrCat(
+                {"document.documentElement.dataset.compassListen = ", quoted,
+                 ";document.dispatchEvent(new Event('compass-reader-listen'));"})),
+            base::DoNothing());
 }
 
 }  // namespace compass

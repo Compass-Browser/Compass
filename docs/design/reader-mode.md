@@ -75,7 +75,9 @@ platform uses them.
 - **Read aloud** (`Listen` in the toolbar): Web Speech's `speechSynthesis`
   with a voice whose `localService` is true and that matches the article's
   language; the button is hidden when there's none. Remote voices are never
-  used, so the text stays on the device.
+  used, so the text stays on the device. A host can read aloud itself
+  (`compassReaderHost.listen()`): Android does, as Web Speech stops there
+  with the screen off (android.md, "Reader mode").
 - **Tests**: `common/reader/test/reader_test.html` (+ `reader_test.js`)
   runs `reader.js` on saved pages (`test/fixtures/article.html`, a news-like
   article with scripts, handlers, an iframe, a form and relative URLs;
