@@ -1,1 +1,4 @@
-- Risolto: su alcuni telefoni con driver grafici meno recenti, come il Poco F3, Compass si chiudeva appena aperto.
+- In Lettura, l'ascolto dell'articolo continua anche a schermo spento o in un'altra app, con pausa e stop nella notifica e nella schermata di blocco.
+- Le nuove installazioni si aprono con un benvenuto: browser predefinito, il primo spazio, sincronizzazione, blocco degli annunci e AI.
+- Le Impostazioni portano agli account di Compass: GitHub, Instagram, Mastodon, Reddit e Discord.
+- Non compaiono più gli inviti di Chrome a sceglierlo come browser predefinito.

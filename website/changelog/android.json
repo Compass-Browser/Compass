@@ -2,6 +2,35 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261209.2120",
+   "channel": "beta",
+   "date": "2026-12-09",
+   "chromium": "159.0.8154.34",
+   "lead": "Reader reads aloud with the screen off, and new installs start with a welcome.",
+   "items": [
+    {
+     "title": "Listen with the screen off",
+     "text": "Reader's Listen keeps reading when the screen turns off or you switch to another app, as a podcast would. The notification and the lock screen have play, pause and stop, and it pauses for calls and when headphones come out. Leaving Reader stops it (requested on Reddit).",
+     "glyph": "music"
+    },
+    {
+     "title": "Welcome",
+     "text": "A new install opens with a few steps over the first window: make Compass the default browser, name and color your first space, sync, ad blocking and AI. Every step can be skipped, and it never shows again.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Compass's accounts",
+     "text": "Settings links to Compass on GitHub, Instagram, Mastodon, Reddit and Discord, above the version.",
+     "glyph": "settings"
+    },
+    {
+     "title": "No Chrome promos",
+     "text": "Chrome's prompts to make it the default browser no longer show.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
    "version": "20261209.1529",
    "channel": "beta",
    "date": "2026-12-09",

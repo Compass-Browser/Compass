@@ -1,1 +1,4 @@
-- Fixed: Compass closed as soon as it opened on some phones with older graphics drivers, such as the Poco F3.
+- Reader's Listen keeps reading with the screen off or in another app, with pause and stop in the notification and on the lock screen.
+- New installs open with a welcome: default browser, your first space, sync, ad blocking and AI.
+- Settings links to Compass's accounts: GitHub, Instagram, Mastodon, Reddit and Discord.
+- Chrome's prompts to make it the default browser no longer show.
