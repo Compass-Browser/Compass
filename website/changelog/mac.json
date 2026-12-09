@@ -2,6 +2,30 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261209.0030",
+   "channel": "canary",
+   "date": "2026-12-09",
+   "chromium": "159.0.8154.34",
+   "lead": "Choose how wide the frame around the page is, and drag the window by the top of the page.",
+   "items": [
+    {
+     "title": "Page frame",
+     "text": "(Settings › General › Appearance): choose how wide the border in the space’s color around the page is, from None, so the page reaches the window’s edges, to Thick.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Drag the window by the top of the page",
+     "text": "The strip above the page was the only place to grab it beside the sidebar. Now the top of the page moves the window too, and double-clicking there zooms it, as a title bar does. Not over the toolbar or the find bar, nor in full screen.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Ctrl+Tab",
+     "text": "No longer reopens a pinned tab or favorite you closed: it goes through your open tabs only.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261206.1533",
    "channel": "canary",
    "date": "2026-12-06",
@@ -1094,30 +1118,6 @@
      "title": "",
      "text": "Larger icons on the Pinned and Today headers.",
      "glyph": "folder"
-    }
-   ]
-  },
-  {
-   "version": "20261113.2258",
-   "channel": "canary",
-   "date": "2026-11-13",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Claude's developer tools",
-     "text": "(Settings → Claude, off by default): Claude can look at a page's network requests, elements and styles, storage and performance, and emulate devices and slow networks. Changes to cookies or storage ask you first.",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "Undocked developer tools open as a window only, not as a tab in the space.",
-     "glyph": "sidebar"
-    },
-    {
-     "title": "",
-     "text": "Picture in picture: the controls at the bottom stay inside the window on videos with no next track, such as YouTube's.",
-     "glyph": "pip"
     }
    ]
   }

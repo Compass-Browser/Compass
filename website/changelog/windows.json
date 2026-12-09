@@ -2,6 +2,25 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261209.0030",
+   "channel": "canary",
+   "date": "2026-12-09",
+   "chromium": "159.0.8154.34",
+   "lead": "Choose how wide the frame around the page is.",
+   "items": [
+    {
+     "title": "Page frame",
+     "text": "(Settings › General › Appearance): choose how wide the border in the space’s color around the page is, from None, so the page reaches the window’s edges, to Thick.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Ctrl+Tab",
+     "text": "No longer reopens a pinned tab or favorite you closed: it goes through your open tabs only.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261206.1533",
    "channel": "canary",
    "date": "2026-12-06",
@@ -1064,30 +1083,6 @@
      "title": "",
      "text": "A rebuild of 20261114.0036, with the same features.",
      "glyph": "sparkle"
-    }
-   ]
-  },
-  {
-   "version": "20261114.0036",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Spaces that don't sync",
-     "text": "In a space's menu, turn off \"Sync to your other devices\" to keep it, and its tabs, on this PC only, or make one with \"New space on this device\" in the command bar. A dot on the space's button in the switcher marks it.",
-     "glyph": "sync"
-    },
-    {
-     "title": "Claude through a gateway",
-     "text": "Or custom endpoint no longer fails with \"A maximum of 4 blocks with cache_control\".",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "Larger icons on the Pinned and Today headers.",
-     "glyph": "folder"
     }
    ]
   }
