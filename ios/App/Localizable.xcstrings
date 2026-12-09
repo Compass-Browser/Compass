@@ -8972,23 +8972,23 @@
       }
     },
     "Tap Browser App, then choose Compass." : {
-      "comment" : "Onboarding: under Open Settings on iOS 18.3 and later, which opens Settings › Apps › Default Apps. “Browser App” is the name of the row there.",
+      "comment" : "Onboarding: under Open Settings on iOS 18.3 and later, which opens Settings › Apps › Default Apps. “Browser App” is the name of the row there (Italian: “Browser”).",
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca “App browser”, poi scegli Compass."
+            "value" : "Tocca “Browser”, poi scegli Compass."
           }
         }
       }
     },
     "Tap Default Browser App, then choose Compass." : {
-      "comment" : "Onboarding: under Open Settings. “Default Browser App” is the name of the row in iOS's Settings app (Italian: “App browser di default”).",
+      "comment" : "Onboarding: under Open Settings before iOS 18.3, which opens Compass's page in the Settings app. “Default Browser App” is the name of the row there (Italian: “App per il browser di default”).",
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca “App browser di default”, poi scegli Compass."
+            "value" : "Tocca “App per il browser di default”, poi scegli Compass."
           }
         }
       }
