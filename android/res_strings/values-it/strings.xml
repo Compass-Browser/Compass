@@ -817,4 +817,35 @@
   <string name="compass_whats_new_changelog_text">Tutte le versioni, con tutti i dettagli, sono nel registro delle modifiche.</string>
   <string name="compass_whats_new_changelog_link">Registro completo delle modifiche</string>
   <string name="compass_whats_new_english_only">Le note di rilascio sono in inglese.</string>
+  <!-- First-run onboarding (OnboardingUi.kt). -->
+  <string name="compass_onboarding_welcome_title">Benvenuto in Compass</string>
+  <string name="compass_onboarding_welcome_text">Configuriamo alcune cose. Ci vuole un minuto, e potrai cambiare tutto in seguito nelle Impostazioni.</string>
+  <string name="compass_onboarding_start">Inizia</string>
+  <string name="compass_onboarding_skip_setup">Salta la configurazione</string>
+  <string name="compass_onboarding_skip">Salta</string>
+  <string name="compass_onboarding_next">Continua</string>
+  <string name="compass_onboarding_back">Indietro</string>
+  <string name="compass_onboarding_step_of">Passaggio %1$d di %2$d</string>
+  <string name="compass_onboarding_default_title">Rendi Compass il tuo browser predefinito</string>
+  <string name="compass_onboarding_default_text">I link che apri nelle altre app si apriranno in Compass.</string>
+  <string name="compass_onboarding_default_button">Imposta come predefinito</string>
+  <string name="compass_onboarding_default_done">Compass è il tuo browser predefinito.</string>
+  <string name="compass_onboarding_space_title">Crea il tuo primo spazio</string>
+  <string name="compass_onboarding_space_text">Gli spazi tengono separate le tue schede: uno per il lavoro, uno per casa. Dai a questo un nome, un colore e un’icona.</string>
+  <string name="compass_onboarding_space_name">Nome dello spazio</string>
+  <string name="compass_onboarding_space_color">Colore dello spazio</string>
+  <string name="compass_onboarding_space_icon">Icona dello spazio</string>
+  <string name="compass_onboarding_sync_title">Sincronizza i tuoi dispositivi</string>
+  <string name="compass_onboarding_sync_text">Tieni allineati spazi, schede e password su computer e telefono, con crittografia end-to-end. Avvia la sincronizzazione qui, o unisciti con un codice da un altro dispositivo.</string>
+  <string name="compass_onboarding_sync_button">Configura la sincronizzazione…</string>
+  <string name="compass_onboarding_sync_done">La sincronizzazione è attiva.</string>
+  <string name="compass_onboarding_ad_block_title">Blocca gli annunci</string>
+  <string name="compass_onboarding_ad_block_text">Compass blocca annunci e tracker con liste di filtri. Puoi disattivarlo per qualsiasi sito.</string>
+  <string name="compass_onboarding_ad_block_toggle">Blocca annunci e tracker</string>
+  <string name="compass_onboarding_ai_title">Chiedi all’AI di qualsiasi pagina</string>
+  <string name="compass_onboarding_ai_text">Chatta con l’AI della pagina che stai guardando. Usa il provider che preferisci: Anthropic, OpenAI, Gemini o un server compatibile.</string>
+  <string name="compass_onboarding_ai_button">Configura l’AI…</string>
+  <string name="compass_onboarding_done_title">È tutto pronto</string>
+  <string name="compass_onboarding_done_text">Trovi tutto anche nelle Impostazioni, quando vuoi cambiarlo.</string>
+  <string name="compass_onboarding_done_button">Inizia a navigare</string>
 </resources>

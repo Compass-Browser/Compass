@@ -1,7 +1,6 @@
 # First-run onboarding
 
-Status: desktop (Mac, Windows, Linux) and iOS done. Android is designed
-below and not built yet.
+Status: done on desktop (Mac, Windows, Linux), iOS and Android.
 
 ## Goal
 
@@ -67,18 +66,33 @@ Import, sync and AI say Skip until their page was opened, then Continue.
 - **Tests:** `browser/ui/onboarding/onboarding_browsertest.cc` (first run,
   first window only, later runs, done, and the steps in the dialog).
 
-## Android (to do)
+## Android
 
-- A screen like What's new's (`shell/OnboardingScreen.java`,
-  `OnboardingUi.kt`, `OnboardingModel.kt`), shown from `CompassBar` next to
-  `OnLaunch.run()` when the SharedPreferences flag
-  `compass_onboarding_done` is unset and no What's new version was recorded
-  yet (read before `WhatsNew.kt` records the first one).
-- Default browser: the `RoleManager.ROLE_BROWSER` request from
-  `CompassSettings`, moved to a helper both use. Chrome's own
-  default-browser promo (`TabbedRootUiCoordinator`, from the third launch)
-  goes, with a patch.
-- No import step (Android has no import).
+- **Decision:** `Onboarding.shows()` (`shell/Onboarding.kt`, with the
+  steps' order and "Step n of m"). Fresh means the package was never
+  updated (its `firstInstallTime` is its `lastUpdateTime`) and no What's
+  new version was recorded before this launch (`WhatsNewModel.seenAtLaunch`).
+  The SharedPreferences flag `compass_onboarding_done` stops it for good.
+- **Screen:** `shell/OnboardingScreen.java` and `OnboardingUi.kt`, a Compose
+  card over the space's tint in Chrome's coordinator, as What's new's.
+  `CompassBar` makes it with each window; the process's first window shows
+  it, in place of On Launch's sidebar (a sheet in its own window, which
+  would be over it).
+- **Steps:** as the desktop's, without import (Android has none). Default
+  browser asks Android for the browser role, or opens Default apps when it
+  won't ask (`DefaultBrowser.java`, which Settings → Default Browser uses
+  too). The space step renames the window's space on leaving the step
+  (`editSpace()`, keeping its emoji), and sets a palette color and one of
+  the desktop's symbols at once. Sync opens the Sync screen and AI the AI
+  sheet, over the card; the sync step says so once sync is on. Ad blocking
+  is the ad blocker's switch (`AdBlockBridge`).
+- **Done:** Start browsing, Skip setup, or Back on the first step.
+- **Trying it:** `--compass-force-onboarding` in Chrome's command-line file
+  (`/data/local/tmp/chrome-command-line` on a debuggable device), as on
+  the desktop.
+- **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps).
+- **Left:** Chrome's own default-browser promo (`TabbedRootUiCoordinator`,
+  from the third launch) still exists; dropping it needs a patch.
 
 ## iOS
 

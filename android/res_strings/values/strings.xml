@@ -836,4 +836,35 @@
   <string name="compass_whats_new_changelog_text">Every release, with all the details, is in the changelog.</string>
   <string name="compass_whats_new_changelog_link">Full Changelog</string>
   <string name="compass_whats_new_english_only">The release notes are in English.</string>
+  <!-- First-run onboarding (OnboardingUi.kt, docs/design/onboarding.md). -->
+  <string name="compass_onboarding_welcome_title">Welcome to Compass</string>
+  <string name="compass_onboarding_welcome_text">Let\'s set up a few things. It takes a minute, and you can change all of it later in Settings.</string>
+  <string name="compass_onboarding_start">Get started</string>
+  <string name="compass_onboarding_skip_setup">Skip setup</string>
+  <string name="compass_onboarding_skip">Skip</string>
+  <string name="compass_onboarding_next">Continue</string>
+  <string name="compass_onboarding_back">Back</string>
+  <string name="compass_onboarding_step_of">Step %1$d of %2$d</string>
+  <string name="compass_onboarding_default_title">Make Compass your default browser</string>
+  <string name="compass_onboarding_default_text">Links you open in other apps will open in Compass.</string>
+  <string name="compass_onboarding_default_button">Make default</string>
+  <string name="compass_onboarding_default_done">Compass is your default browser.</string>
+  <string name="compass_onboarding_space_title">Make your first space</string>
+  <string name="compass_onboarding_space_text">Spaces keep your tabs apart: one for work, one for home. Give this one a name, a color and an icon.</string>
+  <string name="compass_onboarding_space_name">Space name</string>
+  <string name="compass_onboarding_space_color">Space color</string>
+  <string name="compass_onboarding_space_icon">Space icon</string>
+  <string name="compass_onboarding_sync_title">Sync your devices</string>
+  <string name="compass_onboarding_sync_text">Keep your spaces, tabs and passwords in step on your computers and phone, encrypted end to end. Start sync here, or join with a code from another device.</string>
+  <string name="compass_onboarding_sync_button">Set up sync…</string>
+  <string name="compass_onboarding_sync_done">Sync is on.</string>
+  <string name="compass_onboarding_ad_block_title">Block ads</string>
+  <string name="compass_onboarding_ad_block_text">Compass blocks ads and trackers with filter lists. You can turn it off for any site.</string>
+  <string name="compass_onboarding_ad_block_toggle">Block ads and trackers</string>
+  <string name="compass_onboarding_ai_title">Ask AI about any page</string>
+  <string name="compass_onboarding_ai_text">Chat with AI about the page you\'re on. Bring your own provider: Anthropic, OpenAI, Gemini or a compatible server.</string>
+  <string name="compass_onboarding_ai_button">Set up AI…</string>
+  <string name="compass_onboarding_done_title">You\'re all set</string>
+  <string name="compass_onboarding_done_text">Everything here is in Settings too, whenever you want to change it.</string>
+  <string name="compass_onboarding_done_button">Start browsing</string>
 </resources>

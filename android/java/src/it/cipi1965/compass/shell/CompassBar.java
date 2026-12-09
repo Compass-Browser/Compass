@@ -152,6 +152,7 @@ public class CompassBar implements CompassBarUi.Actions {
     private @Nullable DownloadsScreen mDownloads;
     // What's New (docs/design/whats-new.md, "Android").
     private @Nullable WhatsNewScreen mWhatsNew;
+    private @Nullable OnboardingScreen mOnboarding;
     private @Nullable Extensions mExtensions;
     private @Nullable TabPicker mTabPicker;
     private @Nullable PageMenu mPageMenu;
@@ -350,8 +351,12 @@ public class CompassBar implements CompassBarUi.Actions {
         redirectOmniboxFocus();
         // Compass's own intents (the tile, the widget, shortcuts, the share target).
         boolean handled = handleIntent(mActivity.getIntent());
+        // A fresh install's first window: the onboarding (docs/design/onboarding.md), in place of
+        // the launch's sidebar, which would be over it (it's a sheet in its own window).
+        OnboardingScreen onboarding = new OnboardingScreen(mActivity, coordinator, this, spaces);
+        mOnboarding = onboarding;
         // Settings → On Launch: the sidebar, or the tab last shown.
-        OnLaunch.run(mActivity, spaces, handled);
+        if (!onboarding.maybeShow()) OnLaunch.run(mActivity, spaces, handled);
         spaces.setOnChanged(
                 () -> {
                     SidebarState.Space space = spaces.state().getActiveSpace();
@@ -364,6 +369,7 @@ public class CompassBar implements CompassBarUi.Actions {
                                                     ? ""
                                                     : space.name.substring(0, 1).toUpperCase());
                     mState.setSpaceTint(space == null ? "" : space.tint);
+                    onboarding.onSpacesChanged();
                     mSpaceTheme = space == null ? SpaceTheme.GREY : space.theme;
                     if (mSplit != null) {
                         mSplit.setAccent(mSpaceTheme.getAccentArgb());
@@ -485,6 +491,7 @@ public class CompassBar implements CompassBarUi.Actions {
         if (mDownloads != null) mDownloads.destroy();
         mDownloads = null;
         mWhatsNew = null;
+        mOnboarding = null;
         if (mClaude != null) mClaude.destroy();
         if (mClaudeSidebar != null) mClaudeSidebar.destroy();
         mClaudeSidebar = null;
@@ -757,6 +764,11 @@ public class CompassBar implements CompassBarUi.Actions {
 
     void showSettings() {
         if (mSettings != null) mSettings.show();
+    }
+
+    /** Whether sync is on (the onboarding's sync step). */
+    boolean isSyncOn() {
+        return mSync != null && mSync.isOn();
     }
 
     /** Sync's line for Settings. */

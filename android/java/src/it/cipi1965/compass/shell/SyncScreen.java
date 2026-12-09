@@ -103,6 +103,12 @@ public class SyncScreen implements SyncScreenUi.Listener, SyncBridge.LoginPages 
         if ("off".equals(mState.getState())) onJoinWithPairingCode(server, code);
     }
 
+    /** Whether this device is in a sync chain (the onboarding's sync step). */
+    public boolean isOn() {
+        refresh();
+        return !"off".equals(mState.getState());
+    }
+
     /** A line for Settings' Sync row: off, or how it goes. */
     public String summary() {
         refresh();

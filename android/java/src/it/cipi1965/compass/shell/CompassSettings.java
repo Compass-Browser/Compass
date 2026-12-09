@@ -4,9 +4,6 @@
 
 package it.cipi1965.compass.shell;
 
-import android.app.Activity;
-import android.app.role.RoleManager;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
@@ -175,55 +172,13 @@ public class CompassSettings implements CompassSettingsUi.Listener {
                         mActivity.getActivityTab());
     }
 
-    private RoleManager roles() {
-        return (RoleManager) mActivity.getSystemService(Context.ROLE_SERVICE);
-    }
-
     private void loadDefaultBrowser() {
-        RoleManager roles = roles();
-        mState.setDefaultBrowser(roles != null && roles.isRoleHeld(RoleManager.ROLE_BROWSER));
+        mState.setDefaultBrowser(DefaultBrowser.isDefault(mActivity));
     }
 
-    /**
-     * Settings → Default Browser: Android's dialog that makes Compass the browser app, as Chrome's
-     * own promo asks (DefaultBrowserPromoManager). Android stops showing it to an app the user
-     * turned down twice and answers at once, so then, and when Compass already is the browser
-     * app, Android's Default apps settings open instead, where the user picks one.
-     */
+    /** Settings → Default Browser (DefaultBrowser.choose()). */
     private void chooseDefaultBrowser() {
-        RoleManager roles = roles();
-        if (roles == null
-                || !roles.isRoleAvailable(RoleManager.ROLE_BROWSER)
-                || roles.isRoleHeld(RoleManager.ROLE_BROWSER)) {
-            openDefaultAppsSettings();
-            return;
-        }
-        long asked = android.os.SystemClock.elapsedRealtime();
-        boolean shown =
-                mActivity
-                        .getWindowAndroid()
-                        .showIntent(
-                                roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER),
-                                (resultCode, data) -> {
-                                    loadDefaultBrowser();
-                                    // An answer this quick isn't the user's: the dialog didn't show.
-                                    if (resultCode != Activity.RESULT_OK
-                                            && android.os.SystemClock.elapsedRealtime() - asked
-                                                    < 500) {
-                                        openDefaultAppsSettings();
-                                    }
-                                },
-                                null);
-        if (!shown) openDefaultAppsSettings();
-    }
-
-    private void openDefaultAppsSettings() {
-        try {
-            mActivity.startActivity(
-                    new Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
-        } catch (android.content.ActivityNotFoundException e) {
-            mActivity.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
-        }
+        DefaultBrowser.choose(mActivity, this::loadDefaultBrowser);
     }
 
     /**
