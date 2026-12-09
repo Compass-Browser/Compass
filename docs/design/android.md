@@ -1134,6 +1134,17 @@ as when Android trims a window hidden from Recents. There is one actions
 model per window, so under the shell Chrome doesn't make its own
 (`ToolbarManager` patch). `compass_apk` needs `is_desktop_android`.
 
+`is_desktop_android` also brings upstream's desktop-Android feature
+defaults (`ChromeBrowserFieldTrials::RegisterFeatureOverrides()`), made
+for Android PCs. One block of them forced ANGLE on Vulkan
+(`kDefaultANGLEVulkan`, `kVulkanFromANGLE`, `kSkipVulkanBlocklist`); the
+browser hands it to the GPU process as a command-line override, which
+skips ui/gl's driver checks (`IsDefaultANGLEVulkan()`). On a Poco F3
+(Adreno 650, a 2021 Vulkan 1.1 driver) ANGLE then had no GLES 3 context,
+the GPU process quit and the browser with it, at every launch (#17). The
+field trials patch drops those three, so phones draw as in Chrome: ANGLE
+on the device's GLES driver, with the Vulkan blocklist.
+
 A popup is a card apart from the page: rounded, 12dp off the window's edges
 and 8dp off the bar. Its page lays itself out within that space: upstream
 lets a popup's page grow to 800x600dp and then cuts the window to the

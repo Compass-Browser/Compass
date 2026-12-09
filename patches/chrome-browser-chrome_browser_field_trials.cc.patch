@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
-index ff5499119889fbb1642d339ebace07c73f894c21..fc3bd0dd98735e55cc873d797ba0aa7f17034925 100644
+index ff5499119889fbb1642d339ebace07c73f894c21..ed58c9b6f8b9668a750eecf2c67b92eb5b7aa7a0 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
 @@ -30,6 +30,7 @@
@@ -10,6 +10,25 @@ index ff5499119889fbb1642d339ebace07c73f894c21..fc3bd0dd98735e55cc873d797ba0aa7f
  #include "third_party/blink/public/common/features.h"
  
  #if BUILDFLAG(IS_ANDROID)
+@@ -224,12 +225,12 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+   // on desktop Android as a native workaround for Intel hardware scalers.
+   feature_overrides.EnableFeature(features::kAndroidYuvOverlayEvenAlignment);
+ 
+-  // Enable ANGLE/Vulkan features.
+-  // TODO (crbug.com//376280554): Enable these features with runtime checks
+-  // instead.
+-  feature_overrides.EnableFeature(::features::kSkipVulkanBlocklist);
+-  feature_overrides.EnableFeature(::features::kDefaultANGLEVulkan);
+-  feature_overrides.EnableFeature(::features::kVulkanFromANGLE);
++  // Compass: no ANGLE/Vulkan overrides. Compass builds desktop Android for
++  // phones too, and forcing ANGLE on Vulkan (past the Vulkan blocklist and
++  // ui/gl's driver checks, which a command-line override skips) killed the
++  // GPU process at startup on older drivers that give no GLES 3 through it,
++  // e.g. Adreno 650 on Android 13 (#17). Without them it's as in Chrome on
++  // phones: ANGLE on the device's GLES driver, with the Vulkan blocklist.
+   feature_overrides.EnableFeature(
+       ::features::kDefaultPassthroughCommandDecoder);
+ 
 @@ -385,6 +386,8 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // Desktop-first features which are past incubation should either end up here,
    // or to a finch trial that enables it for all form factors.
