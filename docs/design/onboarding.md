@@ -91,8 +91,9 @@ Import, sync and AI say Skip until their page was opened, then Continue.
   (`/data/local/tmp/chrome-command-line` on a debuggable device), as on
   the desktop.
 - **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps).
-- **Left:** Chrome's own default-browser promo (`TabbedRootUiCoordinator`,
-  from the third launch) still exists; dropping it needs a patch.
+- **Chrome's promos:** its own default-browser dialog (from the third
+  launch) and message banner never show: a patch to
+  `DefaultBrowserPromoUtils` turns them off (patches/README.md).
 
 ## iOS
 

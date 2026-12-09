@@ -448,6 +448,9 @@
       "CompassShortcutsBrowserTest.CustomShortcuts"
     ]
   },
+  "patches/chrome-browser-ui-android-default_browser_promo-java-src-org-chromium-chrome-browser-ui-default_browser_promo-DefaultBrowserPromoUtils.java.patch": {
+    "manual": "On Android, Chrome's default-browser dialog and message banner never show on their own (from the third launch, or after pasting a link); the onboarding's and Settings' Default Browser still ask."
+  },
   "patches/chrome-browser-ui-android-extensions-extension_action_popup_contents.cc.patch": {
     "manual": "On Android, an extension's action popup from the extensions sheet fits in the rounded card within the window."
   },

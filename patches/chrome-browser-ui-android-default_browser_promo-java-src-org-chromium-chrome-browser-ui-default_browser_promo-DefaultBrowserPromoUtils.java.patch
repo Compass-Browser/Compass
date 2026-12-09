@@ -1,0 +1,38 @@
+diff --git a/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java b/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
+index 95509bc2f18fb12e2c78ac39b5f85bb7b50b6f79..37acb21fa7b1236c31692a134f893bbc69e57b56 100644
+--- a/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
++++ b/chrome/browser/ui/android/default_browser_promo/java/src/org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils.java
+@@ -16,7 +16,6 @@ import android.provider.Settings;
+ import androidx.annotation.IntDef;
+ 
+ import org.chromium.base.Callback;
+-import org.chromium.base.CommandLine;
+ import org.chromium.base.IntentUtils;
+ import org.chromium.base.ObserverList;
+ import org.chromium.base.ResettersForTesting;
+@@ -26,7 +25,6 @@ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.browser.feature_engagement.TrackerFactory;
+ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+-import org.chromium.chrome.browser.flags.ChromeSwitches;
+ import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
+ import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+ import org.chromium.chrome.browser.profiles.Profile;
+@@ -117,7 +115,8 @@ public class DefaultBrowserPromoUtils {
+     }
+ 
+     static boolean isFeatureEnabled() {
+-        return !CommandLine.getInstance().hasSwitch(ChromeSwitches.DISABLE_DEFAULT_BROWSER_PROMO);
++        // Compass: no promos; its onboarding and Settings ask (docs/design/onboarding.md).
++        return false;
+     }
+ 
+     /**
+@@ -193,6 +192,7 @@ public class DefaultBrowserPromoUtils {
+      * max count) is met. 4. The current default browser state satisfies the pre-defined conditions.
+      */
+     public boolean shouldShowNonRoleManagerPromo(Context context) {
++        if (!isFeatureEnabled()) return false;  // Compass
+         if (sDelegate != null && sDelegate.shouldSuppressPromo()) {
+             return false;
+         }
