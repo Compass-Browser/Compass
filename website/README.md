@@ -33,6 +33,10 @@ To publish, copy `index.html`, `privacy.html`, `compare.html`, `boost.html`,
 `compass-256.png` and the `changelog`, `fonts`, `img`, `oauth` and `terms` folders to the
 web server's document root.
 
+After publishing, `python3 tools/website/discord_releases.py` posts the
+releases the changelog gained to the Discord server's #releases channel,
+through a webhook whose URL is kept outside the repo (see its docstring).
+
 `site.css` is the shared look (colors, fonts, nav, buttons, footer); every
 page links it, the changelog and small pages before `changelog/changelog.css`.
 The fonts in `fonts/` (Geist, Geist Mono, Instrument Serif italic) are
