@@ -1245,6 +1245,42 @@ button.pill.move {
   font-size: 12px;
 }
 
+.about-socials {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.about-social {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--fg-dim);
+  cursor: pointer;
+  display: flex;
+  height: 38px;
+  justify-content: center;
+  padding: 0;
+  width: 38px;
+}
+
+.about-social:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.about-social:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.about-social svg {
+  fill: currentColor;
+  height: 22px;
+  width: 22px;
+}
+
 /* AI, General and Passwords views ------------------------------------------ */
 
 /* A row's count, before its chevron (Passwords › Saved passwords). */

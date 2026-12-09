@@ -1251,6 +1251,25 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AboutPane) {
                     "'.about-logo'); return logo.complete && "
                     "logo.naturalWidth > 0 && logo.src.endsWith('.svg'); })()"),
             true);
+
+  // Under the version, Compass's accounts; each opens in a tab.
+  EXPECT_EQ(content::EvalJs(window()->web_contents(),
+                            "[...document.querySelectorAll('.about-social')]"
+                            ".map(b => b.dataset.social).join(' ')"),
+            "GitHub Instagram Mastodon Reddit Discord");
+  const GURL discord("https://discord.gg/FGdqyTYhpP");
+  TabStripModel* tabs = browser()->tab_strip_model();
+  ASSERT_TRUE(content::ExecJs(
+      window()->web_contents(),
+      "document.querySelector('[data-social=\"Discord\"]').click();"));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    for (int i = 0; i < tabs->count(); ++i) {
+      if (tabs->GetWebContentsAt(i)->GetVisibleURL() == discord) {
+        return true;
+      }
+    }
+    return false;
+  }));
 }
 
 // Pages of their own (docs/design/settings-window.md, "Pages and views"):

@@ -4,6 +4,9 @@
 
 #include "compass/browser/ui/webui/settings/settings_window_handler.h"
 
+#include <algorithm>
+#include <iterator>
+#include <string_view>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -53,6 +56,17 @@
 namespace compass {
 
 namespace {
+
+// Compass's accounts, the About pane's links (SOCIALS in
+// resources/sidebar/settings_window/socials.ts): the only web pages the
+// window opens.
+constexpr std::string_view kSocialUrls[] = {
+    "https://github.com/Compass-Browser/Compass",
+    "https://www.instagram.com/compassbrowser/",
+    "https://fosstodon.org/@compassbrowser",
+    "https://www.reddit.com/r/compassbrowser/",
+    "https://discord.gg/FGdqyTYhpP",
+};
 
 // A pref of the catalog the window's panes may use (not Claude's own).
 const settings::CatalogPref* FindAllowed(std::string_view name) {
@@ -173,8 +187,10 @@ void SettingsWindowHandler::SetContentHeight(int32_t height) {
 }
 
 void SettingsWindowHandler::OpenUrl(const GURL& url) {
-  // Only browser pages: the page links to the password manager and such.
-  if (!url.SchemeIs(content::kChromeUIScheme)) {
+  // Only browser pages (the page links to the password manager and such),
+  // and Compass's accounts.
+  if (!url.SchemeIs(content::kChromeUIScheme) &&
+      std::ranges::find(kSocialUrls, url.spec()) == std::end(kSocialUrls)) {
     return;
   }
   NavigateParams params(profile_.get(), url, ui::PAGE_TRANSITION_LINK);

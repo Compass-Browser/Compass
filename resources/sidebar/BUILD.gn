@@ -101,6 +101,7 @@ build_webui("build") {
     "settings_window/profile_section.ts",
     "settings_window/search_engines.html.ts",
     "settings_window/search_engines.ts",
+    "settings_window/socials.ts",
     "settings_window/spaces_pane.html.ts",
     "settings_window/spaces_pane.ts",
     "share/app.ts",

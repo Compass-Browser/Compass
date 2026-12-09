@@ -226,6 +226,14 @@ export class CompassSettingsAboutPaneElement extends CrLitElement {
   }
 
   // Compass's own (third_party) and Chromium's.
+  // A logo under the version: Compass's account there, in a tab.
+  protected onSocialClick_(e: Event) {
+    const url = (e.currentTarget as HTMLElement).dataset['url'];
+    if (url) {
+      this.handler_.openUrl(url);
+    }
+  }
+
   protected onLicensesClick_() {
     this.handler_.openUrl('chrome://compass-settings/licenses.html');
   }

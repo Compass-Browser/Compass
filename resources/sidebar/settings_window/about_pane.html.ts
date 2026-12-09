@@ -8,6 +8,7 @@ import {i18n} from '../i18n.js';
 
 import type {CompassSettingsAboutPaneElement} from './about_pane.js';
 import {PREF_UPDATE_CHANNEL, PREF_UPDATE_SIDEBAR_NOTICE} from './about_pane.js';
+import {SOCIALS} from './socials.js';
 
 export function getHtml(this: CompassSettingsAboutPaneElement) {
   // clang-format off
@@ -17,6 +18,16 @@ export function getHtml(this: CompassSettingsAboutPaneElement) {
   <h2 class="about-name">Compass</h2>
   <span class="about-version" id="version">${this.getVersionText_()}</span>
   <span class="about-chromium">${this.getChromiumText_()}</span>
+  <nav class="about-socials">
+    ${SOCIALS.map(social => html`
+      <button class="about-social" data-social="${social.name}"
+          data-url="${social.url}" aria-label="${social.name}"
+          title="${social.name}" @click="${this.onSocialClick_}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="${social.path}"></path>
+        </svg>
+      </button>`)}
+  </nav>
 </header>
 
 <section class="row-group">

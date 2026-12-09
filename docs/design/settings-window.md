@@ -128,7 +128,8 @@ sections, and never shown.
     (the profile's active space's color, or null for grey) and pushes it as
     the space changes. It sizes the window, opens chrome:// pages
     (`OpenUrl()`: the password manager, chrome://extensions, the
-    certificate manager, the licenses) in tabs, and
+    certificate manager, the licenses; and, as the only web pages, Compass's
+    accounts) in tabs, and
     closes the window. `ShowPath()` tells the page to show a path when the
     window is opened at one while it's open. Before the page has connected,
     the window loads the path's URL instead.
@@ -427,7 +428,9 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
   Compass's icon (`settings_window/compass_logo.svg`, a copy of
   `assets/compass_glyph.svg`: upstream's channel logo is 32 px), name, version
   (Compass's, `compass::updates::CompassVersion()`, with the channel, and
-  Chromium's), the update row (Check for Updates or Relaunch to Update), the
+  Chromium's), Compass's accounts as their logos (GitHub, Instagram, Mastodon,
+  Reddit, Discord, as on the website's footer: `socials.ts`, Simple Icons'
+  CC0 paths), the update row (Check for Updates or Relaunch to Update), the
   update channel (`compass.update_channel`: stable, beta, canary;
   docs/design/updates.md), whether the sidebar says when an update is ready
   (`compass.update_sidebar_notice`, docs/design/sidebar.md, "Update ready"),

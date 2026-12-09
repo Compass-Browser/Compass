@@ -155,16 +155,24 @@ public class CompassSettings implements CompassSettingsUi.Listener {
             case ACCESSIBILITY -> chromeSettings(SettingsFragment.ACCESSIBILITY);
             case LANGUAGES -> chromeSettings(SettingsFragment.LANGUAGE);
             case MORE -> chromeSettings(SettingsFragment.MAIN);
-            case PRIVACY_POLICY -> {
-                onDismiss();
-                mActivity
-                        .getTabCreator(false)
-                        .createNewTab(
-                                new LoadUrlParams(PRIVACY_POLICY_URL, PageTransition.AUTO_TOPLEVEL),
-                                TabLaunchType.FROM_CHROME_UI,
-                                mActivity.getActivityTab());
-            }
+            case PRIVACY_POLICY -> openInNewTab(PRIVACY_POLICY_URL);
         }
+    }
+
+    @Override
+    public void onOpenUrl(String url) {
+        openInNewTab(url);
+    }
+
+    /** Closes settings and opens |url| in a new tab. */
+    private void openInNewTab(String url) {
+        onDismiss();
+        mActivity
+                .getTabCreator(false)
+                .createNewTab(
+                        new LoadUrlParams(url, PageTransition.AUTO_TOPLEVEL),
+                        TabLaunchType.FROM_CHROME_UI,
+                        mActivity.getActivityTab());
     }
 
     private RoleManager roles() {

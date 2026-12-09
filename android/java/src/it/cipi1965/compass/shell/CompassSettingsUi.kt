@@ -67,6 +67,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -195,6 +198,9 @@ object CompassSettingsUi {
 
     interface Listener {
         fun onRow(row: Row)
+
+        /** One of Compass's accounts (SocialLinks): closes settings and opens it in a tab. */
+        fun onOpenUrl(url: String)
 
         /** Makes the engine with |keyword| the default search engine. */
         fun onSetSearchEngine(keyword: String)
@@ -544,6 +550,7 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         open(CompassSettingsUi.Row.LICENSES)
                     }
                 }
+                SocialLinks(listener)
                 Text(
                     stringResource(R.string.compass_settings_version, state.version),
                     fontSize = 13.sp,
@@ -551,6 +558,36 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 )
+            }
+        }
+    }
+}
+
+/** Compass's accounts, as their logos, as on the website's footer (Simple Icons, CC0). */
+private val SOCIALS = listOf(
+    Triple("GitHub", "https://github.com/Compass-Browser/Compass", R.drawable.compass_social_github),
+    Triple("Instagram", "https://www.instagram.com/compassbrowser/", R.drawable.compass_social_instagram),
+    Triple("Mastodon", "https://fosstodon.org/@compassbrowser", R.drawable.compass_social_mastodon),
+    Triple("Reddit", "https://www.reddit.com/r/compassbrowser/", R.drawable.compass_social_reddit),
+    Triple("Discord", "https://discord.gg/FGdqyTYhpP", R.drawable.compass_social_discord),
+)
+
+/** The logos above the version; a brand's name is its description, not translated. */
+@Composable
+private fun SocialLinks(listener: CompassSettingsUi.Listener) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 24.dp),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        for ((name, url, icon) in SOCIALS) {
+            Box(
+                Modifier.size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button) { listener.onOpenUrl(url) }
+                    .semantics { contentDescription = name },
+                contentAlignment = Alignment.Center,
+            ) {
+                Sym(icon, 22f, MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
