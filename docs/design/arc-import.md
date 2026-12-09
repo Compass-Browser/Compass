@@ -273,14 +273,12 @@ which reads the Preferences files, sees the new state at once.
 
 ### First run
 
-On the first run (`first_run::IsChromeFirstRun()`; upstream's first-run
-experience is off, privacy.md), the first normal window opens
-compass://settings/importArc if Arc's `StorableSidebar.json` exists and no
-profile was imported from Arc, or another browser has profiles here
-(browser-import.md) (`MaybeOfferImportOnFirstRun()`, posted by
-`CompassSidebarView` once the window is built). Only that first window
-considers it; a later run never offers it again (the command bar's "Import
-from Another Browser" and Settings still do).
+The first run's onboarding (onboarding.md) has an import step, which opens
+compass://settings/importArc. It shows only if Arc's `StorableSidebar.json`
+exists and no profile was imported from Arc, or another browser has
+profiles here (browser-import.md) (`HasImportSources()`). A later run never
+offers it again (the command bar's "Import from Another Browser" and
+Settings still do).
 
 ## Windows
 

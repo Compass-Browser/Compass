@@ -19,14 +19,11 @@
 #include "base/task/thread_pool.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
-#include "chrome/browser/first_run/first_run.h"
 #include "chrome/browser/prefs/chrome_pref_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/chrome_paths_internal.h"
 #include "compass/browser/arc_import/arc_crypto.h"
@@ -36,10 +33,8 @@
 #include "compass/browser/browser_import/detect.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/arc_import/arc_easel_import.h"
-#include "compass/browser/ui/webui/settings/settings_sections.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
-#include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
@@ -487,9 +482,6 @@ void ReadOverviewThen(base::OnceCallback<void(ArcOverview)> callback) {
       std::move(callback));
 }
 
-bool g_offer_considered = false;
-std::optional<bool> g_first_run_for_testing;
-
 // Whether Arc's sidebar exists and nothing was imported from it yet, or
 // another browser has profiles (docs/design/browser-import.md). Blocking.
 bool ShouldOffer(const base::FilePath& user_data) {
@@ -539,38 +531,12 @@ void GetArcOverview(base::OnceCallback<void(ArcOverview)> callback) {
   ReadOverviewThen(base::BindOnce(&DropDeleted).Then(std::move(callback)));
 }
 
-void MaybeOfferImportOnFirstRun(BrowserWindowInterface* browser) {
-  if (g_offer_considered) {
-    return;
-  }
-  WindowFeatures* features = WindowFeatures::From(browser);
-  if (browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
-      browser->GetProfile()->IsOffTheRecord() || !features ||
-      features->is_parking_window()) {
-    return;
-  }
-  // The first window the user sees decides.
-  g_offer_considered = true;
-  if (!g_first_run_for_testing.value_or(first_run::IsChromeFirstRun())) {
-    return;
-  }
+void HasImportSources(base::OnceCallback<void(bool)> callback) {
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&ShouldOffer,
                      g_browser_process->profile_manager()->user_data_dir()),
-      base::BindOnce(
-          [](base::WeakPtr<BrowserWindowInterface> browser, bool offer) {
-            if (browser && offer) {
-              chrome::ShowSettingsSubPage(browser.get(),
-                                          kArcImportSettingsSubPage);
-            }
-          },
-          browser->GetWeakPtr()));
-}
-
-void SetFirstRunForArcImportOfferForTesting(std::optional<bool> first_run) {
-  g_offer_considered = false;
-  g_first_run_for_testing = first_run;
+      std::move(callback));
 }
 
 ArcPaths GetArcPaths() {

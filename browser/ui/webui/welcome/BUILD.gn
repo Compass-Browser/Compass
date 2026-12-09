@@ -1,0 +1,14 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+# compass://welcome, the first-run onboarding (docs/design/onboarding.md).
+# The controller is in //compass/browser/ui; the page in
+# //compass/resources/sidebar/welcome.
+mojom("mojo_bindings") {
+  sources = [ "welcome.mojom" ]
+  public_deps = [ "//compass/browser/ui/webui/sidebar:mojo_bindings" ]
+  webui_module_path = "/"
+}

@@ -371,6 +371,7 @@
 <translation id="2583637753308503176">Impossibile controllare gli aggiornamenti</translation>
 <translation id="2585413222210775224">Per i video che non partono o non sono in HD</translation>
 <translation id="2586657967955657006">Appunti</translation>
+<translation id="2598164983397493590">Configura l’AI…</translation>
 <translation id="2601898266703818662">Eliminare “<ph name="EASEL_TITLE"/>”?</translation>
 <translation id="2607346478298289522">I motori di ricerca non sono ancora stati caricati.</translation>
 <translation id="2608339979996495384">Impossibile copiarlo: Compass non ha ricevuto la chiave con cui <ph name="BROWSER_NAME"/> cripta i cookie e le password.</translation>
@@ -384,6 +385,7 @@
 <translation id="2623317346614630811">I dispositivi compariranno dopo la prima sincronizzazione di questo dispositivo.</translation>
 <translation id="2629590878290086397">Sincronizzazione: riavvia per completare</translation>
 <translation id="2631006050119455616">Salvato</translation>
+<translation id="2631447465217489519">Colore dello spazio</translation>
 <translation id="263872994253308913">Video protetti</translation>
 <translation id="2638999420593278928">Ancora nessun link</translation>
 <translation id="2644773890821360680">Importazione in corso… Ci vorrà un momento.</translation>
@@ -458,6 +460,7 @@
 <translation id="3013274495814806889">Sincronizzazione e importazione</translation>
 <translation id="3013291976881901233">Dispositivi MIDI</translation>
 <translation id="3014621297738200217">Invita altre persone in questa cartella. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografata end-to-end: il tuo server di sincronizzazione non può leggerla.</translation>
+<translation id="3016201298355085443">Passaggio <ph name="STEP"/> di <ph name="COUNT"/></translation>
 <translation id="3017079585324758401">Sfondo</translation>
 <translation id="3020183492814296499">Scorciatoie</translation>
 <translation id="3023918084861100615">Questo link di invito non funziona</translation>
@@ -536,6 +539,7 @@
 <translation id="3425350316255462907">Esporta spazi</translation>
 <translation id="3435738964857648380">Sicurezza</translation>
 <translation id="3436730192282757783">Risultato precedente</translation>
+<translation id="3442966614852088057">Icona dello spazio</translation>
 <translation id="3447959677935026021">L’AI non ha trovato niente da raggruppare.</translation>
 <translation id="3463995061235686694">Traduci (lingua: <ph name="LANGUAGE"/>)</translation>
 <translation id="3466804934534685134">Interrompere la condivisione di questo spazio e rimuoverlo per tutti gli altri? Tu lo conservi.</translation>
@@ -550,6 +554,7 @@
 <translation id="3528461872297515689">I dati sul server sono crittografati per un’altra catena. Esci dalla sincronizzazione e unisciti di nuovo con il codice corretto.</translation>
 <translation id="3530897567848484208">Consenti all’AI di creare plug-in</translation>
 <translation id="3538517678782606024">Già importato.</translation>
+<translation id="3541404782076793939">Chiedi all’AI di qualsiasi pagina</translation>
 <translation id="3547954654003013442">Impostazioni proxy</translation>
 <translation id="3548542983669789793">Codice di recupero</translation>
 <translation id="3551320343578183772">Chiudi scheda</translation>
@@ -746,10 +751,12 @@
 <translation id="4453538714053624546">Condividi Easel…</translation>
 <translation id="4457425958553625672">Apri cartella dei plug-in</translation>
 <translation id="4469939456130480974">Accesso eseguito come <ph name="USER"/>.</translation>
+<translation id="4472575034687746823">Inizia</translation>
 <translation id="4480997117535368737">Trascina qui le schede per fissarle</translation>
 <translation id="4487757107934827083">nessun sito</translation>
 <translation id="4491109536499578614">Immagine</translation>
 <translation id="4493420365225734352">{COUNT, plural, =1 {1 giorno} other {# giorni}}</translation>
+<translation id="4495493779025580369">Configuriamo alcune cose. Ci vuole un minuto, e potrai cambiare tutto in seguito nelle Impostazioni.</translation>
 <translation id="4497019327246716039"><ph name="LIST_COUNT"/>, ultimo aggiornamento <ph name="TIME"/></translation>
 <translation id="4500382702691912573">Impossibile conservare gli elementi nascosti in questa finestra.</translation>
 <translation id="4513254372973087794">Boost salvato per <ph name="SITES"/></translation>
@@ -845,6 +852,7 @@
 <translation id="4988230404855839943">Invita con un link</translation>
 <translation id="4992066212339426712">Riattiva audio</translation>
 <translation id="4992904935293108811">Badge</translation>
+<translation id="499694995495226459">Configura la sincronizzazione…</translation>
 <translation id="499811756104546330">Il server ha risposto con HTTP <ph name="CODE"/>.</translation>
 <translation id="4999822975158475993">Gruppo di schede</translation>
 <translation id="5001526427543320409">Cookie di terze parti</translation>
@@ -950,6 +958,7 @@
 <translation id="5456210549800385255">Riordino…</translation>
 <translation id="5466969975727463524">Aggiorna con Cloudflare</translation>
 <translation id="5469342165908761916">Controllo in corso…</translation>
+<translation id="5483838506518938965">È tutto pronto</translation>
 <translation id="5485129109608959010">{COUNT, plural, =1 {1 sito con autorizzazioni specifiche.} other {# siti con autorizzazioni specifiche.}}</translation>
 <translation id="5487426985799386720">Cibo e bevande</translation>
 <translation id="5487629967290312971">{COUNT, plural, =1 {Nessun problema noto per 1 password salvata.} other {Nessun problema noto tra # password salvate.}}</translation>
@@ -1075,6 +1084,7 @@
 <translation id="6059925163896151826">Dispositivi USB</translation>
 <translation id="6061202470694320643">Widevine non ha funzionato qui, quindi il sito vede Compass come Edge, con PlayReady</translation>
 <translation id="6062405040252994646">Strumento</translation>
+<translation id="6067014455220527258">Blocca gli annunci</translation>
 <translation id="6081294991670879112">{COUNT, plural, =1 {1 account collegato} other {# account collegati}}</translation>
 <translation id="6085548537892887677">Accesso non riuscito</translation>
 <translation id="6086853883135572828">I plug-in riempiono le cartelle live nella barra laterale e mostrano le novità quando passi il puntatore su una scheda. Funzionano separati dalle tue pagine e raggiungono solo i siti indicati per ciascuno.</translation>
@@ -1132,6 +1142,7 @@
 <translation id="6341404145315256469">Aggiungi <ph name="LANGUAGE"/></translation>
 <translation id="6342069812937806050">Adesso</translation>
 <translation id="6349678711452810642">Imposta come predefinito</translation>
+<translation id="6351165371353848232">Compass blocca annunci e tracker con liste di filtri. Puoi disattivarlo per qualsiasi sito.</translation>
 <translation id="6356238260391764092"><ph name="KEYS"/> è la scorciatoia per “<ph name="COMMAND"/>”. Usarla qui?</translation>
 <translation id="6358996743953152932"><ph name="KEYWORD"/> · Predefinito</translation>
 <translation id="636707727606848255">Abbandonare questa cartella? Ne conservi una copia, ma non vedrai le nuove modifiche.</translation>
@@ -1257,10 +1268,13 @@
 <translation id="6868206169573555318">Riavvia per aggiornare</translation>
 <translation id="6870504851588943048">Impossibile caricare le note di rilascio. Controlla la connessione e riprova.</translation>
 <translation id="6871388638506828478">Nome di <ph name="PROFILE_NAME"/></translation>
+<translation id="6871397658902960384">Inizia a navigare</translation>
 <translation id="6872211735032933248">Questo server non accetta inviti.</translation>
 <translation id="6873087965187634144">Riproduci i video protetti con PlayReady</translation>
 <translation id="6873245127876752897">Password, carte e indirizzi che Compass compila per te.</translation>
 <translation id="6883969978280973565">L’operazione sta richiedendo molto tempo. Riavvia Compass se la situazione non cambia.</translation>
+<translation id="6886502815662202043">Porta con te la tua navigazione</translation>
+<translation id="6886939106624619666">Rendi Compass il tuo browser predefinito</translation>
 <translation id="6887268485115445315">In pausa: invia per continuare</translation>
 <translation id="6889261914875378273">Copiato negli appunti</translation>
 <translation id="6890626844621756436">Compass è aggiornato.</translation>
@@ -1278,6 +1292,7 @@
 <translation id="695140971690006676">Ripristina tutto</translation>
 <translation id="6965262706880710687">Nascondi automaticamente la barra del titolo</translation>
 <translation id="6968153863480015513">Impossibile installare l’aggiornamento.</translation>
+<translation id="6972019294049483085">Sincronizza i tuoi dispositivi</translation>
 <translation id="6972629891077993081">Dispositivi HID</translation>
 <translation id="6976108581241006975">Console JavaScript</translation>
 <translation id="6979737339423435258">Dall’inizio</translation>
@@ -1309,6 +1324,7 @@
 <translation id="7133120214243425566">Memorizzazione di “<ph name="TEXT"/>”</translation>
 <translation id="7135912960716136431">Database</translation>
 <translation id="7136654943174171154">Browser</translation>
+<translation id="7136694880210472378">Imposta come predefinito</translation>
 <translation id="7139322307455307792">Scegli come sincronizzare gli altri profili di questo computer, poi fai clic su Continua.</translation>
 <translation id="713940318151707989">Accede a: <ph name="SITES"/></translation>
 <translation id="7142100139613878906">Ti hanno rimosso dalla condivisione. Chiedi un nuovo invito.</translation>
@@ -1322,6 +1338,7 @@
 <translation id="7180611975245234373">Aggiorna</translation>
 <translation id="7195498039601481720">Compass non è il tuo browser predefinito.</translation>
 <translation id="7199775805030822672">Easel senza titolo</translation>
+<translation id="720711081406491594">Compass ha trovato un altro browser su questo computer. Importa preferiti, schede aperte, cronologia e password.</translation>
 <translation id="7215893123789531173">Questo server richiede l’accesso con <ph name="PROVIDER"/>.</translation>
 <translation id="7217255557533336121">Lettura di “<ph name="FILE"/>”</translation>
 <translation id="7217323268296324003">Elimina spazio…</translation>
@@ -1351,6 +1368,7 @@
 <translation id="7331966555445854172">Mostra o nascondi la barra laterale</translation>
 <translation id="7332343666208559299">Condivisione…</translation>
 <translation id="733436748672221741">L’URL di base sotto cui risponde la sua API, prima di chat/completions: OpenRouter, Ollama, LM Studio, un gateway aziendale.</translation>
+<translation id="7335460396047874361">Chatta con l’AI della pagina che stai guardando. Usa il provider che preferisci: Anthropic, OpenAI, Gemini o un server compatibile.</translation>
 <translation id="7339898014177206373">Nuova finestra</translation>
 <translation id="7341766381180673387">Apple Intelligence è ancora in fase di download. Riprova più tardi.</translation>
 <translation id="7342828727006399920">Disconnesso.</translation>
@@ -1374,6 +1392,7 @@
 <translation id="7429049669803660932">AI nella barra laterale</translation>
 <translation id="7429061679214919642">Recupero di <ph name="URL"/></translation>
 <translation id="7434509671034404296">Sviluppatore</translation>
+<translation id="7441893334850316481">Benvenuto in Compass</translation>
 <translation id="7443758233909311824">Compass non include una chiave: aggiungi la tua chiave API Anthropic nelle impostazioni.</translation>
 <translation id="7444132137170905439">Riproduci i video protetti con WebKit</translation>
 <translation id="7444914713980996044">Fai clic in un punto qualsiasi per cercare o inserire un URL</translation>
@@ -1556,6 +1575,7 @@
 <translation id="8171847249810167345">Incolla il link di invito completo, ad esempio <ph name="EXAMPLE_LINK"/>.</translation>
 <translation id="8177926270319638702">attivo ora</translation>
 <translation id="8185983096524157161">Nuova cartella live</translation>
+<translation id="8192938004161728644">Tieni allineati spazi, schede e password su computer e telefono, con crittografia end-to-end. Avvia la sincronizzazione qui, o unisciti con un codice da un altro dispositivo.</translation>
 <translation id="8194520587210949989">Le sue schede aperte si chiudono; le schede fissate e di Oggi vengono spostate.</translation>
 <translation id="8194789002308781382">Cerca, inserisci un URL o un comando…</translation>
 <translation id="8195265224453131880">Intensità</translation>
@@ -1580,6 +1600,7 @@
 <translation id="8275038454117074363">Importa</translation>
 <translation id="8275374125384859332">Libera la memoria occupata dalle schede che non usi da un po’.</translation>
 <translation id="8281614478206966466">Novità di Compass</translation>
+<translation id="8281886186245836920">Salta</translation>
 <translation id="8290530410213615062">Impossibile acquisire questa pagina.</translation>
 <translation id="8298695361254434964">Nuovo spazio</translation>
 <translation id="830247782007612376">Invita altre persone in questo Easel. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografato end-to-end: il tuo server di sincronizzazione non può leggerlo.</translation>
@@ -1605,6 +1626,7 @@
 <translation id="8385500265431723580">Grana</translation>
 <translation id="8390458944898117985">Configura e avvia la sincronizzazione</translation>
 <translation id="8396800432334765796">L’AI può salvare in una cartella i nuovi file che crea per te, come note o una tabella. Non legge né sostituisce i tuoi file.</translation>
+<translation id="8399081361364049555">Salta la configurazione</translation>
 <translation id="8399216072420872376">La cartella Download è vuota.</translation>
 <translation id="8406956725893220738">Stile del testo</translation>
 <translation id="8407020161007589814">Limita l’attività in background e gli effetti visivi.</translation>
@@ -1624,6 +1646,7 @@
 <translation id="8476630625611024297">Il bordo del colore dello spazio attorno alla pagina.</translation>
 <translation id="8477905688899519689">Mondo</translation>
 <translation id="8480278969520874264">Video protetti con PlayReady</translation>
+<translation id="8482554408173620660">Gli spazi tengono separate le tue schede: uno per il lavoro, uno per casa. Dai a questo un nome, un colore e un’icona.</translation>
 <translation id="8482923895804769934">Persone sul tuo server</translation>
 <translation id="8485495885322879324">L’AI ha usato gli strumenti troppo a lungo; chiedi di nuovo per continuare.</translation>
 <translation id="848600252204583786">Strumenti per sviluppare questo sito</translation>
@@ -1666,6 +1689,7 @@
 <translation id="8730621377337864115">Fine</translation>
 <translation id="8736596651031144127">le notifiche sui telefoni quando viene loro inviata una scheda, tramite il relay push di Compass su push.compassbrowser.org</translation>
 <translation id="875245935258283837">Ancora nessun Boost.</translation>
+<translation id="8768501464145778474">Crea il tuo primo spazio</translation>
 <translation id="876881689113390001">L’API di Claude, o un gateway, addebitata all’account Console della chiave.</translation>
 <translation id="8776764111818767760">Una cartella condivisa non è più condivisa. La tua copia resta qui.</translation>
 <translation id="8779284704003916015">Consenti a Claude Code di usare i propri strumenti</translation>
@@ -1688,6 +1712,7 @@
 <translation id="884863242877005805">Già in uso da <ph name="SHORTCUT"/>.</translation>
 <translation id="8853683656243573436">{COUNT, plural, =1 {1 nuovo} other {# nuovi}}</translation>
 <translation id="8872907179091400901">“<ph name="NAME"/>” non è più condiviso. La tua copia resta qui.</translation>
+<translation id="887522248138723771">I link che apri nelle altre app si apriranno in Compass.</translation>
 <translation id="888761996574972645">Modifica l’indirizzo della pagina</translation>
 <translation id="8899298590590826096">Arc è aperto. Chiudilo per importare i suoi dati.</translation>
 <translation id="8899648395211850023">Invito</translation>
@@ -1772,6 +1797,7 @@
 <translation id="921570806912691482">La sincronizzazione è disattivata.</translation>
 <translation id="9218862835815261815">Usa qui</translation>
 <translation id="9219103736887031265">Immagini</translation>
+<translation id="9220706868804405335">Trovi tutto anche nelle Impostazioni, quando vuoi cambiarlo.</translation>
 <translation id="923902771988129402">Elimina “<ph name="SPACE_NAME"/>” con le sue schede fissate e di Oggi e il suo archivio.</translation>
 <translation id="932327136139879170">Casa</translation>
 <translation id="934621439145216398">Sposta nello spazio</translation>

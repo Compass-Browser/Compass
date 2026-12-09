@@ -20,7 +20,6 @@
 #include "compass/browser/arc_import/arc_sidebar.h"
 #include "compass/browser/arc_import/profile_copy.h"
 
-class BrowserWindowInterface;
 class Profile;
 
 namespace compass::arc {
@@ -148,14 +147,12 @@ struct ArcOverview {
 };
 void GetArcOverview(base::OnceCallback<void(ArcOverview)> callback);
 
-// On the first run, if Arc is on this computer and nothing was imported from
-// it, or another browser has profiles here (docs/design/browser-import.md),
-// opens the import page (compass://settings/importArc) in the process's
-// first normal window. Called by the sidebar of each window.
-void MaybeOfferImportOnFirstRun(BrowserWindowInterface* browser);
-// Tests: the next normal window is considered again, as a first run or not
-// (nullopt: as first_run::IsChromeFirstRun() says).
-void SetFirstRunForArcImportOfferForTesting(std::optional<bool> first_run);
+// Whether there's something to import: Arc is on this computer and nothing
+// was imported from it, or another browser has profiles here
+// (docs/design/browser-import.md). The first-run onboarding
+// (compass://welcome, docs/design/onboarding.md) shows its import step only
+// then. Looks on a blocking thread.
+void HasImportSources(base::OnceCallback<void(bool)> callback);
 
 // Whether Arc is open, and asking it to quit (macOS: the app; Windows: its
 // windows are asked to close). QuitArc() returns whether it asked.

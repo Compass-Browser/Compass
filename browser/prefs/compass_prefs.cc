@@ -64,6 +64,8 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
   // translation.md, "Asking first"). By name, as above.
   registry->RegisterBooleanPref("compass.translate.model_downloads_allowed",
                                 false);
+  // The first-run onboarding was finished or skipped.
+  registry->RegisterBooleanPref(prefs::kOnboardingDone, false);
 }
 
 void MigrateCompassProfilePrefs(PrefService* prefs) {

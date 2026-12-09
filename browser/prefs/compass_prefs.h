@@ -156,6 +156,11 @@ inline constexpr char kTabPreviewsEnabled[] = "compass.tab_previews.enabled";
 // again. Not synced: the grant is for this device's sessions.
 inline constexpr char kTabPreviewPlugins[] = "compass.tab_previews.plugins";
 
+// Local State: the first-run onboarding (compass://welcome,
+// docs/design/onboarding.md) was finished or skipped, so it never opens
+// again. Only a first run opens it at all.
+inline constexpr char kOnboardingDone[] = "compass.onboarding.done";
+
 }  // namespace prefs
 
 // Compass's own Local State prefs that have no home of their own nearer

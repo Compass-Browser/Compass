@@ -1199,4 +1199,100 @@
   <message name="IDS_COMPASS_THEME_EDITOR_TRANSLUCENCY" desc="Theme editor: slider for how see-through the sidebar is.">
     Translucency
   </message>
+  <message name="IDS_COMPASS_WELCOME_TITLE" desc="Welcome page (first run): its title and first heading.">
+    Welcome to Compass
+  </message>
+  <message name="IDS_COMPASS_WELCOME_LEAD" desc="Welcome page (first run): the text under the first heading.">
+    Let's set up a few things. It takes a minute, and you can change all of it later in Settings.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_START" desc="Welcome page (first run): button that starts the steps.">
+    Get started
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SKIP_SETUP" desc="Welcome page (first run): link under the card that skips every step and closes the page for good.">
+    Skip setup
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SKIP" desc="Welcome page (first run): button that moves on without doing the step.">
+    Skip
+  </message>
+  <message name="IDS_COMPASS_WELCOME_NEXT" desc="Welcome page (first run): button that moves on to the next step.">
+    Continue
+  </message>
+  <message name="IDS_COMPASS_WELCOME_BACK" desc="Welcome page (first run): button that goes back to the step before.">
+    Back
+  </message>
+  <message name="IDS_COMPASS_WELCOME_STEP_OF" desc="Welcome page (first run): where the user is in the steps, over each step's heading.">
+    Step <ph name="STEP">$1<ex>2</ex></ph> of <ph name="COUNT">$2<ex>6</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_WELCOME_IMPORT_TITLE" desc="Welcome page (first run): heading of the step that imports from another browser.">
+    Bring your browsing with you
+  </message>
+  <message name="IDS_COMPASS_WELCOME_IMPORT_TEXT" desc="Welcome page (first run): text of the import step. Shown only when another browser was found on the computer.">
+    Compass found another browser on this computer. Import its bookmarks, open tabs, history and passwords.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_IMPORT_BUTTON" desc="Welcome page (first run): button that opens the import page in the settings window.">
+    Import…
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DEFAULT_TITLE" desc="Welcome page (first run): heading of the step that makes Compass the default browser.">
+    Make Compass your default browser
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DEFAULT_TEXT" desc="Welcome page (first run): text of the default browser step.">
+    Links you open in other apps will open in Compass.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DEFAULT_BUTTON" desc="Welcome page (first run): button that asks the system to make Compass the default browser.">
+    Make default
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DEFAULT_DONE" desc="Welcome page (first run): shown in the default browser step once Compass is the default browser.">
+    Compass is your default browser.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SPACE_TITLE" desc="Welcome page (first run): heading of the step that names and colors the user's first space.">
+    Make your first space
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SPACE_TEXT" desc="Welcome page (first run): text of the space step. A space is a set of tabs with its own name and color, shown in the sidebar.">
+    Spaces keep your tabs apart: one for work, one for home. Give this one a name, a color and an icon.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SPACE_NAME" desc="Welcome page (first run): accessible name of the field with the space's name.">
+    Space name
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SPACE_COLOR" desc="Welcome page (first run): accessible name of the row of colors for the space.">
+    Space color
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SYNC_TITLE" desc="Welcome page (first run): heading of the step that sets up sync between the user's devices.">
+    Sync your devices
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SYNC_TEXT" desc="Welcome page (first run): text of the sync step.">
+    Keep your spaces, tabs and passwords in step on your computers and phone, encrypted end to end. Start sync here, or join with a code from another device.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SYNC_BUTTON" desc="Welcome page (first run): button that opens Sync in the settings window.">
+    Set up sync…
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AD_BLOCK_TITLE" desc="Welcome page (first run): heading of the step about Compass's ad blocker.">
+    Block ads
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AD_BLOCK_TEXT" desc="Welcome page (first run): text of the ad blocker step.">
+    Compass blocks ads and trackers with filter lists. You can turn it off for any site.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AD_BLOCK_TOGGLE" desc="Welcome page (first run): label of the checkbox that turns the ad blocker on or off.">
+    Block ads and trackers
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AI_TITLE" desc="Welcome page (first run): heading of the step about chatting with an AI. Don't name a provider.">
+    Ask AI about any page
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AI_TEXT" desc="Welcome page (first run): text of the AI step. Anthropic, OpenAI and Gemini are names of AI providers.">
+    Chat with AI about the page you're on. Bring your own provider: Anthropic, OpenAI, Gemini or a compatible server.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_AI_BUTTON" desc="Welcome page (first run): button that opens the AI section of the settings window.">
+    Set up AI…
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DONE_TITLE" desc="Welcome page (first run): heading of the last step.">
+    You're all set
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DONE_TEXT" desc="Welcome page (first run): text of the last step.">
+    Everything here is in Settings too, whenever you want to change it.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_DONE_BUTTON" desc="Welcome page (first run): button that ends the steps and closes the page.">
+    Start browsing
+  </message>
+  <message name="IDS_COMPASS_WELCOME_SPACE_ICON" desc="Welcome page (first run): accessible name of the row of icons for the space.">
+    Space icon
+  </message>
 </grit-part>

@@ -1,0 +1,310 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* compass://welcome (docs/design/onboarding.md), in a dialog over the first
+ * window, in What's new's look (palette and typefaces: welcome.html): one
+ * card of steps, centered over a drifting aurora, with a thin progress line
+ * on top. */
+:host {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--sans);
+  font-size: 14px;
+  justify-content: center;
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: 20px;
+  position: relative;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Two soft lights drifting behind the card. */
+.aurora {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.blob {
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  position: absolute;
+}
+
+.blob.one {
+  animation: drift-one 22s ease-in-out infinite alternate;
+  background: var(--accent);
+  height: 420px;
+  right: 8%;
+  top: -120px;
+  width: 520px;
+}
+
+.blob.two {
+  animation: drift-two 26s ease-in-out infinite alternate;
+  background: var(--ink2);
+  bottom: -160px;
+  height: 380px;
+  left: 4%;
+  width: 480px;
+}
+
+@keyframes drift-one {
+  to {
+    transform: translate(-120px, 60px) scale(1.15);
+  }
+}
+
+@keyframes drift-two {
+  to {
+    transform: translate(140px, -40px) scale(0.9);
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -24px var(--shadow);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+  min-height: 400px;
+  overflow: hidden;
+  padding: 40px 40px 28px;
+  position: relative;
+  width: 100%;
+}
+
+.progress {
+  background: var(--chip);
+  height: 3px;
+  inset: 0 0 auto;
+  position: absolute;
+}
+
+.progress span {
+  background: var(--accent);
+  display: block;
+  height: 100%;
+  transition: width 300ms ease;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+p.done {
+  color: var(--ink5);
+  font-weight: 500;
+}
+
+.pill {
+  align-self: flex-start;
+  background: var(--chip);
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 500;
+  padding: 9px 20px;
+}
+
+.pill:hover:not(:disabled) {
+  box-shadow: 0 6px 16px -8px var(--shadow);
+}
+
+input[type='text'] {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+}
+
+input[type='text']:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatch {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  height: 28px;
+  padding: 0;
+  width: 28px;
+}
+
+.swatch.grey {
+  background: var(--chip);
+}
+
+.swatch[aria-checked='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.icons {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+}
+
+.icon-choice {
+  align-items: center;
+  aspect-ratio: 1;
+  background: none;
+  border-radius: 8px;
+  color: var(--muted);
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-choice:hover {
+  background: var(--chip);
+  color: var(--text);
+}
+
+.icon-choice[aria-checked='true'] {
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent-ink);
+}
+
+.icon-choice svg {
+  fill: currentColor;
+  height: 18px;
+  width: 18px;
+}
+
+/* No icon: an empty ring. */
+.icon-choice .none {
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: 16px;
+  width: 16px;
+}
+
+.toggle {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 500;
+  gap: 10px;
+}
+
+.toggle input {
+  accent-color: var(--accent);
+  height: 18px;
+  margin: 0;
+  width: 18px;
+}
+
+footer {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.primary {
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-weight: 600;
+  padding: 10px 24px;
+}
+
+.link {
+  background: none;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.skip-setup {
+  /* Over the aurora: a solid pill, so it reads on any of its colors. */
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 500;
+  margin-top: 12px;
+  padding: 7px 18px;
+  position: relative;
+}
+
+.skip-setup:hover {
+  box-shadow: 0 6px 16px -8px var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

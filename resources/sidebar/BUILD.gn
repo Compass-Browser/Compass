@@ -32,6 +32,7 @@ build_webui("build") {
     "shortcuts.html",
     "share.html",
     "space_editor.html",
+    "welcome.html",
     "whats_new.html",
   ]
   ts_files = [
@@ -114,6 +115,9 @@ build_webui("build") {
     "theme_editor.ts",
     "update_notice.html.ts",
     "update_notice.ts",
+    "welcome/app.html.ts",
+    "welcome/app.ts",
+    "welcome/browser_proxy.ts",
     "whats_new/app.html.ts",
     "whats_new/app.ts",
     "whats_new/browser_proxy.ts",
@@ -166,6 +170,7 @@ build_webui("build") {
     "space_editor/app.css",
     "theme_editor.css",
     "update_notice.css",
+    "welcome/app.css",
     "whats_new/app.css",
   ]
 
@@ -193,6 +198,7 @@ build_webui("build") {
     "//compass/browser/ui/webui/sidebar:mojo_bindings_ts__generator",
     "//compass/browser/ui/webui/space_editor:mojo_bindings_ts__generator",
     "//compass/browser/ui/webui/sync:mojo_bindings_ts__generator",
+    "//compass/browser/ui/webui/welcome:mojo_bindings_ts__generator",
     "//compass/browser/ui/webui/whats_new:mojo_bindings_ts__generator",
   ]
   mojo_files = [
@@ -209,6 +215,7 @@ build_webui("build") {
     "$root_gen_dir/compass/browser/ui/webui/sync/compass_sync.mojom-webui.ts",
     "$root_gen_dir/compass/browser/ui/webui/share/share.mojom-webui.ts",
     "$root_gen_dir/compass/browser/ui/webui/space_editor/space_editor.mojom-webui.ts",
+    "$root_gen_dir/compass/browser/ui/webui/welcome/welcome.mojom-webui.ts",
     "$root_gen_dir/compass/browser/ui/webui/whats_new/whats_new.mojom-webui.ts",
   ]
 
@@ -266,7 +273,8 @@ action("licenses_page") {
 }
 
 # compassbrowser.org's typefaces (SIL Open Font License), for
-# compass://whats-new (whats_new.html), served under /fonts/.
+# compass://whats-new (whats_new.html) and compass://welcome (welcome.html),
+# served under /fonts/.
 generate_grd("build_fonts_grdp") {
   grd_prefix = "compass_fonts"
   out_grd = "$target_gen_dir/fonts.grdp"

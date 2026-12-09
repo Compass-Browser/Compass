@@ -45,7 +45,7 @@
 #include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 #include "ui/base/page_transition_types.h"
 #include "compass/browser/sidebar/space_list.h"
-#include "compass/browser/ui/arc_import/arc_importer.h"
+#include "compass/browser/ui/onboarding/onboarding.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/ui/views/sidebar/sidebar_context_menu.h"
 #include "compass/browser/ui/views/sidebar/sidebar_hover_card.h"
@@ -222,13 +222,13 @@ CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
   // The other profiles' windows, built ahead once this one has settled, so
   // the first switch to one of their spaces builds nothing.
   ScheduleStandbyPrebuild(browser);
-  // On the first run, the import from Arc; once the window is built (its
-  // WindowFeatures too).
+  // On the first run, the onboarding (compass://welcome); once the window
+  // is built (its WindowFeatures too).
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
       FROM_HERE, base::BindOnce(
                      [](base::WeakPtr<BrowserWindowInterface> browser) {
                        if (browser) {
-                         arc::MaybeOfferImportOnFirstRun(browser.get());
+                         onboarding::MaybeOpenOnboarding(browser.get());
                        }
                      },
                      browser->GetWeakPtr()));

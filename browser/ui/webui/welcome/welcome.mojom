@@ -1,0 +1,50 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// compass://welcome: the first-run onboarding (docs/design/onboarding.md).
+// Each step changes a setting or opens the page that already does that job.
+module compass.welcome.mojom;
+
+import "compass/browser/ui/webui/sidebar/sidebar.mojom";
+
+// What the steps start from.
+struct State {
+  // Arc or another browser has something to import (the import step shows
+  // only then).
+  bool has_import_sources;
+  compass.sidebar.mojom.DefaultBrowserState default_browser;
+  // The space of the window the page is in, which the space step names and
+  // colors. Empty if there's none (the step is then left out).
+  string space_id;
+  string space_name;
+  // Null for grey.
+  compass.sidebar.mojom.SpaceColor? space_color;
+  // Null for none.
+  compass.sidebar.mojom.SpaceIcon? space_icon;
+  // compass.adblock.enabled.
+  bool ad_block_enabled;
+};
+
+interface PageHandler {
+  GetState() => (State state);
+
+  // Opens the import in the settings window (compass://settings/importArc).
+  OpenImport();
+  // Asks the system to make Compass the default browser; |state| once it
+  // has answered.
+  SetAsDefaultBrowser() => (compass.sidebar.mojom.DefaultBrowserState state);
+  // The space |id| (State.space_id). A bad name or color is ignored.
+  RenameSpace(string id, string name);
+  SetSpaceColor(string id, compass.sidebar.mojom.SpaceColor? color);
+  // Null for none.
+  SetSpaceIcon(string id, compass.sidebar.mojom.SpaceIcon? icon);
+  // Opens Sync in the settings window.
+  OpenSync();
+  SetAdBlockEnabled(bool enabled);
+  // Opens the AI section of the settings window.
+  OpenAiSettings();
+  // Finished or skipped: the onboarding never opens again
+  // (compass.onboarding.done), and the tab closes.
+  Finish();
+};

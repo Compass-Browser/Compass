@@ -446,8 +446,8 @@ goes ahead.
 "Import from Another Browser" (compass://settings/importArc, a page of its
 own in the settings window: Profiles › "Import from another browser", whose
 row says what was found, "Chrome, Firefox and Arc found"; chrome://compass-import
-alone), opened from the command bar, Settings, and on the first run
-(below). It's built of the settings window's rows
+alone), opened from the command bar, Settings, and the first run's
+onboarding (below). It's built of the settings window's rows
 (`settings_window/window.css`, which chrome://compass-import loads too), one
 view at a time, one browser at a time:
 
@@ -497,9 +497,9 @@ shows it at 34 CSS pixels, the view's heading at 52), in
 
 Without an icon, the row shows the browser's first letter on a color.
 
-**First run:** the first window opens the page if Arc's sidebar is there
-and wasn't imported (arc-import.md), or if any other browser has a
-profile here.
+**First run:** the onboarding's import step (onboarding.md) opens the page.
+It shows if Arc's sidebar is there and wasn't imported (arc-import.md),
+or if any other browser has a profile here.
 
 ## Tests
 

@@ -1,0 +1,88 @@
+<!doctype html>
+<html dir="$i18n{textdirection}" lang="$i18n{language}">
+  <head>
+    <meta charset="utf-8">
+    <title>$i18n{welcomeTitle}</title>
+    <link rel="icon" href="settings_window/compass_logo.svg">
+    <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+    <style>
+      /* The website's typefaces (website/fonts, SIL OFL 1.1), from the pak.
+         Declared here: shadow roots don't load @font-face. */
+      @font-face {
+        font-family: "Geist";
+        src: url("fonts/Geist-Variable.woff2") format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Instrument Serif";
+        src: url("fonts/InstrumentSerif-Italic.woff2") format("woff2");
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+      }
+
+      /* compassbrowser.org's palette, light and dark (website/site.css). */
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfaf7;
+        --surface: #ffffff;
+        --chip: #eeebe4;
+        --text: #15161a;
+        --muted: #5c6068;
+        --line: #e5e2da;
+        --accent: #e3294b;
+        --accent-text: #ffffff;
+        --accent-ink: #c81e3f;
+        --glow: rgba(227, 41, 75, 0.16);
+        --glow2: rgba(34, 56, 201, 0.10);
+        --shadow: rgba(40, 24, 60, 0.18);
+        --tint1: #fbe6e8; --ink1: #9b1631;
+        --tint2: #e6eafb; --ink2: #2238c9;
+        --tint3: #eee8f8; --ink3: #5b3aa8;
+        --tint4: #f8eedd; --ink4: #8a5f00;
+        --tint5: #e2f1ea; --ink5: #1d6b4b;
+        --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto,
+            sans-serif;
+        --serif: "Instrument Serif", Georgia, serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0c10;
+          --surface: #16181f;
+          --chip: #1f2230;
+          --text: #eef0f5;
+          --muted: #a1a6b2;
+          --line: #272a35;
+          --accent: #ff5d70;
+          --accent-text: #16181d;
+          --accent-ink: #ff7a8a;
+          --glow: rgba(255, 93, 112, 0.16);
+          --glow2: rgba(142, 162, 255, 0.10);
+          --shadow: rgba(0, 0, 0, 0.6);
+          --tint1: #2a1519; --ink1: #ff8c9b;
+          --tint2: #151b33; --ink2: #8ea2ff;
+          --tint3: #1e1830; --ink3: #c0a6ff;
+          --tint4: #2a2014; --ink4: #f0c060;
+          --tint5: #12241d; --ink5: #6fd3a5;
+        }
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <compass-welcome-app></compass-welcome-app>
+    <script type="module" src="welcome/app.js"></script>
+  </body>
+</html>

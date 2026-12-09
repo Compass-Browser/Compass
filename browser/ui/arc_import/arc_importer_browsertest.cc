@@ -30,7 +30,6 @@
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
-#include "compass/browser/ui/views/settings_window/settings_window.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
@@ -411,19 +410,13 @@ IN_PROC_BROWSER_TEST_F(ArcImporterBrowserTest, ImportingAgainAddsNewSpaces) {
             profiles);
 }
 
-// On the first run, with Arc on the Mac, the first window opens the import,
-// in the settings window's pane.
-IN_PROC_BROWSER_TEST_F(ArcImporterBrowserTest, OffersImportOnFirstRun) {
+// With Arc's sidebar here and nothing imported from it, there's something to
+// import: the onboarding's import step shows (docs/design/onboarding.md).
+IN_PROC_BROWSER_TEST_F(ArcImporterBrowserTest, HasImportSources) {
   ASSERT_NO_FATAL_FAILURE(WriteArcSidebar());
-  SetFirstRunForArcImportOfferForTesting(true);
-  CreateBrowser(browser()->GetProfile());
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    SettingsWindow* settings =
-        SettingsWindow::FromProfile(browser()->GetProfile());
-    return settings && settings->web_contents() &&
-           settings->web_contents()->GetVisibleURL().path() == "/importArc";
-  }));
-  SetFirstRunForArcImportOfferForTesting(std::nullopt);
+  base::test::TestFuture<bool> future;
+  HasImportSources(future.GetCallback());
+  EXPECT_TRUE(future.Get());
 }
 
 IN_PROC_BROWSER_TEST_F(ArcImporterBrowserTest, NoSidebarNoImport) {
