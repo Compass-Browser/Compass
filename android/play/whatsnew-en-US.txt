@@ -1,2 +1,1 @@
-- Downloading an APK or another file that might be harmful: the download now waits for your OK instead of sitting at 100% or disappearing. Its notification says "Waiting for your OK"; tap it, or Review in Downloads, to answer.
-- Tapping a download notification opens Compass's Downloads.
+- Fixed: Compass closed as soon as it opened on some phones with older graphics drivers, such as the Poco F3.

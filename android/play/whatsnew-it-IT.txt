@@ -1,2 +1,1 @@
-- Scaricare un APK o un altro file che potrebbe essere dannoso: il download ora attende la tua conferma invece di restare al 100% o sparire. La notifica dice "In attesa della tua conferma"; toccala, o tocca Rivedi in Download, per rispondere.
-- Toccare la notifica di un download apre i Download di Compass.
+- Risolto: su alcuni telefoni con driver grafici meno recenti, come il Poco F3, Compass si chiudeva appena aperto.

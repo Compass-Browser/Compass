@@ -2,6 +2,20 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261209.1529",
+   "channel": "beta",
+   "date": "2026-12-09",
+   "chromium": "159.0.8154.34",
+   "lead": "Compass opens again on phones with older graphics drivers.",
+   "items": [
+    {
+     "title": "Closing at launch",
+     "text": "On some phones with older graphics drivers, such as the Poco F3, Compass closed as soon as it opened, every time. It now draws pages through the phone's own graphics driver, as Chrome does there (#17).",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
    "version": "20261206.1403",
    "channel": "beta",
    "date": "2026-12-06",
