@@ -85,6 +85,7 @@ TAIL = """<p class="legend">From <a href="https://github.com/Compass-Browser/Com
     <a href="https://www.instagram.com/compassbrowser/" rel="me">Instagram</a>
     <a href="https://fosstodon.org/@compassbrowser" rel="me">Mastodon</a>
     <a href="https://www.reddit.com/r/compassbrowser/">Reddit</a>
+    <a href="https://discord.gg/FGdqyTYhpP">Discord</a>
     <a href="/compare">Compare</a>
     <a href="/changelog/mac">Changelog</a>
     <a href="/privacy">Privacy</a>

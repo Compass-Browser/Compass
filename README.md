@@ -13,6 +13,7 @@
   <a href="https://compassbrowser.org">compassbrowser.org</a> ·
   <a href="https://compassbrowser.org/#download">Download</a> ·
   <a href="https://github.com/Compass-Browser/Compass/issues">Issues</a> ·
+  <a href="https://discord.gg/FGdqyTYhpP">Discord</a> ·
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
