@@ -76,6 +76,10 @@ In `patches/`, applied in order by the script:
    An `ABORT` (a model that won't load) registers "general" itself, and
    creating a service afterwards threw "logger with name 'general' already
    exists", so one bad model broke the process for good.
+7. `0007-windows-arm64-aligned-alloc`: simd_utils' sse2neon defines
+   `_mm_malloc` over `posix_memalign`, which Windows doesn't have, and
+   `_mm_free`, which Windows' `<malloc.h>` already defines as a macro. On
+   Windows (arm64 builds) it takes both from `<malloc.h>`.
 
 `BUILD.gn` also leaves out Pathie's file streams (unused, and MSVC-only on
 Windows) and turns off the warnings Chromium's flags raise in this code.
