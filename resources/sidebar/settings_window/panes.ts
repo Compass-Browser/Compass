@@ -13,6 +13,7 @@ import {i18n} from '../i18n.js';
 // Rows only Windows has: the title bar's auto-hiding (macOS has its traffic
 // lights in the sidebar).
 export const IS_WINDOWS = navigator.userAgent.includes('Windows');
+export const IS_MAC = navigator.userAgent.includes('Mac OS X');
 // macOS with FairPlay through the WebKit player on
 // (docs/design/webkit-player.md): CompassSettingsUI says so.
 export const WEBKIT_PLAYER_AVAILABLE =
@@ -165,6 +166,11 @@ export const PANES: Pane[] = [
           keywords: 'frame border margin edge padding thin thick width window'
         },
         {
+          id: 'sidebarPosition',
+          label: i18n('generalPaneSidebarPosition'),
+          keywords: 'sidebar side left right position tabs vertical move flip mirror'
+        },
+        {
           id: 'showToolbar',
           label: i18n('generalPaneShowToolbar'),
           keywords: 'toolbar top bar address bar url omnibox chrome classic layout'
@@ -179,7 +185,7 @@ export const PANES: Pane[] = [
           label: i18n('generalPaneToolbarActionsInSiteInfo'),
           keywords: 'extensions downloads toolbar compact site info'
         },
-        ...(IS_WINDOWS ? [{
+        ...(IS_WINDOWS || IS_MAC ? [{
           id: 'autoHideTitleBar',
           label: i18n('generalPaneAutoHideTitleBar'),
           keywords: 'window buttons minimize maximize close caption'

@@ -94,8 +94,8 @@ constexpr CatalogPref kCatalog[] = {
      "macOS: play protected video (FairPlay sites) with WebKit. Windows: "
      "protected video sites present as Edge and use PlayReady."},
     {compass::prefs::kAutoHideTitleBar, Type::BOOLEAN, false,
-     "Windows: hide the title bar's buttons until the pointer is at the top "
-     "edge."},
+     "Windows, and macOS with the sidebar on the right: hide the title "
+     "bar's buttons until the pointer is at the top edge."},
     {compass::prefs::kFrameWidth, Type::INTEGER, false,
      "How far the page is from the window's edges, in DIP: 0 (none), 2, 4, 8 "
      "(the default) or 12."},
@@ -106,6 +106,9 @@ constexpr CatalogPref kCatalog[] = {
      "Show the toolbar (back, forward, address field, extensions, menu) "
      "across the top beside the sidebar, as in Chrome, instead of in the "
      "sidebar's header."},
+    {compass::prefs::kSidebarOnRight, Type::BOOLEAN, false,
+     "Show the sidebar on the window's right instead of its left; the side "
+     "panel (AI chat, extensions) moves to the left."},
     {compass::prefs::kCommandBarCentering, Type::INTEGER, false,
      "What the command bar is centered on: 0 the page beside the sidebar, 1 "
      "the whole window."},

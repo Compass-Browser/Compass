@@ -38,6 +38,8 @@ export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 // compass::prefs::kShowToolbar.
 export const PREF_SHOW_TOOLBAR = 'compass.toolbar.show';
+// compass::prefs::kSidebarOnRight.
+export const PREF_SIDEBAR_ON_RIGHT = 'compass.sidebar.on_right';
 export const PREF_COMMAND_BAR_COMPACT = 'compass.command_bar.compact';
 // The start page (compass::prefs::kNewTabOpensTab and the rest; NewTabPage).
 export const PREF_NEW_TAB_OPENS_TAB = 'compass.new_tab.opens_tab';
@@ -87,6 +89,7 @@ const ALL_PREFS = [
   PREF_COMMAND_BAR_CENTERING,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,
+  PREF_SIDEBAR_ON_RIGHT,
   PREF_NEW_TAB_OPENS_TAB,
   PREF_NEW_TAB_PAGE,
   PREF_NEW_TAB_IMAGE,
@@ -375,6 +378,12 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected onSwitchChange_(e: Event) {
     const input = e.target as HTMLInputElement;
     prefs.set(input.dataset['pref']!, input.checked);
+  }
+
+  // The sidebar's side: a select of "left" and "right" for a bool pref.
+  protected onSidebarPositionChange_(e: Event) {
+    const select = e.target as HTMLSelectElement;
+    prefs.set(PREF_SIDEBAR_ON_RIGHT, select.value === 'right');
   }
 
   // A select bound to a number pref (data-pref).

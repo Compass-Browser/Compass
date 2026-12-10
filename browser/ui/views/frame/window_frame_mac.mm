@@ -164,6 +164,63 @@ void SetCaptionButtonsOpacity(views::Widget* widget, float opacity) {
   }
 }
 
+void FadeCaptionButtons(views::Widget* widget,
+                        float opacity,
+                        base::TimeDelta duration) {
+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+  if (!window) {
+    return;
+  }
+  if (duration.is_zero()) {
+    SetCaptionButtonsOpacity(widget, opacity);
+    return;
+  }
+  NSMutableArray<NSButton*>* buttons = [NSMutableArray array];
+  for (NSWindowButton type :
+       {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton}) {
+    if (NSButton* button = [window standardWindowButton:type]) {
+      button.hidden = NO;
+      [buttons addObject:button];
+    }
+  }
+  [NSAnimationContext
+      runAnimationGroup:^(NSAnimationContext* context) {
+        context.duration = duration.InSecondsF();
+        for (NSButton* button in buttons) {
+          button.animator.alphaValue = opacity;
+        }
+      }
+      completionHandler:^{
+        // Not if a fade in took over.
+        for (NSButton* button in buttons) {
+          if (opacity == 0 && button.alphaValue == 0) {
+            button.hidden = YES;
+          }
+        }
+      }];
+}
+
+gfx::Rect GetCaptionButtonsBounds(views::Widget* widget) {
+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+  if (!window) {
+    return gfx::Rect();
+  }
+  gfx::Rect bounds;
+  const NSRect frame = window.frame;
+  for (NSWindowButton type :
+       {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton}) {
+    NSButton* button = [window standardWindowButton:type];
+    if (!button) {
+      continue;
+    }
+    // From the window's top left (AppKit's y goes up from its bottom).
+    const NSRect rect = [button convertRect:button.bounds toView:nil];
+    bounds.Union(gfx::Rect(rect.origin.x, NSHeight(frame) - NSMaxY(rect),
+                           NSWidth(rect), NSHeight(rect)));
+  }
+  return bounds;
+}
+
 void SetCaptionButtonsShift(views::Widget* widget, int shift) {
   NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
   if (!window) {

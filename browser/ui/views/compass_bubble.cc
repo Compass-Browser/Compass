@@ -14,6 +14,7 @@
 #include "chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "ui/base/base_window.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -83,6 +84,8 @@ base::WeakPtr<WebUIBubbleDialogView> ShowCompassBubble(
     if (anchor.CenterPoint().y() > view->GetBoundsInScreen().CenterPoint().y()) {
       arrow = views::BubbleBorder::LEFT_BOTTOM;
     }
+    // Toward the page from a sidebar on the right.
+    arrow = GetArrowTowardPage(view, arrow);
   }
 
   auto bubble = std::make_unique<CompassBubbleView>(

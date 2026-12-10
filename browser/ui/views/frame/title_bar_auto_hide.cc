@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "compass/browser/ui/views/frame/title_bar_auto_hide_win.h"
+#include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
 
 #include <algorithm>
 #include <array>
@@ -17,6 +17,7 @@
 #include "chrome/browser/ui/view_ids.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
+#include "compass/browser/ui/views/frame/window_frame.h"
 #include "components/prefs/pref_service.h"
 #include "third_party/skia/include/core/SkPathBuilder.h"
 #include "third_party/skia/include/core/SkRRect.h"
@@ -56,10 +57,13 @@ constexpr int kButtonsSlop = 6;
 constexpr float kPanelCornerRadius = 8.f;
 
 // The panel under the buttons over the page: the frame's color, flush with
-// the window's top trailing corner, with its corner toward the page rounded
+// the window's top corner where they are, with its corner toward the page rounded
 // and an edge along the page, as the sidebar shown on hover has.
 class CaptionPanelBackground : public views::Background {
  public:
+  explicit CaptionPanelBackground(bool page_on_left)
+      : page_on_left_(page_on_left) {}
+
   void Paint(gfx::Canvas* canvas, views::View* view) const override {
     const ui::ColorProvider* colors = view->GetColorProvider();
     if (!colors) {
@@ -68,7 +72,8 @@ class CaptionPanelBackground : public views::Background {
     const bool active =
         !view->GetWidget() || view->GetWidget()->ShouldPaintAsActive();
     const gfx::RectF bounds(view->GetLocalBounds());
-    const bool rtl = base::i18n::IsRTL();
+    // The page's side: the corner and the edge toward it.
+    const bool rtl = !page_on_left_;
     const float r = std::min(kPanelCornerRadius, bounds.height());
 
     // Upper-left, upper-right, lower-right, lower-left.
@@ -101,6 +106,9 @@ class CaptionPanelBackground : public views::Background {
     stroke.setColor(colors->GetColor(kColorVerticalTabStripShadow));
     canvas->DrawPath(edge.detach(), stroke);
   }
+
+ private:
+  const bool page_on_left_;
 };
 
 }  // namespace
@@ -116,6 +124,18 @@ TitleBarAutoHide::TitleBarAutoHide(views::View* region,
   enabled_pref_ =
       browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kAutoHideTitleBar);
   view_observation_.Observe(browser_view_);
+#if BUILDFLAG(IS_MAC)
+  // Over the page, which is to its right. It takes no events: the page's
+  // top drags the window there anyway (IsOnWindowFrame()).
+  auto panel = std::make_unique<views::View>();
+  panel->SetPaintToLayer();
+  panel->layer()->SetFillsBoundsOpaquely(false);
+  panel->SetBackground(
+      std::make_unique<CaptionPanelBackground>(/*page_on_left=*/false));
+  panel->SetCanProcessEventsWithinSubtree(false);
+  panel->SetVisible(false);
+  panel_ = browser_view_->AddChildView(std::move(panel));
+#endif
   if (browser_view_->GetWidget()) {
     AttachToWidget();
   }
@@ -123,10 +143,28 @@ TitleBarAutoHide::TitleBarAutoHide(views::View* region,
 
 TitleBarAutoHide::~TitleBarAutoHide() {
   DetachFromWidget();
+#if BUILDFLAG(IS_MAC)
+  if (panel_ && browser_view_) {
+    views::View* panel = panel_;
+    panel_ = nullptr;
+    browser_view_->RemoveChildViewT(panel);
+  }
+#endif
 }
 
 bool TitleBarAutoHide::IsEnabled() const {
-  return enabled_pref_ && widget_ && !widget_->IsFullscreen();
+  if (!enabled_pref_ || !widget_ || widget_->IsFullscreen()) {
+    return false;
+  }
+#if BUILDFLAG(IS_MAC)
+  // The traffic lights are over the card only with the sidebar on the right
+  // (BrowserViewLayoutDelegateImpl::GetBrowserLayoutParams(), patch);
+  // otherwise they're in the sidebar or the toolbar.
+  return region_ && browser_view_ && IsSidebarOnOtherSide(region_) &&
+         !HasToolbarInCard(browser_view_);
+#else
+  return true;
+#endif
 }
 
 bool TitleBarAutoHide::AreCaptionButtonsShown() const {
@@ -179,6 +217,10 @@ void TitleBarAutoHide::OnViewIsDeleting(views::View* observed_view) {
   view_observation_.Reset();
   browser_view_ = nullptr;
   region_ = nullptr;
+#if BUILDFLAG(IS_MAC)
+  // Deleted with it.
+  panel_ = nullptr;
+#endif
 }
 
 void TitleBarAutoHide::OnWidgetDestroying(views::Widget* widget) {
@@ -196,9 +238,8 @@ void TitleBarAutoHide::OnPrefChanged() {
   reveal_timer_.Stop();
   poll_timer_.Stop();
   revealed_ = false;
-  if (views::View* container = GetCaptionButtonContainer();
-      container && container->layer()) {
-    container->layer()->GetAnimator()->AbortAllAnimations();
+  if (views::View* view = GetFadeView(); view && view->layer()) {
+    view->layer()->GetAnimator()->AbortAllAnimations();
   }
   UpdateFrame();
 }
@@ -225,6 +266,7 @@ void TitleBarAutoHide::DetachFromWidget() {
     return;
   }
   // The window stays, with its own buttons as upstream has them.
+#if BUILDFLAG(IS_WIN)
   if (views::View* container = GetCaptionButtonContainer()) {
     container->SetBackground(nullptr);
     if (container->layer()) {
@@ -232,6 +274,16 @@ void TitleBarAutoHide::DetachFromWidget() {
       container->layer()->SetOpacity(1.f);
     }
   }
+#else
+  if (panel_) {
+    panel_->layer()->GetAnimator()->AbortAllAnimations();
+    panel_->SetVisible(false);
+  }
+  if (hid_caption_buttons_) {
+    hid_caption_buttons_ = false;
+    SetCaptionButtonsOpacity(widget_, 1.f);
+  }
+#endif
   revealed_ = false;
   widget_observation_.Reset();
   widget_ = nullptr;
@@ -242,7 +294,7 @@ bool TitleBarAutoHide::IsInRevealZone(const gfx::Point& screen_point) const {
     return false;
   }
   if (revealed_) {
-    if (views::View* container = GetCaptionButtonContainer();
+    if (views::View* container = GetFadeView();
         container && container->GetVisible()) {
       gfx::Rect buttons = container->GetBoundsInScreen();
       buttons.Outset(kButtonsSlop);
@@ -263,7 +315,8 @@ bool TitleBarAutoHide::IsInRevealZone(const gfx::Point& screen_point) const {
                                kCollapsedSidebarWidth));
   if (region_ && region_->GetVisible() && region_->width() > 0) {
     const gfx::Rect sidebar = region_->GetBoundsInScreen();
-    if (base::i18n::IsRTL()) {
+    // The sidebar at the window's right (RTL, or on the other side).
+    if (sidebar.CenterPoint().x() > strip.CenterPoint().x()) {
       strip.SetHorizontalBounds(strip.x(),
                                 std::min(strip.right(), sidebar.x()));
     } else {
@@ -308,7 +361,13 @@ void TitleBarAutoHide::Reveal(bool animate) {
     // The frame view lays out the container visible.
     UpdateFrame();
   }
-  views::View* container = GetCaptionButtonContainer();
+#if BUILDFLAG(IS_MAC)
+  if (widget_) {
+    FadeCaptionButtons(widget_, 1.f,
+                       animate ? kFadeDuration : base::TimeDelta());
+  }
+#endif
+  views::View* container = GetFadeView();
   if (!container || !container->layer()) {
     return;
   }
@@ -334,11 +393,16 @@ void TitleBarAutoHide::Hide(bool animate) {
   if (!revealed_) {
     return;
   }
-  views::View* container = GetCaptionButtonContainer();
+  views::View* container = GetFadeView();
   if (!animate || !container || !container->layer()) {
     OnHidden();
     return;
   }
+#if BUILDFLAG(IS_MAC)
+  if (widget_) {
+    FadeCaptionButtons(widget_, 0.f, kFadeDuration);
+  }
+#endif
   views::AnimationBuilder()
       .SetPreemptionStrategy(
           ui::LayerAnimator::IMMEDIATELY_ANIMATE_TO_NEW_TARGET)
@@ -367,14 +431,28 @@ views::View* TitleBarAutoHide::GetCaptionButtonContainer() const {
   return close ? close->parent() : nullptr;
 }
 
+views::View* TitleBarAutoHide::GetFadeView() const {
+#if BUILDFLAG(IS_MAC)
+  return panel_;
+#else
+  return GetCaptionButtonContainer();
+#endif
+}
+
 void TitleBarAutoHide::UpdateContainer() {
+#if BUILDFLAG(IS_MAC)
+  UpdatePanel();
+  return;
+#else
   views::View* container = GetCaptionButtonContainer();
   if (!container) {
     return;
   }
   if (enabled_pref_ != !!container->GetBackground()) {
     container->SetBackground(
-        enabled_pref_ ? std::make_unique<CaptionPanelBackground>() : nullptr);
+        enabled_pref_ ? std::make_unique<CaptionPanelBackground>(
+                            /*page_on_left=*/!base::i18n::IsRTL())
+                      : nullptr);
     container->SchedulePaint();
   }
   // Hidden, they're clear too, so they don't show for a frame before the
@@ -388,7 +466,50 @@ void TitleBarAutoHide::UpdateContainer() {
   } else if (!revealed_) {
     layer->SetOpacity(0.f);
   }
+#endif
 }
+
+#if BUILDFLAG(IS_MAC)
+void TitleBarAutoHide::UpdatePanel() {
+  if (!panel_ || !widget_) {
+    return;
+  }
+  ui::Layer* layer = panel_->layer();
+  if (!IsEnabled()) {
+    // The sidebar went back to the left, the toolbar shows, or the window
+    // is fullscreen: the WindowFrame shows the traffic lights again.
+    reveal_timer_.Stop();
+    poll_timer_.Stop();
+    revealed_ = false;
+    layer->GetAnimator()->AbortAllAnimations();
+    panel_->SetVisible(false);
+    if (hid_caption_buttons_) {
+      hid_caption_buttons_ = false;
+      if (WindowFrame* frame = WindowFrame::FromRegion(region_)) {
+        frame->ResetCaptionButtonsOpacity();
+      }
+    }
+    return;
+  }
+  // From the window's top left corner to as far past the traffic lights as
+  // they're in from it.
+  const gfx::Rect buttons = GetCaptionButtonsBounds(widget_);
+  if (!buttons.IsEmpty()) {
+    gfx::Point origin;
+    views::View::ConvertPointToWidget(browser_view_, &origin);
+    const gfx::Rect visual(
+        0, 0, std::max(0, buttons.right() + buttons.x() - origin.x()),
+        std::max(0, buttons.bottom() + buttons.y() - origin.y()));
+    panel_->SetBoundsRect(browser_view_->GetMirroredRect(visual));
+  }
+  panel_->SetVisible(revealed_);
+  if (!revealed_ && !layer->GetAnimator()->is_animating()) {
+    layer->SetOpacity(0.f);
+    hid_caption_buttons_ = true;
+    SetCaptionButtonsOpacity(widget_, 0.f);
+  }
+}
+#endif
 
 void TitleBarAutoHide::UpdateFrame() {
   if (!widget_) {

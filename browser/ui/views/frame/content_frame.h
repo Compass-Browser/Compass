@@ -103,6 +103,21 @@ bool IsFrameTranslucent(const views::View* browser_view);
 // (see patches/); defined with the sidebar header, in //compass/browser/ui.
 bool HasToolbarInCard(const views::View* browser_view);
 
+// Whether |view|'s window shows its sidebar on the other side from the UI's
+// leading edge (the right, in left-to-right languages; prefs::kSidebarOnRight,
+// SidebarSide): its browser view is mirrored against the UI's direction.
+// Upstream's layout asks (see patches/); false outside a browser window.
+// Defined with SidebarSide, in //compass/browser/ui.
+bool IsSidebarOnOtherSide(const views::View* view);
+
+// With the sidebar on the other side, off macOS, the caption buttons are over
+// the sidebar's header at the window's top trailing corner: how far they
+// reach into it from the region's outer edge, which upstream's layout sets
+// on the region (see patches/) instead of its leading caption button width,
+// and which the header keeps its top row clear of. Defined with SidebarSide.
+void SetSidebarTrailingCaptionWidth(views::View* region, int width);
+int GetSidebarTrailingCaptionWidth(const views::View* region);
+
 // The toolbar's extra leading inset as the card's top: room for the caption
 // buttons beside it (macOS, the sidebar collapsed). Upstream's layout sets
 // it and the toolbar's adds it to its margin (see patches/); defined with

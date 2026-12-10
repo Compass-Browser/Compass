@@ -96,6 +96,8 @@ source_set("ui") {
     "views/frame/frame_width.h",
     "views/frame/load_bar.cc",
     "views/frame/load_bar.h",
+    "views/frame/sidebar_side.cc",
+    "views/frame/sidebar_side.h",
     "views/frame/space_fade.cc",
     "views/frame/space_fade.h",
     "views/frame/window_frame.cc",
@@ -523,6 +525,12 @@ source_set("ui") {
       "views/tab_switcher/switcher_keys_aura.cc",
     ]
   }
+  if (is_mac || is_win) {
+    sources += [
+      "views/frame/title_bar_auto_hide.cc",
+      "views/frame/title_bar_auto_hide.h",
+    ]
+  }
   if (is_mac) {
     sources += [
       "arc_import/arc_importer_mac.mm",
@@ -545,8 +553,6 @@ source_set("ui") {
     sources += [
       "arc_import/arc_importer_win.cc",
       "browser_import/app_icon_win.cc",
-      "views/frame/title_bar_auto_hide_win.cc",
-      "views/frame/title_bar_auto_hide_win.h",
       "views/frame/window_frame_win.cc",
     ]
     libs = [ "dwmapi.lib" ]

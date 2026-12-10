@@ -240,6 +240,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
       override;
 
  private:
+  // Where the caption buttons start over the header (with the sidebar on
+  // the right, off macOS; GetSidebarTrailingCaptionWidth()), in its
+  // coordinates; the int's maximum where there are none.
+  int GetTrailingCaptionX() const;
+
   class DownloadProgress;
   class ProgressRing;
 

@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/views/side_panel/side_panel_resize_area.cc b/chrome/browser/ui/views/side_panel/side_panel_resize_area.cc
+index bb32b3f6b8acf4af9bb02a9910ba2fa22be3036c..79b4154f668a20bd60e744d4b5c6629c538a5922 100644
+--- a/chrome/browser/ui/views/side_panel/side_panel_resize_area.cc
++++ b/chrome/browser/ui/views/side_panel/side_panel_resize_area.cc
+@@ -77,14 +77,17 @@ void SidePanelResizeArea::OnMouseReleased(const ui::MouseEvent& event) {
+ 
+ bool SidePanelResizeArea::OnKeyPressed(const ui::KeyEvent& event) {
+   const int resize_increment = 50;
++  // Compass: by the direction this view is laid out in (as
++  // views::ResizeArea, patch), which compass::SidebarSide mirrors for a
++  // sidebar on the right, with the panel on the window's left.
+   if (event.key_code() == ui::VKEY_LEFT) {
+     side_panel_->OnResize(
+-        base::i18n::IsRTL() ? resize_increment : -resize_increment, true);
++        GetMirrored() ? resize_increment : -resize_increment, true);
+     side_panel_->SetKeyboardResized(true);
+     return true;
+   } else if (event.key_code() == ui::VKEY_RIGHT) {
+     side_panel_->OnResize(
+-        base::i18n::IsRTL() ? -resize_increment : resize_increment, true);
++        GetMirrored() ? -resize_increment : resize_increment, true);
+     side_panel_->SetKeyboardResized(true);
+     return true;
+   }

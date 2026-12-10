@@ -111,6 +111,11 @@ class CompassSidebarView : public views::WebView, public ProfileObserver {
   // left without one.
   void TakePageFrom(CompassSidebarView& other);
 
+  // Leaves the edge of the page by the region's resize area out of its hit
+  // test again (Aura), after the sidebar changed sides (SidebarSide). No-op
+  // elsewhere.
+  void UpdateResizeEdge();
+
   // ProfileObserver:
   void OnProfileWillBeDestroyed(Profile* profile) override;
 

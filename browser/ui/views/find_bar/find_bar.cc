@@ -471,7 +471,9 @@ void FindBar::UpdateBounds() {
   // The bar's edge kMargin inside the page's; the view is larger by its
   // shadow's room.
   const int width = std::min(kWidth, card.width());
-  const int x = base::i18n::IsRTL()
+  // Over the card's top right (left in RTL): in a mirrored browser view
+  // (the sidebar on the right, SidebarSide), that's its leading corner.
+  const int x = parent()->GetMirrored()
                     ? card.x() + kMargin - kShadowRoom
                     : card.right() - kMargin + kShadowRoom - width;
   SetBoundsRect(

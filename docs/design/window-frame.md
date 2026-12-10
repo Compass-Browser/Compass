@@ -278,7 +278,8 @@ isn't fixed yet.
 
 ## Auto-hiding the title bar
 
-Windows only: General › Appearance › "Auto-hide the title bar"
+Windows, and macOS with the sidebar on the right (see below): General ›
+Appearance › "Auto-hide the title bar"
 (`compass.window.auto_hide_title_bar`, profile pref, off). With it on, the
 card goes up to the frame's top edge (8 DIP), with no strip under the
 caption buttons, and the buttons hide. Pointing at the window's top edge
@@ -291,7 +292,7 @@ out once the pointer has been away from them and the edge for about 450 ms
 (polled every 150 ms, since the pointer can leave the window without an
 event). Not in fullscreen, where upstream hides them anyway.
 
-- `compass::TitleBarAutoHide` (`title_bar_auto_hide_win.{h,cc}`), owned by
+- `compass::TitleBarAutoHide` (`title_bar_auto_hide.{h,cc}`), owned by
   the `WindowFrame`: follows the pref, watches the window's mouse moves with
   a `views::EventMonitor` (non-client moves included), finds upstream's
   `BrowserCaptionButtonContainer` as the close button's parent, gives it the
@@ -335,6 +336,74 @@ A wide toast shrinks to fit the card, as upstream's fits the window.
   window it gets an empty rect and places the toast as before. The
   controller and its anchors are upstream's.
 
+## Sidebar on the right
+
+General › Appearance › "Sidebar position: Left / Right"
+(`compass.sidebar.on_right`, `prefs::kSidebarOnRight`, off; #25). On the
+right, the sidebar, its collapse and expand animation, its resize handle and
+its hover edge are at the window's right edge, the card is on its left, and
+the side panel (the AI chat, extensions' panels) moves to the window's left,
+so the two never share a side. It changes at once, in every window.
+
+- **How.** `SidebarSide` (`browser/ui/views/frame/sidebar_side.{h,cc}`,
+  owned by the `WindowFrame`) mirrors the browser view as a right-to-left
+  UI would (`View::SetMirrored()`), but only where its children go: their
+  own contents aren't mirrored, so the sidebar's page, the toolbar, the
+  pages and every label read as always. Upstream's layout works in leading
+  and trailing terms, so it then puts the region at the right, insets the
+  card from its left, and runs the animations, clips, corners and outlines
+  on the mirrored side with no changes. The region and the side panel are
+  mirrored too (their resize handles go to the side facing the page), and
+  so are their `ResizeArea`s, which turn a drag into a width by their own
+  `GetMirrored()` instead of the UI's direction (patch to
+  `ui/views/controls/resize_area.cc`; the region's and the side panel's
+  keyboard resizing likewise, patches). Mirroring changes no child's
+  bounds, so `SidebarSide` nudges each child once to have views place their
+  layers and native views (the pages) again.
+- The pref means "the other side from the UI's leading edge": the browser
+  view is mirrored when it differs from the UI's direction
+  (`IsSidebarOnOtherSide()`, `content_frame.h`), so right-to-left languages
+  keep their default.
+- **Header.** The region mirrored and the header not, the header's
+  outsets swap sides in the region's terms (patch to
+  `vertical_tab_strip_region_view.cc`), so it still lines up with the
+  page's rows.
+- **Caption buttons, macOS.** The traffic lights stay at the window's top
+  left, now over the card, as Windows' buttons are with the sidebar on the
+  left: the layout's params swap the leading and trailing exclusions (patch
+  to `browser_view_layout_delegate_impl.cc`), so the card starts below them
+  and the frame runs across its top like a title bar, and the header leaves
+  them no room. They don't fade as the sidebar collapses. Not in fullscreen
+  (no buttons there), nor with the toolbar as the card's top, which holds
+  them at its start.
+- **Auto-hide, macOS.** "Auto-hide the title bar" applies here too (the
+  row shows only with the sidebar on the right): the layout delegate drops
+  the traffic lights' exclusion (patch), so the card goes up to the top,
+  and `TitleBarAutoHide` hides them, revealing them as on Windows on its
+  own panel (a view in the browser view, under them; AppKit draws them over
+  the window's views) and fading them with `FadeCaptionButtons()`. While it
+  has them hidden, the `WindowFrame` leaves their opacity alone, and sets it
+  again after (`ResetCaptionButtonsOpacity()`).
+- **Collapse icon.** Upstream's controller picks the button's open or close
+  icon by the locale's direction; it follows the sidebar's side instead
+  (patch to `vertical_tab_strip_state_controller_impl.cc`).
+- **Caption buttons, Windows and Linux.** They stay at the window's top
+  right, now over the sidebar. The layout's params swap the leading and
+  trailing exclusions (patch to `browser_view_layout_delegate_impl.cc`), so
+  the card no longer starts below them, and the layout gives their width to
+  the region as `SetSidebarTrailingCaptionWidth()` instead of upstream's
+  leading caption width (patch); the header ends its top row (back,
+  forward, reload) before them, or wraps it under them.
+- **Popups.** Bubbles that open from the sidebar toward the page open
+  leftward (`GetArrowTowardPage()`): hover cards, the site information and
+  site actions popups, the sidebar's bubbles (`ShowCompassBubble()`), and
+  toolbar bubbles anchored in the header. The find bar stays over the
+  card's top right. On Windows and Linux the sidebar page leaves its left
+  edge to the resize handle (`CompassSidebarView::UpdateResizeEdge()`).
+- **Settings.** `generalPaneSidebarPosition` in the General pane, a popup
+  with Left and Right (`onSidebarPositionChange_()`), and the settings
+  catalog entry for the AI's `set_setting`.
+
 ## Tests
 
 Browser tests: `FrameWidth` (each width, none included: the card's insets and
@@ -352,7 +421,13 @@ above the card, gone after the load),
 `CompassSidebarMotionBrowserTest.SlidesOutWithoutMovingDown` (steps the
 close: the page keeps its y and size), `CollapsesAndResizes` (collapsed
 width, the sidebar hidden and shown again), `ResizeStopsAtTheMinimum`,
-`DoubleClickResetsTheWidth`. Header tests:
+`DoubleClickResetsTheWidth`, `SidebarOnTheRight` (the sidebar at the
+right edge and the card on its left, expanded and collapsed; the handle at
+the sidebar's left edge, a drag left widening it; the side panel mirrored;
+the traffic lights over the card on macOS, the header's caption room
+elsewhere; all back on the left), `AutoHidesTrafficLights` (macOS: only
+with the sidebar on the right; the card at the top, the lights hidden and
+shown). Header tests:
 `RowLinesUpWithTrafficLights` (the row's center and the reported title bar
 height); collapsed, no
 controls or content setting icons are drawn; a bubble anchored to an
@@ -381,6 +456,9 @@ ToastIsALightPillWithTheWindowsText`.
   real pointer moves).
 - Right to left layouts aren't mirrored (the inset is on the right; toasts
   stay on the right too).
+- Sidebar on the right: not checked by hand on Windows or Linux yet, nor in
+  split view or with the toolbar shown; menus the sidebar's page draws
+  itself open where the page puts them.
 - A toast already showing doesn't move when the find bar opens or closes
   under it, only on the next toast or window resize.
 - Toasts now sit wholly over the page, not across its top edge as

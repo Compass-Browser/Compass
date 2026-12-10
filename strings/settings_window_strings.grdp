@@ -178,11 +178,14 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_APPEARANCE" desc="Title of the General pane's group of appearance settings.">
     Appearance
   </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR" desc="Windows setting: hide the strip with the window's minimize, maximize and close buttons above the page until the pointer reaches the window's top edge.">
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR" desc="Windows setting (also macOS with the sidebar on the right): hide the strip with the window's buttons above the page until the pointer reaches the window's top edge.">
     Auto-hide the title bar
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL" desc="Explains the auto-hide title bar setting.">
     The page goes up to the top of the window. Point at the top edge to show the minimize, maximize and close buttons.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL_MAC" desc="macOS: explains the auto-hide title bar setting, shown with the sidebar on the window's right, where the window's close, minimize and full-screen buttons are over the page.">
+    The page goes up to the top of the window. Point at the top edge to show the window buttons.
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_CENTERING" desc="Setting in General › Appearance: a menu choosing what the command bar (the search box that opens over the page, as in Arc) is centered on.">
     Center the command bar on
@@ -222,6 +225,18 @@
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_THICK" desc="Option of the 'Page frame' menu: a wider border around the page.">
     Thick
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION" desc="Setting in General › Appearance: a popup choosing which side of the window the sidebar (the vertical list of tabs, with the address field and spaces) is on.">
+    Sidebar position
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_DETAIL" desc="Explains the 'Sidebar position' setting: the side panel (the AI chat, extensions' panels) goes to the other side.">
+    Panels such as the AI chat open on the other side.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_LEFT" desc="Choice in the 'Sidebar position' popup: the sidebar on the window's left.">
+    Left
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_RIGHT" desc="Choice in the 'Sidebar position' popup: the sidebar on the window's right.">
+    Right
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR" desc="Setting in General › Appearance: a switch that shows the classic browser toolbar (back, forward, reload, the address field, extensions, the menu) in a bar across the top of the window, beside the sidebar, instead of in the sidebar.">
     Show the toolbar

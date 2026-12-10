@@ -90,6 +90,12 @@ inline constexpr char kBrowserShortcutsFirst[] =
 inline constexpr char kToolbarActionsInSiteInfo[] =
     "compass.sidebar.toolbar_actions_in_site_info";
 
+// Whether the sidebar is on the window's right instead of its left (#25;
+// docs/design/window-frame.md, "Sidebar on the right"): the other side from
+// the UI's leading edge, so the right in left-to-right languages. The page's
+// card, the side panel and the macOS caption buttons go with it. Default off.
+inline constexpr char kSidebarOnRight[] = "compass.sidebar.on_right";
+
 // Whether the window keeps upstream's toolbar (back, forward, reload, the
 // address field, extensions, the app menu) across the top beside the
 // sidebar, instead of the sidebar header holding them under the pill

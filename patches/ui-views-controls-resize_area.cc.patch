@@ -1,0 +1,24 @@
+diff --git a/ui/views/controls/resize_area.cc b/ui/views/controls/resize_area.cc
+index c8f514d22de75e2ad4426bc5fe72d4c1ffc542f3..35be5ada11059a8d067956602434cf8a3dc234b9 100644
+--- a/ui/views/controls/resize_area.cc
++++ b/ui/views/controls/resize_area.cc
+@@ -4,7 +4,6 @@
+ 
+ #include "ui/views/controls/resize_area.h"
+ 
+-#include "base/i18n/rtl.h"
+ #include "ui/accessibility/ax_enums.mojom.h"
+ #include "ui/base/cursor/cursor.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+@@ -80,7 +79,10 @@ void ResizeArea::ReportResizeAmount(int resize_amount, bool last_update) {
+   resize_amount =
+       (axis_ == Axis::kHorizontal ? point.x() : point.y()) - initial_position_;
+   is_resizing_ = !last_update;
+-  delegate_->OnResize((axis_ == Axis::kHorizontal && base::i18n::IsRTL())
++  // Compass: by the direction this view is laid out in, which is the UI's
++  // unless set (compass::SidebarSide mirrors the sidebar's and the side
++  // panel's for a sidebar on the right).
++  delegate_->OnResize((axis_ == Axis::kHorizontal && GetMirrored())
+                           ? -resize_amount
+                           : resize_amount,
+                       last_update);

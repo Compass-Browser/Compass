@@ -1,0 +1,48 @@
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
+index 301e617b1026cc44a46ec76e820c635db39bdf91..f44395d4a81b397474f2421fb2dbeb11777e0fb8 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.cc
+@@ -4,6 +4,11 @@
+ 
+ #include "chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.h"
+ 
++#include "compass/browser/ui/views/frame/content_frame.h"
++#include "compass/browser/ui/views/frame/window_frame.h"
++
++#include <utility>
++
+ #include "base/callback_list.h"
+ #include "base/feature_list.h"
+ #include "build/build_config.h"
+@@ -114,8 +119,30 @@ BrowserLayoutParams BrowserViewLayoutDelegateImpl::GetBrowserLayoutParams(
+       use_browser_bounds = false;
+     }
+ #endif
+-    return params.InLocalCoordinates(
++    auto local = params.InLocalCoordinates(
+         use_browser_bounds ? browser_bounds : params.visual_client_area);
++    // Compass: with the sidebar on the other side, the browser view is
++    // mirrored, and the caption buttons, which stay at their corner of the
++    // window, are on its other side: Windows' and Linux's over the sidebar,
++    // whose header leaves them room, macOS's over the card, which starts
++    // below them. On macOS, not in fullscreen (no buttons, but the exclusion
++    // keeps its height) nor with the toolbar as the card's top, which holds
++    // them at its start.
++    if (compass::IsSidebarOnOtherSide(&browser_view_.get())
++#if BUILDFLAG(IS_MAC)
++        && !browser_view_->IsFullscreen() &&
++        !compass::HasToolbarInCard(&browser_view_.get())
++#endif
++    ) {
++      std::swap(local.leading_exclusion, local.trailing_exclusion);
++#if BUILDFLAG(IS_MAC)
++      // Auto-hidden, they show over the card, which goes up to the top.
++      if (compass::IsTitleBarAutoHidden(&browser_view_.get())) {
++        local.trailing_exclusion = BrowserLayoutExclusionArea();
++      }
++#endif
++    }
++    return local;
+   }
+ 
+   return BrowserLayoutParams();

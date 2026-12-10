@@ -189,7 +189,9 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
     save each file".
   - Appearance: font size (upstream's five sizes) and page zoom (upstream's
     levels); "Page frame" (`compass.window.frame_width`; window-frame.md,
-    "Frame width"); "Extensions and downloads in site info"
+    "Frame width"); "Sidebar position", Left or Right
+    (`compass.sidebar.on_right`; window-frame.md, "Sidebar on the right");
+    "Extensions and downloads in site info"
     (`compass.sidebar.toolbar_actions_in_site_info`; command-bar.md,
     "Toolbar actions in site info").
   - Fonts: standard, serif, sans-serif and fixed-width (the system's font

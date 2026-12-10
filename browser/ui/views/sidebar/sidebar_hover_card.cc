@@ -14,6 +14,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/ui/live_folders/live_folder_service.h"
 #include "compass/common/compass_url.h"
+#include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "compass/browser/ui/views/sidebar/tab_preview_view.h"
 #include "chrome/browser/ui/tabs/tab_data.h"
 #include "chrome/browser/ui/ui_features.h"
@@ -66,7 +67,8 @@ class SidebarHoverCardTarget : public views::View,
   bool IsValidHoverCardTarget() const override { return true; }
   views::BubbleAnchor GetAnchor() override { return views::BubbleAnchor(this); }
   views::BubbleBorder::Arrow GetAnchorPosition() const override {
-    return views::BubbleBorder::Arrow::LEFT_TOP;
+    // Beside the sidebar, over the page.
+    return GetArrowTowardPage(this, views::BubbleBorder::Arrow::LEFT_TOP);
   }
 
  private:

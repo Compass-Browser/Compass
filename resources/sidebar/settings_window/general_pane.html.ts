@@ -7,8 +7,8 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
-import {IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {IS_MAC, IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
   // clang-format off
@@ -372,6 +372,29 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
           </option>`)}
       </select>
     </div>
+    <div class="row control-row" data-row="sidebarPosition">
+      <span class="tile" data-color="slate">
+        <compass-settings-icon name="sidebar"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneSidebarPosition')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneSidebarPositionDetail')}
+        </span>
+      </span>
+      <select class="popup" aria-label="${i18n('generalPaneSidebarPosition')}"
+          ?disabled="${this.isEnforced_(PREF_SIDEBAR_ON_RIGHT)}"
+          @change="${this.onSidebarPositionChange_}">
+        <option value="left"
+            ?selected="${!this.getBool_(PREF_SIDEBAR_ON_RIGHT)}">
+          ${i18n('generalPaneSidebarPositionLeft')}
+        </option>
+        <option value="right"
+            ?selected="${this.getBool_(PREF_SIDEBAR_ON_RIGHT)}">
+          ${i18n('generalPaneSidebarPositionRight')}
+        </option>
+      </select>
+    </div>
     <label class="row control-row" data-row="showToolbar">
       <span class="tile" data-color="slate">
         <compass-settings-icon name="titlebar"></compass-settings-icon>
@@ -405,7 +428,7 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
               this.getBool_(PREF_SHOW_TOOLBAR)}"
           @change="${this.onSwitchChange_}">
     </label>
-    ${IS_WINDOWS ? html`
+    ${IS_WINDOWS || (IS_MAC && this.getBool_(PREF_SIDEBAR_ON_RIGHT)) ? html`
     <label class="row control-row" data-row="autoHideTitleBar">
       <span class="tile" data-color="slate">
         <compass-settings-icon name="titlebar"></compass-settings-icon>

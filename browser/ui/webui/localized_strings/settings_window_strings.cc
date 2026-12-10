@@ -100,8 +100,13 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
       {"generalPaneAppearance", IDS_COMPASS_SETTINGS_WINDOW_GENERAL_APPEARANCE},
       {"generalPaneAutoHideTitleBar",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR},
+#if BUILDFLAG(IS_MAC)
+      {"generalPaneAutoHideTitleBarDetail",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL_MAC},
+#else
       {"generalPaneAutoHideTitleBarDetail",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL},
+#endif
       {"generalPaneBrowser", IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BROWSER},
       {"generalPaneCommandBarCentering",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_CENTERING},
@@ -115,6 +120,14 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT},
       {"generalPaneCommandBarCompactDetail",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMMAND_BAR_COMPACT_DETAIL},
+      {"generalPaneSidebarPosition",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION},
+      {"generalPaneSidebarPositionDetail",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_DETAIL},
+      {"generalPaneSidebarPositionLeft",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_LEFT},
+      {"generalPaneSidebarPositionRight",
+       IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION_RIGHT},
       {"generalPaneShowToolbar",
        IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_TOOLBAR},
       {"generalPaneShowToolbarDetail",

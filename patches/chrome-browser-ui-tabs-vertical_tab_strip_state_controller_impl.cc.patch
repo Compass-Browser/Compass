@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-index 4eb92203f69338bab1a918655d530660cc3117f3..903ba5dffdadeeed19b58c37f3b72bf1386f7df9 100644
+index 4eb92203f69338bab1a918655d530660cc3117f3..f3bda0daf2cc3f2f85d2ebcfbf2ca891e2b353ef 100644
 --- a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
 +++ b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-@@ -57,6 +57,10 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+@@ -29,6 +29,7 @@
+ #include "chrome/browser/ui/views/interaction/browser_elements_views.h"
+ #include "chrome/common/pref_names.h"
+ #include "chrome/grit/generated_resources.h"
++#include "compass/browser/prefs/compass_prefs.h"
+ #include "components/feature_engagement/public/feature_constants.h"
+ #include "components/prefs/pref_notifier_impl.h"
+ #include "components/prefs/pref_service.h"
+@@ -57,6 +58,10 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
        browser_window_(browser_window) {
    pref_change_registrar_.Init(pref_service_);
  
@@ -13,7 +21,24 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..903ba5dffdadeeed19b58c37f3b72bf1
    is_vertical_tabs_enabled_ =
        pref_service_->GetBoolean(prefs::kVerticalTabsEnabled);
  
-@@ -165,6 +169,10 @@ bool VerticalTabStripStateControllerImpl::ShouldDisplayVerticalTabs() const {
+@@ -74,6 +79,16 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+           &VerticalTabStripStateControllerImpl::OnExpandOnHoverEnabledChanged,
+           base::Unretained(this)));
+ 
++  // Compass: the collapse button's icon points toward the sidebar's side.
++  // (Not registered in some upstream unit tests' prefs.)
++  if (pref_service_->FindPreference(compass::prefs::kSidebarOnRight)) {
++    pref_change_registrar_.Add(
++        compass::prefs::kSidebarOnRight,
++        base::BindRepeating(
++            &VerticalTabStripStateControllerImpl::UpdateCollapseActionItem,
++            base::Unretained(this)));
++  }
++
+   if (restored_state_collapsed.has_value()) {
+     SetCollapsed(restored_state_collapsed.value());
+   }
+@@ -165,6 +180,10 @@ bool VerticalTabStripStateControllerImpl::ShouldDisplayVerticalTabs() const {
  }
  
  void VerticalTabStripStateControllerImpl::SetVerticalTabsEnabled(bool enabled) {
@@ -24,7 +49,7 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..903ba5dffdadeeed19b58c37f3b72bf1
    // If the user already has a pending mode switch, but tries to change tab
    // strip mode again, ensure the toast is displayed.
    if (enable_state_lock_count_ > 0 && enabled != is_vertical_tabs_enabled_ &&
-@@ -260,6 +268,17 @@ void VerticalTabStripStateControllerImpl::NotifyCollapseChanged() {
+@@ -260,6 +279,17 @@ void VerticalTabStripStateControllerImpl::NotifyCollapseChanged() {
  void VerticalTabStripStateControllerImpl::OnModeChanged() {
    const bool new_enabled =
        pref_service_->GetBoolean(prefs::kVerticalTabsEnabled);
@@ -42,3 +67,19 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..903ba5dffdadeeed19b58c37f3b72bf1
    if (new_enabled &&
        !pref_service_->GetBoolean(prefs::kVerticalTabsEnabledFirstTime)) {
      base::RecordAction(
+@@ -346,7 +376,14 @@ void VerticalTabStripStateControllerImpl::UpdateCollapseActionItem() {
+   const bool is_collapsed =
+       GetCollapseState() != VerticalTabStripCollapseState::kExpanded;
+ 
+-  const gfx::VectorIcon& icon = (is_collapsed == base::i18n::IsRTL())
++  // Compass: the sidebar is at the window's right in RTL, or on the other
++  // side (compass::SidebarSide mirrors the browser view).
++  const PrefService::Preference* on_other_side =
++      pref_service_->FindPreference(compass::prefs::kSidebarOnRight);
++  const bool sidebar_on_right =
++      base::i18n::IsRTL() !=
++      (on_other_side && on_other_side->GetValue()->GetBool());
++  const gfx::VectorIcon& icon = (is_collapsed == sidebar_on_right)
+                                     ? features::IsRoundedIconsEnabled()
+                                           ? views::kMenuOpenIcon
+                                           : views::kMenuOpenOldIcon

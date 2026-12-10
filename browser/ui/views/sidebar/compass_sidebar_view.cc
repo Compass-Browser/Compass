@@ -180,9 +180,17 @@ void LeaveTrailingEdgeToResizeArea(views::WebView* web_view) {
     return;
   }
   auto targeter = std::make_unique<aura::WindowTargeter>();
-  // Insets shrink the rect. The window's bounds aren't mirrored: in RTL the
-  // trailing edge is its left.
-  targeter->SetInsets(base::i18n::IsRTL()
+  // Insets shrink the rect. The window's bounds aren't mirrored: where the
+  // region is (in RTL, or with the sidebar on the other side, SidebarSide)
+  // the resize area is at its left.
+  bool mirrored = base::i18n::IsRTL();
+  for (views::View* view = web_view; view; view = view->parent()) {
+    if (views::IsViewClass<VerticalTabStripRegionView>(view)) {
+      mirrored = view->GetMirrored();
+      break;
+    }
+  }
+  targeter->SetInsets(mirrored
                           ? gfx::Insets::TLBR(0, kSidebarResizeAreaWidth, 0, 0)
                           : gfx::Insets::TLBR(0, 0, 0, kSidebarResizeAreaWidth));
   window->SetEventTargeter(std::move(targeter));
@@ -232,6 +240,14 @@ CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
                        }
                      },
                      browser->GetWeakPtr()));
+}
+
+void CompassSidebarView::UpdateResizeEdge() {
+#if defined(USE_AURA)
+  if (holder()->native_view()) {
+    LeaveTrailingEdgeToResizeArea(this);
+  }
+#endif
 }
 
 CompassSidebarView::~CompassSidebarView() {

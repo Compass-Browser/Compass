@@ -33,6 +33,7 @@
 #include "compass/browser/ui/easels/easel_capture.h"
 #include "compass/browser/ui/send_tab/send_to_devices.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/site_actions/site_actions_page_info.h"
 #include "compass/browser/window_sync/space_service.h"
@@ -731,7 +732,7 @@ std::unique_ptr<SiteActionsBubble> ShowSiteActionsBubble(
   constexpr int kBubbleWidth = 320;
   auto bubble = std::make_unique<SiteActionsBubble>();
   bubble->delegate = std::make_unique<views::BubbleDialogDelegate>(
-      anchor, views::BubbleBorder::TOP_LEFT);
+      anchor, GetArrowTowardPage(anchor, views::BubbleBorder::TOP_LEFT));
   views::BubbleDialogDelegate* delegate = bubble->delegate.get();
   delegate->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
   delegate->SetShowCloseButton(false);

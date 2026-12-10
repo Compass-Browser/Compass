@@ -19,16 +19,18 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/frame_width.h"
 #include "compass/browser/ui/views/frame/load_bar.h"
+#include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "compass/browser/ui/views/frame/space_fade.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "ui/base/class_property.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/non_client_view.h"
 
-#if BUILDFLAG(IS_WIN)
-#include "compass/browser/ui/views/frame/title_bar_auto_hide_win.h"
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
 #endif
 
 DEFINE_UI_CLASS_PROPERTY_TYPE(compass::WindowFrame*)
@@ -96,7 +98,13 @@ WindowFrame::WindowFrame(views::View* region, BrowserWindowInterface* browser)
       region, browser,
       base::BindRepeating(&WindowFrame::RelayoutCaptionButtons,
                           base::Unretained(this)));
-#if BUILDFLAG(IS_WIN)
+  // The caption buttons stay visible with the sidebar on the other side
+  // (macOS).
+  sidebar_side_ = std::make_unique<SidebarSide>(
+      region, browser,
+      base::BindRepeating(&WindowFrame::RelayoutCaptionButtons,
+                          base::Unretained(this)));
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   title_bar_auto_hide_ = std::make_unique<TitleBarAutoHide>(region, browser);
 #endif
   region_observation_.Observe(region);
@@ -130,6 +138,11 @@ void WindowFrame::RelayoutCaptionButtons() {
   compass::RelayoutCaptionButtons(widget);
 }
 
+void WindowFrame::ResetCaptionButtonsOpacity() {
+  caption_buttons_opacity_ = -1.f;
+  UpdateCaptionButtons();
+}
+
 void WindowFrame::UpdateCaptionButtons() {
   views::Widget* widget = region_ ? region_->GetWidget() : nullptr;
   if (!widget) {
@@ -144,6 +157,8 @@ void WindowFrame::UpdateCaptionButtons() {
       InvalidateCaptionButtons(widget->non_client_view()->frame_view());
     }
   }
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   if (title_bar_auto_hide_) {
     title_bar_auto_hide_->UpdateContainer();
   }
@@ -151,8 +166,11 @@ void WindowFrame::UpdateCaptionButtons() {
   // The region is laid out this narrow only collapsed and not shown on hover
   // (empty, it's yet to be laid out). In between, it's opening or closing.
   float opacity = 1.f;
+  // With the sidebar on the other side, they're over the card's top instead
+  // (BrowserViewLayoutDelegateImpl::GetBrowserLayoutParams(), patch).
   if (region_->GetVisible() && region_->width() > 0 &&
-      !widget->IsFullscreen() && !HasToolbarInCard(region_->parent())) {
+      !widget->IsFullscreen() && !HasToolbarInCard(region_->parent()) &&
+      !IsSidebarOnOtherSide(region_)) {
     const tabs::VerticalTabStripStateController* controller =
         tabs::VerticalTabStripStateController::From(browser_);
     const int range =
@@ -172,6 +190,14 @@ void WindowFrame::UpdateCaptionButtons() {
     SetCaptionButtonsShift(widget, shift);
     region_->parent()->InvalidateLayout();
   }
+#if BUILDFLAG(IS_MAC)
+  // Auto-hidden, they're the auto-hide's to show; set again once they
+  // aren't.
+  if (title_bar_auto_hide_ && title_bar_auto_hide_->IsEnabled()) {
+    caption_buttons_opacity_ = -1.f;
+    return;
+  }
+#endif
   if (opacity == caption_buttons_opacity_) {
     return;
   }
@@ -188,7 +214,7 @@ bool HasWindowFrame(views::View* browser_view) {
   });
 }
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 TitleBarAutoHide *GetTitleBarAutoHide(const views::View *browser_view) {
   if (!browser_view) {
     return nullptr;
@@ -230,7 +256,7 @@ std::optional<gfx::Size> GetCompactCaptionButtonSize(
 }
 
 bool IsTitleBarAutoHidden(const views::View *browser_view) {
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
   return auto_hide && auto_hide->IsEnabled();
 #else
@@ -239,7 +265,7 @@ bool IsTitleBarAutoHidden(const views::View *browser_view) {
 }
 
 bool AreCaptionButtonsShown(const views::View *browser_view) {
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
   return !auto_hide || auto_hide->AreCaptionButtonsShown();
 #else
@@ -278,6 +304,12 @@ bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point) {
 #if !BUILDFLAG(IS_MAC)
 void SetCaptionButtonsOpacity(views::Widget* widget, float opacity) {}
 void SetCaptionButtonsShift(views::Widget* widget, int shift) {}
+void FadeCaptionButtons(views::Widget* widget,
+                        float opacity,
+                        base::TimeDelta duration) {}
+gfx::Rect GetCaptionButtonsBounds(views::Widget* widget) {
+  return gfx::Rect();
+}
 void RelayoutCaptionButtons(views::Widget* widget) {}
 int GetSystemCaptionButtonsInset() {
   return 0;

@@ -10,6 +10,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/time/time.h"
 #include "build/build_config.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/view.h"
@@ -29,6 +30,7 @@ class Widget;
 namespace compass {
 
 class FrameWidth;
+class SidebarSide;
 class SpaceFade;
 class TitleBarAutoHide;
 
@@ -57,9 +59,9 @@ class WindowFrame : public views::ViewObserver {
     return caption_buttons_hidden_;
   }
 
-  // Windows: the caption buttons' auto-hiding (null elsewhere).
+  // Windows, and macOS: the caption buttons' auto-hiding (null elsewhere).
   TitleBarAutoHide *title_bar_auto_hide() {
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
     return title_bar_auto_hide_.get();
 #else
     return nullptr;
@@ -84,6 +86,9 @@ class WindowFrame : public views::ViewObserver {
   // GetCaptionButtonsShift()): after the toolbar shows or hides, which
   // changes both and which the system doesn't notice.
   void RelayoutCaptionButtons();
+  // Sets the caption buttons' opacity again, whatever it was last: macOS's
+  // auto-hide hid them.
+  void ResetCaptionButtonsOpacity();
 
  private:
 
@@ -93,14 +98,17 @@ class WindowFrame : public views::ViewObserver {
   std::unique_ptr<SpaceFade> space_fade_;
   // Follows the frame's width ("Page frame").
   std::unique_ptr<FrameWidth> frame_width_;
-#if BUILDFLAG(IS_WIN)
+  // Follows the sidebar's side ("Sidebar position").
+  std::unique_ptr<SidebarSide> sidebar_side_;
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
   // Hides the caption buttons until the pointer is at the top edge, with the
-  // setting on.
+  // setting on (macOS: with the sidebar on the right).
   std::unique_ptr<TitleBarAutoHide> title_bar_auto_hide_;
 #endif
   bool caption_buttons_hidden_ = false;
   float caption_buttons_opacity_ = 1.f;
-  // GetCaptionButtonsShift(), as last set.
+  // GetCaptionButtonsShift(), and with the sidebar on the right, how far
+  // the sidebar is from the window's left, as last set.
   int caption_buttons_shift_ = 0;
   // Windows: the widget whose caption buttons were made to ask for their
   // size again (a profile switch brings the view to another widget). Only
@@ -133,14 +141,14 @@ inline constexpr gfx::Size kCompactCaptionButtonSize(36, 24);
 std::optional<gfx::Size> GetCompactCaptionButtonSize(
     views::View* browser_view);
 
-// Windows: whether |browser_view|'s window auto-hides its caption buttons
-// now ("Auto-hide the title bar", prefs::kAutoHideTitleBar; not in
-// fullscreen): the card goes up to the frame's top edge, with no strip
-// under the buttons, which show over its top trailing corner only while the
-// pointer is at the top (docs/design/window-frame.md, "Auto-hiding the title
-// bar"). Upstream's frame view leaves the buttons out of the layout's
-// trailing exclusion (patch). False without the frame and on other
-// platforms.
+// Windows, and macOS with the sidebar on the right: whether |browser_view|'s
+// window auto-hides its caption buttons now ("Auto-hide the title bar",
+// prefs::kAutoHideTitleBar; not in fullscreen): the card goes up to the
+// frame's top edge, with no strip under the buttons, which show over its top
+// corner only while the pointer is at the top (docs/design/window-frame.md,
+// "Auto-hiding the title bar"). Upstream's frame view (Windows) or layout
+// delegate (macOS) leaves the buttons out of the layout's exclusions
+// (patches). False without the frame and on other platforms.
 bool IsTitleBarAutoHidden(const views::View *browser_view);
 
 // Whether the caption buttons of |browser_view|'s window show: not while
@@ -156,6 +164,16 @@ bool IsOnWindowFrame(views::View* browser_view, const gfx::Point& point);
 
 // Sets |widget|'s caption buttons' opacity, hidden at 0. Only macOS has any.
 void SetCaptionButtonsOpacity(views::Widget* widget, float opacity);
+
+// Fades them to |opacity| over |duration|, shown first and hidden at the end
+// at 0 (unless faded in again meanwhile). macOS only.
+void FadeCaptionButtons(views::Widget* widget,
+                        float opacity,
+                        base::TimeDelta duration);
+
+// All of |widget|'s caption buttons, from the window's top left; empty
+// without any. macOS only.
+gfx::Rect GetCaptionButtonsBounds(views::Widget* widget);
 
 // How far right of where the system puts them |browser_view|'s caption
 // buttons go: with the toolbar as the card's top, as far from the card's

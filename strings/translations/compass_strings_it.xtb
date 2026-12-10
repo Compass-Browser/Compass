@@ -77,6 +77,7 @@
 <translation id="1330973493393228231">Usare tutto il browser</translation>
 <translation id="134002988701663217">Le chat e le richieste della barra laterale vengono inviate al server indicato sotto, anziché ad Anthropic.</translation>
 <translation id="1343827368141308736">Lascia vuoto per usare il claude che il programma di installazione di Claude Code ha messo in ~/.local/bin (o quello di Homebrew). Accedi una volta eseguendo claude in Terminale.</translation>
+<translation id="1346748346194534595">Destra</translation>
 <translation id="1350189949292903547">Aggiungi un elenco</translation>
 <translation id="135085266245378412">Il codice mostrato sull’altro dispositivo</translation>
 <translation id="1358515537560885005">I tuoi spazi, password, cronologia e altro su tutti i tuoi dispositivi, criptati su ogni dispositivo: il server non può leggerli.</translation>
@@ -100,6 +101,7 @@
 <translation id="1454223208724541445">Avvio: configurazione della crittografia…</translation>
 <translation id="1461041542809785877">Prestazioni</translation>
 <translation id="1465945898389640123">{COUNT, plural, =1 {1 pagina della cronologia} other {# pagine della cronologia}}</translation>
+<translation id="1467432559032391204">Sinistra</translation>
 <translation id="147094983782326112">Già importato, come profilo <ph name="PROFILE"/>.</translation>
 <translation id="1477413734052063341"><ph name="BROWSER"/> <ph name="VERSION"/> è più recente di Compass, quindi alcuni dati potrebbero non essere importati.</translation>
 <translation id="1480966670186491064">Verifica di Apple Intelligence in corso…</translation>
@@ -862,6 +864,7 @@
 <translation id="5007550544231393281">Aggiornamenti, password, Navigazione sicura ed estensioni.</translation>
 <translation id="500957543351625114">Installa un plug-in…</translation>
 <translation id="5011600053299182514">Non puoi eliminare l’ultimo spazio</translation>
+<translation id="5012524444537937649">Posizione della barra laterale</translation>
 <translation id="5015375696552654691">Questo dispositivo è stato rimosso dalla sincronizzazione su un altro dispositivo.</translation>
 <translation id="5016205925109358554">Serif</translation>
 <translation id="5017529052065664584">Ultimi 15 minuti</translation>
@@ -874,6 +877,7 @@
 <translation id="5039804452771397117">Consenti</translation>
 <translation id="5040262127954254034">Privacy</translation>
 <translation id="5042228492976329882">Aggiungi carta…</translation>
+<translation id="5043685924919558760">La pagina arriva fino in cima alla finestra. Porta il puntatore sul bordo superiore per mostrare i pulsanti della finestra.</translation>
 <translation id="5044650336409315939">Ancora nessuno screenshot. Vengono salvati in <ph name="FOLDER"/>.</translation>
 <translation id="5053779442470016830">Arc non è stato trovato su questo computer.</translation>
 <translation id="5054046778350227343">Nuovo Easel</translation>
@@ -1336,6 +1340,7 @@
 <translation id="7168109975831002660">Dimensione minima carattere</translation>
 <translation id="7170202440643260274">L’oggetto si trova in un altro Easel.</translation>
 <translation id="7180611975245234373">Aggiorna</translation>
+<translation id="7191279237095566522">I pannelli come la chat dell’AI si aprono sul lato opposto.</translation>
 <translation id="7195498039601481720">Compass non è il tuo browser predefinito.</translation>
 <translation id="7199775805030822672">Easel senza titolo</translation>
 <translation id="720711081406491594">Compass ha trovato un altro browser su questo computer. Importa preferiti, schede aperte, cronologia e password.</translation>
