@@ -604,6 +604,9 @@ WIN_BUILD_ARG = 'compass_win_build'
 # installer/win: Compass's installer with a window.
 WIN_INSTALLER_TARGET = 'compass_installer'
 WIN_UPDATER_ARG = 'compass_enable_win_updater'
+# installer/win/BUILD.gn: the arm64 mini_installer a universal installer
+# carries.
+WIN_ARM64_INSTALLER_ARG = 'compass_installer_arm64_mini_installer'
 
 
 def set_gn_arg(args_file: Path, name: str, value, raw: bool = False) -> None:
@@ -920,7 +923,9 @@ def _release(layout: Layout, args) -> None:
     for r in manifest['releases']:
       print('%-15s %-7s %s  chromium %s  %s' % (
           r['version'], r['channel'], r['commit'], r['chromium'],
-          ' '.join(p for p in ('mac', 'win') if r.get(p))))
+          ' '.join(p for p in ('mac', 'win', 'win-arm64')
+                   if r.get(p) or (p == 'win-arm64' and
+                                   (r.get('win') or {}).get('arm64')))))
     return
   if args.action == 'promote':
     if not args.version:
@@ -964,6 +969,12 @@ def _release(layout: Layout, args) -> None:
     # The installer with a window, next to it (build-win's .json names it).
     windowed = installer.parent / (info.get('installer') or
                                    release.win_installer_name(version))
+    # The arm64 build's mini_installer (build-win --universal).
+    arm64 = installer.parent / info['arm64'] if info.get('arm64') else None
+    if arm64 and not arm64.is_file():
+      raise CommandError('publish-win: no %s next to the installer (%s '
+                         'names it)' % (arm64.name,
+                                        installer.with_suffix('.json').name))
     tools = sparkle.ensure(layout.root) / 'bin'
     added = release.add_win_release(manifest, installer, version, chromium,
                                     args.channel,
@@ -971,7 +982,8 @@ def _release(layout: Layout, args) -> None:
                                     git_commit(layout.root),
                                     tools, win_build=build_number,
                                     windowed=windowed
-                                    if windowed.is_file() else None)
+                                    if windowed.is_file() else None,
+                                    arm64=arm64)
     feeds = release.write_feeds(manifest)
     if not args.no_upload:
       release.publish_assets(added, release.win_release_files(added),
@@ -1088,64 +1100,114 @@ def sign_win(layout: Layout, signing: tuple[str, str],
        signing[0], '--metadata', signing[1]] + files, files[0].parent)
 
 
+def prepare_win_out_dir(layout: Layout, args, cpu: str | None, version: str,
+                        number: int,
+                        signing: tuple[str, str] | None) -> Path:
+  """Sets up |cpu|'s out dir for release |version|, Windows build
+  |number|."""
+  out_dir = layout.out_dir(args.config, cpu)
+  args_file = out_dir / 'args.gn'
+  # Also when only args.gn is there (a gn gen that failed): gen keeps it.
+  if not (out_dir / 'build.ninja').exists():
+    cmd_gen(layout, argparse.Namespace(config=args.config, cpu=cpu,
+                                       force=False, skip_patches=False))
+  set_gn_arg(args_file, COMPASS_VERSION_ARG, version)
+  set_gn_arg(args_file, WIN_BUILD_ARG, number, raw=True)
+  set_gn_arg(args_file, WIN_UPDATER_ARG, 'true', raw=True)
+  set_gn_arg(args_file, WIN_SIGN_DLIB_ARG, signing[0] if signing else '')
+  set_gn_arg(args_file, WIN_SIGN_METADATA_ARG, signing[1] if signing else '')
+  return out_dir
+
+
+def remove_stale_installer_manifests(out_dir: Path,
+                                     installer_version: str) -> None:
+  # mini_installer packs every <version>.manifest in the out dir, so earlier
+  # builds' would ride along in the version folder.
+  for stale in out_dir.glob('*.*.*.*.manifest'):
+    if stale.name != installer_version + '.manifest':
+      stale.unlink()
+
+
 def build_win(layout: Layout, args) -> Path:
   """Windows: builds the installer for a release, numbered so Chromium's
   installer updates to it. Prints the file for `release publish-win`, which
-  runs where the release key is (docs/design/updates.md, "Windows")."""
+  runs where the release key is (docs/design/updates.md, "Windows").
+
+  --universal also builds arm64 (out/<Config>-arm64) first: its
+  mini_installer is published for arm64's updater, and the installer with a
+  window carries both builds and installs the one for the PC."""
   if sys.platform != 'win32' and args.cpu != 'win-x64':
     raise CommandError('build-win runs on Windows, or on a Mac with --cpu '
                        'win-x64 (docs/building.md, "Windows from a Mac")')
+  if args.universal and (sys.platform != 'win32' or args.cpu):
+    raise CommandError('build-win --universal runs on an x64 Windows '
+                       'machine, without --cpu')
   version = args.version or release.new_version()
   manifest = release.fetch_manifest()
   if any(r['version'] == version and r.get('win')
          for r in manifest['releases']):
     raise CommandError('release %s has a Windows installer already' % version)
   number = args.win_build or release.next_win_build(manifest)
-  out_dir = layout.out_dir(args.config, args.cpu)
-  args_file = out_dir / 'args.gn'
-  if not args_file.exists():
-    cmd_gen(layout, argparse.Namespace(config=args.config, cpu=args.cpu,
-                                       force=False))
-  set_gn_arg(args_file, COMPASS_VERSION_ARG, version)
-  set_gn_arg(args_file, WIN_BUILD_ARG, number, raw=True)
-  set_gn_arg(args_file, WIN_UPDATER_ARG, 'true', raw=True)
   signing = win_signing()
-  set_gn_arg(args_file, WIN_SIGN_DLIB_ARG, signing[0] if signing else '')
-  set_gn_arg(args_file, WIN_SIGN_METADATA_ARG, signing[1] if signing else '')
   if not signing:
     print('not signing: %s and %s are unset' % (WIN_SIGN_DLIB_ENV,
                                                  WIN_SIGN_METADATA_ENV))
   chromium = upstream_chromium_version(layout.src)
   installer_version = chromium.replace('.0.', '.%d.' % number, 1)
-  print('Compass %s for Windows: installer version %s' % (version,
-                                                       installer_version))
-  # mini_installer packs every <version>.manifest in the out dir, so earlier
-  # builds' would ride along in the version folder.
-  for stale in out_dir.glob('*.*.*.*.manifest'):
-    if stale.name != installer_version + '.manifest':
-      stale.unlink()
+  print('Compass %s for Windows%s: installer version %s' % (
+      version, ' (x64 and arm64)' if args.universal else '',
+      installer_version))
+  out_dir = prepare_win_out_dir(layout, args, args.cpu, version, number,
+                                signing)
+  arm64_dir = None
+  if args.universal:
+    arm64_dir = prepare_win_out_dir(layout, args, 'arm64', version, number,
+                                    signing)
+    remove_stale_installer_manifests(arm64_dir, installer_version)
+    build(layout, args.config, ['chrome', 'mini_installer'], args.jobs,
+          args.skip_patches, 'arm64')
+  # The universal installer finds arm64's mini_installer in the source tree
+  # (out/ is inside it).
+  set_gn_arg(out_dir / 'args.gn', WIN_ARM64_INSTALLER_ARG,
+             '//' + (arm64_dir / 'mini_installer.exe').relative_to(
+                 layout.src).as_posix() if arm64_dir else '')
+  remove_stale_installer_manifests(out_dir, installer_version)
   build(layout, args.config,
         ['chrome', 'mini_installer', WIN_INSTALLER_TARGET], args.jobs,
-        args.skip_patches, args.cpu)
+        # Patches are in place since the arm64 build.
+        args.skip_patches or args.universal, args.cpu)
   setup = out_dir / ('CompassSetup-%s.exe' % version)
   shutil.copyfile(out_dir / 'mini_installer.exe', setup)
+  to_sign = [setup]
+  arm64_setup = None
+  if arm64_dir:
+    arm64_setup = out_dir / release.win_arm64_setup_name(version)
+    shutil.copyfile(arm64_dir / 'mini_installer.exe', arm64_setup)
+    to_sign.append(arm64_setup)
   # The one with a window, for the website (installer/win).
   installer = out_dir / release.win_installer_name(version)
   shutil.copyfile(out_dir / (WIN_INSTALLER_TARGET + '.exe'), installer)
+  to_sign.append(installer)
   if signing:
-    sign_win(layout, signing, [setup, installer])
+    sign_win(layout, signing, to_sign)
   import json
-  setup.with_suffix('.json').write_text(json.dumps({
+  info = {
       'version': version,
       'chromium': chromium,
       'win_build': number,
       'commit': git_commit(layout.root, mark_dirty=True),
       'installer': installer.name,
-  }, indent=2) + '\n')
-  keep_symbols(lambda: symbols.archive_win(version, out_dir), manifest)
-  print('built %s and %s\npublish them from the release Mac: compass '
-        'release publish-win --installer CompassSetup-%s.exe (with its .json '
-        'and %s)' % (setup, installer, version, installer.name))
+  }
+  if arm64_setup:
+    info['arm64'] = arm64_setup.name
+  setup.with_suffix('.json').write_text(json.dumps(info, indent=2) + '\n')
+  out_dirs = {'x64': out_dir}
+  if arm64_dir:
+    out_dirs['arm64'] = arm64_dir
+  keep_symbols(lambda: symbols.archive_win(version, out_dirs), manifest)
+  print('built %s\npublish them from the release Mac: compass release '
+        'publish-win --installer CompassSetup-%s.exe (with its .json and '
+        'the files it names)' % (', '.join(str(p) for p in to_sign), version))
   return setup
 
 
@@ -1542,7 +1604,8 @@ def add_cpu_argument(p: argparse.ArgumentParser) -> None:
 def add_universal_argument(p: argparse.ArgumentParser) -> None:
   p.add_argument('--universal', action='store_true',
                  help='build arm64 and x64 (out/<Config>-<cpu>) and sign their '
-                 'merge, out/<Config>-universal')
+                 'merge, out/<Config>-universal; build-win: also build arm64 '
+                 '(out/<Config>-arm64), for an installer that carries both')
 
 
 def add_jobs_argument(p: argparse.ArgumentParser) -> None:

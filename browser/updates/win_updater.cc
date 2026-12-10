@@ -23,6 +23,8 @@
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "base/win/windows_version.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/upgrade_detector/upgrade_detector.h"
 #include "compass/browser/updates/buildflags.h"
@@ -86,6 +88,17 @@ std::unique_ptr<network::SimpleURLLoader> MakeLoader(const GURL& url) {
   loader->SetRetryOptions(
       2, network::SimpleURLLoader::RETRY_ON_NETWORK_CHANGE);
   return loader;
+}
+
+// x64 Compass on an ARM PC updates to the arm64 build (PickWindowsUpdate).
+WindowsCpu ThisCpu() {
+#if defined(ARCH_CPU_ARM64)
+  return WindowsCpu::kArm64;
+#else
+  return base::win::OSInfo::IsRunningEmulatedOnArm64()
+             ? WindowsCpu::kX64OnArm64
+             : WindowsCpu::kX64;
+#endif
 }
 
 // Thread pool: the download matches the manifest entry.
@@ -186,8 +199,9 @@ class WinUpdater : public Updater {
              l10n_util::GetStringUTF16(IDS_COMPASS_UPDATES_UNREACHABLE));
       return;
     }
-    std::optional<ManifestEntry> entry = ParseChannelManifest(*body, "win");
-    if (!entry || !IsNewerVersion(entry->version, CompassVersion())) {
+    std::optional<ManifestEntry> entry =
+        PickWindowsUpdate(*body, CompassVersion(), ThisCpu());
+    if (!entry) {
       VLOG(1) << "Compass updates: no update";
       Finish(UpgradeDetector::GetInstance()->is_upgrade_available()
                  ? CheckStatus::kNearlyUpdated

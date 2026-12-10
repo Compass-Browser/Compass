@@ -71,6 +71,25 @@ bool IsNewerVersion(std::string_view candidate, std::string_view running) {
   return next.IsValid() && current.IsValid() && next.CompareTo(current) > 0;
 }
 
+std::optional<ManifestEntry> PickWindowsUpdate(std::string_view json,
+                                               std::string_view running,
+                                               WindowsCpu cpu) {
+  std::vector<std::string_view> platforms;
+  if (cpu != WindowsCpu::kX64) {
+    platforms.push_back("win-arm64");
+  }
+  if (cpu != WindowsCpu::kArm64) {
+    platforms.push_back("win");
+  }
+  for (std::string_view platform : platforms) {
+    std::optional<ManifestEntry> entry = ParseChannelManifest(json, platform);
+    if (entry && IsNewerVersion(entry->version, running)) {
+      return entry;
+    }
+  }
+  return std::nullopt;
+}
+
 bool VerifyDownload(base::span<const uint8_t> data,
                     const ManifestEntry& entry,
                     std::string_view public_key_base64) {

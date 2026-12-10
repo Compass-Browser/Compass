@@ -4,11 +4,23 @@
 
 assert(is_win)
 
+declare_args() {
+  # The arm64 build's mini_installer.exe, e.g.
+  # "//out/Release-arm64/mini_installer.exe": compass_installer then carries
+  # it too and installs it on ARM PCs (a universal installer). Set by
+  # `compass release build-win --universal`. Empty: this build's only.
+  compass_installer_arm64_mini_installer = ""
+}
+
+_universal = compass_installer_arm64_mini_installer != ""
+
 # The installer people download from the website: a window with Compass's
 # icon and a progress bar around Chromium's mini_installer.exe, which it
 # carries as a resource. mini_installer has no window of its own, and the
 # Windows updater keeps running it directly (docs/design/updates.md,
-# "Windows"). Built by `compass release build-win`.
+# "Windows"). Built by `compass release build-win`. The installer is x64
+# even when universal: Windows 11 on ARM runs it emulated, for the few
+# seconds it's open.
 executable("compass_installer") {
   sources = [
     "compass_installer.cc",
@@ -33,6 +45,20 @@ executable("compass_installer") {
     "//build/win:default_exe_manifest",
     "//chrome/installer/mini_installer",
   ]
+  if (_universal) {
+    assert(current_cpu == "x64", "universal installers are x64 builds")
+    defines = [ "COMPASS_UNIVERSAL_INSTALLER" ]
+    inputs += [ "$root_out_dir/mini_installer_arm64.exe" ]
+    deps += [ ":arm64_mini_installer" ]
+  }
+}
+
+if (_universal) {
+  # Next to this build's, where compass_installer.rc finds it.
+  copy("arm64_mini_installer") {
+    sources = [ compass_installer_arm64_mini_installer ]
+    outputs = [ "$root_out_dir/mini_installer_arm64.exe" ]
+  }
 }
 
 # chrome.exe on installs from before the browser became compass.exe

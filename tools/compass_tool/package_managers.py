@@ -195,12 +195,20 @@ def winget_manifests(release: Dict) -> Dict[str, str]:
   version = release['version']
   if not re.fullmatch(r'\d+(\.\d+)*', version):
     raise PackageError('bad version %r' % version)
-  url = win.get('url')
-  if not url or not url.startswith('https://'):
-    raise PackageError('release %s\'s installer has no https URL' % version)
-  sha = win.get('sha256', '')
-  if not re.fullmatch(r'[0-9a-fA-F]{64}', sha):
-    raise PackageError('bad SHA-256 %r' % sha)
+  # One installer per CPU: x64, and arm64's when the release has one.
+  installers = ''
+  for arch, entry in (('x64', win), ('arm64', win.get('arm64'))):
+    if not entry:
+      continue
+    url = entry.get('url')
+    if not url or not url.startswith('https://'):
+      raise PackageError('release %s\'s %s installer has no https URL' %
+                         (version, arch))
+    sha = entry.get('sha256', '')
+    if not re.fullmatch(r'[0-9a-fA-F]{64}', sha):
+      raise PackageError('bad SHA-256 %r' % sha)
+    installers += ('- Architecture: %s\n  InstallerUrl: %s\n'
+                   '  InstallerSha256: %s\n' % (arch, url, sha.upper()))
   display = win_display_version(release['chromium'], win.get('build', 0))
   date = release.get('date', '')[:10]
   folder = winget_dir(version)
@@ -250,18 +258,14 @@ ProductCode: %(product)s
   DisplayVersion: %(display)s
   ProductCode: %(product)s
 Installers:
-- Architecture: x64
-  InstallerUrl: %(url)s
-  InstallerSha256: %(sha)s
-ManifestType: installer
+%(installers)sManifestType: installer
 ''' % {
       'silent': WINGET_SILENT,
       'product': WINGET_PRODUCT_CODE,
       'date': 'ReleaseDate: %s\n' % date if date else '',
       'publisher': WINGET_PUBLISHER,
       'display': display,
-      'url': url,
-      'sha': sha.upper(),
+      'installers': installers,
   } + footer
 
   locale_yaml = _header('defaultLocale') + common + '''\

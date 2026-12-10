@@ -5,7 +5,9 @@
 // Compass's installer for a first install (BUILD.gn): a small window with
 // the icon, "Installing Compass…" and a progress bar, while the
 // mini_installer.exe it carries installs Compass for the current user. Then
-// it opens Compass and goes away, or says what went wrong.
+// it opens Compass and goes away, or says what went wrong. A universal one
+// carries the arm64 build's mini_installer.exe too, and installs that on
+// ARM PCs.
 //
 // mini_installer reports no progress, so the bar is a marquee, and it can't
 // be stopped safely halfway, so there's no Cancel: the window can't be
@@ -104,10 +106,39 @@ std::wstring WorkDir() {
          std::to_wstring(GetCurrentProcessId());
 }
 
-// Writes the mini_installer.exe this program carries to |path|.
+// Whether this PC is ARM64, which also runs x64 programs (this one, say)
+// emulated. Emulated x64 isn't WOW64: the process machine is "unknown" then,
+// so it's the native machine that tells.
+bool IsArm64Pc() {
+  using IsWow64Process2Function = decltype(&IsWow64Process2);
+  // Not in the first Windows 10 releases.
+  auto is_wow64_process2 = reinterpret_cast<IsWow64Process2Function>(
+      GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2"));
+  USHORT process = IMAGE_FILE_MACHINE_UNKNOWN;
+  USHORT native = IMAGE_FILE_MACHINE_UNKNOWN;
+  return is_wow64_process2 &&
+         is_wow64_process2(GetCurrentProcess(), &process, &native) &&
+         native == IMAGE_FILE_MACHINE_ARM64;
+}
+
+// The mini_installer.exe for this PC: the arm64 one on an ARM PC, if this
+// is a universal installer.
+HRSRC FindInstaller() {
+  if (IsArm64Pc()) {
+    if (HRSRC arm64 = FindResourceW(
+            nullptr, MAKEINTRESOURCEW(IDR_MINI_INSTALLER_ARM64), RT_RCDATA)) {
+      Log(L"ARM PC: installing the arm64 build");
+      return arm64;
+    }
+    Log(L"ARM PC, but no arm64 build inside: installing the x64 build");
+  }
+  return FindResourceW(nullptr, MAKEINTRESOURCEW(IDR_MINI_INSTALLER),
+                       RT_RCDATA);
+}
+
+// Writes the mini_installer.exe this program carries for this PC to |path|.
 bool ExtractInstaller(const std::wstring& path) {
-  HRSRC resource =
-      FindResourceW(nullptr, MAKEINTRESOURCEW(IDR_MINI_INSTALLER), RT_RCDATA);
+  HRSRC resource = FindInstaller();
   HGLOBAL loaded = resource ? LoadResource(nullptr, resource) : nullptr;
   const char* bytes =
       loaded ? static_cast<const char*>(LockResource(loaded)) : nullptr;

@@ -212,6 +212,54 @@ class ReleaseTest(unittest.TestCase):
     self.assertEqual([release.SITE_DIR / 'win/CompassSetup-20261104.0900.exe'],
                      release.win_release_files(old))
 
+  def test_channel_manifest_offers_arm64(self):
+    with_arm64 = _release('20261210.0900', 'canary', win=True, build=5)
+    with_arm64['win']['arm64'] = {
+        'file': 'win/CompassSetup-20261210.0900-arm64.exe',
+        'url': release.github_url('20261210.0900',
+                                  'CompassSetup-20261210.0900-arm64.exe'),
+        'size': 6, 'sha256': 'aa', 'ed_signature': 'a'}
+    # A newer release without arm64 (an x64-only build) doesn't take arm64
+    # off the feed: arm64 Compass keeps the newest it has.
+    x64_only = _release('20261211.0900', 'canary', win=True, build=6)
+    canary = release.channel_manifest(
+        {'releases': [with_arm64, x64_only]}, 'canary', 'https://u')
+    self.assertEqual('20261211.0900', canary['win']['version'])
+    self.assertEqual({
+        'version': '20261210.0900', 'chromium': '156.0.8078.48',
+        'commit': 'abc1234', 'date': '2026-11-03T01:15:00Z',
+        'url': 'https://github.com/Compass-Browser/Compass/releases/download/'
+               'v20261210.0900/CompassSetup-20261210.0900-arm64.exe',
+        'size': 6, 'sha256': 'aa', 'ed_signature': 'a'}, canary['win-arm64'])
+    self.assertEqual(
+        [release.SITE_DIR / 'win/CompassSetup-20261210.0900.exe',
+         release.SITE_DIR / 'win/CompassSetup-20261210.0900-arm64.exe'],
+        release.win_release_files(with_arm64))
+    # Channels get only the arm64 builds released to them.
+    self.assertNotIn('win-arm64', release.channel_manifest(
+        {'releases': [with_arm64]}, 'stable', 'https://u'))
+
+  def test_add_win_release_with_arm64(self):
+    with tempfile.TemporaryDirectory() as tmp, \
+        mock.patch.object(release, 'ed_sign', return_value='sig'):
+      site = Path(tmp) / 'site'
+      installer = Path(tmp) / 'CompassSetup.exe'
+      arm64 = Path(tmp) / 'CompassSetup-arm64.exe'
+      installer.write_bytes(b'MZ x64')
+      arm64.write_bytes(b'MZ arm64 build')
+      manifest = json.loads(json.dumps(MANIFEST))
+      added = release.add_win_release(manifest, installer, '20261210.0900',
+                                      '156.0.8078.48', 'canary', 'abc',
+                                      Path(tmp), site, win_build=1,
+                                      arm64=arm64)
+      self.assertEqual({
+          'file': 'win/CompassSetup-20261210.0900-arm64.exe',
+          'url': release.github_url('20261210.0900',
+                                    'CompassSetup-20261210.0900-arm64.exe'),
+          'size': 14, 'sha256': release.sha256(arm64),
+          'ed_signature': 'sig'}, added['win']['arm64'])
+      self.assertTrue((site / added['win']['arm64']['file']).is_file())
+
   def test_check_against_server(self):
     server = {'releases': [_release('20261102.1000', 'stable'),
                            _release('20261107.2010', 'beta', win=True,

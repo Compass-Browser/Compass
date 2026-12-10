@@ -44,6 +44,21 @@ struct ManifestEntry {
 std::optional<ManifestEntry> ParseChannelManifest(std::string_view json,
                                                   std::string_view platform);
 
+// The CPU a Windows build is for, and the PC it runs on.
+enum class WindowsCpu {
+  kX64,         // An x64 build on an x64 PC.
+  kX64OnArm64,  // An x64 build emulated on an ARM PC.
+  kArm64,       // An arm64 build.
+};
+
+// The update a Windows build of |running| version installs from a channel
+// manifest, or nullopt. x64 builds read "win" and arm64 builds
+// "win-arm64". An x64 build on an ARM PC moves to arm64: it takes
+// "win-arm64" when that's newer than |running|, and "win" otherwise.
+std::optional<ManifestEntry> PickWindowsUpdate(std::string_view json,
+                                               std::string_view running,
+                                               WindowsCpu cpu);
+
 // Whether |candidate| is a newer Compass version than |running| (both
 // numbers and dots, e.g. "20261103.0215"). An unparsable one is never newer.
 bool IsNewerVersion(std::string_view candidate, std::string_view running);

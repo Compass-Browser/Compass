@@ -116,6 +116,70 @@ TEST(UpdateManifestTest, NewerVersions) {
   EXPECT_FALSE(IsNewerVersion("bad", "20261103.0215"));
 }
 
+// A manifest with an x64 entry at |win| and an arm64 one at |arm64|, each
+// left out when empty.
+std::string WindowsManifest(std::string_view win, std::string_view arm64) {
+  auto entry = [](std::string_view version, std::string_view file) {
+    return std::string(R"({"version": ")") + std::string(version) +
+           R"(", "url": "https://updates.compassbrowser.org/win/)" +
+           std::string(file) +
+           R"(", "size": 20, "sha256": ")" + kSha256 +
+           R"(", "ed_signature": "sig"})";
+  };
+  std::string json = R"({"schema": 1, "channel": "canary")";
+  if (!win.empty()) {
+    json += R"(, "win": )" + entry(win, "CompassSetup.exe");
+  }
+  if (!arm64.empty()) {
+    json += R"(, "win-arm64": )" + entry(arm64, "CompassSetup-arm64.exe");
+  }
+  return json + "}";
+}
+
+std::string PickedFile(std::string_view json, std::string_view running,
+                       WindowsCpu cpu) {
+  std::optional<ManifestEntry> entry = PickWindowsUpdate(json, running, cpu);
+  return entry ? entry->url.ExtractFileName() : "none";
+}
+
+TEST(UpdateManifestTest, X64BuildsReadTheX64Entry) {
+  const std::string json = WindowsManifest("20261210.0900", "20261210.0900");
+  EXPECT_EQ("CompassSetup.exe",
+            PickedFile(json, "20261209.0030", WindowsCpu::kX64));
+  EXPECT_EQ("none", PickedFile(json, "20261210.0900", WindowsCpu::kX64));
+  EXPECT_EQ("none", PickedFile(WindowsManifest("", "20261210.0900"),
+                               "20261209.0030", WindowsCpu::kX64));
+}
+
+TEST(UpdateManifestTest, Arm64BuildsReadOnlyTheArm64Entry) {
+  EXPECT_EQ("CompassSetup-arm64.exe",
+            PickedFile(WindowsManifest("20261210.0900", "20261210.0900"),
+                       "20261209.0030", WindowsCpu::kArm64));
+  // Never back to x64 (emulated) when arm64 has nothing newer.
+  EXPECT_EQ("none",
+            PickedFile(WindowsManifest("20261211.0900", "20261209.0030"),
+                       "20261209.0030", WindowsCpu::kArm64));
+  EXPECT_EQ("none", PickedFile(WindowsManifest("20261210.0900", ""),
+                               "20261209.0030", WindowsCpu::kArm64));
+}
+
+TEST(UpdateManifestTest, X64OnArmMovesToArm64) {
+  EXPECT_EQ("CompassSetup-arm64.exe",
+            PickedFile(WindowsManifest("20261210.0900", "20261210.0900"),
+                       "20261209.0030", WindowsCpu::kX64OnArm64));
+  // Releases before arm64 builds: x64 updates as before.
+  EXPECT_EQ("CompassSetup.exe",
+            PickedFile(WindowsManifest("20261210.0900", ""), "20261209.0030",
+                       WindowsCpu::kX64OnArm64));
+  // An arm64 entry that isn't newer doesn't hold back x64's.
+  EXPECT_EQ("CompassSetup.exe",
+            PickedFile(WindowsManifest("20261210.0900", "20261208.0900"),
+                       "20261209.0030", WindowsCpu::kX64OnArm64));
+  EXPECT_EQ("none",
+            PickedFile(WindowsManifest("20261209.0030", "20261209.0030"),
+                       "20261209.0030", WindowsCpu::kX64OnArm64));
+}
+
 TEST(UpdateManifestTest, VerifiesSparkleSignatures) {
   EXPECT_TRUE(VerifyDownload(Bytes(kSigned), SignedEntry(), kPublicKey));
 }

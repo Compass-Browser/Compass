@@ -162,6 +162,15 @@ tools/compass universal --build -j 6   # out/Release-universal/Compass.app
 Without `--build`, `universal` only merges the two existing apps. Each CPU is a
 full build (on a 10-core, 16 GB M4 at `-j 6`, several hours each).
 
+### Windows arm64
+
+An x64 Windows machine builds arm64 Compass too: `tools\compass.bat gen
+release --cpu arm64` (`out\Release-arm64`). `tools\compass.bat release
+build-win --universal` builds arm64, then x64 with an installer that carries
+both (docs/design/updates.md, "Windows"). To try a build, copy the
+`mini_installer.exe` or `compass_installer.exe` to a Windows 11 on ARM PC or
+VM (Parallels on an Apple Silicon Mac).
+
 ### Signing and notarization (macOS)
 
 ```sh

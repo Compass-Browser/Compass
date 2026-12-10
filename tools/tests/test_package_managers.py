@@ -149,6 +149,24 @@ class WingetManifestTest(unittest.TestCase):
                  'ManifestType: installer'):
       self.assertIn('\n' + line + '\n', text)
 
+  def test_arm64_installer(self):
+    r = win_release()
+    r['win']['arm64'] = {
+        'url': 'https://github.com/Compass-Browser/Compass/releases/download/'
+               'v20261115.1718/CompassSetup-20261115.1718-arm64.exe',
+        'sha256': 'b' * 64}
+    text = pm.winget_manifests(r)[
+        'manifests/c/Compass/Browser/20261115.1718/'
+        'Compass.Browser.installer.yaml']
+    self.assertIn('\n- Architecture: x64\n', text)
+    self.assertIn('\n- Architecture: arm64\n  InstallerUrl: https://github.com/'
+                  'Compass-Browser/Compass/releases/download/v20261115.1718/'
+                  'CompassSetup-20261115.1718-arm64.exe\n  InstallerSha256: ' +
+                  'B' * 64 + '\n', text)
+    r['win']['arm64']['sha256'] = 'nothex'
+    with self.assertRaises(pm.PackageError):
+      pm.winget_manifests(r)
+
   def test_locale(self):
     text = self.manifests()['Compass.Browser.locale.en-US.yaml']
     for line in ('PackageLocale: en-US', 'Publisher: The Compass Authors',

@@ -115,9 +115,11 @@ def archive_mac(version: str, out_dirs: Dict[str, Path], product: str,
   return made
 
 
-def archive_win(version: str, out_dir: Path, cpu: str = 'x64',
+def archive_win(version: str, out_dirs: Dict[str, Path],
                 root: Path = SYMBOLS_DIR) -> List[Path]:
-  return archive(version, {cpu: out_dir}, '.pdb', {cpu: WIN_SHIPPED}, root)
+  """|out_dirs| by CPU: x64, and arm64 for a universal release."""
+  return archive(version, out_dirs, '.pdb',
+                 {cpu: WIN_SHIPPED for cpu in out_dirs}, root)
 
 
 def to_prune(versions: Iterable[str], keep: int,
