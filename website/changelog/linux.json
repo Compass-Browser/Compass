@@ -2,6 +2,20 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261210.1527",
+   "channel": "canary",
+   "date": "2026-12-10",
+   "chromium": "159.0.8154.34",
+   "lead": "A welcome that sets Compass up, step by step.",
+   "items": [
+    {
+     "title": "Welcome",
+     "text": "A new install opens a short setup over the first window: import from Arc or another browser, make Compass your default browser, name your first space and pick its color and icon, then sync, ad blocking and AI. You can skip any step, and it never comes back after you close it; updates don’t show it.",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
    "version": "20261209.0030",
    "channel": "canary",
    "date": "2026-12-09",
@@ -1019,35 +1033,6 @@
      "title": "",
      "text": "Double click the sidebar's edge to put it back to its usual width. It no longer gets narrower than its contents fit.",
      "glyph": "sidebar"
-    }
-   ]
-  },
-  {
-   "version": "20261114.1010",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Little windows.",
-     "text": "A link from another app opens in a little window instead of a new tab, and Shift+Alt+N opens a new one; on X11 the shortcut works from any app.",
-     "glyph": "sidebar"
-    },
-    {
-     "title": "The Shortcuts page",
-     "text": "Lists all of Compass's keyboard shortcuts, not only the spaces', and lets you change them.",
-     "glyph": "keyboard"
-    },
-    {
-     "title": "",
-     "text": "Compass's own shortcuts on Linux: Ctrl+Shift+C copies the page's link, Ctrl+S shows or hides the sidebar, Ctrl+Shift+M mutes the tab and Ctrl+Shift+E opens Claude's chat.",
-     "glyph": "keyboard"
-    },
-    {
-     "title": "",
-     "text": "Claude through a gateway that adds cache markers of its own works too: Compass steps down until the request goes through and remembers it.",
-     "glyph": "ai"
     }
    ]
   }
