@@ -297,6 +297,11 @@ class UploadTest(unittest.TestCase):
     self.assertEqual(('DELETE', 'it.cipi1965.compass/edits/e1'), api.calls[-1])
     self.assertIn('Release to testing tracks', play.explain(e.exception))
 
+  def test_explain_a_track_without_countries(self):
+    e = play.ApiError(403, 'POST', 'u', 'Release in track targeting no countries')
+    self.assertIn('no countries', play.explain(e))
+    self.assertNotIn('Release to testing tracks', play.explain(e))
+
 
 class ExplainTest(unittest.TestCase):
 
@@ -321,7 +326,7 @@ class ExplainTest(unittest.TestCase):
 class ChannelTest(unittest.TestCase):
 
   def test_tracks(self):
-    self.assertEqual(('internal', 'alpha', 'production'),
+    self.assertEqual(('alpha', 'beta', 'production'),
                      tuple(play.track_for(c) for c in
                            ('canary', 'beta', 'stable')))
     with self.assertRaises(CommandError):
@@ -359,7 +364,7 @@ class CliTest(unittest.TestCase):
   def test_parses(self):
     args = parser().parse_args(['play', 'upload', '--aab', 'x.aab',
                                 '--version', '20261114.1530'])
-    # No track or channel: canary's track, internal (cmd_play).
+    # No track or channel: canary's track, alpha (cmd_play).
     self.assertEqual(('upload', None, None, 'completed'),
                      (args.action, args.track, args.channel, args.status))
     args = parser().parse_args(['play', 'promote', '--version',
@@ -371,7 +376,7 @@ class CliTest(unittest.TestCase):
     self.addCleanup(shutil.rmtree, work)
     aab = work / 'Compass.aab'
     aab.write_bytes(b'PK')
-    for extra, track in (([], 'internal'), (['--channel', 'beta'], 'alpha'),
+    for extra, track in (([], 'alpha'), (['--channel', 'beta'], 'beta'),
                          (['--channel', 'beta', '--track', 'qa'], 'qa')):
       out = io.StringIO()
       with contextlib.redirect_stdout(out):

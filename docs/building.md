@@ -356,11 +356,11 @@ tools/compass play prepare --version $version    # the versionCode, in args.gn
 tools/compass build -c release --cpu android-arm64 compass_bundle compass_apk
 # update android/play/whatsnew-en-US.txt and whatsnew-it-IT.txt, then:
 
-# A canary build: Play's internal testing, and a GitHub prerelease.
+# A canary build: Play's closed testing, and a GitHub prerelease.
 tools/compass play upload --version $version
 tools/compass release publish-android $version
 
-# Up a channel later, without uploading again: beta is closed testing.
+# Up a channel later, without uploading again: beta is open testing.
 tools/compass play promote --version $version --channel beta
 
 # A stable release: Play's production track, and GitHub's latest release.
@@ -371,17 +371,19 @@ tools/compass play status    # every track and its releases
 ```
 
 - **Channels and tracks.** Compass's channels are Play's tracks
-  (`play.CHANNEL_TRACKS`): **canary** is internal testing (the maintainer's
-  email list: instant, no review), **beta** closed testing (`alpha`, open to
-  anyone in its Google Group, which the website's Android card links to),
-  **stable** production. `play upload --channel` picks the track (canary by
+  (`play.CHANNEL_TRACKS`): **canary** is closed testing (`alpha`, for the
+  members of its Google Group), **beta** open testing (`beta`, anyone who
+  joins from its Play page, which the website's Android card links to),
+  **stable** production. Internal testing (`internal`, the maintainer's
+  email list: instant, no review) is for a build to try first, by
+  `--track internal`. `play upload --channel` picks the track (canary by
   default); `play promote --version V --channel C` puts a build Play has
   already on another track, in one edit with no upload; and `release
   promote` does that for the version's Android build too, on a machine with
   the Play key (elsewhere it prints the `play promote` to run).
-- **Test or stable.** `play upload` goes to internal testing unless
-  `--channel` or `--track` names another track (`alpha` is the closed test, `beta` open
-  testing, `production` the store); a staged production rollout is
+- **Test or stable.** `play upload` goes to closed testing (canary)
+  unless `--channel` or `--track` names another track (`internal` is the
+  maintainer's list, `beta` open testing, `production` the store); a staged production rollout is
   `--status inProgress --user-fraction 0.1`. `release publish-android`
   makes a GitHub prerelease unless `--channel stable`, which also makes it
   the latest release. The two are independent: a test build can go to Play
@@ -437,9 +439,9 @@ tools/compass play status    # every track and its releases
   `edits.tracks.update` (one release named after the version, with the
   release notes) and `edits.commit`. It signs the service account's token
   request (RS256) with `openssl`; nothing beyond Python's standard library.
-  - `--track`: `beta` (open testing, the default), `alpha` (closed
-    testing), `internal`, `production`, or a closed testing track's own
-    name.
+  - `--track`: `alpha` (closed testing, canary's, the default), `beta`
+    (open testing), `internal`, `production`, or a closed testing track's
+    own name.
   - `--status completed` (the default) rolls the release out to the
     track's testers. An app that has never been published only takes
     `--status draft`; roll that one out in Play Console.

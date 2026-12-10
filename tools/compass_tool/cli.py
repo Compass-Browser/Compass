@@ -1836,7 +1836,7 @@ def parser() -> argparse.ArgumentParser:
                  'key (default: the release build\'s, signed here)')
   s.add_argument('--channel', choices=sorted(play.CHANNEL_TRACKS),
                  help='upload, promote: the Compass channel, as its track '
-                 '(canary: internal, beta: alpha, stable: production; '
+                 '(canary: alpha, beta: beta, stable: production; '
                  'default for upload: canary)')
   s.add_argument('--track',
                  help='upload, promote: a track by name instead: internal, '

@@ -108,11 +108,11 @@ def release_notes(notes_dir: Path) -> List[Dict[str, str]]:
 
 
 # Compass's channels (docs/design/updates.md) as Play's tracks: canary builds
-# go to internal testing (the maintainer's list, no review), beta to closed
-# testing ("alpha", whose Google Group the website links to), stable to
+# go to closed testing ("alpha", its Google Group's members), beta to open
+# testing ("beta", anyone who joins from its Play page), stable to
 # production. `release promote` and `play promote` move a build up these
 # without uploading it again.
-CHANNEL_TRACKS = {'canary': 'internal', 'beta': 'alpha', 'stable': 'production'}
+CHANNEL_TRACKS = {'canary': 'alpha', 'beta': 'beta', 'stable': 'production'}
 
 
 def track_for(channel: str) -> str:
@@ -251,6 +251,10 @@ def explain(error: ApiError) -> str:
             'the app in Play Console, upload its first bundle there, and '
             'invite the service account under Users and permissions.' %
             PACKAGE)
+  if 'targeting no countries' in text:
+    return ('The track has no countries yet: in Play Console, pick them on '
+            'the track (Testing, its page, Countries / regions), then run '
+            'this again.')
   if error.status in (401, 403):
     return ('The service account lacks access: in Play Console, Users and '
             'permissions, give it "Release to testing tracks" for the app.')
