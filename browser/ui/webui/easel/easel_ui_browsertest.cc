@@ -91,6 +91,42 @@ IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ShowsABoard) {
                     "return t === 'Changed elsewhere' && t; })()"));
 }
 
+// Ctrl + a mouse wheel's notch zooms a step, not 2.7 times (issue #20); a
+// trackpad's pinch, small deltas, zooms by as much as it moves.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, WheelZoomsInSteps) {
+  ASSERT_TRUE(store());
+  base::expected<sync_pb::CompassEasel, std::string> easel =
+      store()->CreateEasel("Zoom");
+  ASSERT_TRUE(easel.has_value()) << easel.error();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("chrome://easel/" + easel->uuid())));
+  ASSERT_EQ(true, WaitFor("!!document.querySelector('.world')"));
+
+  // The zoom after a Ctrl + wheel event of $1 pixels, over the last one's.
+  constexpr char kWheel[] = R"(
+    (() => {
+      const world = document.querySelector('.world');
+      const zoom = () =>
+          Number(/scale\(([^)]+)\)/.exec(world.style.transform)[1]);
+      const before = zoom();
+      const r = world.parentElement.getBoundingClientRect();
+      world.parentElement.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: $1, ctrlKey: true, bubbles: true, cancelable: true,
+        clientX: r.left + r.width / 2, clientY: r.top + r.height / 2}));
+      return zoom() / before;
+    })())";
+  // Wait for the first fit, which sets the view.
+  ASSERT_EQ(true, WaitFor("/scale/.test(document.querySelector('.world')"
+                          ".style.transform)"));
+  auto wheel = [&](int delta) {
+    return content::EvalJs(contents(), content::JsReplace(kWheel, delta))
+        .ExtractDouble();
+  };
+  EXPECT_NEAR(wheel(100), 0.905, 0.01);
+  EXPECT_NEAR(wheel(-100), 1.105, 0.01);
+  EXPECT_NEAR(wheel(-4), 1.041, 0.005);
+}
+
 // chrome://easel/ lists the boards.
 IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ListsBoards) {
   ASSERT_TRUE(store());

@@ -70,7 +70,8 @@ the editor on the desktop and on Android.
 - Arrange: bring to front / send to back, duplicate, delete, undo and redo
   (the page's own history, not synced).
 - Pan with a drag on empty space (or two fingers), zoom with pinch or
-  Ctrl/⌘ + wheel; "Fit" shows everything.
+  Ctrl/⌘ + wheel (a mouse wheel's notch zooms about 10 %, as one event
+  zooms at most that: `wheelZoomFactor()`); "Fit" shows everything.
 - Color: a small palette for text and shapes, stored as CSS colors so every
   platform draws the same: ink (no color set: the board's ink, dark on
   light boards and light on `dark`), red `#d1242f`, orange `#e16f24`,

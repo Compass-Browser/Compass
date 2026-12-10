@@ -7,7 +7,7 @@
 // trackpad and touch, paste and drop, undo and redo. Every edit saves at
 // once; a drag saves once, when the pointer is released.
 
-import {BoardView, clampZoom} from './board_view.js';
+import {BoardView, clampZoom, wheelZoomFactor} from './board_view.js';
 import {EaselBrowserProxy} from './browser_proxy.js';
 import {button, el, readStorage, toast, writeStorage} from './dom.js';
 import {EaselState, ObjectKind} from './easel.mojom-webui.js';
@@ -1116,14 +1116,14 @@ export class Editor {
       return;
     }
     e.preventDefault();
-    const scale = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
     if (e.ctrlKey || e.metaKey) {
-      // A trackpad's pinch comes as Ctrl + wheel.
-      const factor = Math.exp(-e.deltaY * scale * 0.01);
+      // A trackpad's pinch comes as Ctrl + wheel; a mouse wheel's notch zooms
+      // a step at most.
       this.zoomAround_({x: e.clientX, y: e.clientY},
-                       this.view_.zoom * factor);
+                       this.view_.zoom * wheelZoomFactor(e.deltaY, e.deltaMode));
       return;
     }
+    const scale = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
     let dx = e.deltaX * scale;
     let dy = e.deltaY * scale;
     if (e.shiftKey && dx === 0) {

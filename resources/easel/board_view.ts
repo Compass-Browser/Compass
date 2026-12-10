@@ -24,6 +24,22 @@ export function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
 
+// The most a Ctrl/⌘ + wheel event may zoom, in wheel pixels (about 10 %).
+// A trackpad's pinch sends a few pixels an event and is under it; a mouse
+// wheel's notch sends 100 or more (Windows: 100 a notch, more when fast),
+// which zoomed 2.7 times in one step (issue #20).
+const MAX_WHEEL_ZOOM_DELTA = 10;
+
+// The zoom factor of a Ctrl/⌘ + wheel event (a pinch, or a mouse wheel).
+export function wheelZoomFactor(deltaY: number, deltaMode: number): number {
+  const pixels = deltaMode === WheelEvent.DOM_DELTA_LINE ? deltaY * 16 :
+      deltaMode === WheelEvent.DOM_DELTA_PAGE        ? deltaY * 800 :
+                                                       deltaY;
+  const delta = Math.max(
+      -MAX_WHEEL_ZOOM_DELTA, Math.min(MAX_WHEEL_ZOOM_DELTA, pixels));
+  return Math.exp(-delta * 0.01);
+}
+
 export class BoardView {
   readonly viewport: HTMLElement;
   readonly world: HTMLElement;
