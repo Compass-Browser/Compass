@@ -48,6 +48,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/text/bytes_formatting.h"
+#include "ui/events/event.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/color/color_variant.h"
@@ -64,6 +65,9 @@
 #include "ui/gfx/shadow_value.h"
 #include "ui/gfx/skia_paint_util.h"
 #include "ui/menus/simple_menu_model.h"
+#include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/widget/widget.h"
+#include "ui/views/widget/widget_delegate.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/background.h"
@@ -424,6 +428,25 @@ std::unique_ptr<ThumbnailView> MakeRowThumbnail(const FolderFile& file) {
   return thumbnail;
 }
 
+// Keeps |view|'s bubble open (it closes when it loses activation) while a
+// file is dragged out of it, as upstream's download rows do
+// (PreventDialogCloseOnDeactivate()). Dragging to another app deactivates
+// the bubble; closed mid-drag, its widget took the drag's end with it, and
+// macOS's drag loop (DragDropClientMac::StartDragAndDrop()) never returned:
+// the app stayed "handling an event", which defers every page's close
+// (WebContentsViewMac::CloseTabAfterEventTrackingIfNeeded()), so no window
+// with an unload handler closed until Compass quit.
+std::unique_ptr<views::BubbleDialogDelegate::CloseOnDeactivatePin>
+KeepBubbleOpenWhileDragging(views::View* view, const ui::MouseEvent& event) {
+  if (event.type() != ui::EventType::kMouseDragged || !view->GetWidget() ||
+      !view->GetWidget()->widget_delegate()) {
+    return nullptr;
+  }
+  views::BubbleDialogDelegate* bubble =
+      view->GetWidget()->widget_delegate()->AsBubbleDialogDelegate();
+  return bubble ? bubble->PreventCloseOnDeactivate() : nullptr;
+}
+
 // A file in the Downloads tab: its preview or icon, its name, its size and
 // when it came.
 class FolderFileRow : public HoverButton,
@@ -448,6 +471,13 @@ class FolderFileRow : public HoverButton,
       const gfx::Point& point,
       ui::mojom::MenuSourceType source_type) override {
     actions_.ShowMenu(this, point, source_type);
+  }
+
+  // views::View: a drag runs inside the event (View::DoDrag()); |this| may
+  // be gone after it, the pin (a local) not.
+  void OnMouseEvent(ui::MouseEvent* event) override {
+    auto pin = KeepBubbleOpenWhileDragging(this, *event);
+    HoverButton::OnMouseEvent(event);
   }
 
   // views::DragController:
@@ -573,6 +603,13 @@ class ScreenshotTile : public views::Button,
       const gfx::Point& point,
       ui::mojom::MenuSourceType source_type) override {
     actions_.ShowMenu(this, point, source_type);
+  }
+
+  // views::View: a drag runs inside the event (View::DoDrag()); |this| may
+  // be gone after it, the pin (a local) not.
+  void OnMouseEvent(ui::MouseEvent* event) override {
+    auto pin = KeepBubbleOpenWhileDragging(this, *event);
+    views::Button::OnMouseEvent(event);
   }
 
   // views::DragController:

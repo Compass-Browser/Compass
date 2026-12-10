@@ -25,6 +25,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/base_window.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -54,6 +55,37 @@ IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, LinkFromAnotherApp) {
   ASSERT_TRUE(content::WaitForLoadStop(PageOf(little)));
   EXPECT_EQ(PageOf(little)->GetLastCommittedURL(), url);
   EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+}
+
+// The window's own close button closes a little window from another app.
+IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, CloseButtonCloses) {
+  OpenLinksFromAnotherApp({embedded_test_server()->GetURL("/title1.html")});
+  ASSERT_TRUE(base::test::RunUntil([&] { return FindLittleWindow(); }));
+  BrowserWindowInterface* little = FindLittleWindow();
+  ASSERT_TRUE(content::WaitForLoadStop(PageOf(little)));
+  NSWindow* window = little->GetWindow()->GetNativeWindow().GetNativeNSWindow();
+  NSButton* close = [window standardWindowButton:NSWindowCloseButton];
+  ASSERT_TRUE(close);
+  EXPECT_TRUE(close.enabled);
+  [close performClick:nil];
+  EXPECT_TRUE(base::test::RunUntil([&] { return !FindLittleWindow(); }));
+}
+
+// The same with a page that has beforeunload and unload handlers, which the
+// window waits for before it closes.
+IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest,
+                       CloseButtonClosesWithUnloadHandlers) {
+  OpenLinksFromAnotherApp({embedded_test_server()->GetURL("/title1.html")});
+  ASSERT_TRUE(base::test::RunUntil([&] { return FindLittleWindow(); }));
+  BrowserWindowInterface* little = FindLittleWindow();
+  ASSERT_TRUE(content::WaitForLoadStop(PageOf(little)));
+  ASSERT_TRUE(content::ExecJs(PageOf(little), R"(
+    addEventListener('beforeunload', () => {});
+    addEventListener('unload', () => {});
+  )"));
+  NSWindow* window = little->GetWindow()->GetNativeWindow().GetNativeNSWindow();
+  [[window standardWindowButton:NSWindowCloseButton] performClick:nil];
+  EXPECT_TRUE(base::test::RunUntil([&] { return !FindLittleWindow(); }));
 }
 
 // The shortcut is a system hot key too, so it works from any app, and not

@@ -72,7 +72,11 @@ bubble_look.h`, which the share bubble uses too: sync.md, "UI (desktop)"):
 A file row (`FolderFileRow`, a `HoverButton`) shows the file's preview or
 icon, its name (shortened in the middle), and its size and when it arrived
 ("5 mins ago", then the date). Clicking it opens the file and closes the
-bubble. Dragging it drags the file out. Its menu has Open, Show in Finder
+bubble. Dragging it drags the file out; the bubble stays open until the
+drag ends (`KeepBubbleOpenWhileDragging()`, as upstream's rows'
+`PreventDialogCloseOnDeactivate()`): dragging to another app deactivates
+it, and a bubble closed mid-drag left macOS's drag loop running forever,
+which deferred every page's close in every window until Compass quit. Its menu has Open, Show in Finder
 (Show in Folder), Copy (pictures: the image, to the clipboard) and Move to
 Trash (Move to Recycle Bin).
 
