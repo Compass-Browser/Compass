@@ -141,7 +141,7 @@ Features other browsers have that Compass doesn't, checked against the code:
 
 | Missing | Who has it | State in Compass |
 |---|---|---|
-| Android release | Vivaldi, Edge | In closed testing on Google Play (beta); production needs 12 testers for 14 days first |
+| Android release | Vivaldi, Edge | In open testing on Google Play (beta); production needs 12 testers for 14 days first |
 
 ## Sources
 
