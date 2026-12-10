@@ -10,7 +10,10 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/observer_list.h"
 #include "base/scoped_observation.h"
+#include "components/web_modal/web_contents_modal_dialog_host.h"
+#include "components/web_modal/web_contents_modal_dialog_manager_delegate.h"
 #include "content/public/browser/invalidate_type.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "ui/base/window_open_disposition.h"
@@ -48,6 +51,8 @@ class PeekView;
 // entry (the same WebContents, so it doesn't reload). The page isn't in the
 // strip or the sidebar until then. Owned by the window's sidebar view.
 class Peek : public content::WebContentsDelegate,
+             public web_modal::WebContentsModalDialogManagerDelegate,
+             public web_modal::WebContentsModalDialogHost,
              public views::WidgetObserver,
              public views::ViewObserver {
  public:
@@ -117,6 +122,22 @@ class Peek : public content::WebContentsDelegate,
                                   const url::Origin& security_origin,
                                   blink::mojom::MediaStreamType type) override;
 
+  // web_modal::WebContentsModalDialogManagerDelegate: the page's tab-modal
+  // dialogs (a passkey's, HTTP auth, a client certificate) show over the card.
+  void SetWebContentsBlocked(content::WebContents* web_contents,
+                             bool blocked) override;
+  web_modal::WebContentsModalDialogHost* GetWebContentsModalDialogHost(
+      content::WebContents* web_contents) override;
+  bool IsWebContentsVisible(content::WebContents* web_contents) override;
+
+  // web_modal::WebContentsModalDialogHost:
+  gfx::NativeView GetHostView() const override;
+  gfx::Point GetDialogPosition(const gfx::Size& size) override;
+  gfx::Size GetMaximumDialogSize() override;
+  void AddObserver(web_modal::ModalDialogHostObserver* observer) override;
+  void RemoveObserver(web_modal::ModalDialogHostObserver* observer) override;
+  void NotifyPositionRequiresUpdate() override;
+
   // views::WidgetObserver:
   void OnWidgetActivationChanged(views::Widget* widget, bool active) override;
   void OnWidgetDestroying(views::Widget* widget) override;
@@ -140,6 +161,12 @@ class Peek : public content::WebContentsDelegate,
   // Lets go of the card and the page, which go after the current event.
   void Teardown();
   void OnActiveTabChanged(const tabs::TabInterface* tab);
+  // Gives the card the focus back (see OnWidgetActivationChanged()).
+  void ActivateCard();
+  // Makes Peek the page's tab-modal dialog delegate, or lets go of it.
+  void SetDialogDelegate(content::WebContents* contents, bool peek);
+  // Tells the page's tab-modal dialogs that the card is going.
+  void NotifyDialogHostDestroying();
 
   const raw_ptr<BrowserWindowInterface> browser_;
   std::unique_ptr<content::WebContents> contents_;
@@ -150,6 +177,13 @@ class Peek : public content::WebContentsDelegate,
   raw_ptr<views::WebView> web_view_ = nullptr;
   // Set while the card fades out.
   bool closing_ = false;
+  // True while Peek's card has the focus, and until the end of the event in
+  // which it lost it: if the window takes it then, the user clicked the rest
+  // of the window. Later, the window got it back from another app or a system
+  // dialog (Windows Hello), and Peek takes it back instead of closing.
+  bool card_had_focus_ = false;
+  // Counts the card's focus changes, to tell if it got the focus back.
+  int card_focus_changes_ = 0;
   // The tab the page was opened from; Peek closes when another one shows.
   raw_ptr<const tabs::TabInterface> source_tab_ = nullptr;
   std::unique_ptr<ActiveTabWatcher> active_tab_watcher_;
@@ -159,6 +193,8 @@ class Peek : public content::WebContentsDelegate,
       widget_observation_{this};
   base::ScopedObservation<views::View, views::ViewObserver>
       content_area_observation_{this};
+
+  base::ObserverList<web_modal::ModalDialogHostObserver> dialog_observers_;
 
   ui::ScopedUnownedUserData<Peek> scoped_data_holder_;
   base::WeakPtrFactory<Peek> weak_factory_{this};

@@ -4,18 +4,22 @@
 
 #include "compass/browser/ui/views/peek/peek.h"
 
+#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/pdf/pdf_extension_test_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "components/constrained_window/constrained_window_views.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "content/public/browser/web_contents.h"
@@ -30,6 +34,7 @@
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/animation_test_api.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/views/window/dialog_delegate.h"
 
 namespace compass {
 namespace {
@@ -91,6 +96,62 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OptionClickPeeksInsteadOfDownloading) {
   EXPECT_NE(peek()->web_contents(), active_contents());
   // Over the content area.
   EXPECT_TRUE(peek()->widget_for_testing()->IsVisible());
+}
+
+// A PDF shows in the card, in the PDF viewer (issue #22: an empty viewer).
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PdfLoads) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  ASSERT_TRUE(content::ExecJs(
+      active_contents(),
+      "document.body.innerHTML = '<a id=\"link\" href=\"/pdf/test.pdf\" ' +"
+      "    'style=\"display:block;width:200px;height:200px\">PDF</a>';"));
+  content::SimulateMouseClickAt(active_contents(),
+                                blink::WebInputEvent::kAltKey,
+                                blink::WebMouseEvent::Button::kLeft,
+                                gfx::Point(50, 50));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return peek()->IsShowing() && peek()->web_contents(); }));
+  ASSERT_TRUE(content::WaitForLoadStop(peek()->web_contents()));
+  EXPECT_TRUE(pdf_extension_test_util::EnsurePDFHasLoaded(
+      peek()->web_contents()));
+}
+
+// A tab-modal dialog from the page (a passkey's, HTTP auth, a client
+// certificate) shows instead of crashing the browser (issue #24).
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, WebModalDialogShows) {
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  auto dialog = std::make_unique<views::DialogDelegate>();
+  dialog->SetModalType(ui::mojom::ModalType::kChild);
+  views::Widget* widget = constrained_window::ShowWebModalDialogViews(
+      dialog.get(), peek()->web_contents());
+  ASSERT_TRUE(widget);
+  EXPECT_TRUE(widget->IsVisible());
+  widget->CloseNow();
+}
+
+// The window getting the focus back from another app or a system dialog
+// (Windows Hello after a passkey) keeps Peek (issue #24); the window taking it
+// from the card, a click on the rest of the window, closes it.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, FocusBackFromOutsideKeepsPeek) {
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  views::Widget* card = peek()->widget_for_testing();
+  views::Widget* window =
+      BrowserView::GetBrowserViewForBrowser(browser())->GetWidget();
+
+  // Another app takes the focus from the card, then the window gets it.
+  peek()->OnWidgetActivationChanged(card, true);
+  peek()->OnWidgetActivationChanged(card, false);
+  base::RunLoop().RunUntilIdle();
+  peek()->OnWidgetActivationChanged(window, true);
+  base::RunLoop().RunUntilIdle();
+  EXPECT_TRUE(peek()->IsShowing());
+
+  // The window takes it from the card, in the same event.
+  peek()->OnWidgetActivationChanged(card, true);
+  peek()->OnWidgetActivationChanged(card, false);
+  peek()->OnWidgetActivationChanged(window, true);
+  EXPECT_TRUE(base::test::RunUntil([&] { return !peek()->IsShowing(); }));
 }
 
 IN_PROC_BROWSER_TEST_F(PeekBrowserTest, EscapeCloses) {

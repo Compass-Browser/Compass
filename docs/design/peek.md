@@ -24,7 +24,8 @@ left behind; keep it and it becomes a Today entry without reloading.
 - **Close:** Esc (after the page, which may use it), Cmd+W, the ×, a click
   on the dimmed area, `window.close()`, switching tabs or spaces, or a click
   on the rest of the window (sidebar, frame). Another app taking focus
-  doesn't close it.
+  doesn't close it, nor does the window getting it back from another app or
+  a system dialog (Windows Hello after a passkey): the card takes it back.
 - **Keep:** Cmd+O or the open button: the same WebContents becomes the
   active tab, so a new Today entry (the strip's bridge adopts it as any new
   tab), with its history, scroll position and form state.
@@ -61,12 +62,26 @@ would have.
 `compass::Peek` (`browser/ui/views/peek/`), one per window, owned by the
 sidebar view next to the command bar, found with `Peek::From(browser)`.
 
-- The page is a `WebContents` of the window's profile with the tab helpers
-  a tab has (permissions, autofill, find, ...): `TabHelpers` lets only a few
-  friends attach them, and upstream's removed Link Preview left one,
-  `PreviewTab`, which Peek defines. `Peek` is the page's
-  `WebContentsDelegate` (navigation, new contents, keys, file choosers,
-  camera and microphone).
+- The page is a `WebContents` of the window's profile with the helpers it
+  needs while peeked at (`AttachPeekHelpers()`: permissions, autofill and
+  passwords, zoom, dialogs, infobars); since 159 there's no
+  `TabHelpers::AttachTabHelpers()`, and `TabFeatures::Init()` adds the rest
+  when it becomes a tab. Not `extensions::TabHelper`: its tab id, for a
+  page in no tab strip, made the PDF viewer call `chrome.tabs` for a tab
+  that isn't there and never load the PDF (issue #22); with no tab id it
+  runs as in a `<webview>`. `Peek` is the page's `WebContentsDelegate`
+  (navigation, new contents, keys, file choosers, camera and microphone).
+- `Peek` is also the page's `WebContentsModalDialogManagerDelegate` and
+  dialog host: tab-modal dialogs (a passkey's, HTTP auth, a client
+  certificate) show at the top of the card, at most its size. Without a
+  delegate, `CreateWebModalDialogViews()` crashed the browser (issue #24).
+  The page gives it to the window when it becomes a tab.
+- The window taking the focus from the card, in the same event, is a click
+  on the rest of the window: Peek closes. The window getting it later, back
+  from another app or a system dialog, gives it back to the card
+  (`OnWidgetActivationChanged()`, `card_had_focus_`): Windows Hello, which
+  opens over the foreground window (the card) and gives the focus to the
+  window when it goes, closed Peek mid-sign-in (issue #24).
 - The card is a frameless, translucent child widget covering the content
   area (`contents_container()`), following it as it moves or resizes
   (sidebar collapse, window resize). It paints the dim (rounded like the
@@ -111,7 +126,7 @@ viewer) still open tabs.
   panels, WebUI bubbles) now does nothing: those delegates ignore
   `SAVE_TO_DISK`.
 - No back button, no resizing; JavaScript dialogs in the page are
-  suppressed (no tab-modal host). No setting to turn off peeking from
+  suppressed (no `GetJavaScriptDialogManager()`). No setting to turn off peeking from
   pinned tabs.
 - Hover cards, the pill and the command bar don't know about the page.
 

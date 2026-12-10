@@ -54,7 +54,6 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
-#include "extensions/buildflags/buildflags.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/skia/include/core/SkColor.h"
@@ -82,17 +81,19 @@
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/widget/widget_delegate.h"
 
-#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-#include "chrome/browser/extensions/tab_helper.h"
-#endif
-
 namespace {
 
 // The helpers a page needs for what a tab does while it is peeked at
-// (permissions, autofill and passwords, zoom, dialogs, infobars, extensions).
-// Since 159 there is no TabHelpers::AttachTabHelpers() for a WebContents that
-// isn't a tab; when the page becomes one, TabFeatures::Init() adds the rest.
-// Each Create*() is a no-op on a WebContents that has the helper already.
+// (permissions, autofill and passwords, zoom, dialogs, infobars). Since 159
+// there is no TabHelpers::AttachTabHelpers() for a WebContents that isn't a
+// tab; when the page becomes one, TabFeatures::Init() adds the rest. Each
+// Create*() is a no-op on a WebContents that has the helper already.
+//
+// Not extensions::TabHelper: it gives the page a tab id (SessionTabHelper),
+// and the page isn't in a tab strip, so chrome.tabs can't find it. The PDF
+// viewer then treats it as a tab, its chrome.tabs.getZoomSettings() fails
+// and it never loads the PDF (issue #22); with no tab id it runs as in a
+// <webview>.
 void AttachPeekHelpers(content::WebContents* contents) {
   Profile* profile =
       Profile::FromBrowserContext(contents->GetBrowserContext());
@@ -114,9 +115,6 @@ void AttachPeekHelpers(content::WebContents* contents) {
       std::make_unique<JavaScriptTabModalDialogManagerDelegateDesktop>(
           contents));
   web_modal::WebContentsModalDialogManager::CreateForWebContents(contents);
-#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-  extensions::TabHelper::CreateForWebContents(contents);
-#endif
 }
 
 }  // namespace
@@ -432,6 +430,10 @@ Peek::Peek(BrowserWindowInterface* browser)
       scoped_data_holder_(browser->GetUnownedUserDataHost(), *this) {}
 
 Peek::~Peek() {
+  NotifyDialogHostDestroying();
+  if (contents_) {
+    SetDialogDelegate(contents_.get(), false);
+  }
   content_area_observation_.Reset();
   browser_widget_observation_.Reset();
   widget_observation_.Reset();
@@ -471,6 +473,7 @@ void Peek::Open(content::WebContents* source,
     contents_ = content::WebContents::Create(create);
     AttachPeekHelpers(contents_.get());
     contents_->SetDelegate(this);
+    SetDialogDelegate(contents_.get(), true);
   }
   contents_->GetController().LoadURLWithParams(load);
 
@@ -500,6 +503,7 @@ void Peek::Adopt(content::WebContents* source,
       web_view_->SetWebContents(nullptr);
     }
     contents_->SetDelegate(nullptr);
+    SetDialogDelegate(contents_.get(), false);
     base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(
         FROM_HERE, std::move(contents_));
   }
@@ -507,6 +511,7 @@ void Peek::Adopt(content::WebContents* source,
   // Safe on a WebContents that has them already.
   AttachPeekHelpers(contents_.get());
   contents_->SetDelegate(this);
+  SetDialogDelegate(contents_.get(), true);
 
   source_tab_ = tabs::TabInterface::MaybeGetFromContents(source);
   if (!widget_) {
@@ -588,6 +593,7 @@ void Peek::FinishClose() {
   Teardown();
   if (contents) {
     contents->SetDelegate(nullptr);
+    SetDialogDelegate(contents.get(), false);
     base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(
         FROM_HERE, std::move(contents));
   }
@@ -600,6 +606,8 @@ void Peek::OpenAsEntry() {
   std::unique_ptr<content::WebContents> contents = std::move(contents_);
   Teardown();
   contents->SetDelegate(nullptr);
+  // The window takes over its dialogs.
+  SetDialogDelegate(contents.get(), false);
   // The strip's bridge makes it a Today entry, as for any new tab.
   browser_->GetTabStripModel()->AddWebContents(
       std::move(contents), TabStripModel::kNoTab, ui::PAGE_TRANSITION_LINK,
@@ -617,6 +625,7 @@ void Peek::UpdateBounds() {
     return;
   }
   widget_->SetBounds(browser_view->contents_container()->GetBoundsInScreen());
+  NotifyPositionRequiresUpdate();
 }
 
 void Peek::StopFollowing() {
@@ -635,6 +644,8 @@ void Peek::FocusActiveTab() {
 }
 
 void Peek::Teardown() {
+  NotifyDialogHostDestroying();
+  card_had_focus_ = false;
   StopFollowing();
   widget_observation_.Reset();
   peek_view_ = nullptr;
@@ -769,11 +780,112 @@ bool Peek::CheckMediaAccessPermission(
       ->CheckMediaAccessPermission(render_frame_host, security_origin, type);
 }
 
+void Peek::SetDialogDelegate(content::WebContents* contents, bool peek) {
+  auto* dialogs =
+      web_modal::WebContentsModalDialogManager::FromWebContents(contents);
+  if (!dialogs) {
+    return;
+  }
+  if (peek) {
+    dialogs->SetDelegate(this);
+  } else if (dialogs->delegate() == this) {
+    dialogs->SetDelegate(nullptr);
+  }
+}
+
+void Peek::NotifyDialogHostDestroying() {
+  for (web_modal::ModalDialogHostObserver& observer : dialog_observers_) {
+    observer.OnHostDestroying();
+  }
+  dialog_observers_.Clear();
+}
+
+void Peek::SetWebContentsBlocked(content::WebContents* web_contents,
+                                 bool blocked) {
+  // Input works again in the page once its dialog goes.
+  if (!blocked && IsShowing() && web_contents == contents_.get()) {
+    web_contents->Focus();
+  }
+}
+
+web_modal::WebContentsModalDialogHost* Peek::GetWebContentsModalDialogHost(
+    content::WebContents* web_contents) {
+  return this;
+}
+
+bool Peek::IsWebContentsVisible(content::WebContents* web_contents) {
+  return IsShowing() && web_contents == contents_.get();
+}
+
+gfx::NativeView Peek::GetHostView() const {
+  return widget_ ? widget_->GetNativeView() : gfx::NativeView();
+}
+
+gfx::Point Peek::GetDialogPosition(const gfx::Size& size) {
+  // Centered at the card's top, as a tab's dialogs at the content area's.
+  if (!peek_view_) {
+    return gfx::Point();
+  }
+  const gfx::Rect card = peek_view_->card()->bounds();
+  return gfx::Point(card.x() + std::max(0, (card.width() - size.width()) / 2),
+                    card.y());
+}
+
+gfx::Size Peek::GetMaximumDialogSize() {
+  return peek_view_ ? peek_view_->card()->size() : gfx::Size();
+}
+
+void Peek::AddObserver(web_modal::ModalDialogHostObserver* observer) {
+  dialog_observers_.AddObserver(observer);
+}
+
+void Peek::RemoveObserver(web_modal::ModalDialogHostObserver* observer) {
+  dialog_observers_.RemoveObserver(observer);
+}
+
+void Peek::NotifyPositionRequiresUpdate() {
+  for (web_modal::ModalDialogHostObserver& observer : dialog_observers_) {
+    observer.OnPositionRequiresUpdate();
+  }
+}
+
+void Peek::ActivateCard() {
+  if (IsShowing() && !widget_->IsClosed()) {
+    widget_->Activate();
+  }
+}
+
 void Peek::OnWidgetActivationChanged(views::Widget* widget, bool active) {
-  // A click on the rest of the window (the sidebar, the frame) closes Peek.
-  // Other apps and Peek's own bubbles don't activate the window.
-  if (active && widget != widget_.get()) {
+  if (widget == widget_.get()) {
+    ++card_focus_changes_;
+    if (active) {
+      card_had_focus_ = true;
+      return;
+    }
+    // Still true for the rest of this event: the window taking the focus
+    // from the card in it is a click on the rest of the window.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(
+                       [](base::WeakPtr<Peek> peek, int changes) {
+                         if (peek && peek->card_focus_changes_ == changes) {
+                           peek->card_had_focus_ = false;
+                         }
+                       },
+                       weak_factory_.GetWeakPtr(), card_focus_changes_));
+    return;
+  }
+  if (!active || closing_) {
+    return;
+  }
+  // A click on the rest of the window (the sidebar, the frame) takes the
+  // focus from the card: Peek closes. The window getting the focus back from
+  // another app or a system dialog (Windows Hello after a passkey, issue #24)
+  // gives it back to the card instead. Peek's own bubbles and dialogs don't
+  // activate the window.
+  if (card_had_focus_) {
     PostAction(&Peek::Close);
+  } else {
+    PostAction(&Peek::ActivateCard);
   }
 }
 
