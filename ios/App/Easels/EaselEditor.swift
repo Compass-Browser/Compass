@@ -135,16 +135,41 @@ struct EaselEditor: View {
   private func toScreen(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * zoom + offset.x, y: p.y * zoom + offset.y) }
   private func toBoard(_ p: CGPoint) -> CGPoint { CGPoint(x: (p.x - offset.x) / zoom, y: (p.y - offset.y) / zoom) }
 
+  /// The object's box on screen, before it's turned (`rotation`, around the
+  /// box's center).
   private func screenFrame(_ o: EaselObject) -> CGRect {
     var frame = CGRect(x: o.x * zoom + offset.x, y: o.y * zoom + offset.y, width: o.width * zoom, height: o.height * zoom)
     if selection.contains(o.uuid) {
       frame = frame.offsetBy(dx: moveBy.width, dy: moveBy.height)
-      if selection.count == 1 {
-        frame.size.width = max(frame.width + resizeBy.width, 8 * zoom)
-        frame.size.height = max(frame.height + resizeBy.height, 8 * zoom)
+      if selection.count == 1, resizeBy != .zero {
+        let size = Self.resized(CGSize(width: frame.width, height: frame.height), by: resizeBy, rotation: o.rotation, minimum: 8 * zoom)
+        let center = Self.centerAfterResize(
+          CGPoint(x: frame.midX, y: frame.midY), from: frame.size, to: size, rotation: o.rotation)
+        frame = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
       }
     }
     return frame
+  }
+
+  /// |point| turned |degrees| clockwise on screen around the origin.
+  static func rotated(_ point: CGPoint, by degrees: Double) -> CGPoint {
+    if degrees == 0 { return point }
+    let r = degrees * .pi / 180
+    return CGPoint(x: point.x * cos(r) - point.y * sin(r), y: point.x * sin(r) + point.y * cos(r))
+  }
+
+  /// A box's size after its bottom-right handle moved |translation| on
+  /// screen, along the box's own sides when it's turned.
+  static func resized(_ size: CGSize, by translation: CGSize, rotation: Double, minimum: Double) -> CGSize {
+    let along = rotated(CGPoint(x: translation.width, y: translation.height), by: -rotation)
+    return CGSize(width: max(size.width + along.x, minimum), height: max(size.height + along.y, minimum))
+  }
+
+  /// Where a box's center goes when it's resized from its bottom-right
+  /// corner: its top-left corner, turned with it, stays put.
+  static func centerAfterResize(_ center: CGPoint, from old: CGSize, to new: CGSize, rotation: Double) -> CGPoint {
+    let shift = rotated(CGPoint(x: (new.width - old.width) / 2, y: (new.height - old.height) / 2), by: rotation)
+    return CGPoint(x: center.x + shift.x, y: center.y + shift.y)
   }
 
   /// The board point at the middle of what's visible.
@@ -371,6 +396,7 @@ struct EaselEditor: View {
     .gesture(moveGesture(o))
     .contextMenu { objectMenu(o) }
     .allowsHitTesting(tool == .select || tool == .text)
+    .rotationEffect(.degrees(o.rotation))
     .position(x: frame.midX, y: frame.midY)
     .accessibilityLabel(Self.describe(o))
   }
@@ -404,7 +430,8 @@ struct EaselEditor: View {
   }
 
   private func moveGesture(_ o: EaselObject) -> some Gesture {
-    DragGesture(minimumDistance: 4, coordinateSpace: .local)
+    // Global: inside a turned object, local translations turn with it.
+    DragGesture(minimumDistance: 4, coordinateSpace: .global)
       .onChanged { value in
         if !selection.contains(o.uuid) { selection = [o.uuid] }
         moveBy = value.translation
@@ -429,6 +456,7 @@ struct EaselEditor: View {
       RoundedRectangle(cornerRadius: 3)
         .stroke(Color.accentColor, lineWidth: 1.5)
         .frame(width: frame.width + 6, height: frame.height + 6)
+        .rotationEffect(.degrees(o.rotation))
         .position(x: frame.midX, y: frame.midY)
         .allowsHitTesting(false)
     }
@@ -447,20 +475,43 @@ struct EaselEditor: View {
               resize(o, by: value.translation)
               resizeBy = .zero
             })
-        .position(x: frame.maxX + 3, y: frame.maxY + 3)
+        .position(handlePosition(frame, rotation: o.rotation))
         .accessibilityLabel("Resize")
     }
   }
 
+  /// The resize handle: the box's bottom-right corner, turned with it.
+  private func handlePosition(_ frame: CGRect, rotation: Double) -> CGPoint {
+    let corner = Self.rotated(CGPoint(x: frame.width / 2 + 3, y: frame.height / 2 + 3), by: rotation)
+    return CGPoint(x: frame.midX + corner.x, y: frame.midY + corner.y)
+  }
+
   private func resize(_ o: EaselObject, by translation: CGSize) {
     var after = o
-    after.width = max(o.width + translation.width / zoom, 8)
-    after.height = max(o.height + translation.height / zoom, 8)
+    let old = CGSize(width: o.width, height: o.height)
+    let size = Self.resized(
+      old, by: CGSize(width: translation.width / zoom, height: translation.height / zoom), rotation: o.rotation, minimum: 8)
+    let center = Self.centerAfterResize(
+      CGPoint(x: o.x + o.width / 2, y: o.y + o.height / 2), from: old, to: size, rotation: o.rotation)
+    after.width = size.width
+    after.height = size.height
+    after.x = center.x - size.width / 2
+    after.y = center.y - size.height / 2
     if o.hasShape, !o.shape.points.isEmpty {
       // Points stretch with the box.
       let sx = o.width > 0 ? after.width / o.width : 1, sy = o.height > 0 ? after.height / o.height : 1
       after.shape.points = o.shape.points.enumerated().map { $0.offset % 2 == 0 ? $0.element * sx : $0.element * sy }
     }
+    apply([(o, after)])
+  }
+
+  /// Turns |o| |degrees| around its center (CompassEaselObject.rotation,
+  /// [0, 360)).
+  private func rotate(_ o: EaselObject, by degrees: Double) {
+    var after = o
+    let turned = (o.rotation + degrees).truncatingRemainder(dividingBy: 360)
+    let rotation = turned < 0 ? turned + 360 : turned
+    if rotation == 0 { after.clearRotation() } else { after.rotation = rotation }
     apply([(o, after)])
   }
 
@@ -475,6 +526,10 @@ struct EaselEditor: View {
     }
     if o.hasText {
       Button("Edit Text", systemImage: "character.cursor.ibeam") { beginEditing(o, isNew: false) }
+    }
+    if o.hasImage {
+      Button("Rotate Left", systemImage: "rotate.left") { rotate(o, by: -90) }
+      Button("Rotate Right", systemImage: "rotate.right") { rotate(o, by: 90) }
     }
     Button("Bring to Front", systemImage: "square.3.layers.3d.top.filled") { arrange([o.uuid], front: true) }
     Button("Send to Back", systemImage: "square.3.layers.3d.bottom.filled") { arrange([o.uuid], front: false) }

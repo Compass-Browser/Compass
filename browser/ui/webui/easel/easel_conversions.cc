@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/easel/easel_conversions.h"
 
+#include <cmath>
 #include <utility>
 
 #include "base/base64.h"
@@ -67,6 +68,15 @@ void ClearContentExcept(sync_pb::CompassEaselObject& object,
   }
 }
 
+// |degrees| in [0, 360); 0 for what isn't a number.
+double NormalizedRotation(double degrees) {
+  if (!std::isfinite(degrees)) {
+    return 0;
+  }
+  const double turned = std::fmod(degrees, 360);
+  return turned < 0 ? turned + 360 : turned;
+}
+
 }  // namespace
 
 double SyncTimeToJsTime(int64_t sync_time) {
@@ -104,6 +114,7 @@ mojom::EaselObjectPtr ToMojo(const sync_pb::CompassEaselObject& object) {
   result->width = object.width();
   result->height = object.height();
   result->z = object.z();
+  result->rotation = NormalizedRotation(object.rotation());
   result->kind = KindOf(object);
   switch (result->kind) {
     case mojom::ObjectKind::kText: {
@@ -168,6 +179,12 @@ base::expected<sync_pb::CompassEaselObject, std::string> FromMojo(
   result.set_width(object.width);
   result.set_height(object.height);
   result.set_z(object.z);
+  if (const double rotation = NormalizedRotation(object.rotation);
+      rotation != 0) {
+    result.set_rotation(rotation);
+  } else {
+    result.clear_rotation();
+  }
 
   switch (object.kind) {
     case mojom::ObjectKind::kText: {

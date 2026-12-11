@@ -13,12 +13,12 @@ import {button, el, readStorage, toast, writeStorage} from './dom.js';
 import {EaselState, ObjectKind} from './easel.mojom-webui.js';
 import type {EaselObject, LinkContent} from './easel.mojom-webui.js';
 import type {Point, Rect} from './geometry.js';
-import {boxAround, distance, intersects, rectFromPoints, rectOf, scalePoints, unionRects} from './geometry.js';
+import {boundsOf, boxAround, centerOf, distance, intersects, rectFromPoints, rectOf, rotatePoint, scalePoints, unionRects} from './geometry.js';
 import type {Change} from './history.js';
 import {History} from './history.js';
 import {i18n, i18nF} from './i18n.js';
 import {icon} from './icons.js';
-import {asWebUrl, blankObject, byZ, cloneObject, colorOf, COLORS, DEFAULT_STROKE_WIDTH, FONTS, hasColor, MAX_OBJECTS, MAX_TEXT_CHARS, maxZ, minZ, newUuid, PALETTES, paletteOf, ShapeKind, TEXT_STYLES, urlOf} from './model.js';
+import {asWebUrl, blankObject, byZ, canRotate, cloneObject, colorOf, COLORS, DEFAULT_STROKE_WIDTH, FONTS, hasColor, MAX_OBJECTS, MAX_TEXT_CHARS, maxZ, minZ, newUuid, normalizeRotation, PALETTES, paletteOf, ShapeKind, TEXT_STYLES, urlOf} from './model.js';
 
 type Tool = 'select'|'text'|'rectangle'|'circle'|'arrow'|'pen';
 
@@ -48,6 +48,11 @@ const LIVE_CHECK_MS = 5 * 60 * 1000;
 // A press that moves less than this (in screen points) is a click.
 const CLICK_SLOP = 4;
 
+// A turn without Shift snaps to a quarter turn this close, in degrees; with
+// Shift it goes in steps of ROTATE_STEP.
+const ROTATE_SNAP = 4;
+const ROTATE_STEP = 15;
+
 // The longest side of an added image, in board points.
 const IMAGE_SIZE = 480;
 
@@ -65,7 +70,18 @@ type Gesture = {
   type: 'resize',
   handle: string,
   start: Point,
+  // The selection's box: one object's own (turned by |rotation|), or the
+  // upright one around several.
   box: Rect,
+  rotation: number,
+  before: Map<string, EaselObject>,
+  moved: boolean,
+}|{
+  type: 'rotate',
+  uuid: string,
+  center: Point,
+  // The pointer's angle around |center| when it came down, in degrees.
+  startAngle: number,
   before: Map<string, EaselObject>,
   moved: boolean,
 }|{
@@ -590,7 +606,7 @@ export class Editor {
       return;
     }
     const r = view.viewport.getBoundingClientRect();
-    const box = unionRects([...this.objects_.values()].map(rectOf));
+    const box = unionRects([...this.objects_.values()].map(boundsOf));
     if (!box || r.width === 0) {
       this.setView_(r.width / 2, r.height / 2, 1);
       return;
@@ -686,7 +702,9 @@ export class Editor {
     const handle = e.target instanceof HTMLElement && e.target.dataset['handle'];
     switch (this.tool_) {
       case 'select':
-        if (handle) {
+        if (handle === 'rotate') {
+          this.startRotate_(point);
+        } else if (handle) {
           this.startResize_(handle, point);
         } else if (target) {
           this.startMove_(target, point, e);
@@ -781,7 +799,10 @@ export class Editor {
 
   private startResize_(handle: string, point: Point) {
     const objects = this.selectedObjects_();
-    const box = unionRects(objects.map(rectOf));
+    const [only] = objects;
+    const box = only && objects.length === 1 ?
+        rectOf(only) :
+        unionRects(objects.map(boundsOf));
     if (!box) {
       return;
     }
@@ -790,7 +811,25 @@ export class Editor {
       handle,
       start: point,
       box,
+      rotation: only && objects.length === 1 ? only.rotation : 0,
       before: new Map(objects.map(o => [o.uuid, cloneObject(o)])),
+      moved: false,
+    };
+  }
+
+  private startRotate_(point: Point) {
+    const objects = this.selectedObjects_();
+    const [only] = objects;
+    if (!only || objects.length !== 1 || !canRotate(only)) {
+      return;
+    }
+    const center = centerOf(rectOf(only));
+    this.gesture_ = {
+      type: 'rotate',
+      uuid: only.uuid,
+      center,
+      startAngle: angleAround(center, point),
+      before: new Map([[only.uuid, cloneObject(only)]]),
       moved: false,
     };
   }
@@ -853,12 +892,27 @@ export class Editor {
         gesture.moved = true;
         this.resizeTo_(gesture, point, e.shiftKey);
         break;
+      case 'rotate': {
+        const object = this.objects_.get(gesture.uuid);
+        const before = gesture.before.get(gesture.uuid);
+        if (!object || !before) {
+          break;
+        }
+        gesture.moved = true;
+        object.rotation = snapRotation(
+            before.rotation + angleAround(gesture.center, point) -
+                gesture.startAngle,
+            e.shiftKey);
+        view.place(object);
+        this.updateSelection_();
+        break;
+      }
       case 'marquee': {
         gesture.current = point;
         const area = rectFromPoints(gesture.start, point);
         const selection = new Set(gesture.initial);
         for (const object of this.objects_.values()) {
-          if (intersects(area, rectOf(object))) {
+          if (intersects(area, boundsOf(object))) {
             selection.add(object.uuid);
           }
         }
@@ -913,8 +967,10 @@ export class Editor {
       free: boolean) {
     const view = this.view_!;
     const box = gesture.box;
-    const dx = point.x - gesture.start.x;
-    const dy = point.y - gesture.start.y;
+    // A turned box's handles pull along its own sides.
+    const {x: dx, y: dy} = rotatePoint(
+        {x: point.x - gesture.start.x, y: point.y - gesture.start.y},
+        -gesture.rotation);
     let left = box.x;
     let top = box.y;
     let right = box.x + box.width;
@@ -965,6 +1021,19 @@ export class Editor {
       object.y = top + (before.y - box.y) * sy;
       object.width = Math.max(1, before.width * sx);
       object.height = Math.max(1, before.height * sy);
+      if (gesture.rotation) {
+        // One turned object: its center moves by how the box's center moved
+        // along its sides, turned, so the opposite side stays put.
+        const shift = rotatePoint(
+            {
+              x: (left + right - box.x * 2 - box.width) / 2,
+              y: (top + bottom - box.y * 2 - box.height) / 2,
+            },
+            gesture.rotation);
+        const center = centerOf(box);
+        object.x = center.x + shift.x - object.width / 2;
+        object.y = center.y + shift.y - object.height / 2;
+      }
       if (object.shape && before.shape) {
         object.shape.points = scalePoints(
             before.shape.points, object.width / Math.max(before.width, 1),
@@ -1024,6 +1093,7 @@ export class Editor {
         }
         break;
       case 'resize':
+      case 'rotate':
         if (gesture.moved) {
           this.commitFrom_(gesture.before);
         }
@@ -1072,7 +1142,8 @@ export class Editor {
   // Puts back what a cancelled gesture changed.
   private restore_(gesture: Gesture) {
     const view = this.view_!;
-    if (gesture.type === 'move' || gesture.type === 'resize') {
+    if (gesture.type === 'move' || gesture.type === 'resize' ||
+        gesture.type === 'rotate') {
       for (const [uuid, before] of gesture.before) {
         if (this.objects_.has(uuid)) {
           this.objects_.set(uuid, before);
@@ -1276,6 +1347,10 @@ export class Editor {
         items.push([i18n('easelMenuEditText'), () => this.startEditing_(only.uuid, false)]);
       }
     }
+    if (selected.some(canRotate)) {
+      items.push([i18n('easelMenuRotateLeft'), () => this.rotateBy_(-90)]);
+      items.push([i18n('easelMenuRotateRight'), () => this.rotateBy_(90)]);
+    }
     if (selected.length) {
       items.push([i18n('easelMenuBringToFront'), () => this.arrange_(true)]);
       items.push([i18n('easelMenuSendToBack'), () => this.arrange_(false)]);
@@ -1347,14 +1422,25 @@ export class Editor {
     if (!view) {
       return;
     }
-    const rects = this.selectedObjects_().map(rectOf);
-    const box = unionRects(rects);
+    const selected = this.selectedObjects_();
+    const outlines =
+        selected.map(o => ({rect: rectOf(o), rotation: o.rotation}));
+    const [only] = selected;
+    // One object's box turns with it; several get the upright one around
+    // them.
+    const union = unionRects(selected.map(boundsOf));
+    const box = only && selected.length === 1 ? outlines[0]! :
+        union                                 ? {rect: union, rotation: 0} :
+                                                null;
     const marquee = this.gesture_?.type === 'marquee' ?
         rectFromPoints(this.gesture_.start, this.gesture_.current) :
         null;
     const handles = this.tool_ === 'select' && !this.editing_ &&
         this.gesture_?.type !== 'move';
-    view.drawSelection(rects, box, handles, marquee);
+    view.drawSelection(
+        outlines, box, handles,
+        handles && selected.length === 1 && !!only && canRotate(only),
+        marquee);
     this.updateToolbar_();
   }
 
@@ -1515,6 +1601,13 @@ export class Editor {
     const filled = !fillable.every(o => o.shape!.filled);
     this.change_(fillable, o => {
       o.shape!.filled = filled;
+    });
+  }
+
+  // Turns each selected object that can turn |degrees| around its center.
+  private rotateBy_(degrees: number) {
+    this.change_(this.selectedObjects_().filter(canRotate), o => {
+      o.rotation = normalizeRotation(o.rotation + degrees);
     });
   }
 
@@ -1766,8 +1859,15 @@ export class Editor {
           typeof item.base !== 'string') {
         continue;
       }
-      objects.push(
-          {...item, uuid: newUuid(), x: item.x + 24, y: item.y + 24, z: z++});
+      objects.push({
+        ...item,
+        uuid: newUuid(),
+        x: item.x + 24,
+        y: item.y + 24,
+        z: z++,
+        // Copied by a version without it: upright.
+        rotation: normalizeRotation(item.rotation ?? 0),
+      });
     }
     if (objects.length === 0) {
       return false;
@@ -1944,4 +2044,20 @@ function constrain(
     x: gesture.start.x + Math.sign(dx || 1) * size,
     y: gesture.start.y + Math.sign(dy || 1) * size,
   };
+}
+
+// The angle of |point| around |center|, in degrees clockwise from east.
+function angleAround(center: Point, point: Point): number {
+  return Math.atan2(point.y - center.y, point.x - center.x) * 180 / Math.PI;
+}
+
+// A turn being dragged, in [0, 360): in ROTATE_STEP steps with |stepped|
+// (Shift), else onto a quarter turn it's within ROTATE_SNAP of.
+function snapRotation(degrees: number, stepped: boolean): number {
+  if (stepped) {
+    return normalizeRotation(Math.round(degrees / ROTATE_STEP) * ROTATE_STEP);
+  }
+  const quarter = Math.round(degrees / 90) * 90;
+  return normalizeRotation(
+      Math.abs(degrees - quarter) <= ROTATE_SNAP ? quarter : degrees);
 }

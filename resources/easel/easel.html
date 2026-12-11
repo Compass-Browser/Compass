@@ -398,24 +398,11 @@
         }
       }
 
-      .handle[data-handle='nw'],
-      .handle[data-handle='se'] {
-        cursor: nwse-resize;
-      }
+      /* Resize handles' cursors follow the box's turn (board_view.ts). */
 
-      .handle[data-handle='ne'],
-      .handle[data-handle='sw'] {
-        cursor: nesw-resize;
-      }
-
-      .handle[data-handle='n'],
-      .handle[data-handle='s'] {
-        cursor: ns-resize;
-      }
-
-      .handle[data-handle='e'],
-      .handle[data-handle='w'] {
-        cursor: ew-resize;
+      .rotate-handle {
+        border-radius: 50%;
+        cursor: grab;
       }
 
       /* The bars. */

@@ -1202,6 +1202,17 @@ public nonisolated struct SyncPb_CompassEaselObject: @unchecked Sendable {
   /// Clears the value of `capture`. Subsequent reads from it will return its default value.
   public mutating func clearCapture() {_uniqueStorage()._capture = nil}
 
+  /// Turned clockwise this many degrees, [0, 360), around the box's center;
+  /// x, y, width and height are the box before it's turned. Absent: 0.
+  public var rotation: Double {
+    get {_storage._rotation ?? 0}
+    set {_uniqueStorage()._rotation = newValue}
+  }
+  /// Returns true if `rotation` has been explicitly set.
+  public var hasRotation: Bool {_storage._rotation != nil}
+  /// Clears the value of `rotation`. Subsequent reads from it will return its default value.
+  public mutating func clearRotation() {_uniqueStorage()._rotation = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2721,7 +2732,7 @@ nonisolated extension SyncPb_CompassEasel: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassEaselObject"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}easel_uuid\0\u{1}x\0\u{1}y\0\u{1}width\0\u{1}height\0\u{1}z\0\u{3}create_time\0\u{3}update_time\0\u{1}text\0\u{1}shape\0\u{1}image\0\u{1}link\0\u{1}capture\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}easel_uuid\0\u{1}x\0\u{1}y\0\u{1}width\0\u{1}height\0\u{1}z\0\u{3}create_time\0\u{3}update_time\0\u{1}text\0\u{1}shape\0\u{1}image\0\u{1}link\0\u{1}capture\0\u{1}rotation\0")
 
   fileprivate class _StorageClass {
     var _uuid: String? = nil
@@ -2738,6 +2749,7 @@ nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftPro
     var _image: SyncPb_CompassEaselImage? = nil
     var _link: SyncPb_CompassEaselLink? = nil
     var _capture: SyncPb_CompassEaselCapture? = nil
+    var _rotation: Double? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2762,6 +2774,7 @@ nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftPro
       _image = source._image
       _link = source._link
       _capture = source._capture
+      _rotation = source._rotation
     }
   }
 
@@ -2794,6 +2807,7 @@ nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftPro
         case 12: try { try decoder.decodeSingularMessageField(value: &_storage._image) }()
         case 13: try { try decoder.decodeSingularMessageField(value: &_storage._link) }()
         case 14: try { try decoder.decodeSingularMessageField(value: &_storage._capture) }()
+        case 15: try { try decoder.decodeSingularDoubleField(value: &_storage._rotation) }()
         default: break
         }
       }
@@ -2848,6 +2862,9 @@ nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftPro
       try { if let v = _storage._capture {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 14)
       } }()
+      try { if let v = _storage._rotation {
+        try visitor.visitSingularDoubleField(value: v, fieldNumber: 15)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2871,6 +2888,7 @@ nonisolated extension SyncPb_CompassEaselObject: SwiftProtobuf.Message, SwiftPro
         if _storage._image != rhs_storage._image {return false}
         if _storage._link != rhs_storage._link {return false}
         if _storage._capture != rhs_storage._capture {return false}
+        if _storage._rotation != rhs_storage._rotation {return false}
         return true
       }
       if !storagesAreEqual {return false}

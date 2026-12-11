@@ -45,6 +45,8 @@ void AddEaselLocalizedStrings(content::WebUIDataSource *source) {
       {"easelMenuBringToFront", IDS_COMPASS_EASEL_MENU_BRING_TO_FRONT},
       {"easelMenuEditText", IDS_COMPASS_EASEL_MENU_EDIT_TEXT},
       {"easelMenuRefresh", IDS_COMPASS_EASEL_MENU_REFRESH},
+      {"easelMenuRotateLeft", IDS_COMPASS_EASEL_MENU_ROTATE_LEFT},
+      {"easelMenuRotateRight", IDS_COMPASS_EASEL_MENU_ROTATE_RIGHT},
       {"easelMenuSendToBack", IDS_COMPASS_EASEL_MENU_SEND_TO_BACK},
       {"easelMissing", IDS_COMPASS_EASEL_MISSING},
       {"easelName", IDS_COMPASS_EASEL_NAME},

@@ -88,6 +88,9 @@ struct EaselObject {
   double width;
   double height;
   double z;
+  // Degrees clockwise around the box's center, [0, 360)
+  // (CompassEaselObject.rotation); the box is the unturned one.
+  double rotation;
   ObjectKind kind;
   // The one that |kind| names is set; none for kUnknown.
   TextContent? text;

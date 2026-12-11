@@ -12,8 +12,9 @@ are a later step ("Later").
 
 A board (`CompassEasel`) has a title and a background (`palette`: `paper`,
 `grid`, `dots`, `dark`). On it are objects (`CompassEaselObject`), each with a
-box (x, y, width, height in board points from the top left) and a `z` order,
-and exactly one kind of content:
+box (x, y, width, height in board points from the top left), a `z` order, a
+`rotation` (degrees clockwise around the box's center, [0, 360); the box is
+the one before it's turned; absent is 0), and exactly one kind of content:
 
 | Content | Fields | Shows |
 |---|---|---|
@@ -69,6 +70,14 @@ the editor on the desktop and on Android.
   object. Dropping files, images or links from a page works the same way.
 - Arrange: bring to front / send to back, duplicate, delete, undo and redo
   (the page's own history, not synced).
+- Rotate (images, issue #20): any angle. Every platform draws any object
+  turned, but only images can be turned for now (`canRotate()`). The
+  editor shows a round handle above one selected image. Dragging it turns
+  the image, snapping to a quarter turn within 4°; with Shift it turns in
+  15° steps. Rotate Left and Rotate Right in the menu turn the image 90°.
+  The handles of a turned image resize it along its own sides. Several
+  objects selected together get an upright box around them; marquee
+  selection and Fit go by that box too (`boundsOf()`).
 - Pan with a drag on empty space (or two fingers), zoom with pinch or
   Ctrl/⌘ + wheel (a mouse wheel's notch zooms about 10 %, as one event
   zooms at most that: `wheelZoomFactor()`); "Fit" shows everything.
@@ -109,7 +118,8 @@ resource pack so Android ships it too):
 - The view (pan and zoom) is remembered per board on each device.
 - iOS (`ios/App/Easels/`): a drag on empty space pans, a pinch zooms, and
   multi-select is "Select Area" in the ⋯ menu; Undo is the editor's own
-  history.
+  history. An image's menu has Rotate Left and Right; there's no rotate
+  handle, and the resize handle pulls along a turned object's sides.
 
 ## Captures
 

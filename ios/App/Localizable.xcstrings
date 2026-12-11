@@ -7408,6 +7408,26 @@
         }
       }
     },
+    "Rotate Left" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruota a sinistra"
+          }
+        }
+      }
+    },
+    "Rotate Right" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruota a destra"
+          }
+        }
+      }
+    },
     "Run JavaScript on %@ (“%@”)" : {
       "comment" : "Claude chat: asking to allow a Boost's JavaScript; the arguments are its site pattern and name.",
       "localizations" : {

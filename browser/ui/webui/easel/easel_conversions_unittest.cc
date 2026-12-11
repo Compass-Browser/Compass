@@ -106,6 +106,27 @@ TEST(EaselConversionsTest, EditKeepsWhatThePageDoesntSee) {
   EXPECT_FALSE(saved->text().has_color());
 }
 
+TEST(EaselConversionsTest, Rotation) {
+  sync_pb::CompassEaselObject stored = Box();
+  stored.mutable_image()->set_asset("abc");
+  EXPECT_EQ(ToMojo(stored)->rotation, 0);
+  stored.set_rotation(-90);
+  EXPECT_EQ(ToMojo(stored)->rotation, 270);
+
+  mojom::EaselObjectPtr page = ToMojo(stored);
+  page->rotation = 405;
+  base::expected<sync_pb::CompassEaselObject, std::string> saved =
+      FromMojo(*page, kEasel, &stored);
+  ASSERT_TRUE(saved.has_value()) << saved.error();
+  EXPECT_EQ(saved->rotation(), 45);
+
+  // Turned back: absent, as older clients write it.
+  page->rotation = 360;
+  saved = FromMojo(*page, kEasel, &stored);
+  ASSERT_TRUE(saved.has_value());
+  EXPECT_FALSE(saved->has_rotation());
+}
+
 TEST(EaselConversionsTest, NewShape) {
   auto page = mojom::EaselObject::New();
   page->uuid = kObject;

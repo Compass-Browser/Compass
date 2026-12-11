@@ -318,6 +318,10 @@ message CompassEaselObject {
   optional CompassEaselImage image = 12;
   optional CompassEaselLink link = 13;
   optional CompassEaselCapture capture = 14;
+
+  // Turned clockwise this many degrees, [0, 360), around the box's center;
+  // x, y, width and height are the box before it's turned. Absent: 0.
+  optional double rotation = 15;
 }
 
 message CompassEaselText {

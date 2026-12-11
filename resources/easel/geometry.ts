@@ -25,6 +25,41 @@ export function rectOf(object: EaselObject): Rect {
   };
 }
 
+// The box an object takes on the board: its own, or, when it's turned, the
+// smallest upright one around it.
+export function boundsOf(object: EaselObject): Rect {
+  const rotation = object.rotation || 0;
+  if (rotation === 0) {
+    return rectOf(object);
+  }
+  const radians = rotation * Math.PI / 180;
+  const cos = Math.abs(Math.cos(radians));
+  const sin = Math.abs(Math.sin(radians));
+  const width = object.width * cos + object.height * sin;
+  const height = object.width * sin + object.height * cos;
+  const c = centerOf(rectOf(object));
+  return {x: c.x - width / 2, y: c.y - height / 2, width, height};
+}
+
+export function centerOf(rect: Rect): Point {
+  return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+}
+
+// |point| turned |degrees| clockwise (on screen, where y grows down) around
+// the origin.
+export function rotatePoint(point: Point, degrees: number): Point {
+  if (degrees === 0) {
+    return point;
+  }
+  const radians = degrees * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  return {
+    x: point.x * cos - point.y * sin,
+    y: point.x * sin + point.y * cos,
+  };
+}
+
 export function unionRects(rects: Rect[]): Rect|null {
   if (rects.length === 0) {
     return null;

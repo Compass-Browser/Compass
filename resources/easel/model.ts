@@ -81,6 +81,7 @@ export function blankObject(
     width,
     height,
     z,
+    rotation: 0,
     kind,
     text: null,
     shape: null,
@@ -112,6 +113,22 @@ export function hostOf(url: string): string {
 
 export function assetUrl(sha256: string): string {
   return `/asset/${sha256}`;
+}
+
+// Kinds the editor turns (the rotate handle, Rotate Left and Right). Any
+// object may come turned from another client; every kind is drawn turned.
+export function canRotate(object: EaselObject): boolean {
+  return object.kind === ObjectKind.kImage;
+}
+
+// |degrees| in [0, 360).
+export function normalizeRotation(degrees: number): number {
+  if (!Number.isFinite(degrees)) {
+    return 0;
+  }
+  const turned = degrees % 360;
+  // + 0 turns -0 into 0.
+  return (turned < 0 ? turned + 360 : turned) + 0;
 }
 
 export function hasColor(object: EaselObject): boolean {

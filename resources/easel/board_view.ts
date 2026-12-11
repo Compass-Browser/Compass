@@ -11,11 +11,32 @@ import {el, svg} from './dom.js';
 import {ObjectKind} from './easel.mojom-webui.js';
 import type {EaselObject} from './easel.mojom-webui.js';
 import type {Point, Rect} from './geometry.js';
-import {arrowGeometry, strokePath} from './geometry.js';
+import {arrowGeometry, centerOf, rotatePoint, strokePath} from './geometry.js';
 import {i18n} from './i18n.js';
 import {assetUrl, DEFAULT_STROKE_WIDTH, hostOf, ShapeKind} from './model.js';
 
 export const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+
+// How far above the selection's top the rotate handle is, in screen points.
+const ROTATE_HANDLE_OFFSET = 24;
+
+// A box on the board and how far it's turned, in degrees clockwise around
+// its center.
+export interface TurnedRect {
+  rect: Rect;
+  rotation: number;
+}
+
+// The resize cursor for |handle| of a box turned |rotation| degrees: the
+// one closest to the way the handle pulls.
+function resizeCursor(handle: string, rotation: number): string {
+  // The handle's direction from the box's center, 0 being east, clockwise.
+  const angles: Record<string, number> =
+      {e: 0, se: 45, s: 90, sw: 135, w: 180, nw: 225, n: 270, ne: 315};
+  const angle = (angles[handle] ?? 0) + rotation;
+  const step = ((Math.round(angle / 45) % 4) + 4) % 4;
+  return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][step]!;
+}
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
@@ -186,7 +207,8 @@ export class BoardView {
     if (!element) {
       return;
     }
-    element.style.transform = `translate(${object.x}px, ${object.y}px)`;
+    element.style.transform = `translate(${object.x}px, ${object.y}px)` +
+        (object.rotation ? ` rotate(${object.rotation}deg)` : '');
     element.style.width = `${object.width}px`;
     element.style.height = `${object.height}px`;
   }
@@ -213,39 +235,55 @@ export class BoardView {
   }
 
   // The selection: each object's outline, the box around them with its
-  // handles (|handles|), and a marquee being dragged.
+  // handles (|handles|) and, for one object that can turn, the rotate
+  // handle (|rotateHandle|), and a marquee being dragged. A box turned by
+  // |rotation| degrees turns around its center.
   drawSelection(
-      outlines: Rect[], box: Rect|null, handles: boolean,
-      marquee: Rect|null) {
+      outlines: TurnedRect[], box: TurnedRect|null, handles: boolean,
+      rotateHandle: boolean, marquee: Rect|null) {
     const nodes: HTMLElement[] = [];
-    const place = (element: HTMLElement, r: Rect) => {
+    const place = (element: HTMLElement, r: Rect, rotation = 0) => {
       const s = this.screenRect(r);
-      element.style.transform = `translate(${s.x}px, ${s.y}px)`;
+      element.style.transform = `translate(${s.x}px, ${s.y}px)` +
+          (rotation ? ` rotate(${rotation}deg)` : '');
       element.style.width = `${s.width}px`;
       element.style.height = `${s.height}px`;
       nodes.push(element);
     };
     if (outlines.length > 1 && outlines.length <= 200) {
-      for (const r of outlines) {
-        place(el('div', {className: 'outline'}), r);
+      for (const o of outlines) {
+        place(el('div', {className: 'outline'}), o.rect, o.rotation);
       }
     }
     if (box) {
-      place(el('div', {className: 'selection-box'}), box);
+      place(el('div', {className: 'selection-box'}), box.rect, box.rotation);
+      const s = this.screenRect(box.rect);
+      const center = centerOf(s);
+      // A point of the box, from its center before it's turned, on screen.
+      const at = (dx: number, dy: number, className: string) => {
+        const p = rotatePoint({x: dx, y: dy}, box.rotation);
+        const h = el('div', {className});
+        h.style.transform =
+            `translate(${center.x + p.x}px, ${center.y + p.y}px)`;
+        nodes.push(h);
+        return h;
+      };
       if (handles) {
-        const s = this.screenRect(box);
         for (const handle of HANDLES) {
-          const h = el('div', {className: 'handle'});
+          const dx = handle.includes('w') ? -s.width / 2 :
+              handle.includes('e')        ? s.width / 2 :
+                                            0;
+          const dy = handle.includes('n') ? -s.height / 2 :
+              handle.includes('s')        ? s.height / 2 :
+                                            0;
+          const h = at(dx, dy, 'handle');
           h.dataset['handle'] = handle;
-          const x = handle.includes('w') ? s.x :
-              handle.includes('e')       ? s.x + s.width :
-                                           s.x + s.width / 2;
-          const y = handle.includes('n') ? s.y :
-              handle.includes('s')       ? s.y + s.height :
-                                           s.y + s.height / 2;
-          h.style.transform = `translate(${x}px, ${y}px)`;
-          nodes.push(h);
+          h.style.cursor = resizeCursor(handle, box.rotation);
         }
+      }
+      if (rotateHandle) {
+        at(0, -s.height / 2 - ROTATE_HANDLE_OFFSET, 'handle rotate-handle')
+            .dataset['handle'] = 'rotate';
       }
     }
     if (marquee) {

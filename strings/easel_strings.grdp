@@ -101,6 +101,12 @@
   <message name="IDS_COMPASS_EASEL_MENU_REFRESH" desc="Context menu item that takes a new picture of the web page a live capture on a board shows.">
     Refresh
   </message>
+  <message name="IDS_COMPASS_EASEL_MENU_ROTATE_LEFT" desc="Context menu item that turns the selected images on a board a quarter turn counterclockwise.">
+    Rotate Left
+  </message>
+  <message name="IDS_COMPASS_EASEL_MENU_ROTATE_RIGHT" desc="Context menu item that turns the selected images on a board a quarter turn clockwise.">
+    Rotate Right
+  </message>
   <message name="IDS_COMPASS_EASEL_MENU_SEND_TO_BACK" desc="Context menu item that moves the selected objects below every other object on the board.">
     Send to Back
   </message>
