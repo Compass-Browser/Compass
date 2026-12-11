@@ -52,8 +52,13 @@ void SetWindowBackdrop(views::Widget* widget, bool on) {
   // The compositor clears to transparent where the browser window tree host
   // asks for it (IsFrameTranslucent(), patch in
   // BrowserDesktopWindowTreeHostWin::ShouldWindowContentsBeTransparent()).
-  if (auto* native_widget =
-          views::DesktopNativeWidgetAura::ForWindow(window)) {
+  // Without it the window keeps an opaque compositor over the backdrop: viz
+  // then never clears what it redraws, and the frame's translucent tint
+  // blends over the buffer's older frames, which show through as ghosts
+  // (#26). The native widget is found from the host's root window, not from
+  // the widget's content window.
+  if (auto* native_widget = views::DesktopNativeWidgetAura::ForWindow(
+          window->GetHost()->window())) {
     native_widget->UpdateWindowTransparency();
   }
 }

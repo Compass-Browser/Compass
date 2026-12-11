@@ -66,6 +66,9 @@
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 #include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
 #endif
+#if BUILDFLAG(IS_WIN)
+#include "ui/aura/window.h"
+#endif
 #include "chrome/test/base/ui_test_utils.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/test/button_test_api.h"
@@ -713,6 +716,12 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, TranslucentSpaceShowsTheBackdr
   EXPECT_FLOAT_EQ(frame_tint->GetTranslucencyForTesting(), 0.6f);
   EXPECT_TRUE(IsFrameTranslucent(browser_view()));
   EXPECT_EQ(region_opacity(), 0.f);
+#if BUILDFLAG(IS_WIN)
+  // The window's compositor clears to transparent: opaque, it never cleared
+  // what it redrew, and the translucent tint blended over older frames (#26).
+  aura::Window* window = browser_view()->GetWidget()->GetNativeWindow();
+  EXPECT_TRUE(window->GetTransparent());
+#endif
 
   // Halfway to an opaque space.
   SpaceModel* work = features->service().space_list().AddSpace(1, u"Work");
@@ -724,6 +733,11 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, TranslucentSpaceShowsTheBackdr
   EXPECT_FLOAT_EQ(frame_tint->GetTranslucencyForTesting(), 0.f);
   EXPECT_FALSE(IsFrameTranslucent(browser_view()));
   EXPECT_EQ(region_opacity(), 1.f);
+#if BUILDFLAG(IS_WIN)
+  // Opaque again once the opaque frame is on screen (the backdrop stays
+  // until then).
+  ASSERT_TRUE(base::test::RunUntil([&] { return !window->GetTransparent(); }));
+#endif
 }
 
 // The space color seeds the window's theme: its frame color follows the
