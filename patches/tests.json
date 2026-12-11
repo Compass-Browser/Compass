@@ -711,6 +711,12 @@
       "DevModeBrowserTest.BarTakesTheTopOfThePane"
     ]
   },
+  "patches/chrome-browser-ui-views-frame-layout-browser_view_layout_delegate_impl.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.AutoHidesTrafficLights",
+      "CompassSidebarBrowserTest.SidebarOnTheRight"
+    ]
+  },
   "patches/chrome-browser-ui-views-frame-layout-browser_view_popup_layout_impl.cc.patch": {
     "tests": [
       "LittleWindowBrowserTest.PageSitsInTheFrame"
@@ -819,6 +825,9 @@
     "tests": [
       "ClaudePanelBrowserTest.WithoutAKeyAsksForOne"
     ]
+  },
+  "patches/chrome-browser-ui-views-side_panel-side_panel_resize_area.cc.patch": {
+    "gap": "CompassSidebarBrowserTest.SidebarOnTheRight: with the side panel on the window's left, Left arrow on its focused resize handle widens it and Right narrows it."
   },
   "patches/chrome-browser-ui-views-side_panel-side_panel_toolbar_pinning_controller.cc.patch": {
     "tests": [
@@ -1311,6 +1320,11 @@
   "patches/ui-message_center-vector_icons-product_old.icon.patch": "build",
   "patches/ui-views-controls-menu-menu_config.cc.patch": {
     "manual": "Open a context menu and check rows highlight as inset rounded tiles with 12 DIP menu corners."
+  },
+  "patches/ui-views-controls-resize_area.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SidebarOnTheRight"
+    ]
   },
   "patches/ui-views-widget-widget.cc.patch": {
     "tests": [
