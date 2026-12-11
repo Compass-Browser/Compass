@@ -2,6 +2,20 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261211.1907",
+   "channel": "canary",
+   "date": "2026-12-11",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "",
+     "text": "The same app as 20261209.2120 beta, now on the canary channel (Google Play's closed testing for the testers group).",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
    "version": "20261209.2120",
    "channel": "beta",
    "date": "2026-12-09",

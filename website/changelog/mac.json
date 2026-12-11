@@ -2,6 +2,35 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261211.1837",
+   "channel": "canary",
+   "date": "2026-12-11",
+   "chromium": "159.0.8154.34",
+   "lead": "The sidebar can go on the right of the window.",
+   "items": [
+    {
+     "title": "Sidebar on the right",
+     "text": "(Settings › General › Appearance › Sidebar position): put the sidebar on the window’s right. The side panel then opens on the left, and the traffic lights stay at the top left while the collapse button points the other way.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Peek: PDFs load instead of showing an empty viewer, and a page’s dialogs (a passkey’s, a site’s sign-in, a client certificate) show at the top of the card instead of crashing Compass.",
+     "glyph": "bug"
+    },
+    {
+     "title": "",
+     "text": "Easels: one notch of a mouse wheel with Ctrl or ⌘ zooms a step, not almost three times in or out.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "Dragging a file or screenshot out of the downloads bubble no longer closes the bubble mid-drag, which also stopped windows from closing until Compass quit.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
    "version": "20261210.1527",
    "channel": "canary",
    "date": "2026-12-10",
@@ -1094,20 +1123,6 @@
      "title": "",
      "text": "Double click the sidebar's edge to put it back to its usual width. It no longer gets narrower than its contents fit.",
      "glyph": "sidebar"
-    }
-   ]
-  },
-  {
-   "version": "20261114.1035",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Claude through a gateway",
-     "text": "That adds its own cache settings now works too: Compass tries with fewer, then none, and remembers what worked for that endpoint.",
-     "glyph": "ai"
     }
    ]
   }

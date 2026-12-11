@@ -2,6 +2,30 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261211.1837",
+   "channel": "canary",
+   "date": "2026-12-11",
+   "chromium": "159.0.8154.34",
+   "lead": "The sidebar can go on the right of the window.",
+   "items": [
+    {
+     "title": "Sidebar on the right",
+     "text": "(Settings › General › Appearance › Sidebar position): put the sidebar on the window’s right. The side panel then opens on the left, and the collapse button points the other way.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Peek: PDFs load instead of showing an empty viewer, and a page’s dialogs (a passkey’s, a site’s sign-in, a client certificate) show at the top of the card instead of crashing Compass.",
+     "glyph": "bug"
+    },
+    {
+     "title": "",
+     "text": "Easels: one notch of a mouse wheel with Ctrl zooms a step, not almost three times in or out.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
    "version": "20261210.1527",
    "channel": "canary",
    "date": "2026-12-10",
@@ -1009,30 +1033,6 @@
      "title": "",
      "text": "Every command in the command bar has its own icon.",
      "glyph": "search"
-    }
-   ]
-  },
-  {
-   "version": "20261114.1652",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Claude names your link folders",
-     "text": "(Settings → Claude → Name Link Folders, off by default, with its own model choice): when links you open from a page gather in a folder, Claude gives it a short name from the tabs' titles, and renames it as it grows. Rename a folder yourself and Claude leaves it alone; \"Undo Name\" and \"Suggest a Name\" are in the folder's menu.",
-     "glyph": "ai"
-    },
-    {
-     "title": "Incognito windows have no Pinned section",
-     "text": "Pinned tabs are for keeping, and incognito keeps nothing, so Today starts at the top.",
-     "glyph": "folder"
-    },
-    {
-     "title": "",
-     "text": "Double click the sidebar's edge to put it back to its usual width. It no longer gets narrower than its contents fit.",
-     "glyph": "sidebar"
     }
    ]
   }
