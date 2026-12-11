@@ -329,6 +329,8 @@ source_set("ui") {
     "//chrome/browser/profiles:profile",
     "//chrome/browser/profiles:profile_manager",
     "//chrome/browser/profiles:profile_util",
+    "//chrome/browser/resource_coordinator",
+    "//chrome/browser/resource_coordinator:mojo_bindings",
     "//chrome/browser/sync",
     "//chrome/browser/ui:browser_commands",
     "//chrome/browser/ui:browser_content_setting_bubble_model_delegate",

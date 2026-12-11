@@ -3104,6 +3104,69 @@ void OpenThreeTabs(BrowserWindowInterface* browser, content::WebContents* sideba
                                                              .Append("Three"))));
 }
 
+// Hibernate Tab discards a background tab, which stays, dimmed, and loads
+// again when shown (docs/design/sidebar.md, "Hibernating").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, HibernateTab) {
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_NO_FATAL_FAILURE(OpenThreeTabs(browser(), contents));
+  ui::MenuModel* menu = nullptr;
+  SidebarContextMenu::SetShowCallbackForTesting(base::BindLambdaForTesting(
+      [&](ui::MenuModel* model, const gfx::Point&) { menu = model; }));
+  auto label_index = [&](std::u16string_view label) -> std::optional<size_t> {
+    for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+      if (menu->GetLabelAt(i) == label) {
+        return i;
+      }
+    }
+    return std::nullopt;
+  };
+  constexpr char kRowHibernated[] = R"(
+    (async (wanted) => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      while (root.querySelector('.tab').hasAttribute('hibernated') !==
+             wanted) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return true;
+    })($1))";
+
+  // Not the tab on screen.
+  EXPECT_EQ(true, content::EvalJs(contents, content::JsReplace(
+                                                kRightClick, ".tab[active]")));
+  ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+  EXPECT_FALSE(label_index(u"Hibernate Tab"));
+
+  // One, in the background, hibernates and stays in the strip.
+  menu = nullptr;
+  EXPECT_EQ(true,
+            content::EvalJs(contents, content::JsReplace(kRightClick, ".tab")));
+  ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+  std::optional<size_t> hibernate = label_index(u"Hibernate Tab");
+  ASSERT_TRUE(hibernate);
+  menu->ActivatedAt(*hibernate);
+  TabStripModel* tabs = browser()->tab_strip_model();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tabs->GetWebContentsAt(0)->WasDiscarded(); }));
+  EXPECT_EQ(3, tabs->count());
+  EXPECT_EQ(true, content::EvalJs(contents,
+                                  content::JsReplace(kRowHibernated, true)));
+
+  // Hibernated, it has no Hibernate Tab.
+  menu = nullptr;
+  EXPECT_EQ(true,
+            content::EvalJs(contents, content::JsReplace(kRightClick, ".tab")));
+  ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+  EXPECT_FALSE(label_index(u"Hibernate Tab"));
+  SidebarContextMenu::SetShowCallbackForTesting({});
+
+  // Shown, it loads again.
+  tabs->ActivateTabAt(0);
+  EXPECT_EQ(true, content::EvalJs(contents,
+                                  content::JsReplace(kRowHibernated, false)));
+  EXPECT_TRUE(content::WaitForLoadStop(tabs->GetWebContentsAt(0)));
+  EXPECT_EQ(u"One", tabs->GetWebContentsAt(0)->GetTitle());
+}
+
 // Ctrl+Tab in recently used order (docs/design/sidebar.md "Recent tabs").
 // A quick tap (Ctrl already up) switches to the previous entry at once.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, RecentTabsSwitcherTap) {

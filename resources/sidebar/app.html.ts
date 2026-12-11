@@ -32,6 +32,7 @@ export function getHtml(this: CompassSidebarAppElement) {
     <div class="tile" role="listitem" draggable="true" tabindex="-1"
         data-node-id="${node.id}" title="${this.getTileTitle_(node)}"
         ?active="${this.isActive_(node)}" ?unloaded="${!node.live}"
+        ?hibernated="${node.hibernated}"
         ?claude="${node.claude}" ?away="${this.isTileAway_(node)}"
         @click="${this.onTileClick_}" @dblclick="${this.onTileDblclick_}">
       <img class="favicon" alt=""

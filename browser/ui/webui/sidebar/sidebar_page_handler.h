@@ -121,6 +121,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     kMakePreview,
     // Asks Claude to make a live folder plugin.
     kDescribeLiveFolder,
+    // Discards a live tab in the background; it loads again when shown
+    // (docs/design/sidebar.md, "Hibernating").
+    kHibernate,
     // Then one per space in the "Move to Space" submenu, in their order.
     kMoveToSpaceFirst = 100,
     // Then one per device in "Send to Your Devices", in their order.
@@ -340,6 +343,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // LiveTabRegistry::Observer:
   void OnNodeLiveChanged(const SidebarNode& node, bool live) override;
   void OnNodeAudioChanged(const SidebarNode& node) override;
+  void OnNodeHibernatedChanged(const SidebarNode& node) override;
   void OnNodeFaviconChanged(const SidebarNode& node) override;
 
   // claude::ClaudeActivity::Observer:
@@ -424,6 +428,10 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // or removes the node if it has none. Recorded for Cmd+Z, unless
   // |recorded|: the caller recorded the step it belongs to.
   void CloseTabNode(SidebarNode* tab_node, bool recorded = false);
+
+  // Whether Hibernate Tab can discard |node|'s live tab: it's loaded, and not
+  // on screen (shown in its window, or a pane of the split it shows).
+  bool CanHibernate(const SidebarNode* node);
 
   // Opens a copy of tab node |node| in the foreground, as a Today entry.
   void DuplicateNode(SidebarNode* node);

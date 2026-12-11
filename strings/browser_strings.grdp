@@ -648,6 +648,9 @@
   <message name="IDS_COMPASS_SIDEBAR_MENU_RELOAD" desc="Sidebar context menu of a tab.">
     Reload
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_HIBERNATE_TAB" desc="Sidebar context menu of a tab in the background: discard its page to free memory; it stays in the sidebar and loads again when shown.">
+    Hibernate Tab
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_UNMUTE_TAB" desc="Sidebar context menu of a tab.">
     Unmute Tab
   </message>

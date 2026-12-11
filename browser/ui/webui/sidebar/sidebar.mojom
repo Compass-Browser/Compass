@@ -75,6 +75,9 @@ struct Node {
   bool live;
   // A live tab's sound; kNone for other nodes.
   AudioState audio;
+  // A live tab that's hibernated: discarded, to load again when shown
+  // (docs/design/sidebar.md, "Hibernating"). Its row looks unloaded.
+  bool hibernated;
   // Claude is acting in the tab now (docs/design/claude.md): its row is
   // tinted.
   bool claude;
@@ -595,6 +598,8 @@ interface Page {
   NodeRemoved(string id);
   NodeLiveChanged(string id, bool live);
   NodeAudioChanged(string id, AudioState audio);
+  // Tab |id|'s live tab was hibernated (discarded), or loads again.
+  NodeHibernatedChanged(string id, bool hibernated);
   // Tab |id|'s live tab got its favicon, or a new one: the page asks for
   // its icon again, as the one it has may be the default from before the
   // icon was saved (docs/design/sidebar.md, "Favicons").

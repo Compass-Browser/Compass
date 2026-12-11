@@ -331,6 +331,14 @@ export class CompassSidebarAppElement extends CrLitElement {
       router.nodeRemoved.addListener(this.onNodeRemoved_.bind(this)),
       router.nodeLiveChanged.addListener(this.onNodeLiveChanged_.bind(this)),
       router.nodeAudioChanged.addListener(this.onNodeAudioChanged_.bind(this)),
+      router.nodeHibernatedChanged.addListener(
+          (id: string, hibernated: boolean) => {
+            const node = this.nodes_.get(id);
+            if (node && node.hibernated !== hibernated) {
+              node.hibernated = hibernated;
+              this.requestUpdate();
+            }
+          }),
       router.nodeFaviconChanged.addListener((id: string) => {
         const node = this.nodes_.get(id);
         if (node?.url) {
