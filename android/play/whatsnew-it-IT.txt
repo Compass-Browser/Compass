@@ -1,1 +1,2 @@
-- Nessuna novità rispetto a 20261209.2120: la prima build sul canale canary.
+- Bang: "!yt gatti" (o "gatti !yt") cerca su YouTube dalla barra degli indirizzi, con qualsiasi motore di ricerca; circa 100 già pronti, e le tue scorciatoie di ricerca sui siti funzionano come !scorciatoia.
+- Download: l’avviso "Il file potrebbe essere dannoso" non resta più nascosto dietro la schermata Download, così puoi di nuovo esaminare il file.

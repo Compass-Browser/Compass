@@ -1,1 +1,2 @@
-- No changes since 20261209.2120: the first build on the canary channel.
+- Bangs: "!yt cats" (or "cats !yt") searches YouTube from the address bar, whatever your search engine; about 100 built in, and your site search shortcuts work as !shortcut.
+- Downloads: the "File might be harmful" prompt no longer hides behind the Downloads screen, so you can review the file again.

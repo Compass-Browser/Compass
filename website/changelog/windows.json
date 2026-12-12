@@ -2,6 +2,55 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261212.2208",
+   "channel": "canary",
+   "date": "2026-12-12",
+   "chromium": "159.0.8154.34",
+   "lead": "Search a site with Tab, bangs, and dark mode for websites.",
+   "items": [
+    {
+     "title": "Search a site with Tab",
+     "text": "Type the start of a site’s name in the command bar (“yout”) and press Tab to search just that site; the bar takes its color. Sites you’ve searched before work too, learned from your history and forgotten when you delete those pages from it. Turn it off in Settings › General › Search sites with Tab.",
+     "glyph": "search"
+    },
+    {
+     "title": "Bangs",
+     "text": "!yt cute cats (or cute cats !yt) searches YouTube, whatever your search engine. About 100 are built in, and your site search shortcuts work as !shortcut. Settings › General › Bangs.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Dark mode for websites",
+     "text": "Turn on Dark mode for a site in its site information (or with “Dark Mode for This Site” in the command bar), or for every site in Settings › General › Appearance, always or while Compass is dark. Sites with a dark theme of their own show it; Compass darkens the others.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Downloads on hover",
+     "text": "Rest the pointer on the downloads button and the list opens, so you can drag a file out without a click. Settings › General › Show downloads on hover.",
+     "glyph": "download"
+    },
+    {
+     "title": "Keep history",
+     "text": "(Settings › Privacy): 3 months, as before, 1 year or forever.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Hibernate Tab",
+     "text": "In a tab’s right-click menu unloads it to free its memory and keeps it in the sidebar.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Easels",
+     "text": "Rotate an image with the round handle above it (Shift for 15° steps), or Rotate Left and Rotate Right in its menu.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "",
+     "text": "After switching tabs from the sidebar, the page has the keyboard: Space and shortcuts work without clicking into it first.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261211.1837",
    "channel": "canary",
    "date": "2026-12-11",
@@ -1064,35 +1113,6 @@
      "title": "Fixed.",
      "text": "In picture in picture, the bottom row (timeline, live badge, mute, captions) was drawn at the top of the window over Back to Tab and Close on most videos and live streams. It's at the bottom again, as far from the edge as the top row.",
      "glyph": "bug"
-    }
-   ]
-  },
-  {
-   "version": "20261114.2121",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Tidy Today",
-     "text": "(Settings → Claude → Tidy Today, off by default, with its own model): \"Tidy\" in Today's header, or Tidy Today in the command bar, has Claude group loose tabs into a few named folders. One Undo puts everything back. Claude sees only the tabs' titles and sites.",
-     "glyph": "settings"
-    },
-    {
-     "title": "Shorter tab titles",
-     "text": "(Settings → Claude → Shorter Tab Titles, off by default): long titles like \"Pull request #123 · org/repo · GitHub\" read as short ones in the sidebar. Hover cards and the window keep the full title, and names you give tabs always win.",
-     "glyph": "sidebar"
-    },
-    {
-     "title": "Ask Claude from the command bar",
-     "text": "(Settings → Claude → Answer Questions in the Command Bar, off by default): type a question and the answer appears right under it; Continue in Chat picks it up in the Claude panel.",
-     "glyph": "ai"
-    },
-    {
-     "title": "",
-     "text": "Every command in the command bar has its own icon.",
-     "glyph": "search"
     }
    ]
   }

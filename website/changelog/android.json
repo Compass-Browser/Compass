@@ -2,6 +2,25 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261212.2245",
+   "channel": "canary",
+   "date": "2026-12-12",
+   "chromium": "159.0.8154.34",
+   "lead": "",
+   "items": [
+    {
+     "title": "Bangs",
+     "text": "!yt cute cats (or cute cats !yt) in the address bar searches YouTube, whatever your search engine. About 100 are built in, and your site search shortcuts work as !shortcut.",
+     "glyph": "video"
+    },
+    {
+     "title": "",
+     "text": "Downloads: the “File might be harmful” prompt no longer hides behind the Downloads screen, so you can review the file again.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
    "version": "20261211.1907",
    "channel": "canary",
    "date": "2026-12-11",
