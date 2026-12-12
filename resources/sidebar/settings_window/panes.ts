@@ -116,6 +116,11 @@ export const PANES: Pane[] = [
         },
         {id: 'promptForDownload', label: i18n('generalPanePromptForDownload')},
         {
+          id: 'downloadsOnHover',
+          label: i18n('generalPaneDownloadsOnHover'),
+          keywords: 'downloads hover drag',
+        },
+        {
           id: 'fontSize',
           label: i18n('generalPaneFontSize'),
           keywords: 'text larger smaller'

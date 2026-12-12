@@ -55,6 +55,7 @@
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
+#include "compass/browser/ui/views/downloads_bubble/downloads_hover.h"
 #include "chrome/browser/ui/views/toolbar/reload_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
@@ -653,6 +654,16 @@ SidebarHeader::SidebarHeader(
 
   extensions_slot_ = AddChildView(CreateSlot());
   pinned_actions_slot_ = AddChildView(CreateSlot());
+  downloads_hover_ = std::make_unique<downloads_bubble::DownloadsHoverOpener>(
+      browser_, browser_->GetProfile()->GetPrefs(), pinned_actions_slot_,
+      base::BindRepeating(
+          [](SidebarHeader* header) -> views::View* {
+            PinnedToolbarActionsContainer* actions =
+                header->GetPinnedToolbarActions();
+            return actions ? actions->GetButtonFor(kActionShowDownloads)
+                           : nullptr;
+          },
+          base::Unretained(this)));
   app_menu_slot_ = AddChildView(CreateSlot());
   WatchButtons(nullptr);
 
@@ -700,6 +711,7 @@ SidebarHeader::~SidebarHeader() {
   site_actions_bubble_.reset();
   pref_change_registrar_.RemoveAll();
   download_progress_.reset();
+  downloads_hover_.reset();
   watched_buttons_.clear();
   expand_lock_.reset();
   browser_->GetTabStripModel()->RemoveObserver(this);

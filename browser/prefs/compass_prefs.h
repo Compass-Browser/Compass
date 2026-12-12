@@ -75,6 +75,11 @@ inline constexpr char kBangsEnabled[] = "compass.search.bangs";
 // patterns, as kDevModeHosts keeps them. Not synced.
 inline constexpr char kDarkModeHosts[] = "compass.dark_mode.hosts";
 
+// Resting the pointer on the downloads button opens the downloads bubble
+// (docs/design/downloads-bubble.md, "On hover", #23). Default on.
+inline constexpr char kDownloadsOpenOnHover[] =
+    "compass.downloads.open_on_hover";
+
 // The sites in development mode (docs/design/dev-mode.md): host patterns
 // as compass::dev_mode::NormalizeHost() writes them ("localhost",
 // "example.com", "*.example.com"). Not synced: a developer's sites belong

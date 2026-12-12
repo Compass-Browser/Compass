@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_BANGS, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_BANGS, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_MINIMUM_FONT_SIZE, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import {IS_MAC, IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {
@@ -199,6 +199,22 @@ ${WEBKIT_PLAYER_AVAILABLE ? html`
           data-pref="${PREF_PROMPT_FOR_DOWNLOAD}"
           .checked="${this.getBool_(PREF_PROMPT_FOR_DOWNLOAD)}"
           ?disabled="${this.isEnforced_(PREF_PROMPT_FOR_DOWNLOAD)}"
+          @change="${this.onSwitchChange_}">
+    </label>
+    <label class="row control-row" data-row="downloadsOnHover">
+      <span class="tile" data-color="teal">
+        <compass-settings-icon name="download"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('generalPaneDownloadsOnHover')}</span>
+        <span class="row-detail">
+          ${i18n('generalPaneDownloadsOnHoverDetail')}
+        </span>
+      </span>
+      <input type="checkbox" class="switch"
+          data-pref="${PREF_DOWNLOADS_ON_HOVER}"
+          .checked="${this.getBool_(PREF_DOWNLOADS_ON_HOVER)}"
+          ?disabled="${this.isEnforced_(PREF_DOWNLOADS_ON_HOVER)}"
           @change="${this.onSwitchChange_}">
     </label>
   </div>

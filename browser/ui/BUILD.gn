@@ -85,6 +85,8 @@ source_set("ui") {
     "views/dev_mode/dev_mode_page_info.cc",
     "views/webkit_player/webkit_player_page_info.cc",
     "views/downloads_bubble/downloads_bubble.cc",
+    "views/downloads_bubble/downloads_hover.cc",
+    "views/downloads_bubble/downloads_hover.h",
     "views/downloads_bubble/downloads_library_view.cc",
     "views/downloads_bubble/downloads_library_view.h",
     "views/downloads_bubble/file_thumbnails.cc",

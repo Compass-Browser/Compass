@@ -63,6 +63,10 @@ class ContextMenuController;
 
 namespace compass {
 
+namespace downloads_bubble {
+class DownloadsHoverOpener;
+}  // namespace downloads_bubble
+
 class CollapseButtonWatcher;
 
 class TranslateContextMenu;
@@ -104,6 +108,9 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   static SidebarHeader* From(BrowserWindowInterface* browser);
 
   BrowserWindowInterface* browser() const { return browser_; }
+  downloads_bubble::DownloadsHoverOpener* downloads_hover_for_testing() {
+    return downloads_hover_.get();
+  }
 
   // The text the pill shows for |url|.
   static std::u16string GetPillText(const GURL& url);
@@ -411,6 +418,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // Downloads in progress, watched while the toolbar actions are in site
   // info; the ring is site info's background.
   std::unique_ptr<DownloadProgress> download_progress_;
+  // Opens the downloads bubble on hover (downloads-bubble.md, "On hover").
+  std::unique_ptr<downloads_bubble::DownloadsHoverOpener> downloads_hover_;
   raw_ptr<ProgressRing> progress_ring_ = nullptr;
   // Site info's popup without page info (ShowSiteActionsBubble()), while
   // open.

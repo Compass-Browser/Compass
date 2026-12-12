@@ -29,6 +29,7 @@ export const PREF_SPELLCHECK = 'browser.enable_spellchecking';
 export const PREF_HARDWARE_ACCELERATION = 'hardware_acceleration_mode.enabled';
 export const PREF_PIP_ON_LEAVING_WINDOW = 'compass.pip.on_leaving_window';
 export const PREF_BANGS = 'compass.search.bangs';
+export const PREF_DOWNLOADS_ON_HOVER = 'compass.downloads.open_on_hover';
 export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
 // compass::prefs::kFrameWidth, one of compass::kContentFrameInsets.
@@ -76,6 +77,7 @@ export const FONT_PREFS: FontPref[] = [
 
 const ALL_PREFS = [
   PREF_PROMPT_FOR_DOWNLOAD,
+  PREF_DOWNLOADS_ON_HOVER,
   PREF_DOWNLOAD_DIRECTORY,
   PREF_FONT_SIZE,
   PREF_MINIMUM_FONT_SIZE,

@@ -6,6 +6,9 @@
 
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
+#include "base/test/bind.h"
+#include "base/run_loop.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
 #include "base/threading/thread_restrictions.h"
 #include "chrome/browser/download/download_prefs.h"
@@ -19,10 +22,19 @@
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
 #include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions.h"
+#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "compass/browser/downloads_folder/folder_files.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_bubble_hooks.h"
+#include "compass/browser/ui/views/downloads_bubble/downloads_hover.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_library_view.h"
+#include "compass/browser/ui/views/sidebar/sidebar_header.h"
+#include "ui/events/event.h"
+#include "ui/gfx/animation/animation.h"
+#include "ui/gfx/animation/animation_test_api.h"
+#include "ui/events/event_utils.h"
+#include "ui/views/view_utils.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -95,7 +107,7 @@ IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest, ButtonStaysPinned) {
   model->UpdatePinnedState(kActionShowDownloads, false);
   EXPECT_TRUE(model->Contains(kActionShowDownloads));
 
-  browser()->GetProfile()->GetPrefs()->SetList(prefs::kPinnedActions,
+  browser()->GetProfile()->GetPrefs()->SetList(::prefs::kPinnedActions,
                                                base::ListValue());
   EXPECT_TRUE(model->Contains(kActionShowDownloads));
   PinnedToolbarActions* actions =
@@ -138,6 +150,77 @@ IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest,
   ASSERT_TRUE(base::test::RunUntil([&] {
     return !GetBubbleLibraryForTesting(browser_view());
   }));
+}
+
+SidebarHeader* FindHeader(views::View* view) {
+  if (auto* header = views::AsViewClass<SidebarHeader>(view)) {
+    return header;
+  }
+  for (views::View* child : view->children()) {
+    if (SidebarHeader* header = FindHeader(child)) {
+      return header;
+    }
+  }
+  return nullptr;
+}
+
+// Resting the pointer on the downloads button opens the bubble, and one
+// opened that way closes once the pointer has gone (#23). Off in Settings,
+// it doesn't.
+IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest, OpensOnHover) {
+  // Layout animations end as they start, so the pinned button gets its
+  // place without frames (headless).
+  auto animation_mode = gfx::AnimationTestApi::SetRichAnimationRenderMode(
+      gfx::Animation::RichAnimationRenderMode::FORCE_DISABLED);
+  // The button in the sidebar header, not in site info (new profiles' way).
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      compass::prefs::kToolbarActionsInSiteInfo, false);
+  SidebarHeader* header = FindHeader(browser_view());
+  ASSERT_TRUE(header);
+  downloads_bubble::DownloadsHoverOpener* hover =
+      header->downloads_hover_for_testing();
+  ASSERT_TRUE(hover);
+  views::View* button = nullptr;
+  // Laid out each time: headless, layout waits for a frame that may not come.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    // Shown, as after a download (the test profile's starts hidden).
+    DownloadToolbarUIController::From(browser())->Show();
+    browser_view()->GetWidget()->LayoutRootViewIfNecessary();
+    PinnedToolbarActionsContainer* actions = header->GetPinnedToolbarActions();
+    button = actions ? actions->GetButtonFor(kActionShowDownloads) : nullptr;
+    return button && button->IsDrawn();
+  }));
+  gfx::Point cursor = button->GetBoundsInScreen().CenterPoint();
+  hover->SetCursorPointForTesting(
+      base::BindLambdaForTesting([&] { return cursor; }));
+  auto move_over_button = [&] {
+    ui::MouseEvent event(ui::EventType::kMouseMoved, gfx::Point(), gfx::Point(),
+                         ui::EventTimeForNow(), 0, 0);
+    ui::Event::DispatcherApi(&event).set_target(button);
+    hover->OnMouseEvent(&event);
+  };
+
+  move_over_button();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return downloads_bubble::DownloadsHoverOpener::FindBubble(button); }));
+
+  // Away from the button and the bubble: it closes.
+  cursor = gfx::Point(-1000, -1000);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !downloads_bubble::DownloadsHoverOpener::FindBubble(button);
+  }));
+
+  // Off: resting on it does nothing.
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      compass::prefs::kDownloadsOpenOnHover, false);
+  cursor = button->GetBoundsInScreen().CenterPoint();
+  move_over_button();
+  base::RunLoop run_loop;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, run_loop.QuitClosure(),
+      downloads_bubble::DownloadsHoverOpener::kOpenDelay * 2);
+  run_loop.Run();
+  EXPECT_FALSE(downloads_bubble::DownloadsHoverOpener::FindBubble(button));
 }
 
 // Upstream's full bubble gets the tabs: its title gives way to them, and its

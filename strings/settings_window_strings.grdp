@@ -697,6 +697,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_CLEAN_LINKS_DETAIL" desc="Explains removing tracking from copied links. Copy URL and Copy Link are menu commands.">
     Copy URL and Copy Link leave out parameters that only track where a link was shared, using Firefox's list.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DOWNLOADS_ON_HOVER" desc="Setting: resting the pointer on the downloads button (in the sidebar) opens the list of downloads, without clicking.">
+    Show downloads on hover
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DOWNLOADS_ON_HOVER_DETAIL" desc="Explains Show downloads on hover: the list opens when the pointer rests on the downloads button, so a file can be dragged out of it without clicking first.">
+    Rest the pointer on the downloads button to open the list and drag a file out.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BANGS" desc="Setting that turns on bangs: typing an exclamation mark and a short code (like !yt) before or after a search searches that site.">
     Bangs
   </message>

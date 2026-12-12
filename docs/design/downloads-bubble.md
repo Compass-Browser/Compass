@@ -173,6 +173,31 @@ Pressing the button again closes it. Pressing the button also takes focus
 from the open bubble, which closes it first; a press within 300 ms of the
 bubble closing doesn't open it again.
 
+## On hover
+
+Resting the pointer on the downloads button for half a second opens the
+bubble, as a click would, so a file can be dragged out of it without a
+click first (#23, after Zen's downloads). `DownloadsHoverOpener`
+(`downloads_hover.{h,cc}`) is a pre-target handler on the sidebar header's
+pinned actions, so it sees the mouse events of the button inside them; it
+calls `DownloadToolbarUIController::InvokeUI()`, the button's own action, so
+it opens upstream's bubble or Compass's without recent downloads alike.
+
+A bubble opened that way closes when the pointer has been outside the
+button, the bubble and the gap between them for 0.4 seconds, unless a file
+is being dragged out of it (`Widget::dragged_view()`) or one of its menus is
+open. Clicking the button opens it the usual way, and then it stays. Nothing
+opens while a bubble anchored to the button already shows
+(`DownloadsHoverOpener::FindBubble()`, which finds either bubble by its
+anchor).
+
+Off in Settings › General › Downloads, "Show downloads on hover"
+(`compass.downloads.open_on_hover`, on by default). With the downloads
+button in the site information popup instead of the header, there's no
+button to rest on.
+
+Test: `DownloadsBubbleBrowserTest.OpensOnHover`.
+
 ## The site information popup
 
 Upstream's page info bubble (the site information popup: the connection,

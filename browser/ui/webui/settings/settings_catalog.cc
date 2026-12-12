@@ -129,6 +129,9 @@ constexpr CatalogPref kCatalog[] = {
      "choosing one in Settings, read only."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
+    {compass::prefs::kDownloadsOpenOnHover, Type::BOOLEAN, false,
+     "Resting the pointer on the downloads button opens the downloads "
+     "list, so a file can be dragged out without a click."},
     {compass::prefs::kBangsEnabled, Type::BOOLEAN, false,
      "Bangs: \"!yt cats\" (or \"cats !yt\") in the command bar or the "
      "address field searches that site; site search shortcuts work as "
