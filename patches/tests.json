@@ -271,6 +271,9 @@
   "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-DangerousDownloadDialogBridge.java.patch": {
     "manual": "On Android, Back on an APK's \"File might be harmful\" prompt keeps the download waiting: the prompt comes back when Compass returns and from the Downloads screen's Review."
   },
+  "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-dialogs-DangerousDownloadDialog.java.patch": {
+    "manual": "On Android, an APK's \"File might be harmful\" prompt stays over the Downloads screen when the download notification's tap opens it, and the screen's Review brings it back after Back (issue #28)."
+  },
   "patches/chrome-browser-download-android-java-src-org-chromium-chrome-browser-download-items-OfflineContentAggregatorFactory.java.patch": {
     "manual": "Downloads home lists each window's profile's downloads."
   },

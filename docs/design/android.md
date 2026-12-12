@@ -946,9 +946,9 @@ It costs:
   press deletes it (after asking). Settings opens Chrome's download
   settings.
   - **Files that might be harmful.** Chromium asks "File might be harmful
-    – Download anyway?" for an APK and other dangerous types once their
-    data is in; until the user answers, the download stays under way (a
-    hidden `.pending-` file in Downloads). Upstream, with
+    – Download anyway?" for an APK and other dangerous types as they
+    start; the data keeps coming meanwhile, and until the user answers,
+    the download stays under way (a hidden `.pending-` file in Downloads). Upstream, with
     `kMaliciousApkDownloadCheck` off (Chrome turns it on from its servers,
     with Safe Browsing's APK checks Compass doesn't have), Back on the
     prompt cancelled the download and one whose tab was gone was removed
@@ -957,6 +957,10 @@ It costs:
     `dangerous_download_dialog_bridge.cc` and `download_controller.cc`
     patches): the prompt waits for a window, comes back each time one
     resumes until answered, and only Cancel (or ×) discards the download.
+    It's app-modal, as with the feature (`DangerousDownloadDialog` patch):
+    upstream's tab-modal one is drawn in the window's views, and the
+    Downloads screen, opened over them by the notification's tap, hid it
+    while it still counted as shown, so Review did nothing (issue #28).
     Its notification says "Waiting for your OK · Tap to review", without
     Pause or progress (`SystemDownloadNotifier`,
     `DownloadNotificationService` and `DownloadNotificationFactory`
@@ -969,7 +973,8 @@ It costs:
     Chrome's, as Compass's screen lists no Incognito downloads. The Downloads
     screen shows such a download as waiting, with Review (or a tap on it),
     which shows the prompt again (`DangerousDownloadDialogBridge.review()`),
-    and ×. Finished downloads go to the shared Downloads folder through
+    and ×; while its data still comes in, with how much and a progress bar
+    ("Waiting for your OK · 20 MB of 60 MB"). Finished downloads go to the shared Downloads folder through
     MediaStore, as upstream; the app's private folder Chromium reports
     is only where it starts.
 - **The start page** (`StartPage`, `StartPageUi.kt`) replaces Chrome's new

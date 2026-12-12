@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DangerousDownloadDialog.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DangerousDownloadDialog.java
+index 44f932ff20f84065284bbdd6ab733e7f09fd0330..6562ebe543d3eca45efdb3b29ca140db28a016b2 100644
+--- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DangerousDownloadDialog.java
++++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/dialogs/DangerousDownloadDialog.java
+@@ -203,11 +203,11 @@ public class DangerousDownloadDialog {
+         }
+         recordDownloadDialogEvent(
+                 DangerousDownloadDialogEvent.DANGEROUS_DOWNLOAD_DIALOG_SHOW, isDangerous);
+-        @ModalDialogManager.ModalDialogType
+-        int dialogType =
+-                ChromeFeatureList.sMaliciousApkDownloadCheck.isEnabled()
+-                        ? ModalDialogManager.ModalDialogType.APP
+-                        : ModalDialogManager.ModalDialogType.TAB;
++        // Compass: app-modal, as with the feature (DangerousDownloadDialogBridge patch): a
++        // tab-modal prompt is drawn in the window's views, and the Downloads screen, opened over
++        // them by the notification's "Tap to review", hid it while it still counted as shown, so
++        // Review did nothing (issue #28).
++        @ModalDialogManager.ModalDialogType int dialogType = ModalDialogManager.ModalDialogType.APP;
+         if (ChromeFeatureList.sMaliciousApkDownloadCheck.isEnabled()) {
+             builder.with(ModalDialogProperties.CANCEL_ON_TOUCH_OUTSIDE, false)
+                     .with(

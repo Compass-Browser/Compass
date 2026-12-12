@@ -130,6 +130,14 @@ object DownloadsUi {
         else String.format(Locale.getDefault(), "%.0f %s", value, units[unit])
     }
 
+    /**
+     * A download that waits for the user's OK while its data still comes in: the prompt comes as
+     * it starts, and the data keeps coming meanwhile.
+     */
+    @JvmStatic
+    fun isComingIn(download: Download): Boolean =
+        download.status == Status.WAITING && download.totalBytes > 0 && download.receivedBytes < download.totalBytes
+
     /** The line under a download's name: its progress, or its size and site. */
     @JvmStatic
     fun subtitle(download: Download, res: Resources): String {
@@ -146,8 +154,12 @@ object DownloadsUi {
                 if (download.percent >= 0) res.getString(R.string.compass_downloads_running, download.percent, sizes)
                 else sizes
             Status.PAUSED -> res.getString(R.string.compass_downloads_paused, sizes)
+            // Its data may still be coming in: how much (issue #28).
             Status.WAITING ->
-                res.getString(R.string.compass_downloads_waiting, formatSize(maxOf(download.totalBytes, download.receivedBytes)))
+                res.getString(
+                    R.string.compass_downloads_waiting,
+                    if (isComingIn(download)) sizes else formatSize(maxOf(download.totalBytes, download.receivedBytes)),
+                )
             Status.FAILED -> res.getString(R.string.compass_downloads_failed)
             Status.DONE ->
                 listOf(formatSize(maxOf(download.totalBytes, download.receivedBytes)), download.host)
@@ -275,7 +287,9 @@ private fun Downloads(context: Context, state: DownloadsUi.State, listener: Down
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (download.status == DownloadsUi.Status.RUNNING || download.status == DownloadsUi.Status.PAUSED) {
+                            if (download.status == DownloadsUi.Status.RUNNING ||
+                                download.status == DownloadsUi.Status.PAUSED ||
+                                DownloadsUi.isComingIn(download)) {
                                 if (download.percent >= 0) {
                                     LinearProgressIndicator(
                                         progress = { download.percent / 100f },

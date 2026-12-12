@@ -54,5 +54,10 @@ public class DownloadsUiTest {
                 "Waiting for your OK · 10 MB",
                 DownloadsUi.subtitle(
                         download(DownloadsUi.Status.WAITING, 10_000_000, 10_000_000, 100), res));
+        // Issue #28: the prompt comes as it starts; until its data is in, how much is.
+        assertEquals(
+                "Waiting for your OK · 4.0 MB of 10 MB",
+                DownloadsUi.subtitle(
+                        download(DownloadsUi.Status.WAITING, 4_000_000, 10_000_000, 40), res));
     }
 }
