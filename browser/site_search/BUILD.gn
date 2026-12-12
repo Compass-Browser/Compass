@@ -1,0 +1,50 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Searching a site from the command bar (docs/design/command-bar.md,
+# "Searching a site").
+source_set("site_search") {
+  sources = [
+    "site_search_learner.cc",
+    "site_search_learner.h",
+    "site_search_service.cc",
+    "site_search_service.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/favicon_base",
+    "//components/history/core/browser",
+    "//components/keyed_service/core",
+    "//skia",
+    "//url",
+  ]
+  deps = [
+    "//chrome/browser/favicon",
+    "//chrome/browser/history",
+    "//chrome/browser/search_engines",
+    "//compass/components/omnibox:bangs",
+    "//components/favicon/core",
+    "//components/prefs",
+    "//components/search_engines",
+    "//net",
+    "//ui/gfx",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "site_search_unittest.cc" ]
+  deps = [
+    ":site_search",
+    "//base",
+    "//base/test:test_support",
+    "//components/history/core/browser",
+    "//components/history/core/test",
+    "//components/prefs",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

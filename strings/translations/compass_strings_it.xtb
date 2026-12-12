@@ -6,6 +6,7 @@
 <translation id="1012969236015189763">Consenti a Claude Code, Claude Desktop e ad altre app MCP su questo computer di usare Compass, con il tuo accesso. Compass chiede conferma prima di ogni nuova app.</translation>
 <translation id="1014035983260785513"><ph name="NAME"/> (tu)</translation>
 <translation id="1016046436643183296">La pagina del plug-in si è interrotta</translation>
+<translation id="1018025475607002307">Scrivi il nome di un sito nella barra dei comandi e premi Tab per cercare su quel sito. Funzionano anche i siti in cui hai già cercato, finché restano nella cronologia.</translation>
 <translation id="1027552129769230351">Legge le pagine su <ph name="HOSTS"/> per mostrare le novità quando passi il puntatore sulle loro schede, e un conteggio sulle loro schede nella barra laterale. Funziona separato dalla pagina e non può inviare altrove ciò che legge.</translation>
 <translation id="102916930470544692">Passkey</translation>
 <translation id="1031344055716119583">Copiato</translation>
@@ -75,6 +76,7 @@
 <translation id="1323416653253391678">Questo server di sincronizzazione non consente la condivisione da questo browser.</translation>
 <translation id="1324575699922355222">Modalità sviluppatore</translation>
 <translation id="1330973493393228231">Usare tutto il browser</translation>
+<translation id="1337065061812872140">Cerca su <ph name="SITE"/></translation>
 <translation id="134002988701663217">Le chat e le richieste della barra laterale vengono inviate al server indicato sotto, anziché ad Anthropic.</translation>
 <translation id="1343827368141308736">Lascia vuoto per usare il claude che il programma di installazione di Claude Code ha messo in ~/.local/bin (o quello di Homebrew). Accedi una volta eseguendo claude in Terminale.</translation>
 <translation id="1346748346194534595">Destra</translation>
@@ -446,6 +448,7 @@
 <translation id="2898045226053947078">Gli Easel possono contenere 64 MB di immagini e lo spazio è esaurito. Prima elimina qualche immagine.</translation>
 <translation id="2903493209154104877">Indirizzi</translation>
 <translation id="2908600999065392802">macOS chiede se Compass può usare la chiave “Safe Storage” di questo browser, per le sue password e per un profilo dedicato. Scegli <ph name="BEGIN_BOLD"/>Consenti<ph name="END_BOLD"/> per permettere a Compass di leggerle.</translation>
+<translation id="2910630698359570386">Cerca nei siti con Tab</translation>
 <translation id="2911448852837135910">Accedi nella scheda che si è aperta. Consenti solo se la pagina mostra questo codice.</translation>
 <translation id="2928491359542256228">Elenco dei Boost</translation>
 <translation id="292931235831720341">Salva endpoint</translation>
@@ -1232,6 +1235,7 @@
 <translation id="6654760502624435469">Questo Boost è stato eliminato.</translation>
 <translation id="6655314035549304584">Uno spazio condiviso: non fai più parte della condivisione. La tua copia resta qui.</translation>
 <translation id="6656995212632232113">Elenca le estensioni</translation>
+<translation id="6659594942844771486">Tab</translation>
 <translation id="6661180893660005058">L’altro dispositivo ha annullato.</translation>
 <translation id="6679998627602062653">L’elemento condiviso non esiste più.</translation>
 <translation id="6684062237876733901">Energia</translation>

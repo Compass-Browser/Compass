@@ -110,6 +110,11 @@ export const PANES: Pane[] = [
           keywords: 'bang ! shortcut youtube wikipedia site search',
         },
         {
+          id: 'siteSearch',
+          label: i18n('generalPaneSiteSearch'),
+          keywords: 'tab site search scope youtube history',
+        },
+        {
           id: 'downloads',
           label: i18n('settingsWindowSearchDownloadLocation'),
           keywords: 'folder'

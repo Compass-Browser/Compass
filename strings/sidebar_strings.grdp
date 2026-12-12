@@ -424,6 +424,12 @@
   <message name="IDS_COMPASS_COMMAND_BAR_PLACEHOLDER_NEW" desc="Placeholder of the command bar's field when it opens a new tab.">
     Search or enter URL…
   </message>
+  <message name="IDS_COMPASS_COMMAND_BAR_SEARCH_SITE" desc="Command bar: what Tab does when the typed text names a website (shown at the field's end, before a Tab key), and the field's placeholder while it searches that site.">
+    Search <ph name="SITE">$1<ex>YouTube</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_COMMAND_BAR_TAB_KEY" desc="Command bar: the Tab key, as a key cap after &quot;Search YouTube&quot;.">
+    Tab
+  </message>
   <message name="IDS_COMPASS_COMMAND_BAR_PLACEHOLDER" desc="Placeholder of the command bar's field.">
     Search, enter URL or a command…
   </message>

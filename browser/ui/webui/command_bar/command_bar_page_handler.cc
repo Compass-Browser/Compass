@@ -4,6 +4,8 @@
 
 #include "compass/browser/ui/webui/command_bar/command_bar_page_handler.h"
 
+#include <set>
+
 #include <algorithm>
 #include <string_view>
 #include <utility>
@@ -261,6 +263,8 @@ void CommandBarPageHandler::Open(Mode mode,
   mode_ = mode;
   // The page queries |text| first; that isn't an edit.
   text_ = text;
+  site_.reset();
+  offered_site_.reset();
   ids_.clear();
   first_edit_time_ = base::TimeTicks();
   page_->Open(mode, base::UTF16ToUTF8(text), compact, width);
@@ -273,16 +277,44 @@ void CommandBarPageHandler::ShowUI() {
 }
 
 void CommandBarPageHandler::Query(const std::string& text,
-                                  bool prevent_inline_autocomplete) {
+                                  bool prevent_inline_autocomplete,
+                                  const std::string& site_id) {
   const std::u16string text16 = base::UTF8ToUTF16(text);
-  if (text16 != text_) {
+  std::optional<site_search::Site> site;
+  if (site_search::SiteSearchService* sites = GetSiteSearch();
+      sites && !site_id.empty()) {
+    site = sites->GetSite(site_id);
+  }
+  const bool site_changed =
+      (site ? site->id : std::string()) != (site_ ? site_->id : std::string());
+  if (text16 != text_ || site_changed) {
     ids_.clear();
     if (first_edit_time_.is_null()) {
       first_edit_time_ = base::TimeTicks::Now();
     }
   }
   text_ = text16;
+  site_ = std::move(site);
+  offered_site_.reset();
   just_deleted_ = prevent_inline_autocomplete;
+
+  // Searching a site: its search engine's suggestions, if one searches it.
+  if (site_) {
+    if (site_->keyword.empty() ||
+        base::TrimWhitespace(text_, base::TRIM_ALL).empty()) {
+      autocomplete_->Stop(AutocompleteStopReason::kClobbered);
+      Rebuild();
+      return;
+    }
+    const std::u16string keyword_text = site_->keyword + u" " + text_;
+    AutocompleteInput input(
+        keyword_text, keyword_text.size(), GetPageClassification(mode_),
+        ChromeAutocompleteSchemeClassifier(browser_->GetProfile()));
+    input.set_in_keyword_mode(true);
+    input.set_prevent_inline_autocomplete(true);
+    autocomplete_->Start(input);
+    return;
+  }
 
   if (base::TrimWhitespace(text_, base::TRIM_ALL).empty()) {
     autocomplete_->Stop(AutocompleteStopReason::kClobbered);
@@ -306,6 +338,20 @@ void CommandBarPageHandler::Accept(uint32_t id,
                                    const std::string& text,
                                    bool new_entry) {
   auto it = std::ranges::find(items_, id, &Item::id);
+  if (it == items_.end() && site_) {
+    // The page is behind, or nothing's typed: search the site (its front
+    // page for nothing).
+    if (site_search::SiteSearchService* sites = GetSiteSearch()) {
+      const GURL url = sites->GetSearchURL(
+          *site_, base::TrimWhitespace(base::UTF8ToUTF16(text),
+                                       base::TRIM_ALL));
+      if (url.is_valid()) {
+        AcceptSiteSearch(url, new_entry);
+      }
+    }
+    Close();
+    return;
+  }
   if (it == items_.end()) {
     // The page is behind: act on the text as the omnibox would.
     const std::u16string text16 = base::UTF8ToUTF16(text);
@@ -327,7 +373,11 @@ void CommandBarPageHandler::Accept(uint32_t id,
   switch (item.kind) {
     case ResultKind::kNavigate:
     case ResultKind::kSearch:
-      AcceptMatch(*item.match, item.match_line, new_entry);
+      if (item.match) {
+        AcceptMatch(*item.match, item.match_line, new_entry);
+      } else {
+        AcceptSiteSearch(item.url, new_entry);
+      }
       break;
     case ResultKind::kEntry:
       AcceptEntry(item);
@@ -490,7 +540,9 @@ void CommandBarPageHandler::Rebuild() {
   const bool empty = base::TrimWhitespace(text_, base::TRIM_ALL).empty();
   ask_row_ = false;
 
-  if (empty) {
+  if (site_) {
+    AddSiteItems(items);
+  } else if (empty) {
     if (mode_ == Mode::kNewEntry) {
       AddRecentTodayItems(items);
     }
@@ -538,6 +590,17 @@ void CommandBarPageHandler::Rebuild() {
     AddOtherDeviceTabItems(items);
     AddSpaceItems(items);
     AddCommandItems(items, CommandRows::kOthers);
+
+    // The site Tab would search: one the text names, preferring where the
+    // results lead. Not for a question, whose row Tab asks.
+    if (site_search::SiteSearchService* sites = GetSiteSearch();
+        sites && !ask_row_) {
+      std::vector<GURL> hints;
+      for (const AutocompleteMatch& match : result) {
+        hints.push_back(match.destination_url);
+      }
+      offered_site_ = sites->FindSite(text_, hints);
+    }
   }
 
   items_ = std::move(items);
@@ -578,8 +641,15 @@ void CommandBarPageHandler::Rebuild() {
     }
     results.push_back(std::move(result));
   }
-  page_->SetResults(base::UTF16ToUTF8(text_), std::move(results),
-                    base::UTF16ToUTF8(inline_autocompletion));
+  command_bar::mojom::SitePtr site;
+  if (site_) {
+    site = SiteForPage(*site_);
+  } else if (offered_site_) {
+    site = SiteForPage(*offered_site_);
+  }
+  page_->SetResults(base::UTF16ToUTF8(text_),
+                    site_ ? site_->id : std::string(), std::move(results),
+                    base::UTF16ToUTF8(inline_autocompletion), std::move(site));
 }
 
 CommandBarPageHandler::Item CommandBarPageHandler::MatchItem(
@@ -797,6 +867,81 @@ void CommandBarPageHandler::AddOtherDeviceTabItems(std::vector<Item>& items) {
   }
 }
 
+void CommandBarPageHandler::AddSiteItems(std::vector<Item>& items) {
+  site_search::SiteSearchService* sites = GetSiteSearch();
+  if (!sites) {
+    return;
+  }
+  const std::u16string query(base::TrimWhitespace(text_, base::TRIM_ALL));
+  std::set<std::u16string> listed;
+  auto fold = [](const std::u16string& text) {
+    return base::i18n::ToLower(text);
+  };
+  // The search itself, which Enter takes.
+  if (!query.empty()) {
+    items.push_back(SiteSearchItem(query));
+    listed.insert(fold(query));
+  }
+  // Its search engine's suggestions (Query() asked in keyword mode).
+  if (!query.empty() && !site_->keyword.empty()) {
+    const AutocompleteResult& result = autocomplete_->result();
+    size_t suggestions = 0;
+    for (size_t i = 0; i < result.size() && suggestions < 6; ++i) {
+      const AutocompleteMatch& match = result.match_at(i);
+      if (!AutocompleteMatch::IsSearchType(match.type) ||
+          match.keyword != site_->keyword ||
+          !listed.insert(fold(match.contents)).second) {
+        continue;
+      }
+      Item item = MatchItem(match, i);
+      item.subtitle.clear();
+      items.push_back(std::move(item));
+      ++suggestions;
+    }
+  }
+  // What was searched there before.
+  for (const std::u16string& past :
+       sites->GetPastQueries(*site_, query, query.empty() ? 8 : 4)) {
+    if (listed.insert(fold(past)).second) {
+      items.push_back(SiteSearchItem(past));
+    }
+  }
+}
+
+CommandBarPageHandler::Item CommandBarPageHandler::SiteSearchItem(
+    const std::u16string& query) {
+  Item item;
+  item.kind = ResultKind::kSearch;
+  item.title = query;
+  item.url = GetSiteSearch()->GetSearchURL(*site_, query);
+  AssignId(item, "s:" + base::UTF16ToUTF8(query));
+  return item;
+}
+
+command_bar::mojom::SitePtr CommandBarPageHandler::SiteForPage(
+    const site_search::Site& site) {
+  auto result = command_bar::mojom::Site::New();
+  result->id = site.id;
+  result->name = base::UTF16ToUTF8(site.name);
+  result->home = site.home;
+  if (site_search::SiteSearchService* sites = GetSiteSearch()) {
+    // A color worked out later sends the list again.
+    std::optional<SkColor> color = sites->GetColor(
+        site, base::BindOnce(&CommandBarPageHandler::Rebuild,
+                             weak_factory_.GetWeakPtr()));
+    if (color) {
+      result->has_color = true;
+      result->color = *color & 0xffffff;
+    }
+  }
+  return result;
+}
+
+site_search::SiteSearchService* CommandBarPageHandler::GetSiteSearch() const {
+  return site_search::SiteSearchServiceFactory::GetForProfile(
+      browser_->GetProfile());
+}
+
 void CommandBarPageHandler::AssignId(Item& item, const std::string& key) {
   auto [it, inserted] = ids_.try_emplace(key, next_id_);
   if (inserted) {
@@ -826,6 +971,21 @@ void CommandBarPageHandler::AcceptMatch(const AutocompleteMatch& match,
   NavigateParams params(
       browser_, match.destination_url,
       ui::PageTransitionFromInt(match.transition |
+                                ui::PAGE_TRANSITION_FROM_ADDRESS_BAR));
+  params.disposition = disposition;
+  params.window_action = NavigateParams::WindowAction::kShowWindow;
+  Navigate(&params);
+}
+
+void CommandBarPageHandler::AcceptSiteSearch(const GURL& url, bool new_entry) {
+  const WindowOpenDisposition disposition =
+      new_entry || mode_ == Mode::kNewEntry ||
+              !browser_->GetActiveTabInterface()
+          ? WindowOpenDisposition::kNewForegroundTab
+          : WindowOpenDisposition::kCurrentTab;
+  NavigateParams params(
+      browser_, url,
+      ui::PageTransitionFromInt(ui::PAGE_TRANSITION_GENERATED |
                                 ui::PAGE_TRANSITION_FROM_ADDRESS_BAR));
   params.disposition = disposition;
   params.window_action = NavigateParams::WindowAction::kShowWindow;

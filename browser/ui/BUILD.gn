@@ -236,6 +236,7 @@ source_set("ui") {
     ":page_look_hooks",
     ":toast_look_hooks",
     ":chrome_browser_public_deps",
+    "//compass/browser/site_search",
     "//compass/browser/sync",
     "//compass/browser/ui/webui/claude:mojo_bindings",
     "//compass/browser/ui/webui/command_bar:mojo_bindings",

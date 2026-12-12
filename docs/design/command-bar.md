@@ -294,6 +294,63 @@ Tests: `BangsTest.*` (the list is sorted, every bang makes an https URL,
 parsing, escaping), `BangProviderTest.*` (the default match, a bang alone,
 site search shortcuts, what isn't a bang).
 
+### Searching a site
+
+As Arc's Tab to search: type the start of a site's name ("yout"), and the
+field's end says "Search YouTube [Tab]". Tab puts the site's chip before the
+field, empties it ("Search YouTube" as its placeholder), and the bar glows in
+the site's color for a moment; what's typed next searches the site, and
+Enter goes there. Backspace in the empty field takes the chip away and puts
+back what was typed before Tab. Desktop command bar only.
+
+- **Which sites** (`compass::site_search::SiteSearchService`,
+  `browser/site_search/`, per profile, its own off the record):
+  - the bangs' sites (one per host, the shortest name: "Google", not
+    "Google Maps"; `bangs::FillSearchURL()` fills their URLs);
+  - the profile's search engines and site search shortcuts, whose keyword
+    also gives the engine's suggestions (the scoped query runs in keyword
+    mode). One Chromium added by itself from a page's search form counts
+    only while the site is in history;
+  - **sites searched before**: a results page in history ("…?q=cats",
+    "#!/search?query=cats" in an app's fragment; `LearnSearch()`: a
+    parameter named as search fields are, whose value reads as words, not a
+    number or an id; tracking and paging parameters dropped) makes that
+    page's URL, with "{q}" for the query, the site's search. Named by its
+    domain ("app.plex.tv" is "Plex"). Not off the record.
+- **Nothing is stored.** The service reads every URL in history once
+  (a `HistoryDBTask`), follows new visits, and reads it again a second after
+  any deletion: a site whose results pages are gone from history is
+  forgotten with them, and deleting all history forgets them all.
+- **Which site a name offers**: one word, the start of the site's name,
+  host or domain. Among several: the first the omnibox's results lead to,
+  else the most visited, else the shortest name. Not for a question (Tab
+  asks there).
+- **In the site**: the search itself first, then the engine's suggestions,
+  then what was searched there before (from history; with nothing typed,
+  only those). A stale or empty Enter searches the typed text, or opens the
+  site's front page.
+- **Its color**: the site's icon's (`CalculateKMeanColorOfPNG()` of its
+  favicon), if bright and saturated enough; else the window's accent. The
+  chip, the glow and the selected row take it (`--site-color`, black or
+  white text by luminance). No glow with reduced motion.
+- **Tab** now: the Ask row asks; else an offered site is taken; else the
+  completion, as before.
+- **Off**: Settings › General › "Search sites with Tab"
+  (`compass.search.site_scopes`, on by default).
+- **Mojo**: `Query(text, prevent_inline_autocomplete, site_id)`;
+  `SetResults(text, site_id, results, inline_autocompletion, site)`, `site`
+  being the one searched or, if none, the one Tab would take.
+
+Not yet: the toolbar's address field and Android's (upstream's keyword mode
+covers search engines there); removing one learned site other than by
+deleting its pages from history.
+
+Tests: `SiteSearchLearnerTest.*`, `SiteSearchServiceTest.*` (built-in
+sites, ranking, learning from history and forgetting with it, off),
+`CommandBarPageHandlerTest.OffersASiteForItsName`, `SearchesASite`,
+`CommandBarBrowserTest.TabSearchesASite` (hint, Tab, Backspace, Enter),
+`CommandBarSiteSearchBrowserTest.SiteFromHistory`.
+
 ## Slice 2: sidebar header
 
 ### Where it lives

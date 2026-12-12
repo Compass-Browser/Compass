@@ -63,6 +63,19 @@ struct Result {
   string fill_text;
 };
 
+// A site the field can search (docs/design/command-bar.md, "Searching a
+// site"): the one Tab offers for the typed text, or the one it searches.
+struct Site {
+  // Names it to Query(); stable while the site can be searched.
+  string id;
+  string name;
+  // Its front page, for its icon.
+  url.mojom.Url home;
+  // Its color (0xRRGGBB), from its icon, if it has one to tint with.
+  bool has_color;
+  uint32 color;
+};
+
 // Bootstraps the connection; called once by the page.
 interface PageHandlerFactory {
   CreatePageHandler(pending_remote<Page> page,
@@ -76,7 +89,9 @@ interface PageHandler {
   ShowUI();
   // Answered with Page.SetResults(), once or more as suggestions come in.
   // |prevent_inline_autocomplete| is set after the user deleted text.
-  Query(string text, bool prevent_inline_autocomplete);
+  // |site_id|: the site the field searches (Site.id), empty for none; one
+  // that can't be searched anymore queries as none.
+  Query(string text, bool prevent_inline_autocomplete, string site_id);
   // Acts on result |id| of the latest query, then closes the bar. If the page
   // is behind and |id| is gone, acts on the default suggestion for |text|.
   // |new_entry| opens an omnibox suggestion as a new entry in either mode.
@@ -99,11 +114,14 @@ interface Page {
   // choose (compass.command_bar.compact). |width|: the page's width, the
   // toolbar's address field's when the bar opens over it, 0 for its own.
   Open(Mode mode, string text, bool compact, uint32 width);
-  // The results for |text|, best first. The page ignores results for text it
-  // no longer shows. |inline_autocompletion| completes |text| as the first
-  // result would; empty for none.
-  SetResults(string text, array<Result> results,
-             string inline_autocompletion);
+  // The results for |text| (searching |site_id|, empty for none), best
+  // first. The page ignores results for text or a site it no longer shows.
+  // |inline_autocompletion| completes |text| as the first result would;
+  // empty for none. |site|: searching a site, that site (its color may come
+  // in a later call); otherwise the site Tab would search, if |text| names
+  // one.
+  SetResults(string text, string site_id, array<Result> results,
+             string inline_autocompletion, Site? site);
   // The answer to Ask() so far (all of it, each time more comes).
   OnAnswer(string text);
   // The answer is complete; |error|, if not empty, says why it isn't.

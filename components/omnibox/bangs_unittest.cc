@@ -80,6 +80,12 @@ TEST(BangsTest, URLs) {
   EXPECT_EQ(GetBangURL(*FindBang("w"), u"caffè"),
             GURL("https://en.wikipedia.org/wiki/Special:Search?search="
                  "caff%C3%A8"));
+  // In the fragment: %20, even after a "?" there.
+  EXPECT_EQ(FillSearchURL("https://app.example.tv/#!/search?query={q}",
+                          u"red fox"),
+            GURL("https://app.example.tv/#!/search?query=red%20fox"));
+  EXPECT_EQ(FillSearchURL("https://example.com/s?a=1#x={q}", u"a b"),
+            GURL("https://example.com/s?a=1#x=a%20b"));
 }
 
 }  // namespace

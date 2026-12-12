@@ -171,22 +171,30 @@ std::optional<ParsedBang> ParseBang(std::u16string_view text) {
   return parsed;
 }
 
-GURL GetBangURL(const Bang& bang, std::u16string_view query) {
-  const std::string_view url = bang.url;
+GURL FillSearchURL(std::string_view url, std::u16string_view query) {
   const size_t at = url.find(kPlaceholder);
   CHECK_NE(at, std::string_view::npos);
   if (query.empty()) {
     return GURL(url.substr(0, at)).GetWithEmptyPath();
   }
-  // In the path, a space is %20 and a "/" is escaped too; in the query or
-  // the fragment, a space is "+".
-  const size_t query_start = url.find_first_of("?#");
-  const bool in_path = query_start == std::string_view::npos || at < query_start;
+  // In the query a space is "+". In the path a space is %20 and a "/" is
+  // escaped too; in the fragment, %20 as well: pages read it themselves,
+  // and decodeURIComponent() leaves "+" alone.
+  const size_t query_start = url.find('?');
+  const size_t fragment_start = url.find('#');
+  const bool in_query =
+      query_start != std::string_view::npos && query_start < at &&
+      (fragment_start == std::string_view::npos ||
+       (query_start < fragment_start && at < fragment_start));
   const std::string escaped =
-      base::EscapeQueryParamValue(base::UTF16ToUTF8(query), !in_path);
+      base::EscapeQueryParamValue(base::UTF16ToUTF8(query), in_query);
   std::string spec(url);
   spec.replace(at, kPlaceholder.size(), escaped);
   return GURL(spec);
+}
+
+GURL GetBangURL(const Bang& bang, std::u16string_view query) {
+  return FillSearchURL(bang.url, query);
 }
 
 }  // namespace compass::bangs

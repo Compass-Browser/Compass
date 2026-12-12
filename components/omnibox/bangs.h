@@ -26,8 +26,7 @@ struct Bang {
   std::string_view trigger;
   // The site, as the result shows it.
   std::string_view name;
-  // The search URL, with "{q}" where the query goes. In the query or the
-  // fragment, the query's spaces are "+"; in the path, "%20".
+  // The search URL, with "{q}" where the query goes (FillSearchURL()).
   std::string_view url;
 };
 
@@ -47,6 +46,11 @@ struct ParsedBang {
   std::u16string query;
 };
 std::optional<ParsedBang> ParseBang(std::u16string_view text);
+
+// |url| (with "{q}" where the query goes) for |query|; for an empty query,
+// its site's front page. In the query a space is "+"; in the path or the
+// fragment, "%20".
+GURL FillSearchURL(std::string_view url, std::u16string_view query);
 
 // |bang|'s URL for |query|; for an empty query, its site's front page.
 GURL GetBangURL(const Bang& bang, std::u16string_view query);

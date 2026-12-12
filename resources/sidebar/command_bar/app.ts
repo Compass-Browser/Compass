@@ -6,7 +6,7 @@ import {ColorChangeUpdater} from '//resources/cr_components/color_change_listene
 import {loadTimeData} from '//resources/js/load_time_data.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
-import type {Result} from '../command_bar.mojom-webui.js';
+import type {Result, Site} from '../command_bar.mojom-webui.js';
 import {Mode, ResultKind} from '../command_bar.mojom-webui.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {SpaceSymbol} from '../space_icons.js';
@@ -46,6 +46,9 @@ export class CompassCommandBarAppElement extends CrLitElement {
       mode_: {type: Number},
       results_: {type: Array},
       selectedIndex_: {type: Number},
+      offeredSite_: {type: Object},
+      site_: {type: Object},
+      enteringSite_: {type: Boolean, reflect: true, attribute: 'entering-site'},
     };
   }
 
@@ -60,6 +63,13 @@ export class CompassCommandBarAppElement extends CrLitElement {
   protected accessor mode_: Mode = Mode.kNewEntry;
   protected accessor results_: Result[] = [];
   protected accessor selectedIndex_: number = 0;
+  // Searching a site (docs/design/command-bar.md, "Searching a site"): the
+  // site Tab would search for the typed text, and the one the field
+  // searches; at most one of them is set. |enteringSite_| while Tab's
+  // animation plays.
+  protected accessor offeredSite_: Site|null = null;
+  protected accessor site_: Site|null = null;
+  protected accessor enteringSite_: boolean = false;
 
   private browserProxy_: CommandBarBrowserProxy =
       CommandBarBrowserProxy.getInstance();
@@ -76,6 +86,10 @@ export class CompassCommandBarAppElement extends CrLitElement {
   // Set by Open(): the browser shows the bubble once the first results for
   // the new text are rendered, so it opens at its final size.
   private showPending_: boolean = false;
+  // What was typed before Tab took a site; Backspace in the empty field
+  // puts it back.
+  private typedBeforeSite_: string = '';
+  private enteringTimer_: number = 0;
   // The pointer's screen position at its last event since Open(), or null.
   // Rows that change under a resting pointer get a pointermove without
   // movement, which mustn't select them (docs/design/command-bar.md,
@@ -128,6 +142,8 @@ export class CompassCommandBarAppElement extends CrLitElement {
       element.style.width = width ? `${width}px` : '';
     }
     this.mode_ = mode;
+    this.offeredSite_ = null;
+    this.setSite_(null);
     this.typed_ = text;
     this.completion_ = '';
     this.filled_ = false;
@@ -142,13 +158,27 @@ export class CompassCommandBarAppElement extends CrLitElement {
     input.select();
     input.focus();
     // Starting from the page's URL, don't complete it into another.
-    this.browserProxy_.handler.query(text, text !== '');
+    this.query_(text, text !== '');
+  }
+
+  private query_(text: string, preventInlineAutocomplete: boolean) {
+    this.browserProxy_.handler.query(
+        text, preventInlineAutocomplete, this.site_?.id ?? '');
   }
 
   private async onSetResults_(
-      text: string, results: Result[], inlineAutocompletion: string) {
-    if (text !== this.typed_) {
+      text: string, siteId: string, results: Result[],
+      inlineAutocompletion: string, site: Site|null) {
+    if (text !== this.typed_ || siteId !== (this.site_?.id ?? '')) {
       return;
+    }
+    if (this.site_) {
+      // Its color may have come since.
+      if (site) {
+        this.setSite_(site);
+      }
+    } else {
+      this.offeredSite_ = site;
     }
     // A later pass while the arrows filled the field from a row: that row
     // stays selected if it's still there; otherwise back to the first.
@@ -196,8 +226,7 @@ export class CompassCommandBarAppElement extends CrLitElement {
     this.completion_ = '';
     this.filled_ = false;
     // After a deletion, completing would put back what was just deleted.
-    this.browserProxy_.handler.query(
-        this.typed_, e.inputType.startsWith('delete'));
+    this.query_(this.typed_, e.inputType.startsWith('delete'));
   }
 
   protected onKeydown_(e: KeyboardEvent) {
@@ -227,14 +256,24 @@ export class CompassCommandBarAppElement extends CrLitElement {
         }
         break;
       }
+      case 'Backspace': {
+        // Searching a site, in the empty field: back to what was typed.
+        if (this.site_ && this.input_.value === '') {
+          e.preventDefault();
+          this.leaveSite_();
+        }
+        break;
+      }
       case 'Tab': {
-        // Focus stays in the field; Tab takes the completion to type on, or
-        // asks on the "Ask Claude" row.
+        // Focus stays in the field; Tab searches the site the text names,
+        // takes the completion to type on, or asks on the "Ask Claude" row.
         e.preventDefault();
         if (!e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
           if (this.results_[this.selectedIndex_]?.kind ===
               ResultKind.kAskClaude) {
             this.ask_(this.results_[this.selectedIndex_]!);
+          } else if (this.offeredSite_ && !this.site_) {
+            this.enterSite_(this.offeredSite_);
           } else {
             this.takeCompletion_();
           }
@@ -398,7 +437,80 @@ export class CompassCommandBarAppElement extends CrLitElement {
     this.typed_ = text;
     this.completion_ = '';
     this.filled_ = false;
-    this.browserProxy_.handler.query(text, false);
+    this.query_(text, false);
+  }
+
+  // Tab on a site's name: the field searches it, empty, with the site's chip
+  // before it, and the bar glows in its color for a moment.
+  private enterSite_(site: Site) {
+    this.typedBeforeSite_ = this.typed_;
+    this.offeredSite_ = null;
+    this.setSite_(site);
+    this.typed_ = '';
+    this.completion_ = '';
+    this.filled_ = false;
+    this.results_ = [];
+    this.selectedIndex_ = 0;
+    const input = this.input_;
+    input.value = '';
+    this.enteringSite_ = false;
+    clearTimeout(this.enteringTimer_);
+    // A frame later, so the animation starts over.
+    requestAnimationFrame(() => {
+      this.enteringSite_ = true;
+      this.enteringTimer_ =
+          setTimeout(() => this.enteringSite_ = false, 900);
+    });
+    this.query_('', false);
+  }
+
+  // Backspace in the empty field: the site goes, and what was typed before
+  // Tab comes back.
+  private leaveSite_() {
+    const text = this.typedBeforeSite_;
+    this.setSite_(null);
+    this.enteringSite_ = false;
+    this.typed_ = text;
+    this.completion_ = '';
+    this.filled_ = false;
+    const input = this.input_;
+    input.value = text;
+    input.setSelectionRange(text.length, text.length);
+    this.query_(text, true);
+  }
+
+  // The site the field searches, and its color for the chip, the glow and
+  // the selected row (app.css).
+  private setSite_(site: Site|null) {
+    this.site_ = site;
+    this.toggleAttribute('site', site !== null);
+    const color = site?.hasColor ? site.color : null;
+    this.toggleAttribute('site-color', color !== null);
+    if (color === null) {
+      this.style.removeProperty('--site-color');
+      this.style.removeProperty('--site-on-color');
+      return;
+    }
+    const r = (color >> 16) & 0xff;
+    const g = (color >> 8) & 0xff;
+    const b = color & 0xff;
+    this.style.setProperty('--site-color', `rgb(${r} ${g} ${b})`);
+    // Text on it: black on light colors, white on dark ones (relative
+    // luminance, as WCAG's).
+    const channel = (c: number) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const luminance =
+        0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    this.style.setProperty(
+        '--site-on-color', luminance > 0.4 ? 'black' : 'white');
+  }
+
+  protected getSiteHint_(): string {
+    return this.offeredSite_ && !this.site_ && !this.isAsking_() ?
+        i18nF('commandBarSearchSite', this.offeredSite_.name) :
+        '';
   }
 
   private accept_(id: number, newEntry: boolean) {
@@ -417,6 +529,9 @@ export class CompassCommandBarAppElement extends CrLitElement {
   }
 
   protected getPlaceholder_(): string {
+    if (this.site_) {
+      return i18nF('commandBarSearchSite', this.site_.name);
+    }
     return this.mode_ === Mode.kNewEntry ? i18n('commandBarPlaceholderNew') :
                                            i18n('commandBarPlaceholder');
   }

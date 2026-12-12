@@ -62,11 +62,15 @@ class FakePage : public command_bar::mojom::Page {
     opened_ = text;
   }
   void SetResults(const std::string& text,
+                  const std::string& site_id,
                   std::vector<command_bar::mojom::ResultPtr> results,
-                  const std::string& inline_autocompletion) override {
+                  const std::string& inline_autocompletion,
+                  command_bar::mojom::SitePtr site) override {
     text_ = text;
+    site_id_ = site_id;
     results_ = std::move(results);
     inline_autocompletion_ = inline_autocompletion;
+    site_ = std::move(site);
   }
   void OnAnswer(const std::string& text) override { answer_ = text; }
   void OnAnswerDone(const std::string& error) override {
@@ -81,6 +85,9 @@ class FakePage : public command_bar::mojom::Page {
   bool answer_done() const { return answer_done_; }
   const std::string& answer_error() const { return answer_error_; }
 
+  // The site the results search, and the one sent with them.
+  const std::string& site_id() const { return site_id_; }
+  const command_bar::mojom::SitePtr& site() const { return site_; }
   const std::string& opened() const { return opened_; }
   const std::string& text() const { return text_; }
   const std::vector<command_bar::mojom::ResultPtr>& results() const {
@@ -149,6 +156,8 @@ class FakePage : public command_bar::mojom::Page {
   std::string answer_;
   bool answer_done_ = false;
   std::string answer_error_;
+  std::string site_id_;
+  command_bar::mojom::SitePtr site_;
 };
 
 class CommandBarPageHandlerTest : public CompassBrowserWindowTest {
@@ -208,7 +217,7 @@ class CommandBarPageHandlerTest : public CompassBrowserWindowTest {
   // Opens the bar in |mode| and queries |text|, as the page does.
   void OpenAndQuery(Mode mode, const std::string& text) {
     handler_->Open(mode, std::u16string());
-    handler_remote_->Query(text, /*prevent_inline_autocomplete=*/false);
+    handler_remote_->Query(text, /*prevent_inline_autocomplete=*/false, /*site_id=*/"");
     Settle();
   }
 
@@ -349,7 +358,7 @@ TEST_F(CommandBarPageHandlerTest, MatchesEntriesSpacesAndCommands) {
                           "command Capture to Easel\u2026",
                           "command Capture Screenshot\u2026"));
 
-  handler_remote_->Query("a.test", false);
+  handler_remote_->Query("a.test", false, /*site_id=*/"");
   Settle();
 
   EXPECT_EQ(page_.text(), "a.test");
@@ -499,12 +508,12 @@ TEST_F(CommandBarPageHandlerTest, KeepsIdsWithinAQuery) {
   ASSERT_NE(reload, 0u);
 
   // Results come in again as providers finish: same IDs.
-  handler_remote_->Query("re", false);
+  handler_remote_->Query("re", false, /*site_id=*/"");
   Settle();
   EXPECT_EQ(page_.IdOf("Reload"), reload);
 
   // A new query starts over.
-  handler_remote_->Query("rel", false);
+  handler_remote_->Query("rel", false, /*site_id=*/"");
   Settle();
   EXPECT_NE(page_.IdOf("Reload"), 0u);
   EXPECT_NE(page_.IdOf("Reload"), reload);
@@ -796,7 +805,7 @@ TEST_F(CommandBarPageHandlerTest, NoClaudeInIncognito) {
   // Not even with Ask in the command bar on.
   profile()->GetPrefs()->SetBoolean(claude::prefs::kCommandBarAsk, true);
   profile()->GetPrefs()->SetString(claude::prefs::kApiKey, "encrypted");
-  remote->Query("what is this?", false);
+  remote->Query("what is this?", false, /*site_id=*/"");
   Settle();
   for (const auto& result : page.results()) {
     EXPECT_FALSE(FakePage::IsClaudeRow(*result)) << result->title;
@@ -822,12 +831,51 @@ TEST_F(CommandBarPageHandlerTest, NoPinInIncognito) {
       remote.BindNewPipeAndPassReceiver(), page.BindAndPassRemote(),
       incognito.get(), /*controller=*/nullptr);
   handler->Open(Mode::kCurrentEntry, std::u16string());
-  remote->Query("", false);
+  remote->Query("", false, /*site_id=*/"");
   Settle();
   EXPECT_THAT(page.LocalResults(), Contains("command Add to Favorites"));
   EXPECT_THAT(page.LocalResults(), Not(Contains("command Pin tab")));
   handler.reset();
   incognito->GetTabStripModel()->CloseAllTabs();
+}
+
+// Searching a site (docs/design/command-bar.md, "Searching a site"): a
+// site's name offers it to Tab; the page then queries with its id, and the
+// search leads.
+TEST_F(CommandBarPageHandlerTest, OffersASiteForItsName) {
+  OpenAndQuery(Mode::kNewEntry, "youtu");
+  ASSERT_TRUE(page_.site());
+  EXPECT_EQ(page_.site()->id, "youtube.com");
+  EXPECT_EQ(page_.site()->name, "YouTube");
+  EXPECT_EQ(page_.site_id(), "");
+
+  // Not for two words.
+  OpenAndQuery(Mode::kNewEntry, "youtube videos");
+  EXPECT_FALSE(page_.site());
+}
+
+TEST_F(CommandBarPageHandlerTest, SearchesASite) {
+  handler_->Open(Mode::kCurrentEntry, std::u16string());
+  handler_remote_->Query("cute cats", false, /*site_id=*/"youtube.com");
+  Settle();
+  EXPECT_EQ(page_.site_id(), "youtube.com");
+  ASSERT_TRUE(page_.site());
+  EXPECT_EQ(page_.site()->name, "YouTube");
+  ASSERT_FALSE(page_.results().empty());
+  const uint32_t id = page_.results().front()->id;
+  EXPECT_EQ(page_.results().front()->kind, ResultKind::kSearch);
+  EXPECT_EQ(page_.results().front()->title, "cute cats");
+
+  handler_remote_->Accept(id, "cute cats", /*new_entry=*/false);
+  Settle();
+  EXPECT_EQ(tab_strip_model()->GetActiveWebContents()->GetVisibleURL(),
+            GURL("https://www.youtube.com/results?search_query=cute+cats"));
+
+  // A site that can't be searched queries as none.
+  handler_->Open(Mode::kNewEntry, std::u16string());
+  handler_remote_->Query("cats", false, /*site_id=*/"nowhere.test");
+  Settle();
+  EXPECT_EQ(page_.site_id(), "");
 }
 
 }  // namespace

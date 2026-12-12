@@ -23,6 +23,7 @@ test("compass_unittests") {
     "//compass/browser/history:unit_tests",
     "//compass/components/omnibox:unit_tests",
     "//compass/browser/live_folders:unit_tests",
+    "//compass/browser/site_search:unit_tests",
     "//compass/browser/native_messaging:unit_tests",
     "//compass/browser/prefs:unit_tests",
     "//compass/browser/rooms:unit_tests",

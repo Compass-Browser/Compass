@@ -71,6 +71,11 @@ inline constexpr char kHistoryKeepDays[] = "compass.history.keep_days";
 // Default on.
 inline constexpr char kBangsEnabled[] = "compass.search.bangs";
 
+// Typing a site's name and pressing Tab in the command bar searches that
+// site (compass::site_search::kEnabledPref, docs/design/command-bar.md,
+// "Searching a site"). Default on.
+inline constexpr char kSiteSearchEnabled[] = "compass.search.site_scopes";
+
 // The sites whose pages Blink darkens (docs/design/dark-mode.md, #21): host
 // patterns, as kDevModeHosts keeps them. Not synced.
 inline constexpr char kDarkModeHosts[] = "compass.dark_mode.hosts";

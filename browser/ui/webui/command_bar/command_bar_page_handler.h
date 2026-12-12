@@ -27,6 +27,7 @@
 #include "mojo/public/cpp/bindings/remote.h"
 #include "ui/base/window_open_disposition.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/site_search/site_search_service.h"
 #include "compass/browser/ui/webui/command_bar/command_bar.mojom.h"
 #include "compass/browser/ui/webui/command_bar/other_device_tabs.h"
 
@@ -130,7 +131,8 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
   // command_bar::mojom::PageHandler:
   void ShowUI() override;
   void Query(const std::string& text,
-             bool prevent_inline_autocomplete) override;
+             bool prevent_inline_autocomplete,
+             const std::string& site_id) override;
   void Accept(uint32_t id, const std::string& text, bool new_entry) override;
   void Close() override;
   void Ask(const std::string& question, bool about_page) override;
@@ -172,7 +174,8 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
     CommandBarCommand command = CommandBarCommand::kNewSpace;
     // Commands and Claude's rows: their symbol (Result.command_symbol).
     std::string command_symbol;
-    // Other devices' tabs: the page to open.
+    // Other devices' tabs and searches of a site (docs/design/command-bar.md,
+    // "Searching a site"): the page to open.
     GURL url;
   };
 
@@ -192,6 +195,14 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
   // "Tabs on other devices", grouped by device.
   void AddOtherDeviceTabItems(std::vector<Item>& items);
   Item EntryItem(const SidebarNode& node, const SpaceModel& space);
+  // Searching |site_| for |text_|: the search, the site's search engine's
+  // suggestions, and what was searched there before.
+  void AddSiteItems(std::vector<Item>& items);
+  Item SiteSearchItem(const std::u16string& query);
+  // |site| for the page, with its color if known (else asks for it, and
+  // sends the list again once it's there).
+  command_bar::mojom::SitePtr SiteForPage(const site_search::Site& site);
+  site_search::SiteSearchService* GetSiteSearch() const;
   // Gives |item| the ID it had earlier in this query, or a new one.
   void AssignId(Item& item, const std::string& key);
 
@@ -205,6 +216,9 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
   void LogMatch(const AutocompleteMatch& match,
                 size_t line,
                 WindowOpenDisposition disposition);
+  // Opens |url| as the omnibox's suggestions open (AcceptMatch()), for a
+  // search of a site.
+  void AcceptSiteSearch(const GURL& url, bool new_entry);
   void AcceptEntry(const Item& item);
   void AcceptSpace(const base::Uuid& space_id);
   // Opens |url| as a new Today entry of the window's space.
@@ -250,6 +264,10 @@ class CommandBarPageHandler : public command_bar::mojom::PageHandler,
 
   command_bar::mojom::Mode mode_ = command_bar::mojom::Mode::kNewEntry;
   std::u16string text_;
+  // The site the field searches, if any; else the one Tab would search for
+  // |text_|, if any.
+  std::optional<site_search::Site> site_;
+  std::optional<site_search::Site> offered_site_;
   // Whether the latest query followed a deletion.
   bool just_deleted_ = false;
   // When the user first changed the text since the bar opened, for the

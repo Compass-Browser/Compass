@@ -18,10 +18,16 @@ export function getHtml(this: CompassCommandBarAppElement) {
     <circle cx="7" cy="7" r="4.5"></circle>
     <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"></line>
   </svg>
+  ${this.site_ ? html`
+    <span id="siteChip">${this.site_.name}</span>` : nothing}
   <input id="input" type="text" spellcheck="false" autocomplete="off"
       aria-label="${i18n('commandBarTitle')}" aria-controls="results"
       placeholder="${this.getPlaceholder_()}"
       @input="${this.onInput_}" @keydown="${this.onKeydown_}">
+  ${this.getSiteHint_() ? html`
+    <span id="siteHint">${this.getSiteHint_()}
+      <span class="key" aria-hidden="true">${i18n('commandBarTabKey')}</span>
+    </span>` : nothing}
 </div>
 ${this.isAsking_() ? html`
   <div id="answer" role="region" aria-live="polite" aria-label="${i18n('commandBarAnswer')}">

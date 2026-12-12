@@ -29,6 +29,7 @@ export const PREF_SPELLCHECK = 'browser.enable_spellchecking';
 export const PREF_HARDWARE_ACCELERATION = 'hardware_acceleration_mode.enabled';
 export const PREF_PIP_ON_LEAVING_WINDOW = 'compass.pip.on_leaving_window';
 export const PREF_BANGS = 'compass.search.bangs';
+export const PREF_SITE_SEARCH = 'compass.search.site_scopes';
 export const PREF_DOWNLOADS_ON_HOVER = 'compass.downloads.open_on_hover';
 export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
@@ -87,6 +88,7 @@ const ALL_PREFS = [
   PREF_HARDWARE_ACCELERATION,
   PREF_PIP_ON_LEAVING_WINDOW,
   PREF_BANGS,
+  PREF_SITE_SEARCH,
   PREF_AUTO_HIDE_TITLE_BAR,
   PREF_FRAME_WIDTH,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,

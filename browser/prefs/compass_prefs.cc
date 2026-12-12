@@ -24,6 +24,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   registry->RegisterIntegerPref(prefs::kHistoryKeepDays, 90);
   registry->RegisterBooleanPref(prefs::kBangsEnabled, true);
+  registry->RegisterBooleanPref(prefs::kSiteSearchEnabled, true);
   registry->RegisterListPref(prefs::kDarkModeHosts);
   registry->RegisterBooleanPref(prefs::kDownloadsOpenOnHover, true);
   // On for local development servers until the user takes them off

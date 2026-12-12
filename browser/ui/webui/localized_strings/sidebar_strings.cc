@@ -150,6 +150,8 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
       {"commandBarEscToClose", IDS_COMPASS_COMMAND_BAR_ESC_TO_CLOSE},
       {"commandBarPlaceholder", IDS_COMPASS_COMMAND_BAR_PLACEHOLDER},
       {"commandBarPlaceholderNew", IDS_COMPASS_COMMAND_BAR_PLACEHOLDER_NEW},
+      {"commandBarSearchSite", IDS_COMPASS_COMMAND_BAR_SEARCH_SITE},
+      {"commandBarTabKey", IDS_COMPASS_COMMAND_BAR_TAB_KEY},
       {"commandBarTitle", IDS_COMPASS_COMMAND_BAR_TITLE},
       {"emojiPickerCategories", IDS_COMPASS_EMOJI_PICKER_CATEGORIES},
       {"emojiPickerGroupActivities", IDS_COMPASS_EMOJI_PICKER_GROUP_ACTIVITIES},

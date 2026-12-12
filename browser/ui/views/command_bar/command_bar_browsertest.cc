@@ -29,6 +29,7 @@
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/views/widget/widget.h"
+#include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/compass_command_ids.h"
@@ -36,6 +37,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/site_search/site_search_service.h"
+#include "chrome/browser/history/history_service_factory.h"
+#include "components/history/core/browser/history_service.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/ui/new_tab/new_tab_page.h"
@@ -250,6 +254,101 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, BangSearchesTheSite) {
                          GURL("https://en.wikipedia.org/wiki/Special:Search?"
                               "search=cute+cats");
   }));
+}
+
+// Tab on a site's name searches the site (docs/design/command-bar.md,
+// "Searching a site"): types $1, waits for Tab's hint for $2, presses Tab and
+// waits for the chip. Returns the placeholder.
+constexpr char kTabToSite[] = R"(
+  (async (text, site) => {
+    const root = document.querySelector('compass-command-bar-app').shadowRoot;
+    const input = root.querySelector('#input');
+    const wait = async (ready) => {
+      while (!ready()) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+    };
+    input.value = text;
+    input.dispatchEvent(new InputEvent('input', {inputType: 'insertText'}));
+    await wait(() => root.querySelector('#siteHint')?.textContent
+                         .includes(site));
+    input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab'}));
+    await wait(() => root.querySelector('#siteChip')?.textContent.trim() ===
+                     site);
+    return input.value + '|' + input.placeholder;
+  })($1, $2))";
+
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, TabSearchesASite) {
+  content::WebContents* page = OpenWith(IDC_NEW_TAB);
+  EXPECT_EQ(content::EvalJs(page, content::JsReplace(kTabToSite, "youtu",
+                                                     "YouTube")),
+            "|Search YouTube");
+  // Backspace in the empty field: the site goes, and the text is back.
+  EXPECT_EQ(content::EvalJs(page, R"(
+      (async () => {
+        const root =
+            document.querySelector('compass-command-bar-app').shadowRoot;
+        const input = root.querySelector('#input');
+        input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Backspace'}));
+        while (root.querySelector('#siteChip')) {
+          await new Promise(r => setTimeout(r, 20));
+        }
+        return input.value;
+      })())"),
+            "youtu");
+  EXPECT_EQ(content::EvalJs(page, content::JsReplace(kTabToSite, "youtu",
+                                                     "YouTube")),
+            "|Search YouTube");
+  EXPECT_TRUE(content::ExecJs(page, content::JsReplace(kTypeAndEnter,
+                                                       "cute cats")));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    content::WebContents* active =
+        browser()->tab_strip_model()->GetActiveWebContents();
+    return active &&
+           active->GetVisibleURL() ==
+               GURL("https://www.youtube.com/results?search_query=cute+cats");
+  }));
+}
+
+// Sites on other hosts than 127.0.0.1, all served by the test server.
+class CommandBarSiteSearchBrowserTest : public CommandBarBrowserTest {
+ protected:
+  void SetUpOnMainThread() override {
+    host_resolver()->AddRule("*", "127.0.0.1");
+    CommandBarBrowserTest::SetUpOnMainThread();
+  }
+};
+
+// A site searched before is learned from history, and forgotten with it.
+IN_PROC_BROWSER_TEST_F(CommandBarSiteSearchBrowserTest, SiteFromHistory) {
+  const GURL results = embedded_test_server()->GetURL(
+      "app.plex.test", "/title1.html#!/search?query=fox");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), results));
+  site_search::SiteSearchService* sites =
+      site_search::SiteSearchServiceFactory::GetForProfile(
+          browser()->GetProfile());
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return sites->FindSite(u"plex", {}).has_value(); }));
+
+  content::WebContents* page = OpenWith(IDC_NEW_TAB);
+  EXPECT_EQ(content::EvalJs(page, content::JsReplace(kTabToSite, "ple",
+                                                     "Plex")),
+            "|Search Plex");
+  EXPECT_TRUE(content::ExecJs(page, content::JsReplace(kTypeAndEnter,
+                                                       "red owl")));
+  const GURL owl = embedded_test_server()->GetURL(
+      "app.plex.test", "/title1.html#!/search?query=red%20owl");
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    content::WebContents* active =
+        browser()->tab_strip_model()->GetActiveWebContents();
+    return active && active->GetVisibleURL() == owl;
+  }));
+
+  history::HistoryService* history = HistoryServiceFactory::GetForProfile(
+      browser()->GetProfile(), ServiceAccessType::EXPLICIT_ACCESS);
+  history->DeleteURLs({results, owl});
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return !sites->FindSite(u"plex", {}).has_value(); }));
 }
 
 IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, BrowserShortcutsFirst) {
