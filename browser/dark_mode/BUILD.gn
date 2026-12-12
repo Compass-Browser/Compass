@@ -10,13 +10,16 @@ source_set("dark_mode") {
     "dark_mode.cc",
     "dark_mode.h",
   ]
-  deps = [
+  public_deps = [
     "//base",
     "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/prefs",
+  ]
+  deps = [
     "//compass/browser/boosts:store",
     "//compass/browser/dev_mode",
     "//compass/browser/prefs",
-    "//components/prefs",
     "//content/public/browser",
     "//third_party/blink/public/common",
     "//url",

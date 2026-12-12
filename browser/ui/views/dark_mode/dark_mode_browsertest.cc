@@ -12,6 +12,9 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/dark_mode/dark_mode.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/test/browser_test_utils.h"
 #include "compass/browser/ui/views/dark_mode/dark_mode_page_info.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -61,6 +64,50 @@ IN_PROC_BROWSER_TEST_F(DarkModeBrowserTest, DarkensTheSite) {
   EXPECT_TRUE(Dark());
 
   SetDarkModeForSite(contents(), false);
+  EXPECT_FALSE(Dark());
+}
+
+// Every site (docs/design/dark-mode.md, "All sites"): open pages change at
+// once, they're asked for their own dark theme first, and a site turned off
+// in site information is left out.
+IN_PROC_BROWSER_TEST_F(DarkModeBrowserTest, AllSites) {
+  Load("a.test");
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  ASSERT_FALSE(Dark());
+  // The page's preferred color scheme, as the test machine's appearance has
+  // it.
+  const bool system_dark =
+      content::EvalJs(contents(),
+                      "matchMedia('(prefers-color-scheme: dark)').matches")
+          .ExtractBool();
+
+  prefs->SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(dark_mode::AllSites::kAlways));
+  EXPECT_TRUE(Dark());
+  EXPECT_EQ(content::EvalJs(contents(),
+                            "matchMedia('(prefers-color-scheme: dark)')"
+                            ".matches"),
+            true);
+  Load("b.test");
+  EXPECT_TRUE(Dark());
+
+  // Off for b.test only.
+  SetDarkModeForSite(contents(), false);
+  EXPECT_FALSE(Dark());
+  EXPECT_EQ(content::EvalJs(contents(),
+                            "matchMedia('(prefers-color-scheme: dark)')"
+                            ".matches"),
+            system_dark);
+  Load("a.test");
+  EXPECT_TRUE(Dark());
+
+  // While Compass is dark: as the appearance is.
+  prefs->SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(dark_mode::AllSites::kWhenDark));
+  EXPECT_EQ(Dark(), system_dark);
+
+  prefs->SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(dark_mode::AllSites::kOff));
   EXPECT_FALSE(Dark());
 }
 

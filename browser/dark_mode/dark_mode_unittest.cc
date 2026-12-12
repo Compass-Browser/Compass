@@ -17,6 +17,8 @@ class DarkModeTest : public testing::Test {
  protected:
   void SetUp() override {
     prefs_.registry()->RegisterListPref(prefs::kDarkModeHosts);
+    prefs_.registry()->RegisterIntegerPref(prefs::kDarkModeAllSites, 0);
+    prefs_.registry()->RegisterListPref(prefs::kDarkModeExcludedHosts);
   }
   TestingPrefServiceSimple prefs_;
 };
@@ -44,6 +46,46 @@ TEST_F(DarkModeTest, OnlyWebPages) {
   EXPECT_TRUE(CanEnable(GURL("http://localhost:3000/")));
   SetEnabledFor(&prefs_, GURL("chrome://settings"), true);
   EXPECT_TRUE(prefs_.GetList(prefs::kDarkModeHosts).empty());
+}
+
+TEST_F(DarkModeTest, AllSites) {
+  const GURL page("https://example.com/");
+  prefs_.SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(AllSites::kAlways));
+  EXPECT_TRUE(IsEnabledFor(&prefs_, page));
+  EXPECT_FALSE(IsEnabledFor(&prefs_, GURL("chrome://settings")));
+
+  // While Compass is dark.
+  prefs_.SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(AllSites::kWhenDark));
+  EXPECT_FALSE(IsEnabledFor(&prefs_, page, /*compass_dark=*/false));
+  EXPECT_TRUE(IsEnabledFor(&prefs_, page, /*compass_dark=*/true));
+
+  // Off for one site: it's left out, the others stay dark.
+  SetEnabledFor(&prefs_, page, false);
+  EXPECT_FALSE(IsEnabledFor(&prefs_, page, true));
+  EXPECT_TRUE(IsEnabledFor(&prefs_, GURL("https://example.org/"), true));
+  EXPECT_EQ(prefs_.GetList(prefs::kDarkModeExcludedHosts).size(), 1u);
+  // And on again: back in, and picked, so it stays dark when Compass isn't.
+  SetEnabledFor(&prefs_, page, true);
+  EXPECT_TRUE(prefs_.GetList(prefs::kDarkModeExcludedHosts).empty());
+  EXPECT_TRUE(IsEnabledFor(&prefs_, page, false));
+
+  // Only the picked sites: turning one off leaves nothing out.
+  prefs_.SetInteger(prefs::kDarkModeAllSites,
+                    static_cast<int>(AllSites::kOff));
+  SetEnabledFor(&prefs_, page, false);
+  EXPECT_TRUE(prefs_.GetList(prefs::kDarkModeExcludedHosts).empty());
+  EXPECT_FALSE(IsEnabledFor(&prefs_, page, true));
+}
+
+TEST_F(DarkModeTest, AllSitesValues) {
+  EXPECT_TRUE(IsValidAllSites(0));
+  EXPECT_TRUE(IsValidAllSites(2));
+  EXPECT_FALSE(IsValidAllSites(3));
+  EXPECT_FALSE(IsValidAllSites(-1));
+  prefs_.SetInteger(prefs::kDarkModeAllSites, 7);
+  EXPECT_EQ(GetAllSites(&prefs_), AllSites::kOff);
 }
 
 }  // namespace

@@ -110,6 +110,11 @@ export const PANES: Pane[] = [
           keywords: 'bang ! shortcut youtube wikipedia site search',
         },
         {
+          id: 'darkModeSites',
+          label: i18n('generalPaneDarkModeSites'),
+          keywords: 'dark mode night theme websites pages invert',
+        },
+        {
           id: 'siteSearch',
           label: i18n('generalPaneSiteSearch'),
           keywords: 'tab site search scope youtube history',

@@ -22,6 +22,7 @@ import type {DefaultBrowserState, SearchEngine, SearchEngines} from '../sidebar.
 export const PREF_PROMPT_FOR_DOWNLOAD = 'download.prompt_for_download';
 export const PREF_DOWNLOAD_DIRECTORY = 'download.default_directory';
 export const PREF_FONT_SIZE = 'webkit.webprefs.default_font_size';
+export const PREF_DARK_MODE_ALL_SITES = 'compass.dark_mode.all_sites';
 export const PREF_MINIMUM_FONT_SIZE = 'webkit.webprefs.minimum_font_size';
 export const PREF_ACCEPT_LANGUAGES = 'intl.accept_languages';
 export const PREF_OFFER_TRANSLATE = 'translate.enabled';
@@ -81,6 +82,7 @@ const ALL_PREFS = [
   PREF_DOWNLOADS_ON_HOVER,
   PREF_DOWNLOAD_DIRECTORY,
   PREF_FONT_SIZE,
+  PREF_DARK_MODE_ALL_SITES,
   PREF_MINIMUM_FONT_SIZE,
   PREF_ACCEPT_LANGUAGES,
   PREF_OFFER_TRANSLATE,
@@ -109,6 +111,13 @@ export interface Choice {
 }
 
 // Upstream's font sizes (appearance_page): the default font's size.
+// Dark mode for websites (compass::dark_mode::AllSites).
+export const DARK_MODE_CHOICES: Choice[] = [
+  {value: 0, label: i18n('generalPaneDarkModeSitesPicked')},
+  {value: 1, label: i18n('generalPaneDarkModeSitesWhenDark')},
+  {value: 2, label: i18n('generalPaneDarkModeSitesAlways')},
+];
+
 export const FONT_SIZES: Choice[] = [
   {value: 9, label: i18n('generalPaneFontSizeVerySmall')},
   {value: 12, label: i18n('generalPaneFontSizeSmall')},
@@ -189,6 +198,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
 
   protected readonly fontPrefs = FONT_PREFS;
   protected readonly fontSizes = FONT_SIZES;
+  protected readonly darkModeChoices = DARK_MODE_CHOICES;
   protected readonly minimumFontSizes = MINIMUM_FONT_SIZES;
   protected readonly frameWidths = FRAME_WIDTHS;
   protected readonly zoomFactors = ZOOM_FACTORS;

@@ -9,6 +9,7 @@
 #include "chrome/common/pref_names.h"
 #include "compass/browser/adblock/adblock_prefs.h"
 #include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/dark_mode/dark_mode.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
@@ -136,6 +137,9 @@ constexpr CatalogPref kCatalog[] = {
      "Bangs: \"!yt cats\" (or \"cats !yt\") in the command bar or the "
      "address field searches that site; site search shortcuts work as "
      "\"!shortcut\" too."},
+    {compass::prefs::kDarkModeAllSites, Type::INTEGER, false,
+     "Dark mode for websites: 0, only the sites picked in site information; "
+     "1, every site while Compass is dark; 2, every site."},
     {compass::prefs::kSiteSearchEnabled, Type::BOOLEAN, false,
      "Typing a site's name in the command bar and pressing Tab searches "
      "that site; sites searched before count too, while in history."},
@@ -239,6 +243,9 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
   }
   if (name == ::prefs::kCookieControlsMode) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
+  }
+  if (name == compass::prefs::kDarkModeAllSites) {
+    return compass::dark_mode::IsValidAllSites(value.GetInt());
   }
   if (name == compass::prefs::kHistoryKeepDays) {
     // compass::history::IsValidKeepDays().

@@ -26,6 +26,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kBangsEnabled, true);
   registry->RegisterBooleanPref(prefs::kSiteSearchEnabled, true);
   registry->RegisterListPref(prefs::kDarkModeHosts);
+  registry->RegisterIntegerPref(prefs::kDarkModeAllSites, 0);
+  registry->RegisterListPref(prefs::kDarkModeExcludedHosts);
   registry->RegisterBooleanPref(prefs::kDownloadsOpenOnHover, true);
   // On for local development servers until the user takes them off
   // (docs/design/dev-mode.md, "The sites").

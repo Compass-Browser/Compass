@@ -80,6 +80,15 @@ inline constexpr char kSiteSearchEnabled[] = "compass.search.site_scopes";
 // patterns, as kDevModeHosts keeps them. Not synced.
 inline constexpr char kDarkModeHosts[] = "compass.dark_mode.hosts";
 
+// Darkening every site (docs/design/dark-mode.md, "All sites"): 0, only the
+// sites in kDarkModeHosts; 1, every site while Compass is dark; 2, every
+// site (compass::dark_mode::AllSites). Not synced.
+inline constexpr char kDarkModeAllSites[] = "compass.dark_mode.all_sites";
+
+// Sites left out of kDarkModeAllSites: host patterns, as kDarkModeHosts.
+inline constexpr char kDarkModeExcludedHosts[] =
+    "compass.dark_mode.excluded_hosts";
+
 // Resting the pointer on the downloads button opens the downloads bubble
 // (docs/design/downloads-bubble.md, "On hover", #23). Default on.
 inline constexpr char kDownloadsOpenOnHover[] =

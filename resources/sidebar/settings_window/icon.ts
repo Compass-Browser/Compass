@@ -114,6 +114,7 @@ export const ICONS: Record<string, string[]> = {
             'M12 12v5'],
   leaf: ['M5 19c0-8 5-13 14-14 0 9-5 14-13 14z', 'M5 19l7-7'],
   bolt: ['M13 3L6 13h5l-1 8 7-10h-5z'],
+  moon: ['M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z'],
   caption: ['M3.5 6h17v12h-17z', 'M7 11h4', 'M7 14h7', 'M14 11h3'],
   focus: ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4'],
   cursor: ['M9 4h6', 'M9 20h6', 'M12 4v16'],

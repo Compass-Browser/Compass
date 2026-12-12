@@ -5,8 +5,8 @@ Status: desktop (Mac, Windows, Linux), 12 December 2026. Based on Chromium
 
 ## Goal
 
-Darken a site that has no dark theme of its own, site by site, without an
-extension. Extensions that do this repaint pages with their own style sheets
+Darken a site that has no dark theme of its own, site by site or every
+site, without an extension. Extensions that do this repaint pages with their own style sheets
 and get many sites wrong; Blink already has an auto dark mode (the one
 behind `chrome://flags/#enable-force-dark`) that darkens while painting, and
 keeps images as they are.
@@ -23,22 +23,49 @@ Per profile, not synced.
 page's host; off removes every pattern matching the page, so it's off there
 afterwards even if a wider pattern had turned it on).
 
+## All sites
+
+General › Appearance › **Dark mode for websites**
+(`compass.dark_mode.all_sites`, `dark_mode::AllSites`; on Claude's settings
+catalog):
+
+- **Only sites you choose** (0, the default): the sites above.
+- **All sites when Compass is dark** (1): every web page whose preferred
+  color scheme (upstream's, from the window's appearance) is dark.
+- **All sites** (2): every web page.
+
+Sites turned off in site information while every site may be darkened go in
+`compass.dark_mode.excluded_hosts` (the same patterns) and are left out;
+turning one on again takes it out of that list and adds it to the picked
+sites, so it stays dark under any choice. Turning a site off with only the
+picked sites leaves nothing out.
+
 ## Darkening
 
 Blink's auto dark mode is the web preference `force_dark_mode_enabled`.
 Upstream sets it from the global `webkit.webprefs.force_dark_mode_enabled`
 pref; Compass's patch of `ChromeContentBrowserClient` then calls
-`compass::dark_mode::OverrideWebPreferences()`, which turns it on for a
-darkened site's page, in `OverrideWebPreferences()` (a page's preferences
+`compass::dark_mode::OverrideWebPreferences()`, once the preferred color
+scheme is worked out, in `OverrideWebPreferences()` (a page's preferences
 being computed) and `OverrideWebPreferencesAfterNavigation()` (every
-navigation: a tab going to another site gets them changed). It never turns
-the global setting off. Not on Android, whose night mode sets the same
+navigation: a tab going to another site gets them changed). For a darkened
+page it turns auto dark mode on and sets the preferred color scheme to dark:
+a site with a dark theme of its own (`prefers-color-scheme`, or
+`color-scheme: dark`, which Blink then doesn't darken over) shows it, and
+Blink darkens the rest. It never turns the global setting off. Not on Android, whose night mode sets the same
 preference.
 
 Turning a site on or off (`compass::SetDarkModeForSite()`,
 `browser/ui/views/dark_mode/`) updates the pref and asks every tab of the
 profile for its preferences again (`WebContents::OnWebPreferencesChanged()`),
 so open pages of the site change at once, without a reload.
+
+A change of any of the three prefs gives every page of the profile its
+preferences again (`DarkModeWatcher`, a keyed service made with the
+profile's first page, which finds them through their render widget hosts),
+so the choice shows at once. The site information switch and the command
+bar read a page's state from its preferences
+(`dark_mode::IsEnabledFor(contents)`).
 
 ## Where it's turned on and off
 
@@ -57,5 +84,7 @@ so open pages of the site change at once, without a reload.
 
 ## Tests
 
-`DarkModeTest.*` (the list), `DarkModeBrowserTest.DarkensTheSite` (on at
-once, only for the site, after navigations, off again).
+`DarkModeTest.*` (the list, every site, left-out sites, the choices),
+`DarkModeBrowserTest.DarkensTheSite` (on at once, only for the site, after
+navigations, off again), `AllSites` (every site at once, the page asked for
+its dark scheme, one site left out, while Compass is dark, off).

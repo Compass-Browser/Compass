@@ -709,6 +709,21 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BANGS_DETAIL" desc="Explains bangs. !yt, !w and !gh are literal codes the user types; keep them as they are. Site search shortcuts are the user's own shortcuts from Manage search engines and site search.">
     Add !yt, !w, !gh and more to a search to search that site. Your site search shortcuts work too, with a ! in front.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DARK_MODE_SITES" desc="Setting: which websites the browser shows in dark mode.">
+    Dark mode for websites
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DARK_MODE_SITES_DETAIL" desc="Explains Dark mode for websites. Sites with their own dark theme show it; the browser darkens the others. The site information popup is the popup opened from the button at the left of the address.">
+    Sites with a dark theme of their own show it; Compass darkens the others. Change it for one site in its site information.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DARK_MODE_SITES_PICKED" desc="Dark mode for websites choice: only the websites the user turned dark mode on for.">
+    Only sites you choose
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DARK_MODE_SITES_WHEN_DARK" desc="Dark mode for websites choice: every website, while the browser's appearance is dark.">
+    All sites when Compass is dark
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_DARK_MODE_SITES_ALWAYS" desc="Dark mode for websites choice: every website, always.">
+    All sites
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SITE_SEARCH" desc="Setting: in the command bar, typing a website's name and pressing the Tab key searches that website.">
     Search sites with Tab
   </message>
