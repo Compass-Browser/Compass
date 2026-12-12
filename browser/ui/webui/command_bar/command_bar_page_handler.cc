@@ -41,6 +41,8 @@
 #include "compass/browser/ui/claude/today_tidier.h"
 #include "compass/browser/ui/easels/easel_capture.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
+#include "compass/browser/dark_mode/dark_mode.h"
+#include "compass/browser/ui/views/dark_mode/dark_mode_page_info.h"
 #include "compass/browser/ui/views/dev_mode/dev_mode_controller.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
 #include "chrome/browser/translate/chrome_translate_client.h"
@@ -138,6 +140,10 @@ constexpr CommandInfo kCommands[] = {
     {CommandBarCommand::kDevMode, IDS_COMPASS_COMMAND_BAR_DEV_MODE, "code"},
     {CommandBarCommand::kLeaveDevMode, IDS_COMPASS_COMMAND_BAR_LEAVE_DEV_MODE,
      "code"},
+    {CommandBarCommand::kDarkMode, IDS_COMPASS_COMMAND_BAR_DARK_MODE,
+     "dark_mode"},
+    {CommandBarCommand::kLeaveDarkMode,
+     IDS_COMPASS_COMMAND_BAR_LEAVE_DARK_MODE, "dark_mode"},
 };
 
 // Claude's rows: the chat's, and Ask in the command bar's.
@@ -1048,6 +1054,13 @@ void CommandBarPageHandler::RunCommand(CommandBarCommand command) {
         dev_mode->ToggleForActiveTab();
       }
       break;
+    case CommandBarCommand::kDarkMode:
+    case CommandBarCommand::kLeaveDarkMode:
+      if (tabs::TabInterface* tab = browser_->GetActiveTabInterface()) {
+        SetDarkModeForSite(tab->GetContents(),
+                           command == CommandBarCommand::kDarkMode);
+      }
+      break;
     case CommandBarCommand::kAskClaude:
       // Handled by Accept(), which has the question.
       break;
@@ -1159,6 +1172,16 @@ bool CommandBarPageHandler::IsCommandAvailable(
     case CommandBarCommand::kLeaveDevMode: {
       DevModeController* dev_mode = DevModeController::From(browser_);
       return dev_mode && dev_mode->IsEnabledForActiveTab();
+    }
+    case CommandBarCommand::kDarkMode:
+    case CommandBarCommand::kLeaveDarkMode: {
+      tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+      if (!tab ||
+          !dark_mode::CanEnable(tab->GetContents()->GetLastCommittedURL())) {
+        return false;
+      }
+      return dark_mode::IsEnabledFor(tab->GetContents()) ==
+             (command == CommandBarCommand::kLeaveDarkMode);
     }
     case CommandBarCommand::kAskClaude:
       // The key and the settings are the profile's.

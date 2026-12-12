@@ -1,0 +1,38 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Dark mode for sites (docs/design/dark-mode.md, #21): the sites, and the web
+# preference upstream's content browser client asks for (see
+# patches/chrome-browser-BUILD.gn.patch). Few deps for that reason.
+source_set("dark_mode") {
+  sources = [
+    "dark_mode.cc",
+    "dark_mode.h",
+  ]
+  deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//compass/browser/boosts:store",
+    "//compass/browser/dev_mode",
+    "//compass/browser/prefs",
+    "//components/prefs",
+    "//content/public/browser",
+    "//third_party/blink/public/common",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "dark_mode_unittest.cc" ]
+  deps = [
+    ":dark_mode",
+    "//base",
+    "//compass/browser/prefs",
+    "//components/prefs",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

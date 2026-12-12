@@ -95,6 +95,10 @@ enum class CommandBarCommand {
   // (docs/design/dev-mode.md): a web page.
   kDevMode,
   kLeaveDevMode,
+  // Darkens the active tab's site, or stops (docs/design/dark-mode.md): a
+  // web page.
+  kDarkMode,
+  kLeaveDarkMode,
   // Opens the chat with Claude, asking it the typed text if any
   // (docs/design/claude.md, "Chat panel"). Not in the commands' list: its
   // row comes last, for any text.

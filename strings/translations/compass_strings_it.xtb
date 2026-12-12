@@ -250,6 +250,7 @@
 <translation id="1993533557217563576">Aggiungere <ph name="BEGIN_DEVICE"/><ph name="END_DEVICE"/> alla sincronizzazione?</translation>
 <translation id="1995759641353982113">Gli Easel sono ancora in caricamento. Riprova tra un attimo.</translation>
 <translation id="1998381054234508221">Iberna scheda</translation>
+<translation id="200797120583171437">Compass scurisce le pagine di questo sito</translation>
 <translation id="2011624535782086931">Il tuo accesso a ChatGPT è terminato. Accedi di nuovo nelle impostazioni AI di Compass.</translation>
 <translation id="2020136133686097253">Viene inviata solo la domanda</translation>
 <translation id="2025115093177348061">Realtà aumentata</translation>
@@ -562,6 +563,7 @@
 <translation id="3530897567848484208">Consenti all’AI di creare plug-in</translation>
 <translation id="3538517678782606024">Già importato.</translation>
 <translation id="3541404782076793939">Chiedi all’AI di qualsiasi pagina</translation>
+<translation id="3545628389616328826">Pagine scure, anche senza un tema scuro</translation>
 <translation id="3547954654003013442">Impostazioni proxy</translation>
 <translation id="3548542983669789793">Codice di recupero</translation>
 <translation id="3551320343578183772">Chiudi scheda</translation>
@@ -689,6 +691,7 @@
 <translation id="4107552462144089482">example.com (con www.), *.example.com (con tutti i sottodomini) o un percorso: github.com/settings</translation>
 <translation id="4108236103284306276">Questo Boost è troppo grande per essere aggiunto: i Boost condivisi possono essere al massimo di 512 KB.</translation>
 <translation id="4113227626642910119">“<ph name="TYPED"/>” non è un sito, come localhost o example.com.</translation>
+<translation id="4117637339509843559">Modalità scura</translation>
 <translation id="4120518207670637044">Filtra le password salvate</translation>
 <translation id="4123904912871771673">Cosa possono usare i siti per impostazione predefinita: posizione, fotocamera, notifiche…</translation>
 <translation id="4135276452402444123">Notifiche sul telefono</translation>
@@ -1142,6 +1145,7 @@
 <translation id="6302661287897119265">Filtra</translation>
 <translation id="6303333347968140940">Estensioni e download</translation>
 <translation id="6303506280465011146">Ricerca di “<ph name="QUERY"/>”</translation>
+<translation id="6306169358918152043">Modalità scura per questo sito</translation>
 <translation id="6307720725257444819">Preferiti</translation>
 <translation id="6309212483627290550">Attività</translation>
 <translation id="6312084234782715237">Non hai un account Cloudflare? Puoi crearne uno gratuito nella pagina di accesso. Compass usa l’accesso solo per configurare il server e non lo conserva.</translation>
@@ -1696,6 +1700,7 @@
 <translation id="868267321614495108">nome@azienda.com</translation>
 <translation id="8687328751627386390">Il suo nome (lo vedi solo tu)</translation>
 <translation id="8688706170638369410">Attesa di <ph name="SECONDS"/> s</translation>
+<translation id="8701399662802177995">Disattiva la modalità scura per questo sito</translation>
 <translation id="8703045067677613374">Invia (Invio)</translation>
 <translation id="8709247564481747770">Nessuna scheda archiviata. L’archiviazione automatica è disattivata per questo spazio.</translation>
 <translation id="8715548065732069095">Salva pagina con nome</translation>

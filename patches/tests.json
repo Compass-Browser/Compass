@@ -233,7 +233,8 @@
   "patches/chrome-browser-chrome_content_browser_client.cc.patch": {
     "tests": [
       "SidebarHeaderBrowserTest.CompassSchemeOpensChromePages",
-      "PageColorSchemeBrowserTest.PagesFollowTheSystem"
+      "PageColorSchemeBrowserTest.PagesFollowTheSystem",
+      "DarkModeBrowserTest.DarkensTheSite"
     ]
   },
   "patches/chrome-browser-chrome_content_browser_client_navigation_throttles.cc.patch": {
@@ -829,7 +830,7 @@
     ]
   },
   "patches/chrome-browser-ui-views-page_info-page_info_main_view.cc.patch": {
-    "gap": "SidebarHeaderBrowserTest.PageInfoHasAdBlockAndDevModeSwitches: open page info and find the ad blocker's and development mode's rows."
+    "gap": "SidebarHeaderBrowserTest.PageInfoHasAdBlockAndDevModeSwitches: open page info and find the ad blocker's, development mode's and dark mode's rows."
   },
   "patches/chrome-browser-ui-views-profiles-profile_menu_view.cc.patch": {
     "gap": "CompassRemovedFeaturesBrowserTest.ProfileMenuHasNoGoogleServicesButton: open the profile menu and expect no Google services settings button."

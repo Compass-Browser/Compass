@@ -254,7 +254,8 @@ TEST_F(CommandBarPageHandlerTest, EmptyNewEntryQueryShowsRecentEntries) {
           "command Extensions", "command Settings",
           "command Import from Another Browser", "command Keyboard shortcuts",
           "command New Easel", "command Capture to Easel\u2026",
-          "command Capture Screenshot\u2026"));
+          "command Capture Screenshot\u2026",
+          "command Dark Mode for This Site"));
 }
 
 // Each command has a symbol of its own (command_icons.ts); other rows

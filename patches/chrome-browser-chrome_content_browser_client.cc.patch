@@ -1,16 +1,17 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..9a2f80b59225f3b9922f1514988aa070a64b0541 100644
+index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..736f7d742eac4cca0f8d5f435a6f6a4e423ae839 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -254,6 +254,7 @@
+@@ -254,6 +254,8 @@
  #include "chrome/common/webui_url_utils.h"
  #include "chrome/installer/util/google_update_settings.h"
  #include "components/actor/core/actor_features.h"
 +#include "compass/browser/compass_url_handler.h"
++#include "compass/browser/dark_mode/dark_mode.h"
  #include "components/autofill/core/common/autofill_features.h"
  #include "components/autofill/core/common/autofill_switches.h"
  #include "components/blocked_content/popup_blocker.h"
-@@ -4115,8 +4116,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
+@@ -4115,8 +4117,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
        !security_principal.IsWebUI()) {
      preferred_color_scheme = blink::mojom::PreferredColorScheme::kLight;
    } else {
@@ -23,7 +24,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..9a2f80b59225f3b9922f1514988aa070
        preferred_color_scheme = ToBlinkPreferredColorScheme(
            ui::NativeTheme::GetInstanceForWeb()->preferred_color_scheme());
      } else {
-@@ -4142,6 +4145,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
+@@ -4142,6 +4146,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
            web_contents->GetColorProvider().GetColor(kColorToolbar))
            ? blink::mojom::PreferredColorScheme::kDark
            : blink::mojom::PreferredColorScheme::kLight;
@@ -34,7 +35,35 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..9a2f80b59225f3b9922f1514988aa070
  #endif
  
  #if BUILDFLAG(ENABLE_GUEST_VIEW)
-@@ -5238,6 +5245,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
+@@ -4826,6 +4834,12 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+ #endif
+   web_prefs->force_dark_mode_enabled =
+       prefs->GetBoolean(prefs::kWebKitForceDarkModeEnabled);
++#if !BUILDFLAG(IS_ANDROID)
++  // Compass: the sites the user darkened (docs/design/dark-mode.md).
++  compass::dark_mode::OverrideWebPreferences(
++      web_contents, prefs->GetBoolean(prefs::kWebKitForceDarkModeEnabled),
++      web_prefs);
++#endif
+ 
+ #if BUILDFLAG(IS_CHROMEOS)
+   web_prefs->always_show_focus =
+@@ -5206,6 +5220,14 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
+   }
+ #endif
+ 
++#if !BUILDFLAG(IS_ANDROID)
++  // Compass: the sites the user darkened, for the page navigated to
++  // (docs/design/dark-mode.md).
++  prefs_changed |= compass::dark_mode::OverrideWebPreferences(
++      web_contents,
++      profile->GetPrefs()->GetBoolean(prefs::kWebKitForceDarkModeEnabled),
++      web_prefs);
++#endif
+   return prefs_changed;
+ }
+ 
+@@ -5238,6 +5260,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
  
  void ChromeContentBrowserClient::BrowserURLHandlerCreated(
      BrowserURLHandler* handler) {

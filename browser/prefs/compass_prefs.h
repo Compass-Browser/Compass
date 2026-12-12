@@ -71,6 +71,10 @@ inline constexpr char kHistoryKeepDays[] = "compass.history.keep_days";
 // Default on.
 inline constexpr char kBangsEnabled[] = "compass.search.bangs";
 
+// The sites whose pages Blink darkens (docs/design/dark-mode.md, #21): host
+// patterns, as kDevModeHosts keeps them. Not synced.
+inline constexpr char kDarkModeHosts[] = "compass.dark_mode.hosts";
+
 // The sites in development mode (docs/design/dev-mode.md): host patterns
 // as compass::dev_mode::NormalizeHost() writes them ("localhost",
 // "example.com", "*.example.com"). Not synced: a developer's sites belong
