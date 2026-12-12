@@ -1127,6 +1127,18 @@
   "patches/components-messages-android-java-src-org-chromium-components-messages-MessageContainer.java.patch": {
     "manual": "On Android, trigger a message (e.g. translate) and check it rises from the bottom above the bar and swipes correctly."
   },
+  "patches/components-omnibox-browser-BUILD.gn.patch": {
+    "tests": [
+      "BangProviderTest.BuiltInBangIsTheDefaultMatch",
+      "CommandBarBrowserTest.BangSearchesTheSite"
+    ]
+  },
+  "patches/components-omnibox-browser-autocomplete_controller.cc.patch": {
+    "tests": [
+      "BangProviderTest.BuiltInBangIsTheDefaultMatch",
+      "CommandBarBrowserTest.BangSearchesTheSite"
+    ]
+  },
   "patches/components-omnibox-browser-vector_icons-chrome_product.icon.patch": "build",
   "patches/components-omnibox-browser-vector_icons-product_chrome_refresh_old.icon.patch": "build",
   "patches/components-omnibox-browser-vector_icons-product_old.icon.patch": "build",

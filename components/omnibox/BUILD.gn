@@ -1,0 +1,37 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Bangs ("!yt cats"; docs/design/command-bar.md, "Bangs"). The list and its
+# parsing, with few deps: //components/omnibox/browser depends on it, and
+# builds bang_provider.cc itself (patch), as one of its providers.
+source_set("bangs") {
+  sources = [
+    "bangs.cc",
+    "bangs.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "bang_provider_unittest.cc",
+    "bangs_unittest.cc",
+  ]
+  deps = [
+    ":bangs",
+    "//base",
+    "//base/test:test_support",
+    "//components/omnibox/browser",
+    "//components/omnibox/browser:test_support",
+    "//components/search_engines",
+    "//components/search_engines:test_support",
+    "//testing/gtest",
+    "//third_party/metrics_proto",
+    "//url",
+  ]
+}

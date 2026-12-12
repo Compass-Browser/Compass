@@ -1,0 +1,23 @@
+diff --git a/components/omnibox/browser/BUILD.gn b/components/omnibox/browser/BUILD.gn
+index e47e1694fda0eb961ddb64079aa2d98a12a85133..5298d52a6b614dd204f37af25187c8fc49ab7c26 100644
+--- a/components/omnibox/browser/BUILD.gn
++++ b/components/omnibox/browser/BUILD.gn
+@@ -231,6 +231,10 @@ static_library("browser") {
+     "brave_search_suggestion_parser.h",
+     "builtin_provider.cc",
+     "builtin_provider.h",
++
++    # Compass: bangs (docs/design/command-bar.md, "Bangs").
++    "//compass/components/omnibox/bang_provider.cc",
++    "//compass/components/omnibox/bang_provider.h",
+     "calculator_provider.cc",
+     "calculator_provider.h",
+     "clipboard_provider.cc",
+@@ -411,6 +415,7 @@ static_library("browser") {
+   ]
+ 
+   deps = [
++    "//compass/components/omnibox:bangs",  # Compass
+     "//build:android_buildflags",
+     "//build:branding_buildflags",
+     "//components/bookmarks/browser",

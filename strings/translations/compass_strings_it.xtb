@@ -483,6 +483,7 @@
 <translation id="3088771486248127518">La sincronizzazione è già configurata.</translation>
 <translation id="3093004810561729002">Qualcuno</translation>
 <translation id="3094768441198570165">Una chiave API OpenAI di platform.openai.com, oppure accedi con ChatGPT qui sopra. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene.</translation>
+<translation id="3095080292091853394">Aggiungi !yt, !w, !gh e altri a una ricerca per cercare su quel sito. Funzionano anche le tue scorciatoie di ricerca sui siti, con un ! davanti.</translation>
 <translation id="3095225658779956586">La pagina accanto alla barra laterale, o l’intera finestra.</translation>
 <translation id="3107366022726261753">Libro</translation>
 <translation id="3115949235686460402">Easel</translation>
@@ -1090,6 +1091,7 @@
 <translation id="6036724727856350822">Il sito vede Compass come Safari, con FairPlay. Ricarica per applicare</translation>
 <translation id="6040143037577758943">Chiudi</translation>
 <translation id="6042308850641462728">Altro</translation>
+<translation id="60456597590501509">Bang</translation>
 <translation id="6059925163896151826">Dispositivi USB</translation>
 <translation id="6061202470694320643">Widevine non ha funzionato qui, quindi il sito vede Compass come Edge, con PlayReady</translation>
 <translation id="6062405040252994646">Strumento</translation>

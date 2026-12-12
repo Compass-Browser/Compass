@@ -221,6 +221,37 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, SpaceShortcutSwitches) {
 // page sees their keys, so Ctrl+S opens the sidebar in Notion, which saves on
 // it. Back and Forward, and keys the page doesn't list (Esc stops loading),
 // stay the page's first.
+// "cute cats !w" is a Wikipedia search, whatever the default engine: the
+// first result, which Enter opens (docs/design/command-bar.md, "Bangs").
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, BangSearchesTheSite) {
+  content::WebContents* page = OpenWith(IDC_NEW_TAB);
+  EXPECT_EQ(content::EvalJs(page, R"(
+      (async () => {
+        const root =
+            document.querySelector('compass-command-bar-app').shadowRoot;
+        const input = root.querySelector('#input');
+        input.value = 'cute cats !w';
+        input.dispatchEvent(
+            new InputEvent('input', {inputType: 'insertText'}));
+        const first = () => root.querySelector('.result');
+        while (first()?.querySelector('.subtitle')?.textContent !==
+               'Wikipedia') {
+          await new Promise(r => setTimeout(r, 20));
+        }
+        const title = first().querySelector('.title').textContent.trim();
+        input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+        return title;
+      })())"),
+            "cute cats");
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    content::WebContents* active =
+        browser()->tab_strip_model()->GetActiveWebContents();
+    return active && active->GetVisibleURL() ==
+                         GURL("https://en.wikipedia.org/wiki/Special:Search?"
+                              "search=cute+cats");
+  }));
+}
+
 IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, BrowserShortcutsFirst) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("/title1.html")));

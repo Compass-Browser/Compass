@@ -23,6 +23,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   registry->RegisterIntegerPref(prefs::kHistoryKeepDays, 90);
+  registry->RegisterBooleanPref(prefs::kBangsEnabled, true);
   // On for local development servers until the user takes them off
   // (docs/design/dev-mode.md, "The sites").
   registry->RegisterListPref(

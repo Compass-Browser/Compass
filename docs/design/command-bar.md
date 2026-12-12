@@ -256,6 +256,44 @@ window in the background.
   New Tab action item directly (upstream's app menu redesign, if enabled)
   still opens a plain new tab.
 
+### Bangs
+
+`!yt cute cats` (or `cute cats !yt`) searches YouTube for "cute cats",
+whatever the default search engine (Discord idea "Bangs as a feature", after
+DuckDuckGo's and Helium's). A bang alone (`!gh`) opens the site's front
+page.
+
+- **Where**: `compass::BangProvider` (`components/omnibox/bang_provider.h`)
+  is an autocomplete provider, so the command bar, the toolbar's address
+  field and Android's all have it. It's built into
+  `//components/omnibox/browser` (BUILD.gn patch) and created with the
+  builtin provider, under its type (`autocomplete_controller.cc` patch): no
+  new provider type, which would mean changing upstream's metrics enums.
+- **The match**: the default one, at 1600 (above an exact keyword's 1500),
+  a suggested URL (`kNavsuggest`) with the query as its contents and the
+  site as its description, so the command bar shows "cute cats · Wikipedia"
+  with the site's icon; a bang alone shows the front page's URL. Not a
+  search type: those need a search engine's keyword, and the controller
+  replaces their description with the engine's name.
+- **Parsing** (`compass::bangs::ParseBang()`, `bangs.h`): the first word or
+  the last starting with "!" and something after it, ASCII, case ignored.
+  "wow! cats" and "! cats" aren't bangs.
+- **The list**: about 100 of Compass's own (`kBangs`, `bangs.cc`: search
+  engines, Wikipedia in five languages, YouTube, Reddit, GitHub, Stack
+  Overflow, MDN, package registries, shops, maps, dictionaries). Written
+  here rather than taken from DuckDuckGo's or Helium's lists, whose terms
+  don't suit a BSD project. In the query or the fragment a space is "+",
+  in the path "%20".
+- **The user's own**: a trigger that isn't built in is looked up among the
+  search engines and site search shortcuts (Settings › General › Manage
+  search engines and site search): `!wiki tea` uses the shortcut "wiki".
+- **Off**: Settings › General › Bangs (`compass.search.bangs`, on by
+  default). Off, "!yt cats" is an ordinary search again.
+
+Tests: `BangsTest.*` (the list is sorted, every bang makes an https URL,
+parsing, escaping), `BangProviderTest.*` (the default match, a bang alone,
+site search shortcuts, what isn't a bang).
+
 ## Slice 2: sidebar header
 
 ### Where it lives

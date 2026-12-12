@@ -129,6 +129,10 @@ constexpr CatalogPref kCatalog[] = {
      "choosing one in Settings, read only."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
+    {compass::prefs::kBangsEnabled, Type::BOOLEAN, false,
+     "Bangs: \"!yt cats\" (or \"cats !yt\") in the command bar or the "
+     "address field searches that site; site search shortcuts work as "
+     "\"!shortcut\" too."},
     {compass::prefs::kHistoryKeepDays, Type::INTEGER, false,
      "How many days history keeps visits: 90 (the default), 365, or 0 to "
      "keep them all."},

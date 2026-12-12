@@ -697,6 +697,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_CLEAN_LINKS_DETAIL" desc="Explains removing tracking from copied links. Copy URL and Copy Link are menu commands.">
     Copy URL and Copy Link leave out parameters that only track where a link was shared, using Firefox's list.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BANGS" desc="Setting that turns on bangs: typing an exclamation mark and a short code (like !yt) before or after a search searches that site.">
+    Bangs
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BANGS_DETAIL" desc="Explains bangs. !yt, !w and !gh are literal codes the user types; keep them as they are. Site search shortcuts are the user's own shortcuts from Manage search engines and site search.">
+    Add !yt, !w, !gh and more to a search to search that site. Your site search shortcuts work too, with a ! in front.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY" desc="Setting for how long the browser keeps the history of visited pages.">
     Keep history
   </message>
