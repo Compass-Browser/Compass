@@ -60,6 +60,12 @@ inline constexpr char kWebKitPlayerAutoSites[] =
 inline constexpr char kRemoveTrackingFromCopiedLinks[] =
     "compass.copy.remove_tracking";
 
+// How many days history keeps a visit before deleting it (Privacy › Keep
+// history; compass/browser/history/history_retention.h): 90 (upstream's,
+// the default), 365, or 0 for as long as the history is there. Not synced:
+// each device keeps its own.
+inline constexpr char kHistoryKeepDays[] = "compass.history.keep_days";
+
 // The sites in development mode (docs/design/dev-mode.md): host patterns
 // as compass::dev_mode::NormalizeHost() writes them ("localhost",
 // "example.com", "*.example.com"). Not synced: a developer's sites belong

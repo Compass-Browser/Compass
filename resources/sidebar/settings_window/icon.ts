@@ -118,6 +118,8 @@ export const ICONS: Record<string, string[]> = {
   focus: ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4'],
   cursor: ['M9 4h6', 'M9 20h6', 'M12 4v16'],
   reset: ['M4 12a8 8 0 1 0 2.3-5.7', 'M4 4v4h4'],
+  // A clock turning back: history.
+  history: ['M4 12a8 8 0 1 0 2.3-5.7', 'M4 4v4h4', 'M12 8v4.5l3 2'],
   doc: ['M7 3.5h7l4 4V20.5H7z', 'M14 3.5v4h4', 'M9.5 12h6', 'M9.5 15.5h6'],
   pulse: ['M4 12h3l2-6 3 12 2-6h6'],
   code: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M13.5 5l-3 14'],

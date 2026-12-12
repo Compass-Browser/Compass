@@ -1,0 +1,15 @@
+diff --git a/components/history/core/browser/history_service.h b/components/history/core/browser/history_service.h
+index 127fcf3bc784271bd4bd2a38b8a6707f217d0d93..18f1f9824857aeacd3f85459c710e3fdec337442 100644
+--- a/components/history/core/browser/history_service.h
++++ b/components/history/core/browser/history_service.h
+@@ -765,6 +765,10 @@ class HistoryService : public KeyedService,
+   // added to segments data.
+   void SetCanAddForeignVisitsToSegmentsOnBackend(bool add_foreign_visits);
+ 
++  // Compass: how old a visit gets before it's deleted (the "Keep history"
++  // setting, compass/browser/history/history_retention.h).
++  void SetExpireThreshold(base::TimeDelta threshold);
++
+   // syncer::DeviceInfoTracker::Observer overrides.
+   void OnDeviceInfoChange() override;
+ 

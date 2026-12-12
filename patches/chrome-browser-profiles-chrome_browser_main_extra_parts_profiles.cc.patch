@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-index 1887208972a6f0b89b28b40e666434aefbd1b94f..bc9f5147e0483010d10845cb3578b773adb87d8d 100644
+index 1887208972a6f0b89b28b40e666434aefbd1b94f..7c60c51b834b6adfb4b05433cb151d2b83e25f40 100644
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -260,6 +260,19 @@
+@@ -260,6 +260,20 @@
  #include "chrome/browser/sync/local_or_syncable_bookmark_sync_service_factory.h"
  #include "chrome/browser/sync/prefs/cross_device_pref_tracker/cross_device_pref_tracker_factory.h"
  #include "chrome/browser/sync/sync_service_factory.h"
@@ -11,6 +11,7 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..bc9f5147e0483010d10845cb3578b773
 +#include "compass/browser/boosts/boost_injector.h"
 +#include "compass/browser/easels/easel_store.h"
 +#include "compass/browser/rooms/room_service.h"
++#include "compass/browser/history/history_retention.h"
 +#if !BUILDFLAG(IS_ANDROID) && (BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN))
 +#include "compass/browser/claude/claude_quick.h"
 +#include "compass/browser/ui/claude/link_folder_namer.h"
@@ -22,7 +23,7 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..bc9f5147e0483010d10845cb3578b773
  #include "chrome/browser/sync/user_event_service_factory.h"
  #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
  #include "chrome/browser/themes/theme_service_factory.h"
-@@ -1522,6 +1535,28 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1522,6 +1536,31 @@ void ChromeBrowserMainExtraPartsProfiles::
    sync_file_system::SyncFileSystemServiceFactory::GetInstance();
  #endif
    SyncServiceFactory::GetInstance();
@@ -38,6 +39,9 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..bc9f5147e0483010d10845cb3578b773
 +  // Rooms, which sync makes as it starts (docs/design/sync.md, "Rooms:
 +  // clients").
 +  compass::rooms::RoomService::EnsureFactoryBuilt();
++  // The "Keep history" setting (docs/design/privacy.md, "Keeping history");
++  // Android too.
++  compass::history::HistoryRetentionFactory::GetInstance();
 +#if !BUILDFLAG(IS_ANDROID) && (BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN))
 +  compass::claude::McpServiceFactory::GetInstance();
 +  compass::LiveFolderServiceFactory::GetInstance();

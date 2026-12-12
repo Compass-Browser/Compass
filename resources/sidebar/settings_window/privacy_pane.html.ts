@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nF} from '../i18n.js';
 
 import type {CompassSettingsPrivacyPaneElement} from './privacy_pane.js';
-import {PREF_ADBLOCK, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_SECURE_DNS} from './privacy_pane.js';
+import {PREF_ADBLOCK, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_KEEP_HISTORY, PREF_SECURE_DNS} from './privacy_pane.js';
 
 export function getHtml(this: CompassSettingsPrivacyPaneElement) {
   // clang-format off
@@ -30,6 +30,24 @@ ${this.isView_('main') ? html`
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
+    <div class="row control-row" data-row="keepHistory">
+      <span class="tile" data-color="blue">
+        <compass-settings-icon name="history"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('privacyPaneKeepHistory')}</span>
+        <span class="row-detail">${i18n('privacyPaneKeepHistoryDetail')}</span>
+      </span>
+      <select class="popup" aria-label="${i18n('privacyPaneKeepHistory')}"
+          ?disabled="${this.isEnforced_(PREF_KEEP_HISTORY)}"
+          @change="${this.onKeepHistoryChange_}">
+        ${this.keepHistoryChoices.map(choice => html`
+          <option value="${choice.value}" ?selected="${
+              choice.value === this.getNumber_(PREF_KEEP_HISTORY)}">
+            ${choice.label}
+          </option>`)}
+      </select>
+    </div>
   </div>
 </section>
 

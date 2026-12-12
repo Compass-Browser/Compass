@@ -1,8 +1,24 @@
 diff --git a/components/history/core/browser/history_service.cc b/components/history/core/browser/history_service.cc
-index 24acbc3e64932b32c62cff26d7bcdf631d2706f4..d3cd2c561b78f688c3c487a36c698c6c78de01fe 100644
+index 24acbc3e64932b32c62cff26d7bcdf631d2706f4..d9cc1d91552040f6c04c126ddab4088ac9ff67dc 100644
 --- a/components/history/core/browser/history_service.cc
 +++ b/components/history/core/browser/history_service.cc
-@@ -1849,6 +1849,12 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
+@@ -501,6 +501,15 @@ void HistoryService::SetCanAddForeignVisitsToSegmentsOnBackend(
+                      history_backend_, add_foreign_visits));
+ }
+ 
++void HistoryService::SetExpireThreshold(base::TimeDelta threshold) {
++  DCHECK(backend_runner_) << "History service being called after cleanup";
++  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
++  // Only a value on the backend: no need to open the database for it.
++  PostBackendTaskWithoutInit(
++      FROM_HERE, base::BindOnce(&HistoryBackend::SetExpireThreshold,
++                                history_backend_, threshold));
++}
++
+ void HistoryService::OnDeviceInfoChange() {
+   TRACE_EVENT0("browser,startup", "HistoryService::OnDeviceInfoChange");
+   DCHECK(backend_runner_) << "History service being called after cleanup";
+@@ -1849,6 +1858,12 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
      web_history->ExpireHistoryBetween(
          /*restrict_urls=*/{}, begin_time, end_time, base::DoNothing(),
          partial_traffic_annotation);
@@ -15,7 +31,7 @@ index 24acbc3e64932b32c62cff26d7bcdf631d2706f4..d3cd2c561b78f688c3c487a36c698c6c
    }
    ExpireHistoryBetween(/*restrict_urls=*/{}, app_id, begin_time, end_time,
                         /*user_initiated=*/true, std::move(callback), tracker);
-@@ -1888,6 +1894,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
+@@ -1888,6 +1903,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
      web_history->ExpireHistoryBetween(
          /*restrict_urls=*/{url}, base::Time(), base::Time::Max(),
          base::DoNothing(), partial_traffic_annotation);

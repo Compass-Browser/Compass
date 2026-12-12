@@ -697,6 +697,21 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_CLEAN_LINKS_DETAIL" desc="Explains removing tracking from copied links. Copy URL and Copy Link are menu commands.">
     Copy URL and Copy Link leave out parameters that only track where a link was shared, using Firefox's list.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY" desc="Setting for how long the browser keeps the history of visited pages.">
+    Keep history
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY_DETAIL" desc="Explains the Keep history setting: visits older than the chosen time are deleted.">
+    Visits older than this are deleted from your history.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY_3_MONTHS" desc="Keep history choice: three months, the default.">
+    3 months
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY_1_YEAR" desc="Keep history choice: one year.">
+    1 year
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_KEEP_HISTORY_FOREVER" desc="Keep history choice: never delete visits for their age.">
+    Forever
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_CLEARED" desc="Shown on the button after browsing data was cleared.">
     Cleared
   </message>

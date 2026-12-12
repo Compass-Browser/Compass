@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/profiles/BUILD.gn b/chrome/browser/profiles/BUILD.gn
-index b4ba2767a973db62482bdae5c46f6767d24df25b..c548327ba4d89b6123f9eb33181fdfd2d58ded11 100644
+index b4ba2767a973db62482bdae5c46f6767d24df25b..51b0c9a9211b90ddcff00be6b57774fdb6dcaf33 100644
 --- a/chrome/browser/profiles/BUILD.gn
 +++ b/chrome/browser/profiles/BUILD.gn
 @@ -588,6 +588,7 @@ source_set("profile_io_data") {
@@ -10,7 +10,7 @@ index b4ba2767a973db62482bdae5c46f6767d24df25b..c548327ba4d89b6123f9eb33181fdfd2
      "//base",
      "//chrome/common",
      "//chrome/common:buildflags",
-@@ -932,6 +933,22 @@ source_set("profiles_extra_parts_impl") {
+@@ -932,6 +933,24 @@ source_set("profiles_extra_parts_impl") {
      "//third_party/blink/public:buildflags",
      "//ui/webui:buildflags",
    ]
@@ -22,6 +22,8 @@ index b4ba2767a973db62482bdae5c46f6767d24df25b..c548327ba4d89b6123f9eb33181fdfd2
 +  deps += [ "//compass/browser/easels:store" ]
 +  # Rooms (docs/design/sync.md, "Rooms: clients"), Android too.
 +  deps += [ "//compass/browser/rooms" ]
++  # How long history keeps visits (docs/design/privacy.md), Android too.
++  deps += [ "//compass/browser/history" ]
 +  if (!is_android) {
 +    # The MCP bridge's (docs/design/claude.md, D6).
 +    deps += [ "//compass/browser/ui" ]

@@ -22,6 +22,7 @@ export const PREF_HTTPS_ONLY = 'https_only_mode_enabled';
 export const PREF_SECURE_DNS = 'dns_over_https.mode';
 export const PREF_CLEAN_LINKS = 'compass.copy.remove_tracking';
 export const PREF_ADBLOCK = 'compass.adblock.enabled';
+export const PREF_KEEP_HISTORY = 'compass.history.keep_days';
 const PREF_SAFE_BROWSING = 'safebrowsing.enabled';
 const PREF_SAFE_BROWSING_ENHANCED = 'safebrowsing.enhanced';
 const PREF_CLEAR_PERIOD = 'browser.clear_data.time_period';
@@ -93,6 +94,13 @@ export const TIME_PERIODS: Choice[] = [
   {value: 2, label: i18n('privacyPaneLast7Days')},
   {value: 3, label: i18n('privacyPaneLast4Weeks')},
   {value: 4, label: i18n('privacyPaneAllTime')},
+];
+
+// Keep history, in days (compass::history::kKeepDays*; 0 is no limit).
+export const KEEP_HISTORY_CHOICES: Choice[] = [
+  {value: 90, label: i18n('privacyPaneKeepHistory3Months')},
+  {value: 365, label: i18n('privacyPaneKeepHistory1Year')},
+  {value: 0, label: i18n('privacyPaneKeepHistoryForever')},
 ];
 
 // content_settings::CookieControlsMode.
@@ -241,6 +249,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   protected readonly clearChoices = CLEAR_CHOICES;
   protected readonly timePeriods = TIME_PERIODS;
   protected readonly cookieModes = COOKIE_MODES;
+  protected readonly keepHistoryChoices = KEEP_HISTORY_CHOICES;
   protected readonly safeBrowsingLevels = SAFE_BROWSING_LEVELS;
 
   private handler_ = SettingsWindowBrowserProxy.getInstance().handler;
@@ -282,6 +291,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
           PREF_SECURE_DNS,
           PREF_CLEAN_LINKS,
           PREF_ADBLOCK,
+          PREF_KEEP_HISTORY,
           PREF_SAFE_BROWSING,
           PREF_SAFE_BROWSING_ENHANCED,
           PREF_CLEAR_PERIOD,
@@ -610,6 +620,11 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   protected onSwitchChange_(e: Event) {
     const input = e.target as HTMLInputElement;
     prefs.set(input.dataset['pref']!, input.checked);
+  }
+
+  protected onKeepHistoryChange_(e: Event) {
+    prefs.set(
+        PREF_KEEP_HISTORY, Number((e.target as HTMLSelectElement).value));
   }
 
   protected onCookieModeChange_(e: Event) {

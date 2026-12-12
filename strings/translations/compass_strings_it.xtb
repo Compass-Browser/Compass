@@ -160,6 +160,7 @@
 <translation id="1653319726851146466">Dispositivo senza nome</translation>
 <translation id="1654375383803038263">Hai ricevuto un invito a un Easel condiviso su <ph name="SERVER"/>. La persona che l’ha condiviso decide se puoi modificarlo o solo visualizzarlo.</translation>
 <translation id="1658140338857421958">Nessuna</translation>
+<translation id="1658834457013045127">Per sempre</translation>
 <translation id="1662550410081243962">Salva e compila i metodi di pagamento</translation>
 <translation id="1662751967334337406">Zoom al 100%</translation>
 <translation id="1662892844679939432">Lettura della richiesta <ph name="REQUEST"/></translation>
@@ -266,6 +267,7 @@
 <translation id="2105857072994477303">{COUNT, plural, =1 {Usato da 1 cartella} other {Usato da # cartelle}}</translation>
 <translation id="2111667253253405468">Usa il tasto con Ctrl o Alt.</translation>
 <translation id="2111698544734884454">L’AI non può usare i file su questo computer.</translation>
+<translation id="2112647754220864093">Le visite più vecchie di così vengono eliminate dalla cronologia.</translation>
 <translation id="2113150052970693856">Partecipi già.</translation>
 <translation id="2117709249300211717">Boost di Compass</translation>
 <translation id="212236741882030893">Accedi con il tuo account ChatGPT per usare il tuo piano ChatGPT invece di una chiave API: si applicano i suoi limiti di utilizzo, condivisi con le tue altre app, e puoi vedere o limitare l’uso di Compass nelle impostazioni di ChatGPT. Finché hai eseguito l’accesso, la chiave qui sotto non viene usata.</translation>
@@ -341,6 +343,7 @@
 <translation id="2433507940547922241">Aspetto</translation>
 <translation id="2435202688523773060">Cerca emoji</translation>
 <translation id="2437924896641693061">Al momento non è possibile raggiungere il servizio di accesso. Riprova.</translation>
+<translation id="2442022347220294381">Conserva la cronologia</translation>
 <translation id="24458835378343047">Messaggio per l’AI</translation>
 <translation id="2446221595326742890">Impossibile salvare la chiave.</translation>
 <translation id="2448450494989951910">Una domanda digitata nella barra dei comandi ottiene una riga “Chiedi” (Chiedi a Claude, Chiedi a GPT…); la breve risposta compare lì e “Continua nella chat” la porta nella chat. Viene inviata solo la domanda, con il titolo e il sito della scheda corrente quando “Su questa pagina” è attivo.</translation>
@@ -942,6 +945,7 @@
 <translation id="5337035808300170502">Dimensioni effettive</translation>
 <translation id="534150898202214027">Nessuna protezione</translation>
 <translation id="5343789601014392900">Eliminare tutto ciò che l’AI ricorda di te, su tutti i tuoi dispositivi?</translation>
+<translation id="5353781333882815543">1 anno</translation>
 <translation id="5354304169792802839">Estensioni e relative impostazioni</translation>
 <translation id="5362131260535812663">Uscita da Compass effettuata. OpenAI non ha confermato la revoca dell’accesso: puoi scollegare Compass nelle impostazioni di ChatGPT.</translation>
 <translation id="536402116569682202"><ph name="APP_NAME"/> chiede di farlo con la God mode attiva.</translation>
@@ -1246,6 +1250,7 @@
 <translation id="6749473226660745022">Foto</translation>
 <translation id="6757597426551950263">Salva queste 12 parole in un posto sicuro, come un gestore di password. Ti servono solo se perdi tutti i dispositivi che si sincronizzano: senza di esse, i dati sincronizzati sono persi.</translation>
 <translation id="6757874235760876625">Elencare, aprire e usare le tue altre schede e finestre, con il tuo accesso.</translation>
+<translation id="6774350394520543146">3 mesi</translation>
 <translation id="677965093459947883">Molto piccola</translation>
 <translation id="677998517424783788">Impossibile caricare la pagina.</translation>
 <translation id="6782656837469339439">Anno di scadenza</translation>

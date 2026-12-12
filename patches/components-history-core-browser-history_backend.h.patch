@@ -1,0 +1,25 @@
+diff --git a/components/history/core/browser/history_backend.h b/components/history/core/browser/history_backend.h
+index 02ab7db79e6a26cabf0c3f3bb19ea36b2d4f0116..16dd0b85a220e236f2c71ad8c8134dc72c3c2327 100644
+--- a/components/history/core/browser/history_backend.h
++++ b/components/history/core/browser/history_backend.h
+@@ -645,6 +645,10 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+   // visits to local segments data.
+   void SetCanAddForeignVisitsToSegments(bool add_foreign_visits);
+ 
++  // Compass: how old a visit gets before it's deleted (the "Keep history"
++  // setting); kExpireDaysThreshold days until set.
++  void SetExpireThreshold(base::TimeDelta threshold);
++
+   void ProcessDBTask(
+       std::unique_ptr<HistoryDBTask> task,
+       scoped_refptr<base::SequencedTaskRunner> origin_loop,
+@@ -1206,6 +1210,9 @@ class HistoryBackend : public base::RefCountedThreadSafe<HistoryBackend>,
+   // Whether segments data should include foreign history.
+   bool can_add_foreign_visits_to_segments_ = false;
+ 
++  // Compass: SetExpireThreshold()'s.
++  base::TimeDelta expire_threshold_ = base::Days(kExpireDaysThreshold);
++
+   // Sync transport state, cached if SetSyncTransportState() is called before
+   // InitWithCachedParams().
+   std::optional<syncer::SyncService::TransportState> sync_transport_state_;

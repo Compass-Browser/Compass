@@ -1057,11 +1057,36 @@
       "CompassHistoryDeleteDirectivesTest.RemoveVisitsWithoutLocalSync"
     ]
   },
+  "patches/components-history-core-browser-expire_history_backend.h.patch": {
+    "tests": [
+      "HistoryRetentionTest.ExpireThresholds",
+      "HistoryRetentionBrowserTest.KeepHistoryInPrivacy"
+    ]
+  },
+  "patches/components-history-core-browser-history_backend.cc.patch": {
+    "tests": [
+      "HistoryRetentionTest.ExpireThresholds",
+      "HistoryRetentionBrowserTest.KeepHistoryInPrivacy"
+    ]
+  },
+  "patches/components-history-core-browser-history_backend.h.patch": {
+    "tests": [
+      "HistoryRetentionTest.ExpireThresholds",
+      "HistoryRetentionBrowserTest.KeepHistoryInPrivacy"
+    ]
+  },
   "patches/components-history-core-browser-history_service.cc.patch": {
     "tests": [
       "CompassHistoryDeleteDirectivesTest.TimeRangeWithoutWebHistory",
       "CompassHistoryDeleteDirectivesTest.UrlWithoutWebHistory",
-      "CompassHistoryDeleteDirectivesTest.NothingWhenDirectivesDontSync"
+      "CompassHistoryDeleteDirectivesTest.NothingWhenDirectivesDontSync",
+      "HistoryRetentionBrowserTest.KeepHistoryInPrivacy"
+    ]
+  },
+  "patches/components-history-core-browser-history_service.h.patch": {
+    "tests": [
+      "HistoryRetentionTest.ExpireThresholds",
+      "HistoryRetentionBrowserTest.KeepHistoryInPrivacy"
     ]
   },
   "patches/components-history-core-browser-sync-delete_directive_handler.cc.patch": {

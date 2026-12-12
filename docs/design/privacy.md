@@ -82,6 +82,34 @@ persistence"). Not a privacy matter, listed here with the other startup bar.
 | Translation languages (`assets.compassbrowser.org/translation/`, Compass's mirror of Firefox's models, on Cloudflare R2) | On-device page translation: a language (about 45 MB) the first time a page or a site needs it, without cookies, and only once the user agreed ("Download translation languages?", or Settings › Languages › Translation; local state `compass.translate.model_downloads_allowed`, off). The server sees the IP address and which language, never the page; translation itself runs on the device (docs/design/translation.md) |
 | Google as the default search engine, with suggestions | The user's choice; any engine can be set in Settings |
 
+## Keeping history
+
+Upstream deletes visits older than 90 days (`HistoryBackend::
+kExpireDaysThreshold`), with no setting. Privacy › Browsing data › **Keep
+history** chooses 3 months (the default, upstream's), 1 year or Forever
+(Discord idea "Flag suggestions", after ungoogled-chromium's flag).
+
+- **The pref**: `compass.history.keep_days`, per profile, not synced: 90,
+  365, or 0 for no limit. The settings catalog takes only those.
+- **Giving it to history**: `HistoryRetention`
+  (`browser/history/history_retention.h`), a keyed service made with the
+  profile (Android too), calls `HistoryService::SetExpireThreshold()`
+  (patch) at start and whenever the pref changes. The backend keeps the
+  threshold for `InitImpl()`, which starts the expirer with it, and hands a
+  later change to the running expirer (`ExpireHistoryBackend::
+  SetExpirationThreshold()`, patch) without scheduling more iterations.
+- **Forever** is a 200-year threshold: older than any visit, and still a
+  plain date for the expirer's queries.
+- Shortening it deletes the older visits at the expirer's next iterations
+  (every 30 seconds while there's more, otherwise every 5 minutes), as
+  upstream's 90 days do. Lengthening it can't bring back what was already
+  deleted.
+- History from other devices (sync) comes in as before; the setting decides
+  how long this device keeps it.
+
+Tests: `HistoryRetentionTest.*` (the choices and thresholds),
+`HistoryRetentionBrowserTest.KeepHistoryInPrivacy`.
+
 ## Checking it
 
 Launch a fresh profile with `--log-net-log=<file>` and list the hosts. Only

@@ -414,6 +414,11 @@ export const PANES: Pane[] = [
           keywords: 'delete history cache cookies'
         },
         {
+          id: 'keepHistory',
+          label: i18n('privacyPaneKeepHistory'),
+          keywords: 'history days expire retention forever 90'
+        },
+        {
           id: 'cookies',
           label: i18n('privacyPaneThirdPartyCookies'),
           keywords: 'tracking'

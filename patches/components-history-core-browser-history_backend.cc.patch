@@ -1,0 +1,26 @@
+diff --git a/components/history/core/browser/history_backend.cc b/components/history/core/browser/history_backend.cc
+index 95349790f9018cc886cb588eeaca7214e8a42a08..13b8a448062f6d44b7971b8d993b4adb5702ea97 100644
+--- a/components/history/core/browser/history_backend.cc
++++ b/components/history/core/browser/history_backend.cc
+@@ -1371,7 +1371,7 @@ void HistoryBackend::InitImpl(
+   BeginSingletonTransaction();
+ 
+   // Start expiring old stuff.
+-  expirer_.StartExpiringOldStuff(base::Days(kExpireDaysThreshold));
++  expirer_.StartExpiringOldStuff(expire_threshold_);  // Compass
+ }
+ 
+ void HistoryBackend::CloseAllDatabases() {
+@@ -3917,6 +3917,12 @@ void HistoryBackend::SetCanAddForeignVisitsToSegments(bool add_foreign_visits) {
+   can_add_foreign_visits_to_segments_ = add_foreign_visits;
+ }
+ 
++void HistoryBackend::SetExpireThreshold(base::TimeDelta threshold) {
++  expire_threshold_ = threshold;
++  // Before InitImpl(), which starts expiring with it.
++  expirer_.SetExpirationThreshold(threshold);
++}
++
+ void HistoryBackend::ProcessDBTask(
+     std::unique_ptr<HistoryDBTask> task,
+     scoped_refptr<base::SequencedTaskRunner> origin_loop,

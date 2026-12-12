@@ -129,6 +129,9 @@ constexpr CatalogPref kCatalog[] = {
      "choosing one in Settings, read only."},
     {compass::prefs::kRemoveTrackingFromCopiedLinks, Type::BOOLEAN, false,
      "Leave tracking parameters out of copied links."},
+    {compass::prefs::kHistoryKeepDays, Type::INTEGER, false,
+     "How many days history keeps visits: 90 (the default), 365, or 0 to "
+     "keep them all."},
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,
      "Sidebar hover cards show plugins' tab previews.", false,
      /*ai_only=*/true},
@@ -226,6 +229,11 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
   }
   if (name == ::prefs::kCookieControlsMode) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
+  }
+  if (name == compass::prefs::kHistoryKeepDays) {
+    // compass::history::IsValidKeepDays().
+    return value.GetInt() == 0 || value.GetInt() == 90 ||
+           value.GetInt() == 365;
   }
   if (name == compass::prefs::kNewTabPage) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
