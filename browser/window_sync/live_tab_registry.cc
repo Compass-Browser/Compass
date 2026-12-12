@@ -9,20 +9,24 @@
 #include "base/auto_reset.h"
 #include "base/check.h"
 #include "base/functional/bind.h"
+#include "base/location.h"
+#include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/ui/recently_audible_helper.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "components/favicon/content/content_favicon_driver.h"
 #include "components/favicon/core/favicon_driver_observer.h"
+#include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 
 namespace compass {
 
 // Follows a registered tab's sound (whether its contents are muted, and
-// whether they played sound recently) and its favicon, through the contents
-// the tab swaps to when it's discarded.
+// whether they played sound recently), its favicon and whether it's
+// discarded, through the contents the tab swaps to when it's discarded.
 class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
                                   public favicon::FaviconDriverObserver {
  public:
@@ -33,12 +37,14 @@ class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
                             base::Unretained(this)));
     Watch(tab->GetContents());
     state_ = ComputeState();
+    hibernated_ = ComputeHibernated();
   }
   TabWatch(const TabWatch&) = delete;
   TabWatch& operator=(const TabWatch&) = delete;
   ~TabWatch() override = default;
 
   AudioState state() const { return state_; }
+  bool hibernated() const { return hibernated_; }
 
  private:
   void Watch(content::WebContents* contents) {
@@ -72,6 +78,8 @@ class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
       registry_->ApplyNodeMuted(tab_, new_contents);
     }
     Update();
+    // Contents swapped in are discarded already.
+    UpdateHibernated();
   }
 
   // content::WebContentsObserver:
@@ -80,6 +88,28 @@ class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
       registry_->OnMutingChanged(tab_, muted);
     }
     Update();
+  }
+
+  // content::WebContentsObserver: discarded in place. The frame tree can put
+  // it off while a navigation finishes, so look again then too.
+  void WasDiscarded() override {
+    UpdateHibernated();
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&TabWatch::UpdateHibernated,
+                                  weak_factory_.GetWeakPtr()));
+  }
+
+  // content::WebContentsObserver: loading again clears WasDiscarded() as
+  // the navigation starts.
+  void DidStartNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame()) {
+      UpdateHibernated();
+    }
+  }
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame()) {
+      UpdateHibernated();
+    }
   }
 
   // content::WebContentsObserver: the driver goes with the contents' user
@@ -115,6 +145,20 @@ class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
                                                   : AudioState::kNone;
   }
 
+  bool ComputeHibernated() {
+    content::WebContents* contents = web_contents();
+    return contents && contents->WasDiscarded();
+  }
+
+  void UpdateHibernated() {
+    const bool hibernated = ComputeHibernated();
+    if (hibernated == hibernated_) {
+      return;
+    }
+    hibernated_ = hibernated;
+    registry_->OnHibernatedChanged(tab_);
+  }
+
   void Update() {
     const AudioState state = ComputeState();
     if (state == state_) {
@@ -127,11 +171,13 @@ class LiveTabRegistry::TabWatch : public content::WebContentsObserver,
   const raw_ptr<LiveTabRegistry> registry_;
   const raw_ptr<tabs::TabInterface> tab_;
   AudioState state_ = AudioState::kNone;
+  bool hibernated_ = false;
   base::CallbackListSubscription discard_subscription_;
   base::CallbackListSubscription audible_subscription_;
   base::ScopedObservation<favicon::FaviconDriver,
                           favicon::FaviconDriverObserver>
       favicon_observation_{this};
+  base::WeakPtrFactory<TabWatch> weak_factory_{this};
 };
 
 LiveTabRegistry::LiveTabRegistry() = default;
@@ -165,6 +211,11 @@ void LiveTabRegistry::Register(tabs::TabInterface* tab, SidebarNode* node) {
     for (auto& observer : observers_) {
       observer.OnNodeAudioChanged(*node);
     }
+  }  // A discarded tab that moved here.
+  if (watch->hibernated()) {
+    for (auto& observer : observers_) {
+      observer.OnNodeHibernatedChanged(*node);
+    }
   }
 }
 
@@ -179,6 +230,8 @@ void LiveTabRegistry::Unregister(tabs::TabInterface* tab) {
   auto watch = watches_.find(tab->GetHandle());
   const bool had_audio =
       watch != watches_.end() && watch->second->state() != AudioState::kNone;
+  const bool was_hibernated =
+      watch != watches_.end() && watch->second->hibernated();
   if (watch != watches_.end()) {
     watches_.erase(watch);
   }
@@ -188,6 +241,10 @@ void LiveTabRegistry::Unregister(tabs::TabInterface* tab) {
   if (had_audio) {
     for (auto& observer : observers_) {
       observer.OnNodeAudioChanged(*node);
+    }
+  }  if (was_hibernated) {
+    for (auto& observer : observers_) {
+      observer.OnNodeHibernatedChanged(*node);
     }
   }
 }
@@ -219,6 +276,23 @@ void LiveTabRegistry::OnAudioChanged(tabs::TabInterface* tab) {
   if (SidebarNode* node = GetNode(tab)) {
     for (auto& observer : observers_) {
       observer.OnNodeAudioChanged(*node);
+    }
+  }
+}
+
+bool LiveTabRegistry::IsHibernated(const SidebarNode* node) const {
+  tabs::TabInterface* tab = GetTab(node);
+  if (!tab) {
+    return false;
+  }
+  auto it = watches_.find(tab->GetHandle());
+  return it != watches_.end() && it->second->hibernated();
+}
+
+void LiveTabRegistry::OnHibernatedChanged(tabs::TabInterface* tab) {
+  if (SidebarNode* node = GetNode(tab)) {
+    for (auto& observer : observers_) {
+      observer.OnNodeHibernatedChanged(*node);
     }
   }
 }

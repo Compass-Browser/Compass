@@ -160,7 +160,8 @@ input {
   width: 24px;
 }
 
-.tile[unloaded] .favicon {
+.tile[unloaded] .favicon,
+.tile[hibernated] .favicon {
   opacity: 0.5;
 }
 
@@ -179,7 +180,8 @@ input {
   width: 14px;
 }
 
-.tile[unloaded] .tile-site {
+.tile[unloaded] .tile-site,
+.tile[hibernated] .tile-site {
   opacity: 0.5;
 }
 
@@ -776,9 +778,12 @@ compass-sidebar-node {
   outline-offset: -2px;
 }
 
-/* Pinned entries without a tab. */
+/* Pinned entries without a tab, and hibernated tabs (sidebar.md,
+ * "Hibernating"). */
 .tab[unloaded] .favicon,
-.tab[unloaded] .title {
+.tab[unloaded] .title,
+.tab[hibernated] .favicon,
+.tab[hibernated] .title {
   opacity: 0.55;
 }
 

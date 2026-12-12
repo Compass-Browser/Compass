@@ -26,7 +26,8 @@ class SidebarNode;
 // tabs of its strip. A tab keeps its entry while it moves between windows.
 // It also follows the live tabs' sound, for the sidebar's speaker icons
 // (docs/design/sidebar.md, "Sound"), and their favicons, so the sidebar
-// shows an icon that arrives after the page ("Favicons").
+// shows an icon that arrives after the page ("Favicons"), and whether they're
+// hibernated (discarded until shown again, "Hibernating").
 class LiveTabRegistry {
  public:
   // What a node's tab sounds like.
@@ -52,6 +53,8 @@ class LiveTabRegistry {
     // tab gained |node|, which isn't muted(). Not called for the registry's
     // own muting (see Register()).
     virtual void OnNodeMutingChanged(const SidebarNode& node, bool muted) {}
+    // IsHibernated(|node|) changed.
+    virtual void OnNodeHibernatedChanged(const SidebarNode& node) {}
   };
 
   LiveTabRegistry();
@@ -70,6 +73,9 @@ class LiveTabRegistry {
   SidebarNode* GetNode(const tabs::TabInterface* tab) const;
   // kNone for a node without a live tab.
   AudioState GetAudioState(const SidebarNode* node) const;
+  // Whether |node|'s live tab is discarded and not loading again yet. False
+  // for a node without a live tab.
+  bool IsHibernated(const SidebarNode* node) const;
 
   void AddObserver(Observer* observer);
   void RemoveObserver(Observer* observer);
@@ -82,6 +88,8 @@ class LiveTabRegistry {
   // A registered tab's favicon arrived or changed.
   void OnFaviconChanged(tabs::TabInterface* tab);
   void OnMutingChanged(tabs::TabInterface* tab, bool muted);
+  // A registered tab was discarded, or started loading again.
+  void OnHibernatedChanged(tabs::TabInterface* tab);
   // Mutes |contents| if |tab|'s node is muted().
   void ApplyNodeMuted(tabs::TabInterface* tab, content::WebContents* contents);
 
