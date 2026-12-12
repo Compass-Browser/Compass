@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.cc
+index b031e0ef33054e23da15d1f88e0bad37ad53222d..7e902fea283d6fa7ab1548157c34b9114163d80b 100644
+--- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.cc
++++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.cc
+@@ -21,6 +21,21 @@
+ 
+ namespace {
+ 
++// Compass: in the sidebar, which every click on a tab's entry focuses.
++// Kept, its focus came back with the tab, and the page never had the
++// keyboard until clicked into: Space didn't pause a video. The sidebar takes
++// it back itself after a key in it showed a tab (docs/design/sidebar.md,
++// "Keyboard navigation").
++bool IsInCompassSidebar(views::View* view_to_check) {
++  for (views::View* v = view_to_check; v; v = v->parent()) {
++    if (v->GetProperty(views::kElementIdentifierKey) ==
++        kCompassSidebarElementId) {
++      return true;
++    }
++  }
++  return false;
++}
++
+ bool IsInWebUIToolbar(views::View* view_to_check) {
+   for (views::View* v = view_to_check; v; v = v->parent()) {
+     if (v->GetProperty(views::kElementIdentifierKey) ==
+@@ -101,6 +116,9 @@ void ChromeWebContentsViewFocusHelper::StoreFocus() {
+   if (!focused_view) {
+     return;
+   }
++  if (IsInCompassSidebar(focused_view)) {
++    return;
++  }
+ 
+   // Most things on the toolbar are FocusBehavior::ACCESSIBLE_ONLY, and don't
+   // get focus restored to them on tab switch. When the WebUI toolbar is in use,

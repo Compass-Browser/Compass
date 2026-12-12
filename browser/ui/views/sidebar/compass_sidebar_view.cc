@@ -16,6 +16,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/frame_separator.h"
@@ -210,6 +211,9 @@ CompassSidebarView::CompassSidebarView(BrowserWindowInterface* browser)
       dev_mode_(browser),
       tab_switcher_(browser),
       claude_panel_(browser) {
+  // A tab doesn't keep the sidebar as its focus: shown again, its page has
+  // the keyboard (ChromeWebContentsViewFocusHelper::StoreFocus(), patched).
+  SetProperty(views::kElementIdentifierKey, kCompassSidebarElementId);
 #if defined(USE_AURA)
   // Before any page attaches: a swap's window takes one without LoadPage().
   web_contents_attached_subscription_ = AddWebContentsAttachedCallback(

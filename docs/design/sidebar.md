@@ -748,6 +748,19 @@ instead of landing back on it.
 Focus shows with `:focus-visible`, so clicks don't draw a ring. There's no
 shortcut that moves the focus from the page to the sidebar yet.
 
+A click on an entry leaves the keyboard to the page it shows: Space pauses a
+video without a click into the page first (Discord, "Extra click"). Upstream,
+the tab being left keeps the focused view for its return
+(`ChromeWebContentsViewFocusHelper::StoreFocus()`), and with the sidebar
+that's the sidebar itself, focused by the click; so every tab shown again,
+or shown after the one in front closed, gave the keyboard back to the
+sidebar. The sidebar's view carries `kCompassSidebarElementId`, and the
+patched `StoreFocus()` doesn't keep a focus inside it, as upstream already
+does for the WebUI toolbar. Keys are the other way round: after Enter or
+Space showed another tab, or Delete closed the shown one, the page asks for
+the keyboard back (`FocusSidebar()`) once it hears of the new active entry,
+so ↑ ↓ go on working; a click in the sidebar in between cancels that.
+
 Favorites tiles come before these rows; see command-bar.md, "Slice 4",
 "Keyboard".
 

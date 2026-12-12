@@ -401,6 +401,9 @@ interface PageHandler {
   // Activates a tab node's tab, opening one if the node is unloaded. Ignored
   // for other nodes.
   ActivateNode(string id);
+  // Gives the keyboard back to the sidebar, after a key in it showed another
+  // tab or closed the shown one: that tab's page took it.
+  FocusSidebar();
   // Closes a tab node's tab, or every pane's of a split. Tabs close through
   // the tab strip, so beforeunload can cancel. When the tab is gone, a Today
   // node goes with it and a pinned node stays, unloaded. An unloaded node is

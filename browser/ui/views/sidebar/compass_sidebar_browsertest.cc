@@ -1543,6 +1543,71 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ClickingATabActivatesIt) {
   EXPECT_TRUE(base::test::RunUntil([&] { return model->active_index() == 0; }));
 }
 
+// A tab shown from the sidebar, or after the one shown closes, has the
+// keyboard: Space pauses a video without a click into the page first. The
+// sidebar, focused by the click, was the focus each tab kept for its return.
+// Headless, the page's own focus doesn't reach the window's focus manager, so
+// this checks that the sidebar lets go of it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ShownTabHasTheKeyboard) {
+  for (int i = 0; i < 2; ++i) {
+    ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(), GURL("about:blank"),
+        WindowOpenDisposition::kNewForegroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  }
+  TabStripModel* model = browser()->tab_strip_model();
+  ASSERT_EQ(model->active_index(), 2);
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_TRUE(
+      content::ExecJs(contents, content::JsReplace(kWaitForTabRows, 3)));
+  views::FocusManager* focus_manager = sidebar()->GetFocusManager();
+  auto click_row = [&](int row) {
+    sidebar()->RequestFocus();
+    ASSERT_EQ(focus_manager->GetFocusedView(), sidebar());
+    ASSERT_TRUE(content::ExecJs(
+        contents,
+        content::JsReplace(
+            "document.querySelector('compass-sidebar-app').shadowRoot"
+            "    .querySelectorAll('.tab')[$1].click();",
+            row)));
+    ASSERT_TRUE(
+        base::test::RunUntil([&] { return model->active_index() == row; }));
+  };
+
+  click_row(0);
+  EXPECT_NE(focus_manager->GetFocusedView(), sidebar());
+  // Back to tabs left from the sidebar.
+  click_row(2);
+  EXPECT_NE(focus_manager->GetFocusedView(), sidebar());
+  click_row(0);
+  EXPECT_NE(focus_manager->GetFocusedView(), sidebar());
+
+  // The shown tab closes while the sidebar has the keyboard: the next one
+  // (left from the sidebar) doesn't give it back to the sidebar.
+  sidebar()->RequestFocus();
+  model->CloseWebContentsAt(0, TabCloseTypes::CLOSE_USER_GESTURE);
+  ASSERT_TRUE(base::test::RunUntil([&] { return model->count() == 2; }));
+  EXPECT_NE(focus_manager->GetFocusedView(), sidebar());
+
+  // Enter on a row shows its tab and keeps the keyboard in the sidebar
+  // (docs/design/sidebar.md, "Keyboard navigation").
+  const int other = 1 - model->active_index();
+  sidebar()->RequestFocus();
+  ASSERT_TRUE(content::ExecJs(
+      contents,
+      content::JsReplace(
+          "const row = document.querySelector('compass-sidebar-app')"
+          "    .shadowRoot.querySelectorAll('.tab')[$1];"
+          "row.focus();"
+          "row.dispatchEvent(new KeyboardEvent('keydown',"
+          "    {key: 'Enter', bubbles: true, composed: true}));",
+          other)));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return model->active_index() == other; }));
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return focus_manager->GetFocusedView() == sidebar(); }));
+}
+
 // Cmd+click (Ctrl+click) and Shift+click select entries without showing
 // them; the browser hears of the selection, Esc ends it, and Delete closes
 // the selected entries (docs/design/sidebar.md, "Selecting several

@@ -38,6 +38,7 @@
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "compass/browser/claude/ai_provider.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/claude/claude_quick.h"
@@ -94,6 +95,8 @@
 #include "ui/display/screen.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/views/controls/webview/webview.h"
+#include "ui/views/view_utils.h"
 
 namespace compass {
 
@@ -466,6 +469,27 @@ void SidebarPageHandler::ActivateNode(const std::string& id) {
   // Opening an unloaded node activates its new tab.
   if (tabs::TabInterface* tab = bridge().OpenNode(node)) {
     tab_strip_model()->ActivateTabAt(tab_strip_model()->GetIndexOfTab(tab));
+  }
+}
+
+void SidebarPageHandler::FocusSidebar() {
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
+  if (!browser_view || !page_contents_) {
+    return;
+  }
+  // The WebView showing this page (a little window has none).
+  std::vector<views::View*> views = {browser_view};
+  while (!views.empty()) {
+    views::View* view = views.back();
+    views.pop_back();
+    if (auto* web_view = views::AsViewClass<views::WebView>(view);
+        web_view && web_view->web_contents() == page_contents_) {
+      web_view->RequestFocus();
+      return;
+    }
+    for (views::View* child : view->children()) {
+      views.push_back(child);
+    }
   }
 }
 

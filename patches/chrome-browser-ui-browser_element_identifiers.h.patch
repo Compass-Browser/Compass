@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/browser_element_identifiers.h b/chrome/browser/ui/browser_element_identifiers.h
+index 77f7d86c8fe403838c9e07bddce816927d1eeb58..fe1938ca745b03a42b08738c2ac4c248490141d0 100644
+--- a/chrome/browser/ui/browser_element_identifiers.h
++++ b/chrome/browser/ui/browser_element_identifiers.h
+@@ -281,6 +281,9 @@ DECLARE_ELEMENT_IDENTIFIER_VALUE(kPageActionWalletReminderNoticeElementId);
+ DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebAppUninstallButtonElementId);
+ DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebUIIPHDemoElementIdentifier);
+ DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebUIToolbarElementIdentifier);
++// Compass: the sidebar's page, whose focus a tab doesn't keep for its
++// return (ChromeWebContentsViewFocusHelper::StoreFocus()).
++DECLARE_ELEMENT_IDENTIFIER_VALUE(kCompassSidebarElementId);
+ DECLARE_CUSTOM_ELEMENT_EVENT_TYPE(kBrowserThemeChangedEventId);
+ DECLARE_CUSTOM_ELEMENT_EVENT_TYPE(kExtensionsMenuPinExtensionsEventId);
+ DECLARE_CUSTOM_ELEMENT_EVENT_TYPE(kExtensionsSidePanelPinExtensionsEventId);

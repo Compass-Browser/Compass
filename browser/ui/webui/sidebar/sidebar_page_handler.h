@@ -165,6 +165,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void RequestTree() override;
   void TreeShown() override;
   void ActivateNode(const std::string& id) override;
+  void FocusSidebar() override;
   void CloseNode(const std::string& id) override;
   void ClearToday() override;
   void TidyToday() override;

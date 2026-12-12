@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/browser_element_identifiers.cc b/chrome/browser/ui/browser_element_identifiers.cc
+index 49bba2d471ce901b73c25fbc7773b43ab51624c3..9e383e6c5b9e76b7ad178fc470be7ad0aa309f49 100644
+--- a/chrome/browser/ui/browser_element_identifiers.cc
++++ b/chrome/browser/ui/browser_element_identifiers.cc
+@@ -238,6 +238,7 @@ DEFINE_ELEMENT_IDENTIFIER_VALUE(kPageActionWalletReminderNoticeElementId);
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kWebAppUninstallButtonElementId);
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kWebUIIPHDemoElementIdentifier);
+ DEFINE_ELEMENT_IDENTIFIER_VALUE(kWebUIToolbarElementIdentifier);
++DEFINE_ELEMENT_IDENTIFIER_VALUE(kCompassSidebarElementId);  // Compass
+ DEFINE_CUSTOM_ELEMENT_EVENT_TYPE(kBrowserThemeChangedEventId);
+ DEFINE_CUSTOM_ELEMENT_EVENT_TYPE(kExtensionsMenuPinExtensionsEventId);
+ DEFINE_CUSTOM_ELEMENT_EVENT_TYPE(kExtensionsSidePanelPinExtensionsEventId);

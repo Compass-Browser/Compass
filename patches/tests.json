@@ -497,6 +497,16 @@
       "CompassShortcutsBrowserTest.CopyLinkCopiesThePageURL"
     ]
   },
+  "patches/chrome-browser-ui-browser_element_identifiers.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ShownTabHasTheKeyboard"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_element_identifiers.h.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ShownTabHasTheKeyboard"
+    ]
+  },
   "patches/chrome-browser-ui-browser_web_contents_delegate-browser_web_contents_delegate.cc.patch": {
     "tests": [
       "PeekBrowserTest.OptionClickPeeksInsteadOfDownloading",
@@ -835,6 +845,11 @@
   "patches/chrome-browser-ui-views-side_panel-side_panel_toolbar_pinning_controller.cc.patch": {
     "tests": [
       "ClaudePanelBrowserTest.WithoutAKeyAsksForOne"
+    ]
+  },
+  "patches/chrome-browser-ui-views-tab_contents-chrome_web_contents_view_focus_helper.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.ShownTabHasTheKeyboard"
     ]
   },
   "patches/chrome-browser-ui-views-tabs-hovercard-tab_hover_card_bubble_view.cc.patch": {
