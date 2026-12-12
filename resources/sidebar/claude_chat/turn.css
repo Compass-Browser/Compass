@@ -52,6 +52,13 @@ button {
   text-overflow: ellipsis;
 }
 
+/* The page's favicon. */
+.page-icon {
+  flex: none;
+  height: 12px;
+  width: 12px;
+}
+
 .page-glyph {
   border: 1.5px solid currentColor;
   border-radius: 2px;

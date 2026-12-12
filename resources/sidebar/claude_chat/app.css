@@ -188,12 +188,11 @@ main {
   border-color: color-mix(in srgb, var(--fg) 25%, transparent);
 }
 
-.page-glyph {
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
+/* The page's favicon. */
+.page-icon {
   flex: none;
-  height: 9px;
-  width: 7px;
+  height: 12px;
+  width: 12px;
 }
 
 footer {

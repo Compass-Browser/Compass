@@ -7,6 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
 
 import type {CompassClaudeChatAppElement} from './app.js';
+import {pageIconUrl} from './page_icon.js';
 
 export function getHtml(this: CompassClaudeChatAppElement) {
   // clang-format off
@@ -72,7 +73,7 @@ export function getHtml(this: CompassClaudeChatAppElement) {
     <button id="attach" class="chip" ?on="${this.attachPage_}"
         aria-pressed="${this.attachPage_}" title="${this.getAttachTitle_()}"
         @click="${this.onAttachClick_}">
-      <span class="page-glyph" aria-hidden="true"></span>
+      <img class="page-icon" alt="" src="${pageIconUrl(this.pageUrl_)}">
       <span class="chip-text">${this.pageTitle_ || this.pageUrl_}</span>
     </button>` : nothing}`}
   ${this.approvals_.length ? html`

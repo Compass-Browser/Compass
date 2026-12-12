@@ -7,12 +7,14 @@
 #include <utility>
 
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/favicon_source.h"
 #include "chrome/browser/ui/webui/theme_source.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "compass/browser/ui/webui/claude/claude_chat_page_handler.h"
 #include "compass/browser/ui/webui/localized_strings/localized_strings.h"
 #include "compass/grit/compass_sidebar_resources.h"
 #include "compass/grit/compass_sidebar_resources_map.h"
+#include "components/favicon_base/favicon_url_parser.h"
 #include "content/public/browser/url_data_source.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -34,6 +36,10 @@ ClaudeChatUI::ClaudeChatUI(content::WebUI* web_ui)
   webui::SetupWebUIDataSource(source, kCompassSidebarResources,
                               IDR_COMPASS_SIDEBAR_CLAUDE_CHAT_HTML);
   AddSidebarPakLocalizedStrings(source);
+  // The page's icon on its chip and on the messages it went with.
+  content::URLDataSource::Add(
+      profile, std::make_unique<FaviconSource>(
+                   profile, chrome::FaviconUrlFormat::kFavicon2));
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
 }
 

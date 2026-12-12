@@ -48,6 +48,7 @@ build_webui("build") {
     "claude_chat/browser_proxy.ts",
     "claude_chat/conversation.ts",
     "claude_chat/markdown.ts",
+    "claude_chat/page_icon.ts",
     "claude_chat/turn.html.ts",
     "claude_chat/turn.ts",
     "claude_models.ts",

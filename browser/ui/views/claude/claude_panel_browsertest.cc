@@ -387,6 +387,16 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, AsksAboutThePage) {
   // The page is offered.
   EXPECT_TRUE(base::test::RunUntil(
       [&] { return Text(contents, "#attach") == "Fox page"; }));
+  // With its icon (the default page icon when it has none), loaded.
+  EXPECT_EQ(content::EvalJs(contents, std::string("(async () => {"
+                                                  "const root = ") +
+                                          kRoot + R"(;
+      const icon = root.querySelector('#attach .page-icon');
+      if (!icon) return 'none';
+      await icon.decode().catch(() => {});
+      return icon.naturalWidth > 0 && icon.src.startsWith('chrome://favicon2/');
+    })())"),
+            true);
 
   ASSERT_TRUE(content::ExecJs(contents, std::string("const root = ") + kRoot +
                                             R"(;

@@ -6,6 +6,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 
+import {pageIconUrl} from './page_icon.js';
 import type {CompassClaudeTurnElement} from './turn.js';
 
 export function getHtml(this: CompassClaudeTurnElement) {
@@ -15,7 +16,10 @@ ${this.isUser_() ? html`
   <div class="turn user">
     ${this.getPageTitle_() ? html`
       <div class="attached" title="${this.getPageUrl_()}">
-        <span class="page-glyph" aria-hidden="true"></span>
+        ${this.getPageUrl_() ? html`
+          <img class="page-icon" alt=""
+              src="${pageIconUrl(this.getPageUrl_())}">` : html`
+          <span class="page-glyph" aria-hidden="true"></span>`}
         <span>${this.getPageTitle_()}</span>
       </div>` : nothing}
     <div class="bubble">${this.getText_()}</div>
