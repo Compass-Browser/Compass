@@ -17,6 +17,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "base/run_loop.h"
 #include "base/test/bind.h"
 #include "base/test/test_future.h"
 #include "base/test/task_environment.h"
@@ -37,6 +38,7 @@
 #include "mojo/public/cpp/bindings/remote.h"
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/easels/easel_store.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "components/prefs/pref_service.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -1818,6 +1820,36 @@ TEST_F(SidebarPageHandlerTest, RenamesTabs) {
   Settle();
   EXPECT_TRUE(folder->custom_title().empty());
   EXPECT_EQ(folder->title(), u"Work");
+}
+
+// Renaming an Easel's entry renames the board too, so Capture to Easel's
+// list shows the name (issue #31).
+TEST_F(SidebarPageHandlerTest, RenamingAnEaselsTabRenamesTheBoard) {
+  easels::EaselStore* store = easels::EaselStore::Get(browser()->GetProfile());
+  ASSERT_TRUE(store);
+  {
+    base::RunLoop loop;
+    store->WhenLoaded(loop.QuitClosure());
+    loop.Run();
+  }
+  base::expected<sync_pb::CompassEasel, std::string> easel =
+      store->CreateEasel("Untitled Easel");
+  ASSERT_TRUE(easel.has_value()) << easel.error();
+  SidebarNode* node = space_model().AddTab(
+      space_model().today_root(), 0,
+      GURL(easels::EaselUrl(easel->uuid())), u"Untitled Easel");
+  const std::string id = node->id().AsLowercaseString();
+
+  handler_remote_->RenameTab(id, " QA ");
+  Settle();
+  EXPECT_EQ(node->custom_title(), u"QA");
+  EXPECT_EQ(store->FindEasel(easel->uuid())->title(), "QA");
+
+  // A blank name is the entry's alone: the board keeps its name.
+  handler_remote_->RenameTab(id, " ");
+  Settle();
+  EXPECT_TRUE(node->custom_title().empty());
+  EXPECT_EQ(store->FindEasel(easel->uuid())->title(), "QA");
 }
 
 // Shorter Tab Titles (docs/design/ai-sidebar.md): a tab's short title

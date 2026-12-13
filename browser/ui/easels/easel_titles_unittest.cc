@@ -108,5 +108,42 @@ TEST(EaselTitlesTest, FollowerRenamesOnStoreChanges) {
   EXPECT_EQ(u"Untitled Easel", tab->title());
 }
 
+// A board still called "Untitled Easel" whose entry the user named before
+// an entry's name went to its board takes that name (issue #31), so Capture
+// to Easel's list shows it. A board with a name of its own keeps it.
+TEST(EaselTitlesTest, FollowerGivesAnUnnamedBoardItsEntrysName) {
+  base::test::TaskEnvironment task_environment;
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  auto store = std::make_unique<EaselStore>(dir.GetPath().AppendASCII("E"));
+  {
+    base::RunLoop loop;
+    store->WhenLoaded(loop.QuitClosure());
+    loop.Run();
+  }
+  auto unnamed = store->CreateEasel(NewEaselTitle());
+  auto named = store->CreateEasel("Trip");
+  ASSERT_TRUE(unnamed.has_value());
+  ASSERT_TRUE(named.has_value());
+
+  SpaceModel space;
+  SidebarNode* qa = space.AddTab(space.pinned_root(), 0,
+                                 GURL(EaselUrl(unnamed->uuid())), u"Untitled");
+  space.SetCustomTitle(qa, u"QA");
+  SidebarNode* mine = space.AddTab(space.pinned_root(), 1,
+                                   GURL(EaselUrl(named->uuid())), u"Trip");
+  space.SetCustomTitle(mine, u"Mine");
+  EaselTitleFollower follower(
+      store.get(), base::BindRepeating(
+                       [](SpaceModel* space) {
+                         return std::vector<SpaceModel*>{space};
+                       },
+                       &space));
+
+  EXPECT_EQ("QA", store->FindEasel(unnamed->uuid())->title());
+  EXPECT_EQ(u"QA", qa->title());
+  EXPECT_EQ("Trip", store->FindEasel(named->uuid())->title());
+}
+
 }  // namespace
 }  // namespace compass::easels

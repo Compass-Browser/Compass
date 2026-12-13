@@ -56,7 +56,12 @@ space. Easel tabs get an easel icon (`resources/sidebar/favicon.ts`,
 Android `SiteIcon()`, iOS `SiteIcon`). `EaselTitleFollower`
 (`browser/ui/easels/easel_titles.h`, run by `SpaceService` and
 `SpacesAndroid`) keeps the tabs' titles in step with the board's, local or
-synced renames alike; a name the user gave the tab wins.
+synced renames alike; a name the user gave the tab wins. Renaming a
+board's entry in the sidebar renames the board too
+(`SidebarPageHandler::RenameTab()`), so its page and Capture to Easel's
+list show the name (issue #31); a board still called "Untitled Easel"
+takes the name the user gave one of its entries before that, when the
+follower next sees it.
 
 ## Editor
 
@@ -70,14 +75,20 @@ the editor on the desktop and on Android.
   object. Dropping files, images or links from a page works the same way.
 - Arrange: bring to front / send to back, duplicate, delete, undo and redo
   (the page's own history, not synced).
-- Rotate (images, issue #20): any angle. Every platform draws any object
-  turned, but only images can be turned for now (`canRotate()`). The
-  editor shows a round handle above one selected image. Dragging it turns
+- Rotate (images, issue #20, and captures, issue #31): any angle. Every
+  platform draws any object turned, but only images and captures can be
+  turned for now (`canRotate()`). The editor shows a round handle above one
+  selected image. Dragging it turns
   the image, snapping to a quarter turn within 4°; with Shift it turns in
   15° steps. Rotate Left and Rotate Right in the menu turn the image 90°.
   The handles of a turned image resize it along its own sides. Several
   objects selected together get an upright box around them; marquee
   selection and Fit go by that box too (`boundsOf()`).
+- Copy Image (issue #31), in an image's or a capture's menu: its picture on
+  the system clipboard as a PNG, for other apps (Cmd+C copies objects, for
+  boards). The page draws the asset from an `<img>` (`fetch()` can't load
+  chrome:// URLs) and hands `navigator.clipboard.write()` the promise at
+  once, within the click's activation. iOS: `UIPasteboard`.
 - Pan with a drag on empty space (or two fingers), zoom with pinch or
   Ctrl/⌘ + wheel (a mouse wheel's notch zooms about 10 %, as one event
   zooms at most that: `wheelZoomFactor()`); "Fit" shows everything.
@@ -118,7 +129,8 @@ resource pack so Android ships it too):
 - The view (pan and zoom) is remembered per board on each device.
 - iOS (`ios/App/Easels/`): a drag on empty space pans, a pinch zooms, and
   multi-select is "Select Area" in the ⋯ menu; Undo is the editor's own
-  history. An image's menu has Rotate Left and Right; there's no rotate
+  history. An image's or a capture's menu has Copy Image and Rotate Left
+  and Right; there's no rotate
   handle, and the resize handle pulls along a turned object's sides.
 
 ## Captures

@@ -55,8 +55,14 @@ class EaselTitleFollower : public EaselStore::Observer {
   void OnEaselChanged(const std::string& easel_uuid) override;
 
  private:
-  // Applies |easel|'s title if it changed since it was last seen.
-  void Follow(const sync_pb::CompassEasel& easel);
+  // Applies |easel|'s title if it changed since it was last seen. A board
+  // with no name of its own whose entry the user named gets that name
+  // instead: added to |names|, renamed by the caller.
+  void Follow(const sync_pb::CompassEasel& easel,
+              std::vector<std::pair<std::string, std::u16string>>& names);
+
+  // The name the user gave an entry of |easel_uuid|, if any.
+  std::u16string EntryName(std::string_view easel_uuid);
 
   // A keyed service, gone before the profile's user data (where the
   // desktop's SpaceService keeps this) is.

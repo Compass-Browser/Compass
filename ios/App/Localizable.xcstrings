@@ -2695,6 +2695,16 @@
         }
       }
     },
+    "Copy Image" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia immagine"
+          }
+        }
+      }
+    },
     "Copy Invite Link" : {
       "localizations" : {
         "it" : {

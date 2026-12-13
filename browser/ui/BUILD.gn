@@ -691,6 +691,7 @@ source_set("unit_tests") {
     "//chrome/test/base:browser_with_test_window_test",
     "//compass/browser/claude",
     "//compass/browser/claude:prefs",
+    "//compass/browser/easels:store",
     "//compass/browser/sidebar",
     "//compass/browser/sync",
     "//compass/browser/ui/webui/sync:mojo_bindings",

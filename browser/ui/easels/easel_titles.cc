@@ -98,22 +98,55 @@ EaselTitleFollower::~EaselTitleFollower() {
 }
 
 void EaselTitleFollower::OnEaselChanged(const std::string& easel_uuid) {
+  std::vector<std::pair<std::string, std::u16string>> names;
   if (!easel_uuid.empty()) {
     if (const sync_pb::CompassEasel* easel = store_->FindEasel(easel_uuid)) {
-      Follow(*easel);
+      Follow(*easel, names);
     } else {
       // Deleted: its entries keep the last title, as a tab that can't open.
       titles_.erase(easel_uuid);
     }
-    return;
+  } else {
+    // Loading or sync: any board may have changed.
+    for (const sync_pb::CompassEasel* easel : store_->Easels()) {
+      Follow(*easel, names);
+    }
   }
-  // Loading or sync: any board may have changed.
-  for (const sync_pb::CompassEasel* easel : store_->Easels()) {
-    Follow(*easel);
+  // After the loop: each rename comes back here.
+  for (const auto& [uuid, name] : names) {
+    if (store_) {
+      store_->RenameEasel(uuid, base::UTF16ToUTF8(name));
+    }
   }
 }
 
-void EaselTitleFollower::Follow(const sync_pb::CompassEasel& easel) {
+std::u16string EaselTitleFollower::EntryName(std::string_view easel_uuid) {
+  std::vector<SidebarNode*> entries;
+  for (SpaceModel* space : models_.Run()) {
+    Collect(space->pinned_root(), easel_uuid, entries);
+    Collect(space->today_root(), easel_uuid, entries);
+  }
+  for (SidebarNode* node : entries) {
+    if (!node->custom_title().empty()) {
+      return node->custom_title();
+    }
+  }
+  return std::u16string();
+}
+
+void EaselTitleFollower::Follow(
+    const sync_pb::CompassEasel& easel,
+    std::vector<std::pair<std::string, std::u16string>>& names) {
+  // A board still called what a new one is, whose entry the user named
+  // before an entry's name went to its board (issue #31): it takes that
+  // name.
+  if (easel.title().empty() || easel.title() == NewEaselTitle()) {
+    std::u16string name = EntryName(easel.uuid());
+    if (!name.empty() && base::UTF16ToUTF8(name) != easel.title()) {
+      names.emplace_back(easel.uuid(), std::move(name));
+      return;
+    }
+  }
   const std::u16string title = EaselTabTitle(easel);
   auto it = titles_.find(easel.uuid());
   if (it != titles_.end() && it->second == title) {

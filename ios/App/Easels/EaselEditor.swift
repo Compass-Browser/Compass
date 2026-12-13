@@ -527,7 +527,11 @@ struct EaselEditor: View {
     if o.hasText {
       Button("Edit Text", systemImage: "character.cursor.ibeam") { beginEditing(o, isNew: false) }
     }
-    if o.hasImage {
+    if o.hasImage || o.hasCapture {
+      let picture = o.hasImage ? o.image.asset : o.capture.imageAsset
+      if let image = EaselImageCache.image(picture) {
+        Button("Copy Image", systemImage: "doc.on.doc") { UIPasteboard.general.image = image }
+      }
       Button("Rotate Left", systemImage: "rotate.left") { rotate(o, by: -90) }
       Button("Rotate Right", systemImage: "rotate.right") { rotate(o, by: 90) }
     }

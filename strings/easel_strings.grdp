@@ -95,6 +95,9 @@
   <message name="IDS_COMPASS_EASEL_MENU_BRING_TO_FRONT" desc="Context menu item that moves the selected objects above every other object on the board.">
     Bring to Front
   </message>
+  <message name="IDS_COMPASS_EASEL_MENU_COPY_IMAGE" desc="Context menu item that puts the picture of the selected image, or of the selected web page capture, on a board on the system clipboard, to paste in other apps.">
+    Copy Image
+  </message>
   <message name="IDS_COMPASS_EASEL_MENU_EDIT_TEXT" desc="Context menu item that starts editing the selected text on a board.">
     Edit Text
   </message>
@@ -142,6 +145,12 @@
   </message>
   <message name="IDS_COMPASS_EASEL_REDO" desc="Tooltip of the toolbar button that redoes the last change undone on a board.">
     Redo
+  </message>
+  <message name="IDS_COMPASS_EASEL_IMAGE_COPIED" desc="Message shown briefly when the picture of an image or a capture on a board was put on the clipboard.">
+    Image copied
+  </message>
+  <message name="IDS_COMPASS_EASEL_IMAGE_NOT_COPIED" desc="Message shown briefly when the picture of an image or a capture on a board couldn't be put on the clipboard.">
+    Couldn't copy the image
   </message>
   <message name="IDS_COMPASS_EASEL_REFRESHED" desc="Message shown briefly when a live capture on a board has a new picture of its web page.">
     Refreshed

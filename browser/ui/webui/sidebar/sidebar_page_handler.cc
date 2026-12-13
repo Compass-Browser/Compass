@@ -45,6 +45,7 @@
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/claude/claude_quick.h"
 #include "compass/browser/dev_mode/dev_mode.h"
+#include "compass/browser/easels/easel_store.h"
 #include "compass/browser/prefs/copy_link.h"
 #include "compass/browser/rooms/room_model.h"
 #include "compass/browser/rooms/room_service.h"
@@ -961,6 +962,18 @@ void SidebarPageHandler::RenameTab(const std::string& id,
   }
   std::u16string title16;
   base::TrimWhitespace(base::UTF8ToUTF16(title), base::TRIM_ALL, &title16);
+  // An Easel's entry names the board: the Easel takes the name, so its page,
+  // its other entries and Capture to Easel's list show it too (issue #31).
+  // Its title follower then gives the entries the same title.
+  const std::string easel_uuid =
+      easels::EaselUuidFromUrl(node->url().spec());
+  if (!easel_uuid.empty() && !title16.empty()) {
+    easels::EaselStore* store =
+        easels::EaselStore::Get(browser_->GetProfile());
+    if (store && store->FindEasel(easel_uuid)) {
+      store->RenameEasel(easel_uuid, base::UTF16ToUTF8(title16));
+    }
+  }
   GetModelOf(node).SetCustomTitle(node, std::move(title16));
 }
 

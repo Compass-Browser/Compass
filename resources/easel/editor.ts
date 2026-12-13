@@ -18,7 +18,7 @@ import type {Change} from './history.js';
 import {History} from './history.js';
 import {i18n, i18nF} from './i18n.js';
 import {icon} from './icons.js';
-import {asWebUrl, blankObject, byZ, canRotate, cloneObject, colorOf, COLORS, DEFAULT_STROKE_WIDTH, FONTS, hasColor, MAX_OBJECTS, MAX_TEXT_CHARS, maxZ, minZ, newUuid, normalizeRotation, PALETTES, paletteOf, ShapeKind, TEXT_STYLES, urlOf} from './model.js';
+import {assetUrl, asWebUrl, blankObject, byZ, canRotate, cloneObject, colorOf, COLORS, DEFAULT_STROKE_WIDTH, FONTS, hasColor, MAX_OBJECTS, MAX_TEXT_CHARS, maxZ, minZ, newUuid, normalizeRotation, PALETTES, paletteOf, pictureOf, ShapeKind, TEXT_STYLES, urlOf} from './model.js';
 
 type Tool = 'select'|'text'|'rectangle'|'circle'|'arrow'|'pen';
 
@@ -1343,6 +1343,10 @@ export class Editor {
       if (only.kind === ObjectKind.kCapture) {
         items.push([i18n('easelMenuRefresh'), () => void this.refreshCapture_(only.uuid)]);
       }
+      const picture = pictureOf(only);
+      if (picture) {
+        items.push([i18n('easelMenuCopyImage'), () => this.copyImage_(picture)]);
+      }
       if (only.kind === ObjectKind.kText) {
         items.push([i18n('easelMenuEditText'), () => this.startEditing_(only.uuid, false)]);
       }
@@ -1602,6 +1606,28 @@ export class Editor {
     this.change_(fillable, o => {
       o.shape!.filled = filled;
     });
+  }
+
+  // Puts the picture |sha256| on the clipboard as a PNG, for other apps
+  // (Cmd+C copies objects, for boards). Drawn from an <img>: fetch() can't
+  // load chrome:// URLs. The ClipboardItem takes the promise at once, while
+  // the menu's click still counts as the user's.
+  private copyImage_(sha256: string) {
+    const png = new Promise<Blob>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => {
+        const canvas = new OffscreenCanvas(
+            image.naturalWidth, image.naturalHeight);
+        canvas.getContext('2d')!.drawImage(image, 0, 0);
+        canvas.convertToBlob({type: 'image/png'}).then(resolve, reject);
+      };
+      image.onerror = () => reject(new Error('image'));
+      image.src = assetUrl(sha256);
+    });
+    navigator.clipboard.write([new ClipboardItem({'image/png': png})])
+        .then(
+            () => toast(i18n('easelImageCopied')),
+            () => toast(i18n('easelImageNotCopied')));
   }
 
   // Turns each selected object that can turn |degrees| around its center.

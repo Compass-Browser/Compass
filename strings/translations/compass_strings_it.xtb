@@ -147,6 +147,7 @@
 <translation id="1581962803218266616">Mostra nel Finder</translation>
 <translation id="1585682912603379747">Non è stato importato nulla.</translation>
 <translation id="1603149561072820996">Trovato automaticamente</translation>
+<translation id="1605658421715042784">Copia immagine</translation>
 <translation id="1617978453340422212">{COUNT, plural, =1 {1 nuovo spazio da aggiungere. Cookie, cronologia e password restano quelli della prima importazione.} other {# nuovi spazi da aggiungere. Cookie, cronologia e password restano quelli della prima importazione.}}</translation>
 <translation id="1620510694547887537">Fotocamera</translation>
 <translation id="1622758337054019046">Piccole attività che l’AI svolge nella barra laterale, ciascuna con la propria opzione e il proprio modello. Vengono inviati all’endpoint indicato sopra solo i titoli e i siti delle schede, mai il contenuto delle pagine; nulla dalle finestre di navigazione in incognito. Al massimo 30 richieste automatiche all’ora.</translation>
@@ -853,6 +854,7 @@
 <translation id="4902389902722737380">Dalla cartella dei plug-in: rimuovi la sua cartella per rimuoverlo</translation>
 <translation id="4905602899512927174">Su tutti i siti, a meno che tu non lo disattivi per un sito dalle sue informazioni o dalle sue autorizzazioni (Annunci).</translation>
 <translation id="491448776290667375">dell’AI</translation>
+<translation id="4918844574251943176">Immagine copiata</translation>
 <translation id="4922806180807147926">Su un iPhone, inquadralo con la fotocamera oppure digita il codice qui sotto in Compass.</translation>
 <translation id="4930424917292931043">Avvia la sincronizzazione</translation>
 <translation id="4930447554870711875">Sviluppatori</translation>
@@ -1584,6 +1586,7 @@
 <translation id="8063788318014544742">Risparmio energetico</translation>
 <translation id="8066924012267618490">Digitazione di “<ph name="TEXT"/>”</translation>
 <translation id="8076492880354921740">Schede</translation>
+<translation id="8079104328114104305">Impossibile copiare l’immagine</translation>
 <translation id="8079918807287864209">Cerca o inserisci un URL…</translation>
 <translation id="8087351450667352040">Non aggiunto: l’altro dispositivo ha rifiutato.</translation>
 <translation id="8100066750428135993">Unisciti a “<ph name="NAME"/>”</translation>

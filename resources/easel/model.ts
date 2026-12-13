@@ -115,10 +115,23 @@ export function assetUrl(sha256: string): string {
   return `/asset/${sha256}`;
 }
 
-// Kinds the editor turns (the rotate handle, Rotate Left and Right). Any
-// object may come turned from another client; every kind is drawn turned.
+// Kinds the editor turns (the rotate handle, Rotate Left and Right): images
+// and Capture to Easel's pictures. Any object may come turned from another
+// client; every kind is drawn turned.
 export function canRotate(object: EaselObject): boolean {
-  return object.kind === ObjectKind.kImage;
+  return object.kind === ObjectKind.kImage ||
+      object.kind === ObjectKind.kCapture;
+}
+
+// The picture an image or a capture shows, for Copy Image; '' for others.
+export function pictureOf(object: EaselObject): string {
+  if (object.kind === ObjectKind.kImage && object.image) {
+    return object.image.asset;
+  }
+  if (object.kind === ObjectKind.kCapture && object.capture) {
+    return object.capture.imageAsset;
+  }
+  return '';
 }
 
 // |degrees| in [0, 360).
