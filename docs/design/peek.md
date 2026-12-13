@@ -69,7 +69,10 @@ sidebar view next to the command bar, found with `Peek::From(browser)`.
   when it becomes a tab. Not `extensions::TabHelper`: its tab id, for a
   page in no tab strip, made the PDF viewer call `chrome.tabs` for a tab
   that isn't there and never load the PDF (issue #22); with no tab id it
-  runs as in a `<webview>`. `Peek` is the page's `WebContentsDelegate`
+  runs as in a `<webview>`. A page from a pinned tab's link (`Adopt()`)
+  comes with a `SessionTabHelper`, which the window gives every new
+  `WebContents` it creates, and so a tab id: Peek removes it (issue #22,
+  the PDF viewer again); `TabFeatures` makes a new one if it becomes a tab. `Peek` is the page's `WebContentsDelegate`
   (navigation, new contents, keys, file choosers, camera and microphone).
 - `Peek` is also the page's `WebContentsModalDialogManagerDelegate` and
   dialog host: tab-modal dialogs (a passkey's, HTTP auth, a client

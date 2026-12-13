@@ -35,6 +35,7 @@
 #include "compass/strings/grit/compass_strings.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/download/public/common/download_url_parameters.h"
+#include "components/sessions/content/session_tab_helper.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/javascript_dialogs/tab_modal_dialog_manager.h"
@@ -508,6 +509,12 @@ void Peek::Adopt(content::WebContents* source,
         FROM_HERE, std::move(contents_));
   }
   contents_ = std::move(contents);
+  // The window gave the new page a SessionTabHelper when it created it
+  // (BrowserWebContentsDelegate::WebContentsCreated()): its tab id, for a
+  // page in no tab strip, made the PDF viewer look for the tab with
+  // chrome.tabs and never load the PDF (issue #22), as extensions::TabHelper's
+  // did. Removed; TabFeatures gives the page a new one if it becomes a tab.
+  contents_->RemoveUserData(sessions::SessionTabHelper::UserDataKey());
   // Safe on a WebContents that has them already.
   AttachPeekHelpers(contents_.get());
   contents_->SetDelegate(this);

@@ -316,5 +316,35 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PinnedTabLinksToNewTabsPeek) {
   EXPECT_EQ(active_contents()->GetLastCommittedURL().path(), "/title2.html");
 }
 
+// A PDF from a target=_blank link of a pinned tab loads too (issue #22).
+// Unlike an Option+clicked page, the page comes with a SessionTabHelper, made
+// when the window created it: its tab id made the viewer look for the tab with
+// chrome.tabs and never load the PDF.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PinnedTabPdfLoads) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  ASSERT_TRUE(content::ExecJs(
+      active_contents(),
+      "document.body.innerHTML = '<a id=\"link\" href=\"/pdf/test.pdf\" ' +"
+      "    'target=\"_blank\" ' +"
+      "    'style=\"display:block;width:200px;height:200px\">PDF</a>';"));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  SidebarNode* node = features->tab_strip_bridge().GetNode(
+      tabs::TabInterface::GetFromContents(active_contents()));
+  ASSERT_TRUE(node);
+  model.Move(node, model.pinned_root(), 0);
+
+  content::SimulateMouseClickAt(active_contents(), 0,
+                                blink::WebMouseEvent::Button::kLeft,
+                                gfx::Point(50, 50));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return peek()->IsShowing() && peek()->web_contents(); }));
+  ASSERT_TRUE(content::WaitForLoadStop(peek()->web_contents()));
+  EXPECT_EQ(tabs()->count(), 1);
+  EXPECT_TRUE(pdf_extension_test_util::EnsurePDFHasLoaded(
+      peek()->web_contents()));
+}
+
 }  // namespace
 }  // namespace compass
