@@ -12,10 +12,12 @@
 
 #include "base/apple/bridging.h"
 #include "base/functional/bind.h"
+#include "base/scoped_observation.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/views/widget/widget.h"
+#include "ui/views/widget/widget_observer.h"
 
 namespace compass {
 
@@ -128,61 +130,83 @@ void KeepOtherWindowsBehind(views::Widget* little, const OpenerWindow& opener) {
       });
 }
 
+namespace {
+
+// Gives the focus back to the opener's app when the little window closes
+// while it's key. Decided in OnWidgetClosing(), before the bridge's
+// -orderOut: (native_widget_ns_window_bridge.mm, CloseWindow()): that makes
+// Compass's next window key at once, so by NSWindowWillCloseNotification the
+// little window no longer is, and the key change looked like the user going
+// on in Compass. Deletes itself when the widget closes or goes.
+class OpenerReturner : public views::WidgetObserver {
+ public:
+  OpenerReturner(views::Widget* little, pid_t pid) : pid_(pid) {
+    observation_.Observe(little);
+    NSWindow* window = little->GetNativeWindow().GetNativeNSWindow();
+    __weak NSWindow* weak_window = window;
+    // Another Compass window key (not one of the little window's bubbles):
+    // the user went on in Compass. Only once the little window has been
+    // key: as the link's activation comes in, macOS may first make the
+    // window that was key before it key again.
+    __block bool shown = window.keyWindow;
+    bool* went_on = &went_on_;
+    became_key_ = [NSNotificationCenter.defaultCenter
+        addObserverForName:NSWindowDidBecomeKeyNotification
+                    object:nil
+                     queue:nil
+                usingBlock:^(NSNotification* note) {
+                  if (IsWithin(note.object, weak_window)) {
+                    shown = true;
+                  } else if (shown) {
+                    *went_on = true;
+                  }
+                }];
+  }
+  OpenerReturner(const OpenerReturner&) = delete;
+  OpenerReturner& operator=(const OpenerReturner&) = delete;
+  ~OpenerReturner() override {
+    [NSNotificationCenter.defaultCenter removeObserver:became_key_];
+  }
+
+  // views::WidgetObserver:
+  void OnWidgetClosing(views::Widget* widget) override {
+    NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
+    const bool key = !went_on_ && NSApp.active && window &&
+                     IsWithin(NSApp.keyWindow, window);
+    const pid_t pid = pid_;
+    delete this;
+    if (!key) {
+      return;
+    }
+    NSRunningApplication* app =
+        [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
+    if (!app || app.terminated) {
+      return;
+    }
+    // Since macOS 14 an app activates another only by yielding to it first.
+    if (@available(macOS 14, *)) {
+      [NSApp yieldActivationToApplication:app];
+    }
+    [app activateWithOptions:0];
+  }
+  void OnWidgetDestroying(views::Widget* widget) override { delete this; }
+
+ private:
+  const pid_t pid_;
+  bool went_on_ = false;
+  id became_key_ = nil;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{
+      this};
+};
+
+}  // namespace
+
 void ReturnToOpenerOnClose(views::Widget* little, const OpenerWindow& opener) {
-  NSWindow* window = little->GetNativeWindow().GetNativeNSWindow();
-  const pid_t pid = opener.pid;
-  if (!window || pid <= 0 || pid == getpid()) {
+  if (!little || !little->GetNativeWindow().GetNativeNSWindow() ||
+      opener.pid <= 0 || opener.pid == getpid()) {
     return;
   }
-  NSNotificationCenter* center = NSNotificationCenter.defaultCenter;
-  __block id became_key = nil;
-  __block id will_close = nil;
-  void (^stop)() = ^{
-    [center removeObserver:became_key];
-    [center removeObserver:will_close];
-    became_key = nil;
-    will_close = nil;
-  };
-  __weak NSWindow* weak_window = window;
-  // Another Compass window key (not one of the little window's bubbles):
-  // the user went on in Compass. Only once the little window has been key:
-  // as the link's activation comes in, macOS may first make the window that
-  // was key before it key again.
-  __block bool shown = window.keyWindow;
-  became_key = [center
-      addObserverForName:NSWindowDidBecomeKeyNotification
-                  object:nil
-                   queue:nil
-              usingBlock:^(NSNotification* note) {
-                if (IsWithin(note.object, weak_window)) {
-                  shown = true;
-                } else if (shown) {
-                  stop();
-                }
-              }];
-  will_close = [center
-      addObserverForName:NSWindowWillCloseNotification
-                  object:window
-                   queue:nil
-              usingBlock:^(NSNotification* note) {
-                const bool key =
-                    NSApp.active && IsWithin(NSApp.keyWindow, note.object);
-                stop();
-                if (!key) {
-                  return;
-                }
-                NSRunningApplication* app = [NSRunningApplication
-                    runningApplicationWithProcessIdentifier:pid];
-                if (!app || app.terminated) {
-                  return;
-                }
-                // Since macOS 14 an app activates another only by yielding
-                // to it first.
-                if (@available(macOS 14, *)) {
-                  [NSApp yieldActivationToApplication:app];
-                }
-                [app activateWithOptions:0];
-              }];
+  new OpenerReturner(little, opener.pid);  // Deletes itself.
 }
 
 }  // namespace compass

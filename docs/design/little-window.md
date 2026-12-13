@@ -73,10 +73,12 @@ mix) opens as upstream does.
   case activation comes later.
 - Closing it goes back to the opener's app (`ReturnToOpenerOnClose()`, its
   process from the same window list). Otherwise macOS makes Compass's next
-  window key, and the main window came over the app the link came from. On
-  `NSWindowWillCloseNotification`, if the little window (or one of its
+  window key, and the main window came over the app the link came from. In
+  `WidgetObserver::OnWidgetClosing()`, if the little window (or one of its
   bubbles) is key and Compass active, Compass yields activation to that
-  app (macOS 14) and activates it. Not once another Compass window has been
+  app (macOS 14) and activates it. Not on `NSWindowWillCloseNotification`:
+  the bridge orders the window out before closing it, which makes the next
+  Compass window key first, so the little window was never key by then. Not once another Compass window has been
   key after the little window was: the user went on in Compass, or "Open
   in" moved the page into a space and activated that window.
 - A little window is upstream's popup `Browser` (`TYPE_POPUP`: location-only
