@@ -119,7 +119,7 @@ ordinary search.
 | Wikipedia (Français) | `!wfr` | fr.wikipedia.org |
 | Wikipedia (Italiano) | `!wit` | it.wikipedia.org |
 | Wiktionary | `!wt` | en.wiktionary.org |
-| Wolfram|Alpha | `!wa` | wolframalpha.com |
+| Wolfram\|Alpha | `!wa` | wolframalpha.com |
 | WordReference | `!wr` | wordreference.com |
 | X | `!tw`, `!x` | x.com |
 | Yahoo | `!yahoo` | search.yahoo.com |

@@ -89,7 +89,9 @@ def render(bangs):
   for name in sorted(sites, key=str.casefold):
     site = sites[name]
     triggers = ', '.join(f'`!{t}`' for t in sorted(site['triggers']))
-    lines.append(f'| {name} | {triggers} | {site["host"]} |')
+    # A "|" would end the cell (Wolfram|Alpha).
+    cell = name.replace('|', '\\|')
+    lines.append(f'| {cell} | {triggers} | {site["host"]} |')
   return INTRO + '\n'.join(lines) + '\n'
 
 

@@ -23,6 +23,7 @@ constexpr Bang kBangs[] = {
     {"w", "Wikipedia",
      "https://en.wikipedia.org/wiki/Special:Search?search={q}"},
     {"ddg", "DuckDuckGo", "https://duckduckgo.com/?q={q}"},
+    {"wa", "Wolfram|Alpha", "https://www.wolframalpha.com/input?i={q}"},
 };
 constexpr std::string_view kPlaceholder = "{q}";
 """
@@ -33,7 +34,7 @@ class HelpBangsTest(unittest.TestCase):
   def test_reads_the_table_wrapped_lines_too(self):
     self.assertEqual(
         [b[0] for b in help_bangs.read_bangs(SOURCE)],
-        ['a', 'amazon', 'w', 'ddg'])
+        ['a', 'amazon', 'w', 'ddg', 'wa'])
 
   def test_a_row_per_site_by_name(self):
     page = help_bangs.render(help_bangs.read_bangs(SOURCE))
@@ -43,8 +44,9 @@ class HelpBangsTest(unittest.TestCase):
         '| Amazon | `!a`, `!amazon` | amazon.com |',
         '| DuckDuckGo | `!ddg` | duckduckgo.com |',
         '| Wikipedia | `!w` | en.wikipedia.org |',
+        '| Wolfram\\|Alpha | `!wa` | wolframalpha.com |',
     ])
-    self.assertIn('4 bangs for 3 sites.', page)
+    self.assertIn('5 bangs for 4 sites.', page)
 
   def test_the_page_is_current(self):
     self.assertEqual(help_bangs.main(['--check']), 0,
