@@ -240,6 +240,9 @@ object CompassSettingsUi {
         /** Settings → Open in a Little Window (LittleWindow). */
         fun onSetLittleWindow(on: Boolean)
 
+        /** Settings → Sidebar Button (SidebarButton). */
+        fun onSetSidebarButton(on: Boolean)
+
         /** Sites in Spaces: |input| (a domain or a URL) as a rule's domain, or empty. */
         fun normalizeLinkDomain(input: String): String
 
@@ -275,6 +278,8 @@ object CompassSettingsUi {
         var onLaunch by mutableStateOf(OnLaunch.SIDEBAR)
         /** Links from other apps open in a little window (LittleWindow). */
         var littleWindow by mutableStateOf(true)
+        /** The bar has the sidebar's button on a phone (SidebarButton). */
+        var sidebarButton by mutableStateOf(true)
         var page by mutableStateOf(Page.MAIN)
         var searchEngines by mutableStateOf<List<Engine>>(emptyList())
         /** The default search engine's keyword. */
@@ -506,6 +511,14 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         first = true,
                     ) {
                         choosingOnLaunch = true
+                    }
+                    SwitchRow(
+                        stringResource(R.string.compass_settings_sidebar_button),
+                        stringResource(R.string.compass_settings_sidebar_button_summary),
+                        checked = state.sidebarButton,
+                        enabled = true,
+                    ) {
+                        listener.onSetSidebarButton(it)
                     }
                     SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete) {
                         open(CompassSettingsUi.Row.CLEAR_DATA)

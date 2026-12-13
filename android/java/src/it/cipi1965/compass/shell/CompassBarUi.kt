@@ -60,8 +60,8 @@ import it.cipi1965.compass.R
 import kotlin.math.abs
 
 /**
- * Compass's bottom bar, as the iOS app's (BrowserScreen.swift): back, forward, the address, new
- * tab and the page menu, in a frosted capsule. Swiping up on it opens, by where the finger starts,
+ * Compass's bottom bar, as the iOS app's (BrowserScreen.swift): the sidebar, back, forward, the
+ * address, new tab and the page menu, in a frosted capsule. Swiping up on it opens, by where the finger starts,
  * the tab picker (left of the address), the sidebar (on it) or the command bar (right of it);
  * swiping sideways goes to the next or previous tab. A long press on the address has the page's
  * quick actions, one on + a new incognito tab.
@@ -180,17 +180,20 @@ private fun Bar(state: CompassBarState, actions: CompassBarUi.Actions) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            // A wide window: the sidebar pane's button, as on iPad (BrowserScreen.swift).
-            if (state.sidebarDocked) {
+            // The sidebar's button: a wide window's pane, as on iPad (BrowserScreen.swift), hides
+            // or shows; on a phone it opens the sidebar (tabs, favorites, Easels), which a swipe
+            // up on the address opens too, unseen (issue #30). Settings can take the phone's away.
+            if (state.sidebarDocked || state.sidebarButton) {
                 val label =
                     stringResource(
-                        if (state.sidebarShown) R.string.compass_bar_hide_sidebar
+                        if (state.sidebarDocked && state.sidebarShown) R.string.compass_bar_hide_sidebar
                         else R.string.compass_bar_show_sidebar
                     )
                 // Material's glyph has its panel on the right; Compass's pane is at the start
-                // (autoMirrored flips it back in right-to-left layouts, where the pane is on the right).
+                // (autoMirrored flips it back in right-to-left layouts, where the pane is on the
+                // right).
                 BarIcon(R.drawable.compass_sym_view_sidebar, true, label = label, mirrored = true) {
-                    actions.toggleSidebar()
+                    if (state.sidebarDocked) actions.toggleSidebar() else actions.showSidebar()
                 }
             }
             BarIcon(R.drawable.compass_sym_arrow_back, state.canGoBack) { actions.goBack() }

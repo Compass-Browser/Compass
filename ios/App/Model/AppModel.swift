@@ -1112,6 +1112,13 @@ struct ClosedToast: Equatable {
 
 /// What a launch shows (Settings → On Launch): the tab last shown with the
 /// sidebar down (the default), or the sidebar over an empty page.
+/// The bar's sidebar button on a phone (issue #30), on unless Settings
+/// takes it away for the swipe alone. A wide window always has its sidebar
+/// column's button.
+enum SidebarButton {
+  static let key = "ShowSidebarButton"
+}
+
 enum StartScreen: String, CaseIterable, Identifiable {
   case sidebar, lastTab
 

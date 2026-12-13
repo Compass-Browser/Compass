@@ -391,6 +391,8 @@
   <string name="compass_settings_on_launch">On Launch</string>
   <string name="compass_settings_on_launch_sidebar">Sidebar</string>
   <string name="compass_settings_on_launch_last_tab">Last Tab</string>
+  <string name="compass_settings_sidebar_button">Sidebar Button</string>
+  <string name="compass_settings_sidebar_button_summary">Shows the sidebar from the bar. Swiping up on the address opens it too</string>
   <string name="compass_settings_on_launch_summary">Last Tab opens on the tab you last looked at, if it\'s still open.</string>
   <string name="compass_settings_clear_data">Clear Browsing Data</string>
   <string name="compass_settings_downloads">Downloads</string>

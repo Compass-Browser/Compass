@@ -33,6 +33,7 @@ struct SettingsView: View {
   @AppStorage(AutoPiP.enabledKey) private var autoPiP = true
   @AppStorage(AutoPiP.scrollKey) private var autoPiPScroll = true
   @AppStorage(StartScreen.key) private var startScreen = StartScreen.lastTab
+  @AppStorage(SidebarButton.key) private var showSidebarButton = true
   @AppStorage(LittleWindows.key) private var littleWindows = true
   @AppStorage(CleanLink.removeTrackingKey) private var removeTracking = true
   // In the App Group: the share extension reads it.
@@ -108,6 +109,13 @@ struct SettingsView: View {
             ForEach(StartScreen.allCases) { Text($0.name).tag($0) }
           } label: {
             SettingsLabel("On Launch", "power", .orange)
+          }
+          Toggle(isOn: $showSidebarButton) {
+            VStack(alignment: .leading, spacing: 2) {
+              SettingsLabel("Sidebar Button", "sidebar.left", .indigo)
+              Text("Shows the sidebar from the bar on iPhone. Swiping up on the address opens it too.")
+                .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
+            }
           }
           NavigationLink { ArchiveAfterPicker() } label: {
             HStack {

@@ -8414,6 +8414,16 @@
         }
       }
     },
+    "Shows the sidebar from the bar on iPhone. Swiping up on the address opens it too." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la barra laterale dalla barra su iPhone. Si apre anche scorrendo verso l’alto sull’indirizzo."
+          }
+        }
+      }
+    },
     "Sidebar" : {
       "comment" : "Settings, Start screen option: the app opens on the sidebar.",
       "localizations" : {
@@ -8421,6 +8431,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barra laterale"
+          }
+        }
+      }
+    },
+    "Sidebar Button" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsante della barra laterale"
           }
         }
       }

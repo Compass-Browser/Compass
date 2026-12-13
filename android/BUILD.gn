@@ -155,6 +155,7 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/Reader.java",
     "java/src/it/cipi1965/compass/shell/ReaderBridge.java",
     "java/src/it/cipi1965/compass/shell/PinPickerUi.kt",
+    "java/src/it/cipi1965/compass/shell/SidebarButton.java",
     "java/src/it/cipi1965/compass/shell/SidebarState.kt",
     "java/src/it/cipi1965/compass/shell/SiteSheet.java",
     "java/src/it/cipi1965/compass/shell/SiteSheetState.kt",

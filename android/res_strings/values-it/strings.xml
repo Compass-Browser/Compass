@@ -388,6 +388,8 @@
   <string name="compass_settings_on_launch">All\'avvio</string>
   <string name="compass_settings_on_launch_sidebar">Barra laterale</string>
   <string name="compass_settings_on_launch_last_tab">Ultima scheda</string>
+  <string name="compass_settings_sidebar_button">Pulsante della barra laterale</string>
+  <string name="compass_settings_sidebar_button_summary">Mostra la barra laterale dalla barra. Si apre anche scorrendo verso l’alto sull’indirizzo</string>
   <string name="compass_settings_on_launch_summary">Con Ultima scheda si apre l\'ultima scheda che hai guardato, se è ancora aperta.</string>
   <string name="compass_settings_clear_data">Cancella dati di navigazione</string>
   <string name="compass_settings_downloads">Download</string>

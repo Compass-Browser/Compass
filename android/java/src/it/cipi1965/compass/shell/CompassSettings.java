@@ -90,6 +90,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         mState.setProfiles(mBar.profileRows());
         mState.setOnLaunch(OnLaunch.get());
         mState.setLittleWindow(LittleWindow.isOn());
+        mState.setSidebarButton(SidebarButton.isShown());
         mState.setAdBlock(AdBlockBridge.isEnabled());
         loadDefaultBrowser();
         mView.setVisibility(View.VISIBLE);
@@ -582,6 +583,12 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         Spaces spaces = mBar.spaces();
         if (spaces != null) spaces.bridge().removeLinkRule(domain);
         loadLinkRules();
+    }
+
+    @Override
+    public void onSetSidebarButton(boolean on) {
+        SidebarButton.setShown(on);
+        mState.setSidebarButton(SidebarButton.isShown());
     }
 
     @Override

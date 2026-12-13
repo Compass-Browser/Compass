@@ -22,6 +22,7 @@ import WebKit
 struct BrowserScreen: View {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(AppModel.self) private var app
+  @AppStorage(SidebarButton.key) private var showSidebarButton = true
   let node: SidebarNode?
   /// The bar's drag: nil until it picks an axis.
   @State private var dragAxis: Axis?
@@ -446,10 +447,17 @@ struct BrowserScreen: View {
     let canBack = view?.canGoBack ?? false
     let canForward = view?.canGoForward ?? false
     return HStack(spacing: 2) {
-      // A wide window: the sidebar column's button, as on the desktop.
+      // A wide window: the sidebar column's button, as on the desktop. A
+      // phone: one that opens the sidebar (tabs, favorites, Easels), which
+      // a swipe up on the address opens too, unseen (issue #30); Settings
+      // can take it away (SidebarButton).
       if app.isWide {
         Button { app.showingSidebarColumn.toggle() } label: { BarIcon(symbol: "sidebar.left") }
           .accessibilityLabel(app.showingSidebarColumn ? "Hide sidebar" : "Show sidebar")
+          .accessibilityIdentifier("BarSidebar")
+      } else if showSidebarButton {
+        Button { app.showSidebar() } label: { BarIcon(symbol: "sidebar.left") }
+          .accessibilityLabel("Show sidebar")
           .accessibilityIdentifier("BarSidebar")
       }
       // Back and forward together on the left; both always there (dimmed

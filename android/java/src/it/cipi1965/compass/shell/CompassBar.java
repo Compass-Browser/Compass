@@ -41,6 +41,7 @@ import org.chromium.chrome.browser.lifecycle.PauseResumeWithNativeObserver;
 import org.chromium.chrome.browser.omnibox.LocationBarCoordinator;
 import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.toolbar.ToolbarManager;
+import org.chromium.chrome.browser.ui.native_page.NativePage;
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelSelectorTabModelObserver;
 import org.chromium.chrome.browser.tab.TabSelectionType;
@@ -189,6 +190,12 @@ public class CompassBar implements CompassBarUi.Actions {
     // Each activity's bar, for the pages that need it (the start page).
     private static final Map<Activity, CompassBar> sBars = new WeakHashMap<>();
 
+    /** Settings → Sidebar Button changed: every window's bar follows. */
+    static void onSidebarButtonChanged() {
+        boolean shown = SidebarButton.isShown();
+        for (CompassBar bar : sBars.values()) bar.mState.setSidebarButton(shown);
+    }
+
     /** The bar of |activity|, if it has one. */
     public static @Nullable CompassBar forActivity(Activity activity) {
         return sBars.get(activity);
@@ -206,6 +213,7 @@ public class CompassBar implements CompassBarUi.Actions {
 
     public void attach() {
         sBars.put(mActivity, this);
+        mState.setSidebarButton(SidebarButton.isShown());
         // Tab-modal dialogs (permission prompts, alerts) dock above the bar, as its sheets
         // (docs/design/android.md, "Dialogs").
         org.chromium.components.browser_ui.modaldialog.TabModalPresenter.setCompassBottomDock(
@@ -385,6 +393,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     protected void onObservingDifferentTab(@Nullable Tab tab) {
                         update(tab);
                         watchScroll(tab);
+                        keepPdfClear();
                         // Another tab shown closes Peek, as on iOS.
                         if (mPeek != null) mPeek.onTabShown(tab);
                         if (mReader != null) mReader.onTabShown(tab);
@@ -401,6 +410,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     public void onContentChanged(Tab tab) {
                         watchScroll(tab);
+                        keepPdfClear();
                     }
 
                     @Override
@@ -1093,6 +1103,26 @@ public class CompassBar implements CompassBarUi.Actions {
             covered = Math.max(0, mActivity.getWindow().getDecorView().getHeight() - top);
         }
         DisplayCutoutController.setCompassBottomInset(mActivity.getWindow(), covered);
+        keepPdfClear();
+    }
+
+    // A PDF, in Chrome's viewer (a native page), ends above the bar instead of running under it
+    // as a web page does: its edit button and drawing tools sit at its bottom, where the bar
+    // covered them (issue #30). Again once it's laid out, and as the bar moves.
+    private void keepPdfClear() {
+        Tab tab = mActivity.getActivityTab();
+        NativePage page = tab != null ? tab.getNativePage() : null;
+        if (page == null || !page.isPdf()) return;
+        View view = page.getView();
+        if (view.getHeight() == 0) {
+            view.post(this::keepPdfClear);
+            return;
+        }
+        int clear = aboveBar(view);
+        if (view.getPaddingBottom() != clear) {
+            view.setPadding(
+                    view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), clear);
+        }
     }
 
     // Slides the bar away below the window's bottom, or back.

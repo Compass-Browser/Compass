@@ -30,4 +30,6 @@ class CompassBarState {
     var sidebarDocked by mutableStateOf(false)
     /** The docked pane is showing (the button hides it). */
     var sidebarShown by mutableStateOf(false)
+    /** A phone's bar has the sidebar's button (Settings → Sidebar Button, SidebarButton). */
+    var sidebarButton by mutableStateOf(true)
 }

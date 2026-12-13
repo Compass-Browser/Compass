@@ -882,7 +882,10 @@ It costs:
   (`GestureStateListener.onVerticalScrollDirectionChanged()` on the shown
   tab's WebContents). The bar keeps a layer of no height in Chrome's stack
   (`COMPASS_BAR`), only so the strip Chrome paints under the navigation bar
-  (its bottom chin) takes the bar's color.
+  (its bottom chin) takes the bar's color. A PDF (Chrome's viewer, a
+  native page) doesn't run under it: its edit button and drawing tools sit
+  at its bottom, so the page gets a bottom padding as tall as what the bar
+  covers (`CompassBar.keepPdfClear()`, issue #30).
   - **Safe area.** As in Safari, a page that asks for
     `viewport-fit=cover` gets the bar in its bottom safe area while the
     bar shows: `env(safe-area-inset-bottom)` is how much of the window the
@@ -1033,8 +1036,13 @@ It costs:
     them (`SpaceGlyph`). Tests: `EmojiDataTest`.
   - Icons are Material Symbols Rounded, weight 500, in place of SF Symbols
     (`android/res_symbols`, `android/material_symbols.md`).
-  - **The bar** (`CompassBarUi.kt`) is the iOS app's: back, forward, the
-    address (the site's icon and host), + and ⋯ in a floating capsule.
+  - **The bar** (`CompassBarUi.kt`) is the iOS app's: the sidebar, back,
+    forward, the address (the site's icon and host), + and ⋯ in a floating
+    capsule. The sidebar button opens the sidebar on a phone (issue #30:
+    its swipe alone went unseen) and puts a wide window's pane away or
+    brings it back. Settings → Sidebar Button (`SidebarButton`, on by
+    default) takes the phone's away, for the swipe alone, as before; iOS
+    has the same setting.
     Swiping up on it opens, by where the finger starts, the tab picker
     (left of the address), the sidebar (on it) or the command bar (right
     of it); a sideways swipe goes to the next or previous tab. A long press
