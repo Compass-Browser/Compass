@@ -1,2 +1,3 @@
-- Bang: "!yt gatti" (o "gatti !yt") cerca su YouTube dalla barra degli indirizzi, con qualsiasi motore di ricerca; circa 100 già pronti, e le tue scorciatoie di ricerca sui siti funzionano come !scorciatoia.
-- Download: l’avviso "Il file potrebbe essere dannoso" non resta più nascosto dietro la schermata Download, così puoi di nuovo esaminare il file.
+- Pulsante della barra laterale: ora la barra ne ha uno, a sinistra di Indietro; apre schede, preferiti ed Easel. Impostazioni › Pulsante della barra laterale lo nasconde.
+- Easel: Copia immagine mette negli appunti l’immagine di un’immagine o di un’acquisizione, e le acquisizioni ruotano come le immagini.
+- PDF: il pulsante di modifica e gli strumenti di disegno non sono più sotto la barra.

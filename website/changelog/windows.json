@@ -2,6 +2,50 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261213.1913",
+   "channel": "canary",
+   "date": "2026-12-13",
+   "chromium": "159.0.8154.34",
+   "lead": "More in Peek, Copy Text from Image, and copying from Easels.",
+   "items": [
+    {
+     "title": "More in Peek",
+     "text": "Beside the card, under Open as Tab, Open in Split View puts the page side by side with the tab you peeked from, Back and Forward go through its history, and Copy Link copies its link.",
+     "glyph": "split"
+    },
+    {
+     "title": "Copy Text from Image",
+     "text": "In an image’s right-click menu reads the text in it on your PC and copies it.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Easels",
+     "text": "Copy Image in an image’s or a capture’s menu puts its picture on the clipboard for other apps, and captures turn like images.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Import from Helium",
+     "text": "Its profiles, passwords, history and folders, in Settings › Profiles › Import from another browser.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Ctrl+,",
+     "text": "Opens Settings, as ⌘, does on a Mac.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "Peek: PDFs from a link in a pinned tab or a favorite load instead of showing an empty viewer.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Easels: renaming one in the sidebar names the board too, so Capture to Easel lists it by that name instead of “Untitled Easel”.",
+     "glyph": "camera"
+    }
+   ]
+  },
+  {
    "version": "20261212.2208",
    "channel": "canary",
    "date": "2026-12-12",
@@ -1099,20 +1143,6 @@
      "title": "",
      "text": "Compass for Windows is now signed: the installers and the browser carry a verified publisher, so SmartScreen and password managers can tell it's genuine.",
      "glyph": "shield"
-    }
-   ]
-  },
-  {
-   "version": "20261114.2330",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Fixed.",
-     "text": "In picture in picture, the bottom row (timeline, live badge, mute, captions) was drawn at the top of the window over Back to Tab and Close on most videos and live streams. It's at the bottom again, as far from the edge as the top row.",
-     "glyph": "bug"
     }
    ]
   }

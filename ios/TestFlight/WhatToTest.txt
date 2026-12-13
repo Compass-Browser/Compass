@@ -1,4 +1,7 @@
-Pin with ⌘D.
+A sidebar button in the bar, and more for Easels.
 
-- With a hardware keyboard (iPad, or an iPhone with one), ⌘D pins the shown tab, or unpins it, as on the desktop. Hold ⌘ to see it in the Tabs menu as Pin Tab or Unpin Tab. A split pins whole.
-- Please tell us if ⌘D does nothing, or a site takes it instead.
+- On iPhone the bar has a sidebar button left of Back: it opens the sidebar (tabs, favorites, Easels), as the swipe up on the address does. Settings › Sidebar Button takes it away.
+- Easels: turn an image or a capture with Rotate Left and Rotate Right in its menu, and Copy Image puts its picture on the clipboard for other apps.
+- Copy Text from Image: long-press an image that's a link and choose Copy Text from Image; its text is read on your device and copied.
+- A fresh install shows a short welcome over the first window: default browser, your first space, sync, ad blocking and AI. Every step can be skipped.
+- Please tell us if the sidebar button crowds the bar on your iPhone, or if Copy Image pastes nothing.

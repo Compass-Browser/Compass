@@ -1,2 +1,3 @@
-- Bangs: "!yt cats" (or "cats !yt") searches YouTube from the address bar, whatever your search engine; about 100 built in, and your site search shortcuts work as !shortcut.
-- Downloads: the "File might be harmful" prompt no longer hides behind the Downloads screen, so you can review the file again.
+- Sidebar button: the bar has one now, left of Back; it opens your tabs, favorites and Easels. Settings › Sidebar Button hides it.
+- Easels: Copy Image puts an image's or a capture's picture on the clipboard, and captures turn like images.
+- PDFs: the edit button and drawing tools are no longer under the bar.

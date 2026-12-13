@@ -2,6 +2,35 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261213.1958",
+   "channel": "beta",
+   "date": "2026-12-13",
+   "chromium": "",
+   "lead": "A sidebar button in the bar, Copy Text from Image, and more for Easels.",
+   "items": [
+    {
+     "title": "Sidebar button",
+     "text": "On iPhone the bar has one now, left of Back; it opens your tabs, favorites and Easels, as the swipe up on the address does. Settings › Sidebar Button hides it.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Copy Text from Image",
+     "text": "Long-press an image that’s a link and choose Copy Text from Image; its text is read on your device and copied.",
+     "glyph": "share"
+    },
+    {
+     "title": "Easels",
+     "text": "Rotate Left and Rotate Right turn an image or a capture, and Copy Image puts its picture on the clipboard for other apps.",
+     "glyph": "camera"
+    },
+    {
+     "title": "Welcome",
+     "text": "A new install starts with a short welcome: default browser, your first space, sync, ad blocking and AI. Every step can be skipped.",
+     "glyph": "shield"
+    }
+   ]
+  },
+  {
    "version": "20261205.1507",
    "channel": "beta",
    "date": "2026-12-05",

@@ -2,6 +2,30 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261213.2001",
+   "channel": "beta",
+   "date": "2026-12-13",
+   "chromium": "159.0.8154.34",
+   "lead": "A sidebar button in the bar, and copying from Easels.",
+   "items": [
+    {
+     "title": "Sidebar button",
+     "text": "The bar has one now, left of Back; it opens your tabs, favorites and Easels, as the swipe up on the address does. Settings › Sidebar Button hides it.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Easels",
+     "text": "Copy Image in an image’s or a capture’s menu puts its picture on the clipboard for other apps, and captures turn like images.",
+     "glyph": "camera"
+    },
+    {
+     "title": "",
+     "text": "PDFs: the edit button and drawing tools are no longer under the bar.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
    "version": "20261212.2245",
    "channel": "canary",
    "date": "2026-12-12",
