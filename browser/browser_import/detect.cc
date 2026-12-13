@@ -180,6 +180,8 @@ std::vector<BrowserRoot> CandidateRoots() {
         {Browser::kBrave,
          Join(local, {"BraveSoftware", "Brave-Browser", "User Data"})});
     roots.push_back({Browser::kVivaldi, Join(local, {"Vivaldi", "User Data"})});
+    roots.push_back(
+        {Browser::kHelium, Join(local, {"imput", "Helium", "User Data"})});
     roots.push_back({Browser::kDia, Join(local, {"Dia", "User Data"})});
     roots.push_back({Browser::kDia,
                      Join(local, {"TheBrowserCompany", "Dia", "User Data"})});
@@ -201,6 +203,7 @@ std::vector<BrowserRoot> CandidateRoots() {
     roots.push_back(
         {Browser::kBrave, Join(support, {"BraveSoftware", "Brave-Browser"})});
     roots.push_back({Browser::kVivaldi, Join(support, {"Vivaldi"})});
+    roots.push_back({Browser::kHelium, Join(support, {"net.imput.helium"})});
     roots.push_back({Browser::kDia, Join(support, {"Dia", "User Data"})});
     roots.push_back(
         {Browser::kArdia, Join(support, {"com.ardia.browser", "Chromium"})});
@@ -231,6 +234,7 @@ std::vector<BrowserRoot> CandidateRoots() {
        Join(home, {".var", "app", "com.brave.Browser", "config",
                    "BraveSoftware", "Brave-Browser"})});
   roots.push_back({Browser::kVivaldi, Join(config, {"vivaldi"})});
+  roots.push_back({Browser::kHelium, Join(config, {"net.imput.helium"})});
   roots.push_back({Browser::kArdia, Join(config, {"ardia"})});
   roots.push_back({Browser::kFirefox, Join(home, {".mozilla", "firefox"})});
   roots.push_back({Browser::kFirefox, Join(config, {"mozilla", "firefox"})});

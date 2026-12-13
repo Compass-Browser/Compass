@@ -29,6 +29,8 @@ NSString* BundleId(Browser browser) {
       return @"com.brave.Browser";
     case Browser::kVivaldi:
       return @"com.vivaldi.Vivaldi";
+    case Browser::kHelium:
+      return @"net.imput.helium";
     case Browser::kDia:
       return @"company.thebrowser.dia";
     case Browser::kCrest:

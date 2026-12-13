@@ -30,6 +30,7 @@ TEST(ChromiumCryptoTest, KeychainServices) {
   EXPECT_EQ(KeychainService(Browser::kChrome), "Chrome Safe Storage");
   EXPECT_EQ(KeychainService(Browser::kEdge), "Microsoft Edge Safe Storage");
   EXPECT_EQ(KeychainService(Browser::kBrave), "Brave Safe Storage");
+  EXPECT_EQ(KeychainService(Browser::kHelium), "Helium Storage Key");
 }
 
 #if BUILDFLAG(IS_WIN)

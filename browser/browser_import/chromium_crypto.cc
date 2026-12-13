@@ -58,6 +58,9 @@ std::string_view KeychainService(Browser browser) {
       return "Brave Safe Storage";
     case Browser::kVivaldi:
       return "Vivaldi Safe Storage";
+    case Browser::kHelium:
+      // Its own name, not "… Safe Storage".
+      return "Helium Storage Key";
     case Browser::kDia:
       return "Dia Safe Storage";
     case Browser::kArdia:

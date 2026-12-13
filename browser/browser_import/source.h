@@ -27,6 +27,8 @@ enum class Browser {
   kEdge,
   kBrave,
   kVivaldi,
+  // imput's, ungoogled-chromium based.
+  kHelium,
   // The Browser Company's, after Arc.
   kDia,
   // Arc's open-source successors, Chromium-based: profiles in User Data,
@@ -48,9 +50,10 @@ enum class Browser {
 };
 
 inline constexpr Browser kAllBrowsers[] = {
-    Browser::kChrome, Browser::kEdge,    Browser::kBrave, Browser::kVivaldi,
-    Browser::kDia,    Browser::kArdia,   Browser::kCra,   Browser::kCrest,
-    Browser::kYab,    Browser::kFirefox, Browser::kZen,   Browser::kSafari,
+    Browser::kChrome, Browser::kEdge,  Browser::kBrave,   Browser::kVivaldi,
+    Browser::kHelium, Browser::kDia,   Browser::kArdia,   Browser::kCra,
+    Browser::kCrest,  Browser::kYab,   Browser::kFirefox, Browser::kZen,
+    Browser::kSafari,
 };
 
 // As the page and the spaces name it: "Chrome", "Edge", ...

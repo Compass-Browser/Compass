@@ -1,6 +1,6 @@
 # Import from another browser
 
-Status: done for Chrome, Edge, Brave, Vivaldi, Dia, Firefox, Zen and
+Status: done for Chrome, Edge, Brave, Vivaldi, Helium, Dia, Firefox, Zen and
 Safari (macOS), and for Arc's open-source successors Ardia, Cra (macOS),
 Crest (macOS) and Yab (macOS); not yet run against real installs of each browser on each
 platform (the readers are tested with synthetic profiles written the way
@@ -22,7 +22,7 @@ Decisions:
   to Today. One space per browser profile, named "Chrome", or "Chrome –
   Work" when the browser has several profiles.
 - **Or a profile of its own.** A Chromium-based browser's profile (Chrome,
-  Edge, Brave, Vivaldi, Dia, Ardia, Cra) can instead become a new Compass
+  Edge, Brave, Vivaldi, Helium, Dia, Ardia, Cra) can instead become a new Compass
   profile, cookies and all, as Arc's do, with its space in it (below, "As
   a profile"). So can a Crest or Yab profile (below, "Crest's and Yab's
   profiles"). Firefox, Zen and Safari can't: their files aren't
@@ -53,6 +53,7 @@ place that exists counts for each browser.
 | Edge | `%LOCALAPPDATA%\Microsoft\Edge\User Data` | `…/Microsoft Edge` | `~/.config/microsoft-edge` |
 | Brave | `%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data` | `…/BraveSoftware/Brave-Browser` | `~/.config/BraveSoftware/Brave-Browser`, Flatpak |
 | Vivaldi | `%LOCALAPPDATA%\Vivaldi\User Data` | `…/Vivaldi` | `~/.config/vivaldi` |
+| Helium | `%LOCALAPPDATA%\imput\Helium\User Data` | `…/net.imput.helium` | `~/.config/net.imput.helium` |
 | Dia | `%LOCALAPPDATA%\Dia\User Data` or `…\TheBrowserCompany\Dia\User Data` (not verified) | `…/Dia/User Data` | — |
 | Ardia | `%LOCALAPPDATA%\Ardia WebUI\Chromium`, or the older shell's `…\Ardia\User Data` | `…/com.ardia.browser/Chromium` | `~/.config/ardia` |
 | Cra | — | `…/Cra/Chromium` | — |
@@ -70,7 +71,7 @@ the browser opens, listed first). Safari has one profile Compass reads.
 
 ## Formats
 
-### Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Dia)
+### Chromium-based browsers (Chrome, Edge, Brave, Vivaldi, Helium, Dia)
 
 `browser/browser_import/chromium_reader.{h,cc}`.
 
@@ -101,7 +102,7 @@ read; the browsers that write them also write version 3 (Dia does).
 - macOS: `v10`, AES-128-CBC with PBKDF2-SHA1 (1003 rounds, "saltysalt")
   of the browser's Keychain item ("Chrome Safe Storage", "Microsoft Edge
   Safe Storage", "Brave Safe Storage", "Vivaldi Safe Storage", "Dia Safe
-  Storage"); `arc::ChromiumMacCipher`, as for Arc. macOS asks whether
+  Storage", and Helium's "Helium Storage Key"); `arc::ChromiumMacCipher`, as for Arc. macOS asks whether
   Compass may use the item; the page says so first.
 - Windows: `v10` + 12-byte nonce + AES-256-GCM (`arc::ChromiumWindowsCipher`,
   as for Arc on Windows); the key is Local State's

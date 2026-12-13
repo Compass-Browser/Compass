@@ -21,6 +21,8 @@ std::u16string BrowserName(Browser browser) {
       return u"Brave";
     case Browser::kVivaldi:
       return u"Vivaldi";
+    case Browser::kHelium:
+      return u"Helium";
     case Browser::kDia:
       return u"Dia";
     case Browser::kArdia:
@@ -50,6 +52,8 @@ std::string_view BrowserKey(Browser browser) {
       return "brave";
     case Browser::kVivaldi:
       return "vivaldi";
+    case Browser::kHelium:
+      return "helium";
     case Browser::kDia:
       return "dia";
     case Browser::kArdia:
@@ -89,6 +93,7 @@ bool IsChromiumBased(Browser browser) {
     case Browser::kEdge:
     case Browser::kBrave:
     case Browser::kVivaldi:
+    case Browser::kHelium:
     case Browser::kDia:
     case Browser::kArdia:
     case Browser::kCra:
