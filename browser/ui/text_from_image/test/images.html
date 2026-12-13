@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- TextFromImageBrowserTest: an image of two lines of text at the top
+     left, and an empty one under it. PNG files, not a canvas: canvases draw
+     nothing in headless Windows tests. -->
+<body style="margin:0">
+<img id="text" src="text.png" width="600" height="200"><br>
+<img id="blank" src="blank.png" width="600" height="200">
+<script>
+window.menus = 0;
+document.addEventListener('contextmenu', () => window.menus++);
+</script>

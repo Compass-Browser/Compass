@@ -5,6 +5,8 @@
 #include <string>
 
 #include <algorithm>
+#include "base/files/file_path.h"
+#include "base/path_service.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
@@ -33,39 +35,28 @@
 namespace compass::text_from_image {
 namespace {
 
-// An image of two lines of text, drawn by the page on a canvas, at the top
-// left; and an empty one under it.
-constexpr char kPage[] = R"(data:text/html,
-<body style="margin:0">
-<img id="text" width="600" height="200"><br>
-<img id="blank" width="600" height="200">
-<script>
-function draw(id, lines) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 600;
-  canvas.height = 200;
-  const c = canvas.getContext('2d');
-  c.fillStyle = 'white';
-  c.fillRect(0, 0, 600, 200);
-  c.fillStyle = 'black';
-  c.font = '48px sans-serif';
-  lines.forEach((line, i) => c.fillText(line, 20, 70 + i * 70));
-  document.getElementById(id).src = canvas.toDataURL();
-}
-draw('text', ['Compass reads', 'this image']);
-draw('blank', []);
-window.menus = 0;
-document.addEventListener('contextmenu', () => window.menus++);
-</script>)";
-
+// text_from_image/test/images.html: an image of two lines of text at the
+// top left, and an empty one under it.
 class TextFromImageBrowserTest : public InProcessBrowserTest {
+ public:
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    base::FilePath root;
+    ASSERT_TRUE(base::PathService::Get(base::DIR_SRC_TEST_DATA_ROOT, &root));
+    embedded_test_server()->ServeFilesFromDirectory(
+        root.AppendASCII("compass").AppendASCII("browser").AppendASCII("ui")
+            .AppendASCII("text_from_image").AppendASCII("test"));
+    ASSERT_TRUE(embedded_test_server()->Start());
+  }
+
  protected:
   content::WebContents* contents() {
     return browser()->tab_strip_model()->GetActiveWebContents();
   }
 
   void Load() {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kPage)));
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(
+        browser(), embedded_test_server()->GetURL("/images.html")));
     ASSERT_TRUE(content::EvalJs(contents(), R"(
         Promise.all([...document.images].map(i => i.decode())).then(() => true)
     )").ExtractBool());

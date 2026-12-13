@@ -574,7 +574,10 @@ source_set("ui") {
       "views/frame/window_frame_win.cc",
     ]
     libs = [ "dwmapi.lib" ]
-    deps += [ "//services/shape_detection/public/mojom" ]
+    deps += [
+      "//services/shape_detection:lib",
+      "//services/shape_detection/public/mojom",
+    ]
   } else {
     sources += [
       "arc_import/arc_importer_other.cc",
@@ -760,6 +763,9 @@ source_set("browser_tests") {
   data = [
     "//compass/plugins/",
     "//compass/common/reader/",
+
+    # Copy Text from Image's page and images.
+    "//compass/browser/ui/text_from_image/test/",
   ]
   deps = [
     ":ui",

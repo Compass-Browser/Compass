@@ -9,21 +9,24 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
-#include "content/public/browser/shape_detection_service.h"
+#include "base/task/single_thread_task_runner.h"
+#include "base/task/thread_pool.h"
 #include "mojo/public/cpp/bindings/remote.h"
-#include "services/shape_detection/public/mojom/shape_detection_service.mojom.h"
 #include "services/shape_detection/public/mojom/textdetection.mojom.h"
+#include "services/shape_detection/text_detection_impl.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 
 namespace compass::text_from_image {
 
 namespace {
 
-// One recognition through upstream's shape detection service, which runs
-// Windows.Media.Ocr in a sandboxed utility process
-// (services/shape_detection/text_detection_impl_win.cc; patched to read the
-// user's languages). Deletes itself once it answers or the service closes
-// the pipe: it does at once when Windows has no recognizer for any of the
+// One recognition with upstream's Windows.Media.Ocr implementation of the
+// Text Detection API (services/shape_detection/text_detection_impl_win.cc;
+// patched to read the user's languages), bound on a COM task runner in the
+// browser process. Not through the shape detection service: in its utility
+// sandbox Windows makes no recognizer, for any language (tried on Windows 11
+// with Italian's installed). Deletes itself once it answers or the pipe
+// closes, as it does at once when Windows has no recognizer for any of the
 // user's languages, nor for English.
 class Recognition {
  public:
@@ -34,8 +37,11 @@ class Recognition {
   ~Recognition() = default;
 
   void Start(const SkBitmap& bitmap) {
-    content::GetShapeDetectionService()->BindTextDetection(
-        detection_.BindNewPipeAndPassReceiver());
+    base::ThreadPool::CreateCOMSTATaskRunner(
+        {base::MayBlock(), base::TaskPriority::USER_VISIBLE})
+        ->PostTask(FROM_HERE,
+                   base::BindOnce(&shape_detection::TextDetectionImpl::Create,
+                                  detection_.BindNewPipeAndPassReceiver()));
     detection_.set_disconnect_handler(
         base::BindOnce(&Recognition::Finish, base::Unretained(this),
                        std::nullopt));

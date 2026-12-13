@@ -38,21 +38,36 @@ the clipboard, in any language, read on the device.
     on a pool thread in the browser process (`text_recognizer_mac.mm`).
     Upstream's Text Detection service on macOS only finds text rectangles
     (`CIDetector`), without the text.
-  - **Windows**: upstream's shape detection service, which runs
-    Windows.Media.Ocr in a sandboxed utility process
-    (`content::GetShapeDetectionService()`, `text_recognizer_win.cc`).
-    Upstream reads English only; Compass first tries the user's languages
-    (`OcrEngine::TryCreateFromUserProfileLanguages()`), then English
-    (`patches/services-shape_detection-text_detection_impl_win.cc.patch`).
-    This applies to the web's `TextDetector` in workers too; in pages,
-    upstream binds it to the ScreenAI engine instead. With no recognizer for
-    any of those languages the service closes the pipe: "Couldn’t read".
+  - **Windows**: upstream's Windows.Media.Ocr implementation of the Text
+    Detection API (`TextDetectionImplWin`), bound in the browser process on a
+    COM task runner (`text_recognizer_win.cc`). Not through the shape
+    detection service (`content::GetShapeDetectionService()`): in its
+    utility sandbox Windows makes no recognizer for any language (win1,
+    Windows 11 with Italian's installed, 2026-12-13), so every image was
+    "Couldn’t read". Upstream reads English only; Compass first tries the
+    user's languages (`OcrEngine::TryCreateFromUserProfileLanguages()`),
+    then English
+    (`patches/services-shape_detection-text_detection_impl_win.cc.patch`),
+    which the web's `TextDetector` in workers gets too (in pages upstream
+    binds it to the ScreenAI engine instead). With no recognizer for any of
+    those languages the pipe closes: "Couldn’t read".
   - **Linux**: no item. There's no system text recognition, and upstream's
     ScreenAI library is a closed Google component Compass doesn't fetch.
 - The toasts are Compass's (`ToastId::kCompassTextFromImageCopied`,
   `kCompassNoTextInImage`, `kCompassTextFromImageFailed`, registered in
   `views/toast_look/compass_toasts.cc`), shown in the tab's window if it's
   still the tab shown.
+
+## Tests
+
+`TextFromImageBrowserTest` (`text_from_image/text_from_image_browsertest.cc`,
+with `text_from_image/test/`: a page with a PNG of two lines of text and a
+blank one; not a canvas, which draws nothing in headless Windows tests):
+the text is copied and the toast shows; a blank image says so and leaves
+the clipboard alone; on Linux, no item. A real right-click first, so the
+renderer knows the image, then upstream's `TestRenderViewContextMenu`: in
+headless macOS no menu shows. Passed on macOS (Vision) and Windows 11
+(win1, Italian's recognizer), 2026-12-13.
 
 ## Not done
 
