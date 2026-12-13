@@ -1,0 +1,11 @@
+Translate pages on your iPhone and iPad: on a page in a language you don't read, a button in the address bar translates it, with Compass's own models (58 languages, on your device) or Apple's Translation.
+
+• A short welcome on a new install: default browser, your first space, sync, ad blocking and AI. Every step can be skipped.
+• On iPhone, a sidebar button in the bar opens your tabs, favorites and Easels. Settings › Sidebar Button hides it.
+• Tree-style tabs: links you open in the background from a Today tab go under it, and move, close and come back with it.
+• Copy Text from Image: long-press an image that's a link to copy its text, read on your device.
+• Easels: rotate images and captures, and Copy Image puts the picture on the clipboard.
+• After an update, a card in the sidebar says what's new.
+• ⌘D pins or unpins the tab with a hardware keyboard.
+• In the Chrome Web Store, the store's button says Add to Compass on iPad too.
+• Older extensions that need an always-running background now start, and a crash in the background during sync is fixed.

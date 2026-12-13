@@ -1,0 +1,11 @@
+Traduci le pagine su iPhone e iPad: su una pagina in una lingua che non leggi, un pulsante nella barra degli indirizzi la traduce, con i modelli di Compass (58 lingue, sul dispositivo) o con Traduzione di Apple.
+
+• Un breve benvenuto alla prima installazione: browser predefinito, il tuo primo spazio, sincronizzazione, blocco annunci e AI. Ogni passaggio si può saltare.
+• Su iPhone, un pulsante della barra laterale nella barra apre schede, preferiti ed Easel. Impostazioni › Pulsante della barra laterale lo toglie.
+• Schede ad albero: i link che apri in background da una scheda di Oggi finiscono sotto di essa, e si spostano, si chiudono e tornano insieme a lei.
+• Copia testo dall’immagine: tieni premuta un’immagine che è un link per copiarne il testo, letto sul dispositivo.
+• Easel: ruota immagini e acquisizioni, e Copia immagine mette l’immagine negli appunti.
+• Dopo un aggiornamento, un riquadro nella barra laterale mostra le novità.
+• ⌘D fissa la scheda o la toglie dalle fissate con una tastiera fisica.
+• Nel Chrome Web Store, il pulsante del negozio dice Aggiungi a Compass anche su iPad.
+• Le estensioni più vecchie che chiedono un background sempre attivo ora si avviano, e un arresto anomalo in background durante la sincronizzazione è risolto.
