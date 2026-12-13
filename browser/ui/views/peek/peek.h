@@ -76,6 +76,18 @@ class Peek : public content::WebContentsDelegate,
   void Close();
   // Moves the page into the window as the active tab: a new Today entry.
   void OpenAsEntry();
+  // Moves the page into the window as OpenAsEntry() does, side by side with
+  // the tab it was peeked from (a split), when the two can split.
+  void OpenInSplit();
+  // The page's history, from the buttons beside the card.
+  void GoBack();
+  void GoForward();
+  // Copies the page's link, as Copy URL does (without tracking parameters,
+  // with its toast).
+  void CopyLink();
+  // The buttons' state for testing: Back and Forward enabled.
+  bool CanGoBackForTesting() const;
+  bool CanGoForwardForTesting() const;
 
   // False once closing starts.
   bool IsShowing() const { return widget_ && !closing_; }

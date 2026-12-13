@@ -13,6 +13,18 @@
   <message name="IDS_COMPASS_PEEK_OPEN_AS_TAB" desc="Tooltip of the button that turns a peek (a link previewed over the page) into a tab, on Windows and Linux; Ctrl+O is its shortcut.">
     Open as Tab (Ctrl+O)
   </message>
+  <message name="IDS_COMPASS_PEEK_OPEN_IN_SPLIT" desc="Tooltip of the button that turns a peek (a link previewed over the page) into a tab shown side by side with the tab it was opened from, in split view.">
+    Open in Split View
+  </message>
+  <message name="IDS_COMPASS_PEEK_BACK" desc="Tooltip of the button that goes back in a peek's history (a link previewed over the page).">
+    Back
+  </message>
+  <message name="IDS_COMPASS_PEEK_FORWARD" desc="Tooltip of the button that goes forward in a peek's history (a link previewed over the page).">
+    Forward
+  </message>
+  <message name="IDS_COMPASS_PEEK_COPY_LINK" desc="Tooltip of the button that copies the link of the page shown in a peek (a link previewed over the page).">
+    Copy Link
+  </message>
 
   <!-- Settings window -->
   <message name="IDS_COMPASS_SETTINGS_WINDOW_TITLE" desc="Title of Compass&#x27;s settings window.">

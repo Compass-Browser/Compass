@@ -18,7 +18,9 @@ left behind; keep it and it becomes a Today entry without reloading.
   background tab (with the opener's link folder), Cmd+Shift+click a
   foreground tab.
 - The page shows in a rounded card over the content area, which dims. The
-  close (×) and open buttons sit beside the card's top trailing corner; the
+  close (×), open, split view, back, forward and copy link buttons sit in
+  a column beside the card's top trailing corner (the last four as Arc's,
+  issue #32); the
   page's title and host (or only its host until it has a title) sit in a
   pill above its leading corner, the full URL as its tooltip.
 - **Close:** Esc (after the page, which may use it), Cmd+W, the ×, a click
@@ -29,6 +31,13 @@ left behind; keep it and it becomes a Today entry without reloading.
 - **Keep:** Cmd+O or the open button: the same WebContents becomes the
   active tab, so a new Today entry (the strip's bridge adopts it as any new
   tab), with its history, scroll position and form state.
+- **Keep in split view:** the split view button keeps it the same way, then
+  splits its entry with the one the window showed under the card
+  (`Peek::OpenInSplit()`, `SpaceModel::Split()`), when the two can split.
+- **Back and Forward** go through the page's history in the card, each
+  dimmed where there's nowhere to go. **Copy link** copies its link as Copy
+  URL does (`chrome::CopyURL()`: without tracking parameters, with its
+  toast), and Peek stays.
 - Inside the card, links load in the card; links that open a new tab or
   window (`target=_blank`, `window.open()`, Cmd+click) open in the window as
   from the tab, and the new tab showing closes Peek. Option+click in the

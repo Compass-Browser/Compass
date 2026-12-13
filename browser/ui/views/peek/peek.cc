@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <utility>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
@@ -27,9 +28,12 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
+#include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -210,8 +214,18 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
   METADATA_HEADER(PeekView, views::View)
 
  public:
-  PeekView(base::RepeatingClosure close, base::RepeatingClosure open_as_entry)
-      : views::AnimationDelegateViews(this), close_(std::move(close)) {
+  // What the buttons beside the card run.
+  struct Actions {
+    base::RepeatingClosure close;
+    base::RepeatingClosure open_as_entry;
+    base::RepeatingClosure open_in_split;
+    base::RepeatingClosure back;
+    base::RepeatingClosure forward;
+    base::RepeatingClosure copy_link;
+  };
+
+  explicit PeekView(Actions actions)
+      : views::AnimationDelegateViews(this), close_(actions.close) {
     SetPaintToLayer();
     layer()->SetFillsBoundsOpaquely(false);
 
@@ -245,14 +259,34 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
     close_button_ =
         AddButton(close_, vector_icons::kCloseIcon,
                   l10n_util::GetStringUTF16(IDS_COMPASS_PEEK_CLOSE));
-    open_button_ = AddButton(std::move(open_as_entry), kOpenInFullIcon,
-                             l10n_util::GetStringUTF16(
+    buttons_.push_back(close_button_);
+    buttons_.push_back(AddButton(std::move(actions.open_as_entry),
+                                 kOpenInFullIcon,
+                                 l10n_util::GetStringUTF16(
 #if BUILDFLAG(IS_MAC)
-                                 IDS_COMPASS_PEEK_OPEN_AS_TAB_MAC
+                                     IDS_COMPASS_PEEK_OPEN_AS_TAB_MAC
 #else
-                                 IDS_COMPASS_PEEK_OPEN_AS_TAB
+                                     IDS_COMPASS_PEEK_OPEN_AS_TAB
 #endif
-                                 ));
+                                     )));
+    // Arc's Peek's too (issue #32): split view with the tab underneath,
+    // the page's history, its link.
+    buttons_.push_back(AddButton(
+        std::move(actions.open_in_split), kSplitSceneIcon,
+        l10n_util::GetStringUTF16(IDS_COMPASS_PEEK_OPEN_IN_SPLIT)));
+    back_button_ =
+        AddButton(std::move(actions.back), vector_icons::kArrowBackIcon,
+                  l10n_util::GetStringUTF16(IDS_COMPASS_PEEK_BACK));
+    buttons_.push_back(back_button_);
+    forward_button_ =
+        AddButton(std::move(actions.forward), vector_icons::kArrowForwardIcon,
+                  l10n_util::GetStringUTF16(IDS_COMPASS_PEEK_FORWARD));
+    buttons_.push_back(forward_button_);
+    buttons_.push_back(
+        AddButton(std::move(actions.copy_link), vector_icons::kLinkIcon,
+                  l10n_util::GetStringUTF16(IDS_COMPASS_PEEK_COPY_LINK)));
+    back_button_->SetEnabled(false);
+    forward_button_->SetEnabled(false);
   }
   PeekView(const PeekView&) = delete;
   PeekView& operator=(const PeekView&) = delete;
@@ -267,8 +301,19 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
     return std::u16string(host_label_->GetText());
   }
 
+  // Back and Forward, enabled where |contents| can go.
+  void UpdateNavigation(content::WebContents* contents) {
+    back_button_->SetEnabled(contents->GetController().CanGoBack());
+    forward_button_->SetEnabled(contents->GetController().CanGoForward());
+  }
+  bool can_go_back_for_testing() const { return back_button_->GetEnabled(); }
+  bool can_go_forward_for_testing() const {
+    return forward_button_->GetEnabled();
+  }
+
   // Shows |contents|'s title and host above the card.
   void UpdateTitle(content::WebContents* contents) {
+    UpdateNavigation(contents);
     const GURL& url = contents->GetVisibleURL();
     std::u16string host = base::UTF8ToUTF16(url.host());
     if (base::StartsWith(host, u"www.")) {
@@ -353,7 +398,7 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
     title_->SetBounds(card.x(), card.y() - kButtonSpacing - kButtonSize,
                       title_width, kButtonSize);
     int y = card.y();
-    for (views::View* button : {close_button_.get(), open_button_.get()}) {
+    for (views::View* button : buttons_) {
       button->SetBounds(card.right() + kButtonSpacing, y, kButtonSize,
                         kButtonSize);
       y += kButtonSize + kButtonSpacing;
@@ -418,7 +463,10 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
   raw_ptr<views::View> card_ = nullptr;
   raw_ptr<views::WebView> web_view_ = nullptr;
   raw_ptr<views::ImageButton> close_button_ = nullptr;
-  raw_ptr<views::ImageButton> open_button_ = nullptr;
+  raw_ptr<views::ImageButton> back_button_ = nullptr;
+  raw_ptr<views::ImageButton> forward_button_ = nullptr;
+  // Beside the card, top to bottom.
+  std::vector<raw_ptr<views::View>> buttons_;
 };
 
 BEGIN_METADATA(PeekView)
@@ -536,11 +584,18 @@ void Peek::Show() {
     return;
   }
 
-  auto view = std::make_unique<PeekView>(
-      base::BindRepeating(&Peek::PostAction, weak_factory_.GetWeakPtr(),
-                          &Peek::Close),
-      base::BindRepeating(&Peek::PostAction, weak_factory_.GetWeakPtr(),
-                          &Peek::OpenAsEntry));
+  auto action = [&](void (Peek::*method)()) {
+    return base::BindRepeating(&Peek::PostAction, weak_factory_.GetWeakPtr(),
+                               method);
+  };
+  auto view = std::make_unique<PeekView>(PeekView::Actions{
+      .close = action(&Peek::Close),
+      .open_as_entry = action(&Peek::OpenAsEntry),
+      .open_in_split = action(&Peek::OpenInSplit),
+      .back = action(&Peek::GoBack),
+      .forward = action(&Peek::GoForward),
+      .copy_link = action(&Peek::CopyLink),
+  });
   widget_delegate_ = std::make_unique<views::WidgetDelegate>();
   PeekView* peek_view = widget_delegate_->SetContentsView(std::move(view));
 
@@ -619,6 +674,62 @@ void Peek::OpenAsEntry() {
   browser_->GetTabStripModel()->AddWebContents(
       std::move(contents), TabStripModel::kNoTab, ui::PAGE_TRANSITION_LINK,
       AddTabTypes::ADD_ACTIVE);
+}
+
+void Peek::OpenInSplit() {
+  if (!contents_ || closing_) {
+    return;
+  }
+  WindowFeatures* features = WindowFeatures::From(browser_);
+  tabs::TabInterface* under = browser_->GetActiveTabInterface();
+  content::WebContents* page = contents_.get();
+  OpenAsEntry();
+  if (!features || !under) {
+    return;
+  }
+  // The page's new entry beside the entry the window showed under the card
+  // (or its pane).
+  TabStripBridge& bridge = features->tab_strip_bridge();
+  SpaceModel& space = features->space_model();
+  SidebarNode* shown = bridge.GetShownNode(under);
+  tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(page);
+  SidebarNode* node = tab ? bridge.GetNode(tab) : nullptr;
+  if (!shown || !node || shown == node || !space.Contains(shown) ||
+      !space.Contains(node) || !space.CanSplit(shown, node)) {
+    return;
+  }
+  space.Split(shown, node);
+  // Brings the other pane: the bridge splits the window.
+  if (tabs::TabInterface* opened = bridge.OpenNode(node)) {
+    TabStripModel* strip = browser_->GetTabStripModel();
+    strip->ActivateTabAt(strip->GetIndexOfTab(opened));
+  }
+}
+
+void Peek::GoBack() {
+  if (contents_ && !closing_ && contents_->GetController().CanGoBack()) {
+    contents_->GetController().GoBack();
+  }
+}
+
+void Peek::GoForward() {
+  if (contents_ && !closing_ && contents_->GetController().CanGoForward()) {
+    contents_->GetController().GoForward();
+  }
+}
+
+void Peek::CopyLink() {
+  if (contents_ && !closing_) {
+    chrome::CopyURL(browser_, contents_.get());
+  }
+}
+
+bool Peek::CanGoBackForTesting() const {
+  return peek_view_ && peek_view_->can_go_back_for_testing();
+}
+
+bool Peek::CanGoForwardForTesting() const {
+  return peek_view_ && peek_view_->can_go_forward_for_testing();
 }
 
 void Peek::PostAction(void (Peek::*action)()) {
@@ -913,10 +1024,15 @@ void Peek::OnViewIsDeleting(views::View* observed_view) {
 
 void Peek::NavigationStateChanged(content::WebContents* source,
                                   content::InvalidateTypes changed_flags) {
-  if (peek_view_ && source == contents_.get() &&
-      (changed_flags &
-       (content::INVALIDATE_TYPE_URL | content::INVALIDATE_TYPE_TITLE))) {
-    peek_view_->UpdateTitle(source);
+  if (peek_view_ && source == contents_.get()) {
+    if (changed_flags &
+        (content::INVALIDATE_TYPE_URL | content::INVALIDATE_TYPE_TITLE)) {
+      peek_view_->UpdateTitle(source);
+    } else {
+      // Back and Forward follow the history (a load's end, a same-page
+      // navigation).
+      peek_view_->UpdateNavigation(source);
+    }
   }
 }
 
