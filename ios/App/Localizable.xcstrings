@@ -2726,6 +2726,17 @@
         }
       }
     },
+    "Copy Text from Image" : {
+      "comment" : "Image context menu: read the text in the image (on the device) and copy it.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia testo dall’immagine"
+          }
+        }
+      }
+    },
     "Copy URL" : {
       "localizations" : {
         "it" : {
@@ -2807,6 +2818,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile mostrare l’estensione. Riprova."
+          }
+        }
+      }
+    },
+    "Couldn’t read the text in the image" : {
+      "comment" : "Toast when the text in an image couldn't be read.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere il testo dell’immagine"
           }
         }
       }
@@ -5848,6 +5870,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo codice non esiste su questo server, oppure è scaduto."
+          }
+        }
+      }
+    },
+    "No text found in the image" : {
+      "comment" : "Toast when the user asked to copy the text in an image and none was found.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun testo trovato nell’immagine"
           }
         }
       }
@@ -9030,6 +9063,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testo"
+          }
+        }
+      }
+    },
+    "Text copied" : {
+      "comment" : "Toast after the text read in an image was copied.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testo copiato"
           }
         }
       }

@@ -221,6 +221,8 @@ final class TabManager: NSObject {
       configuration.userContentController.addUserScript(AutoPiP.script)
       // Claude's read_console (ClaudeTools.swift).
       configuration.userContentController.addUserScript(ConsoleCapture.script)
+      // Copy Text from Image: where the page was last touched.
+      configuration.userContentController.addUserScript(TextFromImage.script)
       // Claude's developer tools, while on (never in Incognito, which
       // Claude can't use).
       if !incognito { DevToolsNetwork.shared.addCapture(to: configuration.userContentController) }
@@ -599,7 +601,8 @@ extension TabManager: WKNavigationDelegate, WKUIDelegate {
   }
 
   /// A long press on the page: the system's items, then the extensions'
-  /// context menu items (chrome.contextMenus) for that spot. On a web link,
+  /// context menu items (chrome.contextMenus) for that spot; on an image,
+  /// Copy Text from Image (TextFromImage) first. On a web link,
   /// the preview is the page itself, loading in a web view of the tab's
   /// profile: tapping it (or Peek) shows that same page in Peek's card.
   ///
@@ -614,57 +617,74 @@ extension TabManager: WKNavigationDelegate, WKUIDelegate {
     _ webView: WKWebView, contextMenuConfigurationForElement elementInfo: WKContextMenuElementInfo,
     completionHandler: @escaping @MainActor (UIContextMenuConfiguration?) -> Void
   ) {
-    let configuration = { () -> UIContextMenuConfiguration? in
-      guard let id = live.first(where: { $0.value === webView })?.key else { return nil }
-      let items = extensions?.menuItems(forTab: id) ?? []
-      let link = elementInfo.linkURL.flatMap { Self.isWeb($0) ? $0 : nil }
-      let node = store.node(id: id)
-      let peeks = link != nil && onPeek != nil && node != nil
-      let acts = link != nil && onLinkAction != nil && node != nil
-      // An incognito tab's links stay incognito: no Open in Incognito (it
-      // is already), and no little window or Pin, which would put them in a
-      // normal space.
-      let incognito = node.map(store.isIncognito) ?? false
-      guard peeks || acts || !items.isEmpty else { return nil }
-      let size = webView.bounds.size
-      let preview: UIContextMenuContentPreviewProvider? =
-        peeks ? { [weak self] in link.flatMap { self?.peekPreview($0, from: id, size: size) } } : nil
-      return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] suggested in
-        // Peek and the link's places first, then the system's items (Open
-        // Link, Copy Link, Share…), then the extensions'.
-        var ours: [UIMenuElement] = []
-        if peeks, let link {
+    // Whether the press was on an image asks the page first.
+    TextFromImage.imageRect(in: webView) { [weak self] imageRect in
+      completionHandler(
+        self?.contextMenuConfiguration(webView, elementInfo: elementInfo, imageRect: imageRect))
+    }
+  }
+
+  private func contextMenuConfiguration(
+    _ webView: WKWebView, elementInfo: WKContextMenuElementInfo, imageRect: CGRect?
+  ) -> UIContextMenuConfiguration? {
+    guard let id = live.first(where: { $0.value === webView })?.key else { return nil }
+    let items = extensions?.menuItems(forTab: id) ?? []
+    let link = elementInfo.linkURL.flatMap { Self.isWeb($0) ? $0 : nil }
+    let node = store.node(id: id)
+    let peeks = link != nil && onPeek != nil && node != nil
+    let acts = link != nil && onLinkAction != nil && node != nil
+    // An incognito tab's links stay incognito: no Open in Incognito (it
+    // is already), and no little window or Pin, which would put them in a
+    // normal space.
+    let incognito = node.map(store.isIncognito) ?? false
+    guard peeks || acts || imageRect != nil || !items.isEmpty else { return nil }
+    let size = webView.bounds.size
+    let preview: UIContextMenuContentPreviewProvider? =
+      peeks ? { [weak self] in link.flatMap { self?.peekPreview($0, from: id, size: size) } } : nil
+    return UIContextMenuConfiguration(identifier: nil, previewProvider: preview) { [weak self] suggested in
+      // Peek and the link's places first, then the system's items (Open
+      // Link, Copy Link, Share…), then the extensions'.
+      var ours: [UIMenuElement] = []
+      if peeks, let link {
+        ours.append(
+          UIAction(title: String(localized: "Peek", comment: "Link context menu: look at the link in a card (Peek is a feature name)."), image: UIImage(systemName: "eye")) { [weak self] _ in
+            self?.peek(link, from: id)
+          })
+      }
+      if acts, let link {
+        var actions: [(String, String, LinkAction)] = [
+          (String(localized: "Open in New Tab", comment: "Link context menu."), "plus.square.on.square", .newTab),
+          (String(localized: "Open in Background", comment: "Link context menu: open in a new tab without showing it."), "square.on.square.dashed", .background),
+        ]
+        if !incognito {
+          actions += [
+            (String(localized: "Open in Incognito", comment: "Link context menu."), "eyeglasses", .incognito),
+            (String(localized: "Open in Little Window", comment: "Link context menu: open in a small floating window."), "macwindow", .littleWindow),
+            (String(localized: "Pin", comment: "Link context menu: add the link to the space's Pinned."), "pin", .pin),
+          ]
+        }
+        for (title, symbol, action) in actions {
           ours.append(
-            UIAction(title: String(localized: "Peek", comment: "Link context menu: look at the link in a card (Peek is a feature name)."), image: UIImage(systemName: "eye")) { [weak self] _ in
-              self?.peek(link, from: id)
+            UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in
+              self?.onLinkAction?(action, link, id)
             })
         }
-        if acts, let link {
-          var actions: [(String, String, LinkAction)] = [
-            (String(localized: "Open in New Tab", comment: "Link context menu."), "plus.square.on.square", .newTab),
-            (String(localized: "Open in Background", comment: "Link context menu: open in a new tab without showing it."), "square.on.square.dashed", .background),
-          ]
-          if !incognito {
-            actions += [
-              (String(localized: "Open in Incognito", comment: "Link context menu."), "eyeglasses", .incognito),
-              (String(localized: "Open in Little Window", comment: "Link context menu: open in a small floating window."), "macwindow", .littleWindow),
-              (String(localized: "Pin", comment: "Link context menu: add the link to the space's Pinned."), "pin", .pin),
-            ]
-          }
-          for (title, symbol, action) in actions {
-            ours.append(
-              UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in
-                self?.onLinkAction?(action, link, id)
-              })
-          }
-        }
-        var children = suggested
-        if !ours.isEmpty { children.insert(UIMenu(options: .displayInline, children: ours), at: 0) }
-        if !items.isEmpty { children.append(UIMenu(options: .displayInline, children: items)) }
-        return UIMenu(children: children)
       }
-    }()
-    completionHandler(configuration)
+      if let imageRect {
+        ours.append(
+          UIAction(
+            title: String(localized: "Copy Text from Image", comment: "Image context menu: read the text in the image (on the device) and copy it."),
+            image: UIImage(systemName: "text.viewfinder")
+          ) { [weak self, weak webView] _ in
+            guard let webView else { return }
+            TextFromImage.copyText(in: webView, rect: imageRect) { self?.onMessage?($0, id) }
+          })
+      }
+      var children = suggested
+      if !ours.isEmpty { children.insert(UIMenu(options: .displayInline, children: ours), at: 0) }
+      if !items.isEmpty { children.append(UIMenu(options: .displayInline, children: items)) }
+      return UIMenu(children: children)
+    }
   }
 
   /// The preview was tapped: its page goes on to Peek's card, as it is.

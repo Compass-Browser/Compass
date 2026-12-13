@@ -1,6 +1,6 @@
 # Copy Text from Image
 
-Status: macOS and Windows. Based on Chromium 159.0.8154.34.
+Status: macOS, Windows and iOS (linked images). Based on Chromium 159.0.8154.34.
 
 ## Goal
 
@@ -58,6 +58,34 @@ the clipboard, in any language, read on the device.
   `views/toast_look/compass_toasts.cc`), shown in the tab's window if it's
   still the tab shown.
 
+## iOS
+
+- A long press on an image **in a link** has **Copy Text from Image**
+  (SF Symbol `text.viewfinder`) with the link's items (Peek, Open in…),
+  then the toast as on the desktop (`onMessage`).
+- **Only linked images.** WebKit asks the app's `WKUIDelegate`
+  (`webView(_:contextMenuConfigurationForElement:completionHandler:)`)
+  for a link's menu only: an image without a link gets WebKit's own menu
+  (Share, Save to Photos, Copy, Copy Subject, Look Up), which the app
+  can't add to (checked in the iOS 27.2 simulator: the delegate isn't
+  called). On a device, iOS's own Live Text may select text in such images;
+  not checked yet.
+- **Which image:** `WKContextMenuElementInfo` names the link, not the
+  image. `TextFromImage.script` (`App/Model/TextFromImage.swift`), in its
+  own content world in every tab's main frame, notes the last touch's
+  point; the menu asks it for the image there (an `img`, `canvas` or `svg`
+  touched in the last 5 s, at least 16 CSS pixels a side), and gets its
+  rect in the visible viewport, which becomes the web view's points.
+- **Reading it:** a `WKSnapshotConfiguration` snapshot of that rect (what
+  shows, whatever the image's origin) goes to `ImageText.recognize()`
+  (CompassKit's `CompassOnDevice`): Vision's `VNRecognizeTextRequest`, as
+  on macOS. The text goes to `UIPasteboard.general`.
+- **Tests:** `ImageTextTests` (CompassKit, `swift test`: two lines read in
+  order, none from a blank image); `TextFromImageTests` (UI, the iOS
+  simulator, `ios/UITests/Fixtures/text_from_image/` served on port 8768:
+  the item on a linked image, the toast, and the text pasted into the
+  page; a blank image's toast).
+
 ## Tests
 
 `TextFromImageBrowserTest` (`text_from_image/text_from_image_browsertest.cc`,
@@ -71,6 +99,7 @@ headless macOS no menu shows. Passed on macOS (Vision) and Windows 11
 
 ## Not done
 
+- iOS: images without a link (above).
 - Android (the suggestion's other platform): its context menu is Java, and
   there's no system text recognition without Google Play services' ML Kit.
 - Linux.
