@@ -15,13 +15,13 @@ Compass Browser
 ## Subtitle (30 characters at most)
 
 ```
-Spaces, private sync, Claude
+Spaces, private sync and AI
 ```
 
 ## Promotional text (170 characters at most; changes without a review)
 
 ```
-Spaces keep work, home and projects apart. Sync with your Mac, PC and Android, end-to-end encrypted and without an account. Ask Claude about any page.
+Spaces keep work, home and projects apart. Sync with your Mac, PC and Android, end-to-end encrypted and without an account. Ask AI about any page.
 ```
 
 ## Description (4000 characters at most)
@@ -38,6 +38,7 @@ SPACES
 MADE FOR IPHONE AND IPAD
 • Search, open tabs and run commands from one bar.
 • Peek at a link without leaving the page, read articles in Reader, and keep a video playing picture-in-picture.
+• Translate pages into 58 languages on your device, or with Apple's Translation.
 • On iPad: the sidebar beside the page, several windows, split view and Stage Manager.
 • Widgets, Spotlight, Shortcuts, a Focus filter and a Share extension.
 
@@ -47,10 +48,10 @@ SYNC THAT ONLY YOU CAN READ
 • No account: pair a device with a code or a QR code shown by Compass on another device, or with your recovery code.
 • Send a tab to your other devices.
 
-CLAUDE, WITH YOUR OWN KEY
-• Ask Claude about the page you're reading, have it find, click and fill in things, or work across your tabs.
-• Claude names your folders, tidies Today and shortens long tab titles, if you turn that on.
-• Claude uses your own Claude API key or endpoint. Your conversations go straight to it, not through us.
+AI, WITH YOUR OWN KEY
+• Ask AI about the page you're reading, have it find, click and fill in things, or work across your tabs.
+• AI names your folders, tidies Today and shortens long tab titles, if you turn that on, also with Apple Intelligence on your device.
+• Use your own key for Anthropic, OpenAI or Gemini, or your own endpoint. Your conversations go straight to the provider, not through us.
 
 THE REST OF A BROWSER
 • Extensions for the web: install Chrome and Firefox extensions such as 1Password, uBlock Origin Lite and Dark Reader.
@@ -65,7 +66,7 @@ No ads, no analytics, no tracking, and no account. What you browse stays on your
 ## Keywords (100 characters at most, comma-separated)
 
 ```
-browser,tabs,spaces,sidebar,arc,sync,private,claude,ai,extensions,web,folders,ipad,safari,chrome
+browser,tabs,spaces,sidebar,arc,sync,private,ai,translate,extensions,web,folders,ipad,safari,chrome
 ```
 
 ## URLs
@@ -90,7 +91,7 @@ The questionnaire's answers: every content item **None**, and
 From the privacy policy (website/privacy.html) and the Play data safety
 draft (android/play/data-safety.md), which follow the same rules: data
 end-to-end encrypted on the device isn't collected, pages the user browses
-are the open web, and Claude goes to the user's own key.
+are the open web, and AI goes to the user's own key.
 
 - **Data collection:** Yes, only **Identifiers → Device ID**: the sync
   chain's identifier, the device list entry (device name as iOS reports it,
@@ -110,7 +111,7 @@ are the open web, and Claude goes to the user's own key.
 Compass Browser is a web browser. No account is needed and nothing is required to try it: open the app and browse.
 
 - Sync is optional and has no accounts: devices pair with a code shown by Compass on another device. Data is end-to-end encrypted before it leaves the device.
-- Claude features are optional and use the user's own Anthropic API key (Settings > Claude); nothing is sent unless the user adds a key.
+- AI features are optional and use the user's own API key for Anthropic, OpenAI or Gemini (Settings > AI), or Apple Intelligence on the device; nothing is sent unless the user turns them on.
 - Web extensions (Settings > Extensions) run only in web content through WebKit's WKWebExtension API, as in other browsers on the App Store; they don't change the app's own code (guideline 2.5.2).
 - Copy Link removes tracking parameters using Firefox's public list, bundled in the app.
 ```
@@ -134,13 +135,13 @@ localization.
 ## Sottotitolo
 
 ```
-Spazi, sync privata e Claude
+Spazi, sync privata e AI
 ```
 
 ## Testo promozionale
 
 ```
-Gli spazi separano lavoro, casa e progetti. Sincronizza con Mac, PC e Android, cifrato end-to-end e senza account. Chiedi a Claude di qualsiasi pagina.
+Gli spazi separano lavoro, casa e progetti. Sincronizza con Mac, PC e Android, cifrato end-to-end e senza account. Chiedi all'AI di qualsiasi pagina.
 ```
 
 ## Descrizione
@@ -157,6 +158,7 @@ SPAZI
 PENSATO PER IPHONE E IPAD
 • Cerca, apri schede ed esegui comandi da un'unica barra.
 • Dai un'occhiata a un link senza lasciare la pagina, leggi gli articoli in Lettura e tieni un video in picture-in-picture.
+• Traduci le pagine in 58 lingue sul dispositivo, o con Traduzione di Apple.
 • Su iPad: la barra laterale accanto alla pagina, più finestre, Split View e Stage Manager.
 • Widget, Spotlight, Comandi, un filtro Full immersione e un'estensione di condivisione.
 
@@ -166,10 +168,10 @@ SINCRONIZZAZIONE CHE SOLO TU PUOI LEGGERE
 • Nessun account: associa un dispositivo con un codice o un codice QR mostrato da Compass su un altro dispositivo, oppure con il tuo codice di recupero.
 • Invia una scheda agli altri tuoi dispositivi.
 
-CLAUDE, CON LA TUA CHIAVE
-• Chiedi a Claude della pagina che stai leggendo, fagli trovare, cliccare e compilare, o lavorare tra le tue schede.
-• Claude dà un nome alle cartelle, riordina Oggi e accorcia i titoli lunghi delle schede, se lo attivi.
-• Claude usa la tua chiave o il tuo endpoint dell'API di Claude. Le conversazioni vanno direttamente lì, non passano da noi.
+AI, CON LA TUA CHIAVE
+• Chiedi all'AI della pagina che stai leggendo, falle trovare, cliccare e compilare, o lavorare tra le tue schede.
+• L'AI dà un nome alle cartelle, riordina Oggi e accorcia i titoli lunghi delle schede, se lo attivi, anche con Apple Intelligence sul dispositivo.
+• Usa la tua chiave di Anthropic, OpenAI o Gemini, o il tuo endpoint. Le conversazioni vanno direttamente al fornitore, non passano da noi.
 
 TUTTO IL RESTO DI UN BROWSER
 • Estensioni per il web: installa estensioni di Chrome e Firefox come 1Password, uBlock Origin Lite e Dark Reader.
@@ -184,5 +186,5 @@ Niente pubblicità, niente analisi, niente tracciamento e nessun account. Ciò c
 ## Parole chiave
 
 ```
-browser,schede,spazi,barra laterale,arc,sync,privacy,claude,ai,estensioni,web,cartelle,ipad,safari
+browser,schede,spazi,barra laterale,arc,sync,privacy,ai,traduttore,estensioni,cartelle,ipad,safari
 ```
