@@ -1,17 +1,18 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 381d236026e51b5239125a512d41186aebccdeb7..aebeaac4283679462ebdde4ec32bb8c73bfb4285 100644
+index 381d236026e51b5239125a512d41186aebccdeb7..f754ba87b942767c9a92bbc1ceca5ad824b481c1 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -4,6 +4,8 @@
+@@ -4,6 +4,9 @@
  
  #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
  
 +#include "compass/browser/ui/easels/easel_context_menu.h"
++#include "compass/browser/ui/text_from_image/text_from_image_menu.h"
 +
  #include <stddef.h>
  
  #include <algorithm>
-@@ -1350,6 +1352,9 @@ void RenderViewContextMenu::InitMenu() {
+@@ -1350,6 +1353,9 @@ void RenderViewContextMenu::InitMenu() {
                                        params_.selection_text.empty() &&
                                        !params_.is_editable;
      AppendPageItems();
@@ -21,29 +22,42 @@ index 381d236026e51b5239125a512d41186aebccdeb7..aebeaac4283679462ebdde4ec32bb8c7
    }
  
    if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_LINK)) {
-@@ -3529,6 +3534,9 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
+@@ -2394,6 +2400,9 @@ void RenderViewContextMenu::AppendImageItems() {
+                                   IDS_CONTENT_CONTEXT_COPYIMAGE);
+   menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_COPYIMAGELOCATION,
+                                   IDS_CONTENT_CONTEXT_COPYIMAGELOCATION);
++  // Compass: Copy Text from Image (docs/design/text-from-image.md).
++  compass::text_from_image::AppendImageContextMenuItems(
++      params_.has_image_contents, &menu_model_);
+ 
+   // Don't double-add for linked images, which also add the item.
+   if (params_.link_url.is_empty()) {
+@@ -3529,6 +3538,10 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
  // Menu delegate functions -----------------------------------------------------
  
  bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
-+  if (compass::easels::IsCompassContextMenuCommand(id)) {
++  if (compass::easels::IsCompassContextMenuCommand(id) ||
++      compass::text_from_image::IsImageContextMenuCommand(id)) {
 +    return true;
 +  }
  #if BUILDFLAG(IS_CHROMEOS)
    // Disable context menu in locked fullscreen mode to prevent users from
    // exiting this mode (the menu is not really disabled as the user can still
-@@ -3967,6 +3975,11 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
+@@ -3967,6 +3980,13 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
  }
  
  void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
 +  // Compass: before upstream's, which takes an unknown ID for a bug.
 +  if (compass::easels::ExecuteCompassContextMenuCommand(source_web_contents_,
-+                                                        id)) {
++                                                        id) ||
++      compass::text_from_image::ExecuteImageContextMenuCommand(
++          GetRenderFrameHost(), id)) {
 +    return;
 +  }
    RenderViewContextMenuBase::ExecuteCommand(id, event_flags);
    if (command_executed_) {
      return;
-@@ -5188,9 +5201,11 @@ void RenderViewContextMenu::ExecOpenCompose() {
+@@ -5188,9 +5208,11 @@ void RenderViewContextMenu::ExecOpenCompose() {
  #endif
  
  void RenderViewContextMenu::ExecOpenInReadAnything() {

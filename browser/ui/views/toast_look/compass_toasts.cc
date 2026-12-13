@@ -87,6 +87,23 @@ void RegisterCompassToasts(ToastRegistry* registry) {
           .Build());
   webkit::SetSiteMovedToWebKitCallback(
       base::BindRepeating(&ShowWebKitPlayerToast));
+
+  // Copy Text from Image (text_from_image/text_from_image.cc).
+  registry->RegisterToast(
+      ToastId::kCompassTextFromImageCopied,
+      ToastSpecification::Builder(vector_icons::kContentCopyIcon,
+                                  IDS_COMPASS_TEXT_FROM_IMAGE_COPIED)
+          .Build());
+  registry->RegisterToast(
+      ToastId::kCompassNoTextInImage,
+      ToastSpecification::Builder(vector_icons::kInfoIcon,
+                                  IDS_COMPASS_TEXT_FROM_IMAGE_NONE)
+          .Build());
+  registry->RegisterToast(
+      ToastId::kCompassTextFromImageFailed,
+      ToastSpecification::Builder(vector_icons::kInfoIcon,
+                                  IDS_COMPASS_TEXT_FROM_IMAGE_FAILED)
+          .Build());
 }
 
 }  // namespace compass::toasts

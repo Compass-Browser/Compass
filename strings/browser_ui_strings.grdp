@@ -216,6 +216,19 @@
   <message name="IDS_COMPASS_CONTEXT_MENU_CAPTURE_SCREENSHOT" desc="Page context menu item that lets the user pick a region of the page to save as a screenshot.">
     Capture Screenshot…
   </message>
+  <!-- Copy Text from Image (docs/design/text-from-image.md) -->
+  <message name="IDS_COMPASS_CONTEXT_MENU_COPY_TEXT_FROM_IMAGE" desc="Image context menu item: reads the text in the image (on the device) and copies it to the clipboard.">
+    Copy Text from Image
+  </message>
+  <message name="IDS_COMPASS_TEXT_FROM_IMAGE_COPIED" desc="Toast after the text read in an image was copied to the clipboard.">
+    Text copied
+  </message>
+  <message name="IDS_COMPASS_TEXT_FROM_IMAGE_NONE" desc="Toast when the user asked to copy the text in an image and no text was found in it.">
+    No text found in the image
+  </message>
+  <message name="IDS_COMPASS_TEXT_FROM_IMAGE_FAILED" desc="Toast when the text in an image couldn&#x27;t be read: the system&#x27;s text recognition failed or isn&#x27;t available (on Windows, no text recognition language is installed).">
+    Couldn’t read the text in the image
+  </message>
   <message name="IDS_COMPASS_CONTEXT_MENU_CAPTURE_TO_EASEL" desc="Page context menu item that lets the user pick a region of the page to add to an Easel (a board of captures, a Compass feature).">
     Capture to Easel…
   </message>

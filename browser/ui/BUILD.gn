@@ -153,6 +153,8 @@ source_set("ui") {
     "views/tab_switcher/tab_switcher.h",
     "views/tab_switcher/tab_switcher_view.cc",
     "views/tab_switcher/tab_switcher_view.h",
+    "text_from_image/text_from_image.cc",
+    "text_from_image/text_recognizer.h",
     "views/toast_look/compass_toasts.cc",
     "views/toast_look/toast_look.cc",
     "webui/arc_import/compass_arc_import_ui.cc",
@@ -311,6 +313,8 @@ source_set("ui") {
     "//chrome/browser/devtools:devtools_toggle_action",
     "//compass/browser/live_folders",
     "//compass/browser/ui/easels:capture",
+    ":text_from_image_hooks",
+    "//chrome/common:mojo_bindings",
     "//compass/browser/ui/easels:refresh",
     "//compass/browser/ui/zap",
     "//components/strings",
@@ -525,7 +529,12 @@ source_set("ui") {
       "views/downloads_bubble/file_thumbnails_mac.mm",
       "views/tab_switcher/switcher_keys_mac.mm",
     ]
-    frameworks = [ "QuickLookThumbnailing.framework" ]
+    frameworks = [
+      "QuickLookThumbnailing.framework",
+
+      # Copy Text from Image (text_from_image/text_recognizer_mac.mm).
+      "Vision.framework",
+    ]
   } else {
     sources += [
       "views/downloads_bubble/file_thumbnails_aura.cc",
@@ -543,6 +552,7 @@ source_set("ui") {
       "arc_import/arc_importer_mac.mm",
       "browser_import/app_icon_mac.mm",
       "cocoa/spaces_menu_mac.mm",
+      "text_from_image/text_recognizer_mac.mm",
       "views/frame/browser_view_exchange_mac.mm",
       "views/frame/window_frame_mac.mm",
       "views/little_window/little_window_mac.h",
@@ -560,13 +570,16 @@ source_set("ui") {
     sources += [
       "arc_import/arc_importer_win.cc",
       "browser_import/app_icon_win.cc",
+      "text_from_image/text_recognizer_win.cc",
       "views/frame/window_frame_win.cc",
     ]
     libs = [ "dwmapi.lib" ]
+    deps += [ "//services/shape_detection/public/mojom" ]
   } else {
     sources += [
       "arc_import/arc_importer_other.cc",
       "browser_import/app_icon_other.cc",
+      "text_from_image/text_recognizer_other.cc",
     ]
   }
 
@@ -633,6 +646,13 @@ source_set("page_info_hooks") {
     "views/site_actions/site_actions_page_info.h",
     "views/webkit_player/webkit_player_page_info.h",
   ]
+}
+
+# Copy Text from Image in upstream's context menu (see
+# patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch);
+# defined in :ui.
+source_set("text_from_image_hooks") {
+  public = [ "text_from_image/text_from_image_menu.h" ]
 }
 
 # Where upstream's toasts go and how they come in (see
@@ -702,6 +722,7 @@ source_set("browser_tests") {
     "live_folders/claude_plugins_browsertest.cc",
     "live_folders/live_folder_runtime_browsertest.cc",
     "removed_features_browsertest.cc",
+    "text_from_image/text_from_image_browsertest.cc",
     "views/claude/claude_panel_browsertest.cc",
     "views/command_bar/command_bar_ask_browsertest.cc",
     "views/command_bar/command_bar_browsertest.cc",

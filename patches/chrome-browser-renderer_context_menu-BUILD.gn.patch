@@ -1,13 +1,14 @@
 diff --git a/chrome/browser/renderer_context_menu/BUILD.gn b/chrome/browser/renderer_context_menu/BUILD.gn
-index 691b776eb8a5a4c31a20844d5f62d1818dd752dd..c5855e51a96b941125cf25c38c688b34e8e19bf5 100644
+index 691b776eb8a5a4c31a20844d5f62d1818dd752dd..a7665c2fcbc67ba168a48b8a02bdeedc7b6acfd3 100644
 --- a/chrome/browser/renderer_context_menu/BUILD.gn
 +++ b/chrome/browser/renderer_context_menu/BUILD.gn
-@@ -113,6 +113,8 @@ source_set("impl") {
+@@ -113,6 +113,9 @@ source_set("impl") {
      ]
  
      deps += [
-+      # Compass's items (Capture to Easel).
++      # Compass's items (Capture to Easel, Copy Text from Image).
 +      "//compass/browser/ui/easels:context_menu_hooks",
++      "//compass/browser/ui:text_from_image_hooks",
        "//chrome/app:command_ids",
        "//chrome/app:generated_resources",
        "//chrome/browser:browser_features",

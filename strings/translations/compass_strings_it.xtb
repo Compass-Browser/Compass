@@ -558,6 +558,7 @@
 <translation id="3469641531337589611">Abbandonare questo Easel? Ne conservi una copia, ma non vedrai le nuove modifiche.</translation>
 <translation id="3469883420924901622">Ancora nessun sito.</translation>
 <translation id="3474194546298224304">Sposta questa pagina in una scheda (Ctrl+O)</translation>
+<translation id="3485688841552136389">Impossibile leggere il testo dell’immagine</translation>
 <translation id="3493935134779436761">Ricerca dei browser in corso…</translation>
 <translation id="3500789566361530026">Cerchio</translation>
 <translation id="3504489423755279894">la condivisione di spazi, cartelle ed Easel con altre persone</translation>
@@ -1330,6 +1331,7 @@
 <translation id="6991907988182965217">Il server è sovraccarico (<ph name="CODE"/>). Riprova tra un momento.</translation>
 <translation id="6992183190326957015">Token API di Cloudflare</translation>
 <translation id="70108172336006022">Cloudflare non ha accettato il token. Controlla che sia completo e che possa modificare i Workers.</translation>
+<translation id="7016778492952015934">Copia testo dall’immagine</translation>
 <translation id="7022476106034185850">Impossibile riordinare Oggi.</translation>
 <translation id="7029809446516969842">Password</translation>
 <translation id="7031228734827861886">Il token non può usare nessun account Cloudflare.</translation>
@@ -1428,9 +1430,11 @@
 <translation id="7445029764808004633">Modifica testo</translation>
 <translation id="7448246423176001363">Annulla nome</translation>
 <translation id="7449434675539281867">Impossibile copiare il link.</translation>
+<translation id="7450541714075000668">Testo copiato</translation>
 <translation id="7454076025937897361">Siti con autorizzazioni specifiche</translation>
 <translation id="7461924472993315131">Fissa</translation>
 <translation id="7466250348252411476">Può usare la tua sessione su <ph name="SITE"/>, se lo consenti</translation>
+<translation id="7467701961797595112">Nessun testo trovato nell’immagine</translation>
 <translation id="7470355939673458291">“<ph name="TYPED"/>” non è il dominio di un sito, come github.com.</translation>
 <translation id="7471795923020738053">Il server di sincronizzazione ha rifiutato questo profilo (potrebbe essere riservato alle persone invitate). Chiedi al proprietario del server di consentirlo.</translation>
 <translation id="7472833984533529659">Proponi di tradurre le pagine</translation>

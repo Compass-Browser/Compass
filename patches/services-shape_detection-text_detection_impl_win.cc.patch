@@ -1,0 +1,49 @@
+diff --git a/services/shape_detection/text_detection_impl_win.cc b/services/shape_detection/text_detection_impl_win.cc
+index af072ca94065dfae5987223d9843a7b91317c765..03a9467c9fb4f506191e3ee0da5d781412129c10 100644
+--- a/services/shape_detection/text_detection_impl_win.cc
++++ b/services/shape_detection/text_detection_impl_win.cc
+@@ -39,9 +39,44 @@ using base::win::GetActivationFactory;
+ using base::win::ScopedHString;
+ using Microsoft::WRL::ComPtr;
+ 
++namespace {
++
++// Compass: a recognizer for the first of the user's languages Windows can
++// read, for Copy Text from Image (docs/design/text-from-image.md), bound to
++// |receiver|. False, |receiver| untouched, when it has none.
++bool CreateForUserProfileLanguages(
++    mojo::PendingReceiver<mojom::TextDetection>& receiver) {
++  ComPtr<IOcrEngineStatics> engine_factory;
++  ComPtr<ISoftwareBitmapStatics> bitmap_factory;
++  ComPtr<IOcrEngine> ocr_engine;
++  if (FAILED((GetActivationFactory<IOcrEngineStatics,
++                                   RuntimeClass_Windows_Media_Ocr_OcrEngine>(
++          &engine_factory))) ||
++      FAILED(engine_factory->TryCreateFromUserProfileLanguages(&ocr_engine)) ||
++      !ocr_engine ||
++      FAILED((GetActivationFactory<
++              ISoftwareBitmapStatics,
++              RuntimeClass_Windows_Graphics_Imaging_SoftwareBitmap>(
++          &bitmap_factory)))) {
++    return false;
++  }
++  auto impl = std::make_unique<TextDetectionImplWin>(std::move(ocr_engine),
++                                                     std::move(bitmap_factory));
++  auto* impl_ptr = impl.get();
++  impl_ptr->SetReceiver(
++      mojo::MakeSelfOwnedReceiver(std::move(impl), std::move(receiver)));
++  return true;
++}
++
++}  // namespace
++
+ // static
+ void TextDetectionImpl::Create(
+     mojo::PendingReceiver<mojom::TextDetection> receiver) {
++  // Compass: the user's languages first; upstream's English otherwise.
++  if (CreateForUserProfileLanguages(receiver)) {
++    return;
++  }
+   // Text Detection specification only supports Latin-1 text as documented in
+   // https://wicg.github.io/shape-detection-api/text.html#text-detection-api.
+   // TODO(junwei.fu): https://crbug.com/794097 consider supporting other Latin
