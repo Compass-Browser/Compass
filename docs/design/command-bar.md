@@ -289,6 +289,10 @@ page.
   search engines and site search): `!wiki tea` uses the shortcut "wiki".
 - **Off**: Settings › General › Bangs (`compass.search.bangs`, on by
   default). Off, "!yt cats" is an ordinary search again.
+- **Help**: the help center's Bangs page (`help/.../guide/bangs.md`) lists
+  every one. `tools/website/help_bangs.py` writes it from `kBangs`; run it
+  after changing the list (`tools/tests/test_help_bangs.py` fails while the
+  page is behind).
 
 Tests: `BangsTest.*` (the list is sorted, every bang makes an https URL,
 parsing, escaping), `BangProviderTest.*` (the default match, a bang alone,
