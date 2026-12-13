@@ -85,6 +85,7 @@ TEST_F(ShortcutsTableTest, CompassKeysThenTheUsers) {
   EXPECT_EQ(CommandFor(list, CtrlShift(ui::VKEY_D)), kToggleDevModeCommand);
   EXPECT_EQ(CommandFor(list, Ctrl(ui::VKEY_D)), IDC_WINDOW_PIN_TAB);
   EXPECT_EQ(CommandFor(list, CtrlShift(ui::VKEY_Y)), kRegionPipCommand);
+  EXPECT_EQ(CommandFor(list, Ctrl(ui::VKEY_OEM_COMMA)), IDC_OPTIONS);
   EXPECT_EQ(CommandFor(list, Ctrl(ui::VKEY_R)), IDC_RELOAD);
   EXPECT_EQ(GetDefaultAccelerators(IDC_COPY_URL),
             std::vector<ui::Accelerator>{CtrlShift(ui::VKEY_C)});

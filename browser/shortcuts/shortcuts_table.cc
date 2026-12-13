@@ -135,6 +135,9 @@ constexpr CompassDefault kCompassDefaults[] = {
     // Free: Ctrl+Shift+P prints with the system's dialog, Shift+Alt+P is
     // picture-in-picture click-through on Windows.
     {ui::VKEY_Y, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN, kRegionPipCommand},
+    // Settings, as Cmd+, on macOS (Arc's too; Discord "Shortcut key for
+    // settings menu"). Free upstream; Settings had no key.
+    {ui::VKEY_OEM_COMMA, ui::EF_CONTROL_DOWN, IDC_OPTIONS},
 };
 
 struct Tables {

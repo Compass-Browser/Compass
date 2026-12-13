@@ -27,6 +27,7 @@ wins and upstream's command loses it. The user can change them (see
 | Cmd+Shift+M | Mutes the active tab, or unmutes it (`kToggleTabMuteCommand`, sidebar.md "Sound") | The profile menu (`IDC_SHOW_AVATAR_MENU`), which no longer has a shortcut |
 | Cmd+D | Pins the active entry in the sidebar, or unpins it to the top of Today, as its menu's Pin and Unpin do (a split's pane pins its split; a favorite stays). With several entries selected in the sidebar, all of them (sidebar.md, "Selecting several entries"). Upstream's `IDC_WINDOW_PIN_TAB`, whose Tab menu item ("Pin Tab", which shows the keys) and Option alternate `IDC_PIN_TARGET_TAB` do the same (`TogglePinActiveEntry()`, `window_sync/pin_tab.h`; issue #13) | Bookmark This Tab, which Compass removes with bookmarks (pinned tabs are its bookmarks) |
 | Ctrl+D (Windows, Linux) | The same, as Cmd+D | Bookmark This Tab |
+| Ctrl+, (Windows, Linux) | Opens Settings (`IDC_OPTIONS`), as upstream's Cmd+, on macOS and Arc's (Discord "Shortcut key for settings menu") | Nothing |
 
 Android (Ctrl+D, a hardware keyboard) and iOS (⌘D, iPad or a keyboard)
 pin and unpin the same way: android.md and ios.md, "Keyboard shortcuts".
