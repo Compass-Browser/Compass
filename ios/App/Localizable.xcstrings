@@ -3483,6 +3483,17 @@
         }
       }
     },
+    "Equal Sizes" : {
+      "comment" : "VoiceOver action on the line between split panes: give the panes equal sizes.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stesse dimensioni"
+          }
+        }
+      }
+    },
     "Every release, with all the details, is in the changelog." : {
       "comment" : "What's New sheet, at the bottom: where every release is described.",
       "localizations" : {
@@ -4824,6 +4835,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultima sincronizzazione"
+          }
+        }
+      }
+    },
+    "Layout" : {
+      "comment" : "Menu of a split: how its panes are laid out (side by side, stacked, grid).",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disposizione"
           }
         }
       }
@@ -7389,6 +7411,17 @@
         }
       }
     },
+    "Resize Panes" : {
+      "comment" : "VoiceOver: the line between two panes of a split, which resizes them.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ridimensiona riquadri"
+          }
+        }
+      }
+    },
     "Restyle it with CSS or JavaScript" : {
       "comment" : "Page menu: Boost This Site subtitle with no Boosts.",
       "localizations" : {
@@ -8424,6 +8457,17 @@
         }
       }
     },
+    "Side by Side" : {
+      "comment" : "Split layout menu: the panes in a row.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiancate"
+          }
+        }
+      }
+    },
     "Sidebar" : {
       "comment" : "Settings, Start screen option: the app opens on the sidebar.",
       "localizations" : {
@@ -8715,6 +8759,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dividi con"
+          }
+        }
+      }
+    },
+    "Stacked" : {
+      "comment" : "Split layout menu: the panes one above the other.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impilate"
           }
         }
       }

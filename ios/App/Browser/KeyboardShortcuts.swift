@@ -112,6 +112,10 @@ struct BrowserCommands: Commands {
         .keyboardShortcut("d")
         .disabled(peek != nil || app?.shownTab == nil || app?.isIncognito == true
           || !(app?.shownTab?.section == .pinned || app?.shownTab?.section == .today))
+      // The shown split's layout (docs/design/sidebar.md, "Split layouts").
+      if let app, app.isWide, let split = app.selectedNode, split.isSplit {
+        SplitLayoutMenu(split: split).environment(app)
+      }
       Divider()
       ForEach(Array((app?.visibleSpaces ?? []).prefix(9).enumerated()), id: \.element.id) { index, space in
         Button(space.name.isEmpty ? String(localized: "Space \(index + 1)", comment: "Keyboard menu: an unnamed space; the argument is its position (1–9).") : space.name) { app?.selectSpace(at: index) }
