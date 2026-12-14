@@ -1344,6 +1344,12 @@
   "patches/media-mojo-services-media_foundation_service.cc.patch": {
     "manual": "On Windows, Compass offers software secure PlayReady (SL2000): requestMediaKeySystemAccess('com.microsoft.playready.recommendation.2000', avc1) resolves, and Netflix in Edge mode plays on a 1080p screen (docs/design/playready.md, \"Software secure\")."
   },
+  "patches/services-shape_detection-text_detection_impl_win.cc.patch": {
+    "tests": [
+      "TextFromImageBrowserTest.CopiesTheText",
+      "TextFromImageBrowserTest.SaysWhenThereIsNoText"
+    ]
+  },
   "patches/third_party-blink-renderer-core-html-html_anchor_element.cc.patch": {
     "gap": "Add a PeekBrowserTest case that Option+click shows Peek without the ui::kDoubleClickTimeMs delay (e.g. a mock clock or a navigation started before the delay)."
   },

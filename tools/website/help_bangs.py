@@ -100,14 +100,14 @@ def main(argv=None):
   parser.add_argument('--check', action='store_true',
                       help='exit 1 if the page is behind bangs.cc')
   args = parser.parse_args(argv)
-  page = render(read_bangs(SOURCE.read_text()))
+  page = render(read_bangs(SOURCE.read_text(encoding='utf-8')))
   if args.check:
-    if not PAGE.exists() or PAGE.read_text() != page:
+    if not PAGE.exists() or PAGE.read_text(encoding='utf-8') != page:
       print(f'{PAGE.relative_to(ROOT)} is stale: run {__file__}',
             file=sys.stderr)
       return 1
     return 0
-  PAGE.write_text(page)
+  PAGE.write_text(page, encoding='utf-8', newline='\n')
   print(f'wrote {PAGE.relative_to(ROOT)}')
   return 0
 
