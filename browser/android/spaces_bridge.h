@@ -95,6 +95,14 @@ class SpacesBridge : public SpacesAndroid::Observer {
   // Puts a split's panes in its place (|split_id|: the split or a pane).
   void Unsplit(JNIEnv* env, const std::string& split_id);
   void SetCollapsed(JNIEnv* env, const std::string& folder_id, bool collapsed);
+  // Lays out a split (|split_id|: the split or a pane) as |layout|
+  // (SidebarNode::SplitLayout's value) at |share_tenths|, its panes' sizes
+  // in tenths of a percent (SidebarNode::split_shares()); none for equal
+  // sizes. docs/design/sidebar.md, "Split layouts".
+  void SetSplitLayout(JNIEnv* env,
+                      const std::string& split_id,
+                      int32_t layout,
+                      const std::vector<int32_t>& share_tenths);
   // Renames a folder, as the user (docs/design/ai-sidebar.md: Claude never
   // names it again); nothing if the name doesn't change.
   void RenameFolder(JNIEnv* env,

@@ -248,6 +248,9 @@ object SidebarUi {
         /** Separate Tabs: a split's panes go in its place. */
         fun onUnsplit(splitId: String)
 
+        /** A split's Layout: 0 side by side, 1 stacked, 2 grid; its panes' sizes even again. */
+        fun onSetSplitLayout(splitId: String, layout: Int)
+
         fun onUnpinNode(nodeId: String)
 
         /**
@@ -1317,6 +1320,22 @@ private fun EntryMenu(
                 action()
             }
         }
+        // A split's Layout (docs/design/sidebar.md, "Split layouts"): the one it shows checked.
+        if (sub == "layout") {
+            MenuItem(stringResource(R.string.compass_split_layout), R.drawable.compass_sym_chevron_left) { sub = "" }
+            HorizontalDivider()
+            val layouts = buildList {
+                add(0 to R.string.compass_split_layout_side_by_side)
+                add(1 to R.string.compass_split_layout_stacked)
+                if (node.children.size >= 3) add(2 to R.string.compass_split_layout_grid)
+            }
+            for ((layout, label) in layouts) {
+                Item(stringResource(label), if (node.shownLayout == layout) R.drawable.compass_sym_check else R.drawable.compass_sym_split) {
+                    listener.onSetSplitLayout(node.id, layout)
+                }
+            }
+            return@DropdownMenu
+        }
         if (sub.isNotEmpty()) {
             MenuItem(stringResource(if (sub == "with") R.string.compass_sidebar_split_with else R.string.compass_sidebar_add_to_split), R.drawable.compass_sym_chevron_left) { sub = "" }
             HorizontalDivider()
@@ -1346,6 +1365,9 @@ private fun EntryMenu(
         }
         if (node.type == "split") {
             Item(stringResource(R.string.compass_sidebar_separate_tabs), R.drawable.compass_sym_split_off) { listener.onUnsplit(node.id) }
+            if (state.splitLayouts) {
+                MenuItem(stringResource(R.string.compass_split_layout_ellipsis), R.drawable.compass_sym_split) { sub = "layout" }
+            }
         }
         // An easel's tab: share the board.
         val easel = easelOf(node.url)

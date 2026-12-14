@@ -23,6 +23,7 @@
 #include "compass/browser/sidebar/pin_toggle.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/sidebar_store.h"
+#include "compass/browser/sidebar/split_layout.h"
 #include "compass/browser/ui/easels/easel_titles.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "content/public/browser/web_contents.h"
@@ -310,9 +311,20 @@ base::ListValue SpacesAndroid::SnapshotSection(const SidebarNode& root) const {
           }
         }
         break;
-      case SidebarNode::Type::kSplit:
+      case SidebarNode::Type::kSplit: {
         dict.Set("type", "split");
+        // Its layout (docs/design/sidebar.md, "Split layouts"): as chosen,
+        // as it shows (a grid of two is a row), and its panes' sizes for
+        // the latter (GetSplitFractions()).
+        dict.Set("layout", static_cast<int>(node.split_layout()));
+        dict.Set("shown_layout", static_cast<int>(GetSplitLayout(node)));
+        base::ListValue fractions;
+        for (double fraction : GetSplitFractions(node)) {
+          fractions.Append(fraction);
+        }
+        dict.Set("fractions", std::move(fractions));
         break;
+      }
       default:
         dict.Set("type", "tab");
         if (node.unseen()) {
