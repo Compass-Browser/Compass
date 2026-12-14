@@ -184,6 +184,9 @@ one board both keep their edits; for the same entity, the later
 once it comes. An image no object points at is deleted after 30 days by
 whichever device notices.
 
+A device can stop syncing its Easels with the Easels switch in its sync
+settings (sync.md, "Easels switch"); turned back on, it merges.
+
 ## Storage
 
 - Desktop and Android: `EaselStore` (`browser/easels/easel_store.h`), a

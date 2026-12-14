@@ -1231,6 +1231,12 @@
   <message name="IDS_COMPASS_SETTINGS_SYNC_TYPE_SETTINGS_DETAIL" desc="What the Settings switch covers.">
     Settings and search engines
   </message>
+  <message name="IDS_COMPASS_SETTINGS_SYNC_TYPE_EASELS" desc="Switch: sync Easels (canvas boards; 'Easel' is a product name, not translated).">
+    Easels
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_SYNC_TYPE_EASELS_DETAIL" desc="What the Easels switch covers. Easels sync only with the Spaces switch on too; shared Easels sync with the people they're shared with either way.">
+    Boards and what's on them, with Spaces on. Shared Easels sync either way
+  </message>
   <message name="IDS_COMPASS_SETTINGS_SYNC_TYPE_SPACES" desc="Switch: sync spaces.">
     Spaces
   </message>

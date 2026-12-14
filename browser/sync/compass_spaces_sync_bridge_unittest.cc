@@ -2168,6 +2168,64 @@ TEST_F(CompassSpacesSyncBridgeTest, EaselsSync) {
   EXPECT_TRUE(a->delegate().easels->contains(board));
 }
 
+// The device's Easels switch (docs/design/sync.md, "Easels switch"): off,
+// nothing of Easels goes either way and nothing is deleted; back on, a
+// merge.
+TEST_F(CompassSpacesSyncBridgeTest, EaselsSwitch) {
+  auto board = [](const std::string& uuid, const std::string& title,
+                  int64_t time) {
+    sync_pb::CompassSpacesSpecifics specifics;
+    specifics.mutable_easel()->set_uuid(uuid);
+    specifics.mutable_easel()->set_title(title);
+    specifics.mutable_easel()->set_update_time(time);
+    return specifics;
+  };
+  const std::string trip = base::Uuid::GenerateRandomV4().AsLowercaseString();
+  const std::string notes = base::Uuid::GenerateRandomV4().AsLowercaseString();
+  const std::string mine = base::Uuid::GenerateRandomV4().AsLowercaseString();
+
+  std::unique_ptr<Device> a = MakeDevice();
+  a->delegate().easels.emplace();
+  (*a->delegate().easels)[trip] = board(trip, "Trip", 10);
+  (*a->delegate().easels)[notes] = board(notes, "Notes", 10);
+  a->Join();
+  ASSERT_TRUE(server_.entities.contains(trip));
+
+  // Off from the start: the account's boards don't come, this device's
+  // don't go.
+  std::unique_ptr<Device> b = MakeDevice();
+  b->delegate().easels.emplace();
+  (*b->delegate().easels)[mine] = board(mine, "Mine", 10);
+  b->bridge().SetEaselsSyncing(false);
+  b->Join();
+  EXPECT_FALSE(b->delegate().easels->contains(trip));
+  b->Push();
+  EXPECT_FALSE(server_.entities.contains(mine));
+
+  // Changes and deletions don't cross either way.
+  (*a->delegate().easels)[trip] = board(trip, "Trip 2", 20);
+  a->delegate().easels->erase(notes);
+  EXPECT_EQ(a->Push(), 2u);
+  b->Pull();
+  EXPECT_FALSE(b->delegate().easels->contains(trip));
+  b->delegate().easels->erase(mine);
+  (*b->delegate().easels)[mine] = board(mine, "Mine 2", 20);
+  b->Push();
+  EXPECT_TRUE(server_.entities.contains(trip));
+  EXPECT_FALSE(server_.entities.contains(mine));
+
+  // Back on: the account's boards come, as they are now, and this
+  // device's go up.
+  b->bridge().SetEaselsSyncing(true);
+  EXPECT_EQ(b->delegate().easels->at(trip).easel().title(), "Trip 2");
+  EXPECT_FALSE(b->delegate().easels->contains(notes));
+  EXPECT_EQ(b->Push(), 1u);
+  EXPECT_EQ(server_.entities[mine].easel().title(), "Mine 2");
+  EXPECT_TRUE(server_.entities.contains(trip));
+  a->Pull();
+  EXPECT_TRUE(a->delegate().easels->contains(mine));
+}
+
 TEST_F(CompassSpacesSyncBridgeTest, EaselEntitiesAreValid) {
   std::unique_ptr<Device> a = MakeDevice();
   sync_pb::CompassSpacesSpecifics specifics;

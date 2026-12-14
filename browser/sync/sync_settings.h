@@ -11,8 +11,11 @@
 #include <vector>
 
 #include "base/containers/flat_set.h"
+#include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
 #include "compass/browser/sync/sync_controller.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "components/sync/base/user_selectable_type.h"
 #include "components/sync_device_info/device_info.h"
 
@@ -35,7 +38,7 @@ inline constexpr SyncDataType kAllSyncDataTypes[] = {
     SyncDataType::kBookmarks,   SyncDataType::kAutofill,
     SyncDataType::kExtensions,  SyncDataType::kSettings,
     SyncDataType::kReadingList, SyncDataType::kOpenTabs,
-    SyncDataType::kSpaces,
+    SyncDataType::kSpaces,      SyncDataType::kEasels,
 };
 
 // The pref's name for a switch: "passwords", "open_tabs"...
@@ -43,7 +46,7 @@ std::string_view SyncDataTypeName(SyncDataType type);
 std::optional<SyncDataType> SyncDataTypeFromName(std::string_view name);
 
 // The upstream type a switch selects; nullopt for kSpaces (COMPASS_SPACES,
-// gated by its controller instead).
+// gated by its controller instead) and kEasels (gated by the bridge).
 std::optional<syncer::UserSelectableType> GetSelectableType(SyncDataType type);
 
 // The selectable types Compass never syncs (docs/design/sync.md, "What
@@ -59,6 +62,27 @@ SyncDataTypeSet GetDisabledSyncDataTypes(const PrefService* prefs);
 void SetSyncDataTypeEnabled(PrefService* prefs,
                             SyncDataType type,
                             bool enabled);
+
+// Runs a callback with whether |type|'s switch is on in |prefs| (the
+// device's, in local state): at once, then whenever it changes.
+class SyncSwitchWatcher {
+ public:
+  SyncSwitchWatcher(PrefService* prefs,
+                    SyncDataType type,
+                    base::RepeatingCallback<void(bool)> callback);
+  SyncSwitchWatcher(const SyncSwitchWatcher&) = delete;
+  SyncSwitchWatcher& operator=(const SyncSwitchWatcher&) = delete;
+  ~SyncSwitchWatcher();
+
+ private:
+  void Update();
+
+  const raw_ptr<PrefService> prefs_;
+  const SyncDataType type_;
+  const base::RepeatingCallback<void(bool)> callback_;
+  std::optional<bool> enabled_;
+  PrefChangeRegistrar registrar_;
+};
 
 // What to select once the chain's passphrase is in place: the registered
 // types, minus the unwanted ones and those whose switch is off. Selectable

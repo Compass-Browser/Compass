@@ -138,13 +138,13 @@ source_set("settings") {
     "//base",
     "//compass/components/sync:chain",
     "//compass/components/sync:notifier",
+    "//components/prefs",
     "//components/sync/base",
     "//components/sync_device_info",
   ]
   deps = [
     "//compass/components/sync:engine",
     "//compass/strings:compass_strings",
-    "//components/prefs",
     "//components/sync/service",
     "//ui/base",
   ]

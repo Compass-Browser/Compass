@@ -316,6 +316,7 @@
 <translation id="2288188466226482423">{COUNT, plural, =1 {Un’altra in attesa} other {Altre # in attesa}}</translation>
 <translation id="2291643155573394834">Scheda successiva</translation>
 <translation id="2292391800608894345">Una voce Nuova scheda con la pagina iniziale scelta qui sotto, invece della sola barra dei comandi.</translation>
+<translation id="2293392886357589749">Lavagne e ciò che contengono, con Spazi attivo. Gli Easel condivisi si sincronizzano comunque</translation>
 <translation id="2295788919150706251">Annullato</translation>
 <translation id="2299825101240957277">{COUNT, plural, =1 {Impossibile importare un profilo. Verifica che Arc sia chiuso, poi riprova.} other {Impossibile importare # profili. Verifica che Arc sia chiuso, poi riprova.}}</translation>
 <translation id="2306087621238753700">Ricarica l’estensione <ph name="EXTENSION"/></translation>

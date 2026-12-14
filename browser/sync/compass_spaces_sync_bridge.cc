@@ -961,6 +961,31 @@ void CompassSpacesSyncBridge::OnCommitted(
 
 // Local changes ---------------------------------------------------------------
 
+void CompassSpacesSyncBridge::SetEaselsSyncing(bool syncing) {
+  if (syncing == easels_syncing_) {
+    return;
+  }
+  easels_syncing_ = syncing;
+  if (!syncing) {
+    return;
+  }
+  // What came while it was off. Shared easels' entities aren't in the
+  // chain's account (rooms carry them).
+  std::vector<sync_pb::CompassSpacesSpecifics> easels;
+  for (const auto& [key, specifics] : mirror_) {
+    if ((specifics.has_easel() || specifics.has_easel_object() ||
+         specifics.has_easel_asset()) &&
+        !IsRoomBacked(specifics)) {
+      easels.push_back(specifics);
+    }
+  }
+  if (delegate_ && !easels.empty()) {
+    base::AutoReset<bool> applying(&applying_remote_, true);
+    delegate_->ApplyEasels(easels, {});
+  }
+  NotifyLocalChange();
+}
+
 void CompassSpacesSyncBridge::ScheduleSendLocalChanges() {
   if (send_scheduled_ || !ready_) {
     return;
@@ -1004,7 +1029,8 @@ size_t CompassSpacesSyncBridge::SendLocalChangesTo(
     AddLocalBoosts(*boosts, local);
   }
   const std::optional<std::vector<sync_pb::CompassSpacesSpecifics>> easels =
-      delegate_ ? delegate_->GetLocalEasels() : std::nullopt;
+      delegate_ && easels_syncing_ ? delegate_->GetLocalEasels()
+                                   : std::nullopt;
   if (easels) {
     AddLocalEasels(*easels, local);
   }
@@ -2258,7 +2284,8 @@ std::optional<syncer::ModelError> CompassSpacesSyncBridge::ApplyRemote(
     if (delegate_ && (!boosts.empty() || !deleted_boosts.empty())) {
       delegate_->ApplyBoosts(boosts, deleted_boosts);
     }
-    if (delegate_ && (!easels.empty() || !deleted_easels.empty())) {
+    if (delegate_ && easels_syncing_ &&
+        (!easels.empty() || !deleted_easels.empty())) {
       delegate_->ApplyEasels(easels, deleted_easels);
     }
     // Link rules: the later commit wins. One without a space this version

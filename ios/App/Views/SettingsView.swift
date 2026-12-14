@@ -472,6 +472,16 @@ struct SettingsView: View {
       Button("Add a Device") { app.sync.addDevice() }
         .disabled(!canAddDevice)
     }
+    // The device's switches (docs/design/sync.md, "Easels switch"); the
+    // phone has only this one.
+    Section {
+      Toggle("Easels", isOn: Binding(get: { app.sync.syncsEasels }, set: { app.sync.setSyncsEasels($0) }))
+        .accessibilityIdentifier("SyncEasels")
+    } header: {
+      Text("What Syncs")
+    } footer: {
+      Text("Easel boards and what's on them. Shared Easels sync with the people they're shared with either way.")
+    }
     // Only for the owners of a server with an access list (a Cloudflare
     // server Compass set up): friends, invites, the update.
     if app.sync.serverPeople != nil && !isRemoved {

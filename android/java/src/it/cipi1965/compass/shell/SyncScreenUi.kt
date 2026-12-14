@@ -163,6 +163,7 @@ private val TYPE_NAMES =
         R.string.compass_sync_type_reading_list,
         R.string.compass_sync_type_open_tabs,
         R.string.compass_sync_type_spaces,
+        R.string.compass_sync_type_easels,
     )
 
 @Composable

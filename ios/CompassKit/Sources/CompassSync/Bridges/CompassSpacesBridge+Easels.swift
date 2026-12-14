@@ -67,7 +67,7 @@ extension CompassSpacesBridge {
   /// what differs from the account's, deletes what's gone.
   @MainActor
   public func easelsChanged(_ easels: EaselEntities) {
-    guard isHome, tracking else { return }
+    guard isHome, tracking, easelsSyncing, !easelsResuming else { return }
     let mine = personalEasels(easels)
     let ids = Set(mine.easels.map(\.uuid) + mine.objects.map(\.uuid) + mine.assets.map(\.uuid))
     for (id, s) in mirror where Self.isEasel(s) && !ids.contains(id) {
@@ -84,5 +84,38 @@ extension CompassSpacesBridge {
       }
     }
     drain()
+  }
+
+  /// The device's Easels switch (docs/design/sync.md, "Easels switch").
+  /// Off, this device's boards neither go up nor come down, and neither
+  /// side's deletions reach the other. Back on, the account's come again in
+  /// full (the mirror keeps images without their bytes), so the caller
+  /// downloads the type again and returns true; until that's applied
+  /// (`easelsDownloaded()`) this device's don't go and nothing is deleted:
+  /// a merge, the later edit winning.
+  @MainActor
+  public func setEaselsSyncing(_ on: Bool) -> Bool {
+    guard on != easelsSyncing else { return false }
+    easelsSyncing = on
+    guard on, isHome else {
+      easelsResuming = false
+      return false
+    }
+    for (id, s) in mirror where Self.isEasel(s) {
+      mirror[id] = nil
+      lastCommit[id] = nil
+    }
+    saveMirror()
+    easelsResuming = true
+    return true
+  }
+
+  /// The download `setEaselsSyncing(true)` asked for is applied: this
+  /// device's Easels go up.
+  @MainActor
+  public func easelsDownloaded() {
+    guard easelsResuming else { return }
+    easelsResuming = false
+    if let easels = localEasels?() { easelsChanged(easels) }
   }
 }

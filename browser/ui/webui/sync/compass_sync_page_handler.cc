@@ -78,6 +78,8 @@ sync::mojom::DataType DataTypeToMojo(sync::SyncDataType type) {
       return sync::mojom::DataType::kOpenTabs;
     case sync::SyncDataType::kSpaces:
       return sync::mojom::DataType::kSpaces;
+    case sync::SyncDataType::kEasels:
+      return sync::mojom::DataType::kEasels;
   }
   return sync::mojom::DataType::kPasswords;
 }
@@ -102,6 +104,8 @@ sync::SyncDataType DataTypeFromMojo(sync::mojom::DataType type) {
       return sync::SyncDataType::kOpenTabs;
     case sync::mojom::DataType::kSpaces:
       return sync::SyncDataType::kSpaces;
+    case sync::mojom::DataType::kEasels:
+      return sync::SyncDataType::kEasels;
   }
   return sync::SyncDataType::kPasswords;
 }

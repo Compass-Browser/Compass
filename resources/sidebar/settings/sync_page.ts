@@ -23,6 +23,7 @@ import {getTemplate} from './sync_page.html.js';
 // (ARCHITECTURE.md D20), so those types keep their setting out of sight.
 const TYPE_LABELS = new Map<DataType, [string, string]>([
   [DataType.kSpaces, ['syncPageTypeSpaces', 'syncPageTypeSpacesDetail']],
+  [DataType.kEasels, ['syncPageTypeEasels', 'syncPageTypeEaselsDetail']],
   [
     DataType.kPasswords,
     ['syncPageTypePasswords', 'syncPageTypePasswordsDetail'],

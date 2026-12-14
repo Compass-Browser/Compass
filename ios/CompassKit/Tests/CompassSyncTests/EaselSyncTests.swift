@@ -125,6 +125,38 @@ struct EaselSyncTests {
     #expect(b.mirror[asset.uuid]?.easelAsset.hasData == false)
   }
 
+  /// The device's Easels switch (docs/design/sync.md, "Easels switch"):
+  /// off, nothing goes or comes and nothing is deleted; back on, after a
+  /// download from the start, a merge.
+  @Test func theSwitch() throws {
+    let b = bridge()
+    let kept = try easels.createEasel(title: "Kept").get()
+    #expect(b.mirror[kept.uuid] != nil)
+    #expect(!b.setEaselsSyncing(false))
+    let mine = try easels.createEasel(title: "Mine").get()
+    #expect(b.mirror[mine.uuid] == nil)
+    _ = easels.deleteEasel(kept.uuid)
+    #expect(b.mirror[kept.uuid] != nil)
+    var board = EaselBoard()
+    board.uuid = "0f8fad5b-d9cb-469f-a165-70867728950e"
+    board.title = "Theirs"
+    board.updateTime = 5
+    var s = SyncPb_CompassSpacesSpecifics()
+    s.easel = board
+    b.applyRemote([change(s)])
+    #expect(!easels.entities().easels.contains { $0.uuid == board.uuid })
+
+    // Back on: nothing goes until the download is applied.
+    #expect(b.setEaselsSyncing(true))
+    _ = try easels.createEasel(title: "Later").get()
+    #expect(b.mirror[mine.uuid] == nil)
+    b.applyRemote([change(s)])
+    #expect(easels.entities().easels.contains { $0.uuid == board.uuid })
+    b.easelsDownloaded()
+    #expect(b.mirror[mine.uuid]?.easel.title == "Mine")
+    #expect(b.mirror[board.uuid]?.easel.title == "Theirs")
+  }
+
   @Test func remoteChangesArrive() throws {
     let b = bridge()
     var board = EaselBoard()

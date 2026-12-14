@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "base/functional/bind.h"
 #include "base/strings/strcat.h"
 #include "base/values.h"
 #include "compass/components/sync/pref_names.h"
@@ -38,6 +39,8 @@ std::string_view SyncDataTypeName(SyncDataType type) {
       return "open_tabs";
     case SyncDataType::kSpaces:
       return "spaces";
+    case SyncDataType::kEasels:
+      return "easels";
   }
   return "";
 }
@@ -70,6 +73,7 @@ std::optional<syncer::UserSelectableType> GetSelectableType(SyncDataType type) {
     case SyncDataType::kOpenTabs:
       return syncer::UserSelectableType::kTabs;
     case SyncDataType::kSpaces:
+    case SyncDataType::kEasels:
       return std::nullopt;
   }
   return std::nullopt;
@@ -114,6 +118,29 @@ void SetSyncDataTypeEnabled(PrefService* prefs,
   if (!enabled) {
     list.Append(name);
   }
+}
+
+SyncSwitchWatcher::SyncSwitchWatcher(
+    PrefService* prefs,
+    SyncDataType type,
+    base::RepeatingCallback<void(bool)> callback)
+    : prefs_(prefs), type_(type), callback_(std::move(callback)) {
+  registrar_.Init(prefs);
+  registrar_.Add(prefs::kDisabledTypes,
+                 base::BindRepeating(&SyncSwitchWatcher::Update,
+                                     base::Unretained(this)));
+  Update();
+}
+
+SyncSwitchWatcher::~SyncSwitchWatcher() = default;
+
+void SyncSwitchWatcher::Update() {
+  const bool enabled = !GetDisabledSyncDataTypes(prefs_).contains(type_);
+  if (enabled_ == enabled) {
+    return;
+  }
+  enabled_ = enabled;
+  callback_.Run(enabled);
 }
 
 syncer::UserSelectableTypeSet ComputeSelectedTypes(

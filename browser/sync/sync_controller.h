@@ -123,6 +123,9 @@ enum class SyncDataType {
   kReadingList,
   kOpenTabs,
   kSpaces,
+  // Easels, inside COMPASS_SPACES: they sync only with Spaces on too
+  // (CompassSpacesSyncBridge::SetEaselsSyncing()).
+  kEasels,
 };
 
 struct SyncDataTypeState {

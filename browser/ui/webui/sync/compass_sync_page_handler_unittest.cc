@@ -363,7 +363,8 @@ TEST_F(CompassSyncPageHandlerTest, DevicesAndTypes) {
   phone.kind = "iPhone";
   controller_.SetDetails({mac, phone}, {{sync::SyncDataType::kPasswords, true},
                                         {sync::SyncDataType::kBookmarks, false},
-                                        {sync::SyncDataType::kSpaces, true}});
+                                        {sync::SyncDataType::kSpaces, true},
+                                        {sync::SyncDataType::kEasels, false}});
   base::test::TestFuture<sync::mojom::StatusPtr, sync::mojom::PairingPtr,
                          sync::mojom::DetailsPtr>
       future;
@@ -378,11 +379,13 @@ TEST_F(CompassSyncPageHandlerTest, DevicesAndTypes) {
   EXPECT_TRUE(details->devices[0]->this_device);
   EXPECT_EQ(details->devices[1]->last_seen_ms, 0.0);
   EXPECT_FALSE(details->devices[1]->this_device);
-  ASSERT_EQ(details->types.size(), 3u);
+  ASSERT_EQ(details->types.size(), 4u);
   EXPECT_EQ(details->types[1]->type, sync::mojom::DataType::kBookmarks);
   EXPECT_FALSE(details->types[1]->enabled);
   EXPECT_EQ(details->types[2]->type, sync::mojom::DataType::kSpaces);
   EXPECT_TRUE(details->types[2]->enabled);
+  EXPECT_EQ(details->types[3]->type, sync::mojom::DataType::kEasels);
+  EXPECT_FALSE(details->types[3]->enabled);
 }
 
 // docs/design/sync.md, "Removing a device".

@@ -277,7 +277,7 @@ void SyncBridge::Restart(JNIEnv* env) {
 
 void SyncBridge::SetDataTypeEnabled(JNIEnv* env, int32_t type, bool enabled) {
   if (controller_ && type >= 0 &&
-      type <= static_cast<int>(sync::SyncDataType::kSpaces)) {
+      type <= static_cast<int>(sync::SyncDataType::kEasels)) {
     controller_->SetDataTypeEnabled(static_cast<sync::SyncDataType>(type),
                                     enabled);
   }

@@ -279,6 +279,14 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
   // profiles): a pass looks for what to commit.
   void NotifyLocalChange();
 
+  // The device's Easels switch (docs/design/sync.md, "Easels switch"). Off,
+  // this device's boards neither go up nor come down, and neither side's
+  // deletions reach the other; the account keeps what it has. Back on, the
+  // account's boards come into the store (the later edit wins), then this
+  // device's go up: a merge, nothing deleted. Shared easels sync through
+  // their rooms either way.
+  void SetEaselsSyncing(bool syncing);
+
   // The URLs of this profile's synced entries, in every section, archives
   // and favorites included, by host (lowercase). Spaces that stay on this
   // device are left out.
@@ -514,6 +522,8 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
   bool model_loaded_ = false;
   bool ready_ = false;
   bool applying_remote_ = false;
+  // SetEaselsSyncing().
+  bool easels_syncing_ = true;
   bool send_scheduled_ = false;
   Mirror mirror_;
   // What rooms carry, as the delegate said at the start of the last pass or

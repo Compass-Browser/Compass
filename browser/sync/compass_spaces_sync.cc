@@ -41,6 +41,9 @@
 #include "chrome/browser/sync/data_type_store_service_factory.h"
 #include "chrome/common/channel_info.h"
 #include "compass/browser/boosts/boost_store.h"
+#include "chrome/browser/browser_process.h"
+#include "compass/browser/sync/sync_settings.h"
+#include "components/prefs/pref_service.h"
 #include "compass/browser/easels/easel_store.h"
 #include "compass/browser/easels/easel_sync.h"
 #include "compass/browser/rooms/room_service.h"
@@ -164,6 +167,14 @@ class SpacesSyncHolder : public SpaceService::Attachment,
     if (easels::EaselStore* store = easels::EaselStore::Get(profile)) {
       easels_ = store->GetWeakPtr();
       store->AddObserver(this);
+    }
+    // As the device's Easels switch says (docs/design/sync.md, "Easels
+    // switch").
+    if (PrefService* local_state = g_browser_process->local_state()) {
+      easels_switch_.emplace(
+          local_state, SyncDataType::kEasels,
+          base::BindRepeating(&CompassSpacesSyncBridge::SetEaselsSyncing,
+                              base::Unretained(bridge_.get())));
     }
     // And the mounts of rooms, shared with other people
     // (docs/design/sync.md, "Rooms: clients").
@@ -651,6 +662,8 @@ class SpacesSyncHolder : public SpaceService::Attachment,
   base::WeakPtr<claude::ClaudeMemory> memory_;
   base::WeakPtr<boosts::BoostStore> boosts_;
   base::WeakPtr<easels::EaselStore> easels_;
+  // After |bridge_|, which it calls: goes first.
+  std::optional<SyncSwitchWatcher> easels_switch_;
   base::WeakPtr<::compass::rooms::RoomService> rooms_;
   bool syncing_order_ = false;
   bool directory_pull_pending_ = false;

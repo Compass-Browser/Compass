@@ -87,6 +87,7 @@ enum DataType {
   kReadingList,
   kOpenTabs,
   kSpaces,
+  kEasels,
 };
 
 struct DataTypeState {

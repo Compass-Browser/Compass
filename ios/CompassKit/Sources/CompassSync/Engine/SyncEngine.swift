@@ -108,6 +108,12 @@ public actor SyncEngine {
     save()
   }
 
+  /// Whether the next cycle downloads `type` from the start (`refetch(_:)`,
+  /// or never downloaded).
+  public func downloadsFromStart(_ type: DataType) -> Bool {
+    metadata.types[type.rawValue]?.progressToken == nil
+  }
+
   /// Downloads a type from the start once when this version takes entity
   /// kinds (`kinds`, bumped with each kind) the version that downloaded it
   /// didn't. A bridge skips kinds it doesn't know, but the engine had

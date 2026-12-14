@@ -3307,6 +3307,16 @@
         }
       }
     },
+    "Easel boards and what's on them. Shared Easels sync with the people they're shared with either way." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lavagne Easel e ciò che contengono. Gli Easel condivisi si sincronizzano comunque con le persone con cui li condividi."
+          }
+        }
+      }
+    },
     "Easels" : {
       "comment" : "Address bar: the list of Easels (canvas boards; a feature name).",
       "localizations" : {
@@ -10822,6 +10832,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Benvenuto in Compass"
+          }
+        }
+      }
+    },
+    "What Syncs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa si sincronizza"
           }
         }
       }

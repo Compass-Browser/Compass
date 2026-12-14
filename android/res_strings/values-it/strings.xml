@@ -209,6 +209,7 @@
   <string name="compass_sync_type_reading_list">Elenco di lettura</string>
   <string name="compass_sync_type_open_tabs">Schede aperte</string>
   <string name="compass_sync_type_spaces">Spazi</string>
+  <string name="compass_sync_type_easels">Easel</string>
   <string name="compass_sync_title">Sincronizzazione</string>
   <string name="compass_sync_unavailable">La sincronizzazione non è disponibile in questo profilo.</string>
   <string name="compass_sync_restart_to_start">Riavvia Compass per avviare la sincronizzazione.</string>

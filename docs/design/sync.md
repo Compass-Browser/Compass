@@ -1622,7 +1622,7 @@ browser.
   earlier setup, which `IsRecentLocalCacheGuid()` recognizes, are hidden);
   **Remove** on each other device's row (see "Removing a device");
   **Add a device** (code and QR, then Allow/Deny with the device's name);
-  **What syncs**, nine switches; **Recovery code**, behind device
+  **What syncs**, ten switches; **Recovery code**, behind device
   re-authentication; the server, read-only ("leave sync and join again" to
   change it); **Leave sync** and **Reset sync**, each behind a confirm
   dialog (`<dialog>`, not `window.confirm`, so the end-to-end helpers can
@@ -1638,7 +1638,41 @@ switch changed while the types are held only writes the pref: nothing is
 selected before the passphrase is in place, and the release reads the
 pref. Upstream's deselection of a selectable type clears that type's
 metadata, so a switch turned back on does a fresh merge for it; the Spaces
-switch keeps its metadata.
+switch keeps its metadata. Easels is the bridge's (below).
+
+### Easels switch
+
+Easels (boards, their objects and images) ride in `COMPASS_SPACES`, so
+they have a switch of their own rather than a type (`SyncDataType::kEasels`,
+`"easels"` in `compass.sync.disabled_types`; issue #37).
+They sync only with Spaces on too. Shared easels sync through their rooms
+either way.
+
+- **Off.** `CompassSpacesSyncBridge::SetEaselsSyncing(false)`: a pass takes
+  no local easels (as while the store isn't loaded), so none go up and the
+  account's aren't deleted; remote changes update the mirror but don't
+  reach the store. The account keeps what it has.
+- **Back on.** The mirror's easel entities (full, images with their bytes)
+  go into the store, where the later `update_time` wins, then a pass
+  sends this device's: a merge, nothing deleted. A board deleted on one
+  side while the switch was off comes back.
+- **Wiring.** Both delegates (`compass_spaces_sync.cc`,
+  `compass_spaces_sync_android.cc`) hold a `SyncSwitchWatcher` on local
+  state (the device's switches), which calls the bridge at once and on
+  each change. The desktop page and the Android screen list it after
+  Spaces.
+- **iOS** (Settings → Sync, "What Syncs", the phone's only switch;
+  UserDefaults `CompassSyncEasels`): `CompassSpacesBridge`
+  `setEaselsSyncing(_:)` gates the same paths. The phone's mirror keeps
+  images without their bytes, so back on it drops its easel entities and
+  `SyncController` downloads the type again (`SyncEngine.refetch`); until a
+  cycle that started from scratch (`downloadsFromStart`) is applied, this
+  device's easels neither go up nor delete anything (`easelsResuming`,
+  kept across a relaunch in `CompassSyncEaselsResuming`), then
+  `easelsDownloaded()` sends them.
+- **Tests:** `CompassSpacesSyncBridgeTest.EaselsSwitch`,
+  `SyncSettingsTest.WatcherFollowsItsSwitch`; iOS
+  `EaselSyncTests.theSwitch`.
 
 **Recovery code.** "Show recovery code" asks the controller only after
 `device_reauth` says yes, as the password manager does before showing

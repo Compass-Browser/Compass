@@ -82,6 +82,11 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
   /// Easel boards, objects and images another device changed or added, and
   /// the client tags of ones it deleted (+Easels).
   @MainActor public var onEasels: ((EaselEntities, Set<String>) -> Void)?
+  /// The device's Easels switch (+Easels, `setEaselsSyncing(_:)`).
+  @MainActor public internal(set) var easelsSyncing = true
+  /// Turned back on: the account's Easels are downloading again
+  /// (`easelsDownloaded()`).
+  @MainActor public var easelsResuming = false
   @MainActor public var now: () -> Date = Date.init
 
   struct SavedMirror: Codable {
@@ -727,7 +732,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     collectFavicons()
     if isHome && (!memories.isEmpty || !deletedMemories.isEmpty) { onMemories?(memories, deletedMemories) }
     if isHome && (!boosts.isEmpty || !deletedBoosts.isEmpty) { onBoosts?(boosts, deletedBoosts) }
-    if isHome && (!easels.isEmpty || !deletedEasels.isEmpty) { onEasels?(easels, deletedEasels) }
+    if isHome && easelsSyncing && (!easels.isEmpty || !deletedEasels.isEmpty) { onEasels?(easels, deletedEasels) }
   }
 
   @MainActor
@@ -1041,7 +1046,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     if isHome, let boosts = localBoosts?() {
       for boost in boosts { add(boost.id, desired(boost)) }
     }
-    if isHome, let easels = localEasels?() {
+    if isHome, easelsSyncing, !easelsResuming, let easels = localEasels?() {
       for s in easelSpecifics(easels) { add(Self.uuid(of: s) ?? "", s) }
     }
     for (id, specifics) in localLinkRules { add(id, specifics) }

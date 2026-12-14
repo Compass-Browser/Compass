@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/task_environment.h"
 #include "base/values.h"
@@ -40,11 +41,12 @@ TEST_F(SyncSettingsTest, NamesRoundTrip) {
   EXPECT_FALSE(SyncDataTypeFromName(""));
 }
 
-TEST_F(SyncSettingsTest, EverySwitchButSpacesIsASelectableType) {
+TEST_F(SyncSettingsTest, EverySwitchButSpacesAndEaselsIsASelectableType) {
   for (SyncDataType type : kAllSyncDataTypes) {
     const std::optional<UserSelectableType> selectable =
         GetSelectableType(type);
-    EXPECT_EQ(selectable.has_value(), type != SyncDataType::kSpaces)
+    EXPECT_EQ(selectable.has_value(), type != SyncDataType::kSpaces &&
+                                          type != SyncDataType::kEasels)
         << SyncDataTypeName(type);
     if (selectable) {
       // No switch turns on a type Compass never syncs.
@@ -74,6 +76,22 @@ TEST_F(SyncSettingsTest, SwitchesPersist) {
   SetSyncDataTypeEnabled(&prefs_, SyncDataType::kBookmarks, true);
   EXPECT_EQ(GetDisabledSyncDataTypes(&prefs_),
             SyncDataTypeSet({SyncDataType::kSpaces}));
+}
+
+// The bridge follows the Easels switch through a watcher
+// (CompassSpacesSyncBridge::SetEaselsSyncing()).
+TEST_F(SyncSettingsTest, WatcherFollowsItsSwitch) {
+  std::vector<bool> seen;
+  SyncSwitchWatcher watcher(
+      &prefs_, SyncDataType::kEasels,
+      base::BindRepeating([](std::vector<bool>* seen,
+                             bool enabled) { seen->push_back(enabled); },
+                          &seen));
+  SetSyncDataTypeEnabled(&prefs_, SyncDataType::kEasels, false);
+  // Another switch: no call.
+  SetSyncDataTypeEnabled(&prefs_, SyncDataType::kHistory, false);
+  SetSyncDataTypeEnabled(&prefs_, SyncDataType::kEasels, true);
+  EXPECT_EQ(seen, std::vector<bool>({true, false, true}));
 }
 
 TEST_F(SyncSettingsTest, UnknownNamesInThePrefAreSkipped) {

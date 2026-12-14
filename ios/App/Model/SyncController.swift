@@ -536,6 +536,10 @@ final class SyncController {
       spaces.easelAssetData = { easels.assetData($0) }
       spaces.onEasels = { changed, deleted in easels.applyRemote(changed, deleted: deleted) }
       easels.onChange = { [weak spaces] in spaces?.easelsChanged(easels.entities()) }
+      // As the device's Easels switch says; turned back on before a relaunch
+      // that came before the download, the download again (+Easels).
+      _ = spaces.setEaselsSyncing(syncsEasels)
+      spaces.easelsResuming = syncsEasels && UserDefaults.standard.bool(forKey: Self.easelsResumingKey)
     }
     account.cacheGUID = cacheGUID
     account.authKey = authKey
@@ -553,6 +557,7 @@ final class SyncController {
       // Spaces again once if an older app skipped kinds this one takes
       // (room mounts).
       await engine.ensureEntityKinds(.compassSpaces, CompassSpacesBridge.entityKinds)
+      if spaces.easelsResuming { await engine.refetch(.compassSpaces) }
       for bridge: any DataTypeBridge in [
         spaces, deviceInfo, account.visits, account.directives, sessions, account.passwords, account.extensions,
         account.sentTabs,
@@ -769,6 +774,29 @@ final class SyncController {
     }
   }
 
+  static let easelsKey = "CompassSyncEasels"
+  static let easelsResumingKey = "CompassSyncEaselsResuming"
+
+  /// The device's Easels switch (docs/design/sync.md, "Easels switch"), on
+  /// by default. Only the home account carries Easels.
+  private(set) var syncsEasels = UserDefaults.standard.object(forKey: SyncController.easelsKey) as? Bool ?? true
+
+  func setSyncsEasels(_ on: Bool) {
+    guard on != syncsEasels else { return }
+    syncsEasels = on
+    UserDefaults.standard.set(on, forKey: Self.easelsKey)
+    guard let account = accounts[""] else { return }
+    guard account.spaces.setEaselsSyncing(on) else {
+      if !on { UserDefaults.standard.removeObject(forKey: Self.easelsResumingKey) }
+      return
+    }
+    UserDefaults.standard.set(true, forKey: Self.easelsResumingKey)
+    Task {
+      await account.engine.refetch(.compassSpaces)
+      await syncNow()
+    }
+  }
+
   /// One cycle of every account, the home's first (it brings the profile
   /// list, which may start more accounts).
   func syncNow() async {
@@ -861,7 +889,14 @@ final class SyncController {
   private func cycle(_ account: Account) async -> CycleResult {
     do {
       await account.spaces.flush()
+      // The Easels switch turned back on: once a download from the start is
+      // applied, this device's go up (+Easels).
+      let fromStart = await account.engine.downloadsFromStart(.compassSpaces)
       try await account.engine.sync()
+      if fromStart && account.spaces.easelsResuming {
+        account.spaces.easelsDownloaded()
+        UserDefaults.standard.removeObject(forKey: Self.easelsResumingKey)
+      }
       await account.deviceInfo.refreshLocal(engine: account.engine)
       await account.sessions.publish(openTabs(account))
       await account.spaces.flush()
