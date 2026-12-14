@@ -5,6 +5,7 @@
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <memory>
 #include <set>
@@ -35,6 +36,7 @@
 #include "compass/browser/sidebar/closed_entries.h"
 #include "compass/browser/sidebar/link_folders.h"
 #include "compass/browser/sidebar/sidebar_serializer.h"
+#include "compass/browser/sidebar/split_layout.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/restored_tab_matcher.h"
@@ -64,6 +66,57 @@
 namespace compass {
 
 namespace {
+
+// How long a resize of two panes pauses before the entry gets its sizes.
+constexpr base::TimeDelta kSplitResizePause = base::Milliseconds(400);
+
+// The upstream visual data that shows |split| (docs/design/sidebar.md,
+// "Split layouts"). Upstream knows a row or a column, and the ratio of two
+// panes; a grid is a row to it, which MultiContentsView (patches/) draws as
+// the entry says, as it does the sizes of more than two panes
+// (SplitPanesSource).
+split_tabs::SplitTabVisualData VisualDataFor(const SidebarNode& split) {
+  const bool stacked =
+      GetSplitLayout(split) == SidebarNode::SplitLayout::kStacked;
+  split_tabs::SplitTabVisualData visual(
+      stacked ? split_tabs::SplitTabLayout::kStacked
+              : split_tabs::SplitTabLayout::kSideBySide);
+  if (split.children().size() == 2u) {
+    visual.set_split_ratio(GetSplitFractions(split)[0]);
+  }
+  return visual;
+}
+
+// The layout |visual| shows |split| in. Upstream's row under a grid stays a
+// grid.
+SidebarNode::SplitLayout LayoutFromVisualData(
+    const SidebarNode& split,
+    const split_tabs::SplitTabVisualData& visual) {
+  if (visual.split_layout() == split_tabs::SplitTabLayout::kStacked) {
+    return SidebarNode::SplitLayout::kStacked;
+  }
+  return GetSplitLayout(split) == SidebarNode::SplitLayout::kGrid
+             ? SidebarNode::SplitLayout::kGrid
+             : SidebarNode::SplitLayout::kSideBySide;
+}
+
+// The pane sizes |visual| gives |split|: upstream's ratio for two panes;
+// more keep theirs while the layout stays (two always do: their ratio is
+// the same whichever way they're laid out).
+std::vector<double> SharesFromVisualData(
+    const SidebarNode& split,
+    const split_tabs::SplitTabVisualData& visual) {
+  if (split.children().size() == 2u) {
+    const double ratio = visual.split_ratio();
+    if (std::abs(ratio - 0.5) < 0.001) {
+      return {};
+    }
+    return SplitSharesFromFractions({ratio, 1 - ratio});
+  }
+  return LayoutFromVisualData(split, visual) == split.split_layout()
+             ? split.split_shares()
+             : std::vector<double>();
+}
 
 // How long an upstream tab group lives before it becomes a folder.
 constexpr base::TimeDelta kConvertGroupsDelay = base::Milliseconds(500);
@@ -596,6 +649,21 @@ void TabStripBridge::OnSplitTabChanged(const SplitTabChange& change) {
       break;
     }
     case SplitTabChange::Type::kVisualsChanged:
+      // A resize in progress once it pauses: upstream doesn't say when it
+      // ends if the last ratio was the final one.
+      if (change.GetVisualsChange()->is_intermediate()) {
+        split_visuals_timer_.Start(
+            FROM_HERE, kSplitResizePause,
+            base::BindOnce(&TabStripBridge::MirrorUpstreamVisuals,
+                           base::Unretained(this), change.split_id,
+                           /*layout=*/false));
+      } else {
+        split_visuals_timer_.Stop();
+        MirrorUpstreamVisuals(
+            change.split_id,
+            change.GetVisualsChange()->reason() ==
+                SplitTabChange::SplitVisualChangeReason::kLayoutUpdated);
+      }
       break;
   }
 }
@@ -728,10 +796,78 @@ void TabStripBridge::MirrorUpstreamSplit(
     }
   }
   // The first takes the others, in strip order.
+  SidebarNode* split = nullptr;
   for (size_t i = 1; i < nodes.size(); ++i) {
     if (space_model_->CanSplit(nodes[0], nodes[i])) {
-      space_model_->Split(nodes[0], nodes[i]);
+      split = space_model_->Split(nodes[0], nodes[i]);
     }
+  }
+  // Its layout and sizes from upstream's (a link dragged to the bottom of
+  // the page stacks).
+  const std::optional<split_tabs::SplitTabId> split_id = members[0]->GetSplit();
+  if (split && split_id) {
+    const split_tabs::SplitTabVisualData& visual =
+        *tab_strip_model_->GetSplitData(*split_id)->visual_data();
+    space_model_->SetSplitLayout(split, LayoutFromVisualData(*split, visual),
+                                 SharesFromVisualData(*split, visual));
+  }
+}
+
+void TabStripBridge::MirrorUpstreamVisuals(split_tabs::SplitTabId split_id,
+                                           bool layout) {
+  if (!tab_strip_model_ || !tab_strip_model_->ContainsSplit(split_id)) {
+    return;
+  }
+  split_tabs::SplitTabData* data = tab_strip_model_->GetSplitData(split_id);
+  SidebarNode* split = GetModelSplit(data->ListTabs());
+  if (!split) {
+    return;
+  }
+  const split_tabs::SplitTabVisualData& visual = *data->visual_data();
+  base::AutoReset<bool> updating(&updating_, true);
+  // Upstream's layout only when its toggle changed it: the window draws the
+  // entry's, which upstream's may not follow (see OnNodeChanged()).
+  if (layout) {
+    space_model_->SetSplitLayout(split, LayoutFromVisualData(*split, visual),
+                                 SharesFromVisualData(*split, visual));
+  } else if (split->children().size() == 2u) {
+    space_model_->SetSplitLayout(split, split->split_layout(),
+                                 SharesFromVisualData(*split, visual));
+  }
+  if (WindowFeatures* features = WindowFeatures::From(browser_)) {
+    features->NotifySplitLayoutChanged();
+  }
+}
+
+void TabStripBridge::OnNodeChanged(const SidebarNode& node) {
+  if (node.type() != SidebarNode::Type::kSplit || !tab_strip_model_) {
+    return;
+  }
+  // Whatever changed it, this window draws it anew: splits of more than
+  // two tabs and grids come from the entry.
+  if (WindowFeatures* features = WindowFeatures::From(browser_)) {
+    features->NotifySplitLayoutChanged();
+  }
+  if (updating_ || node.children().empty()) {
+    return;
+  }
+  tabs::TabInterface* first = GetTab(node.children()[0].get());
+  const std::optional<split_tabs::SplitTabId> split_id =
+      first ? first->GetSplit() : std::nullopt;
+  if (!split_id || !tab_strip_model_->ContainsSplit(*split_id) ||
+      GetModelSplit(tab_strip_model_->GetSplitData(*split_id)->ListTabs()) !=
+          &node) {
+    return;
+  }
+  const split_tabs::SplitTabVisualData visual = VisualDataFor(node);
+  const split_tabs::SplitTabVisualData current =
+      *tab_strip_model_->GetSplitData(*split_id)->visual_data();
+  base::AutoReset<bool> updating(&updating_, true);
+  // Not the layout: MultiContentsView draws the entry's (patches/), and
+  // UpdateSplitLayout() has the browser view name the split's tabs in a tab
+  // strip the sidebar hides. A split made again takes it (VisualDataFor()).
+  if (current.split_ratio() != visual.split_ratio()) {
+    tab_strip_model_->UpdateSplitRatio(*split_id, visual.split_ratio());
   }
 }
 
@@ -806,7 +942,7 @@ void TabStripBridge::CreateMirroredSplits() {
         static_cast<int>(indices.size()) - 1) {
       continue;
     }
-    tab_strip_model_->AddToNewSplit(indices, split_tabs::SplitTabVisualData(),
+    tab_strip_model_->AddToNewSplit(indices, VisualDataFor(*split),
                                     split_tabs::SplitTabCreatedSource::
                                         kTabContextMenu);
   }

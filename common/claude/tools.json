@@ -600,7 +600,7 @@
       ],
       "definition": {
         "name": "split_tabs",
-        "description": "Show two tabs side by side (a split view) in the sidebar and the window. move_tab of a pane takes it out of the split.",
+        "description": "Show two tabs side by side (a split view) in the sidebar and the window; with_tab_id's split takes tab_id as another pane (up to four). layout lays the split out: side_by_side, stacked (one above the other) or grid (three or four panes). move_tab of a pane takes it out of the split.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -609,6 +609,14 @@
             },
             "with_tab_id": {
               "type": "string"
+            },
+            "layout": {
+              "type": "string",
+              "enum": [
+                "side_by_side",
+                "stacked",
+                "grid"
+              ]
             }
           },
           "required": [

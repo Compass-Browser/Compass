@@ -1,16 +1,18 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.h b/chrome/browser/ui/views/frame/multi_contents_view.h
-index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057f570e337 100644
+index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..4b6ecf4aa4a8f3d2a31938c6dd8ff115f7c397c6 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.h
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.h
-@@ -16,6 +16,7 @@
+@@ -15,7 +15,9 @@
+ #include "chrome/browser/ui/tabs/split_tab_highlight_controller.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/views/frame/contents_container_view.h"
++#include "compass/browser/ui/views/frame/split_panes.h"
  #include "components/prefs/pref_change_registrar.h"
 +#include "components/split_tabs/split_tab_id.h"
  #include "components/split_tabs/split_tab_visual_data.h"
  #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/metadata/metadata_header_macros.h"
-@@ -47,7 +48,8 @@ class WebView;
+@@ -47,7 +49,8 @@ class WebView;
  }  // namespace views
  
  // MultiContentsView shows up to two contents web views side by side, and
@@ -20,7 +22,7 @@ index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057
  class MultiContentsView
      : public views::View,
        public views::ResizeAreaDelegate,
-@@ -64,6 +66,9 @@ class MultiContentsView
+@@ -64,6 +67,9 @@ class MultiContentsView
      int end = 0;
    };
  
@@ -30,7 +32,7 @@ index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057
    static constexpr int kSplitViewContentInset = 8;
    static constexpr float kSplitViewContentCornerRadius = 6;
    static constexpr gfx::RoundedCornersF kSplitViewContentRoundedCorners{
-@@ -86,6 +91,15 @@ class MultiContentsView
+@@ -86,6 +92,15 @@ class MultiContentsView
    // Returns the currently inactive ContentsWebView.
    ContentsWebView* GetInactiveContentsView() const;
  
@@ -46,7 +48,20 @@ index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057
    // These are the rounded corner radii to render on the multi-contents view and
    // (if necessary) the contents views themselves. The radii should already be
    // adjusted for RtL (so e.g. `radii.upper_left()` is actually the corner that
-@@ -287,6 +301,19 @@ class MultiContentsView
+@@ -123,9 +138,9 @@ class MultiContentsView
+   // Updates the size and layout of the contents views based on |visual_data|.
+   void UpdateSplitVisualData(const split_tabs::SplitTabVisualData& visual_data);
+ 
+-  split_tabs::SplitTabLayout GetSplitLayout() const {
+-    return visual_data_.split_layout();
+-  }
++  // Compass: the split's sidebar entry's, when it has one (docs/design/
++  // sidebar.md, "Split layouts"); a grid is a row here.
++  split_tabs::SplitTabLayout GetSplitLayout() const;
+   double GetSplitRatio() const { return visual_data_.split_ratio(); }
+ 
+   // SplitTabHighlightController::Delegate:
+@@ -287,6 +302,32 @@ class MultiContentsView
    // Helper function that gets the component of |size| along the resize axis.
    int GetResizeAxisComponent(const gfx::Size& size) const;
  
@@ -58,15 +73,28 @@ index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057
 +  void CalculatePaneLayouts(
 +      const gfx::Rect& available_space,
 +      views::ProposedLayout::ChildLayoutList& child_layouts) const;
-+  // Resizes the two panes on each side of the resize area being used.
++  // Resizes the two panes on each side of the resize area being used, or
++  // a grid's column or row.
 +  void OnResizePanes(int resize_amount, bool done_resizing);
-+  // The split the active tab is in, if any.
-+  std::optional<split_tabs::SplitTabId> GetActiveSplit() const;
++  // The layout and pane sizes of the active tab's split, from its sidebar
++  // entry (docs/design/sidebar.md, "Split layouts"), or nullopt.
++  std::optional<compass::SplitPanes> GetSplitPanes() const;
++  // Whether a split of more than two tabs shows as a grid.
++  bool IsGrid() const;
++  // Lays out a grid's panes (three or four) in |available_space|.
++  void CalculateGridLayouts(
++      const gfx::Rect& available_space,
++      views::ProposedLayout::ChildLayoutList& child_layouts) const;
++  // Turns each resize area the way its line runs: across a grid, a column
++  // line and a row line.
++  void UpdateResizeAreaLayouts();
++  // The entry's layout or sizes changed.
++  void OnSplitPanesChanged();
 +
    raw_ptr<BrowserView> browser_view_;
    std::unique_ptr<MultiContentsViewDelegate> delegate_;
  
-@@ -309,6 +336,20 @@ class MultiContentsView
+@@ -309,6 +350,23 @@ class MultiContentsView
    // each other.
    raw_ptr<MultiContentsResizeArea> resize_area_ = nullptr;
  
@@ -77,12 +105,15 @@ index e39f000c2a9df3a6bc7b65f33a0d6f100840939a..1469b2ff80cad8cc02a9386a769ab057
 +  // Compass: the panes the split view shows (see SetPaneCount()).
 +  size_t pane_count_ = 2;
 +  // Compass: while resizing a split of more than two tabs, the resize area
-+  // used and the panes' sizes when it started.
++  // used, the panes' sizes when it started (a grid's: its column's width
++  // and its row's height), and the fractions so far, which the split's
++  // entry gets when the resize ends.
 +  std::optional<size_t> resizing_area_;
 +  std::vector<int> initial_pane_sizes_on_resize_;
-+  // Compass: each pane's share of the length of a split of more than two
-+  // tabs, once resized, by split (none: equal shares). Not saved.
-+  base::flat_map<split_tabs::SplitTabId, std::vector<double>> pane_sizes_;
++  std::vector<double> resizing_fractions_;
++  // Compass: the layout and pane sizes of splits of more than two tabs and
++  // grids, from their sidebar entries.
++  std::unique_ptr<compass::SplitPanesSource> split_panes_;
 +
    // The views that are shown for entering split view. E.g., this is shown when
    // the user drags a link to the edge of the contents view.

@@ -90,6 +90,16 @@ class WindowFeatures : public SpaceList::Observer {
   // Kept, empty and hidden, as its profile's standby window
   // (SpaceService::standby_window()); still swapped_away().
   bool standby() const { return standby_; }
+  // Runs |callback| when the layout or pane sizes of a split in this
+  // window's space change (docs/design/sidebar.md, "Split layouts"), for
+  // MultiContentsView, which draws splits of more than two tabs and grids
+  // from their entries (compass::SplitPanesSource).
+  base::CallbackListSubscription AddSplitLayoutCallback(
+      base::RepeatingClosure callback) {
+    return split_layout_callbacks_.Add(std::move(callback));
+  }
+  void NotifySplitLayoutChanged() { split_layout_callbacks_.Notify(); }
+
   // False for a moment while the window switches spaces.
   bool has_tab_strip_bridge() const { return !!bridge_; }
   // Not for the parking window.
@@ -203,6 +213,7 @@ class WindowFeatures : public SpaceList::Observer {
   std::vector<base::Uuid> sidebar_selection_;
 
   base::ObserverList<Observer> observers_;
+  base::RepeatingClosureList split_layout_callbacks_;
   base::CallbackListSubscription active_tab_subscription_;
   base::CallbackListSubscription did_become_active_subscription_;
 

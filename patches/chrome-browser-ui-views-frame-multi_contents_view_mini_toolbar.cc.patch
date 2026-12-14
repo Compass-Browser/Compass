@@ -1,0 +1,60 @@
+diff --git a/chrome/browser/ui/views/frame/multi_contents_view_mini_toolbar.cc b/chrome/browser/ui/views/frame/multi_contents_view_mini_toolbar.cc
+index 48a702d094da8b5e3cb8e7e2b260d48b2367f3da..f95b9f8f690b16a310b5a7fe74b135fd12bffcfb 100644
+--- a/chrome/browser/ui/views/frame/multi_contents_view_mini_toolbar.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_view_mini_toolbar.cc
+@@ -27,6 +27,7 @@
+ #include "components/tabs/public/tab_alert.h"
+ #include "components/tabs/public/tab_interface.h"
+ #include "components/url_formatter/url_formatter.h"
++#include "compass/browser/ui/views/frame/pane_drag.h"
+ #include "content/public/browser/web_contents.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+@@ -132,10 +133,37 @@ MultiContentsViewMiniToolbar::MultiContentsViewMiniToolbar(
+                               base::Unretained(this)));
+ 
+   RegisterTabSubscriptions();
++
++  // Compass: the toolbar drags its pane along the split.
++  pane_drag_ = std::make_unique<compass::PaneDrag>(browser_view_, this);
+ }
+ 
+ MultiContentsViewMiniToolbar::~MultiContentsViewMiniToolbar() = default;
+ 
++bool MultiContentsViewMiniToolbar::OnMousePressed(
++    const ui::MouseEvent& event) {
++  return pane_drag_->OnMousePressed(event);
++}
++
++bool MultiContentsViewMiniToolbar::OnMouseDragged(
++    const ui::MouseEvent& event) {
++  return pane_drag_->OnMouseDragged(event);
++}
++
++void MultiContentsViewMiniToolbar::OnMouseReleased(
++    const ui::MouseEvent& event) {
++  pane_drag_->OnMouseReleased(event);
++}
++
++void MultiContentsViewMiniToolbar::OnMouseCaptureLost() {
++  pane_drag_->OnMouseCaptureLost();
++}
++
++ui::Cursor MultiContentsViewMiniToolbar::GetCursor(
++    const ui::MouseEvent& event) {
++  return pane_drag_->GetCursor();
++}
++
+ void MultiContentsViewMiniToolbar::UpdateState(bool is_active,
+                                                bool is_highlighted) {
+   const int contents_container_outline_thickness =
+@@ -160,7 +188,8 @@ void MultiContentsViewMiniToolbar::UpdateState(bool is_active,
+ 
+   SetVisible(!is_highlighted);
+ 
+-  favicon_->SetVisible(!is_active);
++  // Compass: the active pane keeps its favicon, to drag it by.
++  favicon_->SetVisible(true);
+   domain_label_->SetVisible(!is_active);
+   alert_state_indicator_->SetVisible(!is_active);
+ }

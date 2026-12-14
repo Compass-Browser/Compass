@@ -353,6 +353,77 @@ TEST_F(TabStripBridgeTest, ModelSplitsOfFourSplitTheWindow) {
               ElementsAre("b.test", "c.test", "d.test", "e.test"));
 }
 
+// Split layouts (docs/design/sidebar.md, "Split layouts"): the entry's
+// layout and sizes reach the window's split, and upstream's controls (its
+// orientation toggle, a resize of two panes) reach the entry.
+TEST_F(TabStripBridgeTest, SplitLayoutsFollowTheModel) {
+  using Layout = SidebarNode::SplitLayout;
+  OpenTabs({"a.test", "b.test", "c.test"});
+  SidebarNode* split = space_model().Split(TodayAt(0), TodayAt(1));
+  space_model().SetSplitLayout(split, Layout::kStacked, {70, 30});
+  Settle();
+  std::optional<split_tabs::SplitTabId> id =
+      tab_strip_model()->GetTabAtIndex(0)->GetSplit();
+  ASSERT_TRUE(id);
+  const split_tabs::SplitTabVisualData* visual =
+      tab_strip_model()->GetSplitData(*id)->visual_data();
+  EXPECT_EQ(visual->split_layout(), split_tabs::SplitTabLayout::kStacked);
+  EXPECT_DOUBLE_EQ(visual->split_ratio(), 0.7);
+
+  // Upstream's toggle and resize.
+  tab_strip_model()->UpdateSplitLayout(*id,
+                                       split_tabs::SplitTabLayout::kSideBySide);
+  tab_strip_model()->UpdateSplitRatio(*id, 0.25, /*is_intermediate=*/true);
+  EXPECT_EQ(split->split_layout(), Layout::kSideBySide);
+  EXPECT_EQ(split->split_shares(), std::vector<double>({70, 30}));
+  // The resize pauses (upstream sends no final ratio equal to the last).
+  Settle();
+  EXPECT_EQ(split->split_shares(), std::vector<double>({25, 75}));
+  // A final ratio.
+  tab_strip_model()->UpdateSplitRatio(*id, 0.4);
+  EXPECT_EQ(split->split_shares(), std::vector<double>({40, 60}));
+}
+
+// A split of three reordered is made again upstream: it keeps its layout,
+// and a grid stays a grid.
+TEST_F(TabStripBridgeTest, SplitLayoutsOutliveARebuild) {
+  using Layout = SidebarNode::SplitLayout;
+  OpenTabs({"a.test", "b.test", "c.test"});
+  SidebarNode* split = space_model().Split(TodayAt(0), TodayAt(1));
+  space_model().Split(split, TodayAt(1));
+  space_model().SetSplitLayout(split, Layout::kStacked, {50, 30, 20});
+  Settle();
+
+  space_model().Move(split->children()[2].get(), split, 0);
+  Settle();
+  std::optional<split_tabs::SplitTabId> id =
+      tab_strip_model()->GetTabAtIndex(0)->GetSplit();
+  ASSERT_TRUE(id);
+  EXPECT_THAT(StripHosts(), ElementsAre("c.test", "a.test", "b.test"));
+  EXPECT_EQ(tab_strip_model()->GetSplitData(*id)->visual_data()->split_layout(),
+            split_tabs::SplitTabLayout::kStacked);
+  EXPECT_EQ(split->split_layout(), Layout::kStacked);
+  EXPECT_EQ(split->split_shares(), std::vector<double>({50, 30, 20}));
+
+  // The window draws the entry's layout; upstream's stays until the split
+  // is made again (OnNodeChanged()).
+  space_model().SetSplitLayout(split, Layout::kGrid, {40, 60});
+  Settle();
+  EXPECT_EQ(split->split_layout(), Layout::kGrid);
+  EXPECT_EQ(split->split_shares(), std::vector<double>({40, 60}));
+}
+
+TEST_F(TabStripBridgeTest, UpstreamStackedSplitsStackTheModel) {
+  OpenTabs({"a.test", "b.test"});
+  tab_strip_model()->AddToNewSplit(
+      {0, 1},
+      split_tabs::SplitTabVisualData(split_tabs::SplitTabLayout::kStacked),
+      split_tabs::SplitTabCreatedSource::kToolbarButton);
+  Settle();
+  ASSERT_EQ(TodayAt(0)->type(), Type::kSplit);
+  EXPECT_EQ(TodayAt(0)->split_layout(), SidebarNode::SplitLayout::kStacked);
+}
+
 TEST_F(TabStripBridgeTest, UpstreamSplitsSplitTheModel) {
   OpenTabs({"a.test", "b.test", "c.test"});
 

@@ -124,6 +124,12 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     // Discards a live tab in the background; it loads again when shown
     // (docs/design/sidebar.md, "Hibernating").
     kHibernate,
+    // A split's Layout submenu and its items (docs/design/sidebar.md,
+    // "Split layouts").
+    kSplitLayout,
+    kLayoutSideBySide,
+    kLayoutStacked,
+    kLayoutGrid,
     // Then one per space in the "Move to Space" submenu, in their order.
     kMoveToSpaceFirst = 100,
     // Then one per device in "Send to Your Devices", in their order.

@@ -1281,11 +1281,8 @@ side by side. The bridge keeps the two in step (`TabStripBridge`):
 patches extend it (patches/README.md): `TabStripModel::AddToNewSplit()`
 takes up to four tabs, and `MultiContentsView` has four contents
 containers and three resize areas (`kMaxPanes`). A split shows its
-panes in a row (side by side) or a column (stacked: the pane menu's
-orientation toggle), each the same size until a resize area between two
-of them is dragged; the shares stay with the split while other tabs show
-(`MultiContentsView::pane_sizes_`, by split, not saved). A click (focus) in any
-pane makes it the active tab. Two panes work exactly as upstream's.
+panes as its layout says (see "Split layouts" below). A click (focus) in
+any pane makes it the active tab. Two panes work as upstream's.
 
 The context menu has "Open in Split View" on an entry that can go next to
 the window's active entry (it splits them and shows the split), and
@@ -1304,18 +1301,76 @@ to the active entry's split the same way, at its end.
 A split's row holds its panes side by side, so four panes share the
 sidebar's width (favicons, and as much of each title as fits).
 
-Not yet: dragging onto the page itself, a grid of four, and the upstream
-split's layout and shares (not saved).
+Not yet: dragging a sidebar entry onto the page itself.
+
+### Split layouts
+
+Issue #33. A split's entry keeps its layout and its panes' sizes, saved
+and synced, so every device lays it out alike (`SidebarNode::split_layout()`,
+`split_shares()`; the rules in `split_layout.h`, `SplitLayout.swift` on
+iOS):
+
+- **Layouts:** side by side (a row, the default), stacked (a column), or
+  a grid of two rows for three or four panes: two above two, or two above
+  one that spans the split. A grid down to two panes shows side by side
+  (`GetSplitLayout()`), and is a grid again when a third pane joins.
+- **Sizes** are percentages of the split, by place, not by pane, so
+  reordering keeps them: one per pane in a row or a column, adding up to
+  100; a grid's first column's width and first row's height. None means
+  equal sizes; sizes that don't fit the panes (a pane joined or left) are
+  ignored, not dropped (`GetSplitFractions()`). Each is at least 10%.
+  Picking a layout makes them equal.
+- **Sync:** `CompassNode.split_layout` (18; not set for side by side) and
+  `split_shares` (19). A client that doesn't know a layout shows side by
+  side and keeps the field while it doesn't change the layout.
+
+On the desktop, `MultiContentsView` draws every split as its entry says
+(`compass::SplitPanesSource`; `GetSplitLayout()` reads the entry), and a
+resize of more than two panes, or of a grid, goes to the entry when it
+ends. Upstream's split knows a row or a column and the ratio of two panes:
+`TabStripBridge` gives it the entry's when the split is made
+(`VisualDataFor()`, a grid is a row to it) and the ratio whenever the
+entry changes, and takes back upstream's ratio (a resize of two panes,
+once it ends or pauses: upstream doesn't say when a resize ends on the
+ratio it already had) and layout (its orientation toggle, a link dragged
+to the bottom of the page). It doesn't change upstream's layout of a
+split already made: `UpdateSplitLayout()` has the browser view name the
+split's tabs in the tab strip the sidebar hides, which `CHECK`s. A split
+rebuilt after a reorder keeps its layout and sizes.
+
+The sidebar's context menu on a split or a pane has **Layout** (Side by
+Side, Stacked, and Grid for three or four panes), and Claude's
+`split_tabs` takes a `layout`.
+
+**Rearranging panes:**
+
+- In the sidebar, a split picked up by one of its panes and dropped on
+  another pane of its own row moves that pane before or after it (the
+  half it's dropped on); dropped anywhere else, the split moves whole.
+  With Alt (Option) the pane is picked up alone, and dropped elsewhere it
+  leaves the split.
+- On the page, a pane drags by its mini toolbar (`compass::PaneDrag`; the
+  active pane keeps its favicon there to drag it by). Over another pane a
+  highlight shows where it goes: in a row or a column the half it's over,
+  before or after that pane; in a grid that pane, the two swapping. The
+  entry changes, and the window follows.
+
+iOS and Android tablets lay splits out the same way: see ios.md and
+android.md, "Splits".
 
 **Tests:** `UnsplitPutsThePanesInItsPlace`, `SplitRespectsPaneLimit`,
 `RemovingAPaneOfThreeKeepsTheSplit`, the bridge's
 `ModelSplitsSplitTheWindow`, `ModelSplitsOfFourSplitTheWindow`,
 `UpstreamSplitsSplitTheModel`,
-`StripMovesOutOfASplitSeparateIt`, `ClosingAPinnedPaneKeepsItsSplit`, the
-handler's `SplitsAndSeparatesFromTheMenu` and
-`DroppingATabOnAnotherSplitsThem` (a third pane too), and the browser
-tests `SplitsShowSideBySide`, `DropOnATabSplitsThem` and
-`SplitsOfFourShowSideBySide`.
+`StripMovesOutOfASplitSeparateIt`, `ClosingAPinnedPaneKeepsItsSplit`,
+`SplitLayoutsFollowTheModel`, `SplitLayoutsOutliveARebuild`,
+`UpstreamStackedSplitsStackTheModel`, `SplitLayoutTest.*`,
+`RoundTripsSplitLayouts`, `SplitLayoutsRoundTrip`, the handler's
+`SplitsAndSeparatesFromTheMenu` and `DroppingATabOnAnotherSplitsThem` (a
+third pane too), and the browser tests `SplitsShowSideBySide`,
+`DropOnATabSplitsThem`, `SplitsOfFourShowSideBySide`,
+`SplitsShowStackedAndAsGrid`, `DraggingAPaneMovesIt` and
+`DroppingAPaneOnItsSplitMovesIt`.
 
 ## Link folders
 

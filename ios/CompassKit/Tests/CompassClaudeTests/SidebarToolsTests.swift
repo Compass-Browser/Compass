@@ -150,6 +150,12 @@ struct SidebarToolsTests {
     #expect(tools.split(["tab_id": id(b), "with_tab_id": id(a)]).text.hasSuffix("are side by side now; activate_tab shows them."))
     let split = a.parent!
     #expect(split.isSplit && split.children.map(\.id) == [a.id, b.id])
+    #expect(split.splitLayout == .sideBySide)
+    // A third pane, laid out as asked (sidebar.md, "Split layouts").
+    let c = store.addTab(url: "https://c.example/", to: space.today)!
+    #expect(!tools.split(["tab_id": id(c), "with_tab_id": id(split), "layout": "grid"]).isError)
+    #expect(split.splitLayout == .grid && split.children.count == 3)
+    store.remove(c)
     #expect(tools.split(["tab_id": id(fav), "with_tab_id": id(a)]).isError)
     #expect(tools.rename(["tab_id": id(split), "title": "X"]) == .error("Rename one of the split's tabs."))
     // A split moves whole; a pane moves out of it.

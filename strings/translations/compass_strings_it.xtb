@@ -469,6 +469,7 @@
 <translation id="2990280804783109804">Copia il link della pagina</translation>
 <translation id="2992007599568802153">Installa plug-in…</translation>
 <translation id="3000189694978729670">La barra laterale è ancora in caricamento. Riprova tra un momento.</translation>
+<translation id="3005928441045180122">Impilate</translation>
 <translation id="3013274495814806889">Sincronizzazione e importazione</translation>
 <translation id="3013291976881901233">Dispositivi MIDI</translation>
 <translation id="3014621297738200217">Invita altre persone in questa cartella. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografata end-to-end: il tuo server di sincronizzazione non può leggerla.</translation>
@@ -1518,6 +1519,7 @@
 <translation id="7754741045574622661">Crittografia end-to-end.</translation>
 <translation id="7758884017823246335">Aggiungi ricerca sui siti</translation>
 <translation id="7769672763586021400">ID modello</translation>
+<translation id="7771452384635174008">Disposizione</translation>
 <translation id="7771623002908559441">Compass configura un server di sincronizzazione nel tuo account Cloudflare. È gratuito e possono usarlo solo i tuoi dispositivi e le persone che inviti.</translation>
 <translation id="7776655046049081920">Il server di sincronizzazione è pieno per questa catena: le nuove modifiche restano su questo dispositivo. Rimuovi i dati che non ti servono o chiedi al proprietario del server di aumentarne i limiti.</translation>
 <translation id="7786264040692138312">L’accesso a Cloudflare non è stato completato. Riprova.</translation>
@@ -1729,6 +1731,7 @@
 <translation id="875245935258283837">Ancora nessun Boost.</translation>
 <translation id="8768501464145778474">Crea il tuo primo spazio</translation>
 <translation id="876881689113390001">L’API di Claude, o un gateway, addebitata all’account Console della chiave.</translation>
+<translation id="877515298105563553">Affiancate</translation>
 <translation id="8776764111818767760">Una cartella condivisa non è più condivisa. La tua copia resta qui.</translation>
 <translation id="8779284704003916015">Consenti a Claude Code di usare i propri strumenti</translation>
 <translation id="8782952946547676069">Risparmio memoria</translation>

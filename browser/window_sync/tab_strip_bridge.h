@@ -15,6 +15,7 @@
 #include "base/containers/flat_map.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
+#include "base/timer/timer.h"
 #include "base/memory/weak_ptr.h"
 #include "base/uuid.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
@@ -164,6 +165,8 @@ class TabStripBridge : public TabStripModelObserver,
 
   // SpaceModel::Observer:
   void OnNodeAdded(const SidebarNode& node) override;
+  // A split's layout or pane sizes: the upstream split follows.
+  void OnNodeChanged(const SidebarNode& node) override;
   void OnNodeMoved(const SidebarNode& node,
                    const SidebarNode& old_parent,
                    size_t old_index) override;
@@ -198,6 +201,10 @@ class TabStripBridge : public TabStripModelObserver,
       const std::vector<tabs::TabInterface*>& members) const;
   // Upstream split of |members| (in strip order): the model follows.
   void MirrorUpstreamSplit(const std::vector<tabs::TabInterface*>& members);
+  // Upstream's split |split_id| changed ratio (a resize of two panes) or,
+  // with |layout|, layout (its orientation toggle): the model split
+  // follows.
+  void MirrorUpstreamVisuals(split_tabs::SplitTabId split_id, bool layout);
   // An upstream split of these tabs ended. If they are all still here, the
   // user separated them, and the model follows. When one closed or left, the
   // model already has it (a split of three or more keeps the others, and
@@ -326,6 +333,9 @@ class TabStripBridge : public TabStripModelObserver,
   // Set while OpenNewTabEntry() inserts its tab: that empty tab gets an entry.
   bool opening_new_tab_entry_ = false;
   // Set while OpenNode() inserts a tab: that tab belongs to this node.
+  // A resize of a split of two in progress: its sizes reach the entry when
+  // it pauses (MirrorUpstreamVisuals()).
+  base::OneShotTimer split_visuals_timer_;
   raw_ptr<SidebarNode> adopting_node_ = nullptr;
   // Set while InsertPlaceholder() inserts a placeholder for this node.
   raw_ptr<SidebarNode> placeholder_node_ = nullptr;
