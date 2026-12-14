@@ -41,6 +41,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   // compass::kDefaultContentFrameInset, which this target can't include.
   registry->RegisterIntegerPref(prefs::kFrameWidth, 8);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
+  registry->RegisterBooleanPref(prefs::kShowReaderButton, true);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterBooleanPref(prefs::kSidebarOnRight, false);
   registry->RegisterIntegerPref(

@@ -26,6 +26,12 @@
 #include "components/input/native_web_keyboard_event.h"
 #include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/views/reader/reader_tab_state.h"
+#include "ui/views/controls/button/button.h"
+#include "ui/views/view_utils.h"
+#include "ui/views/interaction/element_tracker_views.h"
+#include "components/prefs/pref_service.h"
+#include "compass/browser/ui/views/site_actions/site_actions_view.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
@@ -197,6 +203,41 @@ IN_PROC_BROWSER_TEST_F(ReaderModeBrowserTest, ArticleShowsReader) {
   EXPECT_EQ(content::EvalJs(tab, "window.pageScriptRan === true"), true);
   EXPECT_TRUE(button->GetVisible());
   EXPECT_EQ(button->GetTooltipText(), u"Show Reader");
+}
+
+// With "Reader button in the address" off, the pill has no Reader button
+// and site info has a Reader tile instead.
+IN_PROC_BROWSER_TEST_F(ReaderModeBrowserTest, ButtonSetting) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      compass::prefs::kShowReaderButton, false);
+  ASSERT_NO_FATAL_FAILURE(Load(browser(), ArticleUrl()));
+  EXPECT_TRUE(ReaderMode::From(browser())->IsAvailable());
+  EXPECT_FALSE(reader_button(browser())->GetVisible());
+
+  SidebarHeader* header = SidebarHeader::From(browser());
+  views::ImageButton* site_info = header->site_info_button_for_testing();
+  ASSERT_TRUE(base::test::RunUntil([&] { return site_info->IsDrawn(); }));
+  views::test::ButtonTestApi(site_info).NotifyClick(ui::MouseEvent(
+      ui::EventType::kMousePressed, gfx::Point(), gfx::Point(),
+      ui::EventTimeForNow(), ui::EF_LEFT_MOUSE_BUTTON, 0));
+  views::View* tile = nullptr;
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    tile = views::ElementTrackerViews::GetInstance()->GetFirstMatchingView(
+        SiteActionsView::kReaderTileElementId,
+        views::ElementTrackerViews::GetContextForView(header));
+    return tile && tile->IsDrawn();
+  }));
+  views::test::ButtonTestApi(views::AsViewClass<views::Button>(tile))
+      .NotifyClick(ui::MouseEvent(ui::EventType::kMousePressed, gfx::Point(),
+                                  gfx::Point(), ui::EventTimeForNow(),
+                                  ui::EF_LEFT_MOUSE_BUTTON, 0));
+  WaitForReaderView(active_contents());
+  EXPECT_TRUE(ReaderMode::From(browser())->IsShowing());
+
+  // Back on, the button is back.
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      compass::prefs::kShowReaderButton, true);
+  EXPECT_TRUE(reader_button(browser())->GetVisible());
 }
 
 IN_PROC_BROWSER_TEST_F(ReaderModeBrowserTest, NotAnArticle) {

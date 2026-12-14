@@ -103,6 +103,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},
+    {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
+     "Show the Reader button in the sidebar's address on articles; off, "
+     "Reader is in the site information popup."},
     {compass::prefs::kShowToolbar, Type::BOOLEAN, false,
      "Show the toolbar (back, forward, address field, extensions, menu) "
      "across the top beside the sidebar, as in Chrome, instead of in the "

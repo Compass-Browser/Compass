@@ -27,6 +27,9 @@
 #include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/grit/generated_resources.h"
+#include "compass/browser/ui/views/reader/reader_mode.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -293,6 +296,7 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
                                       kScreenshotTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kShareTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kCopyLinkTileElementId);
+DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kReaderTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
                                       kExtensionsGridElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kDownloadsTileElementId);
@@ -392,6 +396,22 @@ void SiteActionsView::AddQuickActions() {
                                   base::Unretained(this)));
   copy_link->SetVectorIcon(vector_icons::kLinkIcon);
   copy_link->SetEnabled(chrome::IsCommandEnabled(browser_, IDC_COPY_URL));
+
+  // Reader, on an article, when the address has no button for it
+  // (prefs::kShowReaderButton; docs/design/reader-mode.md).
+  ReaderMode* reader = ReaderMode::From(browser_);
+  if (reader && reader->IsAvailable() &&
+      !browser_->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kShowReaderButton)) {
+    Tile* tile = AddTile(
+        quick_grid_, kReaderTileElementId,
+        l10n_util::GetStringUTF16(reader->IsShowing()
+                                      ? IDS_COMPASS_SIDEBAR_HEADER_HIDE_READER
+                                      : IDS_COMPASS_SIDEBAR_HEADER_SHOW_READER),
+        base::BindRepeating(&SiteActionsView::OnReaderPressed,
+                            base::Unretained(this)));
+    tile->SetVectorIcon(kMenuBookIcon);
+  }
 }
 
 void SiteActionsView::AddToolbarActions() {
@@ -649,6 +669,14 @@ void SiteActionsView::OnCopyLinkPressed() {
   BrowserWindowInterface* browser = browser_;
   CloseBubble();
   chrome::ExecuteCommand(browser, IDC_COPY_URL);
+}
+
+void SiteActionsView::OnReaderPressed() {
+  BrowserWindowInterface* browser = browser_;
+  CloseBubble();
+  if (ReaderMode* reader = ReaderMode::From(browser)) {
+    reader->Toggle();
+  }
 }
 
 void SiteActionsView::OnExtensionPressed(const std::string& action_id) {

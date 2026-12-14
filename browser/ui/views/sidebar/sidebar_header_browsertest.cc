@@ -13,6 +13,7 @@
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/function_ref.h"
 #include "base/threading/thread_restrictions.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_scheme_classifier.h"
@@ -1285,6 +1286,30 @@ views::BubbleDialogDelegateView* OpenPageInfo(BrowserWindowInterface* browser,
     return nullptr;
   }
   return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+}
+
+// The pill's copy-link button (#35): on web pages, copying the address.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CopyLinkButton) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version/")));
+  views::ImageButton* copy_link = header()->copy_link_button_for_testing();
+  EXPECT_FALSE(copy_link->GetVisible());
+
+  const GURL url = embedded_test_server()->GetURL("a.test", "/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  views::View* root = BrowserView::GetBrowserViewForBrowser(browser());
+  ASSERT_TRUE(RunUntilLaidOut(root, [&] { return copy_link->IsDrawn(); }));
+  EXPECT_EQ(copy_link->GetTooltipText(), u"Copy link");
+  // Inside the pill, at its right end.
+  EXPECT_TRUE(header()->pill_for_testing()->bounds().Contains(
+      copy_link->bounds()));
+
+  Click(copy_link);
+  std::u16string copied;
+  ui::Clipboard::GetForCurrentThread()->ReadText(
+      ui::ClipboardBuffer::kCopyPaste, std::nullopt,
+      base::BindLambdaForTesting(
+          [&](std::u16string result) { copied = std::move(result); }));
+  EXPECT_EQ(copied, base::UTF8ToUTF16(url.spec()));
 }
 
 // Profiles from before the setting keep the row, but site info has the

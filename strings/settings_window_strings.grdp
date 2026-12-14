@@ -292,6 +292,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_ACTIONS_IN_SITE_INFO_DETAIL" desc="Explains the setting that moves the extensions and downloads into the site information popup.">
     Leaves more room in the sidebar. Click the icon at the left of the address to use them.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_READER_BUTTON" desc="Setting in General › Appearance: show the Reader (reading mode) button in the sidebar's address pill when a page is an article.">
+    Reader button in the address
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_READER_BUTTON_DETAIL" desc="Explains the Reader button setting: off, Reader is opened from the site information popup.">
+    Shows on articles. When off, open Reader from the icon at the left of the address.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_BLURB" desc="Description under the General pane's title.">
     How Compass opens, searches, downloads and shows pages.
   </message>

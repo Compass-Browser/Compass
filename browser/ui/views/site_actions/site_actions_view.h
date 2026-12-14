@@ -55,6 +55,7 @@ class SiteActionsView : public views::View,
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kScreenshotTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kShareTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCopyLinkTileElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kReaderTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsGridElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kDownloadsTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsMenuTileElementId);
@@ -95,6 +96,7 @@ class SiteActionsView : public views::View,
   void OnScreenshotPressed();
   void OnSharePressed();
   void OnCopyLinkPressed();
+  void OnReaderPressed();
   void OnExtensionPressed(const std::string& action_id);
   void OnDownloadsPressed();
   void OnPinnedActionPressed(int action_id);

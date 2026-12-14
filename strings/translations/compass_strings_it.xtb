@@ -254,6 +254,7 @@
 <translation id="1993533557217563576">Aggiungere <ph name="BEGIN_DEVICE"/><ph name="END_DEVICE"/> alla sincronizzazione?</translation>
 <translation id="1995759641353982113">Gli Easel sono ancora in caricamento. Riprova tra un attimo.</translation>
 <translation id="1998381054234508221">Iberna scheda</translation>
+<translation id="200609721079999447">Compare sugli articoli. Se disattivato, apri Reader dall’icona a sinistra dell’indirizzo.</translation>
 <translation id="200797120583171437">Compass scurisce le pagine di questo sito</translation>
 <translation id="2011624535782086931">Il tuo accesso a ChatGPT è terminato. Accedi di nuovo nelle impostazioni AI di Compass.</translation>
 <translation id="2020136133686097253">Viene inviata solo la domanda</translation>
@@ -801,6 +802,7 @@
 <translation id="4632483769545853758">Riattiva audio scheda</translation>
 <translation id="4632889395592666446">Avvio in corso…</translation>
 <translation id="4638353747024801099">Rilascia qui per aggiungere ai Preferiti</translation>
+<translation id="4644275715246069464">Pulsante Reader nell’indirizzo</translation>
 <translation id="4646758246986174269">Interrompere la sincronizzazione di “<ph name="SPACE_NAME"/>”? Verrà rimosso dagli altri tuoi dispositivi e resterà solo su questo.</translation>
 <translation id="464735696551417059">Invia il titolo e il sito di questa scheda: <ph name="PAGE"/></translation>
 <translation id="4652991094312810850">Compass è il tuo browser predefinito.</translation>

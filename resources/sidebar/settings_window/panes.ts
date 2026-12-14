@@ -205,6 +205,11 @@ export const PANES: Pane[] = [
           label: i18n('generalPaneToolbarActionsInSiteInfo'),
           keywords: 'extensions downloads toolbar compact site info'
         },
+        {
+          id: 'showReaderButton',
+          label: i18n('generalPaneShowReaderButton'),
+          keywords: 'reader reading mode article address button'
+        },
         ...(IS_WINDOWS || IS_MAC ? [{
           id: 'autoHideTitleBar',
           label: i18n('generalPaneAutoHideTitleBar'),

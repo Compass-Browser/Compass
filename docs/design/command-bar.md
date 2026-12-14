@@ -398,6 +398,11 @@ sidebar (window-frame.md). Expanded:
   edge, they move to a row of their own under upstream's layout.
 - The pill takes a row under everything else, with the region's horizontal
   padding.
+- At the pill's right end, on web and file pages, a link button copies the
+  page's address, as Arc's (#35; `SidebarHeader::copy_link_`,
+  `IDC_COPY_URL`, the same toast as site info's Copy Link). Then, leftwards:
+  Reader, Translate, the content setting icons. Test:
+  `SidebarHeaderBrowserTest.CopyLinkButton`.
 
 The combo button's two parts (Everything menu, tab search) are user prefs.
 Compass defaults both to unpinned (tab_strip_prefs patch): the command bar

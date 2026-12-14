@@ -636,6 +636,19 @@ SidebarHeader::SidebarHeader(
   reader->SetVisible(false);
   reader_ = AddChildView(std::move(reader));
   InstallPillButtonHighlight(reader_);
+  // Shown on web pages.
+  auto copy_link = views::CreateVectorImageButton(base::BindRepeating(
+      &SidebarHeader::OnCopyLinkPressed, base::Unretained(this)));
+  copy_link->SetVisible(false);
+  views::SetImageFromVectorIconWithColor(
+      copy_link.get(), vector_icons::kLinkIcon, kSiteInfoIconSize,
+      views::IconColors(kColorOmniboxText, kColorOmniboxText));
+  const std::u16string copy_link_name =
+      l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_COPY_LINK);
+  copy_link->SetTooltipText(copy_link_name);
+  copy_link->GetViewAccessibility().SetName(copy_link_name);
+  copy_link_ = AddChildView(std::move(copy_link));
+  InstallPillButtonHighlight(copy_link_);
   // Hidden until the active tab is in a language to translate.
   auto translate = std::make_unique<views::LabelButton>(base::BindRepeating(
       &SidebarHeader::OnTranslatePressed, base::Unretained(this)));
@@ -688,6 +701,12 @@ SidebarHeader::SidebarHeader(
   toolbar_actions_in_site_info_ =
       browser_->GetProfile()->GetPrefs()->GetBoolean(
           prefs::kToolbarActionsInSiteInfo);
+  pref_change_registrar_.Add(
+      prefs::kShowReaderButton,
+      base::BindRepeating(&SidebarHeader::OnReaderButtonPrefChanged,
+                          base::Unretained(this)));
+  reader_button_enabled_ = browser_->GetProfile()->GetPrefs()->GetBoolean(
+      prefs::kShowReaderButton);
   pref_change_registrar_.Add(
       prefs::kShowToolbar,
       base::BindRepeating(&SidebarHeader::OnShowToolbarChanged,
@@ -768,6 +787,7 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
                               static_cast<views::View*>(pill_.get()),
                               static_cast<views::View*>(site_info_.get()),
                               static_cast<views::View*>(reader_.get()),
+                              static_cast<views::View*>(copy_link_.get()),
                               static_cast<views::View*>(translate_.get()),
                               extensions_slot_.get(),
                               pinned_actions_slot_.get()}) {
@@ -848,6 +868,7 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
                               static_cast<views::View*>(pill_.get()),
                               static_cast<views::View*>(site_info_.get()),
                               static_cast<views::View*>(reader_.get()),
+                              static_cast<views::View*>(copy_link_.get()),
                               static_cast<views::View*>(translate_.get()),
                               static_cast<views::View*>(content_settings_.get()),
                               extensions_slot_.get(),
@@ -985,8 +1006,17 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
       site_info_.get(), show_site_info_,
       gfx::Rect(kSiteInfoInset, pill_center_y - kSiteInfoSize / 2,
                 kSiteInfoSize, kSiteInfoSize));
-  // Reader at the pill's right end, the content setting icons before it.
+  // Copy Link at the pill's right end, then Reader, then the content
+  // setting icons.
   int icons_right = pill_bounds.right() - kSiteInfoInset;
+  layout.child_layouts.emplace_back(
+      copy_link_.get(), show_copy_link_,
+      gfx::Rect(icons_right - kSiteInfoSize,
+                pill_center_y - kSiteInfoSize / 2, kSiteInfoSize,
+                kSiteInfoSize));
+  if (show_copy_link_) {
+    icons_right -= kSiteInfoSize + kButtonGap;
+  }
   layout.child_layouts.emplace_back(
       reader_.get(), show_reader_,
       gfx::Rect(icons_right - kSiteInfoSize,
@@ -1787,6 +1817,7 @@ void SidebarHeader::UpdateForActiveTab() {
         views::IconColors(color, color));
   }
   UpdateContentSettingsIcons();
+  UpdateCopyLinkButton();
   UpdateReaderButton();
   UpdateTranslateButton();
   reload_->ChangeMode(contents && contents->IsLoading()
@@ -1800,6 +1831,9 @@ void SidebarHeader::UpdatePillInsets() {
                             ? kSiteInfoInset + kSiteInfoSize + kSiteInfoTextGap
                             : kPillHorizontalPadding;
   int icons_width = content_settings_->GetPreferredSize().width();
+  if (show_copy_link_) {
+    icons_width += kSiteInfoSize + (icons_width > 0 ? kButtonGap : 0);
+  }
   if (show_reader_) {
     icons_width += kSiteInfoSize + (icons_width > 0 ? kButtonGap : 0);
   }
@@ -1818,7 +1852,8 @@ void SidebarHeader::UpdatePillInsets() {
 
 void SidebarHeader::UpdateReaderButton() {
   ReaderMode* reader_mode = ReaderMode::From(browser_);
-  const bool show = reader_mode && reader_mode->IsAvailable();
+  const bool show =
+      reader_button_enabled_ && reader_mode && reader_mode->IsAvailable();
   const bool showing = reader_mode && reader_mode->IsShowing();
   if (show == show_reader_ && showing == reader_showing_ &&
       reader_->GetVisible() == show && !reader_->GetTooltipText().empty()) {
@@ -1840,6 +1875,31 @@ void SidebarHeader::UpdateReaderButton() {
   reader_->SetVisible(show);
   UpdatePillInsets();
   InvalidateLayout();
+}
+
+void SidebarHeader::OnReaderButtonPrefChanged() {
+  reader_button_enabled_ = browser_->GetProfile()->GetPrefs()->GetBoolean(
+      prefs::kShowReaderButton);
+  UpdateReaderButton();
+}
+
+void SidebarHeader::UpdateCopyLinkButton() {
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  const GURL url = contents ? contents->GetVisibleURL() : GURL();
+  const bool show = url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile();
+  if (show == show_copy_link_ && copy_link_->GetVisible() == show) {
+    return;
+  }
+  show_copy_link_ = show;
+  copy_link_->SetVisible(show);
+  UpdatePillInsets();
+  InvalidateLayout();
+}
+
+void SidebarHeader::OnCopyLinkPressed() {
+  // As Copy Link in site info: the address, and a toast.
+  chrome::ExecuteCommand(browser_, IDC_COPY_URL);
 }
 
 void SidebarHeader::OnReaderPressed() {

@@ -124,6 +124,11 @@ inline constexpr char kBrowserShortcutsFirst[] =
 inline constexpr char kToolbarActionsInSiteInfo[] =
     "compass.sidebar.toolbar_actions_in_site_info";
 
+// Whether the Reader button shows in the sidebar's address pill on an
+// article; off, Reader is a tile in the site information popup instead
+// (docs/design/reader-mode.md, "Where Reader shows"). On by default.
+inline constexpr char kShowReaderButton[] = "compass.sidebar.show_reader_button";
+
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from
 // the UI's leading edge, so the right in left-to-right languages. The page's

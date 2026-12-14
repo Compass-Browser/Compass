@@ -158,6 +158,9 @@ class SidebarHeader : public VerticalTabStripTopContainer,
 
   // Shows the Reader button while the active tab is an article or in Reader
   // (docs/design/reader-mode.md), highlighted in Reader.
+  void UpdateCopyLinkButton();
+  void OnCopyLinkPressed();
+  void OnReaderButtonPrefChanged();
   void UpdateReaderButton();
 
   // Shows the translate button from the active tab's TranslationTabState
@@ -204,6 +207,7 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   }
   views::ImageButton* site_info_button_for_testing() { return site_info_; }
   views::ImageButton* reader_button_for_testing() { return reader_; }
+  views::ImageButton* copy_link_button_for_testing() { return copy_link_; }
   views::LabelButton* translate_button_for_testing() { return translate_; }
   WebAppContentSettingsContainer* content_settings_for_testing() {
     return content_settings_;
@@ -355,6 +359,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // Inside the pill, at its right: the content setting icons, then Reader.
   raw_ptr<WebAppContentSettingsContainer> content_settings_ = nullptr;
   raw_ptr<views::ImageButton> reader_ = nullptr;
+  // At the pill's right end: copies the page's address (#35).
+  raw_ptr<views::ImageButton> copy_link_ = nullptr;
+  bool show_copy_link_ = false;
+  // prefs::kShowReaderButton: off, Reader is a tile in site info instead.
+  bool reader_button_enabled_ = true;
   // Before Reader: page translation.
   raw_ptr<views::LabelButton> translate_ = nullptr;
   bool show_translate_ = false;
