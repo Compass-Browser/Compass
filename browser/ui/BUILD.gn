@@ -52,6 +52,8 @@ source_set("ui") {
     "claude/sidebar_spaces.h",
     "claude/today_tidier.cc",
     "claude/today_tidier.h",
+    "context_menu/context_menu_icons.cc",
+    "context_menu/context_menu_icons.h",
     "live_folders/claude_plugins.cc",
     "live_folders/claude_plugins.h",
     "live_folders/live_folder_host.cc",
@@ -655,6 +657,13 @@ source_set("page_info_hooks") {
   ]
 }
 
+# Icons beside the page's context menu items (see
+# patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch);
+# defined in :ui.
+source_set("context_menu_icons_hooks") {
+  public = [ "context_menu/context_menu_icons.h" ]
+}
+
 # Copy Text from Image in upstream's context menu (see
 # patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch);
 # defined in :ui.
@@ -727,6 +736,7 @@ source_set("browser_tests") {
     "claude/link_folder_namer_browsertest.cc",
     "claude/short_titler_browsertest.cc",
     "claude/today_tidier_browsertest.cc",
+    "context_menu/context_menu_icons_browsertest.cc",
     "live_folders/claude_plugins_browsertest.cc",
     "live_folders/live_folder_runtime_browsertest.cc",
     "removed_features_browsertest.cc",

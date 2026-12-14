@@ -1,0 +1,16 @@
+diff --git a/ui/menus/cocoa/menu_controller.mm b/ui/menus/cocoa/menu_controller.mm
+index df72f9d18d9fcfedfc0abe728c2a08b0d69a9545..ebfadab92f56f80389d16c8daf0ddcc42fa7157b 100644
+--- a/ui/menus/cocoa/menu_controller.mm
++++ b/ui/menus/cocoa/menu_controller.mm
+@@ -92,8 +92,9 @@ void SetMenuItemIcon(NSMenuItem* menu_item,
+       return true;
+     }
+ 
+-    // Vector icons are only shown with the new icon scheme.
+-    return g_use_new_menu_icon_scheme;
++    // Vector icons are only shown with the new icon scheme. Compass: always,
++    // beside every item of the page's (docs/design/context-menu-icons.md).
++    return true;
+   }();
+ 
+   NSImage* menu_item_image;

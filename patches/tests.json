@@ -382,7 +382,8 @@
   "patches/chrome-browser-renderer_context_menu-BUILD.gn.patch": "build",
   "patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch": {
     "tests": [
-      "ReaderModeBrowserTest.ContextMenuOpensReader"
+      "ReaderModeBrowserTest.ContextMenuOpensReader",
+      "ContextMenuIconsBrowserTest.PageAndLinkItems"
     ]
   },
   "patches/chrome-browser-resources-downloads-downloads.html.patch": {
@@ -1387,6 +1388,9 @@
     "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
   },
   "patches/ui-gl-ca_renderer_layer_params.h.patch": "build",
+  "patches/ui-menus-cocoa-menu_controller.mm.patch": {
+    "manual": "On macOS, right-click a page, a link, an image and selected text: the items show their icons."
+  },
   "patches/ui-message_center-vector_icons-chrome_product.icon.patch": "build",
   "patches/ui-message_center-vector_icons-product_old.icon.patch": "build",
   "patches/ui-views-controls-menu-menu_config.cc.patch": {
