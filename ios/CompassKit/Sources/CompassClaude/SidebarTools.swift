@@ -268,15 +268,23 @@ public struct SidebarTools {
     return .text("Created folder \"\(name)\": folder_id \(Self.nodeID(folder)).")
   }
 
-  /// split_tabs: `tab_id` joins `with_tab_id` side by side.
+  /// split_tabs: `tab_id` joins `with_tab_id` side by side, in `layout`
+  /// when it's given.
   public func split(_ input: JSONValue) -> Outcome {
     guard let id = input["tab_id"]?.string, let with = input["with_tab_id"]?.string,
       let node = self.node(id), let target = self.node(with)
     else { return .error("Give two tab_ids from list_tabs.") }
     guard let space = store.space(of: node), store.space(of: target) === space,
-      store.split(target, with: node) != nil
+      let split = store.split(target, with: node)
     else {
       return .error("Those two can't be shown side by side (they must be tabs of the same space, not favorites).")
+    }
+    // Its layout (docs/design/sidebar.md, "Split layouts"), equal sizes.
+    switch input["layout"]?.string {
+    case "side_by_side": store.setSplitLayout(split, .sideBySide)
+    case "stacked": store.setSplitLayout(split, .stacked)
+    case "grid": store.setSplitLayout(split, .grid)
+    default: break
     }
     return .text("\(id) and \(with) are side by side now; activate_tab shows them.")
   }

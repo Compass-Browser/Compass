@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
-index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b83bc88717 100644
+index a756f076ffce50efa86bb84421b4ff8a77e8c581..dfaf0cd5c0f4002d56272b5f6d852202264cbb74 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
 @@ -5,7 +5,10 @@
@@ -13,7 +13,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
  
  #include "base/check_deref.h"
  #include "base/notreached.h"
-@@ -91,6 +94,20 @@ MultiContentsView::MultiContentsView(
+@@ -91,6 +94,25 @@ MultiContentsView::MultiContentsView(
        AddChildView(std::make_unique<ContentsContainerView>(browser_view_)));
    contents_container_views_[1]->SetVisible(false);
  
@@ -30,11 +30,16 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +    container->SetVisible(false);
 +    contents_container_views_.push_back(container);
 +  }
++  // Compass: their layout and sizes come from the split's sidebar entry.
++  split_panes_ = std::make_unique<compass::SplitPanesSource>(
++      browser_view_->browser(),
++      base::BindRepeating(&MultiContentsView::OnSplitPanesChanged,
++                          base::Unretained(this)));
 +
    drop_target_view_ =
        AddChildView(std::make_unique<MultiContentsDropTargetView>());
    drop_target_controller_ =
-@@ -187,6 +204,7 @@ MultiContentsView::~MultiContentsView() {
+@@ -187,6 +209,7 @@ MultiContentsView::~MultiContentsView() {
    // dangling pointers.
    container_focusable_map_.clear();
    contents_container_views_.clear();
@@ -42,7 +47,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    if (drop_target_controller_) {
      drop_target_controller_.reset();
    }
-@@ -206,6 +224,37 @@ ContentsWebView* MultiContentsView::GetInactiveContentsView() const {
+@@ -206,6 +229,38 @@ ContentsWebView* MultiContentsView::GetInactiveContentsView() const {
    return GetInactiveContentsContainerView()->contents_view();
  }
  
@@ -73,6 +78,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +  if (static_cast<size_t>(active_index_) >= count) {
 +    active_index_ = 0;
 +  }
++  UpdateResizeAreaLayouts();
 +  UpdateContentsBorderAndOverlay();
 +  InvalidateLayout();
 +}
@@ -80,7 +86,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
  ContentsContainerView* MultiContentsView::GetActiveContentsContainerView()
      const {
    return contents_container_views_[active_index_];
-@@ -229,8 +278,12 @@ void MultiContentsView::SetBackgroundRadii(const gfx::RoundedCornersF& radii) {
+@@ -229,8 +284,12 @@ void MultiContentsView::SetBackgroundRadii(const gfx::RoundedCornersF& radii) {
  
    if (!IsInSplitView()) {
      GetActiveContentsContainerView()->SetRoundedCorners(radii);
@@ -95,7 +101,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    }
  }
  
-@@ -262,13 +315,16 @@ bool MultiContentsView::IsInSplitView() const {
+@@ -262,13 +321,17 @@ bool MultiContentsView::IsInSplitView() const {
  void MultiContentsView::SetWebContentsAtIndex(
      content::WebContents* web_contents,
      int index) {
@@ -111,12 +117,13 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 -    resize_area_->SetVisible(true);
 +  if (index >= 1 && !contents_container_views_[index]->GetVisible()) {
 +    contents_container_views_[index]->SetVisible(true);
-+    resize_areas_[index - 1]->SetLayout(visual_data_.split_layout());
++    resize_areas_[index - 1]->SetLayout(GetSplitLayout());
 +    resize_areas_[index - 1]->SetVisible(true);
++    UpdateResizeAreaLayouts();
      UpdateContentsBorderAndOverlay();
    }
  
-@@ -285,9 +341,12 @@ void MultiContentsView::ShowSplitView(
+@@ -285,9 +348,13 @@ void MultiContentsView::ShowSplitView(
      // If split view is not visible, set the `visual_data_` and update the view
      // visibility.
      visual_data_ = visual_data;
@@ -129,10 +136,11 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +      resize_areas_[i - 1]->SetVisible(true);
 +      resize_areas_[i - 1]->SetLayout(visual_data.split_layout());
 +    }
++    UpdateResizeAreaLayouts();
      UpdateContentsBorderAndOverlay();
    } else {
      // If the split view is visible, update the split visual data.
-@@ -301,11 +360,15 @@ void MultiContentsView::CloseSplitView() {
+@@ -301,11 +368,15 @@ void MultiContentsView::CloseSplitView() {
    }
  
    if (active_index_ != 0) {
@@ -152,7 +160,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    UpdateContentsBorderAndOverlay();
  
    SafeInvoke(GetActiveContentsView()->web_contents())
-@@ -316,29 +379,48 @@ void MultiContentsView::CloseSplitView() {
+@@ -316,29 +387,48 @@ void MultiContentsView::CloseSplitView() {
  }
  
  void MultiContentsView::SwapContentsInSplitView() {
@@ -207,7 +215,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    UpdateContentsBorderAndOverlay();
  }
  
-@@ -349,7 +431,10 @@ void MultiContentsView::UpdateSplitVisualData(
+@@ -349,7 +439,11 @@ void MultiContentsView::UpdateSplitVisualData(
    }
  
    visual_data_ = visual_data;
@@ -216,10 +224,11 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +  for (auto& resize_area : resize_areas_) {
 +    resize_area->SetLayout(visual_data.split_layout());
 +  }
++  UpdateResizeAreaLayouts();
    InvalidateLayout();
  }
  
-@@ -405,6 +490,11 @@ std::vector<views::View*> MultiContentsView::GetAccessiblePanes() {
+@@ -405,6 +499,11 @@ std::vector<views::View*> MultiContentsView::GetAccessiblePanes() {
  }
  
  void MultiContentsView::OnResize(int resize_amount, bool done_resizing) {
@@ -231,7 +240,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    if (!initial_start_size_on_resize_.has_value()) {
      initial_start_size_on_resize_ = std::make_optional(
          GetResizeAxisComponent(contents_container_views_[0]->size()));
-@@ -449,9 +539,14 @@ void MultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
+@@ -449,9 +548,14 @@ void MultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
    if (IsInSplitView()) {
      // Check whether the widget is visible as otherwise during browser hide,
      // inactive web contents gets focus. See crbug.com/419335827
@@ -249,7 +258,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
      }
    }
  }
-@@ -459,12 +554,13 @@ void MultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
+@@ -459,12 +563,13 @@ void MultiContentsView::OnWebContentsFocused(views::WebView* web_view) {
  void MultiContentsView::OnActorOverlayFocused(views::WebView* web_view) {
    if (IsInSplitView() && GetWidget()->IsVisible()) {
      for (auto& contents_container_view : contents_container_views_) {
@@ -266,7 +275,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
        }
      }
    }
-@@ -473,12 +569,13 @@ void MultiContentsView::OnActorOverlayFocused(views::WebView* web_view) {
+@@ -473,12 +578,13 @@ void MultiContentsView::OnActorOverlayFocused(views::WebView* web_view) {
  void MultiContentsView::OnNtpFooterFocused(views::WebView* web_view) {
    if (IsInSplitView() && GetWidget()->IsVisible()) {
      for (auto& contents_container_view : contents_container_views_) {
@@ -283,7 +292,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
        }
      }
    }
-@@ -488,7 +585,9 @@ void MultiContentsView::OnReadAnythingOverlayFocused(
+@@ -488,7 +594,9 @@ void MultiContentsView::OnReadAnythingOverlayFocused(
      ContentsContainerView* container,
      views::WebView* web_view) {
    if (IsInSplitView() && GetWidget()->IsVisible()) {
@@ -294,7 +303,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
        delegate_->WebContentsFocused(container->contents_view()->web_contents());
      }
    }
-@@ -523,6 +622,15 @@ views::ProposedLayout MultiContentsView::CalculateProposedLayout(
+@@ -523,6 +631,15 @@ views::ProposedLayout MultiContentsView::CalculateProposedLayout(
    if (IsInSplitView()) {
      available_space.Inset(split_view_insets_);
    }
@@ -310,7 +319,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    ViewSizes sizes = GetViewSizes(available_space);
  
    gfx::Rect start_rect, resize_rect, end_rect;
-@@ -550,6 +658,13 @@ views::ProposedLayout MultiContentsView::CalculateProposedLayout(
+@@ -550,6 +667,13 @@ views::ProposedLayout MultiContentsView::CalculateProposedLayout(
    layouts.child_layouts.emplace_back(contents_container_views_[1].get(),
                                       contents_container_views_[1]->GetVisible(),
                                       end_rect);
@@ -324,7 +333,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
    layouts.child_layouts.emplace_back(lens_overlay_view_.get(),
                                       lens_overlay_view_->GetVisible(),
                                       gfx::Rect(width, height));
-@@ -569,7 +684,20 @@ void MultiContentsView::BeforeApplyLayout(const views::ProposedLayout& layout) {
+@@ -569,7 +693,20 @@ void MultiContentsView::BeforeApplyLayout(const views::ProposedLayout& layout) {
    if (!IsInSplitView()) {
      const auto outsets = -target_content_bounds_->clipped_area.ToOutsets();
      GetActiveContentsContainerView()->SetTargetContentBounds(outsets);
@@ -346,15 +355,30 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
      return;
    }
  
-@@ -862,6 +990,147 @@ void MultiContentsView::SetSplitViewInsets(const gfx::Insets& insets) {
+@@ -785,7 +922,7 @@ int MultiContentsView::GetMinViewSize(gfx::Rect available_space) const {
+   // of kConstrainedMinWebContentsSize.
+   const int min_percentage =
+       kMinWebContentsSizePercentage *
+-      (visual_data_.split_layout() == split_tabs::SplitTabLayout::kSideBySide
++      (GetSplitLayout() == split_tabs::SplitTabLayout::kSideBySide
+            ? available_space.width()
+            : available_space.height());
+   const int min_fixed_value =
+@@ -862,8 +999,288 @@ void MultiContentsView::SetSplitViewInsets(const gfx::Insets& insets) {
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
  }
  
 +void MultiContentsView::CalculatePaneLayouts(
 +    const gfx::Rect& available_space,
 +    views::ProposedLayout::ChildLayoutList& child_layouts) const {
++  if (IsGrid()) {
++    CalculateGridLayouts(available_space, child_layouts);
++    return;
++  }
++  const std::optional<compass::SplitPanes> panes = GetSplitPanes();
 +  const bool side_by_side =
-+      GetSplitLayout() == split_tabs::SplitTabLayout::kSideBySide;
++      panes ? panes->layout != compass::SidebarNode::SplitLayout::kStacked
++            : GetSplitLayout() == split_tabs::SplitTabLayout::kSideBySide;
 +  const size_t count = pane_count_;
 +  const int resize = side_by_side ? resize_area_->GetPreferredSize().width()
 +                                  : resize_area_->GetPreferredSize().height();
@@ -363,12 +387,11 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +  const int content =
 +      std::max(0, length - static_cast<int>(count - 1) * resize);
 +
-+  // Each pane's share; equal unless the split was resized.
-+  std::vector<double> shares;
-+  if (std::optional<split_tabs::SplitTabId> split = GetActiveSplit()) {
-+    if (auto it = pane_sizes_.find(*split); it != pane_sizes_.end()) {
-+      shares = it->second;
-+    }
++  // Each pane's share: as the user drags, else the entry's (equal unless
++  // it was resized).
++  std::vector<double> shares = resizing_fractions_;
++  if (shares.empty() && panes && panes->panes == count) {
++    shares = panes->fractions;
 +  }
 +  double total = 0;
 +  for (double share : shares) {
@@ -434,6 +457,7 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +}
 +
 +void MultiContentsView::OnResizePanes(int resize_amount, bool done_resizing) {
++  const bool grid = IsGrid();
 +  if (!resizing_area_) {
 +    // The area being dragged, or the one keys resize.
 +    resizing_area_ = 0;
@@ -444,53 +468,189 @@ index a756f076ffce50efa86bb84421b4ff8a77e8c581..b8253045f633711dc87d08b2108ee8b8
 +      }
 +    }
 +    initial_pane_sizes_on_resize_.clear();
-+    for (size_t i = 0; i < pane_count_; ++i) {
-+      initial_pane_sizes_on_resize_.push_back(
-+          GetResizeAxisComponent(contents_container_views_[i]->size()));
++    if (grid) {
++      // The first column's width and the first row's height.
++      initial_pane_sizes_on_resize_ = {
++          contents_container_views_[0]->width(),
++          contents_container_views_[0]->height()};
++    } else {
++      for (size_t i = 0; i < pane_count_; ++i) {
++        initial_pane_sizes_on_resize_.push_back(
++            GetResizeAxisComponent(contents_container_views_[i]->size()));
++      }
 +    }
 +  }
 +  const size_t area = *resizing_area_;
-+  std::vector<int> sizes = initial_pane_sizes_on_resize_;
-+  if (area + 1 < sizes.size()) {
-+    const int pair = sizes[area] + sizes[area + 1];
-+    const int min_size = std::min(
-+        GetMinViewSize(GetContentsBounds()), pair / 2);
-+    sizes[area] =
-+        std::clamp(sizes[area] + resize_amount, min_size, pair - min_size);
-+    sizes[area + 1] = pair - sizes[area];
-+  }
-+  double total = 0;
-+  for (int size : sizes) {
-+    total += size;
-+  }
-+  if (total > 0) {
-+    std::vector<double> shares;
++  std::vector<double> fractions;
++  if (grid) {
++    // Area 0 is the column line, area 1 the row line.
++    const bool column = area == 0;
++    const gfx::Rect bounds = GetContentsBounds();
++    const int line = column ? resize_areas_[0]->GetPreferredSize().width()
++                            : resize_areas_[1]->GetPreferredSize().height();
++    const int total =
++        std::max(1, (column ? bounds.width() : bounds.height()) - line);
++    const int min_size = std::min(GetMinViewSize(bounds), total / 2);
++    const int start = std::clamp(
++        initial_pane_sizes_on_resize_[column ? 0 : 1] + resize_amount,
++        min_size, total - min_size);
++    fractions = resizing_fractions_.size() == 2u
++                    ? resizing_fractions_
++                    : (GetSplitPanes() && GetSplitPanes()->fractions.size() == 2u
++                           ? GetSplitPanes()->fractions
++                           : std::vector<double>{0.5, 0.5});
++    fractions[column ? 0 : 1] = static_cast<double>(start) / total;
++  } else {
++    std::vector<int> sizes = initial_pane_sizes_on_resize_;
++    if (area + 1 < sizes.size()) {
++      const int pair = sizes[area] + sizes[area + 1];
++      const int min_size =
++          std::min(GetMinViewSize(GetContentsBounds()), pair / 2);
++      sizes[area] =
++          std::clamp(sizes[area] + resize_amount, min_size, pair - min_size);
++      sizes[area + 1] = pair - sizes[area];
++    }
++    double total = 0;
 +    for (int size : sizes) {
-+      shares.push_back(size / total);
++      total += size;
 +    }
-+    // The split keeps them while other tabs show.
-+    if (std::optional<split_tabs::SplitTabId> split = GetActiveSplit()) {
-+      // Splits that ended leave theirs: forget them now and then.
-+      if (pane_sizes_.size() > 64) {
-+        pane_sizes_.clear();
++    if (total > 0) {
++      for (int size : sizes) {
++        fractions.push_back(size / total);
 +      }
-+      pane_sizes_[*split] = std::move(shares);
 +    }
++  }
++  if (!fractions.empty()) {
++    resizing_fractions_ = fractions;
 +    InvalidateLayout();
 +  }
 +  if (done_resizing) {
++    // The split's entry keeps them: saved and synced.
++    if (!resizing_fractions_.empty()) {
++      split_panes_->SetFractions(
++          browser_view_->browser()->GetTabStripModel()->GetActiveTab(),
++          resizing_fractions_);
++    }
 +    resizing_area_.reset();
 +    initial_pane_sizes_on_resize_.clear();
++    resizing_fractions_.clear();
++    InvalidateLayout();
 +  }
 +}
 +
-+std::optional<split_tabs::SplitTabId> MultiContentsView::GetActiveSplit()
-+    const {
-+  const tabs::TabInterface* active_tab =
-+      browser_view_->browser()->GetTabStripModel()->GetActiveTab();
-+  return active_tab ? active_tab->GetSplit() : std::nullopt;
++std::optional<compass::SplitPanes> MultiContentsView::GetSplitPanes() const {
++  if (!split_panes_) {
++    return std::nullopt;
++  }
++  return split_panes_->Get(
++      browser_view_->browser()->GetTabStripModel()->GetActiveTab());
++}
++
++bool MultiContentsView::IsGrid() const {
++  if (!IsInSplitView() || pane_count_ < 3) {
++    return false;
++  }
++  const std::optional<compass::SplitPanes> panes = GetSplitPanes();
++  return panes && panes->panes == pane_count_ &&
++         panes->layout == compass::SidebarNode::SplitLayout::kGrid;
++}
++
++void MultiContentsView::CalculateGridLayouts(
++    const gfx::Rect& available_space,
++    views::ProposedLayout::ChildLayoutList& child_layouts) const {
++  // Fractions: the first column's width and the first row's height.
++  std::vector<double> fractions = resizing_fractions_;
++  if (fractions.size() != 2u) {
++    const std::optional<compass::SplitPanes> panes = GetSplitPanes();
++    fractions = panes && panes->fractions.size() == 2u
++                    ? panes->fractions
++                    : std::vector<double>{0.5, 0.5};
++  }
++  const int column_line = resize_areas_[0]->GetPreferredSize().width();
++  const int row_line = resize_areas_[1]->GetPreferredSize().height();
++  const int width = std::max(0, available_space.width() - column_line);
++  const int height = std::max(0, available_space.height() - row_line);
++  const int min_width = std::min(GetMinViewSize(available_space), width / 2);
++  const int min_height = std::min(GetMinViewSize(available_space), height / 2);
++  const int left = std::clamp(
++      static_cast<int>(std::round(fractions[0] * width)), min_width,
++      width - min_width);
++  const int top = std::clamp(
++      static_cast<int>(std::round(fractions[1] * height)), min_height,
++      height - min_height);
++  const int x = available_space.x();
++  const int y = available_space.y();
++  const int right_x = x + left + column_line;
++  const int bottom_y = y + top + row_line;
++  const bool four = pane_count_ >= 4;
++
++  std::vector<gfx::Rect> panes = {
++      gfx::Rect(x, y, left, top),
++      gfx::Rect(right_x, y, width - left, top),
++  };
++  if (four) {
++    panes.emplace_back(x, bottom_y, left, height - top);
++    panes.emplace_back(right_x, bottom_y, width - left, height - top);
++  } else {
++    // Two above one that spans the split.
++    panes.emplace_back(x, bottom_y, available_space.width(), height - top);
++  }
++  // The column line runs down the whole grid of four, and down the top row
++  // of three; the row line across.
++  const std::vector<gfx::Rect> areas = {
++      gfx::Rect(x + left, y, column_line,
++                four ? available_space.height() : top),
++      gfx::Rect(x, y + top, available_space.width(), row_line),
++      // Unused: kept visible, at no size, so it shows again in a row.
++      gfx::Rect(),
++  };
++  for (size_t i = 0; i < contents_container_views_.size(); ++i) {
++    const bool shown = i < pane_count_;
++    child_layouts.emplace_back(
++        contents_container_views_[i].get(),
++        shown && contents_container_views_[i]->GetVisible(),
++        shown && i < panes.size() ? panes[i] : gfx::Rect());
++    if (i + 1 < contents_container_views_.size()) {
++      child_layouts.emplace_back(
++          resize_areas_[i].get(),
++          i + 1 < pane_count_ && resize_areas_[i]->GetVisible(), areas[i]);
++    }
++  }
++}
++
++void MultiContentsView::UpdateResizeAreaLayouts() {
++  if (IsGrid()) {
++    resize_areas_[0]->SetLayout(split_tabs::SplitTabLayout::kSideBySide);
++    resize_areas_[1]->SetLayout(split_tabs::SplitTabLayout::kStacked);
++    return;
++  }
++  for (auto& resize_area : resize_areas_) {
++    resize_area->SetLayout(GetSplitLayout());
++  }
++}
++
++split_tabs::SplitTabLayout MultiContentsView::GetSplitLayout() const {
++  if (split_panes_) {
++    if (const std::optional<compass::SplitPanes> panes = GetSplitPanes()) {
++      return panes->layout == compass::SidebarNode::SplitLayout::kStacked
++                 ? split_tabs::SplitTabLayout::kStacked
++                 : split_tabs::SplitTabLayout::kSideBySide;
++    }
++  }
++  return visual_data_.split_layout();
++}
++
++void MultiContentsView::OnSplitPanesChanged() {
++  if (resizing_area_) {
++    return;
++  }
++  UpdateResizeAreaLayouts();
++  InvalidateLayout();
 +}
 +
  int MultiContentsView::GetResizeAxisComponent(const gfx::Size& size) const {
-   return (visual_data_.split_layout() ==
+-  return (visual_data_.split_layout() ==
++  return (GetSplitLayout() ==
            split_tabs::SplitTabLayout::kSideBySide)
+              ? size.width()
+              : size.height();

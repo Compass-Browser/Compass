@@ -190,6 +190,34 @@ int TypeToProto(Type type) {
 constexpr int kNameSourceOpener = 1;
 constexpr int kNameSourceClaude = 2;
 
+// CompassNode.split_layout.
+constexpr int kSplitLayoutStacked = 1;
+constexpr int kSplitLayoutGrid = 2;
+
+int SplitLayoutToProto(SidebarNode::SplitLayout layout) {
+  switch (layout) {
+    case SidebarNode::SplitLayout::kSideBySide:
+      return 0;
+    case SidebarNode::SplitLayout::kStacked:
+      return kSplitLayoutStacked;
+    case SidebarNode::SplitLayout::kGrid:
+      return kSplitLayoutGrid;
+  }
+  NOTREACHED();
+}
+
+// A layout this version doesn't know shows side by side.
+SidebarNode::SplitLayout SplitLayoutFromProto(int layout) {
+  switch (layout) {
+    case kSplitLayoutStacked:
+      return SidebarNode::SplitLayout::kStacked;
+    case kSplitLayoutGrid:
+      return SidebarNode::SplitLayout::kGrid;
+    default:
+      return SidebarNode::SplitLayout::kSideBySide;
+  }
+}
+
 std::optional<SidebarNode::NameSource> NameSourceFromProto(int value) {
   switch (value) {
     case 0:
@@ -233,6 +261,33 @@ void FillNodeContent(const SidebarNode& node, sync_pb::CompassNode& proto) {
     } else {
       proto.clear_tab_tree();
     }
+  }
+  // A layout this version doesn't know stays, as long as this device
+  // doesn't change it.
+  if (node.type() == Type::kSplit) {
+    if (SplitLayoutFromProto(proto.split_layout()) != node.split_layout()) {
+      if (const int layout = SplitLayoutToProto(node.split_layout())) {
+        proto.set_split_layout(layout);
+      } else {
+        proto.clear_split_layout();
+      }
+    }
+    std::vector<double> remote_shares(proto.split_shares().begin(),
+                                      proto.split_shares().end());
+    // Floats: compared as they'd be sent.
+    std::vector<double> shares;
+    for (double share : node.split_shares()) {
+      shares.push_back(static_cast<float>(share));
+    }
+    if (remote_shares != shares) {
+      proto.clear_split_shares();
+      for (double share : shares) {
+        proto.add_split_shares(static_cast<float>(share));
+      }
+    }
+  } else {
+    proto.clear_split_layout();
+    proto.clear_split_shares();
   }
   const SidebarNode::NameSource name_source =
       node.type() == Type::kFolder ? node.name_source()
@@ -2863,6 +2918,7 @@ SidebarNode* CompassSpacesSyncBridge::CopyNode(SpaceModel& model,
       for (const auto& pane : node.children()) {
         CopyNode(model, *pane, copy, copy->children().size());
       }
+      model.SetSplitLayout(copy, node.split_layout(), node.split_shares());
       break;
     case Type::kFolder:
       if (node.is_live_folder() && model.CanAddLiveFolder(parent)) {
@@ -3436,6 +3492,11 @@ void ApplyNodeContent(SpaceModel& model,
         model.SetLastActive(node, last_active);
       }
     }
+  } else if (node->type() == Type::kSplit) {
+    model.SetSplitLayout(
+        node, SplitLayoutFromProto(remote.split_layout()),
+        std::vector<double>(remote.split_shares().begin(),
+                            remote.split_shares().end()));
   } else if (node->type() == Type::kFolder) {
     if (node->title() != title) {
       model.SetTitle(node, title);

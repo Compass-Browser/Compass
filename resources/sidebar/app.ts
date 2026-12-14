@@ -32,7 +32,8 @@ interface DropTarget {
   parent: Node;
   index: number;
   target: HTMLElement;
-  position: 'before'|'after'|'into'|'end'|'split-left'|'split-right';
+  position: 'before'|'after'|'into'|'end'|'split-left'|'split-right'|
+      'pane-before'|'pane-after';
 }
 
 // How long the pointer rests on a tab before its hover card shows. Once one
@@ -266,6 +267,9 @@ export class CompassSidebarAppElement extends CrLitElement {
   // Several selected entries being dragged together, in order; empty
   // otherwise.
   private draggingIds_: string[] = [];
+  // A split dragged by one of its panes: that pane, which moves along the
+  // split's own row (docs/design/sidebar.md, "Split layouts").
+  private draggingPaneId_: string|null = null;
   private dropTarget_: DropTarget|null = null;
   // A space button dragged along the switcher, and the slot it would drop
   // in, counted with it in place.
@@ -2260,6 +2264,18 @@ export class CompassSidebarAppElement extends CrLitElement {
     }
     // A tab tree's head drags its tree.
     this.draggingId_ = row.dataset['dragId'] ?? row.dataset['nodeId']!;
+    // A split drags whole, by the pane it's picked up by, which can move
+    // along the split instead; with Alt (Option), that pane alone.
+    if (row.classList.contains('split')) {
+      const pane = this.shadowRoot.elementFromPoint(e.clientX, e.clientY)
+                       ?.closest<HTMLElement>('.pane');
+      const paneId = pane?.dataset['nodeId'] ?? null;
+      if (paneId && e.altKey) {
+        this.draggingId_ = paneId;
+      } else {
+        this.draggingPaneId_ = paneId;
+      }
+    }
     // A selected entry drags the selection with it, in order.
     const nodeId = row.dataset['nodeId'];
     this.draggingIds_ = nodeId && this.inSelection_(nodeId) ?
@@ -2324,6 +2340,11 @@ export class CompassSidebarAppElement extends CrLitElement {
         this.browserProxy_.handler.moveNodes(
             this.draggingIds_, drop.parent.id, drop.index);
       }
+    } else if (drop && drop.position.startsWith('pane-')) {
+      const pane = this.movingPane_();
+      if (pane) {
+        this.browserProxy_.handler.moveNode(pane.id, drop.parent.id, drop.index);
+      }
     } else if (drop && this.draggingId_ && drop.position.startsWith('split-')) {
       this.browserProxy_.handler.splitNode(
           this.draggingId_, drop.parent.id, drop.position === 'split-left');
@@ -2361,6 +2382,7 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.clearSpaceDrop_();
     this.draggingId_ = null;
     this.draggingIds_ = [];
+    this.draggingPaneId_ = null;
     this.draggingSpaceId_ = null;
     this.dragActive_ = false;
   }
@@ -2427,6 +2449,21 @@ export class CompassSidebarAppElement extends CrLitElement {
           paneElement && this.nodes_.get(paneElement.dataset['nodeId']!);
       // Several selected entries don't split: they go before or after.
       const several = this.draggingIds_.length > 1;
+      // A pane along its own split: before or after another of its panes.
+      const moving = several ? null : this.movingPane_();
+      if (moving && pane && paneElement && pane !== moving &&
+          this.parents_.get(moving.id) === node) {
+        const paneRect = paneElement.getBoundingClientRect();
+        const rtl = getComputedStyle(row).direction === 'rtl';
+        const before =
+            (e.clientX - paneRect.left < paneRect.width / 2) !== rtl;
+        return {
+          parent: node,
+          index: node.children.indexOf(pane) + (before ? 0 : 1),
+          target: paneElement,
+          position: before ? 'pane-before' : 'pane-after',
+        };
+      }
       if (dragged && !several && pane && paneElement &&
           this.canJoinSplit_(dragged, node) && y > 1 / 4 && y < 3 / 4) {
         const paneRect = paneElement.getBoundingClientRect();
@@ -2501,6 +2538,15 @@ export class CompassSidebarAppElement extends CrLitElement {
       };
     }
     return this.canDrop_(dragged, drop.parent) ? drop : null;
+  }
+
+  // The pane a drag moves along its split: the one a split was picked up
+  // by, or a pane dragged alone (with Alt).
+  private movingPane_(): Node|null {
+    const id = this.draggingPaneId_ ?? this.draggingId_;
+    const pane = id ? this.nodes_.get(id) : undefined;
+    const split = pane && this.parents_.get(pane.id);
+    return pane && split?.type === NodeType.kSplit ? pane : null;
   }
 
   // Mirrors SpaceModel::CanSplit() for a tab entry dragged onto a tab entry,

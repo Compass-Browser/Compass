@@ -618,6 +618,18 @@
   <message name="IDS_COMPASS_SIDEBAR_MENU_SEPARATE_TABS" desc="Sidebar context menu of a split view: make its tabs separate tabs again.">
     Separate Tabs
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_SPLIT_LAYOUT" desc="Sidebar context menu of a split view: submenu of how its panes are laid out (side by side, stacked, grid).">
+    Layout
+  </message>
+  <message name="IDS_COMPASS_SPLIT_LAYOUT_SIDE_BY_SIDE" desc="Split view layout menu item: the panes in a row, side by side.">
+    Side by Side
+  </message>
+  <message name="IDS_COMPASS_SPLIT_LAYOUT_STACKED" desc="Split view layout menu item: the panes one above the other.">
+    Stacked
+  </message>
+  <message name="IDS_COMPASS_SPLIT_LAYOUT_GRID" desc="Split view layout menu item: three or four panes in a grid of two rows.">
+    Grid
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_OPEN_IN_SPLIT" desc="Sidebar context menu of a tab: show it side by side with the current tab.">
     Open in Split View
   </message>

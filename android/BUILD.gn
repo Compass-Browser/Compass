@@ -166,6 +166,7 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/SpaceTheme.kt",
     "java/src/it/cipi1965/compass/shell/Spaces.java",
     "java/src/it/cipi1965/compass/shell/SplitBridge.java",
+    "java/src/it/cipi1965/compass/shell/SplitGeometry.java",
     "java/src/it/cipi1965/compass/shell/SplitUi.kt",
     "java/src/it/cipi1965/compass/shell/SplitView.java",
     "java/src/it/cipi1965/compass/shell/StartPage.java",
@@ -599,6 +600,7 @@ robolectric_binary("compass_junit_tests") {
     "junit/src/it/cipi1965/compass/shell/OnLaunchTest.java",
     "junit/src/it/cipi1965/compass/shell/OnboardingTest.java",
     "junit/src/it/cipi1965/compass/shell/SidebarStateTest.java",
+    "junit/src/it/cipi1965/compass/shell/SplitGeometryTest.java",
     "junit/src/it/cipi1965/compass/shell/SyncScreenStateTest.java",
     "junit/src/it/cipi1965/compass/shell/WhatsNewTest.java",
   ]

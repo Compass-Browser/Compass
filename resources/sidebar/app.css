@@ -1173,6 +1173,15 @@ input.title-input {
   box-shadow: inset -2px 0 0 var(--color-sys-primary, #8ab4f8);
 }
 
+/* A pane moving along its split: before or after the one dropped on. */
+.pane[drop='pane-before'] {
+  box-shadow: inset 2px 0 0 var(--color-sys-primary, #8ab4f8);
+}
+
+.pane[drop='pane-after'] {
+  box-shadow: inset -2px 0 0 var(--color-sys-primary, #8ab4f8);
+}
+
 .row[drop='into'] {
   outline: 2px solid var(--color-sys-primary, #8ab4f8);
   outline-offset: -2px;

@@ -148,6 +148,16 @@ message CompassNode {
   // under that one. A client without it shows a plain folder named after the
   // first entry's page, and keeps this field when it changes the node.
   optional bool tab_tree = 17;
+  // SPLITs: how its panes are laid out (docs/design/sidebar.md, "Split
+  // layouts"): 1 STACKED (one above the other), 2 GRID (two rows; a third
+  // pane spans the bottom one). Not set: side by side. A client without it
+  // shows side by side, and keeps this field when it changes the node.
+  optional int32 split_layout = 18;
+  // SPLITs: the panes' sizes, in percent of the split, by place (not by
+  // pane, so reordering panes keeps them). Side by side and stacked: one
+  // per pane, adding up to 100. GRID: the first column's width and the
+  // first row's height. Empty, or not one per pane: equal sizes.
+  repeated float split_shares = 19;
 }
 
 // Where a live folder's entries come from (compass::LiveSource).

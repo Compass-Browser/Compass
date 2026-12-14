@@ -58,6 +58,18 @@ class SidebarNode {
     kSplit,
   };
 
+  // How a split's panes are laid out (docs/design/sidebar.md, "Split
+  // layouts"). Saved and synced.
+  enum class SplitLayout {
+    // In a row.
+    kSideBySide,
+    // In a column, one above the other.
+    kStacked,
+    // In two rows: two panes in each, or two above one that spans the
+    // split. Splits of two panes show side by side.
+    kGrid,
+  };
+
   // Where a folder's name came from (docs/design/ai-sidebar.md, "Names for
   // link folders"). Saved and synced; a folder without one (made by hand, by
   // an older build or another client) is the user's.
@@ -130,6 +142,15 @@ class SidebarNode {
   // Saved and synced; a client that doesn't know it shows a plain folder.
   // False for other nodes.
   bool tab_tree() const { return tab_tree_; }
+  // A split's layout, as chosen; kSideBySide for other nodes. See
+  // GetSplitLayout() (split_layout.h) for the one it shows.
+  SplitLayout split_layout() const { return split_layout_; }
+  // A split's pane sizes, in percent, by place: one per pane in a row or a
+  // column, the first column's width and the first row's height in a grid.
+  // Empty for equal sizes, and for other nodes. Kept when panes come or
+  // go, but then ignored until they match again (see GetSplitFractions()).
+  // Saved and synced.
+  const std::vector<double>& split_shares() const { return split_shares_; }
   // Whether a tab is muted: its live tab is, and it will be when it next
   // opens. Follows the live tab's mute state, and saved. False for other
   // nodes (docs/design/sidebar.md, "Sound").
@@ -176,6 +197,8 @@ class SidebarNode {
   base::Time last_active_;
   bool collapsed_ = false;
   bool tab_tree_ = false;
+  SplitLayout split_layout_ = SplitLayout::kSideBySide;
+  std::vector<double> split_shares_;
   bool muted_ = false;
   std::optional<LiveSource> live_source_;
   base::Time live_refreshed_;

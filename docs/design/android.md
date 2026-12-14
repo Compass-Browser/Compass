@@ -446,12 +446,26 @@ It costs:
     `Unsplit()`), Pin, Archive, Move and Close, which archives it whole.
     Not in the favorites, live folders or incognito. `SpacesBridge.split()`
     and `unsplit()` are `SpaceModel::Split()` and `Unsplit()`.
-  - **Resizing:** a handle on the line between two panes drags it (each
-    pane 20% to 80% of the window); a double tap shares the window evenly
-    again. The share is kept by split while the app runs, as the desktop's
-    pane sizes (not saved).
+  - **Tablets** (a docked sidebar, `Spaces.isDocked()`; issue #33): every
+    pane shows, laid out as the split's entry says (sidebar.md, "Split
+    layouts": side by side, stacked, or a grid of three or four), at its
+    sizes, while each pane gets 280 dp wide and 200 dp high (`fits()`);
+    else as on a phone. `SplitGeometry` places them (the desktop's and the
+    iPad's rules). The front pane is Chrome's page, its rectangle carved by
+    the top layer, the bottom layer and the side insets together; every
+    other pane is borrowed into a ThinWebView of its own (`mBorrowed`, by
+    tab). The long-press menu of a split has **Layout…** there (Side by
+    Side, Stacked, and Grid for three or four; `SpacesBridge.setSplitLayout()`).
+  - **Resizing:** a handle on each line between panes (in a grid, the
+    column line and the row line) drags it. On a tablet the sizes go to the
+    split's entry when the drag ends, saved and synced (each pane at least
+    120 dp while dragging); a double tap makes them equal. On a phone, a
+    split of two keeps its share (20% to 80%) while the app runs, not
+    saved: the phone lays panes out by itself.
   - **Dragging panes:** a long press on a pane's strip picks it up;
-    dropped on the other pane, the two swap. In the picker, a long press
+    dropped on another pane, it goes before or after it (the half it's
+    dropped on) in a row or a column, and the two swap in a grid or a split
+    of two. In the picker, a long press
     on a segment picks it up and it drops at the place it's dragged to.
     Both are moves in the model (`Spaces.onMoveNodeTo()` into the split),
     so the sidebar's row and other devices follow.

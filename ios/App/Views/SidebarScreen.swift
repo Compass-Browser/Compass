@@ -772,7 +772,8 @@ struct NodeRow: View {
 
   /// "Split With" a tab beside it, and "Add to Split": this tab into a
   /// split beside it, or (on a split) a tab beside it into this split. A
-  /// split holds at most `SpaceStore.maxSplitPanes` tabs.
+  /// split holds at most `SpaceStore.maxSplitPanes` tabs. A split's Layout
+  /// too, in a wide window.
   @ViewBuilder private var splitItems: some View {
     if let parent = node.parent, !parent.isSplit {
       let siblings = parent.children.filter { $0 !== node && $0.isPhoneVisible }
@@ -804,6 +805,10 @@ struct NodeRow: View {
           }
         }
       }
+    }
+    // How its panes are laid out (docs/design/sidebar.md, "Split layouts").
+    if node.isSplit, app.isWide {
+      SplitLayoutMenu(split: node)
     }
   }
 

@@ -548,6 +548,12 @@
   <string name="compass_sidebar_split_with_ellipsis">Dividi con…</string>
   <string name="compass_sidebar_add_to_split_ellipsis">Aggiungi alla vista divisa…</string>
   <string name="compass_sidebar_separate_tabs">Separa schede</string>
+  <string name="compass_split_layout">Disposizione</string>
+  <string name="compass_split_layout_ellipsis">Disposizione…</string>
+  <string name="compass_split_layout_side_by_side">Affiancate</string>
+  <string name="compass_split_layout_stacked">Impilate</string>
+  <string name="compass_split_layout_grid">Griglia</string>
+  <string name="compass_split_resize">Ridimensiona riquadri</string>
   <string name="compass_easel_share">Condividi Easel…</string>
   <string name="compass_sidebar_use_page_as_favorite_url">Usa questa pagina come URL del preferito</string>
   <string name="compass_sidebar_use_page_as_pinned_url">Usa questa pagina come URL fissato</string>

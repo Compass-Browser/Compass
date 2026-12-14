@@ -36,27 +36,38 @@ import org.chromium.content_public.browser.Visibility;
 import org.chromium.content_public.browser.WebContents;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Splits (docs/design/android.md, "Splits"). The shown tab's entry is a pane of a split: a split
- * of two shows both panes, one above the other (side by side in landscape), each under a title
- * strip, the front one outlined; a tap on the other's strip brings it to the front. A split of
- * three or four shows one pane at a time under a pane picker.
+ * Splits (docs/design/android.md, "Splits"). The shown tab's entry is a pane of a split. On a phone
+ * a split of two shows both panes, one above the other (side by side in landscape), and a split of
+ * three or four one pane at a time under a pane picker. In a wide window (a docked sidebar) every
+ * pane shows, laid out as the split's entry says (docs/design/sidebar.md, "Split layouts"): side
+ * by side, stacked, or in a grid, at its sizes, which the lines between panes change; when that
+ * doesn't fit, as on a phone. Each pane is under a title strip, the front one outlined; a tap on
+ * another's strip brings it to the front, a long press drags it along the split.
  *
- * <p>Chrome draws one tab, the window's active one: the front pane. The space the other pane takes
- * is Chrome's browser controls' (a top layer here, CompassBar's bottom layer) or, side by side,
- * insets CompositorViewHolder leaves beside the page. The other pane's page is borrowed into a
- * ThinWebView there, which has a compositor of its own; it keeps its tab (its delegate, its
- * helpers, its place in the tab model) and goes back to the window when its tab is shown.
+ * <p>Chrome draws one tab, the window's active one: the front pane. The space the other panes take
+ * is Chrome's browser controls' (a top layer here, CompassBar's bottom layer) and insets
+ * CompositorViewHolder leaves beside the page: together they leave the front pane's rectangle. The
+ * other panes' pages are borrowed into ThinWebViews there, each with a compositor of its own; they
+ * keep their tabs (their delegates, their helpers, their places in the tab model) and go back to
+ * the window when their tab is shown.
  */
 public class SplitView implements SplitUi.Listener {
     private static final int STRIP_DP = 36;
     private static final int PICKER_DP = 52;
-    // The smallest share a pane can be resized to.
+    // The smallest share a pane of a phone's split of two can be resized to.
     private static final float MIN_SHARE = 0.2f;
+    // A wide window lays a split out as its entry says while each pane gets this much.
+    private static final int MIN_PANE_WIDTH_DP = 280;
+    private static final int MIN_PANE_HEIGHT_DP = 200;
+    // The smallest a pane gets while the user resizes, in a wide window.
+    private static final int MIN_RESIZE_DP = 120;
 
     private final ChromeTabbedActivity mActivity;
     private final ViewGroup mCoordinator;
@@ -65,8 +76,8 @@ public class SplitView implements SplitUi.Listener {
     private final Callback<Integer> mBottomHeight;
     private final SplitUi.State mState = new SplitUi.State();
     private final View mOverlay;
-    // The other pane's page.
-    private final FrameLayout mHost;
+    // Where the other panes' pages go: under the overlay, over Chrome's page.
+    private final int mHostIndex;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final float mDensity;
 
@@ -97,12 +108,29 @@ public class SplitView implements SplitUi.Listener {
             };
     private final @Nullable TopControlsStacker mTopControls;
 
-    private @Nullable Tab mBorrowed;
-    private @Nullable ThinWebView mThinWebView;
-    // Each split's first pane's share of the window, by split (as the desktop's pane sizes: kept
-    // while the app runs, not saved).
-    private final java.util.Map<String, Float> mShares = new java.util.HashMap<>();
+    /** A page borrowed from its tab, and the view it shows in. */
+    private static final class Borrowed {
+        final Tab tab;
+        final ThinWebView view;
+        final FrameLayout host;
+
+        Borrowed(Tab tab, ThinWebView view, FrameLayout host) {
+            this.tab = tab;
+            this.view = view;
+            this.host = host;
+        }
+    }
+
+    // By tab ID.
+    private final Map<Integer, Borrowed> mBorrowed = new HashMap<>();
+    // A phone's split of two: its first pane's share of the window, by split (kept while the app
+    // runs, not saved: the phone lays panes out by itself).
+    private final Map<String, Float> mShares = new HashMap<>();
     private @Nullable String mSplitId;
+    // The split's geometry in a wide window that lays it out as its entry says, else null.
+    private @Nullable SplitGeometry mGeometry;
+    // The sizes while the user drags a line in a wide window, saved when the drag ends.
+    private double @Nullable [] mResizing;
     // Panes whose page is opening in a background tab, so it's asked once.
     private final Set<String> mOpening = new HashSet<>();
     private boolean mUpdatePosted;
@@ -112,23 +140,23 @@ public class SplitView implements SplitUi.Listener {
                 // Chrome is about to show it: it goes back to the window first.
                 @Override
                 public void onShown(Tab tab, @TabSelectionType int type) {
-                    release();
+                    release(tab);
                 }
 
                 @Override
                 public void onClosingStateChanged(Tab tab, boolean closing) {
-                    if (closing) release();
+                    if (closing) release(tab);
                 }
 
                 @Override
                 public void onDestroyed(Tab tab) {
-                    release();
+                    release(tab);
                 }
 
                 @Override
                 public void onContentChanged(Tab tab) {
                     // A new WebContents (a crash, a prerender): borrow that one.
-                    release();
+                    release(tab);
                     postUpdate();
                 }
             };
@@ -144,8 +172,6 @@ public class SplitView implements SplitUi.Listener {
         mSpaces = spaces;
         mBottomHeight = bottomHeight;
         mDensity = activity.getResources().getDisplayMetrics().density;
-        mHost = new FrameLayout(activity);
-        mHost.setVisibility(View.GONE);
         mOverlay = SplitUi.createView(activity, activity, activity, mState, this);
         // Under the bar, which floats over the bottom pane; the strips over the pages.
         int at = Math.max(0, coordinator.indexOfChild(bar));
@@ -154,7 +180,7 @@ public class SplitView implements SplitUi.Listener {
                 at,
                 new CoordinatorLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        coordinator.addView(mHost, at, new CoordinatorLayout.LayoutParams(0, 0));
+        mHostIndex = at;
         coordinator.addOnLayoutChangeListener(
                 (v, l, t, r, b, ol, ot, or, ob) -> {
                     if (r - l != or - ol || b - t != ob - ot) postUpdate();
@@ -189,6 +215,10 @@ public class SplitView implements SplitUi.Listener {
         mHandler.removeCallbacksAndMessages(null);
     }
 
+    private int px(int dp) {
+        return Math.round(dp * mDensity);
+    }
+
     private void update() {
         Tab front = mActivity.getActivityTab();
         SidebarState.Node split =
@@ -199,22 +229,43 @@ public class SplitView implements SplitUi.Listener {
             clear();
             return;
         }
+        if (!split.id.equals(mSplitId)) mResizing = null;
         mSplitId = split.id;
         int width = mCoordinator.getWidth();
         int height = mCoordinator.getHeight();
         if (width == 0 || height == 0) return;
-        int strip = Math.round(STRIP_DP * mDensity);
+        int strip = px(STRIP_DP);
         List<SidebarState.Node> panes = split.children;
         int frontIndex = 0;
         for (int i = 0; i < panes.size(); i++) {
             if (panes.get(i).tab == front.getId()) frontIndex = i;
         }
 
-        List<SplitUi.Pane> shown = new ArrayList<>();
+        // A wide window: as the entry says, while it fits.
+        mGeometry = null;
+        if (mSpaces.isDocked() && fits(split.shownLayout, panes.size(), width, height)) {
+            double[] fractions = mResizing;
+            if (fractions == null
+                    && split.fractions.size()
+                            == SplitGeometry.fractionCount(split.shownLayout, panes.size())) {
+                fractions = new double[split.fractions.size()];
+                for (int i = 0; i < fractions.length; i++) fractions[i] = split.fractions.get(i);
+            }
+            mGeometry =
+                    new SplitGeometry(split.shownLayout, panes.size(), fractions, width, height);
+            List<SplitUi.Divider> dividers = new ArrayList<>();
+            for (SplitGeometry.Divider d : mGeometry.dividers) {
+                dividers.add(new SplitUi.Divider(d.id, d.vertical, d.position, d.from, d.to));
+            }
+            showTogether(panes, frontIndex, mGeometry.panes, mGeometry.layout, dividers, strip);
+            return;
+        }
+
         if (panes.size() > 2) {
             // One pane at a time, under the picker.
-            release();
-            int picker = Math.round(PICKER_DP * mDensity);
+            releaseAll();
+            int picker = px(PICKER_DP);
+            List<SplitUi.Pane> shown = new ArrayList<>();
             for (int i = 0; i < panes.size(); i++) {
                 SidebarState.Node pane = panes.get(i);
                 shown.add(
@@ -226,65 +277,90 @@ public class SplitView implements SplitUi.Listener {
             return;
         }
 
-        SidebarState.Node other = panes.get(1 - frontIndex);
+        // A phone's split of two: by the window's shape.
         boolean sideBySide = width > height;
         Float stored = mShares.get(split.id);
         float share = stored != null ? stored : 0.5f;
         Rect[] rects = new Rect[2];
+        List<SplitUi.Divider> dividers = new ArrayList<>();
         if (sideBySide) {
             int line = Math.round(width * share);
             rects[0] = new Rect(0, 0, line, height);
             rects[1] = new Rect(line, 0, width, height);
+            dividers.add(new SplitUi.Divider(0, true, line, 0, height));
         } else {
             int line = Math.round(height * share);
             rects[0] = new Rect(0, 0, width, line);
             rects[1] = new Rect(0, line, width, height);
+            dividers.add(new SplitUi.Divider(0, false, line, 0, width));
         }
-        mState.setSideBySide(sideBySide);
-        for (int i = 0; i < 2; i++) {
+        showTogether(
+                panes,
+                frontIndex,
+                rects,
+                sideBySide ? SplitGeometry.SIDE_BY_SIDE : SplitGeometry.STACKED,
+                dividers,
+                strip);
+    }
+
+    /** Whether |layout| gives each of |count| panes enough of a |width| by |height| window. */
+    private boolean fits(int layout, int count, int width, int height) {
+        int minWidth = px(MIN_PANE_WIDTH_DP);
+        int minHeight = px(MIN_PANE_HEIGHT_DP);
+        switch (layout) {
+            case SplitGeometry.STACKED:
+                return height >= count * minHeight;
+            case SplitGeometry.GRID:
+                return width >= 2 * minWidth && height >= 2 * minHeight;
+            default:
+                return width >= count * minWidth;
+        }
+    }
+
+    /** Every pane at |rects|: the front one Chrome's, the others borrowed. */
+    private void showTogether(
+            List<SidebarState.Node> panes,
+            int frontIndex,
+            Rect[] rects,
+            int layout,
+            List<SplitUi.Divider> dividers,
+            int strip) {
+        int width = mCoordinator.getWidth();
+        int height = mCoordinator.getHeight();
+        List<SplitUi.Pane> shown = new ArrayList<>();
+        for (int i = 0; i < panes.size(); i++) {
             SidebarState.Node pane = panes.get(i);
             shown.add(new SplitUi.Pane(pane.id, pane.title, pane.url, i == frontIndex, rects[i]));
         }
+        mState.setLayout(layout);
+        mState.setDividers(dividers);
         mState.show(SplitUi.Mode.TOGETHER, shown, strip, 0);
 
         // The front pane's page is Chrome's: the rest of the window goes to its controls.
-        if (sideBySide) {
-            setInsets(
-                    strip,
-                    0,
-                    frontIndex == 1 ? rects[0].width() : 0,
-                    frontIndex == 0 ? rects[1].width() : 0);
-        } else if (frontIndex == 0) {
-            setInsets(strip, height - rects[1].top, 0, 0);
-        } else {
-            setInsets(rects[0].bottom + strip, 0, 0, 0);
-        }
+        Rect page = rects[frontIndex];
+        setInsets(page.top + strip, height - page.bottom, page.left, width - page.right);
 
-        // The other pane's page, below its strip; its tab opens in the background if it has none.
-        Tab otherTab = other.tab >= 0 ? tabById(other.tab) : null;
-        if (otherTab == null) {
-            release();
-            if (other.tab < 0 && mOpening.add(other.id)) {
-                mSpaces.openInBackground(other.id, other.url);
+        // The other panes' pages, below their strips; a tab opens in the background if it has none.
+        Set<Integer> keep = new HashSet<>();
+        for (int i = 0; i < panes.size(); i++) {
+            if (i == frontIndex) continue;
+            SidebarState.Node other = panes.get(i);
+            Tab otherTab = other.tab >= 0 ? tabById(other.tab) : null;
+            if (otherTab == null) {
+                if (other.tab < 0 && mOpening.add(other.id)) {
+                    mSpaces.openInBackground(other.id, other.url);
+                }
+                continue;
             }
-            return;
+            mOpening.remove(other.id);
+            Rect rect = rects[i];
+            if (borrow(otherTab, rect.left, rect.top + strip, rect.width(), rect.height() - strip)) {
+                keep.add(otherTab.getId());
+            }
         }
-        mOpening.remove(other.id);
-        Rect page = rects[1 - frontIndex];
-        CoordinatorLayout.LayoutParams params =
-                (CoordinatorLayout.LayoutParams) mHost.getLayoutParams();
-        int pageHeight = page.height() - strip;
-        if (params.width != page.width()
-                || params.height != pageHeight
-                || params.leftMargin != page.left
-                || params.topMargin != page.top + strip) {
-            params.width = page.width();
-            params.height = pageHeight;
-            params.leftMargin = page.left;
-            params.topMargin = page.top + strip;
-            mHost.setLayoutParams(params);
+        for (Integer id : new ArrayList<>(mBorrowed.keySet())) {
+            if (!keep.contains(id)) release(mBorrowed.get(id).tab);
         }
-        borrow(otherTab);
     }
 
     private @Nullable Tab tabById(int id) {
@@ -305,61 +381,86 @@ public class SplitView implements SplitUi.Listener {
 
     private void clear() {
         mSplitId = null;
+        mGeometry = null;
+        mResizing = null;
         mState.hide();
-        release();
+        releaseAll();
         mOpening.clear();
         setInsets(0, 0, 0, 0);
     }
 
-    private void borrow(Tab tab) {
-        if (mBorrowed == tab && mThinWebView != null) return;
-        release();
-        // A tab restored frozen gets its page now.
-        if (tab.getWebContents() == null) tab.loadIfNeeded(/* forceBackingSize= */ false);
-        WebContents contents = tab.getWebContents();
-        ContentView contentView = tab.getContentView();
-        if (contents == null || contentView == null || tab == mActivity.getActivityTab()) return;
-        // Still the window's (it was just in front): once Chrome lets it go.
-        if (contentView.getParent() != null) {
-            mHandler.postDelayed(this::postUpdate, 50);
-            return;
+    /**
+     * Shows |tab|'s page at the given place (px, in the coordinator); whether it shows (or will,
+     * once Chrome lets it go).
+     */
+    private boolean borrow(Tab tab, int left, int top, int width, int height) {
+        Borrowed borrowed = mBorrowed.get(tab.getId());
+        if (borrowed == null) {
+            // A tab restored frozen gets its page now.
+            if (tab.getWebContents() == null) tab.loadIfNeeded(/* forceBackingSize= */ false);
+            WebContents contents = tab.getWebContents();
+            ContentView contentView = tab.getContentView();
+            if (contents == null || contentView == null || tab == mActivity.getActivityTab()) {
+                return false;
+            }
+            // Still the window's (it was just in front): once Chrome lets it go.
+            if (contentView.getParent() != null) {
+                mHandler.postDelayed(this::postUpdate, 50);
+                return false;
+            }
+            ThinWebViewConstraints constraints = new ThinWebViewConstraints();
+            constraints.supportsOpacity = true;
+            constraints.backgroundColor = Color.WHITE;
+            ThinWebView view =
+                    ThinWebViewFactory.create(
+                            mActivity,
+                            constraints,
+                            mActivity.getWindowAndroid().getIntentRequestTracker(),
+                            /* enablePermissionRequests= */ true);
+            // No delegate: the page keeps its tab's.
+            view.attachWebContents(
+                    contents, contentView, new ThinWebViewAttachParams.Builder().build());
+            FrameLayout host = new FrameLayout(mActivity);
+            host.addView(
+                    view.getView(),
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+            mCoordinator.addView(host, mHostIndex, new CoordinatorLayout.LayoutParams(0, 0));
+            borrowed = new Borrowed(tab, view, host);
+            mBorrowed.put(tab.getId(), borrowed);
+            tab.addObserver(mBorrowedObserver);
         }
-        ThinWebViewConstraints constraints = new ThinWebViewConstraints();
-        constraints.supportsOpacity = true;
-        constraints.backgroundColor = Color.WHITE;
-        ThinWebView view =
-                ThinWebViewFactory.create(
-                        mActivity,
-                        constraints,
-                        mActivity.getWindowAndroid().getIntentRequestTracker(),
-                        /* enablePermissionRequests= */ true);
-        // No delegate: the page keeps its tab's.
-        view.attachWebContents(contents, contentView, new ThinWebViewAttachParams.Builder().build());
-        mHost.addView(
-                view.getView(),
-                new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        mHost.setVisibility(View.VISIBLE);
-        mThinWebView = view;
-        mBorrowed = tab;
-        tab.addObserver(mBorrowedObserver);
+        CoordinatorLayout.LayoutParams params =
+                (CoordinatorLayout.LayoutParams) borrowed.host.getLayoutParams();
+        if (params.width != width
+                || params.height != height
+                || params.leftMargin != left
+                || params.topMargin != top) {
+            params.width = width;
+            params.height = height;
+            params.leftMargin = left;
+            params.topMargin = top;
+            borrowed.host.setLayoutParams(params);
+        }
+        return true;
     }
 
-    /** The borrowed page goes back to the window, hidden unless it's the shown tab. */
-    private void release() {
-        Tab tab = mBorrowed;
-        ThinWebView view = mThinWebView;
-        mBorrowed = null;
-        mThinWebView = null;
-        mHost.removeAllViews();
-        mHost.setVisibility(View.GONE);
-        if (tab == null || view == null) return;
+    private void releaseAll() {
+        for (Borrowed borrowed : new ArrayList<>(mBorrowed.values())) release(borrowed.tab);
+    }
+
+    /** A borrowed page goes back to the window, hidden unless it's the shown tab. */
+    private void release(Tab tab) {
+        Borrowed borrowed = mBorrowed.remove(tab.getId());
+        if (borrowed == null) return;
+        mCoordinator.removeView(borrowed.host);
         tab.removeObserver(mBorrowedObserver);
         WebContents contents = tab.getWebContents();
         boolean live = contents != null && !contents.isDestroyed();
         // Back to the window before the ThinWebView's own window goes.
         if (live) contents.setTopLevelNativeWindow(mActivity.getWindowAndroid());
-        view.destroy();
+        borrowed.view.destroy();
         // Its layer, which the ThinWebView's compositor took, goes back where Chrome draws it.
         if (live) SplitBridge.returnLayerToTab(contents);
         if (live && mActivity.getActivityTab() != tab && !tab.isClosing()) {
@@ -370,16 +471,39 @@ public class SplitView implements SplitUi.Listener {
     // SplitUi.Listener:
 
     @Override
-    public void onResize(float fraction) {
+    public void onResize(int divider, float position) {
         if (mSplitId == null) return;
-        mShares.put(mSplitId, Math.max(MIN_SHARE, Math.min(1 - MIN_SHARE, fraction)));
+        if (mGeometry != null) {
+            mResizing = mGeometry.fractionsAfterDrag(divider, position, px(MIN_RESIZE_DP));
+        } else {
+            // A phone's split of two.
+            int width = mCoordinator.getWidth();
+            int height = mCoordinator.getHeight();
+            int total = width > height ? width : height;
+            if (total <= 0) return;
+            float fraction = position / total;
+            mShares.put(mSplitId, Math.max(MIN_SHARE, Math.min(1 - MIN_SHARE, fraction)));
+        }
         postUpdate();
+    }
+
+    @Override
+    public void onResizeEnd() {
+        if (mSplitId == null || mGeometry == null || mResizing == null) return;
+        // Saved and synced, in the layout it shows.
+        mSpaces.setSplitShares(mSplitId, mGeometry.layout, SplitGeometry.shareTenths(mResizing));
+        mResizing = null;
     }
 
     @Override
     public void onResetSize() {
         if (mSplitId == null) return;
-        mShares.remove(mSplitId);
+        if (mGeometry != null) {
+            mResizing = null;
+            mSpaces.setSplitShares(mSplitId, mGeometry.layout, new int[0]);
+        } else {
+            mShares.remove(mSplitId);
+        }
         postUpdate();
     }
 
@@ -387,6 +511,27 @@ public class SplitView implements SplitUi.Listener {
     public void onMovePane(String paneId, String beforeId) {
         if (mSplitId == null) return;
         mSpaces.onMoveNodeTo(paneId, mSplitId, beforeId);
+        postUpdate();
+    }
+
+    @Override
+    public void onSwapPanes(String paneId, String otherId) {
+        if (mSplitId == null) return;
+        SidebarState.Node split = mSpaces.state().findNode(mSplitId);
+        if (split == null) return;
+        List<String> order = new ArrayList<>();
+        for (SidebarState.Node pane : split.children) order.add(pane.id);
+        int a = order.indexOf(paneId);
+        int b = order.indexOf(otherId);
+        if (a < 0 || b < 0 || a == b) return;
+        // Each where the other was: the later one before the earlier one's place, then the
+        // earlier one before what follows the later one's place.
+        String first = a < b ? paneId : otherId;
+        String second = a < b ? otherId : paneId;
+        int late = Math.max(a, b);
+        String afterLate = late + 1 < order.size() ? order.get(late + 1) : "";
+        mSpaces.onMoveNodeTo(second, mSplitId, first);
+        mSpaces.onMoveNodeTo(first, mSplitId, afterLate);
         postUpdate();
     }
 
@@ -400,7 +545,7 @@ public class SplitView implements SplitUi.Listener {
             return;
         }
         // It goes back to the window before Chrome shows it.
-        if (tab == mBorrowed) release();
+        release(tab);
         TabModelUtils.selectTabById(
                 mActivity.getTabModelSelector(), tab.getId(), TabSelectionType.FROM_USER);
     }

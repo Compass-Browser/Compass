@@ -23,6 +23,12 @@ struct SidebarSnapshot: Codable {
     var collapsed: Bool
     /// True for a tab tree (the desktop's "tab_tree"); absent otherwise.
     var tabTree: Bool?
+    /// Splits: "stacked" or "grid" (the desktop's "layout"); absent for
+    /// side by side.
+    var splitLayout: String?
+    /// Splits: the panes' sizes in percent, once resized (the desktop's
+    /// "shares").
+    var splitShares: [Double]?
     var position: Data
     var children: [Node]
     var unknownFields: Data?
@@ -110,7 +116,9 @@ extension SpaceStore {
         id: n.id, kind: kind, title: n.title, customTitle: n.customTitle, url: n.url,
         savedURL: n.savedURL.isEmpty ? nil : n.savedURL, savedTitle: n.savedURL.isEmpty ? nil : n.savedTitle,
         lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
-        tabTree: n.isFolder && n.tabTree ? true : nil, position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
+        tabTree: n.isFolder && n.tabTree ? true : nil,
+        splitLayout: n.isSplit ? Self.savedSplitLayout(n.splitLayout) : nil,
+        splitShares: n.isSplit && !n.splitShares.isEmpty ? n.splitShares : nil, position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
         live: n.liveSource.map {
           SidebarSnapshot.Live(
             plugin: $0.pluginID, config: $0.configJSON, source: $0.pluginURL.isEmpty ? nil : $0.pluginURL,
@@ -175,6 +183,10 @@ extension SpaceStore {
       }
       rawInsert(node, into: parent)
       n.children.forEach { build($0, into: node) }
+      if kind == .split {
+        rawSetSplitLayout(
+          node, n.splitLayout.flatMap(Self.loadedSplitLayout) ?? .sideBySide, shares: n.splitShares ?? [])
+      }
       // Once its entries are in, so that it has a head. One that has none
       // (a Today folder whose first entry is a folder) stays a plain folder.
       if kind == .folder, n.tabTree == true, node.liveSource == nil, node.section == .today,
@@ -206,6 +218,23 @@ extension SpaceStore {
         let root = favorites(forProfile: profile)
         nodes.forEach { build($0, into: root) }
       }
+    }
+  }
+
+  /// A split's layout as saved: none for side by side.
+  nonisolated static func savedSplitLayout(_ layout: SplitLayout) -> String? {
+    switch layout {
+    case .sideBySide: nil
+    case .stacked: "stacked"
+    case .grid: "grid"
+    }
+  }
+
+  nonisolated static func loadedSplitLayout(_ saved: String) -> SplitLayout? {
+    switch saved {
+    case "stacked": .stacked
+    case "grid": .grid
+    default: nil
     }
   }
 

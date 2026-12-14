@@ -46,6 +46,7 @@
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
+#include "chrome/browser/ui/views/frame/multi_contents_view_mini_toolbar.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/side_panel/side_panel.h"
 #include "chrome/browser/ui/views/tabs/common/tab_strip_view.h"
@@ -126,6 +127,7 @@
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/events/event.h"
+#include "components/tabs/public/tab_interface.h"
 #include "ui/events/event_constants.h"
 #include "ui/events/event_utils.h"
 #include "ui/events/keycodes/keyboard_codes.h"
@@ -3642,6 +3644,194 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SplitsOfFourShowSideBySide) {
   model.Unsplit(split);
   ASSERT_TRUE(base::test::RunUntil([&] { return !view->IsInSplitView(); }));
   EXPECT_EQ(shown().size(), 1u);
+}
+
+// Split layouts (docs/design/sidebar.md, "Split layouts", issue #33): a
+// split of four stacked, then in a grid, sized as its entry says; down to
+// three, two above one across the bottom.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SplitsShowStackedAndAsGrid) {
+  using Layout = SidebarNode::SplitLayout;
+  content::WebContents* contents = sidebar_contents();
+  OpenThreeTabs(browser(), contents);
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("data:text/html,<title>Four</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return model.today_root()->children().size() == 4u; }));
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  MultiContentsView* view = browser_view->multi_contents_view();
+  // The panes that show, in the split's order.
+  auto shown = [&] {
+    std::vector<ContentsContainerView*> panes;
+    for (ContentsContainerView* pane : view->contents_container_views()) {
+      if (pane->GetVisible() && pane->contents_view()->web_contents()) {
+        panes.push_back(pane);
+      }
+    }
+    return panes;
+  };
+  SidebarNode* split = model.Split(model.today_root()->children()[0].get(),
+                                   model.today_root()->children()[1].get());
+  model.Split(split, model.today_root()->children()[1].get());
+  model.Split(split, model.today_root()->children()[1].get());
+  ASSERT_TRUE(base::test::RunUntil([&] { return shown().size() == 4u; }));
+
+  // Stacked: each a fair share of the height, across the whole width.
+  model.SetSplitLayout(split, Layout::kStacked);
+  views::test::RunScheduledLayout(browser_view);
+  std::vector<ContentsContainerView*> panes = shown();
+  ASSERT_EQ(panes.size(), 4u);
+  for (size_t i = 0; i < panes.size(); ++i) {
+    EXPECT_GT(panes[i]->height(), view->height() / 8);
+    EXPECT_GT(panes[i]->width(), view->width() / 2);
+    if (i > 0) {
+      EXPECT_LE(panes[i - 1]->bounds().bottom(), panes[i]->y());
+    }
+  }
+
+  // A grid, its first column 30% wide and its first row 60% high.
+  model.SetSplitLayout(split, Layout::kGrid, {30, 60});
+  views::test::RunScheduledLayout(browser_view);
+  panes = shown();
+  ASSERT_EQ(panes.size(), 4u);
+  EXPECT_EQ(panes[0]->y(), panes[1]->y());
+  EXPECT_LT(panes[0]->bounds().right(), panes[1]->x());
+  EXPECT_LT(panes[0]->bounds().bottom(), panes[2]->y());
+  EXPECT_EQ(panes[2]->y(), panes[3]->y());
+  EXPECT_EQ(panes[0]->x(), panes[2]->x());
+  EXPECT_LT(panes[0]->width(), panes[1]->width());
+  EXPECT_GT(panes[0]->height(), panes[2]->height());
+
+  // Three: two above one across the bottom.
+  browser()->tab_strip_model()->CloseWebContentsAt(
+      browser()->tab_strip_model()->GetIndexOfWebContents(
+          panes[3]->contents_view()->web_contents()),
+      CLOSE_NONE);
+  ASSERT_TRUE(base::test::RunUntil([&] { return shown().size() == 3u; }));
+  views::test::RunScheduledLayout(browser_view);
+  panes = shown();
+  EXPECT_EQ(panes[0]->y(), panes[1]->y());
+  EXPECT_LT(panes[0]->bounds().bottom(), panes[2]->y());
+  EXPECT_GT(panes[2]->width(), panes[0]->width() + panes[1]->width());
+  EXPECT_EQ(split->split_layout(), Layout::kGrid);
+}
+
+// A pane dragged by its mini toolbar onto another pane (issue #33): side by
+// side, it goes before or after that pane; in a grid, the two swap.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DraggingAPaneMovesIt) {
+  content::WebContents* contents = sidebar_contents();
+  OpenThreeTabs(browser(), contents);
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  MultiContentsView* view = browser_view->multi_contents_view();
+  SidebarNode* split = model.Split(model.today_root()->children()[0].get(),
+                                   model.today_root()->children()[1].get());
+  model.Split(split, model.today_root()->children()[1].get());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    size_t count = 0;
+    for (ContentsContainerView* pane : view->contents_container_views()) {
+      count += pane->GetVisible() && pane->contents_view()->web_contents();
+    }
+    return count == 3u;
+  }));
+  views::test::RunScheduledLayout(browser_view);
+  auto container_of = [&](const SidebarNode* pane) -> ContentsContainerView* {
+    for (ContentsContainerView* container : view->contents_container_views()) {
+      content::WebContents* page = container->contents_view()->web_contents();
+      if (container->GetVisible() && page &&
+          WindowFeatures::From(browser())->tab_strip_bridge().GetShownNode(
+              tabs::TabInterface::GetFromContents(page)) == pane) {
+        return container;
+      }
+    }
+    return nullptr;
+  };
+  // Drags |pane| by its toolbar to |fraction| across |onto|'s width.
+  auto drag = [&](const SidebarNode* pane, const SidebarNode* onto,
+                  double fraction) {
+    ContentsContainerView* from = container_of(pane);
+    ContentsContainerView* to = container_of(onto);
+    ASSERT_TRUE(from && to);
+    views::View* toolbar = from->mini_toolbar();
+    ASSERT_TRUE(toolbar);
+    gfx::Point target(to->x() + to->width() * fraction, to->y() + 20);
+    views::View::ConvertPointToTarget(view, toolbar, &target);
+    const gfx::Point start(2, 2);
+    toolbar->OnMousePressed(ui::MouseEvent(
+        ui::EventType::kMousePressed, start, start, base::TimeTicks::Now(),
+        ui::EF_LEFT_MOUSE_BUTTON, ui::EF_LEFT_MOUSE_BUTTON));
+    for (const gfx::Point& point : {start + gfx::Vector2d(10, 0), target}) {
+      toolbar->OnMouseDragged(ui::MouseEvent(
+          ui::EventType::kMouseDragged, point, point, base::TimeTicks::Now(),
+          ui::EF_LEFT_MOUSE_BUTTON, 0));
+    }
+    toolbar->OnMouseReleased(ui::MouseEvent(
+        ui::EventType::kMouseReleased, target, target, base::TimeTicks::Now(),
+        ui::EF_LEFT_MOUSE_BUTTON, ui::EF_LEFT_MOUSE_BUTTON));
+  };
+  SidebarNode* a = split->children()[0].get();
+  SidebarNode* b = split->children()[1].get();
+  SidebarNode* c = split->children()[2].get();
+
+  // The first onto the right half of the last: after it.
+  drag(a, c, 0.75);
+  EXPECT_EQ(split->children()[0].get(), b);
+  EXPECT_EQ(split->children()[1].get(), c);
+  EXPECT_EQ(split->children()[2].get(), a);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    views::test::RunScheduledLayout(browser_view);
+    ContentsContainerView* first = container_of(b);
+    ContentsContainerView* last = container_of(a);
+    return first && last && first->x() < last->x();
+  }));
+
+  // In a grid, the two swap.
+  model.SetSplitLayout(split, SidebarNode::SplitLayout::kGrid);
+  views::test::RunScheduledLayout(browser_view);
+  drag(a, b, 0.25);
+  EXPECT_EQ(split->children()[0].get(), a);
+  EXPECT_EQ(split->children()[1].get(), c);
+  EXPECT_EQ(split->children()[2].get(), b);
+}
+
+// In the sidebar, a split picked up by a pane and dropped on another pane
+// of its own row moves that pane there (issue #33).
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DroppingAPaneOnItsSplitMovesIt) {
+  content::WebContents* contents = sidebar_contents();
+  OpenThreeTabs(browser(), contents);
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  SidebarNode* split = model.Split(model.today_root()->children()[0].get(),
+                                   model.today_root()->children()[1].get());
+  model.Split(split, model.today_root()->children()[1].get());
+  const std::u16string first = split->children()[0]->title();
+  ASSERT_EQ(true, content::EvalJs(contents, R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      let panes;
+      while ((panes = root.querySelectorAll('#today .split .pane')).length !==
+             3) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      const row = panes[0].closest('.row');
+      const from = panes[0].getBoundingClientRect();
+      const to = panes[2].getBoundingClientRect();
+      const at = (rect, fraction) => ({
+        bubbles: true, cancelable: true, composed: true,
+        dataTransfer: new DataTransfer(),
+        clientX: rect.left + rect.width * fraction,
+        clientY: rect.top + rect.height / 2,
+      });
+      row.dispatchEvent(new DragEvent('dragstart', at(from, 0.5)));
+      panes[2].dispatchEvent(new DragEvent('dragover', at(to, 0.75)));
+      panes[2].dispatchEvent(new DragEvent('drop', at(to, 0.75)));
+      row.dispatchEvent(new DragEvent('dragend', at(to, 0.75)));
+      return true;
+    })())"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return split->children()[2]->title() == first; }));
+  EXPECT_EQ(split->children().size(), 3u);
 }
 
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DropOnATabSplitsThem) {

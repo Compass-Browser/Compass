@@ -745,12 +745,24 @@
   "patches/chrome-browser-ui-views-frame-multi_contents_view.cc.patch": {
     "tests": [
       "CompassSidebarBrowserTest.SplitsShowSideBySide",
-      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide",
+      "CompassSidebarBrowserTest.SplitsShowStackedAndAsGrid"
     ]
   },
   "patches/chrome-browser-ui-views-frame-multi_contents_view.h.patch": {
     "tests": [
-      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide",
+      "CompassSidebarBrowserTest.SplitsShowStackedAndAsGrid"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-multi_contents_view_mini_toolbar.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.DraggingAPaneMovesIt"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-multi_contents_view_mini_toolbar.h.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.DraggingAPaneMovesIt"
     ]
   },
   "patches/chrome-browser-ui-views-frame-picture_in_picture_browser_frame_view.cc.patch": {

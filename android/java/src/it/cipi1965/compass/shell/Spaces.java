@@ -258,6 +258,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             if (dock) onDismiss();
         }
         showPane(mDocked && !mPaneHidden);
+        mState.setSplitLayouts(mDocked);
         notifyPaneChanged();
     }
 
@@ -934,6 +935,16 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     @Override
     public void onUnsplit(String splitId) {
         mBridge.unsplit(splitId);
+    }
+
+    @Override
+    public void onSetSplitLayout(String splitId, int layout) {
+        mBridge.setSplitLayout(splitId, layout, new int[0]);
+    }
+
+    /** Keeps a split's pane sizes (in tenths of a percent), in the layout it shows (SplitView). */
+    public void setSplitShares(String splitId, int layout, int[] shareTenths) {
+        mBridge.setSplitLayout(splitId, layout, shareTenths);
     }
 
     @Override

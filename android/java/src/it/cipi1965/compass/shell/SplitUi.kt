@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import it.cipi1965.compass.R
 import kotlin.math.roundToInt
@@ -59,8 +61,9 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
 /**
  * A split's chrome (SplitView): each pane's title strip and the front pane's outline, in the
- * space's accent; or, for three or four panes, the pane picker. Only the strips and the picker
- * take touches: the pages under the rest get them.
+ * space's accent, and the handles on the lines between panes; or, for three or four panes on a
+ * phone, the pane picker. Only the strips, the handles and the picker take touches: the pages
+ * under the rest get them.
  */
 object SplitUi {
     enum class Mode { NONE, TOGETHER, PICKER }
@@ -74,18 +77,36 @@ object SplitUi {
         @JvmField val rect: Rect,
     )
 
+    /**
+     * A line between panes (SplitGeometry.Divider): a column line (|vertical|) at x |position|
+     * from y |from| to |to|, else a row line at y |position| (px).
+     */
+    class Divider(
+        @JvmField val id: Int,
+        @JvmField val vertical: Boolean,
+        @JvmField val position: Int,
+        @JvmField val from: Int,
+        @JvmField val to: Int,
+    )
+
     interface Listener {
         /** A tap on a pane's strip, or in the picker: that pane comes to the front. */
         fun onFront(paneId: String)
 
-        /** The handle between two panes dragged: the first pane's share of the window. */
-        fun onResize(fraction: Float)
+        /** Line |divider| dragged to |position| (px along its axis, in the window). */
+        fun onResize(divider: Int, position: Float)
 
-        /** The handle double-tapped: the panes share the window evenly again. */
+        /** The drag of a line ended. */
+        fun onResizeEnd()
+
+        /** A line double-tapped: the panes share the window evenly again. */
         fun onResetSize()
 
-        /** A pane's strip (or picker segment) dragged onto another's place: before |beforeId|. */
+        /** A pane's strip (or picker segment) dragged along the split: before |beforeId|. */
         fun onMovePane(paneId: String, beforeId: String)
+
+        /** A pane's strip dragged onto another pane in a grid (or a split of two): they swap. */
+        fun onSwapPanes(paneId: String, otherId: String)
     }
 
     class State {
@@ -95,8 +116,10 @@ object SplitUi {
         var pickerPx by mutableIntStateOf(0)
         /** The space's accent (ARGB); 0: the theme's primary. */
         var accent by mutableIntStateOf(0)
-        /** Two panes side by side (else stacked). */
-        var sideBySide by mutableStateOf(false)
+        /** How the panes are laid out: SplitGeometry.SIDE_BY_SIDE, STACKED or GRID. */
+        var layout by mutableIntStateOf(0)
+        /** The lines between panes, which resize them. */
+        var dividers by mutableStateOf<List<Divider>>(emptyList())
 
         fun show(mode: Mode, panes: List<Pane>, stripPx: Int, pickerPx: Int) {
             this.mode = mode
@@ -134,28 +157,31 @@ private fun SplitOverlay(state: SplitUi.State, listener: SplitUi.Listener) {
         SplitUi.Mode.NONE -> {}
         SplitUi.Mode.TOGETHER -> Box(Modifier.fillMaxSize()) {
             val panes = state.panes
-            for ((i, pane) in panes.withIndex()) {
-                PaneFrame(pane, state.stripPx, accent, listener, other = panes.getOrNull(1 - i))
+            for (pane in panes) {
+                PaneFrame(pane, state.stripPx, accent, listener, panes, state.layout)
             }
-            if (panes.size == 2) ResizeHandle(state, accent, listener)
+            for (divider in state.dividers) ResizeHandle(divider, accent, listener)
         }
         // In a box: the view's own constraints are exact, which a height alone can't change.
         SplitUi.Mode.PICKER -> Box(Modifier.fillMaxSize()) { PanePicker(state, accent, listener) }
     }
 }
 
-/** A pane of a split of two: its strip, and the outline when it's in front. */
+/** A pane shown with the others: its strip, and the outline when it's in front. */
 @Composable
 private fun PaneFrame(
     pane: SplitUi.Pane,
     stripPx: Int,
     accent: Color,
     listener: SplitUi.Listener,
-    other: SplitUi.Pane?,
+    panes: List<SplitUi.Pane>,
+    layout: Int,
 ) {
     val density = LocalDensity.current
     val r = pane.rect
-    // A long press on the strip picks the pane up; dropped on the other pane, they swap.
+    // A long press on the strip picks the pane up. Dropped on another pane: in a row or a
+    // column, before or after it (the half it's dropped on); in a grid or a split of two, they
+    // swap.
     var drag by remember(pane.id) { mutableStateOf(Offset.Zero) }
     var dragging by remember(pane.id) { mutableStateOf(false) }
     Box(
@@ -172,7 +198,7 @@ private fun PaneFrame(
                     if (pane.front) accent.copy(alpha = 0.18f).compositeOver(MaterialTheme.colorScheme.surface)
                     else MaterialTheme.colorScheme.surfaceContainerHigh
                 )
-                .pointerInput(pane.id, other?.id) {
+                .pointerInput(pane.id, panes.map { it.id }, layout) {
                     detectDragGesturesAfterLongPress(
                         onDragStart = { dragging = true },
                         onDrag = { change, amount ->
@@ -180,16 +206,24 @@ private fun PaneFrame(
                             drag += amount
                         },
                         onDragEnd = {
-                            val target = other
+                            // Where the strip's middle ended up.
+                            val x = r.left + r.width() / 2f + drag.x
+                            val y = r.top + stripPx / 2f + drag.y
+                            val target = panes.firstOrNull {
+                                it.id != pane.id && it.rect.contains(x.roundToInt(), y.roundToInt())
+                            }
                             if (target != null) {
-                                // Where the strip's middle ended up.
-                                val x = r.left + r.width() / 2f + drag.x
-                                val y = r.top + stripPx / 2f + drag.y
-                                if (target.rect.contains(x.roundToInt(), y.roundToInt())) {
-                                    // Two panes: the dragged one goes where the other was.
-                                    val dropsAfter =
-                                        target.rect.left > r.left || target.rect.top > r.top
-                                    listener.onMovePane(pane.id, if (dropsAfter) "" else target.id)
+                                if (layout == SplitGeometry.GRID || panes.size == 2) {
+                                    listener.onSwapPanes(pane.id, target.id)
+                                } else {
+                                    val after = if (layout == SplitGeometry.STACKED) {
+                                        y > target.rect.exactCenterY()
+                                    } else {
+                                        x > target.rect.exactCenterX()
+                                    }
+                                    val order = panes.map { it.id }.filter { it != pane.id }
+                                    val index = order.indexOf(target.id) + if (after) 1 else 0
+                                    listener.onMovePane(pane.id, order.getOrNull(index) ?: "")
                                 }
                             }
                             drag = Offset.Zero
@@ -220,51 +254,55 @@ private fun PaneFrame(
 }
 
 /**
- * The handle on the line between two panes: dragged, it moves the line (the first pane's share,
- * 20% to 80%); a double tap shares the window evenly again.
+ * The handle on a line between panes: dragged, it moves the line (SplitView keeps each pane a
+ * fair size); a double tap shares the window evenly again.
  */
 @Composable
-private fun ResizeHandle(state: SplitUi.State, accent: Color, listener: SplitUi.Listener) {
+private fun ResizeHandle(divider: SplitUi.Divider, accent: Color, listener: SplitUi.Listener) {
     val density = LocalDensity.current
-    val first = state.panes[0].rect
-    val second = state.panes[1].rect
-    val total = if (state.sideBySide) second.right - first.left else second.bottom - first.top
-    val boundary = if (state.sideBySide) first.right else first.bottom
     val touchPx = with(density) { 28.dp.roundToPx() }
-    var line by remember { mutableStateOf(boundary.toFloat()) }
-    var active by remember { mutableStateOf(false) }
-    if (!active) line = boundary.toFloat()
-    val horizontalHandle = !state.sideBySide
+    var line by remember(divider.id) { mutableStateOf(divider.position.toFloat()) }
+    var active by remember(divider.id) { mutableStateOf(false) }
+    if (!active) line = divider.position.toFloat()
+    val length = with(density) { (divider.to - divider.from).toDp() }
+    val description = stringResource(R.string.compass_split_resize)
     Box(
         Modifier.offset {
-                if (horizontalHandle) IntOffset(0, boundary - touchPx / 2)
-                else IntOffset(boundary - touchPx / 2, 0)
+                if (divider.vertical) IntOffset(divider.position - touchPx / 2, divider.from)
+                else IntOffset(divider.from, divider.position - touchPx / 2)
             }
             .then(
-                if (horizontalHandle) Modifier.fillMaxWidth().height(with(density) { touchPx.toDp() })
-                else Modifier.fillMaxHeight().width(with(density) { touchPx.toDp() })
+                if (divider.vertical) Modifier.width(with(density) { touchPx.toDp() }).height(length)
+                else Modifier.width(length).height(with(density) { touchPx.toDp() })
             )
-            .pointerInput(state.sideBySide, total) {
+            .semantics { contentDescription = description }
+            .pointerInput(divider.id, divider.vertical) {
                 detectTapGestures(onDoubleTap = { listener.onResetSize() })
             }
-            .pointerInput(state.sideBySide, total) {
+            .pointerInput(divider.id, divider.vertical) {
                 detectDragGestures(
                     onDragStart = { active = true },
                     onDrag = { change, amount ->
                         change.consume()
-                        line += if (horizontalHandle) amount.y else amount.x
-                        if (total > 0) listener.onResize(line / total)
+                        line += if (divider.vertical) amount.x else amount.y
+                        listener.onResize(divider.id, line)
                     },
-                    onDragEnd = { active = false },
-                    onDragCancel = { active = false },
+                    onDragEnd = {
+                        active = false
+                        listener.onResizeEnd()
+                    },
+                    onDragCancel = {
+                        active = false
+                        listener.onResizeEnd()
+                    },
                 )
             },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier.then(
-                    if (horizontalHandle) Modifier.size(width = 40.dp, height = 5.dp)
-                    else Modifier.size(width = 5.dp, height = 40.dp)
+                    if (divider.vertical) Modifier.size(width = 5.dp, height = 40.dp)
+                    else Modifier.size(width = 40.dp, height = 5.dp)
                 )
                 .clip(RoundedCornerShape(50))
                 .background(if (active) accent else MaterialTheme.colorScheme.outline)

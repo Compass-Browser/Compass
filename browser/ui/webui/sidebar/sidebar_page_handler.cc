@@ -50,6 +50,7 @@
 #include "compass/browser/rooms/room_model.h"
 #include "compass/browser/rooms/room_service.h"
 #include "compass/browser/sidebar/closed_entries.h"
+#include "compass/browser/sidebar/split_layout.h"
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
 #include "compass/browser/ui/easels/easel_capture.h"
@@ -198,7 +199,8 @@ class NodeMenu : public ui::SimpleMenuModel,
         handler_(std::move(handler)),
         id_(std::move(id)),
         spaces_menu_(this),
-        devices_menu_(this) {}
+        devices_menu_(this),
+        layout_menu_(this) {}
   NodeMenu(const NodeMenu&) = delete;
   NodeMenu& operator=(const NodeMenu&) = delete;
   ~NodeMenu() override = default;
@@ -240,7 +242,42 @@ class NodeMenu : public ui::SimpleMenuModel,
     }
   }
 
+  // Adds a split's "Layout": side by side, stacked, and a grid for three or
+  // four panes, the one it shows checked.
+  void AddSplitLayout(const SidebarNode& split) {
+    layout_menu_.AddRadioItem(
+        SidebarPageHandler::kLayoutSideBySide,
+        l10n_util::GetStringUTF16(IDS_COMPASS_SPLIT_LAYOUT_SIDE_BY_SIDE), 0);
+    layout_menu_.AddRadioItem(
+        SidebarPageHandler::kLayoutStacked,
+        l10n_util::GetStringUTF16(IDS_COMPASS_SPLIT_LAYOUT_STACKED), 0);
+    if (split.children().size() >= 3u) {
+      layout_menu_.AddRadioItem(
+          SidebarPageHandler::kLayoutGrid,
+          l10n_util::GetStringUTF16(IDS_COMPASS_SPLIT_LAYOUT_GRID), 0);
+    }
+    switch (GetSplitLayout(split)) {
+      case SidebarNode::SplitLayout::kSideBySide:
+        checked_layout_ = SidebarPageHandler::kLayoutSideBySide;
+        break;
+      case SidebarNode::SplitLayout::kStacked:
+        checked_layout_ = SidebarPageHandler::kLayoutStacked;
+        break;
+      case SidebarNode::SplitLayout::kGrid:
+        checked_layout_ = SidebarPageHandler::kLayoutGrid;
+        break;
+    }
+    AddSubMenu(
+        SidebarPageHandler::kSplitLayout,
+        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_SPLIT_LAYOUT),
+        &layout_menu_);
+  }
+
   // ui::SimpleMenuModel::Delegate:
+  bool IsCommandIdChecked(int command_id) const override {
+    return command_id == checked_layout_;
+  }
+
   void ExecuteCommand(int command_id, int event_flags) override {
     if (!handler_) {
       return;
@@ -267,6 +304,8 @@ class NodeMenu : public ui::SimpleMenuModel,
   std::vector<std::string> space_ids_;
   ui::SimpleMenuModel devices_menu_;
   std::vector<syncer::RemoteDeviceInfo> devices_;
+  ui::SimpleMenuModel layout_menu_;
+  int checked_layout_ = -1;
 };
 
 // The menu of several selected entries (docs/design/sidebar.md, "Selecting
@@ -1524,6 +1563,9 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
       node->parent()->type() == SidebarNode::Type::kSplit) {
     menu->AddItem(kSeparate, l10n_util::GetStringUTF16(
                                  IDS_COMPASS_SIDEBAR_MENU_SEPARATE_TABS));
+    menu->AddSplitLayout(node->type() == SidebarNode::Type::kSplit
+                             ? *node
+                             : *node->parent());
     menu->AddSeparator(ui::NORMAL_SEPARATOR);
   } else if (entry && !favorite && shown && shown != node &&
              space_model().Contains(shown) &&
@@ -1663,6 +1705,9 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
     case kCloseTab:
     case kOpenInSplit:
     case kSeparate:
+    case kLayoutSideBySide:
+    case kLayoutStacked:
+    case kLayoutGrid:
     case kRefreshLiveFolder:
     case kMarkAllSeen:
       break;
@@ -1781,6 +1826,24 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
                                : node->parent();
       if (split->type() == SidebarNode::Type::kSplit && space.Contains(split)) {
         space.Unsplit(split);
+      }
+      break;
+    }
+    case kLayoutSideBySide:
+    case kLayoutStacked:
+    case kLayoutGrid: {
+      SidebarNode* split = node->type() == SidebarNode::Type::kSplit
+                               ? node
+                               : node->parent();
+      if (split->type() == SidebarNode::Type::kSplit && space.Contains(split)) {
+        // A new layout starts with equal sizes.
+        SidebarNode::SplitLayout layout = SidebarNode::SplitLayout::kSideBySide;
+        if (command == kLayoutStacked) {
+          layout = SidebarNode::SplitLayout::kStacked;
+        } else if (command == kLayoutGrid) {
+          layout = SidebarNode::SplitLayout::kGrid;
+        }
+        space.SetSplitLayout(split, layout);
       }
       break;
     }

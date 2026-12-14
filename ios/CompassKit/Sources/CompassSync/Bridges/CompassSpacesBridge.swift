@@ -341,6 +341,23 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     if node.isFolder, node.collapsed { n.collapsed = true } else { n.clearCollapsed() }
     // A tab tree (docs/design/sidebar.md, "Tree-style tabs").
     if node.isFolder, node.tabTree { n.tabTree = true } else { n.clearTabTree() }
+    // A split's layout and pane sizes (docs/design/sidebar.md, "Split
+    // layouts"). A layout this client doesn't know stays, as long as it
+    // doesn't change the layout.
+    if node.isSplit {
+      if (SplitLayout(rawValue: Int(n.splitLayout)) ?? .sideBySide) != node.splitLayout {
+        if node.splitLayout == .sideBySide {
+          n.clearSplitLayout()
+        } else {
+          n.splitLayout = Int32(node.splitLayout.rawValue)
+        }
+      }
+      let shares = node.splitShares.map { Float($0) }
+      if n.splitShares != shares { n.splitShares = shares }
+    } else {
+      n.clearSplitLayout()
+      n.splitShares = []
+    }
     // Where a folder's name came from (docs/design/ai-sidebar.md): unset for
     // the user's. A value this client doesn't know is passed on as it is.
     let nameSource = node.isFolder ? protoNameSource(node.nameSource) : 0
@@ -784,6 +801,10 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         // Claude here too.
         if node.isFolder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
         if node.isFolder { store.rawSetTabTree(node, n.tabTree && !node.isLiveFolder) }
+        if node.isSplit {
+          store.rawSetSplitLayout(
+            node, SplitLayout(rawValue: Int(n.splitLayout)) ?? .sideBySide, shares: n.splitShares.map(Double.init))
+        }
         if node.isLiveFolder {
           if let live = Self.liveSource(n) {
             // Its settings, changed on another device.
@@ -811,6 +832,10 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         if kind == .folder, section == .pinned, let live = Self.liveSource(n) { store.rawSetLiveSource(node, live) }
         if kind == .folder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
         if kind == .folder, n.tabTree, node.liveSource == nil { store.rawSetTabTree(node, true) }
+        if kind == .split {
+          store.rawSetSplitLayout(
+            node, SplitLayout(rawValue: Int(n.splitLayout)) ?? .sideBySide, shares: n.splitShares.map(Double.init))
+        }
         store.rawInsert(node, into: root)
         if n.hasSavedURL { store.rawSetSavedURL(node, url: n.savedURL, title: n.savedTitle) }
       }

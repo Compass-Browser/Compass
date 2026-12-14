@@ -50,6 +50,7 @@
 		28AE9D978D1FCDFAE4CE06BC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ECB8BB8BB7B8645F265BCE1 /* ShareViewController.swift */; };
 		290326B391F0C01C47F6673A /* EaselLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9368A0772C67BCC14AC29785 /* EaselLibrary.swift */; };
 		2A9E3F88CDBBB8A7AC2B0CAF /* RoomsDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64FC512558C2C01A7ED2091D /* RoomsDebug.swift */; };
+		2AB39B1F29D9DE60D8EC7710 /* SplitPaneGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */; };
 		2C5574A13A87E56973CDD495 /* ContentBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C1FC09E0D4CAFE243D278C /* ContentBlocking.swift */; };
 		2D7DD330D12048A9E3C15504 /* CompassWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F778B3B5C9943AAABC5724 /* CompassWidgets.swift */; };
 		2E5EA2B66179A9E2DE09DD44 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9DE6C8DC44C7ED9327CF5E0C /* Localizable.xcstrings */; };
@@ -71,6 +72,7 @@
 		4907980D263785567FB1973D /* ClaudeMarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A059C6BC97F140580D1B7BC /* ClaudeMarkdownView.swift */; };
 		4968D00362621422D48BCA8B /* CommandBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56591060B5711506971F138C /* CommandBar.swift */; };
 		4CA5F77866BB0CF728FB4D51 /* alpha.html in Resources */ = {isa = PBXBuildFile; fileRef = 5085FFC3751F86EF3C6DB743 /* alpha.html */; };
+		4CB4163C8444B880165B3580 /* SplitLayoutMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87915E40212EA4DE36D35375 /* SplitLayoutMenu.swift */; };
 		4E1DC01DA3B10B7F37934786 /* BoostSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4634D8BDAA2EE60FDE7B2DC7 /* BoostSharing.swift */; };
 		4FA408CE7C5ACAE6EAF6D738 /* StartScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF087B09F1E59FE957A0DB0 /* StartScreenTests.swift */; };
 		509A6D0B9A0D859C86D6CA43 /* sidebar_prompts.md in Resources */ = {isa = PBXBuildFile; fileRef = D1A8E3FC238CF362ACBF6CB3 /* sidebar_prompts.md */; };
@@ -324,6 +326,7 @@
 		4949F9FC0F1970A1F889D517 /* ShortcutsActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsActions.swift; sourceTree = "<group>"; };
 		4D6DFD0447538D43874857BE /* SidebarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarPanel.swift; sourceTree = "<group>"; };
 		4E455C53F4AADF06D3632F37 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPaneGeometry.swift; sourceTree = "<group>"; };
 		5085FFC3751F86EF3C6DB743 /* alpha.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = alpha.html; sourceTree = "<group>"; };
 		54766CC135CD4027B4B800FE /* compass-sync.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "compass-sync.js"; sourceTree = "<group>"; };
 		5503B813A562DF2DFAA58581 /* CommandBarCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBarCommandsTests.swift; sourceTree = "<group>"; };
@@ -364,6 +367,7 @@
 		83B8330DEB6EB26B4DBFA4BF /* ExtensionPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionPackage.swift; sourceTree = "<group>"; };
 		85431B4970CB8792A7E41A66 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		86F0182977981D5DDCAFCD94 /* WidgetSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSupport.swift; sourceTree = "<group>"; };
+		87915E40212EA4DE36D35375 /* SplitLayoutMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitLayoutMenu.swift; sourceTree = "<group>"; };
 		8804941572C42DBEA67AD7AA /* CloudflareViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudflareViews.swift; sourceTree = "<group>"; };
 		8D043417FCEFA16DD5C4110B /* WebStoreButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebStoreButton.swift; sourceTree = "<group>"; };
 		8F05C20E3A1003FF687C4007 /* DownloadActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadActivity.swift; sourceTree = "<group>"; };
@@ -642,6 +646,7 @@
 				4D6DFD0447538D43874857BE /* SidebarPanel.swift */,
 				73D58A4E443A5A13110A7DDE /* SidebarScreen.swift */,
 				63E181E09464F119B3A59058 /* SiteSettingsView.swift */,
+				87915E40212EA4DE36D35375 /* SplitLayoutMenu.swift */,
 				F222E653F398E0E5BA8C9748 /* TabPicker.swift */,
 				F00421F26DEF62FA9775146B /* Theme.swift */,
 				65277AB39215D86443B8364F /* ThemeEditor.swift */,
@@ -943,6 +948,7 @@
 				E273ECD01682DC815F533A3A /* KeyboardShortcuts.swift */,
 				27B64020D5018ABB32C63EBF /* Peek.swift */,
 				A7AF403DBCF719F2BAF33C80 /* Reader.swift */,
+				4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */,
 				66530F3A0CD37F4F9A5685FE /* Translation.swift */,
 				32AD0FC2A4DD49EA6D182F11 /* WebView.swift */,
 			);
@@ -1429,6 +1435,8 @@
 				FE028562E531BD6A806D775F /* SidebarScreen.swift in Sources */,
 				E9A339DE6AE74295D11878F5 /* SiteSettings.swift in Sources */,
 				86BE32EE9DABB442ECFD8C3B /* SiteSettingsView.swift in Sources */,
+				4CB4163C8444B880165B3580 /* SplitLayoutMenu.swift in Sources */,
+				2AB39B1F29D9DE60D8EC7710 /* SplitPaneGeometry.swift in Sources */,
 				0D7788B085065A3908C438B2 /* Spotlight.swift in Sources */,
 				BF7956CD61F277BAB08F5317 /* SyncController+Cloudflare.swift in Sources */,
 				86F9E9B9B581BE4BEFDF5E8C /* SyncController.swift in Sources */,

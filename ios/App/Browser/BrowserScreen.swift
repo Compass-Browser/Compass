@@ -48,6 +48,9 @@ struct BrowserScreen: View {
   @State private var menuBounce = false
   /// The page's width: the window's, less the sidebar column on an iPad.
   @State private var pageWidth: CGFloat = 0
+  /// A split's pane sizes while the user drags a divider (`panes`), saved
+  /// when the drag ends.
+  @State private var resizingPanes: [Double]?
   /// The status bar's height over the page, which runs under it.
   @State private var statusInset: CGFloat = 0
   /// Compact in an iPhone's landscape: a split of two goes side by side.
@@ -187,59 +190,102 @@ struct BrowserScreen: View {
   /// How far a swipe moves a whole page.
   private var width: CGFloat { pageWidth > 0 ? pageWidth : Self.width }
 
-  /// A split's panes shown together (`AppModel.showsPanesTogether`): side
-  /// by side in a wide window and in an iPhone's landscape, one above the
-  /// other in its portrait. The front one (`selectedPane`: the bar, the
-  /// address, back and forward act on it) is outlined; a tap on a pane's
-  /// title strip brings it to the front.
+  /// A split's panes shown together (`AppModel.showsPanesTogether`), laid
+  /// out as `AppModel.paneLayout` says: on the phone side by side in
+  /// landscape and one above the other in portrait; in a wide window in the
+  /// split's own layout (docs/design/sidebar.md, "Split layouts"), with
+  /// dividers that resize the panes. The front one (`selectedPane`: the bar,
+  /// the address, back and forward act on it) is outlined; a tap on a
+  /// pane's title strip brings it to the front.
   private func panes(_ split: SidebarNode) -> some View {
-    let stacked = app.stacksPanes(compactHeight: verticalSizeClass == .compact)
+    let compact = verticalSizeClass == .compact
+    let layout = app.paneLayout(split, compactHeight: compact)
+    let resizable = app.resizesPanes(split, compactHeight: compact)
     let shown = Array(split.children.enumerated()).filter { $0.element.isPhoneVisible }
-    let layout = stacked ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
-    return layout {
-      ForEach(shown, id: \.element.id) { index, pane in
-        let front = index == app.selectedPane
-        // Stacked, only the bottom pane runs under the bar.
-        let underBar = !stacked || pane === shown.last?.element
-        VStack(spacing: 0) {
-          PaneStrip(pane: pane, front: front) { app.selectedPane = index }
-          // Development mode (docs/design/dev-mode.md, "iOS").
-          if DevMode.shared.isOn(URL(string: pane.url)) {
-            DevModeBar(url: pane.url)
-          }
-          Group {
-            if EaselURL.isEasel(pane.url) {
-              EaselScreen(tab: pane, bottomInset: underBar ? barInset : 0)
-            } else if app.hasPage(pane.id) {
-              let view = app.tabs.webView(for: pane)
-              WebView(
-                webView: view,
-                bottomInset: underBar ? (app.barCollapsed ? Self.collapsedHeight : Self.barHeight) : 0,
-                obscuredBottom: underBar ? barInset : 0)
-                .id("\(pane.id)/\(ObjectIdentifier(view).hashValue)")
-                .overlay {
-                  if let reader = app.shownReader, reader.tabID == pane.id {
-                    ReaderScreen(
-                      page: reader,
-                      bottomInset: underBar ? (app.barCollapsed ? Self.collapsedHeight : Self.barHeight) : 0,
-                      obscuredBottom: underBar ? barInset : 0)
-                      .transition(.opacity)
-                  }
-                }
-            } else {
-              ElsewherePage(tab: pane)
+    return GeometryReader { proxy in
+      let geometry = SplitPaneGeometry(
+        layout: layout, count: shown.count, fractions: paneFractions(split, layout: layout, count: shown.count),
+        size: proxy.size, gap: 6)
+      ZStack(alignment: .topLeading) {
+        ForEach(Array(shown.enumerated()), id: \.element.element.id) { place, item in
+          let frame = place < geometry.panes.count ? geometry.panes[place] : .zero
+          // Only the panes along the bottom run under the bar.
+          pane(item.element, index: item.offset, layout: layout, underBar: frame.maxY >= proxy.size.height - 1)
+            .frame(width: frame.width, height: frame.height)
+            .offset(x: frame.minX, y: frame.minY)
+        }
+        if resizable {
+          ForEach(geometry.dividers) { divider in
+            PaneDivider(divider: divider) { point in
+              resizingPanes = geometry.fractions(dragging: divider.id, to: point)
+            } end: {
+              if let fractions = resizingPanes {
+                app.store.setSplitLayout(split, layout, shares: SplitLayout.shares(fromFractions: fractions))
+              }
+              resizingPanes = nil
+            } reset: {
+              withAnimation(.snappy) { app.store.setSplitLayout(split, layout) }
             }
           }
-          .clipShape(paneShape(roundedBottom: !underBar))
-        }
-        .overlay {
-          paneShape(roundedBottom: !underBar).stroke(tint.opacity(front ? 0.8 : 0), lineWidth: 2)
         }
       }
+      .coordinateSpace(.named(PaneDivider.space))
+      .animation(.snappy, value: layout)
     }
     .padding(.horizontal, 6)
     .background { emptyPage.ignoresSafeArea() }
     .ignoresSafeArea(edges: .bottom)
+  }
+
+  /// The panes' sizes: as the user drags a divider, else the split's own
+  /// when it shows in its own layout, else equal.
+  private func paneFractions(_ split: SidebarNode, layout: SplitLayout, count: Int) -> [Double] {
+    let expected = SplitPaneGeometry.fractionCount(layout, count)
+    if let resizingPanes, resizingPanes.count == expected { return resizingPanes }
+    // Its shares are by place: they fit only when every pane shows.
+    if layout == app.chosenLayout(split), count == split.children.count, split.splitFractions.count == expected {
+      return split.splitFractions
+    }
+    return SplitPaneGeometry.equal(layout, count)
+  }
+
+  /// One pane: its title strip over its page.
+  private func pane(_ pane: SidebarNode, index: Int, layout: SplitLayout, underBar: Bool) -> some View {
+    let front = index == app.selectedPane
+    return VStack(spacing: 0) {
+      PaneStrip(pane: pane, front: front, layout: layout) { app.selectedPane = index }
+      // Development mode (docs/design/dev-mode.md, "iOS").
+      if DevMode.shared.isOn(URL(string: pane.url)) {
+        DevModeBar(url: pane.url)
+      }
+      Group {
+        if EaselURL.isEasel(pane.url) {
+          EaselScreen(tab: pane, bottomInset: underBar ? barInset : 0)
+        } else if app.hasPage(pane.id) {
+          let view = app.tabs.webView(for: pane)
+          WebView(
+            webView: view,
+            bottomInset: underBar ? (app.barCollapsed ? Self.collapsedHeight : Self.barHeight) : 0,
+            obscuredBottom: underBar ? barInset : 0)
+            .id("\(pane.id)/\(ObjectIdentifier(view).hashValue)")
+            .overlay {
+              if let reader = app.shownReader, reader.tabID == pane.id {
+                ReaderScreen(
+                  page: reader,
+                  bottomInset: underBar ? (app.barCollapsed ? Self.collapsedHeight : Self.barHeight) : 0,
+                  obscuredBottom: underBar ? barInset : 0)
+                  .transition(.opacity)
+              }
+            }
+        } else {
+          ElsewherePage(tab: pane)
+        }
+      }
+      .clipShape(paneShape(roundedBottom: !underBar))
+    }
+    .overlay {
+      paneShape(roundedBottom: !underBar).stroke(tint.opacity(front ? 0.8 : 0), lineWidth: 2)
+    }
   }
 
   /// A pane's outline: rounded at the top, and at the bottom too when it
@@ -900,14 +946,17 @@ struct ElsewherePage: View {
 /// A split pane's title strip (shown together, `BrowserScreen.panes`): a
 /// tap brings the pane to the front. It drags as the pane's entry (to the
 /// sidebar, another pane's strip, or out to a new window: TabDrag), and
-/// takes drops as the desktop's split rows do: a pane of the same split
-/// moves to this pane's left or right (the half it's dropped on), another
-/// tab joins the split there while it has room (`SpaceStore.maxSplitPanes`).
+/// takes drops as the desktop's split rows do. Side by side and in a grid,
+/// a pane of the same split moves to this pane's left or right (the half
+/// it's dropped on); stacked, it takes this pane's place. Another tab joins
+/// the split there while it has room (`SpaceStore.maxSplitPanes`). Its
+/// context menu lays the split out (SplitLayoutMenu).
 private struct PaneStrip: View {
   @Environment(AppModel.self) private var app
   @Environment(\.layoutDirection) private var layoutDirection
   let pane: SidebarNode
   let front: Bool
+  let layout: SplitLayout
   let select: () -> Void
   @State private var width: CGFloat = 0
   @State private var targeted = false
@@ -935,11 +984,68 @@ private struct PaneStrip: View {
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
     }
+    .contextMenu {
+      if app.isWide, let split = pane.parent, split.isSplit {
+        SplitLayoutMenu(split: split)
+      }
+    }
     .dropDestination(for: String.self) { ids, location in
       guard let id = ids.first else { return false }
-      // The half it's dropped on, mirrored right to left.
-      let right = (location.x > width / 2) != (layoutDirection == .rightToLeft)
-      return withAnimation(.snappy) { app.dropOnPane(id, pane: pane, after: right) }
+      let after: Bool
+      if layout == .stacked {
+        // Stacked, it takes this pane's place: after it when it was above.
+        let order = pane.parent?.children ?? []
+        let from = order.firstIndex { $0.id == id }
+        let to = order.firstIndex { $0 === pane }
+        after = from.flatMap { from in to.map { from < $0 } } ?? false
+      } else {
+        // The half it's dropped on, mirrored right to left.
+        after = (location.x > width / 2) != (layoutDirection == .rightToLeft)
+      }
+      return withAnimation(.snappy) { app.dropOnPane(id, pane: pane, after: after) }
     } isTargeted: { targeted = $0 }
+  }
+}
+
+/// The line between two panes in a wide window (`BrowserScreen.panes`):
+/// dragged, it resizes the panes beside it, saved as the split's sizes when
+/// the drag ends; a double tap makes them equal again.
+private struct PaneDivider: View {
+  /// The panes' coordinate space, which drags are measured in.
+  static let space = "SplitPanes"
+  /// How far from the line a touch or the pointer still takes it.
+  static let reach: CGFloat = 18
+
+  let divider: SplitPaneGeometry.Divider
+  let drag: (CGPoint) -> Void
+  let end: () -> Void
+  let reset: () -> Void
+  @State private var active = false
+
+  var body: some View {
+    let rect = divider.rect
+    let width = divider.vertical ? Self.reach : rect.width
+    let height = divider.vertical ? rect.height : Self.reach
+    Capsule()
+      .fill(Color.secondary.opacity(active ? 0.7 : 0.35))
+      .frame(width: divider.vertical ? 4 : 36, height: divider.vertical ? 36 : 4)
+      .frame(width: width, height: height)
+      .contentShape(Rectangle())
+      .hoverEffect(.highlight)
+      .gesture(
+        DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
+          .onChanged { value in
+            active = true
+            drag(value.location)
+          }
+          .onEnded { _ in
+            active = false
+            end()
+          })
+      .onTapGesture(count: 2, perform: reset)
+      .offset(x: rect.midX - width / 2, y: rect.midY - height / 2)
+      .accessibilityElement()
+      .accessibilityLabel(String(localized: "Resize Panes", comment: "VoiceOver: the line between two panes of a split, which resizes them."))
+      .accessibilityAction(named: String(localized: "Equal Sizes", comment: "VoiceOver action on the line between split panes: give the panes equal sizes."), reset)
   }
 }

@@ -181,30 +181,56 @@ final class AppModel {
     return shownTab.map { [$0.id] } ?? []
   }
 
-  /// Whether a split's panes show at once: in a wide window side by side,
-  /// on the phone a split of two (one above the other, side by side in
-  /// landscape). A bigger split on the phone shows one pane at a time,
-  /// under a picker.
-  /// In a wide window only while each pane gets `minPaneWidth` of the page
-  /// (a small Stage Manager window, a wide sidebar column): else, as on
-  /// the phone, a split of two is stacked and a bigger one shows a pane at
-  /// a time.
+  /// Whether a split's panes show at once: on the phone a split of two (one
+  /// above the other, side by side in landscape), and a bigger one a pane
+  /// at a time, under a picker. In a wide window, in the split's own layout
+  /// (docs/design/sidebar.md, "Split layouts") while it fits (`fits`); else
+  /// as on the phone.
   func showsPanesTogether(_ node: SidebarNode) -> Bool {
     guard node.isSplit else { return false }
     let count = node.children.filter(\.isPhoneVisible).count
-    return count == 2 || isWide && (pageWidth == 0 || pageWidth >= CGFloat(count) * Self.minPaneWidth)
+    if count == 2 { return true }
+    return isWide && fits(chosenLayout(node), panes: count)
   }
 
-  /// A wide window's split panes are side by side only this wide or wider
-  /// (stacked otherwise, `stacksPanes`).
+  /// A wide window's panes are side by side, or in a grid's columns, only
+  /// this wide or wider.
   static let minPaneWidth: CGFloat = 280
 
-  /// A split of two shows one pane above the other: on the phone in
-  /// portrait (`compactHeight` false), and in a wide window whose page is
-  /// too narrow for both side by side.
-  func stacksPanes(compactHeight: Bool) -> Bool {
-    if isWide { return pageWidth > 0 && pageWidth < 2 * Self.minPaneWidth }
-    return !compactHeight
+  /// The layout `split` asks for, for the panes this device shows (a grid
+  /// of two shows side by side).
+  func chosenLayout(_ split: SidebarNode) -> SplitLayout {
+    let layout = split.shownSplitLayout
+    let count = split.children.filter(\.isPhoneVisible).count
+    return layout == .grid && count < 3 ? .sideBySide : layout
+  }
+
+  /// Whether `layout` gives each of `count` panes `minPaneWidth` of the
+  /// page.
+  func fits(_ layout: SplitLayout, panes count: Int) -> Bool {
+    guard pageWidth > 0 else { return true }
+    switch layout {
+    case .sideBySide: return pageWidth >= CGFloat(count) * Self.minPaneWidth
+    case .stacked: return true
+    case .grid: return pageWidth >= 2 * Self.minPaneWidth
+    }
+  }
+
+  /// How a split's panes shown together are laid out: on the phone one
+  /// above the other in portrait (`compactHeight` false) and side by side in
+  /// landscape; in a wide window the split's own layout (`chosenLayout`),
+  /// or stacked when that doesn't fit.
+  func paneLayout(_ split: SidebarNode, compactHeight: Bool) -> SplitLayout {
+    guard isWide else { return compactHeight ? .sideBySide : .stacked }
+    let layout = chosenLayout(split)
+    return fits(layout, panes: split.children.filter(\.isPhoneVisible).count) ? layout : .stacked
+  }
+
+  /// Whether the user can resize `split`'s panes: in a wide window that
+  /// shows the layout it asks for (not a fallback, which would save over
+  /// it).
+  func resizesPanes(_ split: SidebarNode, compactHeight: Bool) -> Bool {
+    isWide && paneLayout(split, compactHeight: compactHeight) == chosenLayout(split)
   }
 
   /// Whether the tab's page is in this window, or another window has it

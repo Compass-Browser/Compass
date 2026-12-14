@@ -796,7 +796,17 @@ Result ClaudeTabs::SplitTabs(const base::DictValue& input) {
     return Error("Those two can't be shown side by side (they must be tabs "
                  "of the same space, not favorites).");
   }
-  space->Split(target, node);
+  SidebarNode* split = space->Split(target, node);
+  // Its layout (docs/design/sidebar.md, "Split layouts"), equal sizes.
+  if (const std::string* layout = input.FindString("layout")) {
+    if (*layout == "stacked") {
+      space->SetSplitLayout(split, SidebarNode::SplitLayout::kStacked);
+    } else if (*layout == "grid") {
+      space->SetSplitLayout(split, SidebarNode::SplitLayout::kGrid);
+    } else if (*layout == "side_by_side") {
+      space->SetSplitLayout(split, SidebarNode::SplitLayout::kSideBySide);
+    }
+  }
   return Text(base::StrCat({*id, " and ", *with,
                             " are side by side now; activate_tab shows "
                             "them."}));

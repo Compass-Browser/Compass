@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/json/json_reader.h"
 #include "base/strings/utf_string_conversions.h"
@@ -128,6 +129,34 @@ TEST(SidebarSerializerTest, RoundTripsMutedTabs) {
   EXPECT_FALSE(pinned[1]->muted());
   ASSERT_EQ(restored.today_root()->children().size(), 1u);
   EXPECT_TRUE(restored.today_root()->children()[0]->muted());
+}
+
+TEST(SidebarSerializerTest, RoundTripsSplitLayouts) {
+  SpaceModel model;
+  auto tab = [&model](const char* host) {
+    return model.AddTab(model.pinned_root(),
+                        model.pinned_root()->children().size(),
+                        GURL(std::string("https://") + host + ".test/"), u"T");
+  };
+  SidebarNode* plain = model.Split(tab("a"), tab("b"));
+  SidebarNode* stacked = model.Split(tab("c"), tab("d"));
+  model.SetSplitLayout(stacked, SidebarNode::SplitLayout::kStacked, {70, 30});
+  SidebarNode* grid = model.Split(tab("e"), tab("f"));
+  model.Split(grid, tab("g"));
+  model.SetSplitLayout(grid, SidebarNode::SplitLayout::kGrid, {40, 60});
+  ASSERT_EQ(plain, model.pinned_root()->children()[0].get());
+
+  SpaceModel restored;
+  DeserializeSpace(SerializeSpace(model), restored);
+
+  const auto& pinned = restored.pinned_root()->children();
+  ASSERT_EQ(pinned.size(), 3u);
+  EXPECT_EQ(pinned[0]->split_layout(), SidebarNode::SplitLayout::kSideBySide);
+  EXPECT_TRUE(pinned[0]->split_shares().empty());
+  EXPECT_EQ(pinned[1]->split_layout(), SidebarNode::SplitLayout::kStacked);
+  EXPECT_EQ(pinned[1]->split_shares(), std::vector<double>({70, 30}));
+  EXPECT_EQ(pinned[2]->split_layout(), SidebarNode::SplitLayout::kGrid);
+  EXPECT_EQ(pinned[2]->split_shares(), std::vector<double>({40, 60}));
 }
 
 TEST(SidebarSerializerTest, RoundTripsTodayFolders) {

@@ -115,6 +115,15 @@ public final class SidebarNode: Identifiable {
   /// tabs opened from it, under that one, and no row of its own. Saved and
   /// synced. False for other nodes.
   public internal(set) var tabTree = false
+  /// Splits: how its panes are laid out, as chosen (see `shownSplitLayout`).
+  /// `.sideBySide` for other nodes. Saved and synced.
+  public internal(set) var splitLayout: SplitLayout = .sideBySide
+  /// Splits: the panes' sizes in percent, by place: one per pane in a row or
+  /// a column; the first column's width and the first row's height in a
+  /// grid. Empty for equal sizes, and for other nodes. Kept when panes come
+  /// or go, but ignored until they match again (`splitFractions`). Saved
+  /// and synced.
+  public internal(set) var splitShares: [Double] = []
   /// Among its siblings; children are kept sorted by it.
   public internal(set) var position: UniquePosition
   public internal(set) var children: [SidebarNode] = []
