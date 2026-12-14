@@ -15,6 +15,7 @@
 #include "base/scoped_observation.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
+#include "ui/gfx/mac/coordinate_conversion.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
@@ -207,6 +208,17 @@ void ReturnToOpenerOnClose(views::Widget* little, const OpenerWindow& opener) {
     return;
   }
   new OpenerReturner(little, opener.pid);  // Deletes itself.
+}
+
+bool IsCompassWindowOnTopAt(const gfx::Point& point) {
+  // The window server's topmost window there, of any app, on the current
+  // desktop only; 0 for none.
+  const NSInteger number =
+      [NSWindow windowNumberAtPoint:gfx::ScreenPointToNSPoint(point)
+          belowWindowWithWindowNumber:0];
+  NSWindow* window = number ? [NSApp windowWithWindowNumber:number] : nil;
+  return window && window.visible && window.alphaValue > 0 &&
+         !window.ignoresMouseEvents;
 }
 
 }  // namespace compass

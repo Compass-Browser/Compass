@@ -1005,7 +1005,9 @@ void SidebarPageHandler::SplitNode(const std::string& id,
   ActivateNode(id);
 }
 
-void SidebarPageHandler::DropNodeOutside(const std::string& id) {
+void SidebarPageHandler::DropNodeOutside(const std::string& id,
+                                         int32_t x,
+                                         int32_t y) {
   SidebarNode* node = FindNode(id);
   if (IsViewOnly(node)) {
     return;
@@ -1016,8 +1018,16 @@ void SidebarPageHandler::DropNodeOutside(const std::string& id) {
       node->parent()->type() == SidebarNode::Type::kSplit) {
     return;
   }
-  // The drag has ended: the pointer is where it was dropped.
-  const gfx::Point point = display::Screen::Get()->GetCursorScreenPoint();
+  // Where it was dropped: the page's point from the sidebar's origin (it's
+  // always at 100%). Not the pointer now, which may have moved on while
+  // macOS slid a refused drag's image back. Not the event's screenX and
+  // screenY, which macOS flips by the wrong display's height on a second
+  // display (-[WebContentsViewCocoa draggingSession:endedAtPoint:...]).
+  const gfx::Point point =
+      page_contents_
+          ? page_contents_->GetContainerBounds().origin() +
+                gfx::Vector2d(x, y)
+          : display::Screen::Get()->GetCursorScreenPoint();
   if (!IsOutsideCompassWindows(point)) {
     return;
   }

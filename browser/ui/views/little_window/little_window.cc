@@ -78,6 +78,12 @@
 #include "ui/views/widget/widget_observer.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_WIN)
+#include <windows.h>
+
+#include "ui/display/win/screen_win.h"
+#endif
+
 #if BUILDFLAG(IS_MAC)
 #include "compass/browser/ui/views/little_window/little_window_mac.h"
 #endif
@@ -805,17 +811,27 @@ BrowserWindowInterface* OpenNewLittleWindowOverOtherApp(Profile* profile) {
 }
 
 bool IsOutsideCompassWindows(const gfx::Point& point) {
-  bool outside = true;
-  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
-      [&](BrowserWindowInterface* browser) {
-        ui::BaseWindow* window = browser->GetWindow();
-        if (window && window->IsVisible() && !window->IsMinimized() &&
-            window->GetBounds().Contains(point)) {
-          outside = false;
-        }
-        return outside;
-      });
-  return outside;
+  // The window on top there, not every Compass window whose bounds hold the
+  // point: one may be under another app's window, or on another desktop.
+#if BUILDFLAG(IS_MAC)
+  return !IsCompassWindowOnTopAt(point);
+#elif BUILDFLAG(IS_WIN)
+  // The top-level window: WindowFromPoint() gives the child under the point,
+  // which may be a page's, unknown to aura.
+  const HWND hwnd = ::WindowFromPoint(
+      display::win::GetScreenWin()->DIPToScreenPoint(point).ToPOINT());
+  const HWND root = hwnd ? ::GetAncestor(hwnd, GA_ROOT) : nullptr;
+  DWORD process = 0;
+  if (root) {
+    ::GetWindowThreadProcessId(root, &process);
+  }
+  return !root || process != ::GetCurrentProcessId() ||
+         !::IsWindowVisible(root);
+#else
+  // X11 knows the stacking order; Wayland only the window the pointer is
+  // over, if it's one of Compass's.
+  return !display::Screen::Get()->GetWindowAtScreenPoint(point);
+#endif
 }
 
 BrowserWindowInterface* OpenTabInLittleWindowAt(

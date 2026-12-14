@@ -458,12 +458,13 @@ interface PageHandler {
   // next to that pane, on that side. Ignored where SpaceModel::CanSplit()
   // says no (a split holds up to four tabs).
   SplitNode(string id, string target_id, bool first);
-  // Entry |id|, dragged, was dropped where nothing took it. If the pointer
-  // is outside every Compass window, a tab entry's page opens there in a
-  // little window (docs/design/little-window.md): a live tab moves, as it
-  // is. A Today entry leaves the sidebar; a pinned entry or a favorite stays,
-  // unloaded. Ignored for folders and splits, and inside a window.
-  DropNodeOutside(string id);
+  // Entry |id|, dragged, was dropped where nothing took it, at |x|, |y|
+  // (the dragend event's clientX and clientY). If no Compass window is on
+  // top there, a tab entry's page opens there in a little window
+  // (docs/design/little-window.md): a live tab moves, as it is. A Today
+  // entry leaves the sidebar; a pinned entry or a favorite stays, unloaded.
+  // Ignored for folders and splits, and over a window.
+  DropNodeOutside(string id, int32 x, int32 y);
   // A link dropped on the sidebar: a new entry for |url| at the slot |index|
   // among |parent_id|'s children, opened in the foreground. Only http(s) and
   // file URLs, and only where a tab can go.

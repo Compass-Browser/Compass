@@ -83,8 +83,9 @@ BrowserWindowInterface* OpenNewLittleWindow(BrowserWindowInterface* from);
 BrowserWindowInterface* OpenNewLittleWindowOverOtherApp(Profile* profile);
 
 // A sidebar entry dragged out of the windows (docs/design/sidebar.md, "Drag
-// and drop"): whether |point|, in screen coordinates, is outside every
-// Compass window on screen.
+// and drop"): whether the window on top at |point|, in screen coordinates,
+// isn't a Compass window. A Compass window under another app's, or on
+// another desktop, doesn't count.
 bool IsOutsideCompassWindows(const gfx::Point& point);
 
 // Opens |tab|, taken out of a window, in a new little window of |profile|

@@ -40,6 +40,9 @@ interface DropTarget {
 // The most tabs a split holds (kMaxSplitPanes, browser/sidebar/space_model.h).
 const MAX_SPLIT_PANES = 4;
 
+// The drag data type of an entry dragged in the sidebar: its id.
+const SIDEBAR_ENTRY_TYPE = 'application/x-compass-sidebar-entry';
+
 const HOVER_CARD_DELAY_MS = 500;
 
 // Tidy Today (docs/design/ai-sidebar.md): fewer loose entries than this
@@ -2264,7 +2267,10 @@ export class CompassSidebarAppElement extends CrLitElement {
         [];
     this.dragActive_ = true;
     e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', this.draggingId_);
+    // A type of Compass's own, not text: an app taking text (a text editor,
+    // a chat) would take the drop and keep the entry from opening in a
+    // little window where it's dropped (onDragend_).
+    e.dataTransfer.setData(SIDEBAR_ENTRY_TYPE, this.draggingId_);
     row.setAttribute('dragging', '');
   }
 
@@ -2342,7 +2348,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   protected onDragend_(e: DragEvent) {
     if (this.draggingId_ && this.draggingIds_.length < 2 &&
         e.dataTransfer?.dropEffect === 'none') {
-      this.browserProxy_.handler.dropNodeOutside(this.draggingId_);
+      this.browserProxy_.handler.dropNodeOutside(
+          this.draggingId_, Math.round(e.clientX), Math.round(e.clientY));
     }
     this.endDrag_();
   }

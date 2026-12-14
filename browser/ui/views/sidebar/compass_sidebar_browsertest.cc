@@ -1770,6 +1770,34 @@ constexpr char kDrag[] = R"(
     return true;
   })($1, $2, $3))";
 
+// An entry's drag carries its id as a type of Compass's own, not as text:
+// an app that takes text would otherwise take the drop, and the entry
+// wouldn't open in a little window there (docs/design/sidebar.md,
+// "Dragging out of the windows").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, EntryDragsCarryNoText) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>One</title>")));
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_EQ(true,
+            content::EvalJs(contents,
+                            content::JsReplace(kWaitForTitles,
+                                               base::ListValue().Append("One"))));
+  EXPECT_EQ(base::ListValue().Append("application/x-compass-sidebar-entry"),
+            content::EvalJs(contents, R"(
+    (() => {
+      const app = document.querySelector('compass-sidebar-app');
+      const row = [...app.shadowRoot.querySelectorAll('.row')]
+          .find(r => r.title === 'One' || r.textContent.trim() === 'One');
+      const init = {bubbles: true, cancelable: true, composed: true,
+                    dataTransfer: new DataTransfer()};
+      row.dispatchEvent(new DragEvent('dragstart', init));
+      const types = [...init.dataTransfer.types];
+      init.dataTransfer.dropEffect = 'move';
+      row.dispatchEvent(new DragEvent('dragend', init));
+      return types;
+    })())"));
+}
+
 // A press that lands while two fingers scroll moves like a drag; the
 // sidebar leaves it to the scroll rather than picking up the row under the
 // pointer. A drag once the scroll has stopped starts as usual.
@@ -1796,6 +1824,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NoDragMidScroll) {
       const init = {bubbles: true, cancelable: true, composed: true,
                     dataTransfer: new DataTransfer()};
       const started = row.dispatchEvent(new DragEvent('dragstart', init));
+      // Taken: not dropped outside the windows.
+      init.dataTransfer.dropEffect = 'move';
       row.dispatchEvent(new DragEvent('dragend', init));
       return started;
     })($1))";

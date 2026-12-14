@@ -199,7 +199,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void SplitNode(const std::string& id,
                  const std::string& target_id,
                  bool first) override;
-  void DropNodeOutside(const std::string& id) override;
+  void DropNodeOutside(const std::string& id, int32_t x, int32_t y) override;
   void SetFolderCollapsed(const std::string& id, bool collapsed) override;
   void DeleteNode(const std::string& id) override;
   void SwitchSpace(const std::string& id) override;

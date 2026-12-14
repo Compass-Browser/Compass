@@ -548,12 +548,26 @@ whose bar is under the pointer (within its display). A live tab moves as
 it is, as when a little window's page moves the other way; an unloaded
 entry's page loads there.
 
-- The page: a drag that ends (`dragend`) with `dropEffect` `'none'` and an
-  entry still being dragged (a drop on the sidebar ends the drag first)
-  calls `PageHandler.DropNodeOutside(id)`.
-- The handler reads the pointer (`display::Screen::GetCursorScreenPoint()`)
-  and does nothing if it's over a Compass window that shows
-  (`IsOutsideCompassWindows()`), or for a folder, a split or a pane.
+- The page: the drag carries the entry's id as
+  `application/x-compass-sidebar-entry`, not as text, so no other app (a
+  text editor, a chat) takes the drop. A drag that ends (`dragend`) with
+  `dropEffect` `'none'` and an entry still being dragged (a drop on the
+  sidebar ends the drag first) calls `PageHandler.DropNodeOutside(id, x,
+  y)` with the event's `clientX` and `clientY`.
+- The handler adds them to the sidebar's origin on screen (it's always at
+  100%) for the drop point. Not the pointer at the call: macOS slides a
+  refused drag's image back first, and the pointer may have moved on. Not
+  the event's `screenX` and `screenY`, which macOS flips by the wrong
+  display's height on a second display.
+- It does nothing if the window on top there, of any app, is a Compass
+  window (`IsOutsideCompassWindows()`), or for a folder, a split or a pane.
+  On top, not any Compass window whose bounds hold the point: one under
+  another app's window, or on another desktop (macOS Space, Windows virtual
+  desktop), would make a drop there do nothing. macOS asks the window server
+  (`+[NSWindow windowNumberAtPoint:belowWindowWithWindowNumber:]`),
+  Windows `WindowFromPoint()`'s top-level window, Linux
+  `display::Screen::GetWindowAtScreenPoint()` (X11 knows the stacking;
+  Wayland only the window under the pointer, if it's Compass's).
 - A live tab, in this window or another one showing the space, leaves
   through its window's `TabStripBridge::ReleaseTab()`: the strip removal
   isn't mirrored (no placeholder), and the node goes as if the tab had
@@ -572,7 +586,8 @@ Hover cards and keyboard navigation came later (see their sections).
 sidebar, that resizing and collapsing work, and that a dropped link opens
 in Pinned without navigating the sidebar; `ReleasingATabRemovesItsTodayNode`,
 `ReleasingAPinnedTabUnloadsItsEntry` and
-`LittleWindowBrowserTest.DraggedOutTabMovesThere` for dragging out.
+`LittleWindowBrowserTest.DraggedOutTabMovesThere` and
+`EntryDragsCarryNoText` for dragging out.
 
 ## Today auto-archive
 
