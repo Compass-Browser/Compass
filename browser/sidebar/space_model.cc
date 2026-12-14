@@ -18,6 +18,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
 #include "compass/browser/sidebar/sidebar_serializer.h"
+#include "compass/browser/sidebar/split_layout.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -612,6 +613,21 @@ void SpaceModel::Unsplit(SidebarNode* split) {
   }
   // The split goes with this one: don't touch it after.
   Move(split->children()[0].get(), parent, index);
+}
+
+void SpaceModel::SetSplitLayout(SidebarNode* split,
+                                SidebarNode::SplitLayout layout,
+                                std::vector<double> shares) {
+  CHECK_EQ(split->type(), Type::kSplit);
+  shares = NormalizeSplitShares(layout, std::move(shares));
+  if (split->split_layout_ == layout && split->split_shares_ == shares) {
+    return;
+  }
+  split->split_layout_ = layout;
+  split->split_shares_ = std::move(shares);
+  for (auto& observer : observers_) {
+    observer.OnNodeChanged(*split);
+  }
 }
 
 void SpaceModel::Remove(SidebarNode* node) {

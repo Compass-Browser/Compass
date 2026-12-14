@@ -24,6 +24,8 @@ source_set("sidebar") {
     "space_list.h",
     "space_model.cc",
     "space_model.h",
+    "split_layout.cc",
+    "split_layout.h",
   ]
   public_deps = [
     "//base",
@@ -49,6 +51,7 @@ source_set("unit_tests") {
     "space_export_unittest.cc",
     "space_list_unittest.cc",
     "space_model_unittest.cc",
+    "split_layout_unittest.cc",
   ]
   deps = [
     ":sidebar",

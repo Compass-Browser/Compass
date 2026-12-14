@@ -531,6 +531,26 @@ public final class SpaceStore {
     return tree
   }
 
+  /// Lays out `split`'s panes (docs/design/sidebar.md, "Split layouts") at
+  /// `shares` (in percent; cleaned up by `SplitLayout.normalized`, empty for
+  /// equal sizes).
+  public func setSplitLayout(_ split: SidebarNode, _ layout: SplitLayout, shares: [Double] = []) {
+    guard split.isSplit else { return }
+    let shares = layout.normalized(shares)
+    guard split.splitLayout != layout || split.splitShares != shares else { return }
+    split.splitLayout = layout
+    split.splitShares = shares
+    record { $0.putNodes.insert(split.id) }
+  }
+
+  /// Sets a split's layout, as loaded or received (sync).
+  public func rawSetSplitLayout(_ split: SidebarNode, _ layout: SplitLayout, shares: [Double]) {
+    guard split.isSplit else { return }
+    let shares = layout.normalized(shares)
+    if split.splitLayout != layout { split.splitLayout = layout }
+    if split.splitShares != shares { split.splitShares = shares }
+  }
+
   /// Makes `folder` a tab tree or a plain folder (loading, sync, tests).
   public func setTabTree(_ folder: SidebarNode, _ tabTree: Bool) {
     guard folder.isFolder, folder.tabTree != tabTree else { return }

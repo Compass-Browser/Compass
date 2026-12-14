@@ -884,6 +884,67 @@ TEST_F(CompassSpacesSyncBridgeTest, TabTreesRoundTrip) {
   EXPECT_EQ(a->last_push(), 0u);
 }
 
+// A split's layout and pane sizes (docs/design/sidebar.md, "Split layouts")
+// sync, and a layout from a newer client stays on the server.
+TEST_F(CompassSpacesSyncBridgeTest, SplitLayoutsRoundTrip) {
+  using Layout = SidebarNode::SplitLayout;
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  SpaceModel& space_a = a->space(0);
+  SidebarNode* today = space_a.today_root();
+  SidebarNode* split = space_a.Split(
+      space_a.AddTab(today, 0, GURL("https://one.test/"), u"One"),
+      space_a.AddTab(today, 1, GURL("https://two.test/"), u"Two"));
+  space_a.Split(split,
+                space_a.AddTab(today, 1, GURL("https://three.test/"), u"3"));
+  a->Push();
+  EXPECT_FALSE(server_.entities[Key(split->id())].node().has_split_layout());
+  EXPECT_EQ(server_.entities[Key(split->id())].node().split_shares_size(), 0);
+  b->Pull();
+  SidebarNode* split_b = b->space(0).FindById(split->id());
+  ASSERT_TRUE(split_b);
+  EXPECT_EQ(split_b->split_layout(), Layout::kSideBySide);
+
+  space_a.SetSplitLayout(split, Layout::kStacked, {50, 30, 20});
+  EXPECT_EQ(a->Push(), 1u);
+  const sync_pb::CompassNode& sent = server_.entities[Key(split->id())].node();
+  EXPECT_EQ(sent.split_layout(), 1);
+  ASSERT_EQ(sent.split_shares_size(), 3);
+  EXPECT_FLOAT_EQ(sent.split_shares(0), 50);
+  b->Pull();
+  EXPECT_EQ(split_b->split_layout(), Layout::kStacked);
+  EXPECT_EQ(split_b->split_shares(), std::vector<double>({50, 30, 20}));
+  EXPECT_EQ(b->last_push(), 0u);
+
+  // A grid, resized on B, back to A.
+  b->space(0).SetSplitLayout(split_b, Layout::kGrid, {33.3, 60});
+  EXPECT_EQ(b->Push(), 1u);
+  a->Pull();
+  EXPECT_EQ(split->split_layout(), Layout::kGrid);
+  ASSERT_EQ(split->split_shares().size(), 2u);
+  EXPECT_NEAR(split->split_shares()[0], 33.3, 1e-4);
+  EXPECT_EQ(a->last_push(), 0u);
+
+  // A layout this version doesn't know shows side by side, and stays on
+  // the server while nothing here changes the layout.
+  const std::string key = Key(split->id());
+  sync_pb::CompassSpacesSpecifics newer = server_.entities[key];
+  newer.mutable_node()->set_split_layout(7);
+  newer.mutable_node()->clear_split_shares();
+  std::map<std::string, std::optional<sync_pb::CompassSpacesSpecifics>>
+      latest = {{key, newer}};
+  b->ApplyRemote({key}, latest);
+  EXPECT_EQ(split_b->split_layout(), Layout::kSideBySide);
+  b->space(0).SetSplitLayout(split_b, Layout::kSideBySide, {50, 25, 25});
+  EXPECT_EQ(b->Push(), 1u);
+  EXPECT_EQ(server_.entities[key].node().split_layout(), 7);
+  EXPECT_EQ(server_.entities[key].node().split_shares_size(), 3);
+}
+
 // Where a folder's name came from (docs/design/ai-sidebar.md) syncs: a name
 // the user gives on one device stops Claude on the others. A folder from a
 // client without the field is the user's.

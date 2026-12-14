@@ -462,6 +462,14 @@ class SpaceModel {
   // Puts |split|'s panes in its place, in order, as standalone tabs.
   void Unsplit(SidebarNode* split);
 
+  // Lays out |split|'s panes (docs/design/sidebar.md, "Split layouts"), at
+  // |shares| (in percent, see SidebarNode::split_shares(); cleaned up by
+  // NormalizeSplitShares(), empty for equal sizes). Observers see one
+  // OnNodeChanged() if either changes.
+  void SetSplitLayout(SidebarNode* split,
+                      SidebarNode::SplitLayout layout,
+                      std::vector<double> shares = {});
+
   // Removes |node| and its subtree.
   void Remove(SidebarNode* node);
 

@@ -541,6 +541,28 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
   /// Clears the value of `tabTree`. Subsequent reads from it will return its default value.
   public mutating func clearTabTree() {_uniqueStorage()._tabTree = nil}
 
+  /// SPLITs: how its panes are laid out (docs/design/sidebar.md, "Split
+  /// layouts"): 1 STACKED (one above the other), 2 GRID (two rows; a third
+  /// pane spans the bottom one). Not set: side by side. A client without it
+  /// shows side by side, and keeps this field when it changes the node.
+  public var splitLayout: Int32 {
+    get {_storage._splitLayout ?? 0}
+    set {_uniqueStorage()._splitLayout = newValue}
+  }
+  /// Returns true if `splitLayout` has been explicitly set.
+  public var hasSplitLayout: Bool {_storage._splitLayout != nil}
+  /// Clears the value of `splitLayout`. Subsequent reads from it will return its default value.
+  public mutating func clearSplitLayout() {_uniqueStorage()._splitLayout = nil}
+
+  /// SPLITs: the panes' sizes, in percent of the split, by place (not by
+  /// pane, so reordering panes keeps them). Side by side and stacked: one
+  /// per pane, adding up to 100. GRID: the first column's width and the
+  /// first row's height. Empty, or not one per pane: equal sizes.
+  public var splitShares: [Float] {
+    get {_storage._splitShares}
+    set {_uniqueStorage()._splitShares = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2172,7 +2194,7 @@ nonisolated extension SyncPb_CompassColor: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassNode"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0\u{3}split_layout\0\u{3}split_shares\0")
 
   fileprivate class _StorageClass {
     var _uuid: String? = nil
@@ -2192,6 +2214,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
     var _liveSource: SyncPb_CompassLiveSource? = nil
     var _nameSource: Int32? = nil
     var _tabTree: Bool? = nil
+    var _splitLayout: Int32? = nil
+    var _splitShares: [Float] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2219,6 +2243,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       _liveSource = source._liveSource
       _nameSource = source._nameSource
       _tabTree = source._tabTree
+      _splitLayout = source._splitLayout
+      _splitShares = source._splitShares
     }
   }
 
@@ -2254,6 +2280,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         case 15: try { try decoder.decodeSingularMessageField(value: &_storage._liveSource) }()
         case 16: try { try decoder.decodeSingularInt32Field(value: &_storage._nameSource) }()
         case 17: try { try decoder.decodeSingularBoolField(value: &_storage._tabTree) }()
+        case 18: try { try decoder.decodeSingularInt32Field(value: &_storage._splitLayout) }()
+        case 19: try { try decoder.decodeRepeatedFloatField(value: &_storage._splitShares) }()
         default: break
         }
       }
@@ -2317,6 +2345,12 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       try { if let v = _storage._tabTree {
         try visitor.visitSingularBoolField(value: v, fieldNumber: 17)
       } }()
+      try { if let v = _storage._splitLayout {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 18)
+      } }()
+      if !_storage._splitShares.isEmpty {
+        try visitor.visitRepeatedFloatField(value: _storage._splitShares, fieldNumber: 19)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2343,6 +2377,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._liveSource != rhs_storage._liveSource {return false}
         if _storage._nameSource != rhs_storage._nameSource {return false}
         if _storage._tabTree != rhs_storage._tabTree {return false}
+        if _storage._splitLayout != rhs_storage._splitLayout {return false}
+        if _storage._splitShares != rhs_storage._splitShares {return false}
         return true
       }
       if !storagesAreEqual {return false}
