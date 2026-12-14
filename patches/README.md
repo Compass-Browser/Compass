@@ -163,6 +163,7 @@ nothing else.
 | `ui-views-controls-menu-menu_config.cc.patch` | Views menus' shape in the bubbles' look: rows highlight as rounded tiles inset from the menu's edges, 12 DIP corners, softer separators (`MenuConfig::InitCommon()`); the colors are `compass::AddCompassColorMixers()` |
 | `chrome-browser-ui-tabs-recent_tabs_sub_menu_model.cc.patch` | History has no "Your devices" section (docs/design/sidebar.md) |
 | `chrome-browser-ui-browser_commands.cc.patch` | Copy URL (Cmd+Shift+C) copies chrome:// URLs as compass://; reloading a page in development mode skips the cache (`compass::dev_mode::ShouldBypassCache()`, docs/design/dev-mode.md) |
+| `content-browser-web_contents-web_drag_dest_mac.mm.patch` | A sidebar entry dropped on a page (macOS) doesn't bring the page's window to the front over the little window it opens in (docs/design/sidebar.md, "Dragging out of the sidebar") |
 | `content-renderer-render_frame_impl.cc.patch` | An Option+clicked GET http(s) link goes to the browser as `OpenURL` with `SAVE_TO_DISK` instead of `DownloadURL`, so the browser can peek at it (docs/design/peek.md) |
 | `third_party-blink-renderer-core-html-html_anchor_element.cc.patch` | Option+click on a link navigates at once, without upstream's double-click delay, so Peek opens on the click |
 | `chrome-browser-app_controller_mac.mm.patch` | URLs from other apps open in little windows: `OpenStartupTabsInBrowserWithProfile()` asks `compass::OpenInLittleWindows()` first (docs/design/little-window.md) |

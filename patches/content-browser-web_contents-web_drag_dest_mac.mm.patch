@@ -1,0 +1,17 @@
+diff --git a/content/browser/web_contents/web_drag_dest_mac.mm b/content/browser/web_contents/web_drag_dest_mac.mm
+index e5204c517680ed1bc4d5d572af6891ad8482f49d..d80c502bb7785f892630ef8a38abc6635dc1dd7a 100644
+--- a/content/browser/web_contents/web_drag_dest_mac.mm
++++ b/content/browser/web_contents/web_drag_dest_mac.mm
+@@ -720,7 +720,11 @@ void OnWebContentsViewDelegatePerformingDropComplete(
+   base::ScopedClosureRunner endDragRunner(std::move(_endDragRunner));
+ 
+   if (dropData.has_value()) {
+-    if (_delegate) {
++    // Compass: not for an entry dragged out of the sidebar, which opens in a
++    // little window where it's dropped: the delegate brings the window
++    // dropped on to the front, over it.
++    if (_delegate && !dropData->custom_data.contains(
++                         u"application/x-compass-sidebar-entry")) {
+       _delegate->OnDrop();
+     }
+     context.target_rwh->DragTargetDrop(

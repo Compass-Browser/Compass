@@ -1067,7 +1067,7 @@ void SidebarPageHandler::DropNodeOutside(const std::string& id,
           ? page_contents_->GetContainerBounds().origin() +
                 gfx::Vector2d(x, y)
           : display::Screen::Get()->GetCursorScreenPoint();
-  if (!IsOutsideCompassWindows(point)) {
+  if (IsOverCompassSidebar(point)) {
     return;
   }
   // Live, perhaps in another window showing this space: the tab moves, as

@@ -542,9 +542,10 @@ file URLs only). The entry opens in the foreground. The document takes every
 drag that no drop target took, with `dropEffect = 'none'`, so nothing
 navigates the sidebar's own page.
 
-**Dragging out of the windows.** An entry dropped outside every Compass
-window opens there, in a little window ([little-window.md](little-window.md))
-whose bar is under the pointer (within its display). A live tab moves as
+**Dragging out of the sidebar.** An entry dropped anywhere but on a
+sidebar, over a page (its own window's too), another app or the desktop,
+opens in a little window ([little-window.md](little-window.md)) centered
+on the display it's dropped on. A live tab moves as
 it is, as when a little window's page moves the other way; an unloaded
 entry's page loads there.
 
@@ -559,11 +560,13 @@ entry's page loads there.
   refused drag's image back first, and the pointer may have moved on. Not
   the event's `screenX` and `screenY`, which macOS flips by the wrong
   display's height on a second display.
-- It does nothing if the window on top there, of any app, is a Compass
-  window (`IsOutsideCompassWindows()`), or for a folder, a split or a pane.
-  On top, not any Compass window whose bounds hold the point: one under
-  another app's window, or on another desktop (macOS Space, Windows virtual
-  desktop), would make a drop there do nothing. macOS asks the window server
+- It does nothing if a Compass sidebar is on top there
+  (`IsOverCompassSidebar()`: the window on top, of any app, is a Compass
+  window, and a `CompassSidebarView` in it shows at the point), or for a
+  folder, a split or a pane. On top, not any Compass window whose bounds
+  hold the point: one under another app's window, or on another desktop
+  (macOS Space, Windows virtual desktop), would make a drop there do
+  nothing. macOS asks the window server
   (`+[NSWindow windowNumberAtPoint:belowWindowWithWindowNumber:]`),
   Windows `WindowFromPoint()`'s top-level window, Linux
   `display::Screen::GetWindowAtScreenPoint()` (X11 knows the stacking;
@@ -577,8 +580,17 @@ entry's page loads there.
   new little window.
 - An unloaded Today entry is removed, and its URL opens in a new little
   window (`OpenLittleWindowAt()`); a pinned one or a favorite stays.
-- A drag cancelled with Esc outside the windows can't be told from a drop
-  there, so it opens a little window too.
+- The little window stays in front. On macOS, Chromium runs a page's drop
+  even when the page refused it, and then brings the page's window to the
+  front (`WebDragBookmarkHandlerMac::OnDrop()`), racing with the sidebar's
+  `dragend`: not for a sidebar entry (`web_drag_dest_mac.mm`, patches/).
+  A window left on its empty page opens the command bar, which shows
+  without taking the activation while its window isn't active
+  (`CommandBarBubble::ShowUI()`): a key child window would bring its window
+  to the front.
+- A drag cancelled with Esc outside the sidebar can't be told from a drop
+  there, so it opens a little window too. So does a drop on a page that
+  takes nothing; a page that takes any drop (a drop zone) keeps it.
 
 Hover cards and keyboard navigation came later (see their sections).
 

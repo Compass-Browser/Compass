@@ -51,6 +51,10 @@
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/common/compass_url.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/base_window.h"
+#include "base/memory/raw_ptr.h"
 #include "ui/color/color_variant.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/bubble/bubble_anchor.h"
@@ -76,6 +80,44 @@
 namespace compass {
 
 namespace {
+
+// The bar's bubble. While its window isn't the active one (a tab dragged out
+// of the sidebar just went into a little window, leaving the window on its
+// empty page, which opens the bar), it shows without taking the activation:
+// on macOS a key child window brings its window to the front, over the one
+// that's active. It takes it once its window is active again
+// (CommandBar::OnWidgetActivationChanged()).
+class CommandBarBubble : public WebUIBubbleDialogView {
+  METADATA_HEADER(CommandBarBubble, WebUIBubbleDialogView)
+
+ public:
+  CommandBarBubble(BrowserWindowInterface* browser,
+                   base::WeakPtr<WebUIContentsWrapper> contents,
+                   const gfx::Rect& anchor,
+                   views::BubbleBorder::Arrow arrow)
+      : WebUIBubbleDialogView(views::BubbleAnchor(),
+                              std::move(contents),
+                              anchor,
+                              arrow),
+        browser_(browser) {}
+
+  // WebUIContentsWrapper::Host:
+  void ShowUI() override {
+    views::Widget* widget = GetWidget();
+    ui::BaseWindow* window = browser_->GetWindow();
+    if (widget && !widget->IsClosed() && window && !window->IsActive()) {
+      widget->ShowInactive();
+      return;
+    }
+    WebUIBubbleDialogView::ShowUI();
+  }
+
+ private:
+  const raw_ptr<BrowserWindowInterface> browser_;
+};
+
+BEGIN_METADATA(CommandBarBubble)
+END_METADATA
 
 using command_bar::mojom::Mode;
 
@@ -154,8 +196,8 @@ void CommandBar::Show(Mode mode, bool at_address_field) {
                       : gfx::Rect(field.origin(), gfx::Size(field.width(), 0));
 
   WebUIContentsWrapper* contents = GetOrCreateContents();
-  auto bubble = std::make_unique<WebUIBubbleDialogView>(
-      views::BubbleAnchor(), contents->GetWeakPtr(), anchor,
+  auto bubble = std::make_unique<CommandBarBubble>(
+      browser_, contents->GetWeakPtr(), anchor,
       field.IsEmpty() ? views::BubbleBorder::TOP_CENTER
                       : views::BubbleBorder::TOP_LEFT);
   bubble->set_parent_window(platform_util::GetViewForWindow(
@@ -321,6 +363,11 @@ void CommandBar::ActivateIfWindowActive() {
   if (window_observation_.GetSource()->IsActive() &&
       !bubble_widget->IsActive() && !bubble_widget->IsClosed()) {
     bubble_widget->Activate();
+    // Typing goes to the page, as when it shows active (ShowUI()).
+    if (content::WebContents* contents =
+            bubble_->web_view()->GetWebContents()) {
+      contents->Focus();
+    }
   }
 }
 

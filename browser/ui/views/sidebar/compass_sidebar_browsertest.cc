@@ -1775,7 +1775,7 @@ constexpr char kDrag[] = R"(
 // An entry's drag carries its id as a type of Compass's own, not as text:
 // an app that takes text would otherwise take the drop, and the entry
 // wouldn't open in a little window there (docs/design/sidebar.md,
-// "Dragging out of the windows").
+// "Dragging out of the sidebar").
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, EntryDragsCarryNoText) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), GURL("data:text/html,<title>One</title>")));

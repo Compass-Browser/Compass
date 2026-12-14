@@ -210,15 +210,18 @@ void ReturnToOpenerOnClose(views::Widget* little, const OpenerWindow& opener) {
   new OpenerReturner(little, opener.pid);  // Deletes itself.
 }
 
-bool IsCompassWindowOnTopAt(const gfx::Point& point) {
+gfx::NativeWindow GetCompassWindowOnTopAt(const gfx::Point& point) {
   // The window server's topmost window there, of any app, on the current
   // desktop only; 0 for none.
   const NSInteger number =
       [NSWindow windowNumberAtPoint:gfx::ScreenPointToNSPoint(point)
           belowWindowWithWindowNumber:0];
   NSWindow* window = number ? [NSApp windowWithWindowNumber:number] : nil;
-  return window && window.visible && window.alphaValue > 0 &&
-         !window.ignoresMouseEvents;
+  if (!window || !window.visible || window.alphaValue <= 0 ||
+      window.ignoresMouseEvents) {
+    return gfx::NativeWindow();
+  }
+  return gfx::NativeWindow(window);
 }
 
 }  // namespace compass

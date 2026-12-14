@@ -45,6 +45,7 @@
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "compass/browser/ui/views/sidebar/space_icon_image.h"
 #include "compass/browser/window_sync/space_service.h"
@@ -81,6 +82,8 @@
 #if BUILDFLAG(IS_WIN)
 #include <windows.h>
 
+#include "ui/aura/window.h"
+#include "ui/aura/window_tree_host.h"
 #include "ui/display/win/screen_win.h"
 #endif
 
@@ -151,17 +154,9 @@ gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near) {
   return bounds;
 }
 
-// With the middle of its bar at |point|, as if the bar had been dragged
-// there, and within |point|'s display.
+// Centered on |point|'s display, as a link's (GetNewWindowBounds()).
 gfx::Rect GetNewWindowBoundsAt(const gfx::Point& point) {
-  const display::Display display =
-      display::Screen::Get()->GetDisplayNearestPoint(point);
-  const gfx::Size size = GetNewWindowSize(display);
-  gfx::Rect bounds(size);
-  bounds.set_origin(point -
-                    gfx::Vector2d(size.width() / 2, kBarHeight / 2));
-  bounds.AdjustToFit(display.work_area());
-  return bounds;
+  return GetNewWindowBounds(gfx::Rect(point, gfx::Size(1, 1)));
 }
 
 // A space's name, or "Space <n>" for one without a name, as the switcher.
@@ -727,6 +722,13 @@ BrowserWindowInterface* CreateEmptyLittleWindow(Profile* profile,
   }
   if (browser) {
     Decorate(browser);
+    // Over a full-screen window's Space (another app's, or Compass's), as
+    // picture-in-picture: macOS shows it there instead of switching to a
+    // desktop. It can't go full screen itself.
+    BrowserView* view = BrowserView::GetBrowserViewForBrowser(browser);
+    if (view && view->GetWidget()) {
+      view->GetWidget()->SetCanAppearInExistingFullscreenSpaces(true);
+    }
   }
   return browser;
 }
@@ -810,11 +812,14 @@ BrowserWindowInterface* OpenNewLittleWindowOverOtherApp(Profile* profile) {
       opener);
 }
 
-bool IsOutsideCompassWindows(const gfx::Point& point) {
-  // The window on top there, not every Compass window whose bounds hold the
-  // point: one may be under another app's window, or on another desktop.
+namespace {
+
+// The Compass window on top at |point|, or null: the window on top there,
+// not every Compass window whose bounds hold the point, as one may be under
+// another app's window, or on another desktop.
+views::Widget* GetCompassWidgetOnTopAt(const gfx::Point& point) {
 #if BUILDFLAG(IS_MAC)
-  return !IsCompassWindowOnTopAt(point);
+  const gfx::NativeWindow window = GetCompassWindowOnTopAt(point);
 #elif BUILDFLAG(IS_WIN)
   // The top-level window: WindowFromPoint() gives the child under the point,
   // which may be a page's, unknown to aura.
@@ -825,13 +830,45 @@ bool IsOutsideCompassWindows(const gfx::Point& point) {
   if (root) {
     ::GetWindowThreadProcessId(root, &process);
   }
-  return !root || process != ::GetCurrentProcessId() ||
-         !::IsWindowVisible(root);
+  if (!root || process != ::GetCurrentProcessId() ||
+      !::IsWindowVisible(root)) {
+    return nullptr;
+  }
+  aura::WindowTreeHost* host =
+      aura::WindowTreeHost::GetForAcceleratedWidget(root);
+  const gfx::NativeWindow window = host ? host->window() : nullptr;
 #else
   // X11 knows the stacking order; Wayland only the window the pointer is
   // over, if it's one of Compass's.
-  return !display::Screen::Get()->GetWindowAtScreenPoint(point);
+  const gfx::NativeWindow window =
+      display::Screen::Get()->GetWindowAtScreenPoint(point);
 #endif
+  return window ? views::Widget::GetWidgetForNativeWindow(window) : nullptr;
+}
+
+// Whether |view| or one of its descendants is a sidebar that shows at
+// |point|.
+bool HasSidebarAt(views::View* view, const gfx::Point& point) {
+  if (!view->GetVisible()) {
+    return false;
+  }
+  if (views::IsViewClass<CompassSidebarView>(view)) {
+    return view->GetBoundsInScreen().Contains(point);
+  }
+  for (views::View* child : view->children()) {
+    if (HasSidebarAt(child, point)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+}  // namespace
+
+bool IsOverCompassSidebar(const gfx::Point& point) {
+  views::Widget* widget = GetCompassWidgetOnTopAt(point);
+  return widget && widget->GetRootView() &&
+         HasSidebarAt(widget->GetRootView(), point);
 }
 
 BrowserWindowInterface* OpenTabInLittleWindowAt(

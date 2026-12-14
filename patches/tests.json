@@ -1252,6 +1252,9 @@
       "CompassCallPipBrowserTest.CallInAFrame"
     ]
   },
+  "patches/content-browser-web_contents-web_drag_dest_mac.mm.patch": {
+    "manual": "On macOS, drag a tab from the sidebar onto a web page of its window: it opens in a little window there, in front of that window."
+  },
   "patches/content-renderer-BUILD.gn.patch": "build",
   "patches/content-renderer-media-media_factory.cc.patch": {
     "tests": [
