@@ -221,6 +221,7 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
        IDS_COMPASS_NOW_PLAYING_PICTURE_IN_PICTURE},
       {"nowPlayingPlay", IDS_COMPASS_NOW_PLAYING_PLAY},
       {"nowPlayingPrevious", IDS_COMPASS_NOW_PLAYING_PREVIOUS},
+      {"nowPlayingVolume", IDS_COMPASS_NOW_PLAYING_VOLUME},
       {"nowPlayingUnmute", IDS_COMPASS_NOW_PLAYING_UNMUTE},
       {"placeholderBringHere", IDS_COMPASS_PLACEHOLDER_BRING_HERE},
       {"placeholderOpenElsewhere", IDS_COMPASS_PLACEHOLDER_OPEN_ELSEWHERE},

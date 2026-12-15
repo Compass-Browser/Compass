@@ -1,5 +1,5 @@
 diff --git a/content/browser/media/session/media_session_impl.cc b/content/browser/media/session/media_session_impl.cc
-index 4d45fb044ca8e29cd5585875c929252875920d2f..2c0f7cae60f8b6f3dabfc526fbe1c767c52dfdd1 100644
+index 4d45fb044ca8e29cd5585875c929252875920d2f..0188a9dd046d8b6e30c2b50b5bc42938c3cef13e 100644
 --- a/content/browser/media/session/media_session_impl.cc
 +++ b/content/browser/media/session/media_session_impl.cc
 @@ -28,6 +28,7 @@
@@ -29,7 +29,44 @@ index 4d45fb044ca8e29cd5585875c929252875920d2f..2c0f7cae60f8b6f3dabfc526fbe1c767
  // The minimum layout size of the video in the viewport (in CSS pixels) required
  // to allow browser-initiated Auto-Picture-in-Picture.
  //
-@@ -1374,8 +1387,9 @@ void MediaSessionImpl::EnterAutoPictureInPicture() {
+@@ -851,6 +864,25 @@ void MediaSessionImpl::SetDuckingVolumeMultiplier(double multiplier) {
+   ducking_volume_multiplier_ = std::clamp(multiplier, 0.0, 1.0);
+ }
+ 
++void MediaSession::SetUserVolumeMultiplier(double multiplier) {}
++
++double MediaSession::GetUserVolumeMultiplier() const {
++  return 1.0;
++}
++
++void MediaSessionImpl::SetUserVolumeMultiplier(double multiplier) {
++  multiplier = std::clamp(multiplier, 0.0, 1.0);
++  if (multiplier == user_volume_multiplier_) {
++    return;
++  }
++  user_volume_multiplier_ = multiplier;
++  UpdateVolumeMultiplier();
++}
++
++double MediaSessionImpl::GetUserVolumeMultiplier() const {
++  return user_volume_multiplier_;
++}
++
+ void MediaSessionImpl::SetAudioFocusGroupId(
+     const base::UnguessableToken& group_id) {
+   audio_focus_group_id_ = group_id;
+@@ -913,7 +945,9 @@ void MediaSessionImpl::UpdateVolumeMultiplier() {
+ }
+ 
+ double MediaSessionImpl::GetVolumeMultiplier() const {
+-  return is_ducking_ ? ducking_volume_multiplier_ : kUnduckedVolumeMultiplier;
++  // Compass: times the tab's own volume (SetUserVolumeMultiplier).
++  return (is_ducking_ ? ducking_volume_multiplier_ : kUnduckedVolumeMultiplier) *
++         user_volume_multiplier_;
+ }
+ 
+ bool MediaSessionImpl::IsActive() const {
+@@ -1374,8 +1408,9 @@ void MediaSessionImpl::EnterAutoPictureInPicture() {
      MaybeEnterBrowserInitiatedAutomaticPictureInPicture();
      return;
    }
@@ -41,7 +78,7 @@ index 4d45fb044ca8e29cd5585875c929252875920d2f..2c0f7cae60f8b6f3dabfc526fbe1c767
      return;
    }
  
-@@ -1962,10 +1976,11 @@ void MediaSessionImpl::RebuildAndNotifyActionsChanged() {
+@@ -1962,10 +1997,11 @@ void MediaSessionImpl::RebuildAndNotifyActionsChanged() {
    // If the website has specified an action handler for 'enterpictureinpicture',
    // then we should expose EnterAutoPictureInPicture as an available action if
    // the routed service is in the primary main frame.

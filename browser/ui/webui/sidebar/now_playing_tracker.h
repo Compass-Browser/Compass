@@ -51,6 +51,12 @@ class NowPlayingTracker : public media_session::mojom::AudioFocusObserver {
     bool can_previous = false;
     bool can_next = false;
     bool can_picture_in_picture = false;
+    // The tab's own volume, from 0 to 1 (content::MediaSession's user
+    // volume multiplier).
+    double volume = 1.0;
+    // False once the page played sound through Web Audio, which the volume
+    // doesn't reach, and while it's muted.
+    bool can_set_volume = false;
 
     friend bool operator==(const Item&, const Item&) = default;
   };
@@ -85,6 +91,9 @@ class NowPlayingTracker : public media_session::mojom::AudioFocusObserver {
 
   // Ignored for an ID that isn't shown.
   void Act(const std::string& id, Action action);
+  // Sets a shown tab's own volume, from 0 to 1; ignored for an ID that isn't
+  // shown or can't set its volume.
+  void SetVolume(const std::string& id, double volume);
 
   // media_session::mojom::AudioFocusObserver:
   void OnFocusGained(

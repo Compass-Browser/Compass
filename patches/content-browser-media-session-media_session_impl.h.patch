@@ -1,0 +1,25 @@
+diff --git a/content/browser/media/session/media_session_impl.h b/content/browser/media/session/media_session_impl.h
+index 41ef57c62314ba9eb8adda92934daa1f7510ae04..824e9af417334527c433b42852b00a2115bd768a 100644
+--- a/content/browser/media/session/media_session_impl.h
++++ b/content/browser/media/session/media_session_impl.h
+@@ -205,6 +205,10 @@ class MediaSessionImpl : public MediaSession,
+   // Set the volume multiplier applied during ducking.
+   CONTENT_EXPORT void SetDuckingVolumeMultiplier(double multiplier) override;
+ 
++  // Compass: the tab's own volume (MediaSession::SetUserVolumeMultiplier).
++  CONTENT_EXPORT void SetUserVolumeMultiplier(double multiplier) override;
++  CONTENT_EXPORT double GetUserVolumeMultiplier() const override;
++
+   // Set the audio focus group id for this media session. Sessions in the same
+   // group can share audio focus. Setting this to null will use the browser
+   // default value.
+@@ -661,6 +665,9 @@ class MediaSessionImpl : public MediaSession,
+ 
+   double ducking_volume_multiplier_;
+ 
++  // Compass: the tab's own volume, multiplied with ducking's.
++  double user_volume_multiplier_ = 1.0;
++
+   // True if the WebContents associated with this MediaSessionImpl is focused.
+   bool focused_ = false;
+ 

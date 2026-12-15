@@ -39,12 +39,25 @@ export class CompassNowPlayingElement extends CrLitElement {
 
   accessor items: NowPlaying[] = [];
 
+  // A card's volume (0-100) while its slider is dragged: what the browser
+  // sends back lags behind, and mustn't pull the knob back.
+  private draggingVolume_ = new Map<string, number>();
+
   protected getPlayPauseLabel_(item: NowPlaying): string {
     return item.playing ? i18n('nowPlayingPause') : i18n('nowPlayingPlay');
   }
 
   protected getMuteLabel_(item: NowPlaying): string {
     return item.muted ? i18n('nowPlayingUnmute') : i18n('nowPlayingMute');
+  }
+
+  // The tab's site, under the title, without "www.".
+  protected getSite_(item: NowPlaying): string {
+    try {
+      return new URL(item.url).hostname.replace(/^www\./, '');
+    } catch {
+      return '';
+    }
   }
 
   protected getFaviconUrl_(item: NowPlaying): string {
@@ -80,6 +93,27 @@ export class CompassNowPlayingElement extends CrLitElement {
     const item = this.getItem_(e);
     this.act_(e, item?.muted ? NowPlayingAction.kUnmute :
                                NowPlayingAction.kMute);
+  }
+
+  protected getVolume_(item: NowPlaying): number {
+    return this.draggingVolume_.get(item.id) ?? Math.round(item.volume * 100);
+  }
+
+  protected onVolumeInput_(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const id = input.closest<HTMLElement>('.card')!.dataset['id']!;
+    const value = Number(input.value);
+    this.draggingVolume_.set(id, value);
+    input.style.setProperty('--level', `${value}%`);
+    SidebarBrowserProxy.getInstance().handler.setNowPlayingVolume(
+        id, value / 100);
+  }
+
+  protected onVolumeChange_(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const id = input.closest<HTMLElement>('.card')!.dataset['id']!;
+    this.draggingVolume_.delete(id);
+    this.requestUpdate();
   }
 
   protected onPictureInPictureClick_(e: Event) {

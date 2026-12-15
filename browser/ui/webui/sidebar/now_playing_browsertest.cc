@@ -27,6 +27,7 @@
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "content/public/browser/media_session.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -166,6 +167,50 @@ IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, Controls) {
            tracker_->items()[0].can_play_pause;
   }));
   EXPECT_FALSE(video->IsAudioMuted());
+}
+
+// The volume slider sets the tab's own volume, and goes once the page plays
+// sound through Web Audio, which that volume doesn't reach.
+IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, Volume) {
+  content::WebContents* video = OpenPlayingVideo();
+  OpenBlankTab();
+  const NowPlayingTracker::Item& item = WaitForItem();
+  const std::string id = item.id;
+  EXPECT_TRUE(item.can_set_volume);
+  EXPECT_EQ(item.volume, 1.0);
+
+  tracker_->SetVolume(id, 0.3);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !tracker_->items().empty() && tracker_->items()[0].volume == 0.3;
+  }));
+  EXPECT_EQ(content::MediaSession::Get(video)->GetUserVolumeMultiplier(), 0.3);
+  // The page's own volume stays as it was.
+  EXPECT_EQ(1, content::EvalJs(video, "video.volume"));
+
+  // Muted, only the speaker works.
+  tracker_->Act(id, Action::kMute);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !tracker_->items().empty() && tracker_->items()[0].muted;
+  }));
+  EXPECT_FALSE(tracker_->items()[0].can_set_volume);
+  tracker_->Act(id, Action::kUnmute);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !tracker_->items().empty() && tracker_->items()[0].can_set_volume;
+  }));
+  // The volume outlasts the mute.
+  EXPECT_EQ(tracker_->items()[0].volume, 0.3);
+
+  video->GetPrimaryMainFrame()->ExecuteJavaScriptWithUserGestureForTests(
+      uR"(const context = new AudioContext();
+          const tone = context.createOscillator();
+          tone.connect(context.destination);
+          tone.start();)",
+      base::NullCallback(), content::ISOLATED_WORLD_ID_GLOBAL);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !tracker_->items().empty() && !tracker_->items()[0].can_set_volume;
+  }));
+  tracker_->SetVolume(id, 0.8);
+  EXPECT_EQ(content::MediaSession::Get(video)->GetUserVolumeMultiplier(), 0.3);
 }
 
 // Closing a widget pauses its media; it comes back when it plays again.

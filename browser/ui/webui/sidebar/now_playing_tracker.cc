@@ -66,6 +66,8 @@ class NowPlayingTracker::Session
   bool Can(MediaSessionAction action) const {
     return actions_.contains(action);
   }
+  // Whether the page played sound through Web Audio, since it loaded.
+  bool used_web_audio() const { return used_web_audio_; }
 
   // Shows only once it plays again.
   bool dismissed = false;
@@ -108,6 +110,19 @@ class NowPlayingTracker::Session
   void DidUpdateAudioMutingState(bool muted) override { on_changed_.Run(); }
   void TitleWasSet(content::NavigationEntry* entry) override {
     on_changed_.Run();
+  }
+  void AudioContextPlaybackStarted(
+      const AudioContextId& audio_context_id) override {
+    if (!used_web_audio_) {
+      used_web_audio_ = true;
+      on_changed_.Run();
+    }
+  }
+  void PrimaryPageChanged(content::Page& page) override {
+    if (used_web_audio_) {
+      used_web_audio_ = false;
+      on_changed_.Run();
+    }
   }
   void WebContentsDestroyed() override {
     tab_subscriptions_.clear();
@@ -154,6 +169,7 @@ class NowPlayingTracker::Session
   media_session::mojom::MediaSessionInfoPtr last_live_;
   std::u16string title_;
   base::flat_set<MediaSessionAction> actions_;
+  bool used_web_audio_ = false;
   std::vector<base::CallbackListSubscription> tab_subscriptions_;
 };
 
@@ -214,6 +230,16 @@ void NowPlayingTracker::Act(const std::string& id, Action action) {
       break;
     }
   }
+}
+
+void NowPlayingTracker::SetVolume(const std::string& id, double volume) {
+  Session* session = FindShown(id);
+  if (!session || !session->contents() || session->used_web_audio()) {
+    return;
+  }
+  content::MediaSession::Get(session->contents())
+      ->SetUserVolumeMultiplier(volume);
+  ScheduleUpdate();
 }
 
 void NowPlayingTracker::OnFocusGained(
@@ -329,6 +355,9 @@ void NowPlayingTracker::Update() {
     item.can_next = live && session.Can(MediaSessionAction::kNextTrack);
     item.can_picture_in_picture =
         live && session.Can(MediaSessionAction::kEnterPictureInPicture);
+    item.volume =
+        content::MediaSession::Get(contents)->GetUserVolumeMultiplier();
+    item.can_set_volume = live && !session.used_web_audio();
     items.push_back(std::move(item));
   }
 

@@ -1,0 +1,19 @@
+diff --git a/content/public/browser/media_session.h b/content/public/browser/media_session.h
+index 34787cf9e17056ee90d44f6afc336d648fe54725..41678befd8cb24f9bb94dca65185710f5ff7be49 100644
+--- a/content/public/browser/media_session.h
++++ b/content/public/browser/media_session.h
+@@ -82,6 +82,14 @@ class MediaSession : public media_session::mojom::MediaSession {
+   // Set the volume multiplier applied during ducking.
+   virtual void SetDuckingVolumeMultiplier(double multiplier) = 0;
+ 
++  // Compass: the tab's own volume, from 0 to 1, that the sidebar's player
++  // sets (compass/docs/design/sidebar.md, "Now playing"). It scales every
++  // media element's volume in the tab, on top of the page's own and of
++  // ducking; Web Audio isn't covered. It lasts as long as the tab.
++  // Defined in media_session_impl.cc: by default a no-op, and 1.
++  CONTENT_EXPORT virtual void SetUserVolumeMultiplier(double multiplier);
++  CONTENT_EXPORT virtual double GetUserVolumeMultiplier() const;
++
+   // Set the audio focus group id for this media session. Sessions in the same
+   // group can share audio focus. Setting this to null will use the browser
+   // default value. This will only have any effect if audio focus grouping is

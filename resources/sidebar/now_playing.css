@@ -20,44 +20,227 @@
 }
 
 .card {
+  animation: card-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
   background: var(--color-tab-background-active-frame-active, #fff);
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   color: var(--color-tab-foreground-active-frame-active, inherit);
   display: flex;
   flex-direction: column;
-  padding: 4px 6px;
+  padding: 5px 4px 5px 5px;
+  position: relative;
 }
 
-/* The title row: on the card the pointer is on, or on every card when
- * there are several. */
-.title-row {
+/* The icon, the title and the controls. */
+.row {
   align-items: center;
-  display: none;
-  gap: 2px;
-  padding: 2px 0 0 4px;
-}
-
-.card[titled] .title-row,
-.card:hover .title-row,
-.card:focus-within .title-row {
   display: flex;
+  gap: 2px;
 }
 
-.title {
+/* It comes in from below, a little springy (Discord "UI Refresh", idea
+ * 6). */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* The title, the site under it: a click shows the tab. */
+.text {
+  cursor: default;
+  display: flex;
   flex: 1;
-  font-size: 13px;
-  font-weight: 500;
+  flex-direction: column;
   min-width: 0;
+  padding: 0 4px 0 2px;
+}
+
+.title,
+.site {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.controls {
-  align-items: center;
+.title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.site {
+  font-size: 11px;
+  line-height: 14px;
+  opacity: 0.55;
+}
+
+/* The tab's own volume, in a row under the controls while the pointer is on
+ * the card (Discord "UI Refresh", idea 6). Not shown once the page played
+ * sound through Web Audio, which it doesn't reach. */
+.volume {
   display: flex;
-  justify-content: space-between;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 180ms cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity 140ms;
+}
+
+.card:hover .volume,
+.card:focus-within .volume {
+  max-height: 22px;
+  opacity: 1;
+}
+
+.volume input {
+  --level: 100%;
+  appearance: none;
+  background: linear-gradient(to right,
+      var(--color-sys-primary, #1a73e8) var(--level),
+      color-mix(in srgb, currentColor 18%, transparent) var(--level));
+  border-radius: 2px;
+  flex: 1;
+  height: 4px;
+  margin: 9px 6px 7px;
+}
+
+.volume input::-webkit-slider-thumb {
+  appearance: none;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.3);
+  height: 12px;
+  transition: transform 120ms;
+  width: 12px;
+}
+
+.volume input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.volume input:focus-visible {
+  outline: 2px solid var(--color-sys-primary, #8ab4f8);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .volume {
+    transition: none;
+  }
+}
+
+/* A level meter: four bars that bounce while it plays, flat while it's
+ * paused or muted. */
+.meter {
+  align-items: flex-end;
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.5px;
+  height: 12px;
+  margin: 0 4px;
+  opacity: 0.45;
+  width: 11px;
+}
+
+.meter i {
+  background: currentColor;
+  border-radius: 1px;
+  flex: 1;
+  height: 2px;
+  transition: height 200ms;
+}
+
+.card[playing] .meter i {
+  animation: level 900ms ease-in-out infinite alternate;
+}
+
+.card[playing] .meter i:nth-child(2) {
+  animation-delay: -300ms;
+  animation-duration: 700ms;
+}
+
+.card[playing] .meter i:nth-child(3) {
+  animation-delay: -550ms;
+  animation-duration: 1000ms;
+}
+
+.card[playing] .meter i:nth-child(4) {
+  animation-delay: -150ms;
+  animation-duration: 800ms;
+}
+
+@keyframes level {
+  0% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+  100% {
+    height: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .card[playing] .meter i {
+    animation: none;
+    height: 8px;
+  }
+}
+
+/* Play and pause cross-fade, with a little turn. */
+.play-pause {
+  position: relative;
+}
+
+.play-pause .glyph {
+  opacity: 0;
+  position: absolute;
+  transform: scale(0.6) rotate(-30deg);
+  transition: opacity 160ms, transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.play-pause .glyph[shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Picture in picture and close, at the top right while the pointer is on
+ * the card. */
+.corner {
+  background: var(--color-tab-background-active-frame-active, #fff);
+  border-radius: 7px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: -4px;
+  top: -10px;
+  transform: scale(0.9);
+  transition: opacity 120ms, transform 120ms;
+}
+
+.card:hover .corner,
+.card:focus-within .corner {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.corner button {
+  height: 20px;
+  width: 20px;
+}
+
+.corner svg {
+  height: 12px;
+  width: 12px;
 }
 
 button {
@@ -70,15 +253,10 @@ button {
   flex-shrink: 0;
   height: 28px;
   justify-content: center;
-  opacity: 0.6;
+  opacity: 0.7;
   padding: 0;
   transition: background-color 150ms, opacity 150ms;
-  width: 32px;
-}
-
-.title-row button {
-  height: 24px;
-  width: 24px;
+  width: 28px;
 }
 
 button:hover:not(:disabled) {
@@ -102,11 +280,6 @@ button svg {
   fill: currentColor;
   height: 16px;
   width: 16px;
-}
-
-.title-row svg {
-  height: 14px;
-  width: 14px;
 }
 
 svg .outline {
