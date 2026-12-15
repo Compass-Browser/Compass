@@ -1,5 +1,5 @@
 diff --git a/chrome/app/theme/chromium/BRANDING b/chrome/app/theme/chromium/BRANDING
-index f8363d5b294fe210ebfdd18374e95b54d6ff5c17..96593ded7910b778228f25892cffce9af563e796 100644
+index f8363d5b294fe210ebfdd18374e95b54d6ff5c17..719673b41f5bbde7eb4eaa6c88ea26a08b6be0bb 100644
 --- a/chrome/app/theme/chromium/BRANDING
 +++ b/chrome/app/theme/chromium/BRANDING
 @@ -1,10 +1,10 @@
@@ -12,6 +12,7 @@ index f8363d5b294fe210ebfdd18374e95b54d6ff5c17..96593ded7910b778228f25892cffce9a
 -COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Chromium Authors. All rights reserved.
 -MAC_BUNDLE_ID=org.chromium.Chromium
 -MAC_CREATOR_CODE=Cr24
+-MAC_TEAM_ID=
 +COMPANY_FULLNAME=The Compass Authors
 +COMPANY_SHORTNAME=The Compass Authors
 +PRODUCT_FULLNAME=Compass
@@ -21,4 +22,4 @@ index f8363d5b294fe210ebfdd18374e95b54d6ff5c17..96593ded7910b778228f25892cffce9a
 +COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Compass Authors. All rights reserved.
 +MAC_BUNDLE_ID=it.cipi1965.compass
 +MAC_CREATOR_CODE=Cmps
- MAC_TEAM_ID=
++MAC_TEAM_ID=4M33B5HNDS

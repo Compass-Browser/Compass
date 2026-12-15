@@ -184,6 +184,27 @@ class PrepareAppIdentifierTest(unittest.TestCase):
     self.prepare(self.profile, decoded=self.passkeys_profile(value=False))
     self.assertNotIn(mac_sign.ENT_PASSKEYS, self.read_entitlements())
 
+  def keychain_profile(self, allowed):
+    return profile(Entitlements={mac_sign.ENT_APP_ID: APP_ID,
+                                 mac_sign.ENT_KEYCHAIN_GROUPS: allowed})
+
+  def test_webauthn_keychain_group_when_the_profile_allows_it(self):
+    self.assertEqual(
+        self.prepare(self.profile,
+                     decoded=self.keychain_profile(['4M33B5HNDS.*'])),
+        (APP_ID, [mac_sign.ENT_KEYCHAIN_GROUPS]))
+    self.assertEqual(self.read_entitlements()[mac_sign.ENT_KEYCHAIN_GROUPS],
+                     [APP_ID + '.webauthn'])
+
+  def test_no_keychain_group_the_profile_does_not_allow(self):
+    self.prepare(self.profile, decoded=self.keychain_profile(['4M33B5HNDS.*']))
+    self.prepare(self.profile,
+                 decoded=self.keychain_profile(['4M33B5HNDS.other']))
+    self.assertNotIn(mac_sign.ENT_KEYCHAIN_GROUPS, self.read_entitlements())
+    self.prepare(self.profile, decoded=self.keychain_profile(['4M33B5HNDS.*']))
+    self.prepare(None)
+    self.assertNotIn(mac_sign.ENT_KEYCHAIN_GROUPS, self.read_entitlements())
+
   def test_wrong_profile_changes_nothing(self):
     with self.assertRaises(mac_sign.ProfileError):
       self.prepare(self.profile, team='ABCDE12345')

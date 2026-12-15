@@ -23,6 +23,7 @@ app that has it without a matching profile.
 from __future__ import annotations
 
 import datetime
+import fnmatch
 import plistlib
 import re
 import shutil
@@ -47,6 +48,12 @@ ENT_APP_ID = 'com.apple.application-identifier'
 # (device/fido/mac/icloud_keychain_sys.mm, ProcessHasEntitlement).
 ENT_PASSKEYS = 'com.apple.developer.web-browser.public-key-credential'
 PROFILE_GRANTED = (ENT_PASSKEYS,)
+# Keychain access groups, also only with a profile that allows them. The
+# browser's Touch ID authenticator keeps its credentials in
+# <team>.<bundle id>.webauthn (chrome_web_authentication_delegate.cc); without
+# the group it reports Touch ID unavailable to websites (issue #43).
+ENT_KEYCHAIN_GROUPS = 'keychain-access-groups'
+KEYCHAIN_GROUP_SUFFIXES = ('webauthn',)
 
 _IDENTITY_LINE = re.compile(r'^\s*\d+\)\s+([0-9A-F]{40})\s+"(.+)"\s*$')
 
@@ -167,8 +174,9 @@ def prepare_app_identifier(
 ) -> tuple[Optional[str], List[str]]:
   """Before the signing driver runs: with |profile_path|, embeds it in |app|
   and adds the application identifier, and each PROFILE_GRANTED entitlement
-  the profile grants, to the outer app's entitlements in |packaging|;
-  returns the identifier and those entitlements. Without, takes them all out
+  the profile grants, to the outer app's entitlements in |packaging|, with
+  the KEYCHAIN_GROUP_SUFFIXES access groups it allows; returns the
+  identifier and those entitlements. Without, takes them all out
   (a previous run's may still be there) and returns (None, [])."""
   embedded = app / 'Contents' / EMBEDDED_PROFILE
   entitlements_path = packaging / APP_ENTITLEMENTS
@@ -176,6 +184,7 @@ def prepare_app_identifier(
     entitlements = plistlib.load(f)
   app_id = None
   granted = []
+  groups = []
   if profile_path:
     if not team:
       raise ProfileError('no team ID in the signing identity\'s name')
@@ -186,6 +195,10 @@ def prepare_app_identifier(
     entitlements[ENT_APP_ID] = app_id
     in_profile = decoded.get('Entitlements', {})
     granted = [e for e in PROFILE_GRANTED if in_profile.get(e) is True]
+    allowed = in_profile.get(ENT_KEYCHAIN_GROUPS) or []
+    groups = ['%s.%s' % (app_id, suffix) for suffix in KEYCHAIN_GROUP_SUFFIXES]
+    groups = [g for g in groups
+              if any(fnmatch.fnmatchcase(g, a) for a in allowed)]
   elif embedded.exists():
     embedded.unlink()
   if not app_id:
@@ -195,6 +208,11 @@ def prepare_app_identifier(
       entitlements[entitlement] = True
     else:
       entitlements.pop(entitlement, None)
+  if groups:
+    entitlements[ENT_KEYCHAIN_GROUPS] = groups
+    granted.append(ENT_KEYCHAIN_GROUPS)
+  else:
+    entitlements.pop(ENT_KEYCHAIN_GROUPS, None)
   with open(entitlements_path, 'wb') as f:
     plistlib.dump(entitlements, f)
   return app_id, granted
