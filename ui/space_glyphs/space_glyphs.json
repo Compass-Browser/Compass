@@ -1,0 +1,2842 @@
+{
+ "version": 1,
+ "about": "Compass's space glyphs (docs/design/spaces.md, \"Space icons\"): saved and synced as \"symbol:<name>\", so a name is never changed or reused. Each is a Solar icon, Linear, with its Bold twin for the chosen and active space (tools/solar_icons.py writes every platform's table and images from this file).",
+ "categories": [
+  {
+   "id": "places",
+   "label": {
+    "en": "Places",
+    "it": "Luoghi"
+   }
+  },
+  {
+   "id": "work",
+   "label": {
+    "en": "Work & study",
+    "it": "Lavoro e studio"
+   }
+  },
+  {
+   "id": "people",
+   "label": {
+    "en": "People",
+    "it": "Persone"
+   }
+  },
+  {
+   "id": "media",
+   "label": {
+    "en": "Media & games",
+    "it": "Media e giochi"
+   }
+  },
+  {
+   "id": "creative",
+   "label": {
+    "en": "Creative",
+    "it": "Creatività"
+   }
+  },
+  {
+   "id": "tech",
+   "label": {
+    "en": "Technology",
+    "it": "Tecnologia"
+   }
+  },
+  {
+   "id": "money",
+   "label": {
+    "en": "Money & shopping",
+    "it": "Soldi e acquisti"
+   }
+  },
+  {
+   "id": "travel",
+   "label": {
+    "en": "Travel",
+    "it": "Viaggi"
+   }
+  },
+  {
+   "id": "nature",
+   "label": {
+    "en": "Nature & weather",
+    "it": "Natura e meteo"
+   }
+  },
+  {
+   "id": "food",
+   "label": {
+    "en": "Food & drink",
+    "it": "Cibo e bevande"
+   }
+  },
+  {
+   "id": "health",
+   "label": {
+    "en": "Health & sport",
+    "it": "Salute e sport"
+   }
+  },
+  {
+   "id": "time",
+   "label": {
+    "en": "Time",
+    "it": "Tempo"
+   }
+  },
+  {
+   "id": "objects",
+   "label": {
+    "en": "Objects",
+    "it": "Oggetti"
+   }
+  },
+  {
+   "id": "symbols",
+   "label": {
+    "en": "Symbols",
+    "it": "Simboli"
+   }
+  }
+ ],
+ "glyphs": [
+  {
+   "name": "home",
+   "solar": "home-2",
+   "category": "places",
+   "label": {
+    "en": "Home",
+    "it": "Casa"
+   }
+  },
+  {
+   "name": "work",
+   "solar": "case",
+   "category": "work",
+   "label": {
+    "en": "Work",
+    "it": "Lavoro"
+   }
+  },
+  {
+   "name": "person",
+   "solar": "user",
+   "category": "people",
+   "label": {
+    "en": "Personal",
+    "it": "Personale"
+   }
+  },
+  {
+   "name": "code",
+   "solar": "code",
+   "category": "tech",
+   "label": {
+    "en": "Code",
+    "it": "Codice"
+   }
+  },
+  {
+   "name": "database",
+   "solar": "database",
+   "category": "tech",
+   "label": {
+    "en": "Database",
+    "it": "Database"
+   }
+  },
+  {
+   "name": "build",
+   "solar": "wrench",
+   "category": "objects",
+   "label": {
+    "en": "Tools",
+    "it": "Strumenti"
+   }
+  },
+  {
+   "name": "graduation",
+   "solar": "square-academic-cap",
+   "category": "work",
+   "label": {
+    "en": "School",
+    "it": "Scuola"
+   }
+  },
+  {
+   "name": "book",
+   "solar": "book",
+   "category": "work",
+   "label": {
+    "en": "Book",
+    "it": "Libro"
+   }
+  },
+  {
+   "name": "lightbulb",
+   "solar": "lightbulb",
+   "category": "objects",
+   "label": {
+    "en": "Idea",
+    "it": "Idea"
+   }
+  },
+  {
+   "name": "palette",
+   "solar": "palette",
+   "category": "creative",
+   "label": {
+    "en": "Art",
+    "it": "Arte"
+   }
+  },
+  {
+   "name": "image",
+   "solar": "gallery",
+   "category": "media",
+   "label": {
+    "en": "Photos",
+    "it": "Foto"
+   }
+  },
+  {
+   "name": "music",
+   "solar": "music-notes",
+   "category": "media",
+   "label": {
+    "en": "Music",
+    "it": "Musica"
+   }
+  },
+  {
+   "name": "mic",
+   "solar": "microphone",
+   "category": "media",
+   "label": {
+    "en": "Podcast",
+    "it": "Podcast"
+   }
+  },
+  {
+   "name": "video",
+   "solar": "videocamera",
+   "category": "media",
+   "label": {
+    "en": "Video",
+    "it": "Video"
+   }
+  },
+  {
+   "name": "game",
+   "solar": "gamepad",
+   "category": "media",
+   "label": {
+    "en": "Games",
+    "it": "Giochi"
+   }
+  },
+  {
+   "name": "travel",
+   "solar": "airplane",
+   "category": "travel",
+   "label": {
+    "en": "Travel",
+    "it": "Viaggi"
+   }
+  },
+  {
+   "name": "globe",
+   "solar": "global",
+   "category": "travel",
+   "label": {
+    "en": "World",
+    "it": "Mondo"
+   }
+  },
+  {
+   "name": "compass",
+   "solar": "compass",
+   "category": "travel",
+   "label": {
+    "en": "Compass",
+    "it": "Bussola"
+   }
+  },
+  {
+   "name": "car",
+   "solar": "car",
+   "category": "travel",
+   "label": {
+    "en": "Car",
+    "it": "Auto"
+   }
+  },
+  {
+   "name": "shopping",
+   "solar": "cart-large-minimalistic",
+   "category": "money",
+   "label": {
+    "en": "Shopping",
+    "it": "Acquisti"
+   }
+  },
+  {
+   "name": "wallet",
+   "solar": "wallet",
+   "category": "money",
+   "label": {
+    "en": "Wallet",
+    "it": "Portafoglio"
+   }
+  },
+  {
+   "name": "finance",
+   "solar": "graph-up",
+   "category": "money",
+   "label": {
+    "en": "Finance",
+    "it": "Finanza"
+   }
+  },
+  {
+   "name": "science",
+   "solar": "test-tube",
+   "category": "objects",
+   "label": {
+    "en": "Science",
+    "it": "Scienza"
+   }
+  },
+  {
+   "name": "gavel",
+   "solar": "gavel",
+   "category": "objects",
+   "label": {
+    "en": "Law",
+    "it": "Legge"
+   }
+  },
+  {
+   "name": "shield",
+   "solar": "shield",
+   "category": "symbols",
+   "label": {
+    "en": "Security",
+    "it": "Sicurezza"
+   }
+  },
+  {
+   "name": "lock",
+   "solar": "lock-keyhole-minimalistic",
+   "category": "symbols",
+   "label": {
+    "en": "Private",
+    "it": "Privato"
+   }
+  },
+  {
+   "name": "celebration",
+   "solar": "confetti",
+   "category": "people",
+   "label": {
+    "en": "Party",
+    "it": "Festa"
+   }
+  },
+  {
+   "name": "bolt",
+   "solar": "bolt",
+   "category": "symbols",
+   "label": {
+    "en": "Energy",
+    "it": "Energia"
+   }
+  },
+  {
+   "name": "house",
+   "solar": "home",
+   "category": "places",
+   "label": {
+    "en": "House",
+    "it": "Abitazione"
+   }
+  },
+  {
+   "name": "home_smile",
+   "solar": "home-smile",
+   "category": "places",
+   "label": {
+    "en": "Happy home",
+    "it": "Casa felice"
+   }
+  },
+  {
+   "name": "buildings",
+   "solar": "buildings",
+   "category": "places",
+   "label": {
+    "en": "Buildings",
+    "it": "Edifici"
+   }
+  },
+  {
+   "name": "city",
+   "solar": "city",
+   "category": "places",
+   "label": {
+    "en": "City",
+    "it": "Città"
+   }
+  },
+  {
+   "name": "shop",
+   "solar": "shop",
+   "category": "places",
+   "label": {
+    "en": "Shop",
+    "it": "Negozio"
+   }
+  },
+  {
+   "name": "hospital",
+   "solar": "hospital",
+   "category": "places",
+   "label": {
+    "en": "Hospital",
+    "it": "Ospedale"
+   }
+  },
+  {
+   "name": "school",
+   "solar": "square-academic-cap-2",
+   "category": "places",
+   "label": {
+    "en": "Classroom",
+    "it": "Aula"
+   }
+  },
+  {
+   "name": "library",
+   "solar": "library",
+   "category": "places",
+   "label": {
+    "en": "Library",
+    "it": "Biblioteca"
+   }
+  },
+  {
+   "name": "map",
+   "solar": "map",
+   "category": "places",
+   "label": {
+    "en": "Map",
+    "it": "Mappa"
+   }
+  },
+  {
+   "name": "map_point",
+   "solar": "map-point",
+   "category": "places",
+   "label": {
+    "en": "Place",
+    "it": "Luogo"
+   }
+  },
+  {
+   "name": "flag",
+   "solar": "flag",
+   "category": "places",
+   "label": {
+    "en": "Flag",
+    "it": "Bandiera"
+   }
+  },
+  {
+   "name": "garage",
+   "solar": "garage",
+   "category": "places",
+   "label": {
+    "en": "Garage",
+    "it": "Garage"
+   }
+  },
+  {
+   "name": "sofa",
+   "solar": "sofa",
+   "category": "places",
+   "label": {
+    "en": "Living room",
+    "it": "Soggiorno"
+   }
+  },
+  {
+   "name": "bed",
+   "solar": "bed",
+   "category": "places",
+   "label": {
+    "en": "Bedroom",
+    "it": "Camera da letto"
+   }
+  },
+  {
+   "name": "armchair",
+   "solar": "armchair",
+   "category": "places",
+   "label": {
+    "en": "Armchair",
+    "it": "Poltrona"
+   }
+  },
+  {
+   "name": "lamp",
+   "solar": "lamp",
+   "category": "places",
+   "label": {
+    "en": "Lamp",
+    "it": "Lampada"
+   }
+  },
+  {
+   "name": "door",
+   "solar": "door-closed",
+   "category": "places",
+   "label": {
+    "en": "Door",
+    "it": "Porta"
+   }
+  },
+  {
+   "name": "key",
+   "solar": "key",
+   "category": "places",
+   "label": {
+    "en": "Key",
+    "it": "Chiave"
+   }
+  },
+  {
+   "name": "smart_home",
+   "solar": "smart-home",
+   "category": "places",
+   "label": {
+    "en": "Smart home",
+    "it": "Casa intelligente"
+   }
+  },
+  {
+   "name": "chandelier",
+   "solar": "chandelier",
+   "category": "places",
+   "label": {
+    "en": "Chandelier",
+    "it": "Lampadario"
+   }
+  },
+  {
+   "name": "case_round",
+   "solar": "case-round",
+   "category": "work",
+   "label": {
+    "en": "Briefcase",
+    "it": "Valigetta"
+   }
+  },
+  {
+   "name": "calendar",
+   "solar": "calendar",
+   "category": "work",
+   "label": {
+    "en": "Calendar",
+    "it": "Calendario"
+   }
+  },
+  {
+   "name": "clipboard",
+   "solar": "clipboard-list",
+   "category": "work",
+   "label": {
+    "en": "Checklist",
+    "it": "Lista di controllo"
+   }
+  },
+  {
+   "name": "checklist",
+   "solar": "checklist-minimalistic",
+   "category": "work",
+   "label": {
+    "en": "Tasks",
+    "it": "Attività"
+   }
+  },
+  {
+   "name": "document",
+   "solar": "document-text",
+   "category": "work",
+   "label": {
+    "en": "Document",
+    "it": "Documento"
+   }
+  },
+  {
+   "name": "documents",
+   "solar": "documents",
+   "category": "work",
+   "label": {
+    "en": "Documents",
+    "it": "Documenti"
+   }
+  },
+  {
+   "name": "folder",
+   "solar": "folder",
+   "category": "work",
+   "label": {
+    "en": "Folder",
+    "it": "Cartella"
+   }
+  },
+  {
+   "name": "archive",
+   "solar": "archive",
+   "category": "work",
+   "label": {
+    "en": "Archive",
+    "it": "Archivio"
+   }
+  },
+  {
+   "name": "notebook",
+   "solar": "notebook",
+   "category": "work",
+   "label": {
+    "en": "Notebook",
+    "it": "Quaderno"
+   }
+  },
+  {
+   "name": "pen",
+   "solar": "pen",
+   "category": "work",
+   "label": {
+    "en": "Pen",
+    "it": "Penna"
+   }
+  },
+  {
+   "name": "pen_tool",
+   "solar": "pen-new-round",
+   "category": "work",
+   "label": {
+    "en": "Writing",
+    "it": "Scrittura"
+   }
+  },
+  {
+   "name": "presentation",
+   "solar": "presentation-graph",
+   "category": "work",
+   "label": {
+    "en": "Presentation",
+    "it": "Presentazione"
+   }
+  },
+  {
+   "name": "chart",
+   "solar": "chart",
+   "category": "work",
+   "label": {
+    "en": "Chart",
+    "it": "Grafico"
+   }
+  },
+  {
+   "name": "pie_chart",
+   "solar": "pie-chart-2",
+   "category": "work",
+   "label": {
+    "en": "Pie chart",
+    "it": "Grafico a torta"
+   }
+  },
+  {
+   "name": "diagram",
+   "solar": "diagram-up",
+   "category": "work",
+   "label": {
+    "en": "Growth",
+    "it": "Crescita"
+   }
+  },
+  {
+   "name": "target",
+   "solar": "target",
+   "category": "work",
+   "label": {
+    "en": "Goal",
+    "it": "Obiettivo"
+   }
+  },
+  {
+   "name": "inbox",
+   "solar": "inbox",
+   "category": "work",
+   "label": {
+    "en": "Inbox",
+    "it": "Posta in arrivo"
+   }
+  },
+  {
+   "name": "letter",
+   "solar": "letter",
+   "category": "work",
+   "label": {
+    "en": "Mail",
+    "it": "Posta"
+   }
+  },
+  {
+   "name": "printer",
+   "solar": "printer",
+   "category": "work",
+   "label": {
+    "en": "Printer",
+    "it": "Stampante"
+   }
+  },
+  {
+   "name": "paperclip",
+   "solar": "paperclip",
+   "category": "work",
+   "label": {
+    "en": "Attachment",
+    "it": "Allegato"
+   }
+  },
+  {
+   "name": "ruler",
+   "solar": "ruler-pen",
+   "category": "work",
+   "label": {
+    "en": "Design",
+    "it": "Progettazione"
+   }
+  },
+  {
+   "name": "diploma",
+   "solar": "diploma",
+   "category": "work",
+   "label": {
+    "en": "Diploma",
+    "it": "Diploma"
+   }
+  },
+  {
+   "name": "book_bookmark",
+   "solar": "book-bookmark",
+   "category": "work",
+   "label": {
+    "en": "Reading",
+    "it": "Lettura"
+   }
+  },
+  {
+   "name": "bookmark",
+   "solar": "bookmark",
+   "category": "work",
+   "label": {
+    "en": "Bookmark",
+    "it": "Segnalibro"
+   }
+  },
+  {
+   "name": "notes",
+   "solar": "notes",
+   "category": "work",
+   "label": {
+    "en": "Notes",
+    "it": "Appunti"
+   }
+  },
+  {
+   "name": "sticker",
+   "solar": "sticker-square",
+   "category": "work",
+   "label": {
+    "en": "Sticky note",
+    "it": "Post-it"
+   }
+  },
+  {
+   "name": "kanban",
+   "solar": "folder-kanban",
+   "category": "work",
+   "label": {
+    "en": "Board",
+    "it": "Bacheca"
+   }
+  },
+  {
+   "name": "hashtag",
+   "solar": "hashtag",
+   "category": "work",
+   "label": {
+    "en": "Topic",
+    "it": "Argomento"
+   }
+  },
+  {
+   "name": "users",
+   "solar": "users-group-rounded",
+   "category": "people",
+   "label": {
+    "en": "Group",
+    "it": "Gruppo"
+   }
+  },
+  {
+   "name": "user_heart",
+   "solar": "user-heart",
+   "category": "people",
+   "label": {
+    "en": "Loved one",
+    "it": "Persona cara"
+   }
+  },
+  {
+   "name": "user_id",
+   "solar": "user-id",
+   "category": "people",
+   "label": {
+    "en": "Profile",
+    "it": "Profilo"
+   }
+  },
+  {
+   "name": "hand_shake",
+   "solar": "hand-shake",
+   "category": "people",
+   "label": {
+    "en": "Partnership",
+    "it": "Collaborazione"
+   }
+  },
+  {
+   "name": "hand_heart",
+   "solar": "hand-heart",
+   "category": "people",
+   "label": {
+    "en": "Charity",
+    "it": "Beneficenza"
+   }
+  },
+  {
+   "name": "heart",
+   "solar": "heart",
+   "category": "people",
+   "label": {
+    "en": "Heart",
+    "it": "Cuore"
+   }
+  },
+  {
+   "name": "smile",
+   "solar": "smile-circle",
+   "category": "people",
+   "label": {
+    "en": "Smile",
+    "it": "Sorriso"
+   }
+  },
+  {
+   "name": "emoji_funny",
+   "solar": "bomb-emoji",
+   "category": "people",
+   "label": {
+    "en": "Surprise",
+    "it": "Sorpresa"
+   }
+  },
+  {
+   "name": "hands",
+   "solar": "user-hands",
+   "category": "people",
+   "label": {
+    "en": "Family",
+    "it": "Famiglia"
+   }
+  },
+  {
+   "name": "t_shirt",
+   "solar": "t-shirt",
+   "category": "people",
+   "label": {
+    "en": "Clothes",
+    "it": "Vestiti"
+   }
+  },
+  {
+   "name": "crown",
+   "solar": "crown",
+   "category": "people",
+   "label": {
+    "en": "Crown",
+    "it": "Corona"
+   }
+  },
+  {
+   "name": "medal",
+   "solar": "medal-ribbon-star",
+   "category": "people",
+   "label": {
+    "en": "Award",
+    "it": "Premio"
+   }
+  },
+  {
+   "name": "cup",
+   "solar": "cup-star",
+   "category": "people",
+   "label": {
+    "en": "Trophy",
+    "it": "Trofeo"
+   }
+  },
+  {
+   "name": "chat",
+   "solar": "chat-round-dots",
+   "category": "people",
+   "label": {
+    "en": "Chat",
+    "it": "Chat"
+   }
+  },
+  {
+   "name": "chat_square",
+   "solar": "chat-square-like",
+   "category": "people",
+   "label": {
+    "en": "Feedback",
+    "it": "Opinioni"
+   }
+  },
+  {
+   "name": "phone",
+   "solar": "phone",
+   "category": "people",
+   "label": {
+    "en": "Call",
+    "it": "Chiamata"
+   }
+  },
+  {
+   "name": "dialog",
+   "solar": "dialog",
+   "category": "people",
+   "label": {
+    "en": "Conversation",
+    "it": "Conversazione"
+   }
+  },
+  {
+   "name": "mailbox",
+   "solar": "mailbox",
+   "category": "people",
+   "label": {
+    "en": "Mailbox",
+    "it": "Cassetta postale"
+   }
+  },
+  {
+   "name": "gift",
+   "solar": "gift",
+   "category": "people",
+   "label": {
+    "en": "Gift",
+    "it": "Regalo"
+   }
+  },
+  {
+   "name": "balloon",
+   "solar": "balloon",
+   "category": "people",
+   "label": {
+    "en": "Balloon",
+    "it": "Palloncino"
+   }
+  },
+  {
+   "name": "headphones",
+   "solar": "headphones-round",
+   "category": "media",
+   "label": {
+    "en": "Headphones",
+    "it": "Cuffie"
+   }
+  },
+  {
+   "name": "radio",
+   "solar": "radio",
+   "category": "media",
+   "label": {
+    "en": "Radio",
+    "it": "Radio"
+   }
+  },
+  {
+   "name": "play",
+   "solar": "play-circle",
+   "category": "media",
+   "label": {
+    "en": "Play",
+    "it": "Riproduci"
+   }
+  },
+  {
+   "name": "clapperboard",
+   "solar": "clapperboard-play",
+   "category": "media",
+   "label": {
+    "en": "Movies",
+    "it": "Film"
+   }
+  },
+  {
+   "name": "tv",
+   "solar": "tv",
+   "category": "media",
+   "label": {
+    "en": "TV",
+    "it": "TV"
+   }
+  },
+  {
+   "name": "playlist",
+   "solar": "playlist",
+   "category": "media",
+   "label": {
+    "en": "Playlist",
+    "it": "Playlist"
+   }
+  },
+  {
+   "name": "music_library",
+   "solar": "music-library",
+   "category": "media",
+   "label": {
+    "en": "Music library",
+    "it": "Libreria musicale"
+   }
+  },
+  {
+   "name": "vinyl",
+   "solar": "vinyl",
+   "category": "media",
+   "label": {
+    "en": "Vinyl",
+    "it": "Vinile"
+   }
+  },
+  {
+   "name": "camera",
+   "solar": "camera",
+   "category": "media",
+   "label": {
+    "en": "Camera",
+    "it": "Fotocamera"
+   }
+  },
+  {
+   "name": "gallery_wide",
+   "solar": "gallery-wide",
+   "category": "media",
+   "label": {
+    "en": "Panorama",
+    "it": "Panorama"
+   }
+  },
+  {
+   "name": "ticket",
+   "solar": "ticket",
+   "category": "media",
+   "label": {
+    "en": "Tickets",
+    "it": "Biglietti"
+   }
+  },
+  {
+   "name": "gamepad_old",
+   "solar": "gamepad-minimalistic",
+   "category": "media",
+   "label": {
+    "en": "Controller",
+    "it": "Controller"
+   }
+  },
+  {
+   "name": "dice",
+   "solar": "dice",
+   "category": "media",
+   "label": {
+    "en": "Board games",
+    "it": "Giochi da tavolo"
+   }
+  },
+  {
+   "name": "puzzle",
+   "solar": "puzzle",
+   "category": "media",
+   "label": {
+    "en": "Puzzle",
+    "it": "Puzzle"
+   }
+  },
+  {
+   "name": "podcast",
+   "solar": "podcast",
+   "category": "media",
+   "label": {
+    "en": "Broadcast",
+    "it": "Trasmissione"
+   }
+  },
+  {
+   "name": "stream",
+   "solar": "play-stream",
+   "category": "media",
+   "label": {
+    "en": "Streaming",
+    "it": "Streaming"
+   }
+  },
+  {
+   "name": "microphone_large",
+   "solar": "microphone-large",
+   "category": "media",
+   "label": {
+    "en": "Studio",
+    "it": "Studio"
+   }
+  },
+  {
+   "name": "turntable",
+   "solar": "turntable",
+   "category": "media",
+   "label": {
+    "en": "Turntable",
+    "it": "Giradischi"
+   }
+  },
+  {
+   "name": "masks",
+   "solar": "masks",
+   "category": "media",
+   "label": {
+    "en": "Theatre",
+    "it": "Teatro"
+   }
+  },
+  {
+   "name": "magic_wand_2",
+   "solar": "magic-wand-2",
+   "category": "media",
+   "label": {
+    "en": "Magic",
+    "it": "Magia"
+   }
+  },
+  {
+   "name": "brush",
+   "solar": "paint-brush",
+   "category": "creative",
+   "label": {
+    "en": "Brush",
+    "it": "Pennello"
+   }
+  },
+  {
+   "name": "pallete",
+   "solar": "palette-round",
+   "category": "creative",
+   "label": {
+    "en": "Colors",
+    "it": "Colori"
+   }
+  },
+  {
+   "name": "pipette",
+   "solar": "pipette",
+   "category": "creative",
+   "label": {
+    "en": "Color picker",
+    "it": "Contagocce"
+   }
+  },
+  {
+   "name": "pen_2",
+   "solar": "pen-2",
+   "category": "creative",
+   "label": {
+    "en": "Drawing",
+    "it": "Disegno"
+   }
+  },
+  {
+   "name": "scissors",
+   "solar": "scissors",
+   "category": "creative",
+   "label": {
+    "en": "Crafts",
+    "it": "Fai da te"
+   }
+  },
+  {
+   "name": "layers",
+   "solar": "layers",
+   "category": "creative",
+   "label": {
+    "en": "Layers",
+    "it": "Livelli"
+   }
+  },
+  {
+   "name": "crop",
+   "solar": "crop",
+   "category": "creative",
+   "label": {
+    "en": "Crop",
+    "it": "Ritaglio"
+   }
+  },
+  {
+   "name": "figma",
+   "solar": "figma",
+   "category": "creative",
+   "label": {
+    "en": "Prototype",
+    "it": "Prototipo"
+   }
+  },
+  {
+   "name": "text",
+   "solar": "text-bold-square",
+   "category": "creative",
+   "label": {
+    "en": "Typography",
+    "it": "Tipografia"
+   }
+  },
+  {
+   "name": "sketch",
+   "solar": "pen-new-square",
+   "category": "creative",
+   "label": {
+    "en": "Sketch",
+    "it": "Schizzo"
+   }
+  },
+  {
+   "name": "stars",
+   "solar": "stars",
+   "category": "creative",
+   "label": {
+    "en": "Sparkle",
+    "it": "Scintille"
+   }
+  },
+  {
+   "name": "wand",
+   "solar": "magic-wand",
+   "category": "creative",
+   "label": {
+    "en": "Wand",
+    "it": "Bacchetta"
+   }
+  },
+  {
+   "name": "camera_minimal",
+   "solar": "camera-minimalistic",
+   "category": "creative",
+   "label": {
+    "en": "Photography",
+    "it": "Fotografia"
+   }
+  },
+  {
+   "name": "video_frame",
+   "solar": "video-frame",
+   "category": "creative",
+   "label": {
+    "en": "Video editing",
+    "it": "Montaggio video"
+   }
+  },
+  {
+   "name": "frame",
+   "solar": "gallery-minimalistic",
+   "category": "creative",
+   "label": {
+    "en": "Frame",
+    "it": "Cornice"
+   }
+  },
+  {
+   "name": "paint_roller",
+   "solar": "paint-roller",
+   "category": "creative",
+   "label": {
+    "en": "Decorating",
+    "it": "Decorazione"
+   }
+  },
+  {
+   "name": "widget",
+   "solar": "widget",
+   "category": "creative",
+   "label": {
+    "en": "Layout",
+    "it": "Impaginazione"
+   }
+  },
+  {
+   "name": "hanger",
+   "solar": "hanger",
+   "category": "creative",
+   "label": {
+    "en": "Fashion",
+    "it": "Moda"
+   }
+  },
+  {
+   "name": "code_square",
+   "solar": "code-square",
+   "category": "tech",
+   "label": {
+    "en": "Programming",
+    "it": "Programmazione"
+   }
+  },
+  {
+   "name": "terminal",
+   "solar": "programming",
+   "category": "tech",
+   "label": {
+    "en": "Terminal",
+    "it": "Terminale"
+   }
+  },
+  {
+   "name": "server",
+   "solar": "server",
+   "category": "tech",
+   "label": {
+    "en": "Server",
+    "it": "Server"
+   }
+  },
+  {
+   "name": "cloud",
+   "solar": "cloud",
+   "category": "tech",
+   "label": {
+    "en": "Cloud",
+    "it": "Cloud"
+   }
+  },
+  {
+   "name": "cpu",
+   "solar": "cpu",
+   "category": "tech",
+   "label": {
+    "en": "Chip",
+    "it": "Chip"
+   }
+  },
+  {
+   "name": "monitor",
+   "solar": "monitor",
+   "category": "tech",
+   "label": {
+    "en": "Computer",
+    "it": "Computer"
+   }
+  },
+  {
+   "name": "laptop",
+   "solar": "laptop",
+   "category": "tech",
+   "label": {
+    "en": "Laptop",
+    "it": "Portatile"
+   }
+  },
+  {
+   "name": "smartphone",
+   "solar": "smartphone",
+   "category": "tech",
+   "label": {
+    "en": "Phone",
+    "it": "Smartphone"
+   }
+  },
+  {
+   "name": "tablet",
+   "solar": "tablet",
+   "category": "tech",
+   "label": {
+    "en": "Tablet",
+    "it": "Tablet"
+   }
+  },
+  {
+   "name": "keyboard",
+   "solar": "keyboard",
+   "category": "tech",
+   "label": {
+    "en": "Keyboard",
+    "it": "Tastiera"
+   }
+  },
+  {
+   "name": "mouse",
+   "solar": "mouse",
+   "category": "tech",
+   "label": {
+    "en": "Mouse",
+    "it": "Mouse"
+   }
+  },
+  {
+   "name": "bug",
+   "solar": "bug",
+   "category": "tech",
+   "label": {
+    "en": "Bug",
+    "it": "Bug"
+   }
+  },
+  {
+   "name": "git",
+   "solar": "git-branch",
+   "category": "tech",
+   "label": {
+    "en": "Git",
+    "it": "Git"
+   }
+  },
+  {
+   "name": "branch",
+   "solar": "branching-paths-up",
+   "category": "tech",
+   "label": {
+    "en": "Branches",
+    "it": "Rami"
+   }
+  },
+  {
+   "name": "plug",
+   "solar": "plug-circle",
+   "category": "tech",
+   "label": {
+    "en": "Plug-in",
+    "it": "Plug-in"
+   }
+  },
+  {
+   "name": "wi_fi",
+   "solar": "wi-fi-router",
+   "category": "tech",
+   "label": {
+    "en": "Network",
+    "it": "Rete"
+   }
+  },
+  {
+   "name": "robot",
+   "solar": "ghost",
+   "category": "tech",
+   "label": {
+    "en": "Spooky",
+    "it": "Spettrale"
+   }
+  },
+  {
+   "name": "sim",
+   "solar": "sim-card",
+   "category": "tech",
+   "label": {
+    "en": "SIM",
+    "it": "SIM"
+   }
+  },
+  {
+   "name": "sd_card",
+   "solar": "sd-card",
+   "category": "tech",
+   "label": {
+    "en": "Storage",
+    "it": "Archiviazione"
+   }
+  },
+  {
+   "name": "battery",
+   "solar": "battery-charge",
+   "category": "tech",
+   "label": {
+    "en": "Battery",
+    "it": "Batteria"
+   }
+  },
+  {
+   "name": "usb",
+   "solar": "usb",
+   "category": "tech",
+   "label": {
+    "en": "USB",
+    "it": "USB"
+   }
+  },
+  {
+   "name": "git_merge",
+   "solar": "git-merge",
+   "category": "tech",
+   "label": {
+    "en": "Merge",
+    "it": "Unione"
+   }
+  },
+  {
+   "name": "command",
+   "solar": "command",
+   "category": "tech",
+   "label": {
+    "en": "Command",
+    "it": "Comando"
+   }
+  },
+  {
+   "name": "settings",
+   "solar": "settings",
+   "category": "tech",
+   "label": {
+    "en": "Settings",
+    "it": "Impostazioni"
+   }
+  },
+  {
+   "name": "atom",
+   "solar": "atom",
+   "category": "tech",
+   "label": {
+    "en": "Atom",
+    "it": "Atomo"
+   }
+  },
+  {
+   "name": "satellite",
+   "solar": "satellite",
+   "category": "tech",
+   "label": {
+    "en": "Satellite",
+    "it": "Satellite"
+   }
+  },
+  {
+   "name": "station",
+   "solar": "station",
+   "category": "tech",
+   "label": {
+    "en": "Antenna",
+    "it": "Antenna"
+   }
+  },
+  {
+   "name": "database_2",
+   "solar": "server-square",
+   "category": "tech",
+   "label": {
+    "en": "Data center",
+    "it": "Data center"
+   }
+  },
+  {
+   "name": "card",
+   "solar": "card",
+   "category": "money",
+   "label": {
+    "en": "Card",
+    "it": "Carta"
+   }
+  },
+  {
+   "name": "banknote",
+   "solar": "banknote",
+   "category": "money",
+   "label": {
+    "en": "Cash",
+    "it": "Contanti"
+   }
+  },
+  {
+   "name": "dollar",
+   "solar": "dollar",
+   "category": "money",
+   "label": {
+    "en": "Dollar",
+    "it": "Dollaro"
+   }
+  },
+  {
+   "name": "euro",
+   "solar": "euro",
+   "category": "money",
+   "label": {
+    "en": "Euro",
+    "it": "Euro"
+   }
+  },
+  {
+   "name": "bill",
+   "solar": "bill-list",
+   "category": "money",
+   "label": {
+    "en": "Bills",
+    "it": "Bollette"
+   }
+  },
+  {
+   "name": "safe",
+   "solar": "safe-square",
+   "category": "money",
+   "label": {
+    "en": "Savings",
+    "it": "Risparmi"
+   }
+  },
+  {
+   "name": "piggy",
+   "solar": "wallet-money",
+   "category": "money",
+   "label": {
+    "en": "Budget",
+    "it": "Budget"
+   }
+  },
+  {
+   "name": "tag",
+   "solar": "tag-price",
+   "category": "money",
+   "label": {
+    "en": "Price",
+    "it": "Prezzo"
+   }
+  },
+  {
+   "name": "bag",
+   "solar": "bag",
+   "category": "money",
+   "label": {
+    "en": "Shopping bag",
+    "it": "Borsa della spesa"
+   }
+  },
+  {
+   "name": "cart",
+   "solar": "cart",
+   "category": "money",
+   "label": {
+    "en": "Cart",
+    "it": "Carrello"
+   }
+  },
+  {
+   "name": "basket",
+   "solar": "cart-large",
+   "category": "money",
+   "label": {
+    "en": "Groceries",
+    "it": "Spesa"
+   }
+  },
+  {
+   "name": "sale",
+   "solar": "sale",
+   "category": "money",
+   "label": {
+    "en": "Sale",
+    "it": "Saldi"
+   }
+  },
+  {
+   "name": "chart_2",
+   "solar": "chart-2",
+   "category": "money",
+   "label": {
+    "en": "Stocks",
+    "it": "Borsa"
+   }
+  },
+  {
+   "name": "graph",
+   "solar": "graph",
+   "category": "money",
+   "label": {
+    "en": "Trends",
+    "it": "Andamento"
+   }
+  },
+  {
+   "name": "bitcoin",
+   "solar": "bitcoin",
+   "category": "money",
+   "label": {
+    "en": "Crypto",
+    "it": "Cripto"
+   }
+  },
+  {
+   "name": "ruble",
+   "solar": "ruble",
+   "category": "money",
+   "label": {
+    "en": "Currency",
+    "it": "Valuta"
+   }
+  },
+  {
+   "name": "box",
+   "solar": "box",
+   "category": "money",
+   "label": {
+    "en": "Package",
+    "it": "Pacco"
+   }
+  },
+  {
+   "name": "delivery",
+   "solar": "delivery",
+   "category": "money",
+   "label": {
+    "en": "Delivery",
+    "it": "Consegna"
+   }
+  },
+  {
+   "name": "scale",
+   "solar": "scale",
+   "category": "money",
+   "label": {
+    "en": "Balance",
+    "it": "Bilancia"
+   }
+  },
+  {
+   "name": "hand_money",
+   "solar": "hand-money",
+   "category": "money",
+   "label": {
+    "en": "Payment",
+    "it": "Pagamento"
+   }
+  },
+  {
+   "name": "send",
+   "solar": "send-square",
+   "category": "travel",
+   "label": {
+    "en": "Send",
+    "it": "Invia"
+   }
+  },
+  {
+   "name": "bus",
+   "solar": "bus",
+   "category": "travel",
+   "label": {
+    "en": "Bus",
+    "it": "Autobus"
+   }
+  },
+  {
+   "name": "tram",
+   "solar": "tram",
+   "category": "travel",
+   "label": {
+    "en": "Train",
+    "it": "Treno"
+   }
+  },
+  {
+   "name": "bicycling",
+   "solar": "bicycling",
+   "category": "travel",
+   "label": {
+    "en": "Bike",
+    "it": "Bici"
+   }
+  },
+  {
+   "name": "scooter",
+   "solar": "scooter",
+   "category": "travel",
+   "label": {
+    "en": "Scooter",
+    "it": "Monopattino"
+   }
+  },
+  {
+   "name": "ship",
+   "solar": "ship",
+   "category": "travel",
+   "label": {
+    "en": "Ship",
+    "it": "Nave"
+   }
+  },
+  {
+   "name": "suitcase",
+   "solar": "suitcase",
+   "category": "travel",
+   "label": {
+    "en": "Luggage",
+    "it": "Bagagli"
+   }
+  },
+  {
+   "name": "passport",
+   "solar": "passport",
+   "category": "travel",
+   "label": {
+    "en": "Passport",
+    "it": "Passaporto"
+   }
+  },
+  {
+   "name": "route",
+   "solar": "routing",
+   "category": "travel",
+   "label": {
+    "en": "Route",
+    "it": "Percorso"
+   }
+  },
+  {
+   "name": "compass_big",
+   "solar": "compass-big",
+   "category": "travel",
+   "label": {
+    "en": "Explore",
+    "it": "Esplora"
+   }
+  },
+  {
+   "name": "globe_check",
+   "solar": "globe-check",
+   "category": "travel",
+   "label": {
+    "en": "Visited",
+    "it": "Visitati"
+   }
+  },
+  {
+   "name": "closet",
+   "solar": "closet",
+   "category": "travel",
+   "label": {
+    "en": "Wardrobe",
+    "it": "Armadio"
+   }
+  },
+  {
+   "name": "mountains",
+   "solar": "mountains",
+   "category": "travel",
+   "label": {
+    "en": "Mountains",
+    "it": "Montagna"
+   }
+  },
+  {
+   "name": "beach",
+   "solar": "sun-2",
+   "category": "travel",
+   "label": {
+    "en": "Beach",
+    "it": "Spiaggia"
+   }
+  },
+  {
+   "name": "hotel",
+   "solar": "sleeping",
+   "category": "travel",
+   "label": {
+    "en": "Hotel",
+    "it": "Hotel"
+   }
+  },
+  {
+   "name": "streets",
+   "solar": "streets",
+   "category": "travel",
+   "label": {
+    "en": "Streets",
+    "it": "Strade"
+   }
+  },
+  {
+   "name": "gas_station",
+   "solar": "gas-station",
+   "category": "travel",
+   "label": {
+    "en": "Fuel",
+    "it": "Carburante"
+   }
+  },
+  {
+   "name": "map_arrow",
+   "solar": "map-arrow-square",
+   "category": "travel",
+   "label": {
+    "en": "Directions",
+    "it": "Indicazioni"
+   }
+  },
+  {
+   "name": "electric_car",
+   "solar": "electric-refueling",
+   "category": "travel",
+   "label": {
+    "en": "EV charging",
+    "it": "Ricarica elettrica"
+   }
+  },
+  {
+   "name": "walking",
+   "solar": "walking",
+   "category": "travel",
+   "label": {
+    "en": "Walking",
+    "it": "Camminata"
+   }
+  },
+  {
+   "name": "sun",
+   "solar": "sun",
+   "category": "nature",
+   "label": {
+    "en": "Sun",
+    "it": "Sole"
+   }
+  },
+  {
+   "name": "moon",
+   "solar": "moon",
+   "category": "nature",
+   "label": {
+    "en": "Moon",
+    "it": "Luna"
+   }
+  },
+  {
+   "name": "cloud_rain",
+   "solar": "cloud-rain",
+   "category": "nature",
+   "label": {
+    "en": "Rain",
+    "it": "Pioggia"
+   }
+  },
+  {
+   "name": "cloud_snow",
+   "solar": "cloud-snowfall",
+   "category": "nature",
+   "label": {
+    "en": "Snow",
+    "it": "Neve"
+   }
+  },
+  {
+   "name": "cloud_storm",
+   "solar": "cloud-storm",
+   "category": "nature",
+   "label": {
+    "en": "Storm",
+    "it": "Temporale"
+   }
+  },
+  {
+   "name": "wind",
+   "solar": "wind",
+   "category": "nature",
+   "label": {
+    "en": "Wind",
+    "it": "Vento"
+   }
+  },
+  {
+   "name": "waterdrop",
+   "solar": "waterdrop",
+   "category": "nature",
+   "label": {
+    "en": "Water",
+    "it": "Acqua"
+   }
+  },
+  {
+   "name": "fire",
+   "solar": "fire",
+   "category": "nature",
+   "label": {
+    "en": "Fire",
+    "it": "Fuoco"
+   }
+  },
+  {
+   "name": "leaf",
+   "solar": "leaf",
+   "category": "nature",
+   "label": {
+    "en": "Leaf",
+    "it": "Foglia"
+   }
+  },
+  {
+   "name": "tree",
+   "solar": "tree",
+   "category": "nature",
+   "label": {
+    "en": "Tree",
+    "it": "Albero"
+   }
+  },
+  {
+   "name": "flower",
+   "solar": "flower",
+   "category": "nature",
+   "label": {
+    "en": "Flower",
+    "it": "Fiore"
+   }
+  },
+  {
+   "name": "cat",
+   "solar": "cat",
+   "category": "nature",
+   "label": {
+    "en": "Cat",
+    "it": "Gatto"
+   }
+  },
+  {
+   "name": "dog",
+   "solar": "dog",
+   "category": "nature",
+   "label": {
+    "en": "Dog",
+    "it": "Cane"
+   }
+  },
+  {
+   "name": "bone",
+   "solar": "bone",
+   "category": "nature",
+   "label": {
+    "en": "Pet",
+    "it": "Animale domestico"
+   }
+  },
+  {
+   "name": "planet",
+   "solar": "planet",
+   "category": "nature",
+   "label": {
+    "en": "Planet",
+    "it": "Pianeta"
+   }
+  },
+  {
+   "name": "star",
+   "solar": "star",
+   "category": "nature",
+   "label": {
+    "en": "Star",
+    "it": "Stella"
+   }
+  },
+  {
+   "name": "snowflake",
+   "solar": "snowflake",
+   "category": "nature",
+   "label": {
+    "en": "Winter",
+    "it": "Inverno"
+   }
+  },
+  {
+   "name": "temperature",
+   "solar": "temperature",
+   "category": "nature",
+   "label": {
+    "en": "Temperature",
+    "it": "Temperatura"
+   }
+  },
+  {
+   "name": "sunrise",
+   "solar": "sunrise",
+   "category": "nature",
+   "label": {
+    "en": "Sunrise",
+    "it": "Alba"
+   }
+  },
+  {
+   "name": "earth",
+   "solar": "earth",
+   "category": "nature",
+   "label": {
+    "en": "Earth",
+    "it": "Terra"
+   }
+  },
+  {
+   "name": "cup_hot",
+   "solar": "cup-hot",
+   "category": "food",
+   "label": {
+    "en": "Coffee",
+    "it": "Caffè"
+   }
+  },
+  {
+   "name": "tea",
+   "solar": "tea-cup",
+   "category": "food",
+   "label": {
+    "en": "Tea",
+    "it": "Tè"
+   }
+  },
+  {
+   "name": "wineglass",
+   "solar": "wineglass",
+   "category": "food",
+   "label": {
+    "en": "Wine",
+    "it": "Vino"
+   }
+  },
+  {
+   "name": "bottle",
+   "solar": "bottle",
+   "category": "food",
+   "label": {
+    "en": "Bottle",
+    "it": "Bottiglia"
+   }
+  },
+  {
+   "name": "chef",
+   "solar": "chef-hat",
+   "category": "food",
+   "label": {
+    "en": "Cooking",
+    "it": "Cucina"
+   }
+  },
+  {
+   "name": "donut",
+   "solar": "donut",
+   "category": "food",
+   "label": {
+    "en": "Treats",
+    "it": "Dolci"
+   }
+  },
+  {
+   "name": "ice_cream",
+   "solar": "ice-cream-cone",
+   "category": "food",
+   "label": {
+    "en": "Ice cream",
+    "it": "Gelato"
+   }
+  },
+  {
+   "name": "cake",
+   "solar": "cake",
+   "category": "food",
+   "label": {
+    "en": "Cake",
+    "it": "Torta"
+   }
+  },
+  {
+   "name": "chef_heart",
+   "solar": "chef-hat-heart",
+   "category": "food",
+   "label": {
+    "en": "Home cooking",
+    "it": "Cucina di casa"
+   }
+  },
+  {
+   "name": "cookie",
+   "solar": "cookie",
+   "category": "food",
+   "label": {
+    "en": "Cookie",
+    "it": "Biscotto"
+   }
+  },
+  {
+   "name": "fridge",
+   "solar": "fridge",
+   "category": "food",
+   "label": {
+    "en": "Fridge",
+    "it": "Frigorifero"
+   }
+  },
+  {
+   "name": "plate",
+   "solar": "plate",
+   "category": "food",
+   "label": {
+    "en": "Dinner",
+    "it": "Cena"
+   }
+  },
+  {
+   "name": "cup_paper",
+   "solar": "cup-paper",
+   "category": "food",
+   "label": {
+    "en": "Takeaway",
+    "it": "Da asporto"
+   }
+  },
+  {
+   "name": "fork_knife",
+   "solar": "fork-knife",
+   "category": "food",
+   "label": {
+    "en": "Restaurant",
+    "it": "Ristorante"
+   }
+  },
+  {
+   "name": "donut_bitten",
+   "solar": "donut-bitten",
+   "category": "food",
+   "label": {
+    "en": "Snack",
+    "it": "Spuntino"
+   }
+  },
+  {
+   "name": "pizza",
+   "solar": "pizza",
+   "category": "food",
+   "label": {
+    "en": "Pizza",
+    "it": "Pizza"
+   }
+  },
+  {
+   "name": "health",
+   "solar": "health",
+   "category": "health",
+   "label": {
+    "en": "Health",
+    "it": "Salute"
+   }
+  },
+  {
+   "name": "heart_pulse",
+   "solar": "heart-pulse",
+   "category": "health",
+   "label": {
+    "en": "Heart rate",
+    "it": "Battito cardiaco"
+   }
+  },
+  {
+   "name": "pills",
+   "solar": "pills",
+   "category": "health",
+   "label": {
+    "en": "Medicine",
+    "it": "Medicine"
+   }
+  },
+  {
+   "name": "stethoscope",
+   "solar": "stethoscope",
+   "category": "health",
+   "label": {
+    "en": "Doctor",
+    "it": "Medico"
+   }
+  },
+  {
+   "name": "dumbbell",
+   "solar": "dumbbell-large",
+   "category": "health",
+   "label": {
+    "en": "Gym",
+    "it": "Palestra"
+   }
+  },
+  {
+   "name": "running",
+   "solar": "running",
+   "category": "health",
+   "label": {
+    "en": "Running",
+    "it": "Corsa"
+   }
+  },
+  {
+   "name": "swimming",
+   "solar": "swimming",
+   "category": "health",
+   "label": {
+    "en": "Swimming",
+    "it": "Nuoto"
+   }
+  },
+  {
+   "name": "football",
+   "solar": "football",
+   "category": "health",
+   "label": {
+    "en": "Football",
+    "it": "Calcio"
+   }
+  },
+  {
+   "name": "basketball",
+   "solar": "basketball",
+   "category": "health",
+   "label": {
+    "en": "Basketball",
+    "it": "Pallacanestro"
+   }
+  },
+  {
+   "name": "tennis",
+   "solar": "tennis",
+   "category": "health",
+   "label": {
+    "en": "Tennis",
+    "it": "Tennis"
+   }
+  },
+  {
+   "name": "golf",
+   "solar": "golf",
+   "category": "health",
+   "label": {
+    "en": "Golf",
+    "it": "Golf"
+   }
+  },
+  {
+   "name": "ping_pong",
+   "solar": "ping-pong",
+   "category": "health",
+   "label": {
+    "en": "Table tennis",
+    "it": "Ping pong"
+   }
+  },
+  {
+   "name": "meditation",
+   "solar": "meditation",
+   "category": "health",
+   "label": {
+    "en": "Meditation",
+    "it": "Meditazione"
+   }
+  },
+  {
+   "name": "sleep",
+   "solar": "sleeping-circle",
+   "category": "health",
+   "label": {
+    "en": "Sleep",
+    "it": "Sonno"
+   }
+  },
+  {
+   "name": "biceps",
+   "solar": "biceps-flexed",
+   "category": "health",
+   "label": {
+    "en": "Strength",
+    "it": "Forza"
+   }
+  },
+  {
+   "name": "bandage",
+   "solar": "adhesive-plaster",
+   "category": "health",
+   "label": {
+    "en": "First aid",
+    "it": "Pronto soccorso"
+   }
+  },
+  {
+   "name": "hand_pills",
+   "solar": "hand-pills",
+   "category": "health",
+   "label": {
+    "en": "Pharmacy",
+    "it": "Farmacia"
+   }
+  },
+  {
+   "name": "bicycle",
+   "solar": "bicycling-round",
+   "category": "health",
+   "label": {
+    "en": "Cycling",
+    "it": "Ciclismo"
+   }
+  },
+  {
+   "name": "clock",
+   "solar": "clock-circle",
+   "category": "time",
+   "label": {
+    "en": "Clock",
+    "it": "Orologio"
+   }
+  },
+  {
+   "name": "alarm",
+   "solar": "alarm",
+   "category": "time",
+   "label": {
+    "en": "Alarm",
+    "it": "Sveglia"
+   }
+  },
+  {
+   "name": "hourglass",
+   "solar": "hourglass",
+   "category": "time",
+   "label": {
+    "en": "Hourglass",
+    "it": "Clessidra"
+   }
+  },
+  {
+   "name": "stopwatch",
+   "solar": "stopwatch",
+   "category": "time",
+   "label": {
+    "en": "Stopwatch",
+    "it": "Cronometro"
+   }
+  },
+  {
+   "name": "calendar_mark",
+   "solar": "calendar-mark",
+   "category": "time",
+   "label": {
+    "en": "Event",
+    "it": "Evento"
+   }
+  },
+  {
+   "name": "history",
+   "solar": "history",
+   "category": "time",
+   "label": {
+    "en": "History",
+    "it": "Cronologia"
+   }
+  },
+  {
+   "name": "bell",
+   "solar": "bell",
+   "category": "time",
+   "label": {
+    "en": "Reminder",
+    "it": "Promemoria"
+   }
+  },
+  {
+   "name": "watch",
+   "solar": "watch-square",
+   "category": "time",
+   "label": {
+    "en": "Watch",
+    "it": "Orologio da polso"
+   }
+  },
+  {
+   "name": "hammer",
+   "solar": "sledgehammer",
+   "category": "objects",
+   "label": {
+    "en": "Hammer",
+    "it": "Martello"
+   }
+  },
+  {
+   "name": "toolbox",
+   "solar": "toolbox",
+   "category": "objects",
+   "label": {
+    "en": "Toolbox",
+    "it": "Cassetta degli attrezzi"
+   }
+  },
+  {
+   "name": "box_minimal",
+   "solar": "box-minimalistic",
+   "category": "objects",
+   "label": {
+    "en": "Box",
+    "it": "Scatola"
+   }
+  },
+  {
+   "name": "lightbulb_bolt",
+   "solar": "lightbulb-bolt",
+   "category": "objects",
+   "label": {
+    "en": "Bright idea",
+    "it": "Lampo di genio"
+   }
+  },
+  {
+   "name": "magnet",
+   "solar": "magnet",
+   "category": "objects",
+   "label": {
+    "en": "Magnet",
+    "it": "Magnete"
+   }
+  },
+  {
+   "name": "flashlight",
+   "solar": "flashlight",
+   "category": "objects",
+   "label": {
+    "en": "Flashlight",
+    "it": "Torcia"
+   }
+  },
+  {
+   "name": "glasses",
+   "solar": "glasses",
+   "category": "objects",
+   "label": {
+    "en": "Glasses",
+    "it": "Occhiali"
+   }
+  },
+  {
+   "name": "umbrella",
+   "solar": "umbrella",
+   "category": "objects",
+   "label": {
+    "en": "Umbrella",
+    "it": "Ombrello"
+   }
+  },
+  {
+   "name": "bag_heart",
+   "solar": "bag-heart",
+   "category": "objects",
+   "label": {
+    "en": "Wishlist",
+    "it": "Lista dei desideri"
+   }
+  },
+  {
+   "name": "backpack",
+   "solar": "backpack",
+   "category": "objects",
+   "label": {
+    "en": "Backpack",
+    "it": "Zaino"
+   }
+  },
+  {
+   "name": "trash",
+   "solar": "trash-bin-trash",
+   "category": "objects",
+   "label": {
+    "en": "Trash",
+    "it": "Cestino"
+   }
+  },
+  {
+   "name": "bookmark_square",
+   "solar": "bookmark-square",
+   "category": "objects",
+   "label": {
+    "en": "Saved",
+    "it": "Salvati"
+   }
+  },
+  {
+   "name": "paint_bucket",
+   "solar": "paint-bucket",
+   "category": "objects",
+   "label": {
+    "en": "Paint",
+    "it": "Vernice"
+   }
+  },
+  {
+   "name": "broom",
+   "solar": "broom",
+   "category": "objects",
+   "label": {
+    "en": "Cleaning",
+    "it": "Pulizie"
+   }
+  },
+  {
+   "name": "washing_machine",
+   "solar": "washing-machine",
+   "category": "objects",
+   "label": {
+    "en": "Laundry",
+    "it": "Bucato"
+   }
+  },
+  {
+   "name": "justice",
+   "solar": "justice-scale",
+   "category": "objects",
+   "label": {
+    "en": "Justice",
+    "it": "Giustizia"
+   }
+  },
+  {
+   "name": "test_tube",
+   "solar": "test-tube-minimalistic",
+   "category": "objects",
+   "label": {
+    "en": "Lab",
+    "it": "Laboratorio"
+   }
+  },
+  {
+   "name": "flask",
+   "solar": "flask",
+   "category": "objects",
+   "label": {
+    "en": "Chemistry",
+    "it": "Chimica"
+   }
+  },
+  {
+   "name": "telescope",
+   "solar": "telescope",
+   "category": "objects",
+   "label": {
+    "en": "Astronomy",
+    "it": "Astronomia"
+   }
+  },
+  {
+   "name": "rocket",
+   "solar": "rocket",
+   "category": "objects",
+   "label": {
+    "en": "Launch",
+    "it": "Lancio"
+   }
+  },
+  {
+   "name": "circle",
+   "solar": "record-circle",
+   "category": "symbols",
+   "label": {
+    "en": "Circle",
+    "it": "Cerchio"
+   }
+  },
+  {
+   "name": "square",
+   "solar": "stop",
+   "category": "symbols",
+   "label": {
+    "en": "Square",
+    "it": "Quadrato"
+   }
+  },
+  {
+   "name": "diamond",
+   "solar": "diamond",
+   "category": "symbols",
+   "label": {
+    "en": "Diamond",
+    "it": "Diamante"
+   }
+  },
+  {
+   "name": "infinity",
+   "solar": "infinite",
+   "category": "symbols",
+   "label": {
+    "en": "Infinity",
+    "it": "Infinito"
+   }
+  },
+  {
+   "name": "question",
+   "solar": "question-circle",
+   "category": "symbols",
+   "label": {
+    "en": "Question",
+    "it": "Domanda"
+   }
+  },
+  {
+   "name": "danger",
+   "solar": "danger-triangle",
+   "category": "symbols",
+   "label": {
+    "en": "Warning",
+    "it": "Avviso"
+   }
+  },
+  {
+   "name": "check",
+   "solar": "check-circle",
+   "category": "symbols",
+   "label": {
+    "en": "Done",
+    "it": "Fatto"
+   }
+  },
+  {
+   "name": "like",
+   "solar": "like",
+   "category": "symbols",
+   "label": {
+    "en": "Like",
+    "it": "Mi piace"
+   }
+  },
+  {
+   "name": "star_circle",
+   "solar": "star-circle",
+   "category": "symbols",
+   "label": {
+    "en": "Favorite",
+    "it": "Preferito"
+   }
+  },
+  {
+   "name": "shield_star",
+   "solar": "shield-star",
+   "category": "symbols",
+   "label": {
+    "en": "Protection",
+    "it": "Protezione"
+   }
+  },
+  {
+   "name": "eye",
+   "solar": "eye",
+   "category": "symbols",
+   "label": {
+    "en": "Watching",
+    "it": "Da guardare"
+   }
+  },
+  {
+   "name": "archive_check",
+   "solar": "archive-check",
+   "category": "symbols",
+   "label": {
+    "en": "Done archive",
+    "it": "Archivio completato"
+   }
+  },
+  {
+   "name": "recive_square",
+   "solar": "inbox-in",
+   "category": "symbols",
+   "label": {
+    "en": "Incoming",
+    "it": "In arrivo"
+   }
+  },
+  {
+   "name": "link",
+   "solar": "link-round",
+   "category": "symbols",
+   "label": {
+    "en": "Links",
+    "it": "Link"
+   }
+  },
+  {
+   "name": "pin",
+   "solar": "pin",
+   "category": "symbols",
+   "label": {
+    "en": "Pinned",
+    "it": "Fissati"
+   }
+  },
+  {
+   "name": "tag_horizontal",
+   "solar": "tag-horizontal",
+   "category": "symbols",
+   "label": {
+    "en": "Label",
+    "it": "Etichetta"
+   }
+  },
+  {
+   "name": "ufo",
+   "solar": "ufo",
+   "category": "symbols",
+   "label": {
+    "en": "UFO",
+    "it": "UFO"
+   }
+  },
+  {
+   "name": "ghost_smile",
+   "solar": "ghost-smile",
+   "category": "symbols",
+   "label": {
+    "en": "Ghost",
+    "it": "Fantasmino"
+   }
+  },
+  {
+   "name": "sparkles",
+   "solar": "stars-minimalistic",
+   "category": "symbols",
+   "label": {
+    "en": "Spark",
+    "it": "Scintilla"
+   }
+  },
+  {
+   "name": "fire_square",
+   "solar": "fire-square",
+   "category": "symbols",
+   "label": {
+    "en": "Hot",
+    "it": "Di tendenza"
+   }
+  }
+ ]
+}

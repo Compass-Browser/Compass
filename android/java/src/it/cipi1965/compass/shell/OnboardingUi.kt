@@ -362,6 +362,7 @@ private fun SpaceEditor(
     onDone: () -> Unit,
 ) {
     val name = nameField.text.toString()
+    var choosingGlyph by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
@@ -417,13 +418,34 @@ private fun SpaceEditor(
             IconChoice(stringResource(R.string.compass_space_icon_none), none, accent, { listener.onSetSpaceIcon("", "") }) {
                 SpaceGlyph("", "", name.ifBlank { space.name }, if (none) Color.White else MaterialTheme.colorScheme.onSurface, 17.dp)
             }
-            for (symbol in SpaceSymbols.ALL) {
+            for (symbol in SpaceGlyphSearch.QUICK) {
                 val selected = space.emoji.isEmpty() && space.symbol == symbol.name
-                IconChoice(stringResource(symbol.label), selected, accent, { listener.onSetSpaceIcon("symbol", symbol.name) }) {
+                IconChoice(symbol.label, selected, accent, { listener.onSetSpaceIcon("symbol", symbol.name) }) {
                     Sym(symbol.icon, 15f, if (selected) Color.White else MaterialTheme.colorScheme.onSurface)
                 }
             }
+            // The glyph button: the space's glyph when it isn't a quick one; it opens the picker.
+            val glyph = if (space.emoji.isEmpty()) SpaceSymbols.find(space.symbol) else null
+            val other = glyph?.takeIf { g -> SpaceGlyphSearch.QUICK.none { it.name == g.name } }
+            val glyphsLabel = stringResource(R.string.compass_space_glyph_button)
+            IconChoice(other?.let { "$glyphsLabel, ${it.label}" } ?: glyphsLabel, other != null, accent, { choosingGlyph = true }) {
+                Sym(
+                    other?.icon ?: R.drawable.compass_space_widget,
+                    15f,
+                    if (other != null) Color.White else MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
+        SpaceGlyphPickerSheet(
+            choosingGlyph,
+            selected = if (space.emoji.isEmpty()) space.symbol else "",
+            accent = accent,
+            onPick = {
+                listener.onSetSpaceIcon("symbol", it)
+                choosingGlyph = false
+            },
+            onDismiss = { choosingGlyph = false },
+        )
     }
 }
 

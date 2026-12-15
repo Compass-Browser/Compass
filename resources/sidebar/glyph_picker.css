@@ -1,0 +1,95 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+
+button:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+button:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: -1.5px;
+}
+
+#search {
+  background: rgba(128, 128, 128, 0.15);
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  width: 100%;
+}
+
+#list {
+  height: var(--glyph-picker-height, 228px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+h2 {
+  font-size: 11px;
+  font-weight: 600;
+  margin: 8px 2px 4px;
+  opacity: 0.6;
+}
+
+section:first-child h2 {
+  margin-top: 2px;
+}
+
+.grid {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+}
+
+.glyph {
+  align-items: center;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.glyph compass-icon {
+  --icon-size: 18px;
+  --icon-stroke: 1.8;
+}
+
+/* The chosen glyph, Bold (its filled attribute). */
+.glyph[selected] {
+  background: rgba(128, 128, 128, 0.3);
+  color: var(--accent, currentColor);
+  outline: 1.5px solid var(--accent, currentColor);
+  outline-offset: -1.5px;
+}
+
+#empty {
+  font-size: 12px;
+  opacity: 0.6;
+  padding: 12px 0;
+  text-align: center;
+}
