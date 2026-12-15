@@ -100,10 +100,13 @@ public class EmojiDataTest {
     }
 
     @Test
-    public void spaceSymbolsAreTheDesktops() {
-        assertEquals(28, SpaceSymbols.INSTANCE.getALL().size());
+    public void spaceSymbolsAreTheSharedGlyphs() {
+        // ui/space_glyphs/space_glyphs.json's 304, the first 28 the old symbols under their names.
+        assertEquals(304, SpaceSymbols.INSTANCE.getALL().size());
+        assertEquals("home", SpaceSymbols.INSTANCE.getALL().get(0).getName());
         assertNotNull(SpaceSymbols.INSTANCE.find("home"));
         assertNotNull(SpaceSymbols.INSTANCE.find("celebration"));
+        assertNotNull(SpaceSymbols.INSTANCE.find("star_circle"));
         // A later version's symbol shows the initial.
         assertNull(SpaceSymbols.INSTANCE.find("not-a-symbol"));
     }

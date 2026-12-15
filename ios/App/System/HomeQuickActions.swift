@@ -13,24 +13,26 @@ enum HomeQuickActions {
 
   @MainActor static func update(_ snapshot: Snapshot) {
     var items = [
-      item(String(localized: "New Tab", comment: "Home Screen quick action."), symbol: "plus", link: .newTab(space: nil)),
-      item(String(localized: "New Incognito Tab", comment: "Home Screen quick action."), symbol: "eyeglasses", link: .incognito),
-      item(String(localized: "Search", comment: "Home Screen quick action."), symbol: "magnifyingglass", link: .search),
+      item(String(localized: "New Tab", comment: "Home Screen quick action."), icon: "icon.add", link: .newTab(space: nil)),
+      item(String(localized: "New Incognito Tab", comment: "Home Screen quick action."), icon: "icon.incognito", link: .incognito),
+      item(String(localized: "Search", comment: "Home Screen quick action."), icon: "icon.search", link: .search),
     ]
     for space in snapshot.recentSpaces(3) {
-      let symbol =
-        if case .symbol(let name) = space.icon { name } else { "square.stack" }
-      items.append(item(space.name, symbol: symbol, link: .space(space.id), subtitle: String(localized: "Space", comment: "Home Screen quick action's subtitle under a space's name.")))
+      // A space's glyph, else Solar's spaces icon: shortcut icons take only
+      // the app's own catalog's images (templateImageName).
+      let icon = if case .symbol(let asset) = space.icon { asset } else { "icon.spaces" }
+      items.append(item(space.name, icon: icon, link: .space(space.id), subtitle: String(localized: "Space", comment: "Home Screen quick action's subtitle under a space's name.")))
     }
     UIApplication.shared.shortcutItems = items
   }
 
-  private static func item(_ title: String, symbol: String, link: DeepLink, subtitle: String? = nil)
+  /// `icon`: an image set of the app's asset catalog, a template.
+  private static func item(_ title: String, icon: String, link: DeepLink, subtitle: String? = nil)
     -> UIApplicationShortcutItem
   {
     UIApplicationShortcutItem(
       type: "it.cipi1965.compass.link", localizedTitle: title, localizedSubtitle: subtitle,
-      icon: UIApplicationShortcutIcon(systemImageName: symbol),
+      icon: UIApplicationShortcutIcon(templateImageName: icon),
       userInfo: [linkKey: link.url.absoluteString as NSString])
   }
 

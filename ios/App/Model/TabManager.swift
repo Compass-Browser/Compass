@@ -647,25 +647,25 @@ extension TabManager: WKNavigationDelegate, WKUIDelegate {
       var ours: [UIMenuElement] = []
       if peeks, let link {
         ours.append(
-          UIAction(title: String(localized: "Peek", comment: "Link context menu: look at the link in a card (Peek is a feature name)."), image: UIImage(systemName: "eye")) { [weak self] _ in
+          UIAction(title: String(localized: "Peek", comment: "Link context menu: look at the link in a card (Peek is a feature name)."), image: UIImage.icon("icon.view")) { [weak self] _ in
             self?.peek(link, from: id)
           })
       }
       if acts, let link {
         var actions: [(String, String, LinkAction)] = [
-          (String(localized: "Open in New Tab", comment: "Link context menu."), "plus.square.on.square", .newTab),
-          (String(localized: "Open in Background", comment: "Link context menu: open in a new tab without showing it."), "square.on.square.dashed", .background),
+          (String(localized: "Open in New Tab", comment: "Link context menu."), "icon.duplicate", .newTab),
+          (String(localized: "Open in Background", comment: "Link context menu: open in a new tab without showing it."), "icon.tab-background", .background),
         ]
         if !incognito {
           actions += [
-            (String(localized: "Open in Incognito", comment: "Link context menu."), "eyeglasses", .incognito),
-            (String(localized: "Open in Little Window", comment: "Link context menu: open in a small floating window."), "macwindow", .littleWindow),
-            (String(localized: "Pin", comment: "Link context menu: add the link to the space's Pinned."), "pin", .pin),
+            (String(localized: "Open in Incognito", comment: "Link context menu."), "icon.incognito", .incognito),
+            (String(localized: "Open in Little Window", comment: "Link context menu: open in a small floating window."), "icon.little-window", .littleWindow),
+            (String(localized: "Pin", comment: "Link context menu: add the link to the space's Pinned."), "icon.pin", .pin),
           ]
         }
         for (title, symbol, action) in actions {
           ours.append(
-            UIAction(title: title, image: UIImage(systemName: symbol)) { [weak self] _ in
+            UIAction(title: title, image: UIImage.icon(symbol)) { [weak self] _ in
               self?.onLinkAction?(action, link, id)
             })
         }
@@ -674,7 +674,7 @@ extension TabManager: WKNavigationDelegate, WKUIDelegate {
         ours.append(
           UIAction(
             title: String(localized: "Copy Text from Image", comment: "Image context menu: read the text in the image (on the device) and copy it."),
-            image: UIImage(systemName: "text.viewfinder")
+            image: UIImage.icon("icon.text-scan")
           ) { [weak self, weak webView] _ in
             guard let webView else { return }
             TextFromImage.copyText(in: webView, rect: imageRect) { self?.onMessage?($0, id) }

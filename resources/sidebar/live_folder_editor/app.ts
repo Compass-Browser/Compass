@@ -16,6 +16,7 @@ import {ColorChangeUpdater} from '//resources/cr_components/color_change_listene
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {applyBubbleLook} from '../bubble_look.js';
+import '../compass_icon.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {LiveConfigField, LivePlugin, LivePluginPreview} from '../sidebar.mojom-webui.js';
 

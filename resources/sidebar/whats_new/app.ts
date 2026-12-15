@@ -288,7 +288,7 @@ export class CompassWhatsNewAppElement extends CrLitElement {
     return `feature ${this.tint_(release, index)}${wide}`;
   }
 
-  // A card's icon (glyphs.ts), an <svg>, beside its title.
+  // A card's icon (glyphs.ts), a Solar <compass-icon>, beside its title.
   protected glyph_(item: Item): TemplateResult {
     return glyph(item.glyph);
   }

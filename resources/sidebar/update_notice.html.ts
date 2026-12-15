@@ -14,9 +14,7 @@ ${this.ready ? html`
 <div class="card" role="group" aria-label="${i18n('updateNoticeTitle')}">
   <div class="title-row">
     <span class="badge" aria-hidden="true">
-      <svg viewBox="0 0 16 16">
-        <path class="outline" d="M8 12V4.5M4.75 7.5L8 4.25l3.25 3.25"></path>
-      </svg>
+      <compass-icon name="arrow-up"></compass-icon>
     </span>
     <span class="text">
       <span class="title">${i18n('updateNoticeTitle')}</span>
@@ -24,9 +22,7 @@ ${this.ready ? html`
     </span>
     <button class="close" title="${i18n('close')}"
         aria-label="${i18n('close')}" @click="${this.onCloseClick_}">
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path class="outline" d="M4 4l8 8M12 4l-8 8"></path>
-      </svg>
+      <compass-icon name="close"></compass-icon>
     </button>
   </div>
   <button class="relaunch" @click="${this.onRelaunchClick_}">

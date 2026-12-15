@@ -27,16 +27,12 @@ export function getHtml(this: CompassClaudeChatAppElement) {
   <button class="icon" id="newChat" title="${i18n('claudeChatNewChat')}"
       aria-label="${i18n('claudeChatNewChat')}"
       ?disabled="${!this.hasTurns_()}" @click="${this.onNewChatClick_}">
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 3.5v9M3.5 8h9"></path>
-    </svg>
+    <compass-icon name="add"></compass-icon>
   </button>
   <button class="icon" id="close" title="${i18n('close')}"
       aria-label="${i18n('close')}"
       @click="${this.onCloseClick_}">
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path>
-    </svg>
+    <compass-icon name="close"></compass-icon>
   </button>
 </header>
 
@@ -118,9 +114,7 @@ export function getHtml(this: CompassClaudeChatAppElement) {
           <button class="icon queued-remove" data-index="${index}"
               title="${i18n('remove')}" aria-label="${i18n('remove')}"
               @click="${this.onQueuedRemoveClick_}">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M5 5l6 6M11 5l-6 6"></path>
-            </svg>
+            <compass-icon class="small" name="close"></compass-icon>
           </button>
         </div>`)}
     </div>` : nothing}
@@ -132,24 +126,18 @@ export function getHtml(this: CompassClaudeChatAppElement) {
     ${this.canQueue_() ? html`
       <button class="send" id="queue" title="${i18n('claudeChatQueueTooltip')}"
           aria-label="${i18n('claudeChatQueue')}" @click="${this.onQueueClick_}">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 12.5v-9M4 7.5l4-4 4 4"></path>
-        </svg>
+        <compass-icon name="arrow-up"></compass-icon>
       </button>` : nothing}
     ${this.streaming_ ? html`
       <button class="send" id="stop" title="${i18n('claudeChatStopTooltip')}"
           aria-label="${i18n('claudeChatStop')}"
           @click="${this.onStopClick_}">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="4.5" y="4.5" width="7" height="7" rx="1"></rect>
-        </svg>
+        <compass-icon class="small" name="stop"></compass-icon>
       </button>` : html`
       <button class="send" id="send" title="${i18n('claudeChatSendTooltip')}"
           aria-label="${i18n('claudeChatSend')}"
           ?disabled="${!this.canSend_()}" @click="${this.onSendClick_}">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 12.5v-9M4 7.5l4-4 4 4"></path>
-        </svg>
+        <compass-icon name="arrow-up"></compass-icon>
       </button>`}
   </div>
 </footer>

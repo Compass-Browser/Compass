@@ -70,7 +70,7 @@ struct EaselObjectView: View {
     } else {
       // Not here yet (still syncing).
       Rectangle().fill(.gray.opacity(0.2))
-        .overlay { Image(systemName: "photo").font(.system(size: 20 * zoom)).foregroundStyle(.secondary) }
+        .overlay { Icon("icon.image").font(.system(size: 20 * zoom)).foregroundStyle(.secondary) }
     }
   }
 
@@ -138,7 +138,7 @@ struct EaselObjectView: View {
 
   private var unknown: some View {
     VStack(spacing: 6) {
-      Image(systemName: "questionmark.square.dashed").font(.system(size: 22))
+      Icon("icon.unknown").font(.system(size: 22))
       Text("Made with a newer Compass").font(.system(size: 11)).multilineTextAlignment(.center)
     }
     .foregroundStyle(.secondary)

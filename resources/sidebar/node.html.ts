@@ -30,7 +30,7 @@ ${this.isTab_() ? html`
           ?collapsed="${this.tree!.collapsed}"
           @click="${this.onTreeToggleClick_}"
           @dblclick="${this.onTreeToggleDblclick_}">
-        <svg viewBox="0 0 8 8"><path d="M2.5 1.5L5.5 4L2.5 6.5"></path></svg>
+        <compass-icon name="chevron"></compass-icon>
       </button>` : nothing}
     <img class="favicon" src="${this.getFaviconUrl_(this.node!)}" alt=""
         data-node-id="${this.node!.id}"
@@ -55,12 +55,7 @@ ${this.isTab_() ? html`
       <span class="shared-badge" role="img"
           aria-label="${this.node!.sharedTooltip}"
           title="${this.node!.sharedTooltip}">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="6" cy="5.5" r="2.25"></circle>
-          <path d="M2 13c0-2.2 1.8-3.75 4-3.75S10 10.8 10 13"></path>
-          <circle cx="11.25" cy="6.25" r="1.75"></circle>
-          <path d="M11 9.4c1.8.1 3 1.4 3 3.1"></path>
-        </svg>
+        <compass-icon name="shared"></compass-icon>
       </span>` : nothing}
     ${this.hasAudio_(this.node!) ? html`
       <button class="audio" data-node-id="${this.node!.id}"
@@ -75,7 +70,9 @@ ${this.isTab_() ? html`
         aria-label="${this.getCloseLabel_(this.node!)}"
         title="${this.getCloseTitle_(this.node!)}"
         @click="${this.onCloseClick_}" @dblclick="${this.onCloseDblclick_}"
-        @pointerleave="${this.onClosePointerleave_}">${this.getCloseGlyph_(this.node!)}</button>
+        @pointerleave="${this.onClosePointerleave_}">
+      <compass-icon name="${this.getCloseIcon_(this.node!)}"></compass-icon>
+    </button>
   </div>` : nothing}
 ${this.isSplit_() ? html`
   <div class="split row" draggable="true" data-node-id="${this.node!.id}"
@@ -86,7 +83,7 @@ ${this.isSplit_() ? html`
           ?collapsed="${this.tree!.collapsed}"
           @click="${this.onTreeToggleClick_}"
           @dblclick="${this.onTreeToggleDblclick_}">
-        <svg viewBox="0 0 8 8"><path d="M2.5 1.5L5.5 4L2.5 6.5"></path></svg>
+        <compass-icon name="chevron"></compass-icon>
       </button>` : nothing}
     ${repeat(this.getChildren_(), (pane: Node) => pane.id, (pane: Node) => html`
       <div class="tab pane" role="tab" tabindex="-1"
@@ -126,7 +123,9 @@ ${this.isSplit_() ? html`
             aria-label="${this.getCloseLabel_(pane)}"
             title="${this.getCloseTitle_(pane)}"
             @click="${this.onCloseClick_}" @dblclick="${this.onCloseDblclick_}"
-            @pointerleave="${this.onClosePointerleave_}">${this.getCloseGlyph_(pane)}</button>
+            @pointerleave="${this.onClosePointerleave_}">
+          <compass-icon name="${this.getCloseIcon_(pane)}"></compass-icon>
+        </button>
       </div>`)}
   </div>` : nothing}
 ${this.isTabTree_() ? html`
@@ -150,13 +149,12 @@ ${this.isFolder_() ? html`
       <span class="live-icon" aria-hidden="true"
           ?refreshing="${this.liveState_().refreshing}"
           style="${this.liveIconStyle_()}"></span>` : html`
-      <svg class="folder-icon" viewBox="0 0 16 16" aria-hidden="true"
+      <svg class="folder-icon" viewBox="0 0 24 24" aria-hidden="true"
           ?open="${!this.isCollapsed_()}" ?colored="${!!this.node!.color}"
           style="${this.folderIconStyle_()}">
-        <path class="back"
-            d="M1.5 12.5V4a1 1 0 0 1 1-1h3.4l1.5 1.5h5.6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1z">
-        </path>
+        <path class="back"></path>
         <path class="front"></path>
+        <path class="detail"></path>
       </svg>`}
     ${this.isEditing_(this.node!) ? html`
       <input class="title-input folder-title-input" spellcheck="false"
@@ -170,12 +168,7 @@ ${this.isFolder_() ? html`
       <span class="shared-badge" role="img"
           aria-label="${this.node!.sharedTooltip}"
           title="${this.node!.sharedTooltip}">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="6" cy="5.5" r="2.25"></circle>
-          <path d="M2 13c0-2.2 1.8-3.75 4-3.75S10 10.8 10 13"></path>
-          <circle cx="11.25" cy="6.25" r="1.75"></circle>
-          <path d="M11 9.4c1.8.1 3 1.4 3 3.1"></path>
-        </svg>
+        <compass-icon name="shared"></compass-icon>
       </span>` : nothing}
     ${this.liveState_().error ? html`
       <span class="live-error" role="img" aria-label="${this.liveState_().error}"
@@ -185,7 +178,9 @@ ${this.isFolder_() ? html`
           aria-label="${this.getUnseenLabel_(this.unseenCount_())}">${this.unseenCount_()}</span>`
       : nothing}
     <button class="close" aria-label="${i18n('nodeDeleteFolder')}"
-        @click="${this.onDeleteFolderClick_}">&times;</button>
+        @click="${this.onDeleteFolderClick_}">
+      <compass-icon name="close"></compass-icon>
+    </button>
   </div>
   ${!this.isCollapsed_() ? html`
     <div class="folder-children" role="group">

@@ -81,7 +81,7 @@ final class ClaudeTools {
     /// "Allow for This Chat" is offered: not for a Boost's JavaScript,
     /// which the user sees each time.
     var allowForChat = true
-    var symbol = "doc.badge.plus"
+    var symbol = "icon.document-add"
   }
 
   /// Asks the user (the chat's approval card); without it, nothing is
@@ -304,7 +304,7 @@ final class ClaudeTools {
             comment: "Claude chat: asking to allow a change to a Boost's JavaScript; the argument is its name.")
         let approval = Approval(
           tool: name, title: title, detail: BoostTools.approvalDetail(boost, before: before), allowForChat: false,
-          symbol: "wand.and.stars")
+          symbol: "icon.boost")
         guard await approve?(approval) == true else { return .error(BoostTools.denied) }
         // The Boost may have changed while the user looked: only what was
         // shown is saved.
@@ -324,7 +324,7 @@ final class ClaudeTools {
             localized: "Delete “\(boost.name)” on \(boost.match)",
             comment: "Claude chat: asking to allow deleting a Boost; the arguments are its name and site pattern."),
           detail: boost.js, allowForChat: false,
-          symbol: "trash")
+          symbol: "icon.delete")
         guard await approve?(approval) == true else { return .error(BoostTools.deleteDenied) }
       }
       guard let removed = store.remove(boost.id) else { return .error(BoostList.Failure.notFound(id).description) }

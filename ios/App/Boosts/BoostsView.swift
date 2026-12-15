@@ -37,7 +37,7 @@ struct BoostsView: View {
         Button {
           importing = true
         } label: {
-          Label("Import from Link or File…", systemImage: "square.and.arrow.down")
+          Label("Import from Link or File…", inlineIcon: "icon.import")
         }
         .accessibilityIdentifier("BoostsImport")
       } footer: {
@@ -49,7 +49,7 @@ struct BoostsView: View {
       Button {
         editing = EditorTarget(boost: nil, match: "")
       } label: {
-        Image(systemName: "plus")
+        Icon("icon.add")
       }
       .accessibilityLabel("New Boost")
       .accessibilityIdentifier("BoostsAdd")
@@ -96,8 +96,8 @@ private struct BoostRow: View {
             Text(boost.match)
             if !boost.css.isEmpty { Text("CSS") }
             if !boost.js.isEmpty { Text(boost.jsWorld == .main ? "JS (page)" : "JS") }
-            if boost.author == .claude { Label("AI", systemImage: "sparkles") }
-            if boost.author == .shared { Label("Shared", systemImage: "person.2") }
+            if boost.author == .claude { Label("AI", inlineIcon: "icon.ai") }
+            if boost.author == .shared { Label("Shared", inlineIcon: "icon.people") }
           }
           .font(.caption)
           .foregroundStyle(.secondary)
@@ -119,7 +119,7 @@ private struct BoostRow: View {
       Button {
         BoostSharing.shareLink(boost)
       } label: {
-        Label("Share", systemImage: "square.and.arrow.up")
+        Label("Share", icon: "icon.share")
       }
       .tint(.blue)
     }
@@ -185,10 +185,10 @@ struct BoostEditor: View {
       if let original {
         Section {
           if original.author == .claude {
-            Label("Made by AI", systemImage: "sparkles").foregroundStyle(.secondary)
+            Label("Made by AI", inlineIcon: "icon.ai").foregroundStyle(.secondary)
           }
           if original.author == .shared {
-            Label("Shared", systemImage: "person.2").foregroundStyle(.secondary)
+            Label("Shared", inlineIcon: "icon.people").foregroundStyle(.secondary)
               .accessibilityIdentifier("BoostSharedLabel")
           }
           Button("Delete Boost", role: .destructive) { confirmingDelete = true }
@@ -210,7 +210,7 @@ struct BoostEditor: View {
           Menu {
             BoostShareButtons(boost: BoostStore.shared.find(original.id) ?? original)
           } label: {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label("Share", icon: "icon.share")
           }
           .accessibilityIdentifier("BoostShare")
         }
@@ -282,7 +282,7 @@ struct SiteBoostsView: View {
         Button {
           editing = EditorTarget(boost: nil, match: suggested)
         } label: {
-          Label("New Boost for \(suggested)", systemImage: "plus")
+          Label("New Boost for \(suggested)", inlineIcon: "icon.add")
         }
         .accessibilityIdentifier("BoostsNewForSite")
       } footer: {

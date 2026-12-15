@@ -11,6 +11,7 @@ import {ColorChangeUpdater} from '//resources/cr_components/color_change_listene
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {applyBubbleLook} from '../bubble_look.js';
+import '../compass_icon.js';
 import {getFaviconUrl} from '../favicon.js';
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
 import type {ArchivedEntry, ArchivedTab} from '../sidebar.mojom-webui.js';

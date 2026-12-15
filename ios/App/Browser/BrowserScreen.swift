@@ -390,8 +390,8 @@ struct BrowserScreen: View {
   private func ghostBar(_ node: SidebarNode) -> some View {
     let tab = tab(of: node)
     return HStack(spacing: 2) {
-      BarIcon(symbol: "chevron.backward").opacity(0.3)
-      BarIcon(symbol: "chevron.forward").opacity(0.3)
+      BarIcon(symbol: "icon.chevron-left").opacity(0.3)
+      BarIcon(symbol: "icon.chevron-right").opacity(0.3)
       HStack(spacing: 7) {
         if let tab { SiteIcon(url: tab.url, size: 16) }
         Text(tab.map { host(of: $0.url) } ?? "").font(.system(size: 16, weight: .medium)).lineLimit(1)
@@ -400,8 +400,8 @@ struct BrowserScreen: View {
       .frame(maxWidth: .infinity)
       .frame(height: 44)
       .addressPillBackground()
-      BarIcon(symbol: "plus")
-      BarIcon(symbol: "ellipsis")
+      BarIcon(symbol: "icon.add")
+      BarIcon(symbol: "icon.more")
     }
     .foregroundStyle(.primary)
     .padding(5)
@@ -417,7 +417,7 @@ struct BrowserScreen: View {
 
   private func saveBanner(_ p: PasswordManager.PendingSave) -> some View {
     HStack(spacing: 12) {
-      Image(systemName: "key.fill").foregroundStyle(.secondary)
+      Icon("icon.key").foregroundStyle(.secondary)
       VStack(alignment: .leading, spacing: 2) {
         Text(saveTitle(p)).font(.subheadline.weight(.semibold))
         Text(verbatim: "\(p.username.isEmpty ? String(localized: "No username", comment: "Password save banner: the login has no username.") : p.username) · \(URL(string: p.realm)?.host() ?? p.realm)")
@@ -428,8 +428,9 @@ struct BrowserScreen: View {
         Button("Never for This Site") { app.passwords.neverSave(p) }
         Button("Not Now") { app.passwords.pendingSave = nil }
       } label: {
-        Image(systemName: "ellipsis").padding(6)
+        Icon("icon.more").padding(6)
       }
+      .accessibilityLabel("More")
       Button(p.isUpdate ? "Update" : "Save") { app.passwords.save(p) }
         .buttonStyle(.borderedProminent)
     }
@@ -460,7 +461,7 @@ struct BrowserScreen: View {
             Button(login.username.isEmpty ? login.host : login.username) { app.passwords.fill(login, in: view) }
           }
         } label: {
-          BarIcon(symbol: "key.fill")
+          BarIcon(symbol: "icon.key")
         }
         .accessibilityLabel("Fill password")
         .transition(.scale.combined(with: .opacity))
@@ -498,33 +499,33 @@ struct BrowserScreen: View {
       // a swipe up on the address opens too, unseen (issue #30); Settings
       // can take it away (SidebarButton).
       if app.isWide {
-        Button { app.showingSidebarColumn.toggle() } label: { BarIcon(symbol: "sidebar.left") }
+        Button { app.showingSidebarColumn.toggle() } label: { BarIcon(symbol: "icon.sidebar") }
           .accessibilityLabel(app.showingSidebarColumn ? "Hide sidebar" : "Show sidebar")
           .accessibilityIdentifier("BarSidebar")
       } else if showSidebarButton {
-        Button { app.showSidebar() } label: { BarIcon(symbol: "sidebar.left") }
+        Button { app.showSidebar() } label: { BarIcon(symbol: "icon.sidebar") }
           .accessibilityLabel("Show sidebar")
           .accessibilityIdentifier("BarSidebar")
       }
       // Back and forward together on the left; both always there (dimmed
       // when there's nowhere to go), so nothing shifts.
-      Button { view?.goBack() } label: { BarIcon(symbol: "chevron.backward") }
+      Button { view?.goBack() } label: { BarIcon(symbol: "icon.chevron-left") }
         .disabled(!canBack)
         .opacity(canBack ? 1 : 0.3)
         .accessibilityLabel("Back")
-      Button { view?.goForward() } label: { BarIcon(symbol: "chevron.forward") }
+      Button { view?.goForward() } label: { BarIcon(symbol: "icon.chevron-right") }
         .disabled(!canForward)
         .opacity(canForward ? 1 : 0.3)
         .accessibilityLabel("Forward")
       addressPill
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pillFrame = $0 }
       keyButton
-      Button { app.openCommandBar(newTab: true) } label: { BarIcon(symbol: "plus") }
+      Button { app.openCommandBar(newTab: true) } label: { BarIcon(symbol: "icon.add") }
         .accessibilityLabel("New tab")
         .accessibilityIdentifier("BarNewTab")
         .contextMenu { NewTabMenu() }
       // A tap: the menu. A long press: the share sheet, straight away.
-      BarIcon(symbol: "ellipsis")
+      BarIcon(symbol: "icon.more")
         .scaleEffect(menuBounce ? 1.35 : 1)
         .onGeometryChange(for: CGPoint.self, of: { geo in
           let frame = geo.frame(in: .global)
@@ -658,7 +659,7 @@ struct BrowserScreen: View {
         if let tab = app.shownTab {
           SiteIcon(url: tab.url, size: 16)
         } else {
-          Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .semibold)).opacity(0.5)
+          Icon("icon.search").font(.system(size: 14, weight: .semibold)).opacity(0.5)
         }
         Text(host)
           .font(.system(size: 16, weight: app.shownTab == nil ? .regular : .medium))
@@ -698,7 +699,7 @@ struct BrowserScreen: View {
   private var readerButton: some View {
     let on = app.shownReader != nil
     return Button { app.toggleReader() } label: {
-      Image(systemName: on ? "book.fill" : "book")
+      Icon(on ? "icon.reader.fill" : "icon.reader")
         .font(.system(size: 16, weight: .semibold))
         .foregroundStyle(on ? tint : .primary)
         .frame(width: 40, height: 44)
@@ -728,30 +729,30 @@ struct BrowserScreen: View {
     let url = view?.url ?? app.shownTab.flatMap { URL(string: $0.url) }
     let site = SiteSettings.site(url)
     let desktop = app.siteSettings.value(.desktopSite, site: site)
-    Button("Reload", systemImage: "arrow.clockwise") { DevMode.shared.reload(view) }
+    Button("Reload", icon: "icon.reload") { DevMode.shared.reload(view) }
       .disabled(view == nil)
-    Button("Copy URL", systemImage: "doc.on.doc") {
+    Button("Copy URL", icon: "icon.copy") {
       CopyLink.copy(url)
     }
     if let url {
       ShareLink(item: url, subject: Text(app.shownTab?.displayTitle ?? "")) {
-        Label("Share", systemImage: "square.and.arrow.up")
+        Label("Share", icon: "icon.share")
       }
     }
-    Button("Find on Page", systemImage: "magnifyingglass") { app.findOnPage() }
+    Button("Find on Page", icon: "icon.search") { app.findOnPage() }
       .disabled(view == nil)
     if app.shownReader != nil || app.canShowReader {
-      Button(app.shownReader != nil ? "Hide Reader" : "Show Reader", systemImage: "book") {
+      Button(app.shownReader != nil ? "Hide Reader" : "Show Reader", icon: "icon.reader") {
         app.toggleReader()
       }
     }
     if let state = app.shownTranslation {
       if state.step == .translated || state.step.isBusy {
-        Button(String(localized: "Show Original", comment: "Translate menu: put the page back in its own language."), systemImage: "translate") {
+        Button(String(localized: "Show Original", comment: "Translate menu: put the page back in its own language."), icon: "icon.translate") {
           app.showOriginalShown()
         }
       } else {
-        Button(String(localized: "Translate Page", comment: "Address menu and page menu: translate the page into the user's language."), systemImage: "translate") {
+        Button(String(localized: "Translate Page", comment: "Address menu and page menu: translate the page into the user's language."), icon: "icon.translate") {
           app.translateShown()
         }
       }
@@ -759,7 +760,7 @@ struct BrowserScreen: View {
     if let site {
       Button(
         desktop ? "Request Mobile Site" : "Request Desktop Site",
-        systemImage: desktop ? "iphone" : "desktopcomputer"
+        icon: desktop ? "icon.phone" : "icon.desktop"
       ) {
         app.siteSettings.set(.desktopSite, !desktop, site: site)
       }
@@ -842,7 +843,7 @@ private struct BarIcon: View {
   let symbol: String
 
   var body: some View {
-    Image(systemName: symbol)
+    Icon(symbol)
       .font(.system(size: 18, weight: .semibold))
       .frame(width: 40, height: 44)
       .contentShape(Circle())
@@ -861,10 +862,12 @@ struct DownloadFlight: View {
       let frame = geo.frame(in: .global)
       let start = CGPoint(x: frame.midX, y: frame.midY - 40)
       let at = phase == .landed ? target : start
-      Image(systemName: "arrow.down.circle.fill")
-        .font(.system(size: 64, weight: .semibold))
-        .symbolRenderingMode(.palette)
-        .foregroundStyle(.white, Color.accentColor)
+      // The download icon, white on an accent disc (was a palette symbol).
+      Image(decorative: "icon.download").resizable()
+        .foregroundStyle(.white)
+        .padding(14)
+        .frame(width: 76, height: 76)
+        .background(Color.accentColor, in: Circle())
         .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
         .scaleEffect(phase == .appear ? 0.3 : phase == .landed ? 0.28 : 1)
         .opacity(phase == .appear ? 0 : 1)
@@ -980,7 +983,7 @@ private struct PaneStrip: View {
     .onDrag {
       TabDrag.provider(entry: pane.id, title: pane.displayTitle, opensWindow: true)
     } preview: {
-      Label(pane.displayTitle, systemImage: "globe")
+      Label(pane.displayTitle, inlineIcon: "icon.globe")
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
     }

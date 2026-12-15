@@ -94,11 +94,11 @@ struct WhatsNewTests {
     #expect(counts.items == 2)
   }
 
-  @Test func symbols() {
-    #expect(WhatsNew.symbol(for: "translate") == "translate")
-    #expect(WhatsNew.symbol(for: "music") == "music.note")
-    #expect(WhatsNew.symbol(for: "something-newer") == "sparkle")
-    #expect(WhatsNew.symbol(for: "") == "sparkle")
+  @Test func icons() {
+    #expect(WhatsNew.icon(for: "translate") == "icon.translate")
+    #expect(WhatsNew.icon(for: "music") == "icon.music")
+    #expect(WhatsNew.icon(for: "something-newer") == WhatsNew.defaultIcon)
+    #expect(WhatsNew.icon(for: "") == WhatsNew.defaultIcon)
   }
 
   /// The committed notes file parses, newest first, with every glyph known.
@@ -111,7 +111,7 @@ struct WhatsNewTests {
     #expect(!releases.isEmpty)
     #expect(releases.map(\.version) == releases.map(\.version).sorted(by: >))
     for item in releases.flatMap(\.items) {
-      #expect(item.glyph == "sparkle" || WhatsNew.symbol(for: item.glyph) != "sparkle", "\(item.glyph)")
+      #expect(item.glyph == "sparkle" || WhatsNew.icon(for: item.glyph) != WhatsNew.defaultIcon, "\(item.glyph)")
     }
   }
 }

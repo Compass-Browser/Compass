@@ -12,6 +12,7 @@ import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {knownModels} from '../claude_models.js';
 import {i18n, i18nF} from '../i18n.js';
+import '../compass_icon.js';
 
 import {ClaudeChatBrowserProxy} from './browser_proxy.js';
 import type {AssistantTurn, ContentBlock, MemoryView, ToolView, UserTurn} from './conversation.js';

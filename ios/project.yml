@@ -55,6 +55,11 @@ targets:
       - path: ../third_party/strip_on_share
         type: folder
         buildPhase: resources
+      # Solar's license, for Settings (the icons themselves are in the asset
+      # catalog, docs/design/icons.md): solar/LICENSE.
+      - path: ../third_party/solar
+        type: folder
+        buildPhase: resources
       # Picture-in-picture for calls, shared with the desktop
       # (docs/design/picture-in-picture.md, "Calls").
       - path: ../common/picture_in_picture/call_pip.js
@@ -322,6 +327,9 @@ targets:
     platform: iOS
     sources:
       - path: Share
+      # The space glyphs on the space chips: their own catalog (Solar image
+      # sets "space.<name>", docs/design/ios.md, "Space icons").
+      - path: App/SpaceGlyphs.xcassets
     entitlements:
       path: Share/Share.entitlements
       properties:
@@ -357,6 +365,9 @@ targets:
     sources:
       - path: Widgets
       - path: Shared
+      # The space glyphs: their own catalog (Solar image sets
+      # "space.<name>", docs/design/ios.md, "Space icons").
+      - path: App/SpaceGlyphs.xcassets
     entitlements:
       path: Widgets/Widgets.entitlements
       properties:

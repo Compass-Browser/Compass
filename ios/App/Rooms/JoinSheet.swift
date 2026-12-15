@@ -52,7 +52,7 @@ struct JoinSheet: View {
       Form {
         Section {
           HStack(spacing: 12) {
-            Image(systemName: RoomBadge.symbol(kind)).font(.title2).frame(width: 36)
+            Icon(RoomBadge.symbol(kind)).font(.title2).frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {
               Text(name).font(.headline)
               Text(kindDescription).font(.footnote).foregroundStyle(.secondary)
@@ -90,7 +90,7 @@ struct JoinSheet: View {
             Button {
               Task { await join() }
             } label: {
-              Label(invitation == nil ? "Join" : "Accept", systemImage: "person.crop.circle.badge.checkmark")
+              Label(invitation == nil ? "Join" : "Accept", inlineIcon: "icon.user-check")
             }
             .disabled(working || rooms == nil)
             if let invitation {
@@ -106,7 +106,7 @@ struct JoinSheet: View {
           }
         } else {
           Section {
-            Label("Joined. It's in your sidebar.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            Label("Joined. It's in your sidebar.", inlineIcon: "icon.check-circle").foregroundStyle(.green)
           }
         }
         if let error { Section { Text(error).foregroundStyle(.red) } }
@@ -152,17 +152,17 @@ struct RoomBanners: View {
   var body: some View {
     VStack(spacing: 6) {
       ForEach(rooms.notices) { notice in
-        banner(icon: "person.crop.circle.badge.xmark", text: notice.message) {
+        banner(icon: "icon.user-x", text: notice.message) {
           Button {
             rooms.notices.removeAll { $0.id == notice.id }
           } label: {
-            Image(systemName: "xmark").font(.footnote.weight(.semibold))
+            Icon("icon.close").font(.footnote.weight(.semibold))
           }
           .accessibilityLabel("Dismiss")
         }
       }
       ForEach(rooms.invitations) { invitation in
-        banner(icon: "envelope.badge.person.crop", text: Self.invitedText(invitation)) {
+        banner(icon: "icon.mail", text: Self.invitedText(invitation)) {
           Button("View") { RoomsModel.shared.presentInvitation(invitation) }
             .font(.footnote.weight(.semibold))
         }
@@ -184,7 +184,7 @@ struct RoomBanners: View {
 
   private func banner<Trailing: View>(icon: String, text: String, @ViewBuilder trailing: () -> Trailing) -> some View {
     HStack(spacing: 10) {
-      Image(systemName: icon)
+      Icon(icon)
       Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
       Spacer(minLength: 0)
       trailing()

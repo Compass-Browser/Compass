@@ -38,7 +38,7 @@ IN_PROC_BROWSER_TEST_F(CopyLinkSettingsBrowserTest, LicensesPage) {
       browser(), GURL("chrome://compass-settings/licenses.html")));
   EXPECT_EQ(
       content::EvalJs(contents(), "document.querySelectorAll('pre').length"),
-      3);
+      6);
   const std::string text =
       content::EvalJs(contents(), "document.body.innerText").ExtractString();
   EXPECT_NE(text.find("Mozilla Public License Version 2.0"), std::string::npos);
@@ -46,6 +46,9 @@ IN_PROC_BROWSER_TEST_F(CopyLinkSettingsBrowserTest, LicensesPage) {
   // The space emoji picker's emoji and annotations.
   EXPECT_NE(text.find("UNICODE LICENSE V3"), std::string::npos);
   EXPECT_NE(text.find("Firefox's strip-on-share list"), std::string::npos);
+  // Solar's icons (docs/design/icons.md).
+  EXPECT_NE(text.find("Solar icons, by 480 Design"), std::string::npos);
+  EXPECT_NE(text.find("Attribution 4.0 International"), std::string::npos);
 }
 
 // Settings' About Compass (the settings window's Advanced pane,

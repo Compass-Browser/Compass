@@ -86,7 +86,8 @@ struct SpaceGlyphView: View {
 
   var body: some View {
     switch space.icon {
-    case .symbol(let name): Image(systemName: name).font(.system(size: size, weight: .semibold))
+    case .symbol(let asset):
+      Image(asset).renderingMode(.template).resizable().scaledToFit().frame(width: size * 1.2, height: size * 1.2)
     case .emoji(let emoji): Text(emoji).font(.system(size: size))
     case .initial(let letter): Text(letter).font(.system(size: size, weight: .bold, design: .rounded))
     }
@@ -200,7 +201,7 @@ enum Sample {
       (String(localized: "Maps", comment: "Sample tab title in the widget gallery."), "https://maps.example.com"),
     ].enumerated().map { Entry(id: "\($0.offset)", title: $0.element.0, url: $0.element.1) }
     let space = SpaceInfo(
-      id: "sample", name: String(localized: "Home", comment: "Sample space name in the widget gallery."), icon: .symbol("house.fill"),
+      id: "sample", name: String(localized: "Home", comment: "Sample space name in the widget gallery."), icon: .symbol("space.home"),
       style: SpaceStyle(stops: [0x5E7FD6, 0x8E6FD0], opacity: 0.34, accent: 0x4F7BEA),
       favorites: Array(entries.prefix(4)), pinned: Array(entries.suffix(4)), today: entries.reversed(),
       todayCount: entries.count)

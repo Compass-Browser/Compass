@@ -141,7 +141,7 @@ final class TreeTabsTests: XCTestCase {
     // 7. Closing a tab under the head closes only it (Beta, the last).
     let beta = rows()[3]
     // Its own ×: Gamma, not yet loaded, has the same title.
-    let close = app.buttons.matching(identifier: "xmark").allElementsBoundByIndex
+    let close = app.buttons.matching(identifier: "RowClose").allElementsBoundByIndex
       .first { abs($0.frame.midY - beta.frame.midY) < 5 }
     XCTAssertNotNil(close, "Beta's close button")
     close!.tap()

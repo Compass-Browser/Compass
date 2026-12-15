@@ -500,8 +500,10 @@ look read as a plain copy of System Settings).
     take the accent (`accent-color`).
   - `--color-sys-primary` is the accent inside them, so their own
     primary-colored bits follow.
-- **Icons:** line glyphs on a 24-unit grid at a 1.6 stroke, in the manner of
-  the system's symbols.
+- **Icons:** Solar's Linear icons (`<compass-settings-icon>`,
+  `settings_window/icon.ts`, on `resources/sidebar/compass_icon.ts`; names in
+  ui/solar_icons/webui.json, [icons.md](icons.md)), stroked at the size's
+  `--icon-stroke`; the toolbar's selected pane shows its Bold twin.
 - **Tiles** (2026-11-25, after the panes read as aseptic): a row starts with
   a 28 px rounded square in a topic's color with its glyph in white
   (`.tile[data-color]`, `TileColor` in `panes.ts`: blue, indigo, purple, pink,

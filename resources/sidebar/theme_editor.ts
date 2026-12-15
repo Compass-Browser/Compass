@@ -12,6 +12,8 @@ import {SpaceAppearance} from './sidebar.mojom-webui.js';
 import type {Space, SpaceColor} from './sidebar.mojom-webui.js';
 import {getCss} from './theme_editor.css.js';
 import {getHtml} from './theme_editor.html.js';
+import './compass_icon.js';
+import type {IconName} from './compass_icon.js';
 import {i18n, i18nF} from './i18n.js';
 
 // How far from the pad's center (as a fraction of its half width and half
@@ -144,6 +146,18 @@ export class CompassThemeEditorElement extends CrLitElement {
 
   protected getTranslucency_(): number {
     return this.dragTranslucency_ ?? this.space?.translucency ?? 0;
+  }
+
+  // A mode's icon: a sparkle for the system's, the sun, the moon.
+  protected getModeIcon_(mode: ModeOption): IconName {
+    switch (mode.appearance) {
+      case SpaceAppearance.kLight:
+        return 'appearance-light';
+      case SpaceAppearance.kDark:
+        return 'appearance-dark';
+      default:
+        return 'appearance-auto';
+    }
   }
 
   protected isMode_(mode: ModeOption): boolean {

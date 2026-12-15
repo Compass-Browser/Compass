@@ -59,8 +59,8 @@ struct CommandBar: View {
               Row(title: Self.short(text), subtitle: looksLikeURL
                     ? String(localized: "Open address", comment: "Command bar row subtitle: go to the typed address.")
                     : String(localized: "Search \(SearchEngine.current.name)", comment: "Command bar row subtitle: search with the search engine, e.g. Search Google."),
-                  trailing: found.named.isEmpty ? "return" : "arrow.right", action: { go(text) }) {
-                Image(systemName: looksLikeURL ? "globe" : "magnifyingglass")
+                  trailing: found.named.isEmpty ? "icon.return" : "icon.arrow-right", action: { go(text) }) {
+                Icon(looksLikeURL ? "icon.globe" : "icon.search")
                   .font(.system(size: 15, weight: .semibold))
                   .foregroundStyle(.white)
                   .frame(width: 32, height: 32)
@@ -72,12 +72,12 @@ struct CommandBar: View {
           // As Safari: the typed text, found on the shown page.
           if replacing != nil, !text.isEmpty, text != replacing?.url {
             CardSection(String(localized: "On this page", comment: "Command bar section: find the typed text on the shown page.")) {
-              Row(title: String(localized: "Find “\(text)”", comment: "Command bar row: find the typed text on the page."), subtitle: Self.short(replacing?.url ?? ""), trailing: "arrow.right",
+              Row(title: String(localized: "Find “\(text)”", comment: "Command bar row: find the typed text on the page."), subtitle: Self.short(replacing?.url ?? ""), trailing: "icon.arrow-right",
                   action: {
                     dismiss()
                     app.findOnPage(text)
                   }) {
-                Image(systemName: "doc.text.magnifyingglass")
+                Icon("icon.find")
                   .font(.system(size: 15, weight: .semibold))
                   .frame(width: 32, height: 32)
                   .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
@@ -88,7 +88,7 @@ struct CommandBar: View {
           if !matches.isEmpty {
             CardSection(text.isEmpty ? String(localized: "Today", comment: "Command bar section: the space's Today tabs.") : String(localized: "Switch to tab", comment: "Command bar section: open tabs matching the text.")) {
               ForEach(matches) { node in
-                Row(title: node.displayTitle, subtitle: spaceName(node), trailing: "arrow.right",
+                Row(title: node.displayTitle, subtitle: spaceName(node), trailing: "icon.arrow-right",
                     action: { app.show(node); dismiss() }) { SiteTile(url: node.url) }
               }
             }
@@ -171,7 +171,7 @@ struct CommandBar: View {
       .padding(.leading, 4)
       HStack(spacing: 12) {
         HStack(spacing: 8) {
-          Image(systemName: "magnifyingglass")
+          Icon("icon.search")
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(.secondary)
           TextField("Search or enter address", text: $text)
@@ -195,7 +195,7 @@ struct CommandBar: View {
             }
           if !text.isEmpty {
             Button { text = "" } label: {
-              Image(systemName: "xmark.circle.fill")
+              Icon("icon.close-circle")
                 .font(.system(size: 16))
                 .foregroundStyle(.tertiary)
             }
@@ -243,8 +243,8 @@ struct CommandBar: View {
   /// "Ask Claude", and "About this page" when a page is shown.
   private var askCard: some View {
     Card {
-      Row(title: ClaudeSettings.shared.provider.askTitle, subtitle: Self.short(text), trailing: "return", action: ask) {
-        Image(systemName: "sparkles")
+      Row(title: ClaudeSettings.shared.provider.askTitle, subtitle: Self.short(text), trailing: "icon.return", action: ask) {
+        Icon("icon.ai")
           .font(.system(size: 15, weight: .semibold))
           .foregroundStyle(.white)
           .frame(width: 32, height: 32)
@@ -270,14 +270,14 @@ struct CommandBar: View {
     Card {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 8) {
-          Image(systemName: "sparkles").foregroundStyle(.orange)
-            .symbolEffect(.pulse, isActive: asker.state == .asking)
+          Icon("icon.ai").foregroundStyle(.orange)
+            .iconPulse(isActive: asker.state == .asking)
           Text(asker.question).font(.subheadline.weight(.semibold)).lineLimit(2)
         }
         switch asker.state {
         case .failed(let message):
           if !asker.answer.isEmpty { answerText }
-          Label(message, systemImage: "exclamationmark.triangle.fill")
+          Label(message, inlineIcon: "icon.warning")
             .font(.footnote)
             .foregroundStyle(.red)
         case .asking where asker.answer.isEmpty:
@@ -289,7 +289,7 @@ struct CommandBar: View {
           Button {
             continueInChat()
           } label: {
-            Label("Continue in Chat", systemImage: "bubble.left.and.text.bubble.right")
+            Label("Continue in Chat", inlineIcon: "icon.chat")
               .font(.subheadline.weight(.medium))
           }
           .buttonStyle(.borderless)
@@ -346,9 +346,9 @@ struct CommandBar: View {
   }
 
   private func commandRow(_ command: Command, returnRuns: Bool) -> some View {
-    Row(title: command.title, subtitle: command.subtitle, trailing: returnRuns ? "return" : nil,
+    Row(title: command.title, subtitle: command.subtitle, trailing: returnRuns ? "icon.return" : nil,
         action: command.run) {
-      Image(systemName: command.symbol).menuIcon(command.color)
+      Icon(command.symbol).menuIcon(command.color)
     }
     .accessibilityIdentifier("CommandBarCommand")
   }
@@ -362,33 +362,33 @@ struct CommandBar: View {
     if tab != nil {
       list.append(Command(title: String(localized: "Find on Page", comment: "Command bar command."),
                           subtitle: String(localized: "Search the shown page", comment: "Command bar subtitle of the command Find on Page."),
-                          symbol: "doc.text.magnifyingglass", color: .blue) {
+                          symbol: "icon.find", color: .blue) {
         dismiss()
         app.findOnPage()
       })
     }
     if view != nil {
       list.append(Command(title: String(localized: "Reload", comment: "Command bar command."),
-                          subtitle: String(localized: "Load the page again", comment: "Command bar subtitle of the command Reload."), symbol: "arrow.clockwise", color: .gray) {
+                          subtitle: String(localized: "Load the page again", comment: "Command bar subtitle of the command Reload."), symbol: "icon.reload", color: .gray) {
         DevMode.shared.reload(view)
         dismiss()
       })
     }
     if let page {
-      list.append(Command(title: String(localized: "Copy Link", comment: "Command bar command."), subtitle: Self.short(page.absoluteString), symbol: "link", color: .blue) {
+      list.append(Command(title: String(localized: "Copy Link", comment: "Command bar command."), subtitle: Self.short(page.absoluteString), symbol: "icon.link", color: .blue) {
         CopyLink.copy(page)
         dismiss()
       })
     }
     if app.shownReader != nil {
       list.append(Command(title: String(localized: "Leave Reader", comment: "Command bar command."),
-                          subtitle: String(localized: "Back to the page", comment: "Command bar subtitle of the command Leave Reader."), symbol: "book", color: .brown) {
+                          subtitle: String(localized: "Back to the page", comment: "Command bar subtitle of the command Leave Reader."), symbol: "icon.reader", color: .brown) {
         app.toggleReader()
         dismiss()
       })
     } else if app.canShowReader {
       list.append(Command(title: String(localized: "Reader", comment: "Command bar command."),
-                          subtitle: String(localized: "Read the article, without the rest", comment: "Command bar subtitle of the command Reader."), symbol: "book",
+                          subtitle: String(localized: "Read the article, without the rest", comment: "Command bar subtitle of the command Reader."), symbol: "icon.reader",
                           color: .brown) {
         app.toggleReader()
         dismiss()
@@ -400,7 +400,7 @@ struct CommandBar: View {
       tab.section == .today || tab.section == .pinned, tab.parent?.isSplit != true {
       let pinned = tab.section == .pinned
       list.append(Command(title: pinned ? String(localized: "Unpin Tab", comment: "Command bar command.") : String(localized: "Pin Tab", comment: "Command bar command."), subtitle: tab.displayTitle,
-                          symbol: pinned ? "pin.slash" : "pin", color: .orange) {
+                          symbol: pinned ? "icon.unpin" : "icon.pin", color: .orange) {
         withAnimation(SidebarStyle.motion) {
           if pinned {
             _ = app.store.move(tab, to: space.today, at: space.today.children.count)
@@ -415,7 +415,7 @@ struct CommandBar: View {
       let on = DevMode.shared.isOn(page)
       list.append(Command(title: on ? String(localized: "Leave Development Mode", comment: "Command bar command.")
                             : String(localized: "Development Mode for This Site", comment: "Command bar command."),
-                          subtitle: page?.host() ?? "", symbol: "chevron.left.forwardslash.chevron.right",
+                          subtitle: page?.host() ?? "", symbol: "icon.code",
                           color: .gray) {
         DevMode.shared.toggle(page)
         dismiss()
@@ -423,7 +423,7 @@ struct CommandBar: View {
     }
     if let space = app.selectedSpace, app.tidier.canTidy(space) {
       list.append(Command(title: String(localized: "Tidy Today", comment: "Command bar command."),
-                          subtitle: String(localized: "Group Today's entries into folders", comment: "Command bar subtitle of the command Tidy Today."), symbol: "sparkles",
+                          subtitle: String(localized: "Group Today's entries into folders", comment: "Command bar subtitle of the command Tidy Today."), symbol: "icon.ai",
                           color: .orange) {
         app.tidyToday(space)
         dismiss()
@@ -432,11 +432,11 @@ struct CommandBar: View {
     if !app.isIncognito {
       list.append(Command(title: ClaudeSettings.shared.provider.chatTitle,
                           subtitle: String(localized: "Open the chat", comment: "Command bar subtitle of Chat with Claude."),
-                          symbol: "bubble.left.and.text.bubble.right", color: .orange) {
+                          symbol: "icon.chat", color: .orange) {
         present { app.showingClaude = true }
       })
       list.append(Command(title: String(localized: "New Incognito Tab", comment: "Command bar command."),
-                          subtitle: String(localized: "Nothing is remembered", comment: "Command bar subtitle of the command New Incognito Tab."), symbol: "eyeglasses",
+                          subtitle: String(localized: "Nothing is remembered", comment: "Command bar subtitle of the command New Incognito Tab."), symbol: "icon.incognito",
                           color: .indigo) {
         present { app.openIncognitoTab() }
       })
@@ -444,18 +444,18 @@ struct CommandBar: View {
     if app.services.closed.canUndo {
       list.append(Command(title: String(localized: "Reopen Closed Tab", comment: "Command bar command."),
                           subtitle: String(localized: "Undo the last close", comment: "Command bar subtitle of the command Reopen Closed Tab."),
-                          symbol: "arrow.uturn.backward", color: .blue) {
+                          symbol: "icon.undo", color: .blue) {
         app.undoClose()
         dismiss()
       })
     }
     list.append(Command(title: String(localized: "Downloads", comment: "Command bar command."),
-                          subtitle: String(localized: "Files saved from pages", comment: "Command bar subtitle of the command Downloads."), symbol: "arrow.down.circle",
+                          subtitle: String(localized: "Files saved from pages", comment: "Command bar subtitle of the command Downloads."), symbol: "icon.download",
                         color: .blue) {
       present { app.showingDownloads = true }
     })
     list.append(Command(title: String(localized: "Settings", comment: "Command bar command."),
-                          subtitle: String(localized: "Sync, passwords, search engine", comment: "Command bar subtitle of the command Settings."), symbol: "gearshape.fill",
+                          subtitle: String(localized: "Sync, passwords, search engine", comment: "Command bar subtitle of the command Settings."), symbol: "icon.settings",
                         color: .gray) {
       present { app.showingSettings = true }
     })
@@ -554,7 +554,7 @@ struct CommandBarPull: View {
         .padding(.leading, 4)
         HStack(spacing: 12) {
           HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
+            Icon("icon.search")
               .font(.system(size: 16, weight: .semibold))
               .foregroundStyle(.secondary)
             Text("Search or enter address")

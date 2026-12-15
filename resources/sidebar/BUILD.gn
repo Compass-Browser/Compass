@@ -71,6 +71,8 @@ build_webui("build") {
     "find_bar/app.html.ts",
     "find_bar/app.ts",
     "find_bar/browser_proxy.ts",
+    "glyph_picker.html.ts",
+    "glyph_picker.ts",
     "node.html.ts",
     "node.ts",
     "now_playing.html.ts",
@@ -107,9 +109,12 @@ build_webui("build") {
     "settings_window/spaces_pane.ts",
     "share/app.ts",
     "share/browser_proxy.ts",
+    "compass_icon.ts",
+    "solar_icons.ts",
     "space_editor/app.html.ts",
     "space_editor/app.ts",
     "space_editor/browser_proxy.ts",
+    "space_glyphs.ts",
     "space_icons.ts",
     "space_options.ts",
     "speaker_icon.ts",
@@ -151,6 +156,7 @@ build_webui("build") {
     "command_bar/app.css",
     "emoji_picker.css",
     "find_bar/app.css",
+    "glyph_picker.css",
     "now_playing.css",
     "page_look/cr_button.css",
     "page_look/cr_icon_button.css",
@@ -250,6 +256,7 @@ action("licenses_page") {
     "//compass/third_party/unicode_emoji/LICENSE",
     "//compass/website/fonts/Geist-OFL.txt",
     "//compass/website/fonts/InstrumentSerif-OFL.txt",
+    "//compass/third_party/solar/LICENSE",
   ]
   outputs = [ "$target_gen_dir/licenses/licenses.html" ]
   _source = "https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/antitracking/StripOnShareLists"
@@ -270,6 +277,9 @@ action("licenses_page") {
             root_build_dir),
     "Instrument Serif|The What's new page's headings.|https://github.com/Instrument/instrument-serif|SIL Open Font License 1.1|" + rebase_path(
             inputs[4],
+            root_build_dir),
+    "Solar icons, by 480 Design|Compass's icons, converted to each platform's format and recolored.|https://www.figma.com/community/file/1166831539721848736|Creative Commons Attribution 4.0 International|" + rebase_path(
+            inputs[5],
             root_build_dir),
   ]
 }

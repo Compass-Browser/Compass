@@ -8,6 +8,7 @@ import {SidebarBrowserProxy} from './browser_proxy.js';
 import {UpdateNoticeAction} from './sidebar.mojom-webui.js';
 import {getCss} from './update_notice.css.js';
 import {getHtml} from './update_notice.html.js';
+import './compass_icon.js';
 
 // The "update ready" card at the bottom of the sidebar, above the now
 // playing widgets and drawn like them (docs/design/sidebar.md, "Update

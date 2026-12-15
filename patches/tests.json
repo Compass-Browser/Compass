@@ -1253,8 +1253,12 @@
   "patches/components-unified_consent-unified_consent_service.cc.patch": {
     "gap": "Add a test (e.g. PrivacyDefaultsBrowserTest or a UnifiedConsentService unit test) that turning on history sync leaves kUrlKeyedAnonymizedDataCollectionEnabled off."
   },
+  "patches/components-vector_icons-aggregate_vector_icons.py.patch": {
+    "manual": "Menus, page info and the sidebar header show Solar's Linear icons (thin rounded strokes): the app menu's New Tab, History, Downloads, Settings; page info's lock and permissions; the header's back, forward and reload (docs/design/icons.md)."
+  },
   "patches/components-vector_icons-chromium-product.icon.patch": "build",
   "patches/components-vector_icons-chromium-product_refresh.icon.patch": "build",
+  "patches/components-vector_icons-vector_icons.gni.patch": "build",
   "patches/components-viz-service-display-ca_layer_overlay.cc.patch": {
     "gap": "Add a compass_unittests test feeding CALayerOverlayProcessor a kVideoHole quad (root and nested pass) and expecting an external_layer_id candidate / underlay."
   },
@@ -1430,6 +1434,9 @@
   "patches/ui-accelerated_widget_mac-ca_renderer_layer_tree.h.patch": "build",
   "patches/ui-accelerated_widget_mac-ca_renderer_layer_tree.mm.patch": {
     "manual": "Play a WebKit-player video on macOS, also inside a CSS effect, and check the picture shows instead of a black hole."
+  },
+  "patches/ui-gfx-paint_vector_icon.cc.patch": {
+    "manual": "A stroked icon's corners are round, not pointed: the back arrow's tip in the sidebar header (docs/design/icons.md)."
   },
   "patches/ui-gl-ca_renderer_layer_params.h.patch": "build",
   "patches/ui-menus-cocoa-menu_controller.mm.patch": {

@@ -17,7 +17,7 @@ struct DevModeBar: View {
 
   var body: some View {
     HStack(spacing: 8) {
-      Image(systemName: "chevron.left.forwardslash.chevron.right")
+      Icon("icon.code")
         .font(.caption2.weight(.semibold))
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
@@ -38,7 +38,7 @@ struct DevModeBar: View {
           copied = false
         }
       } label: {
-        Image(systemName: copied ? "checkmark" : "doc.on.doc")
+        Icon(copied ? "icon.check" : "icon.copy")
           .font(.footnote)
           .frame(width: 32, height: Self.height)
           .contentShape(Rectangle())

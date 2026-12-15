@@ -52,7 +52,8 @@ std::optional<SpaceIcon> SpaceIcon::Emoji(std::string_view emoji) {
 std::optional<SpaceIcon> SpaceIcon::Symbol(std::string_view name) {
   if (name.empty() || name.size() > kMaxSymbolBytes ||
       !std::ranges::all_of(name, [](char c) {
-        return base::IsAsciiLower(c) || base::IsAsciiDigit(c) || c == '-';
+        return base::IsAsciiLower(c) || base::IsAsciiDigit(c) || c == '-' ||
+               c == '_';
       })) {
     return std::nullopt;
   }

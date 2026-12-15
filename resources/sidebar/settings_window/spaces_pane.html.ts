@@ -7,7 +7,7 @@ import {html, nothing, repeat} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nF} from '../i18n.js';
 
 import type {Space} from '../sidebar.mojom-webui.js';
-import type {SpaceSymbol} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
 import type {ArchiveDelay} from '../space_options.js';
 
 import type {CompassSettingsSpacesPaneElement, SpaceGroup} from './spaces_pane.js';
@@ -42,9 +42,8 @@ ${repeat(this.getGroups_(), (group: SpaceGroup) => group.profileId,
           <span class="space-swatch" style="${this.getSpaceStyle_(space)}"
               aria-hidden="true">
             ${this.getSpaceSymbol_(space) ? html`
-              <svg viewBox="${this.getSymbolViewBox_()}">
-                <path d="${this.getSpaceSymbol_(space)!.path}"></path>
-              </svg>` : html`<span>${this.getSpaceIconText_(space)}</span>`}
+              <compass-icon name="${this.getSpaceSymbol_(space)!.icon}">
+              </compass-icon>` : html`<span>${this.getSpaceIconText_(space)}</span>`}
           </span>
           <span class="row-text">
             <input class="field space-name" type="text"
@@ -93,19 +92,31 @@ ${repeat(this.getGroups_(), (group: SpaceGroup) => group.profileId,
                     @click="${this.onSymbolClick_}">
                   ${this.getSpaceInitial_(space)}
                 </button>
-                ${this.spaceSymbols_.map((symbol: SpaceSymbol) => html`
+                ${this.quickGlyphs_.map((glyph: SpaceGlyph) => html`
                   <button class="icon-choice" role="radio"
-                      data-space-id="${space.id}" data-symbol="${symbol.name}"
-                      title="${symbol.label}" aria-label="${symbol.label}"
-                      aria-checked="${this.isIcon_(space, symbol.name)}"
-                      ?selected="${this.isIcon_(space, symbol.name)}"
+                      data-space-id="${space.id}" data-symbol="${glyph.name}"
+                      title="${this.getGlyphLabel_(glyph)}"
+                      aria-label="${this.getGlyphLabel_(glyph)}"
+                      aria-checked="${this.isIcon_(space, glyph.name)}"
+                      ?selected="${this.isIcon_(space, glyph.name)}"
                       ?disabled="${space.viewOnly}"
                       @click="${this.onSymbolClick_}">
-                    <svg viewBox="${this.getSymbolViewBox_()}"
-                        aria-hidden="true">
-                      <path d="${symbol.path}"></path>
-                    </svg>
+                    <compass-icon name="${glyph.icon}"
+                        ?filled="${this.isIcon_(space, glyph.name)}">
+                    </compass-icon>
                   </button>`)}
+                <button class="icon-choice glyph-choice"
+                    title="${this.getOtherGlyph_(space) ?
+                        this.getGlyphLabel_(this.getOtherGlyph_(space)!) :
+                        i18n('glyphPickerMore')}"
+                    aria-label="${i18n('glyphPickerMore')}"
+                    aria-expanded="${this.isGlyphOpen_(space)}"
+                    ?selected="${!!this.getOtherGlyph_(space)}"
+                    ?disabled="${space.viewOnly}"
+                    @click="${this.onGlyphButtonClick_}">
+                  <compass-icon name="${this.getOtherGlyph_(space)?.icon ?? 'add'}"
+                      ?filled="${!!this.getOtherGlyph_(space)}"></compass-icon>
+                </button>
                 <button class="icon-choice emoji-choice"
                     title="${i18n('spacesPaneEmoji')}"
                     aria-label="${i18n('spacesPaneEmoji')}"
@@ -114,14 +125,7 @@ ${repeat(this.getGroups_(), (group: SpaceGroup) => group.profileId,
                     ?disabled="${space.viewOnly}"
                     @click="${this.onEmojiButtonClick_}">
                   ${space.icon?.emoji ?? html`
-                    <svg class="emoji-add" viewBox="0 0 16 16"
-                        aria-hidden="true">
-                      <circle cx="8" cy="8" r="6.25"></circle>
-                      <path d="M5.6 9.6c.6.9 1.4 1.3 2.4 1.3s1.8-.4 2.4-1.3">
-                      </path>
-                      <circle class="eye" cx="6" cy="6.6" r=".9"></circle>
-                      <circle class="eye" cx="10" cy="6.6" r=".9"></circle>
-                    </svg>`}
+                    <compass-icon class="emoji-add" name="emoji"></compass-icon>`}
                 </button>
               </div>
             </div>
@@ -130,8 +134,16 @@ ${repeat(this.getGroups_(), (group: SpaceGroup) => group.profileId,
                 <compass-emoji-picker data-space-id="${space.id}"
                     .selected="${space.icon?.emoji ?? ''}"
                     @emoji-pick="${this.onEmojiPick_}"
-                    @keydown="${this.onEmojiKeydown_}">
+                    @keydown="${this.onPickerKeydown_}">
                 </compass-emoji-picker>
+              </div>` : nothing}
+            ${this.isGlyphOpen_(space) ? html`
+              <div class="row space-emoji-row">
+                <compass-glyph-picker data-space-id="${space.id}"
+                    .selected="${space.icon?.symbol ?? ''}"
+                    @glyph-pick="${this.onGlyphPick_}"
+                    @keydown="${this.onPickerKeydown_}">
+                </compass-glyph-picker>
               </div>` : nothing}
             <div class="row control-row space-detail-row">
               <span class="row-text"><span class="row-label">${i18n('spacesPaneTheme')}</span></span>

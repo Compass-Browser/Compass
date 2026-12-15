@@ -46,7 +46,7 @@
   --raised: #fff;
   --control-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12),
       0 1px 2px rgba(0, 0, 0, 0.07);
-  --chevrons: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="12" fill="none" stroke="%23888" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.5 4 2l2.5 2.5M1.5 7.5 4 10l2.5-2.5"/></svg>');
+  /* --chevrons, the popup buttons' Solar icon, is set by icon.ts. */
 
   --radius-group: 12px;
   --radius-control: 7px;
@@ -607,7 +607,7 @@ compass-settings-icon {
 /* (After the fields' rule, which this outweighs only by coming later.) */
 #sections .compass-page select:not([multiple]) {
   appearance: none;
-  background: var(--raised) var(--chevrons) no-repeat right 9px center;
+  background: var(--raised) var(--chevrons) no-repeat right 7px center;
   box-shadow: var(--control-shadow);
   padding-inline-end: 26px;
 }
@@ -708,7 +708,7 @@ input.switch:disabled {
 /* A popup menu button, with the system's up and down chevrons. */
 select.popup {
   appearance: none;
-  background: var(--raised) var(--chevrons) no-repeat right 9px center;
+  background: var(--raised) var(--chevrons) no-repeat right 7px center;
   border: none;
   border-radius: var(--radius-control);
   box-shadow: var(--control-shadow);
@@ -1103,10 +1103,9 @@ textarea.field {
   width: 30px;
 }
 
-.space-swatch svg {
-  fill: currentColor;
-  height: 17px;
-  width: 17px;
+.space-swatch compass-icon {
+  --icon-size: 17px;
+  --icon-stroke: 1.9;
 }
 
 button.pill.move {
@@ -1155,12 +1154,16 @@ button.pill.move {
   background: var(--press);
 }
 
-.space-icons .icon-choice[selected],
+.space-icons .icon-choice[selected] {
+  background: var(--accent-soft);
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
+}
 
-.space-icons .icon-choice svg {
-  fill: currentColor;
-  height: 16px;
-  width: 16px;
+/* The chosen symbol's icon is Bold (spaces_pane.html.ts). */
+.space-icons .icon-choice compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 2;
 }
 
 .space-icons .emoji-choice {
@@ -1169,24 +1172,15 @@ button.pill.move {
   line-height: 1;
 }
 
-.space-icons .emoji-choice svg.emoji-add {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.3;
-}
-
-.space-icons .emoji-choice svg.emoji-add .eye {
-  fill: currentColor;
-  stroke: none;
-}
 
 .space-emoji-row {
   justify-content: center;
 }
 
-.space-emoji-row compass-emoji-picker {
+.space-emoji-row compass-emoji-picker,
+.space-emoji-row compass-glyph-picker {
   --emoji-picker-height: 220px;
+  --glyph-picker-height: 240px;
   flex: 1;
   max-width: 420px;
 }

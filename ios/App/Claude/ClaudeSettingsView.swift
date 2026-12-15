@@ -105,7 +105,7 @@ struct ClaudeSettingsView: View {
         }
         .disabled((!settings.hasKey && settings.provider != .compatible) || testing || settings.endpoint == nil)
         if let testResult {
-          Label(testResult, systemImage: testOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+          Label(testResult, inlineIcon: testOK ? "icon.check-circle" : "icon.warning")
             .foregroundStyle(testOK ? .green : .red)
             .font(.callout)
         }
@@ -414,7 +414,7 @@ struct ClaudeFeatureRow: View {
       .accessibilityIdentifier(identifier + "Model")
     }
     if !ready {
-      Label(notReady, systemImage: "info.circle")
+      Label(notReady, inlineIcon: "icon.info")
         .font(.caption)
         .foregroundStyle(.secondary)
     }

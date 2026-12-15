@@ -21,14 +21,14 @@ struct SplitLayoutMenu: View {
       )) {
         Label(
           String(localized: "Side by Side", comment: "Split layout menu: the panes in a row."),
-          systemImage: "rectangle.split.2x1"
+          icon: "icon.split"
         ).tag(SplitLayout.sideBySide)
         Label(
           String(localized: "Stacked", comment: "Split layout menu: the panes one above the other."),
-          systemImage: "rectangle.split.1x2"
+          icon: "icon.split-rows"
         ).tag(SplitLayout.stacked)
         if split.children.filter(\.isPhoneVisible).count >= 3 {
-          Label(String(localized: "Grid"), systemImage: "rectangle.split.2x2").tag(SplitLayout.grid)
+          Label(String(localized: "Grid"), icon: "icon.split-grid").tag(SplitLayout.grid)
         }
       } label: {
         EmptyView()
@@ -37,7 +37,7 @@ struct SplitLayoutMenu: View {
     } label: {
       Label(
         String(localized: "Layout", comment: "Menu of a split: how its panes are laid out (side by side, stacked, grid)."),
-        systemImage: "rectangle.3.group")
+        icon: "icon.split-layout")
     }
   }
 }

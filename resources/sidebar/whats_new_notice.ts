@@ -8,6 +8,7 @@ import {SidebarBrowserProxy} from './browser_proxy.js';
 import {WhatsNewNoticeAction} from './sidebar.mojom-webui.js';
 import {getCss} from './update_notice.css.js';
 import {getHtml} from './whats_new_notice.html.js';
+import './compass_icon.js';
 
 // The "Compass updated" card, where the "update ready" one goes and drawn
 // like it (docs/design/whats-new.md): after an update, the newest release's

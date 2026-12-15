@@ -169,7 +169,7 @@ struct ArchiveAfterPicker: View {
           HStack {
             Text(choice.name).foregroundStyle(.primary)
             Spacer()
-            if current == choice { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
+            if current == choice { Icon("icon.check").foregroundStyle(Color.accentColor) }
           }
         }
       }

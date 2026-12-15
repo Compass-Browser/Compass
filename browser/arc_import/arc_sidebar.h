@@ -139,7 +139,7 @@ void AddArchive(std::vector<ArchivedItem> archive, std::vector<Space>& spaces);
 // unsaturated one.
 SpaceColor ArcSpaceColor(double red, double green, double blue);
 
-// The Compass symbol (resources/sidebar/space_icons.ts) for one of Arc's
+// The Compass glyph (ui/space_glyphs/space_glyphs.json) for one of Arc's
 // space symbols, or nullopt if there's none like it.
 std::optional<std::string_view> ArcSymbolToCompass(std::string_view arc_name);
 

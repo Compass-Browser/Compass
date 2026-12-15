@@ -18,7 +18,7 @@ struct IncognitoLockView: View {
     ZStack {
       Rectangle().fill(.black).ignoresSafeArea()
       VStack(spacing: 14) {
-        Image(systemName: "eyeglasses").font(.system(size: 44, weight: .semibold))
+        Icon("icon.incognito").font(.system(size: 44, weight: .semibold))
         if locked {
           Text("Incognito is locked").font(.headline)
           Button("Unlock") { unlock() }

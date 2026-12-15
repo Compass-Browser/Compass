@@ -69,7 +69,7 @@ struct ContainerTests {
     let container = SharedContainer(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
     #expect(container.readSnapshot() == nil)
     let space = SpaceInfo(
-      id: "s", name: "Work", icon: .symbol("briefcase.fill"), style: SpaceStyle(stops: [0x112233], opacity: 0.3),
+      id: "s", name: "Work", icon: .symbol("space.work"), style: SpaceStyle(stops: [0x112233], opacity: 0.3),
       favorites: [Entry(id: "f", title: "", url: "https://www.example.com/")],
       folders: [Folder(id: "a", name: "A", children: [Folder(id: "b", name: "B")])])
     let snapshot = Snapshot(written: Date(timeIntervalSince1970: 1), spaces: [space], recentSpaceIDs: ["s"])

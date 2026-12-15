@@ -32,7 +32,7 @@ struct EaselScreen: View {
   /// A board another device made that hasn't synced yet, or one deleted.
   private var missing: some View {
     ContentUnavailableView {
-      Label("Easel Not Here", systemImage: "rectangle.on.rectangle.angled")
+      Label("Easel Not Here", unavailableIcon: "icon.easel")
     } description: {
       Text("This Easel isn't on this iPhone. It shows once it syncs, unless it was deleted.")
     } actions: {
@@ -62,14 +62,14 @@ struct EaselList: View {
         Button {
           newEasel()
         } label: {
-          Label("New Easel", systemImage: "plus")
+          Label("New Easel", inlineIcon: "icon.add")
         }
       }
       Section {
         ForEach(boards, id: \.uuid) { board in
           Button { app.openEasel(board, in: tab) } label: {
             HStack(spacing: 12) {
-              Image(systemName: "rectangle.on.rectangle.angled")
+              Icon("icon.easel")
                 .font(.system(size: 18))
                 .foregroundStyle(.tint)
                 .frame(width: 28)
@@ -87,7 +87,7 @@ struct EaselList: View {
             Button("Delete", role: .destructive) { deleting = board }
           }
           .contextMenu {
-            Button("Delete", systemImage: "trash", role: .destructive) { deleting = board }
+            Button("Delete", icon: "icon.delete", role: .destructive) { deleting = board }
           }
         }
       } header: {

@@ -238,9 +238,9 @@
   width: 20px;
 }
 
-.corner svg {
-  height: 12px;
-  width: 12px;
+.corner compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 2.2;
 }
 
 button {
@@ -276,22 +276,15 @@ button:focus-visible {
   outline: 2px solid var(--color-sys-primary, #8ab4f8);
 }
 
-button svg {
-  fill: currentColor;
-  height: 16px;
-  width: 16px;
+button compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 2;
 }
 
-svg .outline {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.4;
-}
-
-/* The pip icon's small window covers the big one's corner. */
-svg .inner {
-  fill: var(--color-tab-background-active-frame-active, #fff);
+/* Previous, play, pause and next: Solar's Bold glyphs, whose shapes fill
+ * more of their box than the outlines do. */
+button .transport {
+  --icon-size: 12px;
 }
 
 /* The tab's icon, in a tile of its own. */
@@ -306,17 +299,6 @@ svg .inner {
 }
 
 .speaker-icon {
-  height: 16px;
-  width: 16px;
-}
-
-.speaker-body {
-  fill: currentColor;
-}
-
-.speaker-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.5;
+  --icon-size: 16px;
+  --icon-stroke: 2;
 }

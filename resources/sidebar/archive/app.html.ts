@@ -21,7 +21,7 @@ ${this.loaded_ ? html`
     </button>` : nothing}
   <button id="close" title="${i18n('close')}" aria-label="${i18n('close')}"
       @click="${this.onCloseClick_}">
-    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg>
+    <compass-icon name="close"></compass-icon>
   </button>
 </header>
 <main role="dialog" aria-label="${i18n('sidebarArchivedTabs')}">
@@ -41,7 +41,7 @@ ${this.loaded_ ? html`
               title="${i18n('sidebarRemoveFromArchive')}"
               aria-label="${i18n('sidebarRemoveFromArchive')}"
               @click="${this.onRemoveClick_}">
-            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"></path></svg>
+            <compass-icon name="close"></compass-icon>
           </button>
         </div>`)}
     </div>`}

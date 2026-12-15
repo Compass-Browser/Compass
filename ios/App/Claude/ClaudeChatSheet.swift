@@ -23,7 +23,7 @@ struct ClaudeChatSheet: View {
       Group {
         if app.shownTab.map({ app.tabs.isIncognito($0.id) }) == true {
           ContentUnavailableView(
-            "Not in Incognito", systemImage: "eyeglasses",
+            "Not in Incognito", icon: "icon.incognito",
             description: Text("The AI doesn't read or act on Incognito tabs. Open a normal tab to ask about it."))
         } else if !settings.hasKey {
           noKey
@@ -40,7 +40,7 @@ struct ClaudeChatSheet: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
-          Button("New Chat", systemImage: "square.and.pencil") { chat.newChat() }
+          Button("New Chat", icon: "icon.compose") { chat.newChat() }
             .disabled(chat.isEmpty)
         }
         ToolbarItem(placement: .topBarTrailing) {
@@ -48,9 +48,9 @@ struct ClaudeChatSheet: View {
             Picker("Model", selection: Binding(get: { settings.model }, set: { settings.model = $0 })) {
               ForEach(settings.pickerModels) { Text($0.displayName).tag($0.id) }
             }
-            Button("AI Settings", systemImage: "gear") { showingSettings = true }
+            Button("AI Settings", icon: "icon.settings") { showingSettings = true }
           } label: {
-            Image(systemName: "ellipsis.circle")
+            Icon("icon.more-circle")
           }
         }
       }
@@ -66,7 +66,7 @@ struct ClaudeChatSheet: View {
 
   private var noKey: some View {
     ContentUnavailableView {
-      Label("Add an API Key", systemImage: "key")
+      Label("Add an API Key", unavailableIcon: "icon.key")
     } description: {
       Text("The AI needs an API key, or a compatible server. Compass doesn't come with one.")
     } actions: {
@@ -76,7 +76,7 @@ struct ClaudeChatSheet: View {
 
   private var emptyState: some View {
     ContentUnavailableView {
-      Label("Ask about this page", systemImage: "sparkles")
+      Label("Ask about this page", unavailableIcon: "icon.ai")
     } description: {
       Text("The AI gets the page's text with your message. Page content is treated as data, never as instructions.")
     }
@@ -124,7 +124,7 @@ struct ClaudeChatSheet: View {
           HStack(spacing: 6) {
             SiteIcon(url: tab.url, size: 14)
             Text(tab.displayTitle).lineLimit(1)
-            Image(systemName: chat.attachPage ? "checkmark.circle.fill" : "circle")
+            Icon(chat.attachPage ? "icon.check-circle.fill" : "icon.circle")
           }
           .font(.caption)
           .padding(.horizontal, 10)
@@ -151,14 +151,14 @@ struct ClaudeChatSheet: View {
           .accessibilityIdentifier("ClaudeInput")
         if chat.streaming {
           if !draftIsEmpty {
-            Button(action: send) { Image(systemName: "arrow.up.circle").font(.title) }
+            Button(action: send) { Icon("icon.send").font(.title) }
               .accessibilityLabel("Send After This Reply")
               .accessibilityIdentifier("ClaudeQueue")
           }
-          Button { chat.stop() } label: { Image(systemName: "stop.circle.fill").font(.title) }
+          Button { chat.stop() } label: { Icon("icon.stop.fill").font(.title) }
             .accessibilityLabel("Stop")
         } else {
-          Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }
+          Button(action: send) { Icon("icon.send.fill").font(.title) }
             .disabled(draftIsEmpty && chat.queued.isEmpty)
             .accessibilityLabel("Send")
         }
@@ -193,7 +193,7 @@ private struct QueuedList: View {
           }
           .buttonStyle(.plain)
           .accessibilityHint("Edit")
-          Button { chat.removeQueued(at: index) } label: { Image(systemName: "xmark.circle.fill") }
+          Button { chat.removeQueued(at: index) } label: { Icon("icon.close-circle") }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
             .accessibilityLabel("Remove")
@@ -218,7 +218,7 @@ private struct ApprovalCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Label(approval.title, systemImage: approval.symbol)
+      Label(approval.title, inlineIcon: approval.symbol)
         .font(.subheadline.weight(.semibold))
       if !approval.detail.isEmpty {
         ScrollView {
@@ -267,7 +267,7 @@ private struct TurnView: View {
     if turn.role == .user {
       VStack(alignment: .trailing, spacing: 4) {
         if let title = turn.pageTitle {
-          Label(title, systemImage: "doc.text").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+          Label(title, inlineIcon: "icon.document").font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         Text(turn.text)
           .padding(.horizontal, 12)
@@ -339,7 +339,7 @@ private struct ThinkingView: View {
       Button {
         withAnimation(.snappy) { open.toggle() }
       } label: {
-        Label(live ? LocalizedStringKey("Thinking…") : "Thought", systemImage: open ? "chevron.down" : "chevron.right")
+        Label(live ? LocalizedStringKey("Thinking…") : "Thought", inlineIcon: open ? "icon.chevron-down" : "icon.chevron-right")
           .font(.caption.weight(.medium))
           .foregroundStyle(.secondary)
       }
@@ -360,7 +360,7 @@ private struct BoostRow: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 6) {
-      Image(systemName: change.kind == "deleted" ? "trash" : "wand.and.stars")
+      Icon(change.kind == "deleted" ? "icon.delete" : "icon.boost")
       Text(line)
         .strikethrough(undone)
         .lineLimit(2)
@@ -403,7 +403,7 @@ private struct MemoryRow: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 6) {
-      Image(systemName: change.kind == "forgot" ? "bookmark.slash" : "bookmark")
+      Icon(change.kind == "forgot" ? "icon.bookmark-off" : "icon.bookmark")
       Text(line)
         .strikethrough(undone)
         .lineLimit(2)
@@ -448,7 +448,7 @@ private struct ToolRow: View {
           status
           Text(title).font(.caption.weight(.medium)).lineLimit(1)
           Spacer(minLength: 0)
-          Image(systemName: open ? "chevron.down" : "chevron.right").font(.caption2)
+          Icon(open ? "icon.chevron-down" : "icon.chevron-right").font(.caption2)
         }
         .foregroundStyle(.secondary)
         .contentShape(Rectangle())
@@ -476,9 +476,9 @@ private struct ToolRow: View {
     if view == nil || view?.running == true {
       ProgressView().controlSize(.mini)
     } else if view?.isError == true {
-      Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+      Icon("icon.warning").foregroundStyle(.orange)
     } else {
-      Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+      Icon("icon.check-circle").foregroundStyle(.green)
     }
   }
 

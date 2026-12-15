@@ -6,7 +6,6 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 
 import type {PaletteColor, PaletteGradient} from './colors.js';
 import {i18n} from './i18n.js';
-import {SpaceAppearance} from './sidebar.mojom-webui.js';
 import type {SpaceColor} from './sidebar.mojom-webui.js';
 import type {CompassThemeEditorElement, DialTick, ModeOption} from './theme_editor.js';
 
@@ -19,18 +18,8 @@ export function getHtml(this: CompassThemeEditorElement) {
         title="${mode.label}" aria-label="${mode.label}"
         aria-checked="${this.isMode_(mode)}" ?selected="${this.isMode_(mode)}"
         @click="${this.onModeClick_}">
-      ${mode.appearance === SpaceAppearance.kAuto ? html`
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10 3l1.6 5.4L17 10l-5.4 1.6L10 17l-1.6-5.4L3 10l5.4-1.6z"></path>
-          <path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"></path>
-        </svg>` : html`${mode.appearance === SpaceAppearance.kLight ? html`
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path class="rays" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path>
-        </svg>` : html`
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 14.6A8.5 8.5 0 1 1 9.4 4a6.8 6.8 0 0 0 10.6 10.6z"></path>
-        </svg>`}`}
+      <compass-icon name="${this.getModeIcon_(mode)}"
+          ?filled="${this.isMode_(mode)}"></compass-icon>
     </button>`)}
 </div>
 <div id="pad" role="group" aria-label="${i18n('themeEditorColors')}" style="${this.getPadStyle_()}"
@@ -60,7 +49,9 @@ export function getHtml(this: CompassThemeEditorElement) {
   <button class="page" title="${i18n('themeEditorColors')}"
       aria-label="${i18n('themeEditorColors')}"
       ?disabled="${this.isFirstPage_()}"
-      @click="${this.onPreviousPageClick_}">‹</button>
+      @click="${this.onPreviousPageClick_}">
+    <compass-icon name="back"></compass-icon>
+  </button>
   <div id="swatches" role="group" aria-label="${i18n('themeEditorPalette')}">
     ${this.isFirstPage_() ? html`${this.paletteColors_.map(
         (entry: PaletteColor, index: number) => html`
@@ -89,7 +80,9 @@ export function getHtml(this: CompassThemeEditorElement) {
   <button class="page" title="${i18n('themeEditorGradients')}"
       aria-label="${i18n('themeEditorGradients')}"
       ?disabled="${!this.isFirstPage_()}"
-      @click="${this.onNextPageClick_}">›</button>
+      @click="${this.onNextPageClick_}">
+    <compass-icon name="chevron"></compass-icon>
+  </button>
 </div>
 <div id="controls">
   <div id="wave" role="slider" tabindex="0" aria-label="${i18n('themeEditorIntensity')}"
@@ -129,10 +122,7 @@ export function getHtml(this: CompassThemeEditorElement) {
     @pointerup="${this.onSliderPointerup_}"
     @pointercancel="${this.onSliderPointercancel_}"
     @keydown="${this.onTranslucencyKeydown_}">
-  <svg class="pane" viewBox="0 0 24 24" aria-hidden="true">
-    <rect class="behind" x="3" y="3" width="12" height="12" rx="3"></rect>
-    <rect class="front" x="9" y="9" width="12" height="12" rx="3"></rect>
-  </svg>
+  <compass-icon class="pane" name="translucency"></compass-icon>
   <div id="translucencyTrack">
     <div id="translucencyFill"
         style="${this.getTranslucencyFillStyle_()}"></div>

@@ -457,6 +457,18 @@
   <message name="IDS_COMPASS_EMOJI_PICKER_NO_RESULTS" desc="Shown in the emoji picker when the search finds nothing.">
     No emoji found
   </message>
+  <message name="IDS_COMPASS_GLYPH_PICKER_TITLE" meaning="Space icon symbols" desc="Space editor and settings: title and accessible name of the page that lists every symbol (a small drawn icon, as opposed to an emoji) a space can have as its icon.">
+    Symbols
+  </message>
+  <message name="IDS_COMPASS_GLYPH_PICKER_MORE" desc="Tooltip and accessible name of the button beside the space's icon choices that opens the list of every symbol (a small drawn icon, as opposed to an emoji).">
+    More symbols
+  </message>
+  <message name="IDS_COMPASS_GLYPH_PICKER_SEARCH" desc="Placeholder and accessible name of the search field of the list of symbols (small drawn icons) a space can have as its icon.">
+    Search symbols
+  </message>
+  <message name="IDS_COMPASS_GLYPH_PICKER_NO_RESULTS" desc="Shown in the list of symbols (small drawn icons) a space can have as its icon when the search finds nothing.">
+    No symbols found
+  </message>
   <message name="IDS_COMPASS_EMOJI_PICKER_GROUP_SMILEYS" desc="Emoji category (Unicode's group).">
     Smileys &amp; emotion
   </message>
@@ -504,90 +516,6 @@
   </message>
   <message name="IDS_COMPASS_FIND_BAR_NO_RESULTS" desc="Shown in the find bar when the text isn't in the page.">
     No results
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_HOME" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Home
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_WORK" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Work
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_PERSON" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Person
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_CODE" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Code
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_DATABASE" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Database
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_TOOLS" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Tools
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_SCHOOL" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    School
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_BOOK" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Book
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_IDEA" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Idea
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_ART" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Art
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_PHOTOS" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Photos
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_MUSIC" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Music
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_PODCAST" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Podcast
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_VIDEO" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Video
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_GAMES" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Games
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_TRAVEL" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Travel
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_WORLD" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    World
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_COMPASS" desc="Name of a symbol a space can have as its icon: a compass (the navigation instrument, not the browser). Shown as its tooltip and accessible name.">
-    Compass
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_CAR" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Car
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_SHOPPING" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Shopping
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_WALLET" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Wallet
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_FINANCE" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Finance
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_SCIENCE" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Science
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_LAW" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Law
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_SECURITY" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Security
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_PRIVATE" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Private
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_PARTY" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Party
-  </message>
-  <message name="IDS_COMPASS_SPACE_ICON_ENERGY" desc="Name of a symbol a space can have as its icon, shown as its tooltip and accessible name.">
-    Energy
   </message>
   <message name="IDS_COMPASS_LIVE_FOLDERS_PLUGIN_MISSING" desc="Live folder editor: error when the plugin that fills a synced live folder isn't installed here.">
     This folder's plugin isn't installed on this device.

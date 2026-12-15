@@ -142,7 +142,7 @@ struct SiteIcon: View {
     Group {
       if EaselURL.isEasel(url) {
         // A board, or the Easels list (docs/design/easels.md).
-        Image(systemName: "rectangle.on.rectangle.angled")
+        Icon("icon.easel")
           .font(.system(size: size * 0.8, weight: .medium))
           .foregroundStyle(.tint)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -287,16 +287,18 @@ struct ThemeChip: View {
   }
 }
 
-/// A space's icon in the switcher, as on the desktop: its symbol, its emoji,
+/// A space's icon in the switcher, as on the desktop: its glyph, its emoji,
 /// or its initial. On the wire `icon` is "emoji:<emoji>" or
-/// "symbol:<name>" (compass_spaces_specifics.proto).
+/// "symbol:<name>" (compass_spaces_specifics.proto), the name one of
+/// `SpaceGlyphs` (Solar, docs/design/spaces.md, "Space icons"); a name this
+/// version doesn't know shows the initial.
 struct SpaceIcon: View {
   let space: Space
   var size: CGFloat = 18
 
   var body: some View {
     if space.isIncognito {
-      Image(systemName: "eyeglasses").font(.system(size: size * 0.9, weight: .semibold))
+      Icon("icon.incognito").font(.system(size: size * 0.9, weight: .semibold))
     } else {
       icon
     }
@@ -304,8 +306,8 @@ struct SpaceIcon: View {
 
   @ViewBuilder private var icon: some View {
     switch Self.parse(space.icon) {
-    case .symbol(let name):
-      Image(systemName: name).font(.system(size: size * 0.9, weight: .semibold))
+    case .symbol(let glyph):
+      Icon(glyph.asset).font(.system(size: size * 0.9, weight: .semibold))
     case .emoji(let emoji):
       Text(emoji).font(.system(size: size * 0.85))
     case nil:
@@ -315,7 +317,7 @@ struct SpaceIcon: View {
   }
 
   enum Kind: Equatable {
-    case symbol(String)
+    case symbol(SpaceGlyphs.Glyph)
     case emoji(String)
   }
 
@@ -325,31 +327,17 @@ struct SpaceIcon: View {
       return emoji.isEmpty ? nil : .emoji(emoji)
     }
     if icon.hasPrefix("symbol:") {
-      return symbols[String(icon.dropFirst(7))].map(Kind.symbol)
+      return SpaceGlyphs.named(String(icon.dropFirst(7))).map(Kind.symbol)
     }
     return nil
   }
 
-  /// The desktop's symbols in its order (SPACE_SYMBOLS), for pickers.
-  static let symbolOrder = [
-    "home", "work", "person", "code", "database", "build", "graduation", "book", "lightbulb", "palette", "image",
-    "music", "mic", "video", "game", "travel", "globe", "compass", "car", "shopping", "wallet", "finance", "science",
-    "gavel", "shield", "lock", "celebration", "bolt",
-  ]
+  /// The pickers' quick row: the desktop's 28 symbols of old (SPACE_SYMBOLS),
+  /// first in the catalog under the same names.
+  static let quickGlyphs = Array(SpaceGlyphs.all.prefix(28))
 
-  /// The desktop's symbols (resources/sidebar/space_icons.ts) as SF Symbols.
-  static let symbols: [String: String] = [
-    "home": "house.fill", "work": "briefcase.fill", "person": "person.fill",
-    "code": "chevron.left.forwardslash.chevron.right", "database": "cylinder.split.1x2.fill",
-    "build": "hammer.fill", "graduation": "graduationcap.fill", "book": "book.fill",
-    "lightbulb": "lightbulb.fill", "palette": "paintpalette.fill", "image": "photo.fill",
-    "music": "music.note", "mic": "mic.fill", "video": "video.fill",
-    "game": "gamecontroller.fill", "travel": "airplane", "globe": "globe",
-    "compass": "safari.fill", "car": "car.fill", "shopping": "cart.fill",
-    "wallet": "wallet.bifold.fill", "finance": "chart.line.uptrend.xyaxis",
-    "science": "flask.fill", "gavel": "building.columns.fill", "shield": "shield.fill",
-    "lock": "lock.fill", "celebration": "party.popper.fill", "bolt": "bolt.fill",
-  ]
+  /// `icon` for a glyph: "symbol:<name>".
+  static func value(_ glyph: SpaceGlyphs.Glyph) -> String { "symbol:\(glyph.name)" }
 }
 
 extension View {
@@ -412,12 +400,12 @@ struct CardSection<Content: View>: View {
 
 /// One suggestion: an icon tile, a title over a dimmed subtitle, and an
 /// optional hint of what tapping does.
-struct Row<Icon: View>: View {
+struct Row<Leading: View>: View {
   let title: String
   let subtitle: String
   var trailing: String? = nil
   let action: () -> Void
-  @ViewBuilder var icon: Icon
+  @ViewBuilder var icon: Leading
 
   var body: some View {
     Button(action: action) {
@@ -429,7 +417,7 @@ struct Row<Icon: View>: View {
         }
         Spacer(minLength: 4)
         if let trailing {
-          Image(systemName: trailing)
+          Icon(trailing)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.tertiary)
         }

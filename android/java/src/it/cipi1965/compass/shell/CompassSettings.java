@@ -491,16 +491,19 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         R.string.compass_settings_license_mpl2_title,
         R.string.compass_settings_license_lgpl_title,
         R.string.compass_settings_license_unicode_title,
+        R.string.compass_settings_license_solar_title,
     };
     private static final int[] LICENSE_ABOUTS = {
         R.string.compass_settings_license_mpl2_about,
         R.string.compass_settings_license_lgpl_about,
         R.string.compass_settings_license_unicode_about,
+        R.string.compass_settings_license_solar_about,
     };
     private static final String[] LICENSE_FILES = {
         "licenses/strip_on_share_mpl2.txt",
         "licenses/strip_on_share_lgpl.txt",
         "licenses/unicode_emoji.txt",
+        "licenses/solar.txt",
     };
     private static final String STRIP_ON_SHARE_SOURCE =
             "https://github.com/mozilla-firefox/firefox,"
@@ -510,6 +513,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         STRIP_ON_SHARE_SOURCE,
         "https://unicode.org/Public/emoji/latest/emoji-test.txt,"
                 + " https://github.com/unicode-org/cldr (common/annotations)",
+        "https://www.figma.com/community/file/1166831539721848736",
     };
 
     private void loadLicenses() {

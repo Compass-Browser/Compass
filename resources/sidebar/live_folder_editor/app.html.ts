@@ -18,12 +18,12 @@ ${this.loaded ? html`
   ${this.hasBack() ? html`
     <button id="back" class="back" title="${i18n('back')}"
         aria-label="${i18n('back')}" @click="${this.onHeaderBackClick}">
-      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"></path></svg>
+      <compass-icon name="back"></compass-icon>
     </button>` : nothing}
   <h1>${this.heading()}</h1>
   <button id="close" title="${i18n('close')}" aria-label="${i18n('close')}"
       @click="${this.onCancelClick}">
-    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg>
+    <compass-icon name="close"></compass-icon>
   </button>
 </header>
 <main role="dialog" aria-label="${this.dialogLabel()}">
@@ -185,7 +185,7 @@ ${this.loaded ? html`
                 title="${i18nF('liveFoldersRemovePlugin', plugin.name)}"
                 aria-label="${i18nF('liveFoldersRemovePlugin', plugin.name)}"
                 data-id="${plugin.id}" @click="${this.onRemoveClick}">
-              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"></path></svg>
+              <compass-icon name="close"></compass-icon>
             </button>` : nothing}
         </div>`)}
     </div>

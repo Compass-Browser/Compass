@@ -5,7 +5,7 @@
 import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import type {ProfileOption} from '../sidebar.mojom-webui.js';
-import type {SpaceSymbol} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
 import type {ArchiveDelay} from '../space_options.js';
 
 import {i18n, i18nF} from '../i18n.js';
@@ -20,7 +20,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
   <button id="back" class="back" title="${i18n('back')}"
       aria-label="${i18n('back')}"
       @click="${this.onBackClick_}">
-    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"></path></svg>
+    <compass-icon name="back"></compass-icon>
   </button>
   <h1>${i18n('spaceEditorTheme')}</h1>
 </header>
@@ -34,7 +34,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
   <button id="back" class="back" title="${i18n('back')}"
       aria-label="${i18n('back')}"
       @click="${this.onBackClick_}">
-    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2L3.5 6l4 4"></path></svg>
+    <compass-icon name="back"></compass-icon>
   </button>
   <h1>${i18n('spaceEditorEmoji')}</h1>
 </header>
@@ -43,6 +43,21 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
     <compass-emoji-picker .selected="${this.getEmoji_()}"
         @emoji-pick="${this.onEmojiPick_}">
     </compass-emoji-picker>
+  </div>
+</main>` : html`${this.view_ === 'glyph' ? html`
+<header>
+  <button id="back" class="back" title="${i18n('back')}"
+      aria-label="${i18n('back')}"
+      @click="${this.onBackClick_}">
+    <compass-icon name="back"></compass-icon>
+  </button>
+  <h1>${i18n('glyphPickerTitle')}</h1>
+</header>
+<main>
+  <div class="card padded">
+    <compass-glyph-picker .selected="${this.getSymbol_()}"
+        @glyph-pick="${this.onGlyphPick_}">
+    </compass-glyph-picker>
   </div>
 </main>` : html`
 <header>
@@ -53,7 +68,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
   <button id="close" title="${i18n('close')}"
       aria-label="${i18n('close')}"
       @click="${this.onCloseClick_}">
-    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg>
+    <compass-icon name="close"></compass-icon>
   </button>
 </header>
 <main>
@@ -62,7 +77,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
         @click="${this.onThemeClick_}">
       <span class="label">${i18n('spaceEditorTheme')}</span>
       <span id="themeChip" style="${this.getThemeChipStyle_()}"></span>
-      <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2l4 4-4 4"></path></svg>
+      <compass-icon class="chevron" name="chevron"></compass-icon>
     </button>
   </div>
 
@@ -76,27 +91,32 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
           ?disabled="${this.space_.viewOnly}" @click="${this.onSymbolClick_}">
         ${this.getInitial_()}
       </button>
-      ${this.spaceSymbols_.map((symbol: SpaceSymbol) => html`
-        <button class="icon-choice" role="radio" data-symbol="${symbol.name}"
-            title="${symbol.label}" aria-label="${symbol.label}"
-            aria-checked="${this.isIcon_(symbol.name)}"
-            ?selected="${this.isIcon_(symbol.name)}"
+      ${this.quickGlyphs_.map((glyph: SpaceGlyph) => html`
+        <button class="icon-choice" role="radio" data-symbol="${glyph.name}"
+            title="${this.getGlyphLabel_(glyph)}"
+            aria-label="${this.getGlyphLabel_(glyph)}"
+            aria-checked="${this.isIcon_(glyph.name)}"
+            ?selected="${this.isIcon_(glyph.name)}"
             ?disabled="${this.space_!.viewOnly}" @click="${this.onSymbolClick_}">
-          <svg viewBox="${this.getSymbolViewBox_()}" aria-hidden="true">
-            <path d="${symbol.path}"></path>
-          </svg>
+          <compass-icon name="${glyph.icon}"
+              ?filled="${this.isIcon_(glyph.name)}"></compass-icon>
         </button>`)}
+      <button id="glyphButton" class="icon-choice"
+          title="${this.getOtherGlyph_() ?
+              this.getGlyphLabel_(this.getOtherGlyph_()!) :
+              i18n('glyphPickerMore')}"
+          aria-label="${i18n('glyphPickerMore')}" aria-haspopup="dialog"
+          ?selected="${!!this.getOtherGlyph_()}"
+          ?disabled="${this.space_.viewOnly}" @click="${this.onGlyphClick_}">
+        <compass-icon name="${this.getOtherGlyph_()?.icon ?? 'add'}"
+            ?filled="${!!this.getOtherGlyph_()}"></compass-icon>
+      </button>
       <button id="emojiButton" class="icon-choice" title="${i18n('spaceEditorEmoji')}"
           aria-label="${i18n('spaceEditorEmoji')}" aria-haspopup="dialog"
           ?selected="${!!this.getEmoji_()}" ?disabled="${this.space_.viewOnly}"
           @click="${this.onEmojiClick_}">
         ${this.getEmoji_() || html`
-          <svg class="emoji-add" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="6.25"></circle>
-            <path d="M5.6 9.6c.6.9 1.4 1.3 2.4 1.3s1.8-.4 2.4-1.3"></path>
-            <circle class="eye" cx="6" cy="6.6" r=".9"></circle>
-            <circle class="eye" cx="10" cy="6.6" r=".9"></circle>
-          </svg>`}
+          <compass-icon class="emoji-add" name="emoji"></compass-icon>`}
       </button>
     </div>
   </div>
@@ -165,7 +185,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
             @click="${this.onDeleteConfirmClick_}">${i18n('delete')}</button>
       </div>
     </div>` : nothing}
-</main>`}`}` : ''}
+</main>`}`}`}` : ''}
 <!--_html_template_end_-->`;
   // clang-format on
 }

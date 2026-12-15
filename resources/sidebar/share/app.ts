@@ -10,6 +10,7 @@
 import {ColorChangeUpdater} from '//resources/cr_components/color_change_listener/colors_css_updater.js';
 
 import {applyBubbleLook} from '../bubble_look.js';
+import '../compass_icon.js';
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
 import type {Item, Member, Room} from '../share.mojom-webui.js';
 

@@ -3,6 +3,8 @@
 // found in the LICENSE file.
 
 import '../emoji_picker.js';
+import '../glyph_picker.js';
+import '../compass_icon.js';
 import '../theme_editor.js';
 
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
@@ -10,8 +12,8 @@ import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 import {colorToCss} from '../colors.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {ProfileOption, Space} from '../sidebar.mojom-webui.js';
-import type {SpaceSymbol} from '../space_icons.js';
-import {findSpaceSymbol, SPACE_SYMBOL_VIEW_BOX, SPACE_SYMBOLS} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
+import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js';
 import type {ArchiveDelay} from '../space_options.js';
 import {ARCHIVE_DELAYS} from '../space_options.js';
 import type {ThemeEditorHandler} from '../theme_editor.js';
@@ -45,6 +47,7 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
       expandedId_: {type: String},
       themeOpen_: {type: Boolean},
       emojiOpen_: {type: Boolean},
+      glyphOpen_: {type: Boolean},
       confirmingDeleteId_: {type: String},
       confirmingUnsyncId_: {type: String},
     };
@@ -54,16 +57,17 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
   protected accessor spaces_: Space[] = [];
   // The profiles a space can be assigned to; none without the directory.
   protected accessor profiles_: ProfileOption[] = [];
-  // The space whose details are open, and whether its theme editor and its
-  // emoji picker are.
+  // The space whose details are open, and whether its theme editor, its
+  // emoji picker and its glyph picker are (one picker at a time).
   protected accessor expandedId_: string|null = null;
   protected accessor themeOpen_: boolean = false;
   protected accessor emojiOpen_: boolean = false;
+  protected accessor glyphOpen_: boolean = false;
   protected accessor confirmingDeleteId_: string|null = null;
   protected accessor confirmingUnsyncId_: string|null = null;
 
   protected readonly archiveDelays_: ArchiveDelay[] = ARCHIVE_DELAYS;
-  protected readonly spaceSymbols_: SpaceSymbol[] = SPACE_SYMBOLS;
+  protected readonly quickGlyphs_: SpaceGlyph[] = QUICK_SPACE_GLYPHS;
   private readonly handler_ = SettingsWindowBrowserProxy.getInstance().handler;
   private listenerId_: number|null = null;
 
@@ -164,13 +168,23 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
         `--space-color-3: ${stop(1)}`;
   }
 
-  // A space shows its symbol, its emoji, or its name's first letter.
-  protected getSpaceSymbol_(space: Space): SpaceSymbol|null {
-    return space.icon?.symbol ? findSpaceSymbol(space.icon.symbol) : null;
+  // A space shows its glyph, its emoji, or its name's first letter.
+  protected getSpaceSymbol_(space: Space): SpaceGlyph|null {
+    return space.icon?.symbol ? findSpaceGlyph(space.icon.symbol) : null;
   }
 
-  protected getSymbolViewBox_(): string {
-    return SPACE_SYMBOL_VIEW_BOX;
+  protected getGlyphLabel_(glyph: SpaceGlyph): string {
+    return glyphLabel(glyph.label);
+  }
+
+  // The space's glyph when the row doesn't offer it (the glyph picker's
+  // button shows it), else null.
+  protected getOtherGlyph_(space: Space): SpaceGlyph|null {
+    const name = space.icon?.symbol;
+    if (!name || this.quickGlyphs_.some(glyph => glyph.name === name)) {
+      return null;
+    }
+    return findSpaceGlyph(name);
   }
 
   protected getSpaceInitial_(space: Space): string {
@@ -206,6 +220,10 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
     return this.isExpanded_(space) && this.emojiOpen_;
   }
 
+  protected isGlyphOpen_(space: Space): boolean {
+    return this.isExpanded_(space) && this.glyphOpen_;
+  }
+
   // Where the theme editor sends its edits.
   protected getHandler_(): ThemeEditorHandler {
     return this.handler_;
@@ -216,6 +234,7 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
     this.expandedId_ = this.expandedId_ === id ? null : id;
     this.themeOpen_ = false;
     this.emojiOpen_ = false;
+    this.glyphOpen_ = false;
   }
 
   protected onThemeClick_() {
@@ -259,6 +278,19 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
 
   protected onEmojiButtonClick_() {
     this.emojiOpen_ = !this.emojiOpen_;
+    this.glyphOpen_ = false;
+  }
+
+  protected onGlyphButtonClick_() {
+    this.glyphOpen_ = !this.glyphOpen_;
+    this.emojiOpen_ = false;
+  }
+
+  // Sets the glyph and closes the picker.
+  protected onGlyphPick_(e: CustomEvent<{name: string}>) {
+    const id = (e.currentTarget as HTMLElement).dataset['spaceId']!;
+    this.handler_.setSpaceIcon(id, {symbol: e.detail.name});
+    this.glyphOpen_ = false;
   }
 
   // Sets the emoji and closes the picker.
@@ -268,11 +300,12 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
     this.emojiOpen_ = false;
   }
 
-  // Esc in the picker (after clearing its search) closes it.
-  protected onEmojiKeydown_(e: KeyboardEvent) {
+  // Esc in a picker (after clearing its search) closes it.
+  protected onPickerKeydown_(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.stopPropagation();
       this.emojiOpen_ = false;
+      this.glyphOpen_ = false;
     }
   }
 

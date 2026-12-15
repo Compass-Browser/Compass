@@ -13,7 +13,7 @@ public enum WhatsNew {
     public var title: String
     public var text: String
     /// The changelog's glyph name (`music`, `translate`…), "sparkle" by
-    /// default; `WhatsNew.symbol(for:)` gives its SF Symbol.
+    /// default; `WhatsNew.icon(for:)` gives its icon.
     public var glyph: String
 
     public init(title: String = "", text: String, glyph: String = "") {
@@ -160,32 +160,35 @@ public enum WhatsNew {
     (releases.count, releases.reduce(0) { $0 + $1.items.count })
   }
 
-  /// The SF Symbol for a changelog glyph (the desktop's are
-  /// resources/sidebar/whats_new/glyphs.ts); a name it doesn't know is a
-  /// sparkle, so older builds take newer names.
-  public static func symbol(for glyph: String) -> String {
+  /// The icon of a glyph it doesn't know: a sparkle, so older builds take
+  /// newer names.
+  public static let defaultIcon = "icon.new"
+
+  /// The app's icon (a Solar image set, docs/design/ios.md "Icons") for a
+  /// changelog glyph (the desktop's are resources/sidebar/whats_new/glyphs.ts).
+  public static func icon(for glyph: String) -> String {
     switch glyph {
-    case "ai": "sparkles"
-    case "bell": "bell"
-    case "bug": "ladybug"
-    case "camera": "camera"
-    case "download": "arrow.down.circle"
-    case "folder": "folder"
-    case "keyboard": "keyboard"
-    case "music": "music.note"
-    case "palette": "paintpalette"
-    case "pip": "pip"
-    case "puzzle": "puzzlepiece.extension"
-    case "search": "magnifyingglass"
-    case "settings": "switch.2"
-    case "share": "square.and.arrow.up"
-    case "shield": "checkmark.shield"
-    case "sidebar": "sidebar.left"
-    case "split": "rectangle.split.2x1"
-    case "sync": "arrow.triangle.2.circlepath"
-    case "translate": "translate"
-    case "video": "play.rectangle"
-    default: "sparkle"
+    case "ai": "icon.ai"
+    case "bell": "icon.bell"
+    case "bug": "icon.bug"
+    case "camera": "icon.camera"
+    case "download": "icon.download"
+    case "folder": "icon.folder"
+    case "keyboard": "icon.keyboard"
+    case "music": "icon.music"
+    case "palette": "icon.palette"
+    case "pip": "icon.pip"
+    case "puzzle": "icon.extension"
+    case "search": "icon.search"
+    case "settings": "icon.settings"
+    case "share": "icon.share"
+    case "shield": "icon.shield-check"
+    case "sidebar": "icon.sidebar"
+    case "split": "icon.split"
+    case "sync": "icon.sync"
+    case "translate": "icon.translate"
+    case "video": "icon.video"
+    default: defaultIcon
     }
   }
 }

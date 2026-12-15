@@ -191,7 +191,7 @@ struct ServerPeopleView: View {
             row(title(member), details(member))
               .swipeActions { Button("Remove") { removing = member }.tint(.red) }
               .contextMenu {
-                Button("Remove", systemImage: "person.badge.minus", role: .destructive) { removing = member }
+                Button("Remove", icon: "icon.user-remove", role: .destructive) { removing = member }
               }
           }
           ForEach(people.invites) { invite in
@@ -205,7 +205,7 @@ struct ServerPeopleView: View {
             )
             .swipeActions { Button("Revoke") { remove(invite.code) }.tint(.red) }
             .contextMenu {
-              Button("Revoke", systemImage: "xmark.circle", role: .destructive) { remove(invite.code) }
+              Button("Revoke", icon: "icon.close-circle", role: .destructive) { remove(invite.code) }
             }
           }
           if people.members.isEmpty && people.invites.isEmpty {
@@ -236,16 +236,16 @@ struct ServerPeopleView: View {
               UIPasteboard.general.url = inviteLink
               copied = true
             } label: {
-              Label(copied ? "Copied" : "Copy Invite Link", systemImage: copied ? "checkmark" : "doc.on.doc")
+              Label(copied ? "Copied" : "Copy Invite Link", inlineIcon: copied ? "icon.check" : "icon.copy")
             }
             ShareLink(item: inviteLink, message: Text("Sync with Compass on my server")) {
-              Label("Send Invite Link…", systemImage: "square.and.arrow.up")
+              Label("Send Invite Link…", inlineIcon: "icon.share")
             }
           }
           Button {
             invite()
           } label: {
-            Label(inviteLink == nil ? "Make an Invite Link" : "Make Another Link", systemImage: "link.badge.plus")
+            Label(inviteLink == nil ? "Make an Invite Link" : "Make Another Link", inlineIcon: "icon.link")
           }
           .disabled(inviting)
         } header: {
@@ -411,7 +411,7 @@ struct CloudflareSignInSheet: View {
           if exchanging {
             ProgressView("Signing in…").padding().background(.regularMaterial, in: .rect(cornerRadius: 12))
           } else if let loadError {
-            ContentUnavailableView("Couldn't open Cloudflare's sign-in page.", systemImage: "wifi.exclamationmark",
+            ContentUnavailableView("Couldn't open Cloudflare's sign-in page.", icon: "icon.offline",
               description: Text(loadError))
           }
         }

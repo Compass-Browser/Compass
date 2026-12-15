@@ -143,8 +143,9 @@ inline constexpr auto kSpaceColorPalette = std::to_array<NamedSpaceColor>({
 });
 
 // A space's icon, which the switcher shows instead of the name's first
-// letter: none, an emoji, or a symbol of Compass's set (named as the sidebar
-// page's SPACE_SYMBOLS, resources/sidebar/space_icons.ts). See
+// letter: none, an emoji, or a glyph of Compass's set (named as in
+// ui/space_glyphs/space_glyphs.json; a name this build doesn't know shows
+// no icon). See
 // docs/design/spaces.md, "Space icons".
 class SpaceIcon {
  public:
@@ -161,7 +162,7 @@ class SpaceIcon {
   // without whitespace or control characters. Whether it's one emoji is the
   // page's to check.
   static std::optional<SpaceIcon> Emoji(std::string_view emoji);
-  // nullopt unless |name| is 1-kMaxSymbolBytes of [a-z0-9-].
+  // nullopt unless |name| is 1-kMaxSymbolBytes of [a-z0-9_-].
   static std::optional<SpaceIcon> Symbol(std::string_view name);
 
   SpaceIcon(const SpaceIcon&);

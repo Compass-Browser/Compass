@@ -76,7 +76,7 @@ struct SidebarScreen: View {
               profile: app.selectedSpace?.profileUUID ?? "")
             app.selectedSpaceID = space.id
           } label: {
-            Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
+            Icon("icon.add").font(.system(size: 15, weight: .semibold))
               .opacity(0.45)
               .frame(width: 34, height: 34)
           }
@@ -88,7 +88,7 @@ struct SidebarScreen: View {
       .fixedSize(horizontal: app.store.spaces.count < 7, vertical: false)
       Spacer(minLength: 4)
       Button { app.openCommandBar(newTab: true) } label: {
-        Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
+        Icon("icon.add").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
       }
       .accessibilityLabel("New tab")
       .contextMenu { NewTabMenu() }
@@ -101,13 +101,13 @@ struct SidebarScreen: View {
 
   static func syncIcon(_ app: AppModel) -> String {
     switch app.sync.state {
-    case .off: "gearshape"
-    case .syncing: "arrow.triangle.2.circlepath"
-    case .on: "checkmark.icloud"
-    case .failed: "exclamationmark.icloud"
+    case .off: "icon.settings"
+    case .syncing: "icon.sync"
+    case .on: "icon.cloud-check"
+    case .failed: "icon.cloud-error"
     // Removed on another device: nothing syncs until Leave Sync.
-    case .removed: "xmark.icloud"
-    case .loginRequired: "person.crop.circle.badge.exclamationmark"
+    case .removed: "icon.cloud-removed"
+    case .loginRequired: "icon.sign-in"
     }
   }
 }
@@ -123,9 +123,9 @@ struct NewTabMenu: View {
   var perform: ((Action) -> Void)? = nil
 
   var body: some View {
-    Button("New Tab", systemImage: "plus") { run(.tab) }
-    Button("New Incognito Tab", systemImage: "eyeglasses") { run(.incognito) }
-    Button("New Easel", systemImage: "rectangle.on.rectangle.angled") { run(.easel) }
+    Button("New Tab", icon: "icon.add") { run(.tab) }
+    Button("New Incognito Tab", icon: "icon.incognito") { run(.incognito) }
+    Button("New Easel", icon: "icon.easel") { run(.easel) }
   }
 
   private func run(_ action: Action) {
@@ -220,9 +220,9 @@ struct SpacePage: View {
               app.tidyToday(space)
             } label: {
               HStack(spacing: 3) {
-                Image(systemName: "sparkles")
+                Icon("icon.ai")
                   .font(.system(size: 11, weight: .semibold))
-                  .symbolEffect(.pulse, isActive: busy)
+                  .iconPulse(isActive: busy)
                 Text(busy ? "Tidying…" : "Tidy")
               }
             }
@@ -251,7 +251,7 @@ struct SpacePage: View {
           app.openCommandBar(newTab: true)
         } label: {
           HStack(spacing: 10) {
-            Image(systemName: "plus")
+            Icon("icon.add")
               .font(.system(size: 15, weight: .semibold))
               .frame(width: SidebarStyle.favicon)
             Text("New Tab")
@@ -327,9 +327,10 @@ struct SpacePage: View {
         .lineLimit(1)
       if let room = RoomsModel.shared.room(ofSpace: space) { RoomBadge(role: room.role) }
       if !space.synced {
-        Image(systemName: "icloud.slash")
+        Icon("icon.cloud-off")
           .font(.system(size: 12, weight: .medium))
           .opacity(0.5)
+          .accessibilityElement()
           .accessibilityLabel("On this device only")
       }
       if !space.isIncognito, let profile = app.sync.profileName(of: space) {
@@ -343,7 +344,7 @@ struct SpacePage: View {
       Spacer()
       // Settings, showing sync's state (#35: at the top, beside the menu).
       Button { app.showingSettings = true } label: {
-        Image(systemName: SidebarScreen.syncIcon(app))
+        Icon(SidebarScreen.syncIcon(app))
           .font(.system(size: 14, weight: .semibold))
           .frame(width: 32, height: 32)
           .background(SidebarStyle.fill, in: Circle())
@@ -353,7 +354,7 @@ struct SpacePage: View {
       Menu {
         spaceMenu
       } label: {
-        Image(systemName: "ellipsis")
+        Icon("icon.more")
           .font(.system(size: 15, weight: .semibold))
           .frame(width: 32, height: 32)
           .background(SidebarStyle.fill, in: Circle())
@@ -368,7 +369,7 @@ struct SpacePage: View {
 
   @ViewBuilder private var spaceMenu: some View {
     if space.isIncognito {
-      Button("Close All Incognito Tabs", systemImage: "xmark.circle", role: .destructive) {
+      Button("Close All Incognito Tabs", icon: "icon.close-circle", role: .destructive) {
         withAnimation(SidebarStyle.motion) { app.services.closeAllIncognito() }
       }
     } else {
@@ -377,32 +378,32 @@ struct SpacePage: View {
   }
 
   @ViewBuilder private var normalSpaceMenu: some View {
-    Button("Rename", systemImage: "pencil") {
+    Button("Rename", icon: "icon.edit") {
       newName = space.name
       renaming = true
     }
-    Button("Edit Theme", systemImage: "paintpalette") { editingTheme = true }
+    Button("Edit Theme", icon: "icon.palette") { editingTheme = true }
     if RoomsModel.shared.isAvailable {
-      Button("Share…", systemImage: "person.crop.circle.badge.plus") { RoomsModel.shared.share(space: space) }
+      Button("Share…", icon: "icon.share-people") { RoomsModel.shared.share(space: space) }
     }
-    Button("New Live Folder…", systemImage: LiveFolderMenu.newSymbol) {
+    Button("New Live Folder…", icon: LiveFolderMenu.newSymbol) {
       app.liveEditor = LiveEditorTarget(mode: .create(parent: space.pinned.id))
     }
-    Button("Archive", systemImage: "archivebox") { showingArchive = true }
+    Button("Archive", icon: "icon.archive") { showingArchive = true }
     Picker(selection: Binding(
       get: { ArchiveAfter(space.archiveAfter) },
       set: { app.store.setArchiveAfter(space, $0.interval) })
     ) {
       ForEach(ArchiveAfter.allCases) { Text($0.name).tag($0) }
     } label: {
-      Label("Archive Tabs", systemImage: "clock.arrow.circlepath")
+      Label("Archive Tabs", icon: "icon.history")
     }
     .pickerStyle(.menu)
     // Asks first: the space's tabs lose their cookies (another profile's
     // website data store).
     let others = app.sync.profiles.filter { $0.uuid != app.sync.profile(of: space)?.uuid }
     if app.sync.profiles.count > 1 && !others.isEmpty {
-      Menu("Move to Profile", systemImage: "person.crop.circle") {
+      Menu("Move to Profile", icon: "icon.profile") {
         ForEach(others) { profile in
           Button(profile.name) { moving = profile }
         }
@@ -412,7 +413,7 @@ struct SpacePage: View {
     // (docs/design/sync.md, "Spaces that don't sync").
     if app.sync.state != .off || !space.synced {
       Toggle(
-        "Sync to Other Devices", systemImage: "icloud",
+        "Sync to Other Devices", icon: "icon.cloud",
         isOn: Binding(
           get: { space.synced },
           set: { on in
@@ -420,7 +421,7 @@ struct SpacePage: View {
           }))
     }
     if app.store.spaces.count > 1 {
-      Button("Delete Space", systemImage: "trash", role: .destructive) {
+      Button("Delete Space", icon: "icon.delete", role: .destructive) {
         app.store.deleteSpace(space)
         app.selectedSpaceID = app.store.spaces.first?.id
       }
@@ -499,7 +500,7 @@ struct FavoritesGrid: View {
     .accessibilityLabel(fav.displayTitle)
     .contextMenu {
       SavedURLItems(tab: fav)
-      Button("Remove from Favorites", systemImage: "star.slash", role: .destructive) { app.userClose([(fav, .remove)]) }
+      Button("Remove from Favorites", icon: "icon.star-off", role: .destructive) { app.userClose([(fav, .remove)]) }
     }
   }
 }
@@ -584,7 +585,7 @@ struct NodeRow: View {
         Button {
           withAnimation(SidebarStyle.motion) { app.userClose([(node, .remove)]) }
         } label: {
-          Image(systemName: "xmark")
+          Icon("icon.close")
             .font(.system(size: 12, weight: .bold))
             .opacity(0.45)
             .frame(width: 40, height: SidebarStyle.rowHeight)
@@ -592,6 +593,7 @@ struct NodeRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close \(node.displayTitle)")
+        .accessibilityIdentifier("RowClose")
       }
     }
     .contextMenu { menu }
@@ -602,7 +604,7 @@ struct NodeRow: View {
     .onDrag {
       TabDrag.provider(entry: dragged.id, title: node.displayTitle, opensWindow: !dragged.isFolder)
     } preview: {
-      Label(node.displayTitle, systemImage: node.isFolder ? "folder" : "globe")
+      Label(node.displayTitle, inlineIcon: node.isFolder ? "icon.folder" : "icon.globe")
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
     }
@@ -619,7 +621,7 @@ struct NodeRow: View {
     Button {
       withAnimation(SidebarStyle.folder) { app.store.setCollapsed(tree, !tree.collapsed) }
     } label: {
-      Image(systemName: "chevron.right")
+      Icon("icon.chevron-right")
         .font(.system(size: 11, weight: .bold))
         .rotationEffect(.degrees(tree.collapsed ? 0 : 90))
         .opacity(0.6)
@@ -651,7 +653,7 @@ struct NodeRow: View {
     } label: {
       HStack(spacing: 10) {
         if item.isFolder {
-          Image(systemName: "chevron.right")
+          Icon("icon.chevron-right")
             .font(.system(size: 11, weight: .bold))
             .rotationEffect(.degrees(item.collapsed ? 0 : 90))
             .opacity(0.6)
@@ -663,20 +665,20 @@ struct NodeRow: View {
               .frame(width: 18)
           } else {
             // Its color (#35), at full strength; else the text's, dimmed.
-            Image(systemName: item.collapsed ? "folder" : "folder.fill")
+            Icon(item.collapsed ? "icon.folder" : "icon.folder.fill")
               .font(.system(size: 15))
               .foregroundStyle(item.color?.rgb?.color ?? Color.primary)
               .opacity(item.color == nil ? 0.7 : 1)
-              .contentTransition(.symbolEffect(.replace))
               // Claude just named it (docs/design/ai-sidebar.md).
               .overlay(alignment: .topTrailing) {
                 if app.namer.sparkling.contains(item.id) {
-                  Image(systemName: "sparkles")
+                  Icon("icon.ai")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.orange)
-                    .symbolEffect(.pulse)
+                    .iconPulse()
                     .offset(x: 7, y: -6)
                     .transition(.scale.combined(with: .opacity))
+                    .accessibilityElement()
                     .accessibilityLabel("Named by AI")
                 }
               }
@@ -721,8 +723,8 @@ struct NodeRow: View {
           RoundedRectangle(cornerRadius: SidebarStyle.rowRadius)
             .strokeBorder(Color.orange.opacity(0.8), lineWidth: 1.5)
             .overlay(alignment: .trailing) {
-              Image(systemName: "sparkles").font(.caption).foregroundStyle(.orange).padding(.trailing, 10)
-                .symbolEffect(.pulse)
+              Icon("icon.ai").font(.caption).foregroundStyle(.orange).padding(.trailing, 10)
+                .iconPulse()
             }
             .allowsHitTesting(false)
         }
@@ -789,14 +791,14 @@ struct NodeRow: View {
       if node.isTab {
         let splits = siblings.filter { $0.isSplit && $0.children.count < SpaceStore.maxSplitPanes }
         if !tabs.isEmpty {
-          Menu("Split With", systemImage: "rectangle.split.2x1") {
+          Menu("Split With", icon: "icon.split") {
             ForEach(tabs) { other in
               Button(other.displayTitle) { app.store.split(node, with: other) }
             }
           }
         }
         if !splits.isEmpty {
-          Menu("Add to Split", systemImage: "rectangle.split.3x1") {
+          Menu("Add to Split", icon: "icon.split-add") {
             ForEach(splits) { split in
               Button(splitTitle(split)) {
                 withAnimation(SidebarStyle.motion) { _ = app.store.split(split, with: node) }
@@ -805,7 +807,7 @@ struct NodeRow: View {
           }
         }
       } else if node.isSplit, node.children.count < SpaceStore.maxSplitPanes, !tabs.isEmpty {
-        Menu("Add to Split", systemImage: "rectangle.split.3x1") {
+        Menu("Add to Split", icon: "icon.split-add") {
           ForEach(tabs) { tab in
             Button(tab.displayTitle) {
               withAnimation(SidebarStyle.motion) { _ = app.store.split(node, with: tab) }
@@ -836,9 +838,9 @@ struct NodeRow: View {
   @ViewBuilder private var menu: some View {
     // Shared with you to view: nothing here changes it (App/Rooms).
     if !RoomsModel.shared.canEdit(node) {
-      Label("View Only", systemImage: "eye")
+      Label("View Only", icon: "icon.view")
       if node.isFolder || RoomsModel.shared.room(rootedAt: node) != nil {
-        Button("Sharing…", systemImage: "person.2") { shareMenuAction() }
+        Button("Sharing…", icon: "icon.people") { shareMenuAction() }
       }
     } else {
       editMenu
@@ -861,12 +863,12 @@ struct NodeRow: View {
     let space = app.store.space(of: node)
     // iPad: the entry in a window of its own (its page moves there).
     if !node.isFolder, UIApplication.shared.supportsMultipleScenes {
-      Button("Open in New Window", systemImage: "macwindow.badge.plus") {
+      Button("Open in New Window", icon: "icon.window") {
         openWindow(value: WindowTarget(entry: node.id))
       }
     }
     if node.isLiveFolder { LiveFolderMenu(folder: node) }
-    Button("Rename", systemImage: "pencil") {
+    Button("Rename", icon: "icon.edit") {
       newTitle = node.isFolder ? node.title : node.displayTitle
       renaming = true
     }
@@ -875,16 +877,16 @@ struct NodeRow: View {
     // is Claude's, else Suggest a Name with "Name Link Folders" on.
     if node.isFolder {
       if app.namer.canUndo(node) {
-        Button("Undo Name", systemImage: "arrow.uturn.backward") { app.store.undoFolderName(node) }
+        Button("Undo Name", icon: "icon.undo") { app.store.undoFolderName(node) }
       } else if app.namer.canSuggest(node) {
-        Button("Suggest a Name", systemImage: "sparkles") { app.namer.suggest(node) }
+        Button("Suggest a Name", icon: "icon.ai") { app.namer.suggest(node) }
       }
     }
     SavedURLItems(tab: node)
     if RoomsModel.shared.isAvailable, space?.isIncognito == false, node.section == .pinned,
       node.isFolder || RoomsModel.shared.room(rootedAt: node) != nil || (node.isTab && EaselURL.uuid(from: node.url) != nil)
     {
-      Button(RoomsModel.shared.room(rootedAt: node) == nil ? "Share…" : "Sharing…", systemImage: "person.crop.circle.badge.plus") {
+      Button(RoomsModel.shared.room(rootedAt: node) == nil ? "Share…" : "Sharing…", icon: "icon.share-people") {
         shareMenuAction()
       }
     }
@@ -894,34 +896,34 @@ struct NodeRow: View {
       splitItems
     } else if let space {
       if node.section == .today {
-        Button("Pin", systemImage: "pin") { app.store.move(node, to: space.pinned, at: space.pinned.children.count) }
+        Button("Pin", icon: "icon.pin") { app.store.move(node, to: space.pinned, at: space.pinned.children.count) }
         Button(
           String(localized: "Archive (verb)", defaultValue: "Archive", comment: "Sidebar entry menu: move the entry to the archive."),
-          systemImage: "archivebox"
+          icon: "icon.archive"
         ) { app.store.archive(node) }
       } else if node.section == .pinned && !node.isFolder {
-        Button("Unpin", systemImage: "pin.slash") { app.store.move(node, to: space.today, at: space.today.children.count) }
+        Button("Unpin", icon: "icon.unpin") { app.store.move(node, to: space.today, at: space.today.children.count) }
       }
       if node.isTab && node.parent?.isSplit != true {
-        Button("Add to Favorites", systemImage: "star") {
+        Button("Add to Favorites", icon: "icon.star") {
           app.store.addTab(url: node.url, title: node.title, to: app.store.favorites(for: space))
         }
       }
       if node.section == .pinned {
-        Button("New Folder", systemImage: "folder.badge.plus") {
+        Button("New Folder", icon: "icon.folder-add") {
           app.store.addFolder(name: String(localized: "New Folder", comment: "Default name of a folder made from the sidebar menu."), to: folderParent(in: space))
         }
         // Beside New Folder, in the same place.
         let liveParent = folderParent(in: space)
         if app.store.canAddLiveFolder(to: liveParent) {
-          Button("New Live Folder…", systemImage: LiveFolderMenu.newSymbol) {
+          Button("New Live Folder…", icon: LiveFolderMenu.newSymbol) {
             app.liveEditor = LiveEditorTarget(mode: .create(parent: liveParent.id))
           }
         }
       }
       let others = app.store.spaces.filter { $0 !== space }
       if !others.isEmpty, let section = node.section, section != .archive {
-        Menu("Move to Space", systemImage: "rectangle.stack") {
+        Menu("Move to Space", icon: "icon.spaces") {
           ForEach(others) { target in
             Button(target.name) { _ = app.store.move(node, toSpace: target, section: section) }
           }
@@ -933,9 +935,9 @@ struct NodeRow: View {
     if RoomsModel.shared.room(rootedAt: node) != nil {
       // A shared item isn't deleted for everyone from here: its sheet has
       // Leave and Delete for Everyone.
-      Button("Leave or Delete…", systemImage: "trash", role: .destructive) { shareMenuAction() }
+      Button("Leave or Delete…", icon: "icon.delete", role: .destructive) { shareMenuAction() }
     } else {
-      Button(node.section == .today ? "Close" : "Delete", systemImage: "trash", role: .destructive) {
+      Button(node.section == .today ? "Close" : "Delete", icon: "icon.delete", role: .destructive) {
         app.userClose([(node, .remove)])
       }
     }
@@ -965,7 +967,7 @@ struct FolderColorMenu: View {
       }
       .pickerStyle(.inline)
     } label: {
-      Label(String(localized: "Color", comment: "Submenu of a sidebar folder's context menu that gives the folder a color."), systemImage: "paintpalette")
+      Label(String(localized: "Color", comment: "Submenu of a sidebar folder's context menu that gives the folder a color."), icon: "icon.palette")
     }
   }
 
@@ -973,7 +975,7 @@ struct FolderColorMenu: View {
   private static func swatch(_ color: SpaceColor) -> Image {
     let rgb = color.rgb ?? RGB(128, 128, 128)
     let ui = UIColor(red: CGFloat(rgb.red) / 255, green: CGFloat(rgb.green) / 255, blue: CGFloat(rgb.blue) / 255, alpha: 1)
-    let image = UIImage(systemName: "circle.fill")?.withTintColor(ui, renderingMode: .alwaysOriginal) ?? UIImage()
+    let image = UIImage.icon("icon.circle.fill")?.withTintColor(ui, renderingMode: .alwaysOriginal) ?? UIImage()
     return Image(uiImage: image)
   }
 }
@@ -988,10 +990,10 @@ struct SavedURLItems: View {
   var body: some View {
     if tab.isAwayFromSavedURL {
       let favorite = tab.section == .favorites
-      Button(favorite ? "Use This Page as Favorite URL" : "Use This Page as Pinned URL", systemImage: "pin.circle") {
+      Button(favorite ? "Use This Page as Favorite URL" : "Use This Page as Pinned URL", icon: "icon.pin-url") {
         app.store.setSavedURL(tab, url: tab.url, title: tab.title)
       }
-      Button(favorite ? "Back to Favorite URL" : "Back to Pinned URL", systemImage: "arrow.uturn.backward") {
+      Button(favorite ? "Back to Favorite URL" : "Back to Pinned URL", icon: "icon.undo") {
         app.backToSavedURL(tab)
       }
     }

@@ -104,7 +104,7 @@ struct SpaceChip: View {
     Button(action: action) {
       HStack(spacing: 6) {
         switch space.icon {
-        case .symbol(let name): Image(systemName: name).font(.system(size: 13, weight: .semibold))
+        case .symbol(let asset): Image(asset).renderingMode(.template).resizable().scaledToFit().frame(width: 16, height: 16)
         case .emoji(let emoji): Text(emoji).font(.system(size: 13))
         case .initial(let letter): Text(letter).font(.system(size: 13, weight: .bold, design: .rounded))
         }

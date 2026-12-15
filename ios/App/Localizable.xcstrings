@@ -2551,6 +2551,18 @@
         }
       }
     },
+    "Compass's icons, converted and recolored" : {
+      "comment" : "Third-party licenses: what the Solar icons are used for",
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le icone di Compass, convertite e ricolorate"
+          }
+        }
+      }
+    },
     "Compass's own models translate most languages; Apple's translate the ones Compass doesn't, or go first if you choose. Apple's models are shared with Safari and managed in the Settings app. Both stay on this device." : {
       "comment" : "Settings › Translation: footer of Translate With.",
       "localizations" : {
@@ -5367,6 +5379,17 @@
         }
       }
     },
+    "More Symbols" : {
+      "comment" : "Onboarding: VoiceOver name of the button that opens every space glyph.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri simboli"
+          }
+        }
+      }
+    },
     "More colors" : {
       "localizations" : {
         "it" : {
@@ -5781,6 +5804,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun server? Configurane uno gratuito su Cloudflare"
+          }
+        }
+      }
+    },
+    "No Symbols Found" : {
+      "comment" : "Space glyph picker: nothing matches the search.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun simbolo trovato"
           }
         }
       }
@@ -7751,6 +7785,17 @@
         }
       }
     },
+    "Search Symbols" : {
+      "comment" : "Space glyph picker: the search field's placeholder.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca simboli"
+          }
+        }
+      }
+    },
     "Search or enter address" : {
       "comment" : "Address bar placeholder with no tab shown.",
       "localizations" : {
@@ -8674,6 +8719,18 @@
         }
       }
     },
+    "Solar icons, by 480 Design (CC BY 4.0)" : {
+      "comment" : "Third-party license title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icone Solar, di 480 Design (CC BY 4.0)"
+          }
+        }
+      }
+    },
     "Some parts of it may not work on iPhone." : {
       "localizations" : {
         "it" : {
@@ -8921,6 +8978,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passa alla scheda"
+          }
+        }
+      }
+    },
+    "Symbols" : {
+      "comment" : "Space glyph picker: the sheet's title.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simboli"
           }
         }
       }

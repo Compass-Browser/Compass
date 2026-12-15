@@ -27,13 +27,9 @@
 }
 
 .search {
-  fill: none;
-  flex: none;
-  height: 16px;
-  stroke: var(--color-tab-search-primary-foreground);
-  stroke-linecap: round;
-  stroke-width: 1.8;
-  width: 16px;
+  --icon-size: 16px;
+  --icon-stroke: 2.6;
+  color: var(--color-tab-search-primary-foreground);
 }
 
 #input {
@@ -82,14 +78,11 @@
 
 /* A search row's magnifier, as the field's but in the rows' muted color. */
 .search-result {
-  stroke: var(--color-tab-search-secondary-foreground);
-}
-
-.result[selected] .search-result {
-  stroke: color-mix(in srgb, var(--color-sys-on-primary) 75%, transparent);
+  color: var(--color-tab-search-secondary-foreground);
 }
 
 .result[selected] .subtitle,
+.result[selected] .search-result,
 .result[selected] .action,
 .result[selected] .glyph,
 .result[selected] .space-symbol,
@@ -111,17 +104,13 @@
   background: white;
 }
 
-.glyph {
-  color: var(--color-tab-search-secondary-foreground);
-  font-size: 16px;
-  line-height: 16px;
-}
-
-/* A space's icon, as its switcher button shows it, and a command's. */
+/* A space's icon, as its switcher button shows it, a command's, or the
+ * icon of a row without one. */
+.glyph,
 .space-symbol,
 .command-symbol {
+  --icon-stroke: 2;
   color: var(--color-tab-search-secondary-foreground);
-  fill: currentColor;
 }
 
 .space-emoji {

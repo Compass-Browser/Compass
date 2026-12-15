@@ -1346,14 +1346,14 @@ TEST_F(CompassSpacesSyncBridgeTest, ThemeOnlyChangesCommit) {
   commits_alone([&] { space.SetIntensity(0.5); });
   commits_alone([&] { space.SetGrain(0.4); });
   commits_alone([&] { space.SetAppearance(SpaceAppearance::kLight); });
-  commits_alone([&] { space.SetIcon(*SpaceIcon::Symbol("book")); });
+  commits_alone([&] { space.SetIcon(*SpaceIcon::Symbol("ghost_smile")); });
   commits_alone([&] { space.SetColor(SpaceColor::FromRGB(10, 20, 30)); });
   const sync_pb::CompassSpace& synced = server_.entities[key].space();
   EXPECT_EQ(synced.gradient(0).palette(), 8);
   EXPECT_DOUBLE_EQ(synced.intensity(), 0.5);
   EXPECT_DOUBLE_EQ(synced.grain(), 0.4);
   EXPECT_EQ(synced.appearance(), 2);
-  EXPECT_EQ(synced.icon(), "symbol:book");
+  EXPECT_EQ(synced.icon(), "symbol:ghost_smile");
   EXPECT_EQ(synced.color_rgb(), 0x0a141eu);
   EXPECT_EQ(a->Push(), 0u);
 }

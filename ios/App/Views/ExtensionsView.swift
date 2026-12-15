@@ -326,7 +326,7 @@ struct ExtensionInstallSheet: View {
         VStack(alignment: .leading, spacing: 8) {
           Text("It can:").font(.subheadline.weight(.semibold))
           ForEach(lines, id: \.self) { line in
-            Label(line, systemImage: "checkmark.shield").font(.subheadline)
+            Label(line, inlineIcon: "icon.shield-check").font(.subheadline)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -365,7 +365,7 @@ struct ExtensionIcon: View {
     if let image {
       Image(uiImage: image).resizable().scaledToFit().frame(width: size, height: size)
     } else {
-      Image(systemName: "puzzlepiece.extension.fill")
+      Icon("icon.extension")
         .font(.system(size: size * 0.5))
         .foregroundStyle(.secondary)
         .frame(width: size, height: size)

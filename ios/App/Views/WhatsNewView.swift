@@ -31,7 +31,7 @@ struct WhatsNewView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .failed:
           ContentUnavailableView {
-            Label("What's New in Compass", systemImage: "sparkles")
+            Label("What's New in Compass", unavailableIcon: "icon.ai")
           } description: {
             Text("Couldn't load the release notes. Check your connection and try again.")
           } actions: {
@@ -196,7 +196,7 @@ private struct WhatsNewPage: View {
       // In Compass, as a new Today tab, whatever the default browser (the
       // sheet, and Settings under it, close).
       Button { app.openLink(WhatsNew.changelogURL) } label: {
-        Label("Full Changelog", systemImage: "arrow.up.right").font(.footnote.weight(.semibold))
+        Label("Full Changelog", inlineIcon: "icon.arrow-up-right").font(.footnote.weight(.semibold))
       }
     }
   }
@@ -237,7 +237,7 @@ private struct UntitledItems: View {
       VStack(alignment: .leading, spacing: 8) {
         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
           HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: WhatsNew.symbol(for: item.glyph)).font(.footnote).foregroundStyle(.secondary)
+            Icon(WhatsNew.icon(for: item.glyph)).font(.footnote).foregroundStyle(.secondary)
               .frame(width: 18)
             Text(item.text).font(.subheadline)
           }
@@ -260,7 +260,7 @@ private struct WhatsNewCard: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var bounce = 0
 
-  private var symbol: String { WhatsNew.symbol(for: item.glyph) }
+  private var symbol: String { WhatsNew.icon(for: item.glyph) }
   private var tint: Color { WhatsNewStyle.tint(for: item.glyph) }
 
   var body: some View {
@@ -268,7 +268,7 @@ private struct WhatsNewCard: View {
       picture
       VStack(alignment: .leading, spacing: 6) {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Image(systemName: symbol).foregroundStyle(tint).font(big ? .title3 : .subheadline)
+          Icon(symbol).foregroundStyle(tint).font(big ? .title3 : .subheadline)
           Text(item.title)
             .font(big ? .system(.title2, design: .serif).weight(.semibold) : .subheadline.weight(.semibold))
             .fixedSize(horizontal: false, vertical: true)
@@ -299,11 +299,11 @@ private struct WhatsNewCard: View {
     ZStack {
       tint.opacity(0.14)
       WhatsNewPattern(kind: index % WhatsNewPattern.kinds, color: tint.opacity(0.35))
-      Image(systemName: symbol)
+      Icon(symbol)
         .font(.system(size: big ? 76 : 40, weight: .light))
         .foregroundStyle(tint.gradient)
         .rotationEffect(.degrees(big ? -12 : 0))
-        .symbolEffect(.bounce, value: bounce)
+        .iconBounce(value: bounce)
     }
     .frame(height: big ? 150 : 92)
     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18, style: .continuous))
@@ -388,7 +388,7 @@ private struct EarlierRelease: View {
       }
       ForEach(Array(release.titled.enumerated()), id: \.offset) { _, item in
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-          Image(systemName: WhatsNew.symbol(for: item.glyph))
+          Icon(WhatsNew.icon(for: item.glyph))
             .font(.footnote)
             .foregroundStyle(WhatsNewStyle.tint(for: item.glyph))
             .frame(width: 18)
@@ -708,10 +708,10 @@ struct WhatsNewNotice: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 10) {
-      Image(systemName: "sparkles")
+      Icon("icon.ai")
         .font(.body.weight(.semibold))
         .foregroundStyle(.tint)
-        .symbolEffect(.pulse)
+        .iconPulse()
       VStack(alignment: .leading, spacing: 4) {
         Text("Compass updated").font(.footnote.weight(.semibold))
         Text(lead).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -724,7 +724,7 @@ struct WhatsNewNotice: View {
       Button {
         withAnimation(.snappy) { app.services.whatsNew.markSeen() }
       } label: {
-        Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+        Icon("icon.close").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
       }
       .accessibilityLabel("Dismiss")
     }

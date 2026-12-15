@@ -9,6 +9,7 @@ import {getFaviconUrl} from './favicon.js';
 import {i18n} from './i18n.js';
 import {getCss} from './now_playing.css.js';
 import {getHtml} from './now_playing.html.js';
+import './compass_icon.js';
 import type {NowPlaying} from './sidebar.mojom-webui.js';
 import {NowPlayingAction} from './sidebar.mojom-webui.js';
 

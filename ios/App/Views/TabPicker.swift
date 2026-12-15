@@ -83,7 +83,7 @@ struct TabPicker: View {
 
   private var lockedNote: some View {
     VStack(spacing: 14) {
-      Image(systemName: "eyeglasses").font(.system(size: 44, weight: .semibold))
+      Icon("icon.incognito").font(.system(size: 44, weight: .semibold))
       if app.services.incognitoLocked {
         Text("Incognito is locked").font(.headline)
         Button("Unlock") { Task { await app.services.unlockIncognito() } }
@@ -110,8 +110,8 @@ struct TabPicker: View {
   /// Regular tabs or incognito's.
   private var modeToggle: some View {
     HStack(spacing: 0) {
-      modeButton(String(localized: "Tabs", comment: "Tab picker mode: regular tabs."), symbol: "square.on.square", incognito: false)
-      modeButton(String(localized: "Incognito", comment: "Tab picker mode: incognito tabs."), symbol: "eyeglasses", incognito: true)
+      modeButton(String(localized: "Tabs", comment: "Tab picker mode: regular tabs."), symbol: "icon.tabs", incognito: false)
+      modeButton(String(localized: "Incognito", comment: "Tab picker mode: incognito tabs."), symbol: "icon.incognito", incognito: true)
     }
     .padding(4)
     .floatingGlass(in: Capsule())
@@ -122,7 +122,7 @@ struct TabPicker: View {
     return Button {
       withAnimation(.snappy(duration: 0.3)) { app.setPickerIncognito(incognito) }
     } label: {
-      Label(title, systemImage: symbol)
+      Label(title, inlineIcon: symbol)
         .font(.system(size: 15, weight: .semibold))
         .padding(.horizontal, 14)
         .frame(height: 36)
@@ -228,7 +228,7 @@ struct TabPicker: View {
       badge(name: space.name, color: space.theme.accent) { SpaceIcon(space: space, size: 13) }
     } else {
       badge(name: String(localized: "Favorites", comment: "Tab picker card badge: the tab is a favorite."), color: .gray) {
-        Image(systemName: "star.fill").font(.system(size: 11.5, weight: .semibold))
+        Icon("icon.star.fill").font(.system(size: 11.5, weight: .semibold))
       }
     }
   }
@@ -311,7 +311,7 @@ struct TabPicker: View {
     Button {
       app.newTabFromPicker()
     } label: {
-      Image(systemName: "plus")
+      Icon("icon.add")
         .font(.system(size: 22, weight: .semibold))
         .frame(width: 84, height: 48)
         .contentShape(Capsule())

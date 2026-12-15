@@ -7,6 +7,7 @@ import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {ScrollKey} from '../find_bar.mojom-webui.js';
 import {i18n} from '../i18n.js';
+import '../compass_icon.js';
 
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';

@@ -33,14 +33,10 @@
 }
 
 .search {
-  fill: none;
-  flex: none;
-  height: 14px;
+  --icon-size: 14px;
+  --icon-stroke: 2.7;
+  color: var(--color-tab-search-secondary-foreground);
   margin-inline-end: 4px;
-  stroke: var(--color-tab-search-secondary-foreground);
-  stroke-linecap: round;
-  stroke-width: 1.8;
-  width: 14px;
 }
 
 #input {
@@ -105,12 +101,7 @@ button.icon:disabled {
   opacity: 0.35;
 }
 
-button.icon svg {
-  fill: none;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  width: 16px;
+button.icon compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2.6;
 }

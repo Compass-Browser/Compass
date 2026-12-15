@@ -15,14 +15,7 @@ ${this.lead ? html`
     aria-label="${i18n('whatsNewNoticeTitle')}">
   <div class="title-row">
     <span class="badge" aria-hidden="true">
-      <svg viewBox="0 0 16 16">
-        <path class="solid"
-            d="M7 1.5l1.4 3.6 3.6 1.4-3.6 1.4L7 11.5 5.6 7.9 2 6.5l3.6-1.4z">
-        </path>
-        <path class="solid" opacity="0.8"
-            d="M12 10l.6 1.4 1.4.6-1.4.6L12 14l-.6-1.4-1.4-.6 1.4-.6z">
-        </path>
-      </svg>
+      <compass-icon name="whats-new"></compass-icon>
     </span>
     <span class="text">
       <span class="title">${i18n('whatsNewNoticeTitle')}</span>
@@ -30,9 +23,7 @@ ${this.lead ? html`
     </span>
     <button class="close" title="${i18n('close')}"
         aria-label="${i18n('close')}" @click="${this.onCloseClick_}">
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path class="outline" d="M4 4l8 8M12 4l-8 8"></path>
-      </svg>
+      <compass-icon name="close"></compass-icon>
     </button>
   </div>
   <button class="relaunch" @click="${this.onOpenClick_}">

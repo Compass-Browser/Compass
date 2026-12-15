@@ -26,8 +26,9 @@ Each item also has a **glyph**, the icon on its card: `data-glyph="…"` on
 the changelog's `<li>`, else the script picks one from its words
 (`GLYPH_RULES`: the title first, then the text; Spotify is `music`,
 Downloads `download`), else `sparkle`. The page draws them from
-`resources/sidebar/whats_new/glyphs.ts`, Compass's own stroke icons; a name
-it doesn't know is a sparkle, so older builds take newer names.
+`resources/sidebar/whats_new/glyphs.ts`, which maps each name to a Solar
+icon ([icons.md](icons.md)); a name it doesn't know is a sparkle, so older
+builds take newer names. The cards' scenes stay Compass's own drawings.
 
 A release's **lead** decides whether it is news: a release without one
 (most canaries' fixes) never brings up the card by itself, but the page

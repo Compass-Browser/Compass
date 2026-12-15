@@ -117,7 +117,7 @@ final class SystemBridge {
 
   static func glyph(_ space: Space) -> SpaceGlyph {
     switch SpaceIcon.parse(space.icon) {
-    case .symbol(let name): .symbol(name)
+    case .symbol(let glyph): .symbol(glyph.asset)
     case .emoji(let emoji): .emoji(emoji)
     case nil: .initial(space.name.first.map { String($0).uppercased() } ?? "•")
     }

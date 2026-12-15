@@ -115,8 +115,10 @@ Import, sync and AI say Skip until their page was opened, then Continue.
   entitlement, and both links land on Settings' main page there); on iOS 18.2+ `UIApplication.isDefault(.webBrowser)`
   says when that's done (asked when the step shows and on coming back,
   since iOS rate-limits it). The space step renames the window's space on
-  leaving the step, and sets a palette color and an icon from the desktop's
-  symbols (`SpaceStore.setIcon()`, `SpaceIcon.symbolOrder`) at once. Sync
+  leaving the step, and sets a palette color and an icon at once
+  (`SpaceStore.setIcon()`): the desktop's 28 symbols of old in a row
+  (`SpaceIcon.quickGlyphs`), and a glyph button that opens every space
+  glyph, searchable (`SpaceGlyphPicker`, ios.md, "Space icons"). Sync
   opens Settings scrolled to Sync (`SettingsView(scrollTo: "sync")`), and
   says so when sync is on already; AI opens Settings › AI; ad blocking is
   Global Site Settings' Block Ads and Trackers (`SiteSettings`, `.blockAds`).

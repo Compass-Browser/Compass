@@ -1138,7 +1138,7 @@ palette's colors (blue, purple, pink, red, orange, yellow, green), or none.
   colors, each with a folder in its color, the folder's own checked
   (`NodeMenu::AddFolderColor()`, `kFolderColorFirst` + index). The page
   gets `Node.color` as `#rrggbb` and draws the folder's icon in it, filled
-  (`.folder-icon[colored]`).
+  (`.folder-icon[colored]`: Solar's Bold folder instead of the Linear one).
 - **iOS and Android.** The same menu (iOS a Color submenu, Android
   "Color…" in the long-press menu) and a folder glyph in the color
   (ios.md; android.md, "Folder colors").

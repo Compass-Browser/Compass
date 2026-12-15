@@ -8,8 +8,10 @@ import {SPACE_COLORS} from '../colors.js';
 import type {PaletteColor} from '../colors.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {DefaultBrowserState, SpaceColor, SpaceIcon} from '../sidebar.mojom-webui.js';
-import {SPACE_SYMBOL_VIEW_BOX, SPACE_SYMBOLS} from '../space_icons.js';
-import type {SpaceSymbol} from '../space_icons.js';
+import '../compass_icon.js';
+import '../glyph_picker.js';
+import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
 import type {State} from '../welcome.mojom-webui.js';
 
 import {getCss} from './app.css.js';
@@ -50,6 +52,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
       adBlock_: {type: Boolean},
       settingDefault_: {type: Boolean},
       opened_: {type: Array},
+      glyphOpen_: {type: Boolean},
     };
   }
 
@@ -65,10 +68,11 @@ export class CompassWelcomeAppElement extends CrLitElement {
   protected accessor settingDefault_: boolean = false;
   // The steps whose page the user opened (import, sync, AI).
   protected accessor opened_: Step[] = [];
+  // The glyph picker is open below the row.
+  protected accessor glyphOpen_: boolean = false;
 
   protected readonly colors_: PaletteColor[] = SPACE_COLORS;
-  protected readonly symbols_: SpaceSymbol[] = SPACE_SYMBOLS;
-  protected readonly symbolViewBox_: string = SPACE_SYMBOL_VIEW_BOX;
+  protected readonly symbols_: SpaceGlyph[] = QUICK_SPACE_GLYPHS;
   private readonly proxy_ = WelcomeBrowserProxy.getInstance();
 
   override connectedCallback() {
@@ -256,9 +260,44 @@ export class CompassWelcomeAppElement extends CrLitElement {
     return symbol ? icon?.symbol === symbol : !icon;
   }
 
-  // An icon choice: its data-symbol is a SPACE_SYMBOLS name, or '' for none.
+  protected getGlyphLabel_(glyph: SpaceGlyph): string {
+    return glyphLabel(glyph.label);
+  }
+
+  // The space's glyph when the row doesn't offer it (the glyph picker's
+  // button shows it), else null.
+  protected getOtherGlyph_(): SpaceGlyph|null {
+    const name = this.spaceIcon_?.symbol;
+    if (!name || this.symbols_.some(glyph => glyph.name === name)) {
+      return null;
+    }
+    return findSpaceGlyph(name);
+  }
+
+  // An icon choice: its data-symbol is a glyph's name, or '' for none.
   protected onSymbolClick_(e: Event) {
-    const name = (e.currentTarget as HTMLElement).dataset['symbol'];
+    this.setSymbol_((e.currentTarget as HTMLElement).dataset['symbol'] ?? '');
+  }
+
+  protected onGlyphButtonClick_() {
+    this.glyphOpen_ = !this.glyphOpen_;
+  }
+
+  // Sets the glyph and closes the picker.
+  protected onGlyphPick_(e: CustomEvent<{name: string}>) {
+    this.setSymbol_(e.detail.name);
+    this.glyphOpen_ = false;
+  }
+
+  // Esc in the picker (after clearing its search) closes it.
+  protected onGlyphKeydown_(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      this.glyphOpen_ = false;
+    }
+  }
+
+  private setSymbol_(name: string) {
     if (!this.state_) {
       return;
     }

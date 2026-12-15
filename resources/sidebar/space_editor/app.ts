@@ -4,12 +4,14 @@
 
 // chrome://compass-space-editor/?id=<space>: a space's editor, in a bubble
 // beside the sidebar (docs/design/spaces.md, "UI"). Its name, theme (the
-// theme editor, in the bubble's place), icon (a symbol, or an emoji from the
-// picker, also in its place), when Today tabs are archived, its profile,
+// theme editor, in the bubble's place), icon (a glyph from the row or the
+// glyph picker, or an emoji from the emoji picker, both in its place), when Today tabs are archived, its profile,
 // whether it syncs, Share and Delete. Edits go to the browser as they're
 // made; the space comes back from it (SpaceChanged()).
 
 import '../emoji_picker.js';
+import '../glyph_picker.js';
+import '../compass_icon.js';
 import '../theme_editor.js';
 
 import {ColorChangeUpdater} from '//resources/cr_components/color_change_listener/colors_css_updater.js';
@@ -19,8 +21,8 @@ import {applyBubbleLook} from '../bubble_look.js';
 import {colorToCss} from '../colors.js';
 import {i18n} from '../i18n.js';
 import type {ProfileOption, Space} from '../sidebar.mojom-webui.js';
-import type {SpaceSymbol} from '../space_icons.js';
-import {SPACE_SYMBOL_VIEW_BOX, SPACE_SYMBOLS} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
+import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js';
 import type {ArchiveDelay} from '../space_options.js';
 import {ARCHIVE_DELAYS} from '../space_options.js';
 
@@ -28,9 +30,9 @@ import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {SpaceEditorBrowserProxy} from './browser_proxy.js';
 
-// What the bubble shows: the editor, or the theme editor or the emoji
-// picker in its place.
-export type View = 'main'|'theme'|'emoji';
+// What the bubble shows: the editor, or the theme editor, the emoji picker
+// or the glyph picker in its place.
+export type View = 'main'|'theme'|'emoji'|'glyph';
 
 // A question the editor asks in place of a dialog (a bubble has none).
 export type Confirming = 'delete'|'unsync'|null;
@@ -66,7 +68,7 @@ export class CompassSpaceEditorAppElement extends CrLitElement {
   protected accessor loaded_: boolean = false;
   protected accessor view_: View = 'main';
   protected accessor confirming_: Confirming = null;
-  protected readonly spaceSymbols_: SpaceSymbol[] = SPACE_SYMBOLS;
+  protected readonly quickGlyphs_: SpaceGlyph[] = QUICK_SPACE_GLYPHS;
   protected readonly archiveDelays_: ArchiveDelay[] = ARCHIVE_DELAYS;
 
   protected readonly proxy_ = SpaceEditorBrowserProxy.getInstance();
@@ -187,14 +189,28 @@ export class CompassSpaceEditorAppElement extends CrLitElement {
     return Array.from(this.space_!.name.trim())[0]?.toUpperCase() ?? '•';
   }
 
-  protected getSymbolViewBox_(): string {
-    return SPACE_SYMBOL_VIEW_BOX;
-  }
-
   // |symbol| '' stands for no icon.
   protected isIcon_(symbol: string): boolean {
     const icon = this.space_?.icon;
     return symbol ? icon?.symbol === symbol : !icon;
+  }
+
+  protected getGlyphLabel_(glyph: SpaceGlyph): string {
+    return glyphLabel(glyph.label);
+  }
+
+  // The space's glyph when the row doesn't offer it (the glyph picker's
+  // button shows it), else null.
+  protected getOtherGlyph_(): SpaceGlyph|null {
+    const name = this.space_?.icon?.symbol;
+    if (!name || this.quickGlyphs_.some(glyph => glyph.name === name)) {
+      return null;
+    }
+    return findSpaceGlyph(name);
+  }
+
+  protected getSymbol_(): string {
+    return this.space_?.icon?.symbol ?? '';
   }
 
   protected getEmoji_(): string {
@@ -212,6 +228,19 @@ export class CompassSpaceEditorAppElement extends CrLitElement {
   protected onEmojiClick_() {
     this.confirming_ = null;
     this.view_ = 'emoji';
+  }
+
+  protected onGlyphClick_() {
+    this.confirming_ = null;
+    this.view_ = 'glyph';
+  }
+
+  // Sets the glyph and goes back to the editor.
+  protected onGlyphPick_(e: CustomEvent<{name: string}>) {
+    if (this.space_) {
+      this.proxy_.handler.setSpaceIcon(this.space_.id, {symbol: e.detail.name});
+    }
+    this.view_ = 'main';
   }
 
   // Sets the emoji and goes back to the editor.

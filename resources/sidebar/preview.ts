@@ -7,6 +7,7 @@ import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {getCss} from './app.css.js';
 import './node.js';
+import './compass_icon.js';
 import {getCss as getPreviewCss} from './preview.css.js';
 import {getHtml} from './preview.html.js';
 import type {Node, Space, Tree} from './sidebar.mojom-webui.js';

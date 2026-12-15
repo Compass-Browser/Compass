@@ -84,7 +84,7 @@ struct ThemeEditor: View {
           draft.appearance = mode
         } label: {
           VStack(spacing: 4) {
-            Image(systemName: mode.symbol).font(.system(size: 17, weight: .semibold))
+            Icon(mode.symbol).font(.system(size: 17, weight: .semibold))
             Text(mode.name).font(.system(size: 12, weight: .medium))
           }
           .frame(maxWidth: .infinity, minHeight: 54)
@@ -107,7 +107,7 @@ struct ThemeEditor: View {
   /// last).
   private var countControls: some View {
     HStack(spacing: 18) {
-      roundButton("minus", label: "Fewer colors", enabled: !draft.gradient.isEmpty) {
+      roundButton("icon.remove", label: "Fewer colors", enabled: !draft.gradient.isEmpty) {
         draft.gradient.removeLast()
       }
       HStack(spacing: 5) {
@@ -118,7 +118,7 @@ struct ThemeEditor: View {
         }
       }
       .accessibilityHidden(true)
-      roundButton("plus", label: "More colors", enabled: draft.colors.count < SpaceTheme.maxColors) {
+      roundButton("icon.add", label: "More colors", enabled: draft.colors.count < SpaceTheme.maxColors) {
         if let last = draft.colors.last {
           draft.gradient.append(last.rotated(by: 40))
         } else {
@@ -130,7 +130,7 @@ struct ThemeEditor: View {
 
   private func roundButton(_ symbol: String, label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
     Button(action: action) {
-      Image(systemName: symbol)
+      Icon(symbol)
         .font(.system(size: 15, weight: .bold))
         .frame(width: 40, height: 40)
         .background(SidebarStyle.fill, in: Circle())
@@ -217,15 +217,15 @@ struct ThemeEditor: View {
 
   private var sliders: some View {
     CardSection(String(localized: "Look", comment: "Theme editor section: intensity and grain")) {
-      sliderRow("Intensity", symbol: "circle.lefthalf.filled", value: $draft.intensity)
-      sliderRow("Grain", symbol: "circle.dotted", value: $draft.grain)
+      sliderRow("Intensity", symbol: "icon.intensity", value: $draft.intensity)
+      sliderRow("Grain", symbol: "icon.grain", value: $draft.grain)
         .overlay(alignment: .top) { Rectangle().fill(.separator).frame(height: 1 / 3) }
     }
   }
 
   private func sliderRow(_ title: LocalizedStringKey, symbol: String, value: Binding<Double>) -> some View {
     HStack(spacing: 12) {
-      Image(systemName: symbol).frame(width: 22).opacity(0.7)
+      Icon(symbol).frame(width: 22).opacity(0.7)
       Text(title).font(.system(size: 16, weight: .medium)).frame(width: 78, alignment: .leading)
       Slider(value: value, in: 0...1).tint(draft.accent)
         .accessibilityLabel(title)
@@ -250,9 +250,9 @@ extension SpaceAppearance {
 
   var symbol: String {
     switch self {
-    case .auto: "sparkles"
-    case .light: "sun.max.fill"
-    case .dark: "moon.fill"
+    case .auto: "icon.ai"
+    case .light: "icon.light"
+    case .dark: "icon.dark"
     }
   }
 }

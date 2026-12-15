@@ -238,7 +238,7 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
     dict.Set("emoji", space->icon().kind() == SpaceIcon::Kind::kEmoji
                           ? space->icon().value()
                           : std::string());
-    // A symbol of SpaceSymbols.kt's (the desktop's space_icons.ts); one this
+    // A glyph of SpaceSymbols.kt's (ui/space_glyphs/space_glyphs.json); one this
     // version doesn't know shows the initial.
     dict.Set("symbol", space->icon().kind() == SpaceIcon::Kind::kSymbol
                            ? space->icon().value()

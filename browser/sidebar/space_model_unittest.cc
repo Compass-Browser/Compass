@@ -554,6 +554,8 @@ TEST(SpaceIconTest, AcceptsEmojiAndSymbolNamesOnly) {
   EXPECT_FALSE(SpaceIcon::Emoji(std::string(65, 'a')));
 
   EXPECT_EQ(SpaceIcon::Symbol("travel-2")->kind(), SpaceIcon::Kind::kSymbol);
+  // The glyph catalog's names (ui/space_glyphs/space_glyphs.json).
+  EXPECT_EQ(SpaceIcon::Symbol("ghost_smile")->value(), "ghost_smile");
   EXPECT_FALSE(SpaceIcon::Symbol(""));
   EXPECT_FALSE(SpaceIcon::Symbol("Home"));
   EXPECT_FALSE(SpaceIcon::Symbol("../x"));

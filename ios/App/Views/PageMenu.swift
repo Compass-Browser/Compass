@@ -28,12 +28,12 @@ struct PageMenu: View {
     VStack(spacing: 14) {
       addressCard(view)
       HStack(spacing: 10) {
-        Tile(title: String(localized: "Find", comment: "Page menu tile: find on page."), symbol: "doc.text.magnifyingglass") {
+        Tile(title: String(localized: "Find", comment: "Page menu tile: find on page."), symbol: "icon.find") {
           dismiss()
           app.findOnPage()
         }
         // Reader mode (Reader.swift): dimmed when the page isn't an article.
-        Tile(title: String(localized: "Reader", comment: "Page menu tile: Reader mode."), symbol: "book", on: app.shownReader != nil) {
+        Tile(title: String(localized: "Reader", comment: "Page menu tile: Reader mode."), symbol: "icon.reader", on: app.shownReader != nil) {
           dismiss()
           app.toggleReader()
         }
@@ -43,7 +43,7 @@ struct PageMenu: View {
         // a language the user reads.
         let translation = app.shownTranslation
         let translated = translation?.step == .translated || translation?.step.isBusy == true
-        Tile(title: String(localized: "Translate", comment: "Page menu tile: translate the page, or show the original when it's translated."), symbol: "translate", on: translated) {
+        Tile(title: String(localized: "Translate", comment: "Page menu tile: translate the page, or show the original when it's translated."), symbol: "icon.translate", on: translated) {
           dismiss()
           app.toggleTranslation()
         }
@@ -51,7 +51,7 @@ struct PageMenu: View {
         .accessibilityIdentifier("MenuTranslate")
         // Not in incognito (as the desktop).
         if !(tab.map { app.tabs.isIncognito($0.id) } ?? false) {
-        Tile(title: ClaudeSettings.shared.provider.askTitle, symbol: "sparkles") {
+        Tile(title: ClaudeSettings.shared.provider.askTitle, symbol: "icon.ai") {
           dismiss()
           // After the menu has gone: a view shows one sheet at a time.
           Task {
@@ -63,22 +63,22 @@ struct PageMenu: View {
         pinTile(tab)
         if let url = view?.url ?? tab.flatMap({ URL(string: $0.url) }) {
           ShareLink(item: url, subject: Text(tab?.displayTitle ?? "")) {
-            TileLabel(title: String(localized: "Share", comment: "Page menu tile: share the page."), symbol: "square.and.arrow.up")
+            TileLabel(title: String(localized: "Share", comment: "Page menu tile: share the page."), symbol: "icon.share")
           }
           .buttonStyle(TileStyle())
         }
       }
       HStack(spacing: 10) {
-        WideButton(title: String(localized: "Downloads", comment: "Page menu button: the downloads list."), symbol: "arrow.down.circle", badge: downloadsBadge) { showingDownloads = true }
-        WideButton(title: String(localized: "Archive", comment: "Page menu button: the archive of closed tabs."), symbol: "archivebox") { showingArchive = true }
+        WideButton(title: String(localized: "Downloads", comment: "Page menu button: the downloads list."), symbol: "icon.download", badge: downloadsBadge) { showingDownloads = true }
+        WideButton(title: String(localized: "Archive", comment: "Page menu button: the archive of closed tabs."), symbol: "icon.archive") { showingArchive = true }
       }
       if #available(iOS 18.4, *) {
         ExtensionBar(tab: tab?.id, page: view?.url ?? tab.flatMap { URL(string: $0.url) })
       }
       Card {
-        Row(title: String(localized: "Site Settings", comment: "Page menu row."), subtitle: site ?? String(localized: "No page", comment: "Page menu: Site Settings subtitle when no page is shown."), trailing: "chevron.right",
+        Row(title: String(localized: "Site Settings", comment: "Page menu row."), subtitle: site ?? String(localized: "No page", comment: "Page menu: Site Settings subtitle when no page is shown."), trailing: "icon.chevron-right",
             action: { app.showingSiteSettings = true }) {
-          Image(systemName: "slider.horizontal.3").menuIcon(.blue)
+          Icon("icon.tune").menuIcon(.blue)
         }
         // Development mode (DevMode.swift): a tap turns it on or off.
         let devPage = view?.url ?? tab.flatMap { URL(string: $0.url) }
@@ -91,7 +91,7 @@ struct PageMenu: View {
               : String(localized: "Off", comment: "Page menu: Development Mode subtitle while it's off."),
             action: { DevMode.shared.toggle(devPage) }
           ) {
-            Image(systemName: "chevron.left.forwardslash.chevron.right").menuIcon(.gray)
+            Icon("icon.code").menuIcon(.gray)
           }
           .accessibilityIdentifier("MenuDevMode")
         }
@@ -102,9 +102,9 @@ struct PageMenu: View {
             subtitle: active == 0
               ? String(localized: "Restyle it with CSS or JavaScript", comment: "Page menu: Boost This Site subtitle with no Boosts.")
               : String(localized: "\(active) Boosts on this page", comment: "Page menu: Boost This Site subtitle, the number of active Boosts."),
-            trailing: "chevron.right", action: { showingBoosts = true }
+            trailing: "icon.chevron-right", action: { showingBoosts = true }
           ) {
-            Image(systemName: "wand.and.stars").menuIcon(.pink)
+            Icon("icon.boost").menuIcon(.pink)
           }
           .accessibilityIdentifier("MenuBoosts")
         }
@@ -112,7 +112,7 @@ struct PageMenu: View {
           Row(
             title: String(localized: "Capture to Easel", comment: "Page menu row."),
             subtitle: String(localized: "Drag over part of the page, then pick a board", comment: "Page menu: Capture to Easel subtitle."),
-            trailing: "chevron.right",
+            trailing: "icon.chevron-right",
             action: {
               dismiss()
               // Once the menu is gone, over the page.
@@ -122,12 +122,12 @@ struct PageMenu: View {
               }
             }
           ) {
-            Image(systemName: "rectangle.on.rectangle.angled").menuIcon(.orange)
+            Icon("icon.easel").menuIcon(.orange)
           }
           .accessibilityIdentifier("MenuCaptureToEasel")
         }
         Row(title: String(localized: "Settings", comment: "Page menu row."),
-            subtitle: String(localized: "Sync, passwords, search engine", comment: "Page menu: Settings subtitle."), trailing: "chevron.right",
+            subtitle: String(localized: "Sync, passwords, search engine", comment: "Page menu: Settings subtitle."), trailing: "icon.chevron-right",
             action: {
               dismiss()
               // Once the menu is gone: one sheet at a time.
@@ -136,7 +136,7 @@ struct PageMenu: View {
                 app.showingSettings = true
               }
             }) {
-          Image(systemName: "gearshape.fill").menuIcon(.gray)
+          Icon("icon.settings").menuIcon(.gray)
         }
         .accessibilityIdentifier("MenuSettings")
       }
@@ -195,8 +195,10 @@ struct PageMenu: View {
   /// Back, forward, the host (tap: edit the address), copy link, reload.
   private func addressCard(_ view: WKWebView?) -> some View {
     HStack(spacing: 0) {
-      MenuIcon(symbol: "chevron.backward", enabled: view?.canGoBack == true) { view?.goBack() }
-      MenuIcon(symbol: "chevron.forward", enabled: view?.canGoForward == true) { view?.goForward() }
+      MenuIcon(symbol: "icon.chevron-left", enabled: view?.canGoBack == true) { view?.goBack() }
+        .accessibilityLabel("Back")
+      MenuIcon(symbol: "icon.chevron-right", enabled: view?.canGoForward == true) { view?.goForward() }
+        .accessibilityLabel("Forward")
       Button {
         dismiss()
         app.openCommandBar(newTab: app.shownTab == nil)
@@ -209,7 +211,7 @@ struct PageMenu: View {
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      MenuIcon(symbol: copied ? "checkmark" : "link", enabled: view?.url != nil) {
+      MenuIcon(symbol: copied ? "icon.check" : "icon.link", enabled: view?.url != nil) {
         CopyLink.copy(view?.url)
         copied = true
         Task {
@@ -219,7 +221,7 @@ struct PageMenu: View {
       }
       .accessibilityLabel("Copy Link")
       .accessibilityValue(copied ? "Copied" : "")
-      MenuIcon(symbol: "arrow.clockwise", enabled: view != nil) { DevMode.shared.reload(view) }
+      MenuIcon(symbol: "icon.reload", enabled: view != nil) { DevMode.shared.reload(view) }
         .accessibilityLabel("Reload")
     }
     .padding(.horizontal, 6)
@@ -230,7 +232,7 @@ struct PageMenu: View {
   @ViewBuilder private func pinTile(_ tab: SidebarNode?) -> some View {
     let space = tab.flatMap { app.store.space(of: $0) }
     let pinned = tab?.section == .pinned
-    Tile(title: pinned ? String(localized: "Unpin", comment: "Page menu tile: unpin the tab.") : String(localized: "Pin", comment: "Page menu tile: pin the tab."), symbol: pinned ? "pin.slash" : "pin", on: pinned) {
+    Tile(title: pinned ? String(localized: "Unpin", comment: "Page menu tile: unpin the tab.") : String(localized: "Pin", comment: "Page menu tile: pin the tab."), symbol: pinned ? "icon.unpin" : "icon.pin", on: pinned) {
       guard let tab, let space, !space.isIncognito else { return }
       withAnimation(SidebarStyle.motion) {
         if pinned {
@@ -272,7 +274,7 @@ private struct TileLabel: View {
 
   var body: some View {
     VStack(spacing: 8) {
-      Image(systemName: symbol).font(.system(size: 22, weight: .medium))
+      Icon(symbol).font(.system(size: 22, weight: .medium))
       Text(title).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
     }
     .foregroundStyle(on ? Color.accentColor : .primary)
@@ -299,7 +301,7 @@ private struct MenuIcon: View {
 
   var body: some View {
     Button(action: action) {
-      Image(systemName: symbol)
+      Icon(symbol)
         .font(.system(size: 18, weight: .semibold))
         .frame(width: 44, height: 44)
         .contentShape(Rectangle())
@@ -310,7 +312,7 @@ private struct MenuIcon: View {
   }
 }
 
-extension Image {
+extension Icon {
   /// A white glyph on a colored rounded square, as Settings' row icons.
   /// The color is taken once, as in light mode, and drawn as plain RGB: a
   /// system color (`.blue`, `.gray`) left to resolve itself came out washed
@@ -335,7 +337,7 @@ private struct WideButton: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: 8) {
-        Image(systemName: symbol).font(.system(size: 17, weight: .medium))
+        Icon(symbol).font(.system(size: 17, weight: .medium))
         Text(title).font(.body.weight(.medium))
         if badge > 0 {
           Text(badge, format: .number)
@@ -368,12 +370,12 @@ extension ExtensionBar {
       page?.scheme?.hasPrefix("http") == true, record.onlySites != nil
     {
       let allowed = record.onlySites?.contains(site) == true
-      ours.append(UIAction(title: String(localized: "Allow on \(site)", comment: "Extension button menu: let the extension run on this site, e.g. Allow on example.com."), image: UIImage(systemName: "globe"), state: allowed ? .on : .off) { _ in
+      ours.append(UIAction(title: String(localized: "Allow on \(site)", comment: "Extension button menu: let the extension run on this site, e.g. Allow on example.com."), image: UIImage.icon("icon.globe"), state: allowed ? .on : .off) { _ in
         extensions.setAllowed(record.id, site: site, !allowed)
       })
     }
     if extensions.context(record.id)?.optionsPageURL != nil {
-      ours.append(UIAction(title: String(localized: "Options", comment: "Extension button menu: the extension's options page."), image: UIImage(systemName: "gearshape")) { _ in
+      ours.append(UIAction(title: String(localized: "Options", comment: "Extension button menu: the extension's options page."), image: UIImage.icon("icon.settings")) { _ in
         dismiss()
         Task {
           try? await Task.sleep(for: .milliseconds(450))
@@ -381,7 +383,7 @@ extension ExtensionBar {
         }
       })
     }
-    ours.append(UIAction(title: String(localized: "Turn Off", comment: "Extension button menu: disable the extension."), image: UIImage(systemName: "power"), attributes: .destructive) { _ in
+    ours.append(UIAction(title: String(localized: "Turn Off", comment: "Extension button menu: disable the extension."), image: UIImage.icon("icon.power"), attributes: .destructive) { _ in
       extensions.setEnabled(record.id, false)
     })
     let own = action.menuItems
@@ -444,7 +446,7 @@ struct ExtensionBar: View {
           if app.extensions.fetching {
             ProgressView()
           } else {
-            Image(systemName: "puzzlepiece.extension.fill").font(.system(size: 17, weight: .medium))
+            Icon("icon.extension").font(.system(size: 17, weight: .medium))
           }
           Text(app.extensions.records.contains { $0.source == source } ? "Update in Compass" : "Add to Compass")
             .font(.body.weight(.semibold))

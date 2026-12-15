@@ -112,6 +112,7 @@
 #include "ui/views/controls/label.h"
 #include "compass/browser/ui/views/sidebar/sidebar_swap.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
+#include "compass/browser/ui/views/sidebar/space_icon_image.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/sidebar/sidebar_store.h"
@@ -1863,8 +1864,10 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PinnedCloseUnloadsAtOnce) {
       const root = document.querySelector('compass-sidebar-app').shadowRoot;
       const close = () => root.querySelector('#pinned .close');
       while (!close()) await new Promise(r => setTimeout(r, 20));
-      return close().textContent === '\u2212' &&
-          root.querySelector('#today .close').textContent === '\u00d7';
+      const icon = button => button.querySelector('compass-icon').getAttribute(
+          'name');
+      return icon(close()) === 'minus' &&
+          icon(root.querySelector('#today .close')) === 'close';
     })())"));
   constexpr char kClickPinnedClose[] = R"(
     (async () => {
@@ -1894,7 +1897,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PinnedCloseUnloadsAtOnce) {
     (() => {
       const close = document.querySelector('compass-sidebar-app').shadowRoot
           .querySelector('#pinned .close');
-      return close.hasAttribute('armed') && close.textContent === '\u00d7';
+      return close.hasAttribute('armed') &&
+          close.querySelector('compass-icon').getAttribute('name') === 'close';
     })())"));
   EXPECT_EQ(model.pinned_root()->children().size(), 1u);
   ASSERT_EQ(true, content::EvalJs(contents, kClickPinnedClose));
@@ -2905,6 +2909,98 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   EXPECT_EQ(&features->space_model(), home);
   ASSERT_TRUE(
       base::test::RunUntil([] { return !GetSpaceEditorContentsForTesting(); }));
+}
+
+// The space editor's glyph button opens the glyph picker in its place:
+// every glyph of the catalog by category, a search (labels, names and
+// categories), the chosen one Bold. Picking one beyond the row saves
+// "symbol:<name>", the button then shows it, and native menus draw it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SpaceEditorPicksAGlyph) {
+  SpaceModel& space = WindowFeatures::From(browser())->space_model();
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_TRUE(OpenSpaceEditor(contents, RightClickSpace(0)));
+
+  // The picker: categories with headings, far more glyphs than the row,
+  // and a search that narrows them; ArrowDown from it reaches the first.
+  EXPECT_EQ(true, InSpaceEditor(R"(
+      (await until(() => root.querySelector('#glyphButton'))).click();
+      const picker = await until(
+          () => root.querySelector('compass-glyph-picker')?.shadowRoot);
+      await until(() => picker.querySelector('.glyph'));
+      if (picker.querySelector('#list').getAttribute('role') !==
+          'radiogroup') return 'no radiogroup';
+      if (picker.querySelectorAll('section h2').length < 10) return 'sections';
+      if (picker.querySelectorAll('.glyph[role="radio"]').length < 200)
+        return 'glyphs';
+      if (picker.querySelectorAll('.glyph[tabindex="0"]').length !== 1)
+        return 'tab stops';
+      const search = picker.querySelector('#search');
+      search.value = 'ghost';
+      search.dispatchEvent(new Event('input', {bubbles: true}));
+      const ghost = await until(() => {
+        const glyphs = picker.querySelectorAll('.glyph');
+        return glyphs.length === 1 && glyphs[0];
+      });
+      if (ghost.dataset.glyph !== 'ghost_smile') return ghost.dataset.glyph;
+      // By category: "Weather" finds the weather glyphs.
+      search.value = 'weather';
+      search.dispatchEvent(new Event('input', {bubbles: true}));
+      await until(() => picker.querySelector('.glyph[data-glyph="cloud_rain"]'));
+      search.value = 'ghost';
+      search.dispatchEvent(new Event('input', {bubbles: true}));
+      await until(() => picker.querySelectorAll('.glyph').length === 1);
+      search.dispatchEvent(new KeyboardEvent(
+          'keydown', {key: 'ArrowDown', bubbles: true, composed: true}));
+      if (picker.activeElement?.dataset.glyph !== 'ghost_smile')
+        return 'focus';
+      picker.activeElement.click();
+      // Back to the editor, whose glyph button shows it, Bold.
+      const button = await until(() => {
+        const button = root.querySelector('#glyphButton');
+        return button?.hasAttribute('selected') && button;
+      });
+      return button.querySelector('compass-icon').getAttribute('name') ===
+          'space-ghost_smile' &&
+          button.querySelector('compass-icon').hasAttribute('filled');)"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return space.icon() == *SpaceIcon::Symbol("ghost_smile"); }));
+  // Saved and synced as "symbol:ghost_smile".
+  EXPECT_EQ(space.icon().kind(), SpaceIcon::Kind::kSymbol);
+  EXPECT_EQ(space.icon().value(), "ghost_smile");
+
+  // Reopened, the picker shows it chosen: checked, Bold, the tab stop.
+  EXPECT_EQ(true, InSpaceEditor(R"(
+      root.querySelector('#glyphButton').click();
+      const picker = await until(
+          () => root.querySelector('compass-glyph-picker')?.shadowRoot);
+      const chosen = await until(
+          () => picker.querySelector('.glyph[aria-checked="true"]'));
+      return chosen.dataset.glyph === 'ghost_smile' &&
+          chosen.tabIndex === 0 &&
+          chosen.querySelector('compass-icon').hasAttribute('filled');)"));
+
+  // The switcher draws it.
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      const symbol = () =>
+          root.querySelectorAll('.space')[0].querySelector('.space-symbol');
+      while (symbol()?.getAttribute('name') !== 'space-ghost_smile') {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return true;
+    })())"));
+
+  // Native menus (the little window's spaces, the context menus) draw it
+  // from the glyph table; a name this build doesn't know draws nothing.
+  const ui::ImageModel image = GetSpaceIconImage(space.icon(), 16);
+  EXPECT_TRUE(image.IsVectorIcon());
+  ASSERT_FALSE(image.GetVectorIcon().is_empty());
+  EXPECT_STREQ(image.GetVectorIcon().vector_icon()->name,
+               "compass_space_ghost_smile");
+  EXPECT_EQ(image.Size(), gfx::Size(16, 16));
+  EXPECT_TRUE(
+      GetSpaceIconImage(*SpaceIcon::Symbol("no_such_glyph"), 16).IsEmpty());
 }
 
 // The space editor's Theme opens the theme editor in its place: the palette

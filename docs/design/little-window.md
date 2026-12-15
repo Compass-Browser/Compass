@@ -129,9 +129,9 @@ mix) opens as upstream does.
   `ui::SimpleMenuModel` of the profile's `SpaceList`; same-profile spaces
   only (a WebContents can't change profile). Each item shows its space's
   icon (`GetSpaceIconImage()`, `views/sidebar/space_icon_image.h`): a
-  symbol as a vector icon made at run time from `space_icons.ts`'s path
-  (embedded with `build/embed_text.py`, parsed by `SkParsePath`; macOS
-  menus show it as a template image), an emoji drawn into an image.
+  glyph as a vector icon from `space_glyphs_table.h` (generated from the
+  glyph catalog, made into a `gfx::VectorIcon` once; macOS menus show it
+  as a template image), an emoji drawn into an image.
 - Cmd+Option+N: `kNewLittleWindowCommand` (`compass_command_ids.h`, 39950,
   outside upstream's IDs) in the shortcuts outside the main menu
   (`AdjustShortcutsNotInMenu()`); `IDC_NEW_SPLIT_TAB` loses its key

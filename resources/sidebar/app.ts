@@ -17,10 +17,11 @@ import './update_notice.js';
 import './whats_new_notice.js';
 import type {CompassSidebarPreviewElement} from './preview.js';
 import './preview.js';
-import type {SpaceSymbol} from './space_icons.js';
+import './compass_icon.js';
+import type {SpaceGlyph} from './space_glyphs.js';
 import {isTabTree} from './node.js';
 import type {LiveNode} from './node.js';
-import {findSpaceSymbol, SPACE_SYMBOL_VIEW_BOX} from './space_icons.js';
+import {findSpaceGlyph} from './space_icons.js';
 import type {LiveFolder, LiveFolderState, Node, NowPlaying, RoomNotice, Space, Tree} from './sidebar.mojom-webui.js';
 import {AudioState, NodeType, SwipePhase} from './sidebar.mojom-webui.js';
 
@@ -577,12 +578,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   // A space shows its symbol, its emoji, or its name's first letter
   // (docs/design/spaces.md, "Space icons"). An unknown symbol (from a later
   // version) shows the letter.
-  protected getSpaceSymbol_(space: Space): SpaceSymbol|null {
-    return space.icon?.symbol ? findSpaceSymbol(space.icon.symbol) : null;
-  }
-
-  protected getSymbolViewBox_(): string {
-    return SPACE_SYMBOL_VIEW_BOX;
+  protected getSpaceSymbol_(space: Space): SpaceGlyph|null {
+    return space.icon?.symbol ? findSpaceGlyph(space.icon.symbol) : null;
   }
 
   protected getSpaceIconText_(space: Space): string {

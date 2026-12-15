@@ -107,7 +107,9 @@ extension Snapshot {
   public static let maxEntries = 16
 }
 
-/// A space's symbol: an SF Symbol name, an emoji, or the name's initial.
+/// A space's symbol: a glyph's image set in the app's asset catalog
+/// ("space.<name>", a template image the widgets and the Share extension
+/// share), an emoji, or the name's initial.
 public enum SpaceGlyph: Codable, Equatable, Sendable {
   case symbol(String)
   case emoji(String)

@@ -2,16 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// A board's tab (docs/design/easels.md, "In the sidebar"): an easel, in the
-// sidebar's text color for light and dark.
+import {iconDataUrl} from './compass_icon.js';
+
+// A board's tab (docs/design/easels.md, "In the sidebar"): an easel (the
+// New Easel button's Solar icon), in the sidebar's text color for light and
+// dark.
 const EASEL_URL = /^(compass|chrome):\/\/easel\/[0-9a-f-]{36}([?#/]|$)/i;
-const EASEL_ICON = 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
-    '<style>*{fill:none;stroke:#3c4043;stroke-width:1.4;' +
-    'stroke-linecap:round;stroke-linejoin:round}' +
-    '@media (prefers-color-scheme:dark){*{stroke:#e8eaed}}</style>' +
-    '<rect x="2.5" y="2.5" width="11" height="7.5" rx="1"/>' +
-    '<path d="M5.5 10 3.8 14M10.5 10l1.7 4M8 10v3.5M8 1v1.5"/></svg>');
+const EASEL_ICON = iconDataUrl('easel', '#3c4043', '#e8eaed', 2);
 
 export function isEaselUrl(url: string): boolean {
   return EASEL_URL.test(url);

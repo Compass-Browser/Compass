@@ -180,7 +180,7 @@ struct BoostImportPreview: View {
           Label {
             Text("This Boost runs JavaScript on \(site). Only add it if you trust whoever shared it.")
           } icon: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Icon("icon.warning").foregroundStyle(.orange)
           }
           .accessibilityIdentifier("BoostImportJSWarning")
           Text(
@@ -318,14 +318,14 @@ struct BoostShareButtons: View {
       Button {
         BoostSharing.shareLink(boost)
       } label: {
-        Label("Share Link", systemImage: "link")
+        Label("Share Link", icon: "icon.link")
       }
       .accessibilityIdentifier("BoostShareLink")
     }
     Button {
       BoostSharing.shareFile(boost)
     } label: {
-      Label("Share File", systemImage: "doc")
+      Label("Share File", icon: "icon.file")
     }
     .accessibilityIdentifier("BoostShareFile")
   }

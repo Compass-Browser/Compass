@@ -398,14 +398,10 @@ compass-sidebar-preview[side='next'] {
   width: 4px;
 }
 
-/* Drawn, not a "+" character, whose glyph sits below the center. */
-#addSpace svg {
-  fill: none;
-  height: 14px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.8;
-  width: 14px;
+/* An icon, not a "+" character, whose glyph sits below the center. */
+#addSpace compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2.7;
 }
 
 @keyframes pop-in {
@@ -415,16 +411,23 @@ compass-sidebar-preview[side='next'] {
   }
 }
 
-/* Even sizes, so they sit on whole pixels in the 24px buttons. */
+/* Even sizes, so they sit on whole pixels in the 24px buttons. The
+ * active space's is Bold (app.html.ts). */
 .space-symbol {
-  fill: currentColor;
-  height: 18px;
-  width: 18px;
+  --icon-size: 18px;
+  --icon-stroke: 1.8;
 }
 
+/* A name's first letter, as big as a symbol: its capital is about the height
+ * a Solar glyph draws in its 18px box (2 to 22 of 24, 15px), and a little
+ * bolder, as the glyphs' lines are. */
 .space-initial {
-  font-size: 14px;
-  line-height: 1;
+  font-size: 19px;
+  font-weight: 500;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  width: 18px;
 }
 
 /* Emoji glyphs fill their em box, so they're set smaller than the letters
@@ -655,15 +658,11 @@ compass-sidebar-preview[side='next'] {
   width: 20px;
 }
 
-/* Drawn like the archive icon: a "+" character sits below the center. */
-.new-folder svg,
-#archiveButton svg {
-  fill: none;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.3;
-  width: 16px;
+/* Icons like the archive's: a "+" character sits below the center. */
+.new-folder compass-icon,
+#archiveButton compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 2;
 }
 
 .hint {
@@ -734,28 +733,23 @@ compass-sidebar-node {
   opacity: 1;
 }
 
-.tree-toggle svg {
-  fill: none;
-  height: 8px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.4;
+.tree-toggle compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 2.8;
   transform: rotate(90deg);
   transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
-  width: 8px;
 }
 
-.tree-toggle[collapsed] svg {
+.tree-toggle[collapsed] compass-icon {
   transform: none;
 }
 
-.tree-toggle[collapsed]:dir(rtl) svg {
+.tree-toggle[collapsed]:dir(rtl) compass-icon {
   transform: scaleX(-1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tree-toggle svg {
+  .tree-toggle compass-icon {
     transition: none;
   }
 }
@@ -920,13 +914,9 @@ compass-sidebar-node {
   opacity: 0.7;
 }
 
-.shared-badge svg {
-  fill: none;
-  height: 14px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.3;
-  width: 14px;
+.shared-badge compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2;
 }
 
 /* A shared item this profile lost: a banner over the sidebar's tree. */
@@ -953,6 +943,12 @@ compass-sidebar-node {
   padding: 0 2px;
 }
 
+.room-notice button compass-icon,
+#toastClose compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 2.4;
+}
+
 /* A live folder's entry that came with a refresh and hasn't been opened. */
 .tab.row[unseen]::after {
   background: var(--color-sys-primary, #0b57d0);
@@ -973,10 +969,13 @@ input.title-input {
   font-size: 14px;
 }
 
-/* A folder's icon, in the favicons' column: closed, its front lies flat
- * against the back; open, the front's top edge drops and slides right, as
- * a folder opening. The front's path morphs between the two (same
- * commands, so the d property interpolates), with a little overshoot. */
+/* A folder's icon, in the favicons' column: Solar's folder, closed or
+ * open. The two cross-fade, the one going shrinking a little, as a folder
+ * opening. */
+/* A folder's icon, in the favicons' column, drawn as Solar's folder (its
+ * line, caps and corners, docs/design/icons.md): closed, the front covers the
+ * folder; open, the back narrows and the front tips toward you, as Solar's
+ * open folder. The paths morph between the two (same commands, CSS `d`). */
 .folder-icon {
   fill: none;
   flex-shrink: 0;
@@ -984,22 +983,42 @@ input.title-input {
   opacity: 0.8;
   overflow: visible;
   stroke: currentColor;
+  stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.3;
+  stroke-width: 2;
   width: 16px;
 }
 
+.folder-icon path {
+  transition: d 240ms cubic-bezier(0.3, 0.7, 0.4, 1.25), fill-opacity 220ms;
+}
+
+.folder-icon .back {
+  d: path('M2 13V6.95C2 6.07 2 5.63 2.07 5.26C2.37 3.64 3.64 2.37 5.26 2.07C5.63 2 6.07 2 6.95 2C7.34 2 7.53 2 7.72 2.02C8.52 2.09 9.28 2.41 9.9 2.92C10.04 3.04 10.18 3.18 10.45 3.45L11 4C11.82 4.82 12.22 5.22 12.71 5.5C12.98 5.64 13.27 5.76 13.56 5.85C14.1 6 14.67 6 15.83 6H16.2C18.83 6 20.15 6 21.01 6.77C21.08 6.84 21.16 6.92 21.23 6.99C22 7.85 22 9.17 22 11.8V13');
+}
+
+.folder-icon[open] .back {
+  d: path('M4 11.5V6.95C4 6.07 4 5.63 4.06 5.26C4.3 3.64 5.31 2.37 6.61 2.07C6.9 2 7.26 2 7.96 2C8.27 2 8.42 2 8.58 2.02C9.22 2.09 9.82 2.41 10.32 2.92C10.43 3.04 10.54 3.18 10.76 3.45L11.2 4C11.86 4.82 12.18 5.22 12.57 5.5C12.78 5.64 13.02 5.76 13.25 5.85C13.68 6 14.14 6 15.06 6H15.36C17.46 6 18.52 6 19.21 6.77C19.26 6.84 19.33 6.92 19.38 6.99C20 7.85 20 9.17 20 11.5V11.5');
+}
+
 .folder-icon .front {
-  d: path('M1.5 13.5L14 13.5L14 6.5L1.5 6.5Z');
+  d: path('M6 9H18C20.2 9 22 10.8 22 13L22 18C22 20.2 20.2 22 18 22H6C3.8 22 2 20.2 2 18L2 13C2 10.8 3.8 9 6 9Z');
   fill: currentColor;
   fill-opacity: 0;
-  transition: d 220ms cubic-bezier(0.3, 0.7, 0.4, 1.25),
-      fill-opacity 220ms;
 }
 
 .folder-icon[open] .front {
-  d: path('M1.5 13.5L12.5 13.5L15.5 8L4.5 8Z');
+  d: path('M7 11.5H17C19.6 11.5 21.3 11.8 20.9 14L20.2 18.6C19.9 20.8 18.7 22 16.5 22H7.5C5.3 22 4.1 20.8 3.8 18.6L3.1 14C2.7 11.8 4.4 11.5 7 11.5Z');
   fill-opacity: 0.18;
+}
+
+/* Solar's line on the folder: up on the closed front, low on the open one. */
+.folder-icon .detail {
+  d: path('M13 13H18');
+}
+
+.folder-icon[open] .detail {
+  d: path('M10 17.5H14');
 }
 
 /* A folder's color (#35, docs/design/sidebar.md, "Folder colors"): the
@@ -1022,7 +1041,7 @@ input.title-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .folder-icon .front {
+  .folder-icon path {
     transition: none;
   }
 }
@@ -1106,18 +1125,24 @@ input.title-input {
 }
 
 .close {
+  align-items: center;
   background: none;
   border: none;
   border-radius: 4px;
   color: inherit;
+  display: flex;
   flex-shrink: 0;
-  font-size: 16px;
   height: 20px;
-  line-height: 1;
+  justify-content: center;
   opacity: 0;
   padding: 0;
   transition: background-color 120ms, opacity 120ms;
   width: 20px;
+}
+
+.close compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 2.4;
 }
 
 .tab:hover .close,
@@ -1173,19 +1198,8 @@ input.title-input {
 }
 
 .speaker-icon {
-  height: 14px;
-  width: 14px;
-}
-
-.speaker-body {
-  fill: currentColor;
-}
-
-.speaker-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.5;
+  --icon-size: 14px;
+  --icon-stroke: 2;
 }
 
 /* Drag and drop. */
@@ -1258,13 +1272,9 @@ input.title-input {
   width: 16px;
 }
 
-.plus svg {
-  fill: none;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.3;
-  width: 16px;
+.plus compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

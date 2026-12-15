@@ -501,11 +501,29 @@ the wave, the dial and dark mode, Esc),
 ### Space icons
 
 A space can have an icon (as in Arc), which its switcher button
-shows instead of the name's first letter: an emoji or a symbol. The space
-editor lists them under Theme: "no icon" (the letter), 28 symbols and an
-emoji button (the space's emoji, or a smiley) that opens the emoji picker
-in the bubble's place, as Theme does; the settings window's Spaces pane
-opens it below the icons.
+shows instead of the name's first letter: an emoji or a symbol (a glyph
+of the catalog). The space editor lists them under Theme: "no icon" (the
+letter), the first 28 glyphs (the symbols spaces had before the catalog),
+a "More symbols" button (the space's glyph when the row doesn't have it,
+else a plus) that opens the glyph picker, and an emoji button (the
+space's emoji, or a smiley) that opens the emoji picker, both in the
+bubble's place, as Theme does; the settings window's Spaces pane and the
+welcome page open them below the icons.
+
+The glyph picker (`<compass-glyph-picker>`, `resources/sidebar/
+glyph_picker.ts`) has a search field and every glyph in its category's
+section ("Places", "Work & study", ...). Every word typed must start a
+word of the glyph's label (the page's language and English), its name or
+its category's label; accents don't matter. Sections without results are
+left out; "No symbols found" when none is left. The glyphs are one radio
+group with one tab stop (the chosen glyph, or the first): Down from the
+search goes into it, Left and Right move through it, Up and Down to the
+nearest glyph of the row above or below (Up from the first row back to
+the search), Home and End, Enter or Space picks. Enter in the search picks
+the first result; Esc clears the search, then goes back. The chosen glyph
+is Bold and scrolled into view. It fires `glyph-pick` with `{name}`; the
+hosts set the icon. Labels are the catalog's: Italian on an Italian page
+(`<html lang>`), English otherwise.
 
 The emoji picker (`<compass-emoji-picker>`, `resources/sidebar/
 emoji_picker.ts`) has a search field, the groups as tabs (smileys, people,
@@ -531,16 +549,24 @@ there. Licensing: `third_party/unicode_emoji/` (Unicode License V3), listed
 on the licenses page.
 
 `SpaceIcon` (space_model.h) is none, an emoji (non-empty UTF-8 of at most
-64 bytes, no whitespace or controls) or a symbol name (`[a-z0-9-]`, at most
-32). The handler drops invalid ones, as does the file reader. Saved as
+64 bytes, no whitespace or controls) or a symbol name (`[a-z0-9_-]`, at
+most 32; any such name is accepted, known or not). The handler drops invalid ones, as does the file reader. Saved as
 `"icon": {"emoji": "🚀"}` or `{"symbol": "travel"}`, left out for none.
 Mojo: `union SpaceIcon { string emoji; string symbol; }`, `Space.icon`,
 `SetSpaceIcon(id, icon?)`. Moving a space to another profile keeps it.
 
-The symbols are Compass's own set, `SPACE_SYMBOLS` in
-`resources/sidebar/space_icons.ts`: Material Symbols paths (Apache 2.0) as
-Chromium's WebUI iconsets carry them, all in the `0 -960 960 960` view box
-so they share one style. Arc's own symbol artwork isn't copied: an Arc
+The symbols are Compass's glyph catalog, `ui/space_glyphs/
+space_glyphs.json` (name, Solar icon, category, English and Italian
+label), from which `tools/solar_icons.py` generates each platform's table
+([icons.md](icons.md)): `SPACE_GLYPHS` and `SPACE_GLYPH_CATEGORIES` in
+`resources/sidebar/space_glyphs.ts` for the pages (looked up through
+`space_icons.ts`: `findSpaceGlyph()`, `QUICK_SPACE_GLYPHS`,
+`glyphLabel()`), and `compass::space_glyphs::kGlyphs` in
+`browser/ui/views/sidebar/space_glyphs_table.h` for native menus
+(`space_icon_image.cc` wraps each path in a `gfx::VectorIcon` once). The
+pages draw each with its Solar icon (`space-<name>`): Linear, and Bold for
+the active space in the switcher and for the chosen glyph in the pickers;
+native menus draw the Linear one. Arc's own symbol artwork isn't copied: an Arc
 symbol becomes the Compass one closest in meaning (`ArcSymbolToCompass()`:
 planet → globe, github → code, colorPallete → palette, ...), or none.
 Saved names must not change; a name the page doesn't know (a later
@@ -551,9 +577,12 @@ The command bar's space results show it (`Result.space_emoji` and
 window's "Open in space" picker ([little-window.md](little-window.md)).
 
 Android has the same icons, from the same files (android.md, "Space
-icons"): `tools/update_android_space_symbols.py` writes its symbols from
-`space_icons.ts`, and `tools/update_emoji_data.py` its emoji with the
-desktop's. iOS shows symbols as SF Symbols but doesn't edit icons yet.
+icons"): `tools/solar_icons.py` writes its glyphs from
+`ui/space_glyphs/space_glyphs.json`, and `tools/update_emoji_data.py` its
+emoji with the desktop's. iOS draws the glyphs with the same Solar icons (image sets from
+`space_glyphs.json`, ios.md, "Space icons"), and its onboarding picks
+one from the quick row or a searchable glyph picker; it has no emoji
+picker yet.
 
 Not done: the space name at the top; skin tones and recently used emoji
 in the picker; names and keywords in other languages than English.

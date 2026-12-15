@@ -14,10 +14,7 @@ export function getHtml(this: CompassCommandBarAppElement) {
   // clang-format off
   return html`<!--_html_template_start_-->
 <div id="field">
-  <svg class="search" viewBox="0 0 16 16" aria-hidden="true">
-    <circle cx="7" cy="7" r="4.5"></circle>
-    <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"></line>
-  </svg>
+  <compass-icon class="search" name="search"></compass-icon>
   ${this.site_ ? html`
     <span id="siteChip">${this.site_.name}</span>` : nothing}
   <input id="input" type="text" spellcheck="false" autocomplete="off"
@@ -54,25 +51,18 @@ ${this.isAsking_() ? html`
         ${this.hasFavicon_(result) ? html`
           <img class="icon" src="${this.getFaviconUrl_(result)}" alt="">` :
           html`${this.getSpaceSymbol_(result) ? html`
-          <svg class="icon space-symbol" viewBox="${this.getSymbolViewBox_()}"
-              aria-hidden="true">
-            <path d="${this.getSpaceSymbol_(result)!.path}"></path>
-          </svg>` : html`${this.getCommandSymbol_(result) ? html`
-          <svg class="icon command-symbol"
-              viewBox="${this.getCommandViewBox_(
-                  this.getCommandSymbol_(result)!)}"
-              aria-hidden="true">
-            <path d="${this.getCommandSymbol_(result)!.path}"></path>
-          </svg>` : html`${this.isSearch_(result) ? html`
-          <svg class="icon search search-result" viewBox="0 0 16 16"
-              aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5"></circle>
-            <line x1="10.4" y1="10.4" x2="13.5" y2="13.5"></line>
-          </svg>` : html`${result.spaceEmoji ? html`
+          <compass-icon class="icon space-symbol"
+              name="${this.getSpaceSymbol_(result)!.icon}"></compass-icon>` :
+          html`${this.getCommandIcon_(result) ? html`
+          <compass-icon class="icon command-symbol"
+              name="${this.getCommandIcon_(result)!}"></compass-icon>` :
+          html`${this.isSearch_(result) ? html`
+          <compass-icon class="icon search search-result" name="search">
+          </compass-icon>` : html`${result.spaceEmoji ? html`
           <span class="icon space-emoji" aria-hidden="true">
             ${result.spaceEmoji}</span>` : html`
-          <span class="icon glyph" aria-hidden="true">
-            ${this.getGlyph_(result)}</span>`}`}`}`}`}
+          <compass-icon class="icon glyph" name="${this.getGlyph_(result)}">
+          </compass-icon>`}`}`}`}`}
         <span class="title">${result.title}</span>
         ${result.subtitle ? html`
           <span class="subtitle">${result.subtitle}</span>` : nothing}

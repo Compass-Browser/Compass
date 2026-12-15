@@ -621,22 +621,22 @@ struct TranslateButton: View {
               app.translateShown(to: code)
             } label: {
               if code == state.target && state.step == .translated {
-                Label(PageTranslation.name(code), systemImage: "checkmark")
+                Label(PageTranslation.name(code), icon: "icon.check")
               } else {
                 Text(PageTranslation.name(code))
               }
             }
           }
         } label: {
-          Label(String(localized: "Translate To", comment: "Translate menu: a submenu of languages to translate the page into."), systemImage: "globe")
+          Label(String(localized: "Translate To", comment: "Translate menu: a submenu of languages to translate the page into."), icon: "icon.globe")
         }
       }
       if state.step == .translated || state.step.isBusy {
-        Button(String(localized: "Show Original", comment: "Translate menu: put the page back in its own language."), systemImage: "arrow.uturn.backward") {
+        Button(String(localized: "Show Original", comment: "Translate menu: put the page back in its own language."), icon: "icon.undo") {
           app.showOriginalShown()
         }
       } else if state.step == .failed {
-        Button(String(localized: "Try Again", comment: "Translate menu: translate the page again after it failed."), systemImage: "arrow.clockwise") {
+        Button(String(localized: "Try Again", comment: "Translate menu: translate the page again after it failed."), icon: "icon.reload") {
           app.translateShown()
         }
       }
@@ -661,9 +661,8 @@ struct TranslateButton: View {
         } else if state.step.isBusy {
           ProgressView().controlSize(.small)
         } else {
-          Image(systemName: "translate")
+          Icon(state.step == .translated ? "icon.translate.fill" : "icon.translate")
             .font(.system(size: 16, weight: .semibold))
-            .symbolVariant(state.step == .translated ? .fill : .none)
             .foregroundStyle(color)
         }
       }

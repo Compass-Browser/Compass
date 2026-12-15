@@ -168,7 +168,7 @@ It costs:
 - **The link menu** (`LinkMenu`, `LinkMenuUi.kt`): a long press on a
   link, an image or the page opens Compass's sheet in place of Chrome's
   dialog, as iOS's context menu: the link (or the image's thumbnail) at the
-  top, then its items in cards, each with its Material Symbol. Chrome's
+  top, then its items in cards, each with its icon. Chrome's
   populator still builds the items and runs them
   (`ContextMenuHelper` asks `CompassShell.createContextMenu()` for the menu
   and hands it the items; a mouse's or a highlight's menu stays Chrome's
@@ -1039,22 +1039,46 @@ It costs:
     picker), the gradients (`SpaceTheme.PRESETS`), intensity and grain, and
     the space's icon. What changes goes to the space at most every 50 ms
     and when the sheet closes.
-  - **Space icons** (spaces.md, "Space icons"), the desktop's: the theme
-    editor's Icon card (`SpaceIconChooser`, `SpaceIconUi.kt`) has no icon
-    (the initial), the 28 symbols and the emoji button, which opens the
-    emoji picker (`EmojiPickerSheet`): a search field, the groups as tabs
-    and the group's emoji or the search's results, by the desktop's rules
-    (`EmojiData.search()`), an emoji typed or pasted being the only one.
-    Picking sets the icon at once (`SpacesBridge::SetSpaceIcon()`). The
-    symbols are `SpaceSymbols.kt` and `res_symbols/drawable/
-    compass_space_*.xml`, which `tools/update_android_space_symbols.py`
-    writes from the desktop's `space_icons.ts`; the emoji are
-    `res_emoji/raw/compass_emoji_data.txt`, which
-    `tools/update_emoji_data.py` writes with the desktop's `emoji_data.ts`.
-    The sidebar's switcher, Peek's spaces and Sites in Spaces' rules draw
-    them (`SpaceGlyph`). Tests: `EmojiDataTest`.
-  - Icons are Material Symbols Rounded, weight 500, in place of SF Symbols
-    (`android/res_symbols`, `android/material_symbols.md`).
+  - **Space icons** (spaces.md, "Space icons"): the theme editor's Icon
+    card (`SpaceIconChooser`, `SpaceIconUi.kt`) has no icon (the initial),
+    the quick glyphs (the first 28, the old symbols), the glyph button and
+    the emoji button; onboarding's space step has the same quick row and
+    glyph button. The glyph button shows a grid, or the space's glyph when
+    it isn't a quick one (then marked, its description "More symbols, " and
+    the glyph's label), and opens the glyph picker
+    (`SpaceGlyphPickerSheet`): a title, a search field and all 304 glyphs
+    in their categories' sections (headings), scrolled to the chosen one,
+    which is marked in the accent; each tile's description is its label.
+    The search (`SpaceGlyphSearch`) wants every typed word to start a word
+    of the glyph's label in the current language or in English, its name
+    or its category's label (either language), ignoring case and accents;
+    results stay in their sections, "No symbols found" when none. The emoji
+    button opens the emoji picker (`EmojiPickerSheet`): a search field,
+    the groups as tabs and the group's emoji or the search's results, by
+    the desktop's rules (`EmojiData.search()`), an emoji typed or pasted
+    being the only one. Picking sets the icon at once
+    (`SpacesBridge::SetSpaceIcon()`, saved and synced as
+    `symbol:<name>`). The glyphs are Solar Linear
+    (`res_symbols/drawable/compass_space_<name>.xml`, white, 24 dp, tinted)
+    and `SpaceSymbols.kt` (`CATEGORIES`, `ALL`, `find()`; labels in English
+    or Italian by the locale), both written by `tools/solar_icons.py
+    generate --only android.json` from `ui/space_glyphs/space_glyphs.json`
+    (icons.md); never edit them by hand. A name this version doesn't know
+    shows the initial. The emoji are `res_emoji/raw/compass_emoji_data.txt`,
+    which `tools/update_emoji_data.py` writes with the desktop's
+    `emoji_data.ts`. The sidebar's switcher, Peek's spaces and Sites in
+    Spaces' rules draw them (`SpaceGlyph`). Tests: `EmojiDataTest`,
+    `SpaceGlyphSearchTest`.
+  - Icons are Solar's (docs/design/icons.md): Linear, and Bold where an
+    icon shows a filled or active state (the `_fill` drawables). They're
+    the `compass_sym_*` vector drawables in `android/res_symbols/drawable`,
+    written by `tools/solar_icons.py` from `ui/solar_icons/android.json`
+    (white, 24 dp, tinted by Compose's `Icon`, the widgets' `android:tint`
+    and the notification); to add one, add it to the map, run
+    `solar_icons.py update --only android.json` and list it in BUILD.gn's
+    `symbols_resources`. The space glyphs (`compass_space_*`) are Solar
+    too (above, "Space icons"); nothing on Android is Material Symbols any
+    more (`android/material_symbols.md`).
   - **The bar** (`CompassBarUi.kt`) is the iOS app's: the sidebar, back,
     forward, the address (the site's icon and host), + and ⋯ in a floating
     capsule. The sidebar button opens the sidebar on a phone (issue #30:

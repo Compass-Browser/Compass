@@ -23,7 +23,7 @@ struct DownloadsView: View {
           preview = item.file
         } label: {
           HStack(spacing: 12) {
-            Image(systemName: icon(item)).font(.title3).frame(width: 30)
+            Icon(icon(item)).font(.title3).frame(width: 30)
             VStack(alignment: .leading, spacing: 4) {
               Text(item.name).lineLimit(1).foregroundStyle(.primary)
               if item.running {
@@ -44,7 +44,7 @@ struct DownloadsView: View {
           if let file = item.file {
             ShareLink(item: file)
           }
-          Button("Delete", systemImage: "trash", role: .destructive) { downloads.delete(item) }
+          Button("Delete", icon: "icon.delete", role: .destructive) { downloads.delete(item) }
         }
         .swipeActions {
           Button("Delete", role: .destructive) { downloads.delete(item) }
@@ -57,15 +57,15 @@ struct DownloadsView: View {
   }
 
   private func icon(_ item: Downloads.Item) -> String {
-    if item.failed != nil { return "exclamationmark.triangle" }
-    if item.running { return "arrow.down.circle" }
+    if item.failed != nil { return "icon.warning" }
+    if item.running { return "icon.download" }
     switch (item.name as NSString).pathExtension.lowercased() {
-    case "pdf": return "doc.richtext"
-    case "zip", "gz", "tar", "7z", "rar": return "doc.zipper"
-    case "jpg", "jpeg", "png", "gif", "heic", "webp": return "photo"
-    case "mp4", "mov", "m4v", "webm": return "film"
-    case "mp3", "m4a", "wav", "aac": return "music.note"
-    default: return "doc"
+    case "pdf": return "icon.document"
+    case "zip", "gz", "tar", "7z", "rar": return "icon.file-zip"
+    case "jpg", "jpeg", "png", "gif", "heic", "webp": return "icon.image"
+    case "mp4", "mov", "m4v", "webm": return "icon.video"
+    case "mp3", "m4a", "wav", "aac": return "icon.music"
+    default: return "icon.file"
     }
   }
 }

@@ -125,14 +125,20 @@ button.icon:disabled {
   opacity: 0.35;
 }
 
-button svg {
-  fill: none;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  width: 16px;
+button compass-icon {
+  --icon-size: 15px;
+  --icon-stroke: 2.5;
+}
+
+/* The queued message's ×. */
+button compass-icon.small {
+  --icon-size: 12px;
+  --icon-stroke: 3;
+}
+
+/* Stop's square, Bold: its rounded square fills the view box. */
+#stop compass-icon {
+  --icon-size: 9px;
 }
 
 main {
@@ -403,6 +409,3 @@ button.send:disabled {
   opacity: 0.35;
 }
 
-#stop svg {
-  fill: currentColor;
-}

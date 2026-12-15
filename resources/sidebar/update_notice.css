@@ -45,9 +45,9 @@
   width: 24px;
 }
 
-.badge svg {
-  height: 14px;
-  width: 14px;
+.badge compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2.6;
 }
 
 .text {
@@ -106,17 +106,9 @@ button:focus-visible {
   opacity: 1 !important;
 }
 
-.close svg {
-  height: 14px;
-  width: 14px;
-}
-
-svg .outline {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
+.close compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 2.4;
 }
 
 .relaunch {
@@ -167,8 +159,4 @@ svg .outline {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   overflow: hidden;
-}
-
-svg .solid {
-  fill: currentColor;
 }

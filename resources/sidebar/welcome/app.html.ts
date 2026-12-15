@@ -70,14 +70,30 @@ export function getHtml(this: CompassWelcomeAppElement) {
       </button>
       ${this.symbols_.map(symbol => html`
         <button class="icon-choice" role="radio" data-symbol="${symbol.name}"
-            title="${symbol.label}" aria-label="${symbol.label}"
+            title="${this.getGlyphLabel_(symbol)}"
+            aria-label="${this.getGlyphLabel_(symbol)}"
             aria-checked="${this.isIcon_(symbol.name)}"
             @click="${this.onSymbolClick_}">
-          <svg viewBox="${this.symbolViewBox_}" aria-hidden="true">
-            <path d="${symbol.path}"></path>
-          </svg>
+          <compass-icon name="${symbol.icon}"
+              ?filled="${this.isIcon_(symbol.name)}"></compass-icon>
         </button>`)}
-    </div>` : nothing}
+      <button id="glyphButton" class="icon-choice"
+          title="${this.getOtherGlyph_() ?
+              this.getGlyphLabel_(this.getOtherGlyph_()!) :
+              i18n('glyphPickerMore')}"
+          aria-label="${i18n('glyphPickerMore')}"
+          aria-expanded="${this.glyphOpen_}"
+          ?selected="${!!this.getOtherGlyph_()}"
+          @click="${this.onGlyphButtonClick_}">
+        <compass-icon name="${this.getOtherGlyph_()?.icon ?? 'add'}"
+            ?filled="${!!this.getOtherGlyph_()}"></compass-icon>
+      </button>
+    </div>
+    ${this.glyphOpen_ ? html`
+      <compass-glyph-picker .selected="${this.spaceIcon_?.symbol ?? ''}"
+          @glyph-pick="${this.onGlyphPick_}"
+          @keydown="${this.onGlyphKeydown_}">
+      </compass-glyph-picker>` : nothing}` : nothing}
   ${this.step_ === 'sync' ? html`
     <h1>${i18n('welcomeSyncTitle')}</h1>
     <p>${i18n('welcomeSyncText')}</p>

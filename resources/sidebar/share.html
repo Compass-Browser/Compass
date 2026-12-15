@@ -90,13 +90,9 @@
         background: var(--track);
       }
 
-      #close svg {
-        fill: none;
-        height: 12px;
-        stroke: currentColor;
-        stroke-linecap: round;
-        stroke-width: 1.6;
-        width: 12px;
+      #close compass-icon {
+        --icon-size: 14px;
+        --icon-stroke: 2.7;
       }
 
       :root[tab] #close {
@@ -287,9 +283,7 @@
     <header>
       <h1 id="title"></h1>
       <button id="close" aria-label="$i18n{close}" title="$i18n{close}">
-        <svg viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2 2l8 8M10 2l-8 8"></path>
-        </svg>
+        <compass-icon name="close"></compass-icon>
       </button>
     </header>
     <main id="app"></main>

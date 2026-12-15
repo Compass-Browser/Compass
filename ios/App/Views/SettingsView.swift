@@ -46,7 +46,7 @@ struct SettingsView: View {
       Form {
         Section {
           NavigationLink { SiteSettingsView(site: nil) } label: {
-            SettingsLabel("Global Site Settings", "globe", .black)
+            SettingsLabel("Global Site Settings", "icon.globe", .black)
           }
         }
         Section {
@@ -54,27 +54,27 @@ struct SettingsView: View {
             SearchEnginePicker(selection: $searchEngine)
           } label: {
             HStack {
-              SettingsLabel("Search Engine", "magnifyingglass", .blue)
+              SettingsLabel("Search Engine", "icon.search", .blue)
               Spacer()
               Text(SearchEngine(rawValue: searchEngine)?.name ?? "").foregroundStyle(.secondary)
             }
           }
           NavigationLink { PasswordsView() } label: {
-            SettingsLabel("Passwords", "key.fill", .gray)
+            SettingsLabel("Passwords", "icon.key", .gray)
           }
           NavigationLink { TranslationSettingsView() } label: {
-            SettingsLabel("Translation", "translate", .blue)
+            SettingsLabel("Translation", "icon.translate", .blue)
           }
           NavigationLink { ClaudeSettingsView() } label: {
             HStack {
-              SettingsLabel("AI", "sparkles", .orange)
+              SettingsLabel("AI", "icon.ai", .orange)
               Spacer()
               Text(ClaudeSettings.shared.hasKey ? "On" : "Off").foregroundStyle(.secondary)
             }
           }
           NavigationLink { BoostsView() } label: {
             HStack {
-              SettingsLabel("Boosts", "wand.and.stars", .pink)
+              SettingsLabel("Boosts", "icon.boost", .pink)
               Spacer()
               if !BoostStore.shared.boosts.isEmpty {
                 Text("\(BoostStore.shared.boosts.filter(\.enabled).count)").foregroundStyle(.secondary)
@@ -84,7 +84,7 @@ struct SettingsView: View {
           .accessibilityIdentifier("SettingsBoosts")
           NavigationLink { DevModeSettingsView() } label: {
             HStack {
-              SettingsLabel("Development Mode", "chevron.left.forwardslash.chevron.right", .gray)
+              SettingsLabel("Development Mode", "icon.code", .gray)
               Spacer()
               if !DevMode.shared.patterns.isEmpty {
                 Text("\(DevMode.shared.patterns.count)").foregroundStyle(.secondary)
@@ -95,7 +95,7 @@ struct SettingsView: View {
           if #available(iOS 18.4, *) {
             NavigationLink { ExtensionsView() } label: {
               HStack {
-                SettingsLabel("Extensions", "puzzlepiece.extension.fill", .green)
+                SettingsLabel("Extensions", "icon.extension", .green)
                 Spacer()
                 if !app.extensions.records.isEmpty {
                   Text("\(app.extensions.records.filter(\.enabled).count)").foregroundStyle(.secondary)
@@ -108,35 +108,35 @@ struct SettingsView: View {
           Picker(selection: $startScreen) {
             ForEach(StartScreen.allCases) { Text($0.name).tag($0) }
           } label: {
-            SettingsLabel("On Launch", "power", .orange)
+            SettingsLabel("On Launch", "icon.power", .orange)
           }
           Toggle(isOn: $showSidebarButton) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Sidebar Button", "sidebar.left", .indigo)
+              SettingsLabel("Sidebar Button", "icon.sidebar", .indigo)
               Text("Shows the sidebar from the bar on iPhone. Swiping up on the address opens it too.")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
           NavigationLink { ArchiveAfterPicker() } label: {
             HStack {
-              SettingsLabel("Archive Inactive Tabs", "archivebox.fill", .purple)
+              SettingsLabel("Archive Inactive Tabs", "icon.archive", .purple)
               Spacer()
               Text(ArchiveAfter.current(app.store.spaces)?.name ?? String(localized: "Mixed", comment: "Settings: Archive Inactive Tabs value when spaces have different settings")).foregroundStyle(.secondary)
             }
           }
           NavigationLink { ClearDataView() } label: {
-            SettingsLabel("Clear Browsing Data", "eraser.fill", .red)
+            SettingsLabel("Clear Browsing Data", "icon.clear-data", .red)
           }
           Toggle(isOn: $removeTracking) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Remove Tracking from Copied Links", "link", .green)
+              SettingsLabel("Remove Tracking from Copied Links", "icon.link", .green)
               Text("Copy Link leaves out parameters that only track where a link was shared, using Firefox's list.")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
           ShareLink(item: app.openTabsText, subject: Text("Open tabs")) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Export Open Tabs", "square.and.arrow.up", .blue)
+              SettingsLabel("Export Open Tabs", "icon.share", .blue)
               Text("Share your open tab URLs").font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
@@ -146,14 +146,14 @@ struct SettingsView: View {
         Section {
           Toggle(isOn: $autoPiP) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Auto Picture in Picture", "pip.fill", .teal)
+              SettingsLabel("Auto Picture in Picture", "icon.pip", .teal)
               Text("A video playing with sound keeps playing in a window when you leave its tab")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
           Toggle(isOn: $autoPiPScroll) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("When Scrolled Away", "arrow.up.and.down", .teal)
+              SettingsLabel("When Scrolled Away", "icon.scroll", .teal)
               Text("Also when you scroll it off the screen; scrolling back puts it in the page")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
@@ -170,14 +170,14 @@ struct SettingsView: View {
         Section {
           Toggle(isOn: $littleWindows) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Open in a Little Window", "macwindow", .indigo)
+              SettingsLabel("Open in a Little Window", "icon.little-window", .indigo)
               Text("Links from other apps open in a card over your tabs; Open in a space makes them a tab")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
           Toggle(isOn: $shareOpensLittleWindow) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Share Sheet Opens a Little Window", "square.and.arrow.up.fill", .indigo)
+              SettingsLabel("Share Sheet Opens a Little Window", "icon.share", .indigo)
               Text("Sharing a link to Compass skips choosing a space and opens it in a little window")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
@@ -191,7 +191,7 @@ struct SettingsView: View {
         Section {
           Toggle(isOn: $spotlight) {
             VStack(alignment: .leading, spacing: 2) {
-              SettingsLabel("Show in Spotlight", "magnifyingglass.circle.fill", .gray)
+              SettingsLabel("Show in Spotlight", "icon.search", .gray)
               Text("Favorites and pinned tabs in Home Screen search").font(.caption).foregroundStyle(.secondary)
                 .padding(.leading, 44)
             }
@@ -203,14 +203,14 @@ struct SettingsView: View {
         Group { if app.sync.isOn { syncOn } else { syncOff } }.id("sync")
         Section {
           Button { presented = .whatsNew } label: {
-            SettingsLabel("What's New", "sparkles", .orange)
+            SettingsLabel("What's New", "icon.ai", .orange)
           }
           .foregroundStyle(.primary)
           Link(destination: URL(string: "https://compassbrowser.org/privacy")!) {
-            SettingsLabel("Privacy Policy", "hand.raised.fill", .indigo)
+            SettingsLabel("Privacy Policy", "icon.block-ads", .indigo)
           }
           NavigationLink { ThirdPartyLicensesView() } label: {
-            SettingsLabel("Third-Party Licenses", "doc.text.fill", .gray)
+            SettingsLabel("Third-Party Licenses", "icon.document", .gray)
           }
         } footer: {
           SocialLinks()
@@ -443,7 +443,7 @@ struct SettingsView: View {
     Section("Devices") {
       ForEach(app.sync.devices) { device in
         HStack {
-          Image(systemName: device.formFactor == .phone ? "iphone" : device.formFactor == .tablet ? "ipad" : "laptopcomputer")
+          Icon(device.formFactor == .phone ? "icon.phone" : device.formFactor == .tablet ? "icon.tablet" : "icon.laptop")
           Text(device.name)
           if device.isThisDevice {
             Text("This \(UIDevice.current.model)").font(.caption).foregroundStyle(.secondary)
@@ -459,7 +459,7 @@ struct SettingsView: View {
         }
         .contextMenu {
           if !device.isThisDevice && !isRemoved {
-            Button("Remove", systemImage: "trash", role: .destructive) { removing = device }
+            Button("Remove", icon: "icon.delete", role: .destructive) { removing = device }
           }
         }
         .accessibilityIdentifier("SyncDevice")
@@ -775,7 +775,7 @@ struct JoinView: View {
       } else {
         Section {
           TextField("7-482913", text: $code).keyboardType(.numbersAndPunctuation)
-          Button("Scan QR Code", systemImage: "qrcode.viewfinder") { scanning = true }
+          Button("Scan QR Code", icon: "icon.scan-qr") { scanning = true }
         } header: {
           Text("The code shown on the other device")
         } footer: {
@@ -871,13 +871,13 @@ struct JoinSummaryView: View {
     VStack(spacing: 18) {
       Spacer()
       if needsSignIn {
-        Image(systemName: "person.crop.circle.badge.exclamationmark")
+        Icon("icon.sign-in")
           .font(.system(size: 44)).foregroundStyle(Color.orange)
       } else if app.sync.state == .syncing || app.sync.lastSync == nil, !isFailed {
         ProgressView()
         Text("Syncing…").font(.title3.weight(.semibold))
       } else {
-        Image(systemName: isFailed ? "exclamationmark.icloud" : "checkmark.icloud")
+        Icon(isFailed ? "icon.cloud-error" : "icon.cloud-check")
           .font(.system(size: 44)).foregroundStyle(isFailed ? Color.orange : Color.accentColor)
       }
       if !needsSignIn { Text(summary).font(.body).multilineTextAlignment(.center).padding(.horizontal) }
@@ -1064,7 +1064,7 @@ struct SettingsLabel: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: symbol).menuIcon(color)
+      Icon(symbol).menuIcon(color)
       Text(title).foregroundStyle(.primary)
     }
   }
@@ -1077,7 +1077,7 @@ struct SettingsTile: View {
   let action: () -> Void
 
   var body: some View {
-    Button(action: action) { Label(title, systemImage: symbol).tileLabel() }
+    Button(action: action) { Label(title, icon: symbol).tileLabel() }
       .buttonStyle(.plain)
   }
 }
@@ -1106,7 +1106,7 @@ struct SearchEnginePicker: View {
             Text(engine.name).foregroundStyle(.primary)
             Spacer()
             if selection == engine.rawValue {
-              Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+              Icon("icon.check").foregroundStyle(Color.accentColor)
             }
           }
         }
@@ -1132,7 +1132,7 @@ struct BackgroundRefreshNote: View {
     Group {
       if status != .available {
         Section {
-          Label("Background App Refresh is off", systemImage: "arrow.clockwise.circle")
+          Label("Background App Refresh is off", inlineIcon: "icon.reload")
             .foregroundStyle(.secondary)
           if status == .denied, !lowPower {
             Button("Turn On in Settings") {
@@ -1194,7 +1194,7 @@ struct LinkRulesSection: View {
       Button {
         edit(LinkRuleDraft(original: nil, domain: "", spaceID: defaultSpaceID))
       } label: {
-        Label("Add Site", systemImage: "plus")
+        Label("Add Site", inlineIcon: "icon.add")
       }
     } header: {
       Text("Sites in Spaces")
@@ -1237,7 +1237,7 @@ private struct LinkRuleRow: View {
           Text(space.name.isEmpty ? String(localized: "Space", comment: "An unnamed space") : space.name).foregroundStyle(.secondary).lineLimit(1)
         }
       } else {
-        Label("Space deleted", systemImage: "exclamationmark.triangle.fill")
+        Label("Space deleted", inlineIcon: "icon.warning")
           .foregroundStyle(.orange)
           .font(.subheadline)
       }
@@ -1316,18 +1316,20 @@ private struct LinkRuleEditor: View {
 }
 
 /// The licenses of what Compass bundles from others: Firefox's
-/// strip-on-share lists (third_party/strip_on_share/), with their texts as
-/// bundled.
+/// strip-on-share lists (third_party/strip_on_share/) and Solar's icons
+/// (third_party/solar/), with their texts as bundled.
 struct ThirdPartyLicensesView: View {
   struct License: Identifiable {
     let title: LocalizedStringResource
+    let about: LocalizedStringResource
     let path: String
     var id: String { path }
   }
 
   static let licenses = [
-    License(title: LocalizedStringResource("Firefox's strip-on-share list (MPL 2.0)", comment: "Third-party license title"), path: "strip_on_share/MPL2/LICENSE"),
-    License(title: LocalizedStringResource("Firefox's strip-on-share list, from ClearURLs (LGPL 3.0)", comment: "Third-party license title"), path: "strip_on_share/LGPL/LICENSE"),
+    License(title: LocalizedStringResource("Firefox's strip-on-share list (MPL 2.0)", comment: "Third-party license title"), about: LocalizedStringResource("Used by Remove Tracking from Copied Links"), path: "strip_on_share/MPL2/LICENSE"),
+    License(title: LocalizedStringResource("Firefox's strip-on-share list, from ClearURLs (LGPL 3.0)", comment: "Third-party license title"), about: LocalizedStringResource("Used by Remove Tracking from Copied Links"), path: "strip_on_share/LGPL/LICENSE"),
+    License(title: LocalizedStringResource("Solar icons, by 480 Design (CC BY 4.0)", comment: "Third-party license title"), about: LocalizedStringResource("Compass's icons, converted and recolored", comment: "Third-party licenses: what the Solar icons are used for"), path: "solar/LICENSE"),
   ]
 
   var body: some View {
@@ -1335,7 +1337,7 @@ struct ThirdPartyLicensesView: View {
       NavigationLink { LicenseTextView(license: license) } label: {
         VStack(alignment: .leading, spacing: 2) {
           Text(license.title)
-          Text("Used by Remove Tracking from Copied Links").font(.caption).foregroundStyle(.secondary)
+          Text(license.about).font(.caption).foregroundStyle(.secondary)
         }
       }
     }

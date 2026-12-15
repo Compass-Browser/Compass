@@ -8,6 +8,8 @@ import {SidebarBrowserProxy} from './browser_proxy.js';
 import {getFaviconUrl} from './favicon.js';
 import {i18n, i18nPlural} from './i18n.js';
 import {getHtml} from './node.html.js';
+import './compass_icon.js';
+import type {IconName} from './compass_icon.js';
 import type {LiveFolderState, Node} from './sidebar.mojom-webui.js';
 import {AudioState, NodeType} from './sidebar.mojom-webui.js';
 
@@ -198,8 +200,8 @@ export class CompassSidebarNodeElement extends CrLitElement {
   }
 
   // − where the button unloads, × where it closes or removes.
-  protected getCloseGlyph_(node: Node): string {
-    return this.unloads_(node) ? '\u2212' : '\u00d7';
+  protected getCloseIcon_(node: Node): IconName {
+    return this.unloads_(node) ? 'minus' : 'close';
   }
 
   protected isCloseArmed_(node: Node): boolean {

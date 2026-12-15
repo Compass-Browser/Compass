@@ -40,13 +40,23 @@ namespace {
 
 constexpr int kIconSize = 20;
 
-// A crescent moon: a disc with another cleared out of its top right.
+// Solar's "moon-linear" (third_party/solar, CC BY 4.0;
+// docs/design/icons.md), as tools/solar_icons.py converts it: drawn here
+// since no upstream icon it could replace is a moon. Round joins are
+// paint_vector_icon.cc's (patch).
 constexpr gfx::PathElement kMoonPath[] = {
     gfx::CANVAS_DIMENSIONS, 24,
-    gfx::CIRCLE, 11, 13, 8,
-    gfx::NEW_PATH,
-    gfx::PATH_MODE_CLEAR,
-    gfx::CIRCLE, 16.5, 7.5, 7,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 12, 22,
+    gfx::CUBIC_TO, 17.523f, 22, 22, 17.523f, 22, 12,
+    gfx::CUBIC_TO, 22, 11.537f, 21.306f, 11.461f, 21.067f, 11.857f,
+    gfx::CUBIC_TO, 19.929f, 13.741f, 17.861f, 15, 15.5f, 15,
+    gfx::CUBIC_TO, 11.91f, 15, 9, 12.09f, 9, 8.5f,
+    gfx::CUBIC_TO, 9, 6.138f, 10.259f, 4.071f, 12.143f, 2.933f,
+    gfx::CUBIC_TO, 12.539f, 2.693f, 12.463f, 2, 12, 2,
+    gfx::CUBIC_TO, 6.477f, 2, 2, 6.477f, 2, 12,
+    gfx::CUBIC_TO, 2, 17.523f, 6.477f, 22, 12, 22,
+    gfx::CLOSE,
 };
 constexpr gfx::VectorIconRep kMoonRep[] = {{kMoonPath}};
 constexpr gfx::VectorIcon kMoonIcon(kMoonRep, 1u, "compass_dark_mode");

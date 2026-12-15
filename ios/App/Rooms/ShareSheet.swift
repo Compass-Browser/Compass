@@ -104,7 +104,7 @@ struct ShareSheet: View {
       Form {
         Section {
           HStack(spacing: 12) {
-            Image(systemName: RoomBadge.symbol(target.kind))
+            Icon(RoomBadge.symbol(target.kind))
               .font(.title2)
               .frame(width: 36)
             VStack(alignment: .leading, spacing: 2) {
@@ -120,7 +120,7 @@ struct ShareSheet: View {
             Button {
               Task { await share() }
             } label: {
-              Label(shareTitle, systemImage: "person.crop.circle.badge.plus")
+              Label(shareTitle, inlineIcon: "icon.share-people")
             }
             .disabled(working || rooms.accounts.isEmpty)
           } footer: {
@@ -218,16 +218,16 @@ struct ShareSheet: View {
             UIPasteboard.general.url = url
             copied = true
           } label: {
-            Label(copied ? "Copied" : "Copy Invite Link", systemImage: copied ? "checkmark" : "doc.on.doc")
+            Label(copied ? "Copied" : "Copy Invite Link", inlineIcon: copied ? "icon.check" : "icon.copy")
           }
           ShareLink(item: url, subject: Text(title), message: Text("Join \u{201C}\(title)\u{201D} in Compass")) {
-            Label("Send Invite Link…", systemImage: "square.and.arrow.up")
+            Label("Send Invite Link…", inlineIcon: "icon.share")
           }
         } else {
           Button {
             Task { await makeLink(room) }
           } label: {
-            Label("Create Invite Link", systemImage: "link.badge.plus")
+            Label("Create Invite Link", inlineIcon: "icon.link")
           }
           .disabled(working)
         }
@@ -302,7 +302,7 @@ struct ShareSheet: View {
   private func memberRow(_ member: RoomMember, in room: RoomSync) -> some View {
     let me = rooms.isMe(member, in: room)
     return HStack(spacing: 12) {
-      Image(systemName: "person.crop.circle.fill")
+      Icon("icon.profile")
         .font(.title2)
         .foregroundStyle(.secondary)
       VStack(alignment: .leading, spacing: 2) {
@@ -436,16 +436,17 @@ struct RoomBadge: View {
 
   static func symbol(_ kind: RoomKind) -> String {
     switch kind {
-    case .space: "rectangle.stack.badge.person.crop"
-    case .folder: "folder.badge.person.crop"
-    case .easel: "scribble.variable"
+    case .space: "icon.spaces"
+    case .folder: "icon.folder"
+    case .easel: "icon.easel"
     }
   }
 
   var body: some View {
-    Image(systemName: role == .viewer ? "eye" : "person.2.fill")
+    Icon(role == .viewer ? "icon.view" : "icon.people")
       .font(.system(size: 11, weight: .semibold))
       .opacity(0.55)
+      .accessibilityElement()
       .accessibilityLabel(role == .viewer ? "Shared with you, view only" : "Shared")
   }
 }

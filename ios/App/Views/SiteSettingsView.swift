@@ -19,14 +19,14 @@ struct SiteSettingsView: View {
           site.map { String(localized: "\($0) settings", comment: "Site Settings: section title; the site's host") }
             ?? String(localized: "Every site", comment: "Global Site Settings: section title")
         ) {
-          toggle(.blockAds, "Block Ads and Trackers", "hand.raised.fill", .red)
-          toggle(.blockCookieBanners, "Block Cookie Banners", "checkmark.shield.fill", .orange)
+          toggle(.blockAds, "Block Ads and Trackers", "icon.block-ads", .red)
+          toggle(.blockCookieBanners, "Block Cookie Banners", "icon.block-cookies", .orange)
         }
         Section {
-          toggle(.collapseBar, "Collapse Bottom Bar", "rectangle.bottomhalf.inset.filled", .purple)
-          toggle(.swipeToNavigate, "Swipe to Navigate", "hand.draw.fill", .green)
-          toggle(.desktopSite, "Desktop Site", "desktopcomputer", .blue)
-          toggle(.openLinksInApps, "Open Links in Apps", "arrow.up.forward.app.fill", .indigo)
+          toggle(.collapseBar, "Collapse Bottom Bar", "icon.collapse-bar", .purple)
+          toggle(.swipeToNavigate, "Swipe to Navigate", "icon.swipe", .green)
+          toggle(.desktopSite, "Desktop Site", "icon.desktop", .blue)
+          toggle(.openLinksInApps, "Open Links in Apps", "icon.open-in-app", .indigo)
         } footer: {
           if site != nil {
             Text("Changes here apply to this site only. Defaults for every site are in Settings.")
@@ -84,7 +84,7 @@ struct SiteSettingsView: View {
       set: { app.siteSettings.set(option, $0, site: site) })
     ) {
       HStack(spacing: 12) {
-        Image(systemName: symbol).menuIcon(color)
+        Icon(symbol).menuIcon(color)
         Text(title)
       }
     }

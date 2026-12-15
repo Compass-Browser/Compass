@@ -228,10 +228,23 @@ input[type='text']:focus {
   color: var(--accent-ink);
 }
 
-.icon-choice svg {
-  fill: currentColor;
-  height: 18px;
-  width: 18px;
+/* The chosen symbol's icon is Bold (app.html.ts). */
+.icon-choice compass-icon {
+  --icon-size: 18px;
+  --icon-stroke: 1.8;
+}
+
+/* The space's glyph from the picker, not in the row. */
+#glyphButton[selected] {
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent-ink);
+}
+
+compass-glyph-picker {
+  --glyph-picker-height: 200px;
+  --accent: var(--accent-ink);
+  margin-top: 8px;
 }
 
 /* No icon: an empty ring. */

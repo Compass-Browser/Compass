@@ -25,13 +25,13 @@ struct EaselEditor: View {
 
     var symbol: String {
       switch self {
-      case .select: "hand.point.up.left"
-      case .area: "rectangle.dashed"
-      case .text: "textformat"
-      case .rectangle: "rectangle"
-      case .circle: "circle"
-      case .arrow: "arrow.up.right"
-      case .pen: "scribble"
+      case .select: "icon.pointer"
+      case .area: "icon.select-area"
+      case .text: "icon.text"
+      case .rectangle: "icon.rectangle"
+      case .circle: "icon.circle"
+      case .arrow: "icon.arrow-up-right"
+      case .pen: "icon.pen"
       }
     }
 
@@ -518,27 +518,27 @@ struct EaselEditor: View {
   @ViewBuilder private func objectMenu(_ o: EaselObject) -> some View {
     if o.hasLink || o.hasCapture {
       let url = o.hasLink ? o.link.url : o.capture.url
-      Button("Open", systemImage: "safari") { if let u = URL(string: url) { app.openFromEasel(u) } }
-      Button("Select", systemImage: "checkmark.circle") { selection = [o.uuid] }
+      Button("Open", icon: "icon.compass") { if let u = URL(string: url) { app.openFromEasel(u) } }
+      Button("Select", icon: "icon.check-circle") { selection = [o.uuid] }
     }
     if o.hasCapture {
-      Button("Refresh", systemImage: "arrow.clockwise") { refresh(o) }
+      Button("Refresh", icon: "icon.reload") { refresh(o) }
     }
     if o.hasText {
-      Button("Edit Text", systemImage: "character.cursor.ibeam") { beginEditing(o, isNew: false) }
+      Button("Edit Text", icon: "icon.edit-text") { beginEditing(o, isNew: false) }
     }
     if o.hasImage || o.hasCapture {
       let picture = o.hasImage ? o.image.asset : o.capture.imageAsset
       if let image = EaselImageCache.image(picture) {
-        Button("Copy Image", systemImage: "doc.on.doc") { UIPasteboard.general.image = image }
+        Button("Copy Image", icon: "icon.copy") { UIPasteboard.general.image = image }
       }
-      Button("Rotate Left", systemImage: "rotate.left") { rotate(o, by: -90) }
-      Button("Rotate Right", systemImage: "rotate.right") { rotate(o, by: 90) }
+      Button("Rotate Left", icon: "icon.rotate-left") { rotate(o, by: -90) }
+      Button("Rotate Right", icon: "icon.rotate-right") { rotate(o, by: 90) }
     }
-    Button("Bring to Front", systemImage: "square.3.layers.3d.top.filled") { arrange([o.uuid], front: true) }
-    Button("Send to Back", systemImage: "square.3.layers.3d.bottom.filled") { arrange([o.uuid], front: false) }
-    Button("Duplicate", systemImage: "plus.square.on.square") { duplicate([o.uuid]) }
-    Button("Delete", systemImage: "trash", role: .destructive) { delete([o.uuid]) }
+    Button("Bring to Front", icon: "icon.bring-front") { arrange([o.uuid], front: true) }
+    Button("Send to Back", icon: "icon.send-back") { arrange([o.uuid], front: false) }
+    Button("Duplicate", icon: "icon.duplicate") { duplicate([o.uuid]) }
+    Button("Delete", icon: "icon.delete", role: .destructive) { delete([o.uuid]) }
   }
 
   // MARK: Text
@@ -888,7 +888,7 @@ struct EaselEditor: View {
       if !RoomsModel.shared.canEdit(easel: board) {
         // Shared with you to view (App/Rooms): no tools.
         Button { RoomsModel.shared.share(easel: board) } label: {
-          Label("View Only", systemImage: "eye")
+          Label("View Only", inlineIcon: "icon.view")
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, 16)
             .frame(height: 40)
@@ -913,7 +913,7 @@ struct EaselEditor: View {
             Button(c.title) { recolor(selection, c) }
           }
         } label: {
-          BarGlyph(symbol: "paintpalette")
+          BarGlyph(symbol: "icon.palette")
         }
         .accessibilityLabel("Color")
       }
@@ -930,25 +930,25 @@ struct EaselEditor: View {
             }
           }
         } label: {
-          BarGlyph(symbol: "textformat.size")
+          BarGlyph(symbol: "icon.text-size")
         }
         .accessibilityLabel("Text style")
       }
       if selected.count == 1, let o = selected.first, o.hasText {
-        Button { beginEditing(o, isNew: false) } label: { BarGlyph(symbol: "character.cursor.ibeam") }
+        Button { beginEditing(o, isNew: false) } label: { BarGlyph(symbol: "icon.edit-text") }
           .accessibilityLabel("Edit text")
       }
       if selected.count == 1, let o = selected.first, o.hasCapture {
-        Button { refresh(o) } label: { BarGlyph(symbol: "arrow.clockwise") }
+        Button { refresh(o) } label: { BarGlyph(symbol: "icon.reload") }
           .accessibilityLabel("Refresh")
       }
-      Button { arrange(selection, front: true) } label: { BarGlyph(symbol: "square.3.layers.3d.top.filled") }
+      Button { arrange(selection, front: true) } label: { BarGlyph(symbol: "icon.bring-front") }
         .accessibilityLabel("Bring to front")
-      Button { arrange(selection, front: false) } label: { BarGlyph(symbol: "square.3.layers.3d.bottom.filled") }
+      Button { arrange(selection, front: false) } label: { BarGlyph(symbol: "icon.send-back") }
         .accessibilityLabel("Send to back")
-      Button { duplicate(selection) } label: { BarGlyph(symbol: "plus.square.on.square") }
+      Button { duplicate(selection) } label: { BarGlyph(symbol: "icon.duplicate") }
         .accessibilityLabel("Duplicate")
-      Button { delete(selection) } label: { BarGlyph(symbol: "trash") }
+      Button { delete(selection) } label: { BarGlyph(symbol: "icon.delete") }
         .accessibilityLabel("Delete")
     }
     .buttonStyle(.plain)
@@ -970,7 +970,7 @@ struct EaselEditor: View {
             .accessibilityLabel(t.title)
             .accessibilityAddTraits(tool == t ? .isSelected : [])
           }
-          PhotosPicker(selection: $photo, matching: .images) { BarGlyph(symbol: "photo") }
+          PhotosPicker(selection: $photo, matching: .images) { BarGlyph(symbol: "icon.image") }
             .accessibilityLabel("Add image")
         }
       }
@@ -980,7 +980,7 @@ struct EaselEditor: View {
           Button {
             color = c
           } label: {
-            Label(c.title, systemImage: color == c ? "checkmark.circle.fill" : "circle.fill")
+            Label(c.title, icon: color == c ? "icon.check-circle.fill" : "icon.circle.fill")
           }
         }
       } label: {
@@ -991,28 +991,28 @@ struct EaselEditor: View {
       }
       .accessibilityLabel("Color")
       Menu {
-        Button("Paste", systemImage: "doc.on.clipboard") { paste() }
-        Button("Select Area", systemImage: "rectangle.dashed") { tool = .area }
-        Button("Fit", systemImage: "arrow.up.left.and.arrow.down.right") { fit(objects) }
+        Button("Paste", icon: "icon.paste") { paste() }
+        Button("Select Area", icon: "icon.select-area") { tool = .area }
+        Button("Fit", icon: "icon.fit") { fit(objects) }
         Section {
-          Button("Undo", systemImage: "arrow.uturn.backward") { undo() }.disabled(!history.canUndo)
-          Button("Redo", systemImage: "arrow.uturn.forward") { redo() }.disabled(!history.canRedo)
+          Button("Undo", icon: "icon.undo") { undo() }.disabled(!history.canUndo)
+          Button("Redo", icon: "icon.redo") { redo() }.disabled(!history.canRedo)
         }
         Picker("Background", selection: Binding(get: { palette }, set: { store.setPalette(board, $0.rawValue) })) {
           ForEach(EaselPalette.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.menu)
-        Button("All Easels", systemImage: "rectangle.stack") { app.store.update(tab, url: EaselURL.list, title: "Easels") }
+        Button("All Easels", icon: "icon.spaces") { app.store.update(tab, url: EaselURL.list, title: "Easels") }
         if RoomsModel.shared.isAvailable {
-          Button(RoomsModel.shared.room(ofEasel: board) == nil ? "Share…" : "Sharing…", systemImage: "person.crop.circle.badge.plus") {
+          Button(RoomsModel.shared.room(ofEasel: board) == nil ? "Share…" : "Sharing…", icon: "icon.share-people") {
             RoomsModel.shared.share(easel: board)
           }
         }
       } label: {
-        BarGlyph(symbol: "ellipsis.circle")
+        BarGlyph(symbol: "icon.more-circle")
       }
       .accessibilityLabel("More")
-      Button { undo() } label: { BarGlyph(symbol: "arrow.uturn.backward") }
+      Button { undo() } label: { BarGlyph(symbol: "icon.undo") }
         .disabled(!history.canUndo)
         .opacity(history.canUndo ? 1 : 0.35)
         .accessibilityLabel("Undo")
@@ -1033,7 +1033,7 @@ private struct BarGlyph: View {
   var on = false
 
   var body: some View {
-    Image(systemName: symbol)
+    Icon(symbol)
       .font(.system(size: 17, weight: .semibold))
       .foregroundStyle(on ? Color.accentColor : .primary)
       .frame(width: 40, height: 40)

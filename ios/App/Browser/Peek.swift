@@ -245,7 +245,7 @@ struct PeekCard: View {
       HStack(spacing: 10) {
         if peek.kind == .little {
           Button { peek.page.goBack() } label: {
-            Image(systemName: "chevron.backward").font(.body.weight(.semibold)).frame(width: 28, height: 32)
+            Icon("icon.chevron-left").font(.body.weight(.semibold)).frame(width: 28, height: 32)
           }
           .disabled(!peek.canGoBack)
           .accessibilityLabel("Back")
@@ -258,7 +258,7 @@ struct PeekCard: View {
         switch peek.kind {
         case .peek:
           Button { open(nil) } label: {
-            Label("Open", systemImage: "arrow.up.forward.square").font(.subheadline.weight(.semibold))
+            Label("Open", inlineIcon: "icon.open-external").font(.subheadline.weight(.semibold))
           }
           .buttonStyle(.borderedProminent)
           .buttonBorderShape(.capsule)
@@ -267,9 +267,8 @@ struct PeekCard: View {
           openIn
         }
         Button(action: close) {
-          Image(systemName: "xmark.circle.fill")
+          Icon("icon.close-circle")
             .font(.title2)
-            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(.secondary)
         }
         .buttonStyle(.plain)
@@ -377,12 +376,12 @@ struct PeekCard: View {
                 }
               } label: {
                 Label(
-                  "Always Open \(LinkRouting.displayDomain(domain)) in", systemImage: "arrow.triangle.turn.up.right.diamond")
+                  "Always Open \(LinkRouting.displayDomain(domain)) in", icon: "icon.route")
               }
             }
           }
         } label: {
-          Image(systemName: "chevron.down")
+          Icon("icon.chevron-down")
             .font(.footnote.weight(.bold))
             .padding(.leading, 4)
             .padding(.trailing, 12)
@@ -397,9 +396,9 @@ struct PeekCard: View {
 
   @ViewBuilder private func spaceLabel(_ space: Space, checked: Bool) -> some View {
     if checked {
-      Label(Self.name(space), systemImage: "checkmark")
-    } else if case .symbol(let symbol)? = SpaceIcon.parse(space.icon) {
-      Label(Self.name(space), systemImage: symbol)
+      Label(Self.name(space), icon: "icon.check")
+    } else if case .symbol(let glyph)? = SpaceIcon.parse(space.icon) {
+      Label(Self.name(space), icon: glyph.asset)
     } else {
       Text(Self.name(space))
     }

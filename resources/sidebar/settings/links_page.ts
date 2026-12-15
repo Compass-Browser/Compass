@@ -6,12 +6,11 @@ import {colorToCss} from '../colors.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {LinkRule, LinkRuleSpace} from '../sidebar.mojom-webui.js';
 import {SettingsHandler} from '../sidebar.mojom-webui.js';
-import {findSpaceSymbol, SPACE_SYMBOL_VIEW_BOX} from '../space_icons.js';
+import '../compass_icon.js';
+import {findSpaceGlyph} from '../space_icons.js';
 
 import {getTemplate} from './links_page.html.js';
 import {CompassSettingsPage} from './page_base.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // Links from Other Apps: compass://settings/links (docs/design/
 // link-routing.md). A rule sends links from other apps on a domain (and its
@@ -125,14 +124,11 @@ export class CompassLinksPageElement extends CompassSettingsPage {
     icon.className = 'links-space-icon';
     icon.style.background = colorToCss(space.color ?? null);
     const symbol =
-        space.icon?.symbol ? findSpaceSymbol(space.icon.symbol) : null;
+        space.icon?.symbol ? findSpaceGlyph(space.icon.symbol) : null;
     if (symbol) {
-      const svg = document.createElementNS(SVG_NS, 'svg');
-      svg.setAttribute('viewBox', SPACE_SYMBOL_VIEW_BOX);
-      const path = document.createElementNS(SVG_NS, 'path');
-      path.setAttribute('d', symbol.path);
-      svg.append(path);
-      icon.append(svg);
+      const glyph = document.createElement('compass-icon');
+      glyph.setAttribute('name', symbol.icon);
+      icon.append(glyph);
     } else if (space.icon?.emoji) {
       icon.classList.add('emoji');
       icon.style.background = 'none';

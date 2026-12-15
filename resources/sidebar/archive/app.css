@@ -63,15 +63,14 @@ h1 {
   background: var(--track);
 }
 
-#close svg,
-.remove svg {
-  fill: none;
-  height: 12px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  width: 12px;
+#close compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2.7;
+}
+
+.remove compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 3;
 }
 
 main {

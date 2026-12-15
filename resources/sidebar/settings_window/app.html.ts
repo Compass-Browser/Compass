@@ -28,7 +28,8 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
           aria-selected="${this.isSelected_(p)}"
           tabindex="${p === this.pane_ ? 0 : -1}"
           @click="${this.onTabClick_}" @keydown="${this.onTabKeydown_}">
-        <compass-settings-icon name="${p.id}"></compass-settings-icon>
+        <compass-settings-icon name="${p.id}" ?filled="${this.isSelected_(p)}">
+        </compass-settings-icon>
         <span>${p.label}</span>
       </button>`)}
   </nav>

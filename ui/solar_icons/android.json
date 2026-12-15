@@ -1,0 +1,504 @@
+{
+  "format": "android",
+  "out": "android/res_symbols/drawable",
+  "icons": {
+    "compass_sym_account_circle": {
+      "solar": "user-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_add": {
+      "solar": "add-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_archive": {
+      "solar": "archive-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_arrow_back": {
+      "solar": "arrow-left-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_arrow_forward": {
+      "solar": "arrow-right-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_arrow_upward": {
+      "solar": "arrow-up-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_auto_awesome": {
+      "solar": "stars-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_bolt": {
+      "solar": "bolt-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_bookmark": {
+      "solar": "bookmark-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_bug_report": {
+      "solar": "bug-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_build": {
+      "solar": "wrench-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_call": {
+      "solar": "phone-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_check": {
+      "solar": "check-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_check_circle": {
+      "solar": "check-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_chevron_left": {
+      "solar": "alt-arrow-left-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_chevron_right": {
+      "solar": "alt-arrow-right-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_close": {
+      "solar": "close-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_cloud_done": {
+      "solar": "cloud-check-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_cloud_done_fill": {
+      "solar": "cloud-check-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_cloud_off": {
+      "solar": "cloud-off-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_code": {
+      "solar": "code-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_content_copy": {
+      "solar": "copy-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_content_paste": {
+      "solar": "clipboard-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_contrast": {
+      "solar": "contrast-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_create_new_folder": {
+      "solar": "add-folder-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_dark_mode": {
+      "solar": "moon-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_delete": {
+      "solar": "trash-bin-trash-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_description": {
+      "solar": "document-text-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_desktop_windows": {
+      "solar": "monitor-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_devices": {
+      "solar": "devices-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_domino_mask": {
+      "solar": "incognito-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_download": {
+      "solar": "download-minimalistic-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_easel": {
+      "solar": "presentation-graph-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_edit": {
+      "solar": "pen-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_edit_square": {
+      "solar": "pen-new-square-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_error": {
+      "solar": "danger-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_expand_less": {
+      "solar": "alt-arrow-up-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_expand_more": {
+      "solar": "alt-arrow-down-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_extension_fill": {
+      "solar": "puzzle-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_eyeglasses": {
+      "solar": "incognito-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_find_in_page": {
+      "solar": "magnifier-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_folder": {
+      "solar": "folder-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_folder_fill": {
+      "solar": "folder-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_format_quote": {
+      "solar": "quote-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_grain": {
+      "solar": "radial-blur-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_history": {
+      "solar": "history-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_home_fill": {
+      "solar": "home-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_image": {
+      "solar": "gallery-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_image_search": {
+      "solar": "magnifier-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_info": {
+      "solar": "info-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_javascript": {
+      "solar": "code-square-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_keep": {
+      "solar": "pin-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_keep_off": {
+      "solar": "pin-off-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_key_fill": {
+      "solar": "key-minimalistic-square-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_keyboard": {
+      "solar": "keyboard-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_keyboard_return": {
+      "solar": "arrow-left-down-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_language": {
+      "solar": "translate-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_light_mode": {
+      "solar": "sun-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_link": {
+      "solar": "link-minimalistic-2-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_location_on": {
+      "solar": "map-point-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_lock": {
+      "solar": "lock-keyhole-minimalistic-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_menu_book": {
+      "solar": "book-minimalistic-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_mic": {
+      "solar": "microphone-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_more_horiz": {
+      "solar": "menu-dots-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_more_vert": {
+      "solar": "menu-dots-vertical-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_music_note": {
+      "solar": "music-note-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_nfc": {
+      "solar": "smartphone-vibration-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_no_encryption": {
+      "solar": "lock-keyhole-minimalistic-unlocked-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_notifications": {
+      "solar": "bell-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_open_in_browser": {
+      "solar": "square-top-down-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_open_in_new": {
+      "solar": "square-arrow-right-up-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_palette": {
+      "solar": "palette-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_pause_fill": {
+      "solar": "pause-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_person_add": {
+      "solar": "user-plus-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_photo_camera": {
+      "solar": "camera-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_piano": {
+      "solar": "music-note-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_picture_in_picture": {
+      "solar": "pip-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_play_arrow_fill": {
+      "solar": "play-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_power": {
+      "solar": "power-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_print": {
+      "solar": "printer-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_psychology": {
+      "solar": "brain-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_public": {
+      "solar": "global-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_qr_code": {
+      "solar": "qr-code-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_qr_code_scanner": {
+      "solar": "code-scan-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_refresh": {
+      "solar": "restart-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_remove": {
+      "solar": "minus-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_remove_selection": {
+      "solar": "close-square-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_restart_alt": {
+      "solar": "refresh-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_schedule": {
+      "solar": "clock-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_search": {
+      "solar": "magnifier-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_select_all": {
+      "solar": "selection-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_select_window": {
+      "solar": "window-frame-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_sensors": {
+      "solar": "soundwave-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_settings": {
+      "solar": "settings-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_settings_fill": {
+      "solar": "settings-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_share": {
+      "solar": "share-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_shield": {
+      "solar": "shield-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_smartphone": {
+      "solar": "smartphone-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_sms": {
+      "solar": "chat-round-dots-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_split": {
+      "solar": "columns-2-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_split_add": {
+      "solar": "widget-plus-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_split_off": {
+      "solar": "square-transfer-horizontal-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_stacks": {
+      "solar": "layers-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_star": {
+      "solar": "star-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_star_fill": {
+      "solar": "star-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_stop": {
+      "solar": "stop-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_stop_fill": {
+      "solar": "stop-bold",
+      "color": "@android:color/white"
+    },
+    "compass_sym_sync": {
+      "solar": "refresh-circle-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_tab": {
+      "solar": "window-frame-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_text_fields": {
+      "solar": "text-field-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_translate": {
+      "solar": "translate-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_tune": {
+      "solar": "tuning-2-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_unarchive": {
+      "solar": "archive-up-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_undo": {
+      "solar": "undo-left-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_videocam": {
+      "solar": "videocamera-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_view_sidebar": {
+      "solar": "panel-right-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_visibility": {
+      "solar": "eye-linear",
+      "color": "@android:color/white"
+    },
+    "compass_sym_volume_up": {
+      "solar": "volume-loud-linear",
+      "color": "@android:color/white",
+      "autoMirrored": true
+    },
+    "compass_sym_warning": {
+      "solar": "danger-triangle-linear",
+      "color": "@android:color/white"
+    }
+  },
+  "space_glyphs": {
+    "linear": "compass_space_{name}",
+    "options": {
+      "color": "@android:color/white"
+    },
+    "table": "android/java/src/it/cipi1965/compass/shell/SpaceSymbols.kt",
+    "package": "it.cipi1965.compass.shell"
+  }
+}

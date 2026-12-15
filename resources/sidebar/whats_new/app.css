@@ -662,10 +662,9 @@ section {
   transform: scale(1.06);
 }
 
-.scene-glyph svg {
-  height: 64px;
-  stroke-width: 1.4;
-  width: 64px;
+.scene-glyph compass-icon {
+  --icon-size: 64px;
+  --icon-stroke: 1.4;
 }
 
 /* Music: an equalizer. */
@@ -1090,11 +1089,10 @@ section {
   padding: 8px 12px;
 }
 
-.chat .theirs svg {
-  height: 16px;
+.chat .theirs compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 1.8;
   margin-inline-end: 3px;
-  stroke-width: 1.8;
-  width: 16px;
 }
 
 .chat .theirs b {
@@ -1209,10 +1207,9 @@ section {
   padding: 0 12px;
 }
 
-.find .field svg {
-  height: 15px;
-  stroke-width: 2;
-  width: 15px;
+.find .field compass-icon {
+  --icon-size: 15px;
+  --icon-stroke: 2;
 }
 
 .find .field i {
@@ -1345,10 +1342,9 @@ section {
   width: 100px;
 }
 
-.guard svg {
-  height: 58px;
-  stroke-width: 1.6;
-  width: 58px;
+.guard compass-icon {
+  --icon-size: 58px;
+  --icon-stroke: 1.6;
 }
 
 .guard .ring {
@@ -1675,11 +1671,9 @@ section {
 }
 
 /* Fixes: a bug with a check. */
-.fixed svg {
-  height: 64px;
+.fixed compass-icon {
+  --icon-size: 64px;
   opacity: 0.55;
-  stroke-width: 1.5;
-  width: 64px;
 }
 
 .fixed .tick {
@@ -1717,10 +1711,8 @@ section {
   position: absolute;
 }
 
-.twinkle svg {
-  height: 100%;
-  stroke-width: 1.5;
-  width: 100%;
+.twinkle compass-icon {
+  --icon-size: 100%;
 }
 
 .twinkle span:nth-child(1) {
@@ -1796,14 +1788,9 @@ section {
   width: 26px;
 }
 
-.mark svg {
-  fill: none;
-  height: 16px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.9;
-  width: 16px;
+.mark compass-icon {
+  --icon-size: 16px;
+  --icon-stroke: 1.9;
 }
 
 .copy p {
@@ -1865,9 +1852,8 @@ section {
   width: 38px;
 }
 
-.feature.wide .mark svg {
-  height: 22px;
-  width: 22px;
+.feature.wide .mark compass-icon {
+  --icon-size: 22px;
 }
 
 .feature.wide p {

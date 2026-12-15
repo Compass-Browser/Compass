@@ -38,7 +38,7 @@ struct TabEntity: AppEntity, Identifiable {
   var displayRepresentation: DisplayRepresentation {
     DisplayRepresentation(
       title: "\(title)", subtitle: isFolder ? "Folder" : "\(url)",
-      image: .init(systemName: isFolder ? "folder" : "globe"))
+      image: .init(named: isFolder ? "icon.folder" : "icon.globe", isTemplate: true))
   }
 
   @MainActor init(_ node: SidebarNode, in space: Space) {

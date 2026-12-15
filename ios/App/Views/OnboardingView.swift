@@ -27,6 +27,8 @@ struct OnboardingView: View {
   /// The space step's name field, applied when the step is left.
   @State private var spaceName = ""
   @FocusState private var nameFocused: Bool
+  /// The space glyph picker, from the icon row's glyph button.
+  @State private var pickingGlyph = false
   /// iOS 18.2 and later: whether Compass is the default browser (nil: iOS
   /// can't say).
   @State private var isDefaultBrowser: Bool?
@@ -123,7 +125,7 @@ struct OnboardingView: View {
   /// The step's glyph, "Step n of m", heading and text.
   private func header(_ symbol: String, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      Image(systemName: symbol)
+      Icon(symbol)
         .font(.system(size: 26, weight: .semibold))
         .foregroundStyle(space?.theme.accent ?? .accentColor)
         .frame(width: 52, height: 52)
@@ -148,22 +150,22 @@ struct OnboardingView: View {
 
   private var welcome: some View {
     header(
-      "safari.fill", "Welcome to Compass",
+      "icon.compass", "Welcome to Compass",
       "Let's set up a few things. It takes a minute, and you can change all of it later in Settings.")
   }
 
   private var defaultBrowser: some View {
     VStack(alignment: .leading, spacing: 14) {
-      header("arrow.up.forward.app.fill", "Make Compass your default browser", "Links you open in other apps will open in Compass.")
+      header("icon.open-in-app", "Make Compass your default browser", "Links you open in other apps will open in Compass.")
       if isDefaultBrowser == true {
-        Label("Compass is your default browser.", systemImage: "checkmark.circle.fill")
+        Label("Compass is your default browser.", inlineIcon: "icon.check-circle")
           .font(.subheadline.weight(.medium))
           .foregroundStyle(.green)
       } else {
         Button {
           openDefaultAppsSettings()
         } label: {
-          Label("Open Settings", systemImage: "gear")
+          Label("Open Settings", inlineIcon: "icon.settings")
         }
         .buttonStyle(.bordered)
         Text(defaultBrowserHint)
@@ -177,7 +179,7 @@ struct OnboardingView: View {
   private var firstSpace: some View {
     VStack(alignment: .leading, spacing: 16) {
       header(
-        "square.stack.fill", "Make your first space",
+        "icon.spaces", "Make your first space",
         "Spaces keep your tabs apart: one for work, one for home. Give this one a name, a color and an icon.")
       if let space {
         HStack(spacing: 12) {
@@ -237,18 +239,48 @@ struct OnboardingView: View {
             .font(.system(size: 17, weight: .bold, design: .rounded))
         }
         .accessibilityLabel("No icon")
-        ForEach(SpaceIcon.symbolOrder, id: \.self) { name in
-          if let symbol = SpaceIcon.symbols[name] {
-            iconButton(space, icon: "symbol:\(name)") {
-              Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
-            }
+        glyphButton(space)
+        ForEach(SpaceIcon.quickGlyphs) { glyph in
+          iconButton(space, icon: SpaceIcon.value(glyph)) {
+            Icon(glyph.asset).font(.system(size: 16, weight: .semibold))
           }
+          .accessibilityLabel(Text(verbatim: glyph.label))
         }
       }
     }
     .scrollIndicators(.hidden)
     .accessibilityElement(children: .contain)
     .accessibilityLabel("Space icon")
+    .sheet(isPresented: $pickingGlyph) {
+      let current: SpaceGlyphs.Glyph? =
+        if case .symbol(let glyph)? = SpaceIcon.parse(space.icon) { glyph } else { nil }
+      SpaceGlyphPicker(selected: current, accent: space.theme.accent) { glyph in
+        app.store.setIcon(space, SpaceIcon.value(glyph))
+      }
+    }
+  }
+
+  /// Opens every glyph (SpaceGlyphPicker). It shows the space's glyph,
+  /// chosen, when that one isn't in the row.
+  private func glyphButton(_ space: Space) -> some View {
+    let other: SpaceGlyphs.Glyph? =
+      if case .symbol(let glyph)? = SpaceIcon.parse(space.icon), !SpaceIcon.quickGlyphs.contains(glyph) { glyph } else { nil }
+    return Button {
+      pickingGlyph = true
+    } label: {
+      Icon(other?.asset ?? "icon.more")
+        .font(.system(size: 16, weight: .semibold))
+        .frame(width: 40, height: 40)
+        .foregroundStyle(other != nil ? Color.white : Color.primary)
+        .background(
+          other != nil ? AnyShapeStyle(space.theme.accent) : AnyShapeStyle(Color.primary.opacity(0.06)),
+          in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text("More Symbols", comment: "Onboarding: VoiceOver name of the button that opens every space glyph."))
+    .accessibilityValue(other?.label ?? "")
+    .accessibilityAddTraits(other != nil ? .isSelected : [])
+    .accessibilityIdentifier("OnboardingMoreGlyphs")
   }
 
   private func iconButton(_ space: Space, icon: String, @ViewBuilder label: () -> some View) -> some View {
@@ -270,11 +302,11 @@ struct OnboardingView: View {
   private var sync: some View {
     VStack(alignment: .leading, spacing: 14) {
       header(
-        "arrow.triangle.2.circlepath", "Sync your devices",
+        "icon.sync", "Sync your devices",
         "Keep your spaces, tabs and passwords in step on your computers and phone, encrypted end to end. Start sync here, or join with a code from another device."
       )
       if app.sync.isOn {
-        Label("Sync is on.", systemImage: "checkmark.circle.fill")
+        Label("Sync is on.", inlineIcon: "icon.check-circle")
           .font(.subheadline.weight(.medium))
           .foregroundStyle(.green)
       } else {
@@ -282,7 +314,7 @@ struct OnboardingView: View {
           opened.insert(.sync)
           showingSync = true
         } label: {
-          Label("Set Up Sync…", systemImage: "arrow.triangle.2.circlepath")
+          Label("Set Up Sync…", inlineIcon: "icon.sync")
         }
         .buttonStyle(.bordered)
         .accessibilityIdentifier("OnboardingSync")
@@ -293,7 +325,7 @@ struct OnboardingView: View {
   private var adBlocking: some View {
     VStack(alignment: .leading, spacing: 14) {
       header(
-        "hand.raised.fill", "Block ads",
+        "icon.block-ads", "Block ads",
         "Compass blocks ads and trackers with filter lists. You can turn it off for any site.")
       Toggle(
         "Block ads and trackers",
@@ -310,13 +342,13 @@ struct OnboardingView: View {
   private var ai: some View {
     VStack(alignment: .leading, spacing: 14) {
       header(
-        "sparkles", "Ask AI about any page",
+        "icon.ai", "Ask AI about any page",
         "Chat with AI about the page you're on. Bring your own provider: Anthropic, OpenAI, Gemini or a compatible server.")
       Button {
         opened.insert(.ai)
         showingAI = true
       } label: {
-        Label("Set Up AI…", systemImage: "sparkles")
+        Label("Set Up AI…", inlineIcon: "icon.ai")
       }
       .buttonStyle(.bordered)
       .accessibilityIdentifier("OnboardingAI")
@@ -324,7 +356,7 @@ struct OnboardingView: View {
   }
 
   private var done: some View {
-    header("checkmark.circle.fill", "You're all set", "Everything here is in Settings too, whenever you want to change it.")
+    header("icon.check-circle", "You're all set", "Everything here is in Settings too, whenever you want to change it.")
   }
 
   // MARK: Buttons

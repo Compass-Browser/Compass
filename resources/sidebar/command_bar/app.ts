@@ -9,11 +9,12 @@ import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 import type {Result, Site} from '../command_bar.mojom-webui.js';
 import {Mode, ResultKind} from '../command_bar.mojom-webui.js';
 import {i18n, i18nF} from '../i18n.js';
-import type {SpaceSymbol} from '../space_icons.js';
-import {findSpaceSymbol, SPACE_SYMBOL_VIEW_BOX} from '../space_icons.js';
+import type {SpaceGlyph} from '../space_glyphs.js';
+import '../compass_icon.js';
+import type {IconName} from '../compass_icon.js';
+import {findSpaceGlyph} from '../space_icons.js';
 
-import type {CommandSymbol} from './command_icons.js';
-import {COMMAND_SYMBOL_VIEW_BOX, findCommandSymbol} from './command_icons.js';
+import {findCommandIcon} from './command_icons.js';
 
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
@@ -556,23 +557,14 @@ export class CompassCommandBarAppElement extends CrLitElement {
 
   // A space's symbol (docs/design/spaces.md, "Space icons"); an unknown one
   // (from a later version) shows the glyph.
-  protected getSpaceSymbol_(result: Result): SpaceSymbol|null {
-    return result.spaceSymbol ? findSpaceSymbol(result.spaceSymbol) : null;
-  }
-
-  protected getSymbolViewBox_(): string {
-    return SPACE_SYMBOL_VIEW_BOX;
+  protected getSpaceSymbol_(result: Result): SpaceGlyph|null {
+    return result.spaceSymbol ? findSpaceGlyph(result.spaceSymbol) : null;
   }
 
   // A command's symbol (command_icons.ts); null for other rows and for one
   // the page doesn't know, which show the glyph.
-  protected getCommandSymbol_(result: Result): CommandSymbol|null {
-    return result.commandSymbol ? findCommandSymbol(result.commandSymbol) :
-                                  null;
-  }
-
-  protected getCommandViewBox_(symbol: CommandSymbol): string {
-    return symbol.viewBox || COMMAND_SYMBOL_VIEW_BOX;
+  protected getCommandIcon_(result: Result): IconName|null {
+    return result.commandSymbol ? findCommandIcon(result.commandSymbol) : null;
   }
 
   // A search row shows the field's magnifier, not a glyph.
@@ -580,17 +572,17 @@ export class CompassCommandBarAppElement extends CrLitElement {
     return result.kind === ResultKind.kSearch;
   }
 
-  // The glyph rows without a favicon or a space icon show.
-  protected getGlyph_(result: Result): string {
+  // The icon rows without a favicon or a space icon show.
+  protected getGlyph_(result: Result): IconName {
     switch (result.kind) {
       case ResultKind.kSpace:
-        return '◐';
+        return 'spaces';
       case ResultKind.kCommand:
-        return '›';
+        return 'chevron';
       case ResultKind.kAskClaude:
-        return '✦';
+        return 'ai';
       default:
-        return '◦';
+        return 'globe';
     }
   }
 }

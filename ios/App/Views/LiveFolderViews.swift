@@ -27,12 +27,12 @@ struct LivePluginIcon: View {
 
   static func symbol(for id: String?) -> String {
     switch id {
-    case "compass.rss": "dot.radiowaves.up.forward"
-    case "compass.github": "chevron.left.forwardslash.chevron.right"
-    case "compass.web-list": "list.bullet.rectangle"
-    case "compass.calendar": "calendar"
-    case "compass.gmail": "envelope"
-    default: "bolt.fill"
+    case "compass.rss": "icon.rss"
+    case "compass.github": "icon.code"
+    case "compass.web-list": "icon.list"
+    case "compass.calendar": "icon.calendar"
+    case "compass.gmail": "icon.mail"
+    default: "icon.bolt"
     }
   }
 
@@ -40,7 +40,7 @@ struct LivePluginIcon: View {
     if let data = plugin?.icon, !(plugin?.isBuiltin ?? true), let image = UIImage(data: data) {
       Image(uiImage: image).resizable().scaledToFit().frame(width: size + 2, height: size + 2)
     } else {
-      Image(systemName: Self.symbol(for: plugin?.id)).font(.system(size: size))
+      Icon(Self.symbol(for: plugin?.id)).font(.system(size: size))
     }
   }
 }
@@ -130,7 +130,7 @@ struct LiveFolderEditor: View {
         Text("Live folders fill themselves from a source and keep up with it. Each device runs the plugin; only the folder's settings sync.")
       }
       Section {
-        Button("Install a Plugin…", systemImage: "square.and.arrow.down") { installing = true }
+        Button("Install a Plugin…", icon: "icon.import") { installing = true }
       } footer: {
         Text("Or copy a plugin's folder (its manifest.json, script and icon) to Files › On My iPhone › Compass › Live Folder Plugins.")
       }
@@ -437,9 +437,10 @@ struct LiveFolderStatus: View {
       if state?.refreshing == true {
         ProgressView().controlSize(.mini)
       } else if let error = state?.error {
-        Image(systemName: "exclamationmark.triangle.fill")
+        Icon("icon.warning")
           .font(.system(size: 12))
           .foregroundStyle(.orange)
+          .accessibilityElement()
           .accessibilityLabel(error.message)
       }
       if folder.collapsed, folder.unseenCount > 0 {
@@ -463,21 +464,21 @@ struct LiveFolderMenu: View {
   @Environment(AppModel.self) private var app
   let folder: SidebarNode
   /// New Live Folder's icon.
-  static let newSymbol = "bolt.horizontal.circle"
+  static let newSymbol = "icon.live-folder"
 
   var body: some View {
     Section {
       if let error = app.liveFolders.states[folder.id]?.error {
         Text(error.message)
       }
-      Button("Refresh", systemImage: "arrow.clockwise") { app.liveFolders.refresh(folder) }
-      Button("Edit Source…", systemImage: "slider.horizontal.3") {
+      Button("Refresh", icon: "icon.reload") { app.liveFolders.refresh(folder) }
+      Button("Edit Source…", icon: "icon.tune") {
         app.liveEditor = LiveEditorTarget(mode: .edit(folder: folder.id))
       }
       if folder.unseenCount > 0 {
-        Button("Mark All Seen", systemImage: "checkmark.circle") { app.store.markAllSeen(folder) }
+        Button("Mark All Seen", icon: "icon.check-circle") { app.store.markAllSeen(folder) }
       }
-      Button("Convert to Normal Folder", systemImage: "folder") {
+      Button("Convert to Normal Folder", icon: "icon.folder") {
         withAnimation(SidebarStyle.motion) { app.liveFolders.convertToPlain(folder) }
       }
     }
