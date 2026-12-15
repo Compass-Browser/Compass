@@ -732,6 +732,13 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbar) {
         view->parent()->children().size() == 1) {
       EXPECT_EQ(view->bounds(), view->parent()->GetLocalBounds());
     }
+    // Its trailing icon (Site settings' "open in new") fits the 16 wide
+    // column upstream gives it, whole.
+    const ui::ImageModel action =
+        views::AsViewClass<RichHoverButton>(view)->GetActionIcon();
+    if (action.IsVectorIcon()) {
+      EXPECT_LE(action.GetVectorIcon().icon_size(), 16);
+    }
   }
   EXPECT_GE(rows, 2);
   page_info->GetWidget()->CloseNow();

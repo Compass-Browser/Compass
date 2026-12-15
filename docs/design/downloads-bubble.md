@@ -244,7 +244,11 @@ and "Manage extensions"; the separator between them is hidden. Test:
     rows (a `ScrollView`, now as tall as its rows) and footer into the
     library, which scrolls both lists itself, hides the title and puts the
     tabs in its place. If upstream's layout isn't the expected one (header,
-    rows, footer), it's left alone.
+    rows, footer), it's left alone. The footer ("Full download history")
+    has the same padding on every side, its sides' (upstream's row has less
+    above and below; the bubble's bottom margin goes, so its hover reaches
+    the bubble's edge), and its arrow is drawn at 16, the width upstream's
+    row gives it (`FitActionIcons()`: at 20 Solar's square was cut off).
   - `download_toolbar_ui_controller.cc`: `InvokeUI()` asks
     `ShowWithoutRecentDownloads()` before opening chrome://downloads.
   - `chrome/browser/ui/views/download/BUILD.gn`: the hooks' dependency.

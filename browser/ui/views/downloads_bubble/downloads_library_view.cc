@@ -894,7 +894,10 @@ DownloadsLibraryView::DownloadsLibraryView(
     // round there as the bubble is.
     downloads_footer_ =
         downloads_page->AddChildView(std::move(downloads_footer));
-    footer_insets_ = downloads_footer_->GetInsets();
+    // The same padding on every side: its sides' (upstream's row has less
+    // above and below).
+    footer_insets_ = gfx::Insets(downloads_footer_->GetInsets().left());
+    downloads_footer_->SetBorder(views::CreateEmptyBorder(footer_insets_));
     views::HighlightPathGenerator::Install(
         downloads_footer_, std::make_unique<FooterHighlightPath>());
   }
@@ -1015,13 +1018,10 @@ void DownloadsLibraryView::ApplyLook() {
       if (views::BubbleDialogDelegate* bubble =
               delegate->AsBubbleDialogDelegate()) {
         bubble->SetBackgroundColor(ui::ColorVariant(look.background));
-        // The bubble's bottom margin goes inside the footer, so its hover
-        // reaches the bubble's edge.
+        // No bottom margin under the footer, so its hover reaches the
+        // bubble's edge; its own padding is the room there.
         const gfx::Insets margins = bubble->margins();
         if (downloads_footer_ && margins.bottom() > 0) {
-          downloads_footer_->SetBorder(views::CreateEmptyBorder(
-              footer_insets_ +
-              gfx::Insets::TLBR(0, 0, margins.bottom(), 0)));
           bubble->set_margins(gfx::Insets::TLBR(
               margins.top(), margins.left(), 0, margins.right()));
         }

@@ -18,6 +18,7 @@
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/models/image_model.h"
 #include "ui/color/color_variant.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/color_utils.h"
@@ -50,6 +51,8 @@ constexpr int kCardGap = 8;
 // wide. Rows have no card padding around them, so a row's hover fills a card
 // of one row; the card's rounded layer clips it to its corners.
 constexpr int kRowPadding = 14;
+// The width upstream's RichHoverButton gives its trailing icon.
+constexpr int kActionIconSize = 16;
 // The extensions menu's list: its headings' margin, beside and above them,
 // in line with the rows' icons; as a row's padding in page info.
 constexpr int kTextMargin = kRowPadding;
@@ -214,9 +217,19 @@ class PageInfoLook : public views::ViewObserver {
   void StyleDescendants(views::View* view) {
     // Rows: buttons (the connection, cookies, Site settings) and switch rows
     // (permissions, the ad blocker, development and dark mode).
-    if (views::IsViewClass<RichHoverButton>(view)) {
+    if (auto* button = views::AsViewClass<RichHoverButton>(view)) {
       if (view->GetInsets() != gfx::Insets(kRowPadding)) {
         view->SetBorder(views::CreateEmptyBorder(kRowPadding));
+      }
+      // Upstream lays the trailing icon (the arrow, "open in new") out 16
+      // wide but draws it at the page's icon size, 20: Material's icons have
+      // room around them, Solar's reach the edges, and were cut off.
+      const ui::ImageModel action = button->GetActionIcon();
+      if (action.IsVectorIcon() &&
+          action.GetVectorIcon().icon_size() > kActionIconSize) {
+        const ui::VectorIconModel icon = action.GetVectorIcon();
+        button->SetActionIcon(ui::ImageModel::FromVectorIcon(
+            *icon.vector_icon(), icon.color(), kActionIconSize));
       }
     } else if (auto* row = views::AsViewClass<RichControlsContainerView>(view)) {
       row->SetInteriorMargin(gfx::Insets(kRowPadding));

@@ -17,6 +17,7 @@
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/toolbar/pinned_toolbar/pinned_toolbar_actions_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
+#include "chrome/browser/ui/views/controls/rich_hover_button.h"
 #include "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
@@ -30,6 +31,9 @@
 #include "compass/browser/ui/views/downloads_bubble/downloads_hover.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_library_view.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
+#include "components/vector_icons/vector_icons.h"
+#include "ui/base/models/image_model.h"
+#include "ui/color/color_id.h"
 #include "ui/events/event.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/animation_test_api.h"
@@ -239,9 +243,20 @@ IN_PROC_BROWSER_TEST_F(DownloadsBubbleBrowserTest, ExtendsUpstreamsDialog) {
   auto* title = header->AddChildView(std::make_unique<views::Label>(u"Title"));
   auto* rows = dialog->AddChildView(std::make_unique<views::ScrollView>());
   rows->SetContents(std::make_unique<views::View>());
-  dialog->AddChildView(std::make_unique<views::View>());
+  // Upstream's footer: "Full download history", its arrow at 20.
+  auto* footer = dialog->AddChildView(std::make_unique<views::View>());
+  auto* history = footer->AddChildView(std::make_unique<RichHoverButton>(
+      views::Button::PressedCallback(), ui::ImageModel(), u"History",
+      std::u16string(),
+      ui::ImageModel::FromVectorIcon(vector_icons::kOpenInNewFlippableIcon,
+                                     ui::kColorIcon, 20)));
 
   ExtendDownloadDialog(dialog, rows, browser());
+  // Drawn at 16, the width its row gives it, so Solar's square isn't cut off.
+  EXPECT_EQ(16, history->GetActionIcon().GetVectorIcon().icon_size());
+  // The footer's padding is the same on every side.
+  const gfx::Insets padding = footer->GetInsets();
+  EXPECT_EQ(gfx::Insets(padding.left()), padding);
 
   ASSERT_EQ(2u, dialog->children().size());
   EXPECT_FALSE(title->GetVisible());

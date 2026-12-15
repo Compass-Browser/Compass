@@ -138,6 +138,26 @@ void AddTabStrip(views::View* header, DownloadsLibraryView* library) {
   strip->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, 0, 0, 8));
 }
 
+// RichHoverButton lays its trailing icon (the footer's "open in new") out 16
+// wide, but upstream draws it at the download icon size, 20: Material's icons
+// have room around them, Solar's square reaches its edges, and was cut off
+// (as page info's, page_info_look.cc). Drawn at 16 instead.
+void FitActionIcons(views::View* view) {
+  constexpr int kActionIconSize = 16;
+  if (auto* button = views::AsViewClass<RichHoverButton>(view)) {
+    const ui::ImageModel action = button->GetActionIcon();
+    if (action.IsVectorIcon() &&
+        action.GetVectorIcon().icon_size() > kActionIconSize) {
+      const ui::VectorIconModel icon = action.GetVectorIcon();
+      button->SetActionIcon(ui::ImageModel::FromVectorIcon(
+          *icon.vector_icon(), icon.color(), kActionIconSize));
+    }
+  }
+  for (views::View* child : view->children()) {
+    FitActionIcons(child);
+  }
+}
+
 std::unique_ptr<views::View> MakeShowAllDownloadsButton(
     BrowserWindowInterface* browser) {
   auto button = std::make_unique<RichHoverButton>(
@@ -155,6 +175,7 @@ std::unique_ptr<views::View> MakeShowAllDownloadsButton(
           vector_icons::kOpenInNewFlippableIcon,
           kColorDownloadBubbleShowAllDownloadsIcon,
           GetLayoutConstant(LayoutConstant::kDownloadIconSize)));
+  FitActionIcons(button.get());
   button->SetTooltipText(
       l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_FOOTER_TOOLTIP_LABEL));
   button->SetBorder(views::CreateEmptyBorder(GetLayoutInsets(DOWNLOAD_ROW)));
@@ -272,6 +293,7 @@ void ExtendDownloadDialog(views::View* dialog,
 
   std::unique_ptr<views::View> owned_rows = dialog->RemoveChildViewT(rows);
   std::unique_ptr<views::View> owned_footer = dialog->RemoveChildViewT(footer);
+  FitActionIcons(owned_footer.get());
   auto* library = dialog->AddChildView(std::make_unique<DownloadsLibraryView>(
       browser->GetProfile(), GetBubbleTint(browser), std::move(owned_rows),
       std::move(row_paths),
