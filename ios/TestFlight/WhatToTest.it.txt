@@ -1,7 +1,8 @@
-Un pulsante della barra laterale nella barra, e altro per gli Easel.
+Nuove icone, layout delle suddivisioni su iPad e colori delle cartelle.
 
-- Su iPhone la barra ha un pulsante della barra laterale a sinistra di Indietro: apre la barra laterale (schede, preferiti, Easel), come lo scorrimento verso l’alto sull’indirizzo. Impostazioni › Pulsante della barra laterale lo toglie.
-- Easel: ruota un’immagine o un’acquisizione con Ruota a sinistra e Ruota a destra nel suo menu, e Copia immagine mette la sua immagine negli appunti per le altre app.
-- Copia testo dall’immagine: tieni premuta un’immagine che è un link e scegli Copia testo dall’immagine; il suo testo viene letto sul dispositivo e copiato.
-- Una nuova installazione mostra un breve benvenuto sopra la prima finestra: browser predefinito, il tuo primo spazio, sincronizzazione, blocco annunci e AI. Ogni passaggio si può saltare.
-- Segnalaci se il pulsante della barra laterale affolla la barra del tuo iPhone, o se Copia immagine non incolla nulla.
+- Nuove icone ovunque, dal set Solar: un tratto più leggero, piene per ciò che è attivo.
+- iPad: una suddivisione può essere impilata o una griglia di tre o quattro schede; trascina tra i riquadri per ridimensionarli, e rilascia un riquadro al suo posto quando sono impilati. I layout si sincronizzano con gli altri dispositivi.
+- Colori delle cartelle: scegline uno nel menu di una cartella; si sincronizza.
+- Spazi: oltre 300 simboli tra cui scegliere per il tuo primo spazio nel benvenuto, con la ricerca.
+- Le impostazioni sono in cima alla barra laterale, e Impostazioni › Sincronizzazione ha Cosa sincronizzare, con un interruttore per gli Easel.
+- Segnalaci se un’icona sembra sbagliata o troppo sottile, o se il layout di una suddivisione non corrisponde a quello del Mac.

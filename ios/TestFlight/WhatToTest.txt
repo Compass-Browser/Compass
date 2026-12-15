@@ -1,7 +1,8 @@
-A sidebar button in the bar, and more for Easels.
+New icons, split layouts on iPad, and folder colors.
 
-- On iPhone the bar has a sidebar button left of Back: it opens the sidebar (tabs, favorites, Easels), as the swipe up on the address does. Settings › Sidebar Button takes it away.
-- Easels: turn an image or a capture with Rotate Left and Rotate Right in its menu, and Copy Image puts its picture on the clipboard for other apps.
-- Copy Text from Image: long-press an image that's a link and choose Copy Text from Image; its text is read on your device and copied.
-- A fresh install shows a short welcome over the first window: default browser, your first space, sync, ad blocking and AI. Every step can be skipped.
-- Please tell us if the sidebar button crowds the bar on your iPhone, or if Copy Image pastes nothing.
+- New icons throughout, from the Solar set: a lighter line, filled for what's on.
+- iPad: a split can be stacked or a grid of three or four tabs; drag between panes to resize them, and drop a pane in its place when stacked. Layouts sync with your other devices.
+- Folder colors: pick one in a folder's menu; it syncs.
+- Spaces: over 300 symbols to choose from for your first space in the welcome, with search.
+- Settings is at the top of the sidebar, and Settings › Sync has What Syncs, with an Easels switch.
+- Please tell us if an icon looks wrong or too thin, or if a split's layout doesn't match your Mac's.
