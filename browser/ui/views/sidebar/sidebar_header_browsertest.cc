@@ -1179,6 +1179,33 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
             header()->back_button_for_testing()->bounds().x());
 }
 
+// Shown on hover, the collapsed sidebar is as wide as it was last set while
+// expanded, not the default width (issue #42).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
+                       ShownOnHoverKeepsTheExpandedWidth) {
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  const int wide = tabs::kVerticalTabStripDefaultUncollapsedWidth + 80;
+  ASSERT_LE(wide, tabs::kVerticalTabStripUncollapsedMaxWidth);
+  region->OnResize(wide - region->width(), /*done_resizing=*/true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return region->width() == wide;
+  })) << region->width();
+
+  Collapse(region, true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return !header()->GetVisible();
+  }));
+  views::Button* button = FindButton(toolbar_controls()[0]);
+  ASSERT_TRUE(button);
+  std::optional<views::Button::ScopedAnchorHighlight> highlight(
+      button->AddAnchorHighlight());
+  ASSERT_TRUE(region->is_expanded_on_hover());
+  EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return region->width() == wide;
+  })) << region->width();
+}
+
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
                        PermissionPromptsAnchorToSiteInfo) {
   auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
