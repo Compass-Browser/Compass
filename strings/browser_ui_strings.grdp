@@ -56,6 +56,15 @@
   <message name="IDS_COMPASS_SITE_ACTIONS_COPY_LINK" desc="Tooltip of a tile in the site information popup that copies the page's address.">
     Copy link
   </message>
+  <message name="IDS_COMPASS_SITE_ACTIONS_TRANSLATE" desc="Tooltip of a tile in the site information popup that translates the page into the user's language, or shows the translation's options once translated.">
+    Translate page
+  </message>
+  <message name="IDS_COMPASS_ADDRESS_ACTION_PIN" desc="Context menu item of an action's tile in the site information popup (Copy Link, Share, Translate, ...): also show the action as a button in the sidebar's address bar.">
+    Pin to Address Bar
+  </message>
+  <message name="IDS_COMPASS_ADDRESS_ACTION_UNPIN" desc="Context menu item of an action's button in the sidebar's address bar, or of its tile in the site information popup: stop showing it in the address bar (it stays in the site information popup).">
+    Unpin from Address Bar
+  </message>
   <message name="IDS_COMPASS_SITE_ACTIONS_EXTENSIONS" desc="Caption above the browser extensions' buttons (and the downloads button) in the site information popup.">
     Extensions
   </message>

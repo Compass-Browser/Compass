@@ -32,6 +32,7 @@ enum Command {
   kAlwaysTranslate,
   kNeverTranslateLanguage,
   kNeverTranslateSite,
+  kUnpin,
   // The Translate To submenu's languages, from here up.
   kFirstTarget = 100,
 };
@@ -45,8 +46,9 @@ using translate::TranslationTabState;
 
 }  // namespace
 
-TranslatePillMenu::TranslatePillMenu(content::WebContents* web_contents)
-    : web_contents_(web_contents->GetWeakPtr()) {
+TranslatePillMenu::TranslatePillMenu(content::WebContents* web_contents,
+                                     base::RepeatingClosure unpin)
+    : web_contents_(web_contents->GetWeakPtr()), unpin_(std::move(unpin)) {
   if (TranslationTabState* state =
           TranslationTabState::FromWebContents(web_contents)) {
     source_ = state->source_language();
@@ -102,6 +104,10 @@ void TranslatePillMenu::Build() {
                                              LanguageName(source_)));
   model_->AddItemWithStringId(kNeverTranslateSite,
                               IDS_COMPASS_TRANSLATE_MENU_NEVER_SITE);
+  if (unpin_) {
+    model_->AddSeparator(ui::NORMAL_SEPARATOR);
+    model_->AddItemWithStringId(kUnpin, IDS_COMPASS_ADDRESS_ACTION_UNPIN);
+  }
 }
 
 void TranslatePillMenu::Show(views::View* anchor) {
@@ -130,6 +136,12 @@ bool TranslatePillMenu::IsCommandIdEnabled(int command_id) const {
 }
 
 void TranslatePillMenu::ExecuteCommand(int command_id, int event_flags) {
+  if (command_id == kUnpin) {
+    if (unpin_) {
+      unpin_.Run();
+    }
+    return;
+  }
   if (!web_contents_) {
     return;
   }

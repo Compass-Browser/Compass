@@ -697,11 +697,20 @@ SidebarHeader::SidebarHeader(
   copy_link->GetViewAccessibility().SetName(copy_link_name);
   copy_link_ = AddChildView(std::move(copy_link));
   InstallPillButtonHighlight(copy_link_);
+  PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  auto address_menu = [&](views::View* button, AddressAction action) {
+    address_action_menus_.push_back(
+        std::make_unique<AddressActionMenu>(prefs, action));
+    button->set_context_menu_controller(address_action_menus_.back().get());
+  };
+  address_menu(copy_link_, AddressAction::kCopyLink);
+  address_menu(reader_, AddressAction::kReader);
   // Compass Shield, the ad blocker's: shown on web pages while it's on.
   shield_ = AddChildView(std::make_unique<CompassShieldButton>(
       browser_, base::BindRepeating(&SidebarHeader::OnShieldChanged,
                                     base::Unretained(this))));
   InstallPillButtonHighlight(shield_);
+  address_menu(shield_, AddressAction::kShield);
   // Hidden until the active tab is in a language to translate.
   auto translate = std::make_unique<views::LabelButton>(base::BindRepeating(
       &SidebarHeader::OnTranslatePressed, base::Unretained(this)));
@@ -711,11 +720,27 @@ SidebarHeader::SidebarHeader(
   translate->SetHorizontalAlignment(gfx::ALIGN_CENTER);
   translate->SetEnabledTextColors(kColorOmniboxText);
   translate_context_menu_ = std::make_unique<TranslateContextMenu>(
-      base::BindRepeating(&SidebarHeader::ShowTranslateMenu,
-                          base::Unretained(this)));
+      base::BindRepeating(
+          [](SidebarHeader* header) {
+            header->ShowTranslateMenu(header->translate_);
+          },
+          base::Unretained(this)));
   translate->set_context_menu_controller(translate_context_menu_.get());
   translate_ = AddChildView(std::move(translate));
   InstallPillButtonHighlight(translate_);
+  // Before Translate, when the user pinned them: Pin Tab, Screenshot, Share.
+  for (AddressAction action : {AddressAction::kPinTab,
+                               AddressAction::kScreenshot,
+                               AddressAction::kShare}) {
+    auto button = views::CreateVectorImageButton(
+        base::BindRepeating(&SidebarHeader::OnExtraActionPressed,
+                            base::Unretained(this), action));
+    button->SetVisible(false);
+    views::ImageButton* added = AddChildView(std::move(button));
+    InstallPillButtonHighlight(added);
+    address_menu(added, action);
+    extra_actions_.push_back({action, added, false});
+  }
   // Reload at the pill's right end. No window metrics manager: the
   // toolbar's reload button reports those.
   auto reload = std::make_unique<PillReloadButton>(
@@ -768,6 +793,10 @@ SidebarHeader::SidebarHeader(
                           base::Unretained(this)));
   reader_button_enabled_ = browser_->GetProfile()->GetPrefs()->GetBoolean(
       prefs::kShowReaderButton);
+  pref_change_registrar_.Add(
+      prefs::kAddressActions,
+      base::BindRepeating(&SidebarHeader::OnAddressActionsChanged,
+                          base::Unretained(this)));
   if (ToolbarActionsModel* model =
           ToolbarActionsModel::Get(browser_->GetProfile())) {
     pinned_extensions_observer_ =
@@ -1133,6 +1162,17 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   if (show_translate_) {
     icons_right -= translate_width + kButtonGap;
   }
+  // Pin Tab, Screenshot, Share, left to right.
+  for (auto it = extra_actions_.rbegin(); it != extra_actions_.rend(); ++it) {
+    layout.child_layouts.emplace_back(
+        it->button.get(), it->show,
+        gfx::Rect(icons_right - kSiteInfoSize,
+                  pill_center_y - kSiteInfoSize / 2, kSiteInfoSize,
+                  kSiteInfoSize));
+    if (it->show) {
+      icons_right -= kSiteInfoSize + kButtonGap;
+    }
+  }
   const gfx::Size icons_size = content_settings_->GetPreferredSize();
   layout.child_layouts.emplace_back(
       content_settings_.get(), icons_size.width() > 0,
@@ -1194,6 +1234,7 @@ void SidebarHeader::OnBoundsChanged(const gfx::Rect& previous_bounds) {
   if (width() != previous_bounds.width()) {
     UpdateCopyLinkButton();
     UpdateShieldButton();
+    UpdateExtraActionButtons();
   }
 }
 
@@ -1963,6 +2004,7 @@ void SidebarHeader::UpdateForActiveTab() {
   UpdateShieldButton();
   UpdateReaderButton();
   UpdateTranslateButton();
+  UpdateExtraActionButtons();
   reload_->ChangeMode(contents && contents->IsLoading()
                           ? ReloadButton::Mode::kStop
                           : ReloadButton::Mode::kReload,
@@ -1987,6 +2029,11 @@ void SidebarHeader::UpdatePillInsets() {
   }
   if (show_translate_) {
     icons_width += TranslateButtonWidth() + (icons_width > 0 ? kButtonGap : 0);
+  }
+  for (const ExtraAction& extra : extra_actions_) {
+    if (extra.show) {
+      icons_width += kSiteInfoSize + (icons_width > 0 ? kButtonGap : 0);
+    }
   }
   const int text_right = icons_width > 0
                              ? kSiteInfoInset + icons_width + kSiteInfoInset
@@ -2038,7 +2085,9 @@ void SidebarHeader::UpdateCopyLinkButton() {
   // Not in a narrow sidebar, where the address needs the room; site info
   // still has Copy Link.
   const bool show = (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile()) &&
-                    width() >= kMinWidthForCopyLink;
+                    width() >= kMinWidthForCopyLink &&
+                    IsInAddress(*browser_->GetProfile()->GetPrefs(),
+                                AddressAction::kCopyLink);
   if (show == show_copy_link_ && copy_link_->GetVisible() == show) {
     return;
   }
@@ -2053,6 +2102,8 @@ void SidebarHeader::UpdateShieldButton() {
   // Not in a narrow sidebar, as Copy Link: the address needs the room, and
   // page info still has the site's switch.
   shield_->SetHasRoom(width() >= kMinWidthForCopyLink);
+  shield_->SetInAddress(IsInAddress(*browser_->GetProfile()->GetPrefs(),
+                                    AddressAction::kShield));
   shield_->SetWebContents(tab ? tab->GetContents() : nullptr);
   OnShieldChanged();
 }
@@ -2109,7 +2160,9 @@ void SidebarHeader::UpdateTranslateButton() {
       contents ? TranslationTabState::FromWebContents(contents) : nullptr;
   const TranslationTabState::Step step =
       state ? state->step() : TranslationTabState::Step::kNone;
-  const bool show = step != TranslationTabState::Step::kNone;
+  const bool show = step != TranslationTabState::Step::kNone &&
+                    IsInAddress(*browser_->GetProfile()->GetPrefs(),
+                                AddressAction::kTranslate);
 
   // Accent while translated or busy, as Reader's book in Reader; the error
   // color when it failed.
@@ -2199,21 +2252,158 @@ void SidebarHeader::OnTranslatePressed() {
     case TranslationTabState::Step::kDownloading:
     case TranslationTabState::Step::kTranslated:
     case TranslationTabState::Step::kError:
-      ShowTranslateMenu();
+      ShowTranslateMenu(translate_);
       break;
     case TranslationTabState::Step::kNone:
       break;
   }
 }
 
-void SidebarHeader::ShowTranslateMenu() {
+void SidebarHeader::ShowTranslateMenu(views::View* anchor) {
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
   content::WebContents* contents = tab ? tab->GetContents() : nullptr;
-  if (!contents || !show_translate_) {
+  if (!contents || !anchor || !CanTranslate()) {
     return;
   }
-  translate_menu_ = std::make_unique<TranslatePillMenu>(contents);
-  translate_menu_->Show(translate_);
+  // From the address's button, it can take the button out.
+  base::RepeatingClosure unpin;
+  if (anchor == translate_) {
+    unpin = base::BindRepeating(
+        [](PrefService* prefs) {
+          SetInAddress(*prefs, AddressAction::kTranslate, false);
+        },
+        browser_->GetProfile()->GetPrefs());
+  }
+  translate_menu_ =
+      std::make_unique<TranslatePillMenu>(contents, std::move(unpin));
+  translate_menu_->Show(anchor);
+}
+
+bool SidebarHeader::CanTranslate() const {
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  translate::TranslationTabState* state =
+      contents ? translate::TranslationTabState::FromWebContents(contents)
+               : nullptr;
+  return state &&
+         state->step() != translate::TranslationTabState::Step::kNone;
+}
+
+void SidebarHeader::PressTranslate(views::View* anchor) {
+  using translate::TranslationTabState;
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  TranslationTabState* state =
+      contents ? TranslationTabState::FromWebContents(contents) : nullptr;
+  if (!state) {
+    return;
+  }
+  if (state->step() == TranslationTabState::Step::kOffered) {
+    OnTranslatePressed();
+  } else {
+    ShowTranslateMenu(anchor);
+  }
+}
+
+bool SidebarHeader::CanUseShield() const {
+  return shield_ && shield_->IsAvailable();
+}
+
+void SidebarHeader::ToggleShieldPanel(views::View* anchor) {
+  if (shield_) {
+    shield_->TogglePanel(shield_->GetVisible() ? nullptr : anchor);
+  }
+}
+
+void SidebarHeader::OnAddressActionsChanged() {
+  UpdateCopyLinkButton();
+  UpdateShieldButton();
+  UpdateTranslateButton();
+  UpdateExtraActionButtons();
+}
+
+void SidebarHeader::UpdateExtraActionButtons() {
+  if (extra_actions_.empty()) {
+    return;
+  }
+  PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  const GURL url = contents ? contents->GetVisibleURL() : GURL();
+  // As Copy Link: on a web page or file, with room in the pill.
+  const bool room = (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile()) &&
+                    width() >= kMinWidthForCopyLink;
+  bool changed = false;
+  for (ExtraAction& extra : extra_actions_) {
+    bool available = false;
+    const gfx::VectorIcon* icon = nullptr;
+    int name = 0;
+    switch (extra.action) {
+      case AddressAction::kPinTab: {
+        bool pinned = false;
+        available = CanTogglePinTab(browser_, &pinned);
+        icon = pinned ? &kKeepOffIcon : &kKeepIcon;
+        name = pinned ? IDS_COMPASS_COMMAND_BAR_UNPIN_TAB
+                      : IDS_COMPASS_COMMAND_BAR_PIN_TAB;
+        break;
+      }
+      case AddressAction::kScreenshot:
+        available = CanTakeScreenshot(contents);
+        icon = &kScreenshotRegionIcon;
+        name = IDS_COMPASS_SITE_ACTIONS_SCREENSHOT;
+        break;
+      case AddressAction::kShare:
+        available = SharePopup(browser_, contents).CanShare();
+        icon = &ShareIcon();
+        name = IDS_COMPASS_SITE_ACTIONS_SHARE;
+        break;
+      default:
+        break;
+    }
+    const bool show =
+        room && available && IsInAddress(*prefs, extra.action);
+    if (icon) {
+      views::SetImageFromVectorIconWithColor(
+          extra.button, *icon, kSiteInfoIconSize,
+          views::IconColors(kColorOmniboxText, kColorOmniboxText));
+      const std::u16string text = l10n_util::GetStringUTF16(name);
+      extra.button->SetTooltipText(text);
+      extra.button->GetViewAccessibility().SetName(text);
+    }
+    if (show != extra.show || extra.button->GetVisible() != show) {
+      extra.show = show;
+      extra.button->SetVisible(show);
+      changed = true;
+    }
+  }
+  if (changed) {
+    UpdatePillInsets();
+    InvalidateLayout();
+  }
+}
+
+void SidebarHeader::OnExtraActionPressed(AddressAction action) {
+  tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  content::WebContents* contents = tab ? tab->GetContents() : nullptr;
+  switch (action) {
+    case AddressAction::kPinTab:
+      TogglePinTab(browser_);
+      UpdateExtraActionButtons();
+      break;
+    case AddressAction::kScreenshot:
+      TakeScreenshot(contents);
+      break;
+    case AddressAction::kShare:
+      for (const ExtraAction& extra : extra_actions_) {
+        if (extra.action == AddressAction::kShare) {
+          share_popup_ = std::make_unique<SharePopup>(browser_, contents);
+          share_popup_->Show(extra.button, base::OnceClosure());
+        }
+      }
+      break;
+    default:
+      break;
+  }
 }
 
 void SidebarHeader::OnPillPressed() {

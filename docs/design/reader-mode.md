@@ -189,12 +189,14 @@ puts each tab's view over the pane that shows it, and updates the header.
   an article or in Reader; highlighted while in Reader. Its tooltip says
   "Show Reader" or "Hide Reader", with the shortcut. Laid out collapsed the
   header has no pill and no Reader button.
-- **Site info, instead** (Discord "UI Refresh", idea 2): with "Reader
-  button in the address" off (General › Appearance,
-  `compass.sidebar.show_reader_button`, on by default), the pill has no
-  book, and the site information popup has a Reader tile after Copy Link
-  while the tab is an article or in Reader (`SiteActionsView`,
-  `kReaderTileElementId`). Test: `ReaderModeBrowserTest.ButtonSetting`.
+- **Site info** (Discord "UI Refresh", idea 2): the site information popup
+  has a Reader tile after Copy Link while the tab is an article or in
+  Reader (`SiteActionsView`, `kReaderTileElementId`), whether or not the
+  pill has the book. "Reader button in the address" (General ›
+  Appearance, `compass.sidebar.show_reader_button`, on by default) is
+  whether it does; a right click on the tile or the book pins or unpins it
+  too (command-bar.md, "Address actions"). Test:
+  `ReaderModeBrowserTest.ButtonSetting`.
 - **The command bar**: "Reader Mode" while the active tab is an article,
   "Leave Reader Mode" while it's in Reader, with the `menu_book` symbol.
 - **Commands**: `kToggleReaderModeCommand` (`compass_command_ids.h`).

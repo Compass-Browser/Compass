@@ -12,6 +12,7 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "components/sync_device_info/remote_device_info.h"
 #include "ui/base/interaction/element_identifier.h"
 #include "ui/base/metadata/metadata_header_macros.h"
@@ -37,17 +38,18 @@ namespace compass {
 class SidebarHeader;
 
 // The site information popup's actions, under its header, as Zen's: a row of
-// tiles (Pin or Unpin, Capture Screenshot, Share: the system's picker on
-// macOS, a menu elsewhere, with the user's devices over Compass sync; Copy
-// Link), and while the
+// tiles, the address actions (address_actions.h: Pin or Unpin, Capture
+// Screenshot, Share: the system's picker on macOS, a menu elsewhere, with the
+// user's devices over Compass sync; Copy Link, Reader on an article,
+// Translate, Compass Shield), each with a right-click menu to pin it to the
+// address or unpin it; and while the
 // sidebar header shows them here (prefs::kToolbarActionsInSiteInfo) an
 // "Extensions" grid: Downloads (always), other pinned actions that show, each
 // extension with an action, then the extensions menu. A tile does what its
 // button would and closes the popup. Bubbles a tile opens anchor to the site
 // info button (SidebarHeader::GetSiteInfoAnchorView()).
 // PageInfoLook leaves it uncarded: its tiles are cards of their own.
-class SiteActionsView : public views::View,
-                        public ui::SimpleMenuModel::Delegate {
+class SiteActionsView : public views::View {
   METADATA_HEADER(SiteActionsView, views::View)
 
  public:
@@ -56,6 +58,8 @@ class SiteActionsView : public views::View,
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kShareTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kCopyLinkTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kReaderTileElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kTranslateTileElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kShieldTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsGridElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kDownloadsTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsMenuTileElementId);
@@ -77,10 +81,6 @@ class SiteActionsView : public views::View,
   // views::View:
   void OnThemeChanged() override;
 
-  // ui::SimpleMenuModel::Delegate (the Share menu):
-  bool IsCommandIdEnabled(int command_id) const override;
-  void ExecuteCommand(int command_id, int event_flags) override;
-
  private:
   class Tile;
   class TileGrid;
@@ -91,12 +91,20 @@ class SiteActionsView : public views::View,
                 ui::ElementIdentifier id,
                 const std::u16string& name,
                 base::RepeatingClosure pressed);
+  // A quick action's tile: also a right-click menu to pin it to the address
+  // or unpin it.
+  Tile* AddAddressActionTile(ui::ElementIdentifier id,
+                             AddressAction action,
+                             const std::u16string& name,
+                             base::RepeatingClosure pressed);
 
   void OnPinPressed();
   void OnScreenshotPressed();
   void OnSharePressed();
   void OnCopyLinkPressed();
   void OnReaderPressed();
+  void OnTranslatePressed();
+  void OnShieldPressed();
   void OnExtensionPressed(const std::string& action_id);
   void OnDownloadsPressed();
   void OnPinnedActionPressed(int action_id);
@@ -112,11 +120,8 @@ class SiteActionsView : public views::View,
   raw_ptr<TileGrid> toolbar_grid_ = nullptr;
   raw_ptr<views::Label> extensions_title_ = nullptr;
   raw_ptr<Tile> share_tile_ = nullptr;
-  std::unique_ptr<ui::SimpleMenuModel> share_menu_model_;
-  std::unique_ptr<ui::SimpleMenuModel> devices_menu_model_;
-  // The devices Share can send the page to (Compass sync).
-  std::vector<syncer::RemoteDeviceInfo> send_targets_;
-  std::unique_ptr<views::MenuRunner> share_menu_runner_;
+  std::unique_ptr<SharePopup> share_popup_;
+  std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
   base::WeakPtrFactory<SiteActionsView> weak_factory_{this};
 };
 

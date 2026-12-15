@@ -125,9 +125,15 @@ class CompassShieldButton : public views::LabelButton,
   // Whether the pill has room for it: not in a narrow sidebar, where the
   // address needs the room (page info still has the site's switch).
   void SetHasRoom(bool has_room);
+  // Whether the user pinned it to the address (prefs::kAddressActions);
+  // unpinned, site info's tile opens its panel.
+  void SetInAddress(bool in_address);
 
-  // Whether it shows: a web page, the ad blocker on, room in the pill.
+  // Whether it shows: a web page, the ad blocker on, room in the pill, and
+  // pinned to the address.
   bool ShouldShow() const { return show_; }
+  // Whether the page has it: a web page, the ad blocker on.
+  bool IsAvailable() const { return available_; }
   // Whether the user turned the ad blocker off for the page's site.
   bool IsOffForSite() const { return off_for_site_; }
   int count() const { return count_; }
@@ -135,8 +141,9 @@ class CompassShieldButton : public views::LabelButton,
   content::WebContents* web_contents() const { return contents_.get(); }
   HostContentSettingsMap* settings_map() const { return settings_map_; }
 
-  // Opens the panel, or closes it if it's open.
-  void TogglePanel();
+  // Opens the panel, or closes it if it's open: pointing at |anchor|, or
+  // at the button.
+  void TogglePanel(views::View* anchor = nullptr);
   void ClosePanel();
   CompassShieldView* panel_for_testing() { return panel_view_; }
   views::Widget* panel_widget_for_testing();
@@ -162,7 +169,9 @@ class CompassShieldButton : public views::LabelButton,
   base::ScopedObservation<HostContentSettingsMap, content_settings::Observer>
       settings_observation_{this};
   bool show_ = false;
+  bool available_ = false;
   bool has_room_ = true;
+  bool in_address_ = true;
   bool off_for_site_ = false;
   int count_ = 0;
   GURL url_;

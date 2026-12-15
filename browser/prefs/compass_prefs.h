@@ -129,6 +129,13 @@ inline constexpr char kToolbarActionsInSiteInfo[] =
 // (docs/design/reader-mode.md, "Where Reader shows"). On by default.
 inline constexpr char kShowReaderButton[] = "compass.sidebar.show_reader_button";
 
+// The site's actions with a button in the sidebar's address pill as well as
+// a tile in site information (docs/design/command-bar.md, "Address
+// actions"): a list of ids (pin_tab, screenshot, share, copy_link,
+// translate, shield); Reader's is kShowReaderButton. Changed with a right
+// click on a tile or button.
+inline constexpr char kAddressActions[] = "compass.sidebar.address_actions";
+
 // Smaller favorites tiles and icons in the sidebar (#35;
 // docs/design/sidebar.md, "Compact favorites"). Off by default.
 inline constexpr char kCompactFavorites[] =

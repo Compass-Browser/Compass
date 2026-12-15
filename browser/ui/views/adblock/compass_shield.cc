@@ -331,7 +331,7 @@ CompassShieldButton::CompassShieldButton(BrowserWindowInterface* browser,
                                          base::RepeatingClosure changed)
     : views::LabelButton(
           base::BindRepeating(&CompassShieldButton::TogglePanel,
-                              base::Unretained(this))),
+                              base::Unretained(this), nullptr)),
       browser_(browser),
       changed_(std::move(changed)) {
   SetVisible(false);
@@ -381,19 +381,28 @@ void CompassShieldButton::SetHasRoom(bool has_room) {
   Update();
 }
 
+void CompassShieldButton::SetInAddress(bool in_address) {
+  if (in_address == in_address_) {
+    return;
+  }
+  in_address_ = in_address;
+  Update();
+}
+
 void CompassShieldButton::Update() {
   content::WebContents* contents = contents_.get();
   url_ = contents ? contents->GetLastCommittedURL() : GURL();
-  const bool show =
-      has_room_ && url_.SchemeIsHTTPOrHTTPS() &&
+  const bool available =
+      url_.SchemeIsHTTPOrHTTPS() &&
       g_browser_process->local_state()->GetBoolean(adblock::prefs::kEnabled);
-  const bool off = show && adblock::AdsAllowedOn(settings_map_, url_);
+  const bool show = available && has_room_ && in_address_;
+  const bool off = available && adblock::AdsAllowedOn(settings_map_, url_);
   const adblock::BlockedCounter* counter =
       contents ? adblock::BlockedCounter::FromWebContents(contents) : nullptr;
   const int count = counter ? counter->count() : 0;
 
   std::u16string label;
-  if (show && !off && count > 0) {
+  if (available && !off && count > 0) {
     label = count > kMaxShownCount
                 ? base::FormatNumber(kMaxShownCount) + u"+"
                 : base::FormatNumber(count);
@@ -405,6 +414,7 @@ void CompassShieldButton::Update() {
   const bool changed = show != show_ || off != off_for_site_ ||
                        label != GetText() || GetVisible() != show;
   show_ = show;
+  available_ = available;
   off_for_site_ = off;
   count_ = count;
   // Off for the site, the shield is dimmed and has no count.
@@ -417,7 +427,7 @@ void CompassShieldButton::Update() {
   SetTooltipText(tooltip);
   GetViewAccessibility().SetName(tooltip);
   SetVisible(show);
-  if (!show) {
+  if (!available) {
     ClosePanel();
   } else if (panel_view_) {
     panel_view_->Update();
@@ -427,17 +437,23 @@ void CompassShieldButton::Update() {
   }
 }
 
-void CompassShieldButton::TogglePanel() {
+void CompassShieldButton::TogglePanel(views::View* anchor) {
   if (panel_) {
     ClosePanel();
     return;
   }
-  if (!show_ || !GetWidget()) {
+  // Site info's tile points it at site info while the button isn't in the
+  // address.
+  if (!anchor) {
+    anchor = this;
+  }
+  if (!available_ || !anchor->GetWidget() ||
+      (anchor == this && !show_)) {
     return;
   }
   panel_ = std::make_unique<Panel>();
   panel_->delegate = std::make_unique<views::BubbleDialogDelegate>(
-      this, GetArrowTowardPage(this, views::BubbleBorder::TOP_LEFT));
+      anchor, GetArrowTowardPage(anchor, views::BubbleBorder::TOP_LEFT));
   views::BubbleDialogDelegate* delegate = panel_->delegate.get();
   delegate->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
   delegate->SetShowCloseButton(false);
@@ -445,7 +461,7 @@ void CompassShieldButton::TogglePanel() {
   delegate->set_margins(gfx::Insets());
   delegate->SetAccessibleTitle(
       l10n_util::GetStringUTF16(IDS_COMPASS_SHIELD_TITLE));
-  delegate->set_highlight_button_when_shown(true);
+  delegate->set_highlight_button_when_shown(anchor == this);
   if (const ui::ColorProvider* provider = GetColorProvider()) {
     delegate->SetBackgroundColor(ui::ColorVariant(
         ComputeBubbleLook(provider, GetBubbleTint(browser_)).background));

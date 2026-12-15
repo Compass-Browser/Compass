@@ -92,6 +92,7 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -1806,6 +1807,76 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
       EXPECT_EQ(child->GetInsets(), gfx::Insets(14));
     }
   }
+}
+
+// Site info has every address action as a tile (Translate and Compass Shield
+// too); a right click pins one to the address or unpins it, and the address
+// follows (docs/design/command-bar.md, "Address actions").
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       AddressActionsPinAndUnpin) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  auto toggle = [](views::View* view) {
+    auto* menu =
+        static_cast<AddressActionMenu*>(view->context_menu_controller());
+    ASSERT_TRUE(menu);
+    menu->ExecuteCommand(AddressActionMenu::kToggleCommandId, 0);
+  };
+
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  for (ui::ElementIdentifier id :
+       {SiteActionsView::kPinTileElementId,
+        SiteActionsView::kScreenshotTileElementId,
+        SiteActionsView::kShareTileElementId,
+        SiteActionsView::kCopyLinkTileElementId,
+        SiteActionsView::kTranslateTileElementId,
+        SiteActionsView::kShieldTileElementId}) {
+    views::View* tile = FindByElementId(bubble->GetContentsView(), id);
+    ASSERT_TRUE(tile) << id;
+    EXPECT_TRUE(tile->context_menu_controller()) << id;
+  }
+  // Share isn't in the address until it's pinned from its tile.
+  views::ImageButton* share =
+      header()->address_action_button_for_testing(AddressAction::kShare);
+  ASSERT_TRUE(share);
+  EXPECT_FALSE(share->GetVisible());
+  toggle(FindByElementId(bubble->GetContentsView(),
+                         SiteActionsView::kShareTileElementId));
+  EXPECT_TRUE(IsInAddress(*prefs, AddressAction::kShare));
+  bubble->GetWidget()->CloseNow();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return share->IsDrawn(); }));
+
+  // Copy Link is, until its button's menu unpins it; its tile stays.
+  views::ImageButton* copy_link = header()->copy_link_button_for_testing();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return copy_link->IsDrawn(); }));
+  toggle(copy_link);
+  EXPECT_FALSE(IsInAddress(*prefs, AddressAction::kCopyLink));
+  EXPECT_FALSE(copy_link->GetVisible());
+
+  // Compass Shield unpinned: its tile opens the panel, at site info.
+  toggle(header()->shield_button_for_testing());
+  EXPECT_FALSE(header()->shield_button_for_testing()->GetVisible());
+  bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* shield_tile = views::Button::AsButton(FindByElementId(
+      bubble->GetContentsView(), SiteActionsView::kShieldTileElementId));
+  ASSERT_TRUE(shield_tile);
+  ASSERT_TRUE(shield_tile->GetEnabled());
+  Click(shield_tile);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return header()->shield_button_for_testing()->panel_widget_for_testing();
+  }));
+  EXPECT_EQ(header()
+                ->shield_button_for_testing()
+                ->panel_widget_for_testing()
+                ->widget_delegate()
+                ->AsBubbleDialogDelegate()
+                ->GetAnchorView(),
+            header()->site_info_button_for_testing());
+  header()->shield_button_for_testing()->ClosePanel();
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {

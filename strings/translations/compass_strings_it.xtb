@@ -129,6 +129,7 @@
 <translation id="1526288599742582355">{COUNT, plural, =1 {1 scheda in Fissate} other {# schede in Fissate}}</translation>
 <translation id="1528327906945420709">Risultato precedente (⇧⏎)</translation>
 <translation id="1533504033546950929">Siti, download ed estensioni pericolosi vengono controllati.</translation>
+<translation id="1536390784834419204">Traduci pagina</translation>
 <translation id="1538102350034063929">Download dell’aggiornamento in corso…</translation>
 <translation id="154481917498777711">Al momento non è possibile raggiungere <ph name="PROVIDER"/>. Riprova.</translation>
 <translation id="1547255237889248937">Porta in primo piano</translation>
@@ -1631,6 +1632,7 @@
 <translation id="8244200047679906502">Nessuna impostazione corrisponde a “<ph name="QUERY"/>”.</translation>
 <translation id="8245543299390666212">Elenco delle richieste di rete</translation>
 <translation id="8249615410597138718">Invia ai tuoi dispositivi</translation>
+<translation id="8254539844940591042">Fissa nella barra degli indirizzi</translation>
 <translation id="8260409764490354661">Nuovo profilo…</translation>
 <translation id="8261506727792406068">Elimina</translation>
 <translation id="8264843526797595757">In attesa che il server sia online…</translation>
@@ -1714,6 +1716,7 @@
 <translation id="8627706565932943526">Errore di sincronizzazione</translation>
 <translation id="8641493952932121152">{COUNT, plural, =1 {1 preferito} other {# preferiti}}</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {Elimina “<ph name="PROFILE_NAME"/>” con le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.} =1 {Elimina “<ph name="PROFILE_NAME"/>” con il suo spazio, le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.} other {Elimina “<ph name="PROFILE_NAME"/>” con i suoi # spazi, le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.}}</translation>
+<translation id="8653132349465493117">Rimuovi dalla barra degli indirizzi</translation>
 <translation id="8653232100250783262">Quando una scheda viene inviata a un iPhone o a un telefono Android, il relay push di Compass (<ph name="HOST"/>) lo avvisa subito. Riceve il token di notifica di ogni telefono, mai le tue schede o i tuoi dati. Se l’opzione è disattivata, le schede inviate arrivano alla successiva sincronizzazione del telefono.</translation>
 <translation id="8659695481752184272">Aggiungi ai preferiti</translation>
 <translation id="8662811608048051533">Esci dalla maggior parte dei siti.</translation>

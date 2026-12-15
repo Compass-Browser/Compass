@@ -95,79 +95,6 @@ constexpr int kExtensionIconSize = 28;
 constexpr int kSectionInset = 12;
 constexpr int kSectionGap = 8;
 
-#if !BUILDFLAG(IS_MAC)
-// The Share menu's browser commands (macOS has the system's picker, with
-// Create QR Code in it).
-constexpr int kShareCommands[] = {IDC_QRCODE_GENERATOR, IDC_ROUTE_MEDIA,
-                                  IDC_SAVE_PAGE};
-#endif
-// The Share menu's "Send to Your Devices": one per device, from here.
-constexpr int kSendToDeviceFirst = 1000;
-
-// Sends |contents|' page to |device| over Compass sync, as the sidebar's
-// "Send to Your Devices" does.
-void SendToDevice(base::WeakPtr<content::WebContents> contents,
-                  const syncer::RemoteDeviceInfo& device) {
-  if (!contents) {
-    return;
-  }
-  send_to_devices::Send(
-      Profile::FromBrowserContext(contents->GetBrowserContext()),
-      contents->GetLastCommittedURL(), contents->GetTitle(), device,
-      contents.get(), send_tab_to_self::ShareEntryPoint::kShareMenu);
-}
-
-#if BUILDFLAG(IS_MAC)
-// The page to share: a web page or a file.
-bool CanShare(content::WebContents* contents) {
-  const GURL url = contents ? contents->GetLastCommittedURL() : GURL();
-  return url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile();
-}
-
-// An SF Symbol for |device|.
-std::string DeviceSymbol(const syncer::RemoteDeviceInfo& device) {
-  switch (device.form_factor) {
-    case syncer::DeviceInfo::FormFactor::kPhone:
-      return "iphone";
-    case syncer::DeviceInfo::FormFactor::kTablet:
-      return "ipad";
-    default:
-      return "laptopcomputer";
-  }
-}
-#endif
-
-const gfx::VectorIcon& ShareIcon() {
-#if BUILDFLAG(IS_MAC)
-  return omnibox::kIosShareIcon;
-#elif BUILDFLAG(IS_WIN)
-  return omnibox::kShareWindowsIcon;
-#else
-  return omnibox::kShareIcon;
-#endif
-}
-
-// The window's sidebar entry for its active tab, as the command bar's Pin
-// and Unpin find it (CommandBarPageHandler::GetActiveNode()): a split pane
-// moves with its split.
-SidebarNode* GetActiveEntry(BrowserWindowInterface* browser,
-                            WindowFeatures** features_out) {
-  WindowFeatures* features = WindowFeatures::From(browser);
-  tabs::TabInterface* tab = browser->GetActiveTabInterface();
-  if (!features || features->swapped_away() || features->is_parking_window() ||
-      !features->has_tab_strip_bridge() || !tab) {
-    return nullptr;
-  }
-  SidebarNode* node = features->tab_strip_bridge().GetNode(tab);
-  if (!node) {
-    return nullptr;
-  }
-  *features_out = features;
-  return node->parent() && node->parent()->type() == SidebarNode::Type::kSplit
-             ? node->parent()
-             : node;
-}
-
 }  // namespace
 
 // A tile: an icon on a rounded card, its name as the tooltip.
@@ -298,6 +225,9 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kShareTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kCopyLinkTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kReaderTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
+                                      kTranslateTileElementId);
+DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kShieldTileElementId);
+DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
                                       kExtensionsGridElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kDownloadsTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
@@ -341,70 +271,47 @@ std::vector<views::Button*> SiteActionsView::GetToolbarActionTilesForTesting() {
 void SiteActionsView::AddQuickActions() {
   quick_grid_ = AddChildView(std::make_unique<TileGrid>());
 
-  WindowFeatures* features = nullptr;
-  SidebarNode* entry = GetActiveEntry(browser_, &features);
-  const bool pinned =
-      entry && features->space_model().pinned_root()->Contains(entry);
-  const bool favorite =
-      entry && features->service().space_list().favorites().Contains(entry);
-  Tile* pin = AddTile(
-      quick_grid_, kPinTileElementId,
+  bool pinned = false;
+  const bool can_pin = CanTogglePinTab(browser_, &pinned);
+  Tile* pin = AddAddressActionTile(
+      kPinTileElementId, AddressAction::kPinTab,
       l10n_util::GetStringUTF16(pinned ? IDS_COMPASS_COMMAND_BAR_UNPIN_TAB
                                        : IDS_COMPASS_COMMAND_BAR_PIN_TAB),
       base::BindRepeating(&SiteActionsView::OnPinPressed,
                           base::Unretained(this)));
   pin->SetVectorIcon(pinned ? kKeepOffIcon : kKeepIcon);
-  // Not for a favorite, nor off the record, which has no Pinned.
-  pin->SetEnabled(
-      entry && !favorite &&
-      (pinned || (features->space_model().has_pinned() &&
-                  features->space_model().CanMove(
-                      entry, features->space_model().pinned_root()))));
+  pin->SetEnabled(can_pin);
 
-  Tile* screenshot =
-      AddTile(quick_grid_, kScreenshotTileElementId,
-              l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_SCREENSHOT),
-              base::BindRepeating(&SiteActionsView::OnScreenshotPressed,
-                                  base::Unretained(this)));
+  Tile* screenshot = AddAddressActionTile(
+      kScreenshotTileElementId, AddressAction::kScreenshot,
+      l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_SCREENSHOT),
+      base::BindRepeating(&SiteActionsView::OnScreenshotPressed,
+                          base::Unretained(this)));
   screenshot->SetVectorIcon(kScreenshotRegionIcon);
-  screenshot->SetEnabled(easels::CanCaptureScreenshot(contents_.get()));
+  screenshot->SetEnabled(CanTakeScreenshot(contents_.get()));
 
-  share_tile_ =
-      AddTile(quick_grid_, kShareTileElementId,
-              l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_SHARE),
-              base::BindRepeating(&SiteActionsView::OnSharePressed,
-                                  base::Unretained(this)));
+  share_popup_ = std::make_unique<SharePopup>(browser_, contents_.get());
+  share_tile_ = AddAddressActionTile(
+      kShareTileElementId, AddressAction::kShare,
+      l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_SHARE),
+      base::BindRepeating(&SiteActionsView::OnSharePressed,
+                          base::Unretained(this)));
   share_tile_->SetVectorIcon(ShareIcon());
-  if (contents_) {
-    send_targets_ = send_to_devices::GetTargets(
-        Profile::FromBrowserContext(contents_->GetBrowserContext()),
-        contents_->GetLastCommittedURL());
-  }
-#if BUILDFLAG(IS_MAC)
-  share_tile_->SetEnabled(CanShare(contents_.get()));
-#else
-  share_tile_->SetEnabled(!send_targets_.empty() ||
-                          std::ranges::any_of(kShareCommands, [this](int id) {
-                            return IsCommandIdEnabled(id);
-                          }));
-#endif
+  share_tile_->SetEnabled(share_popup_->CanShare());
 
-  Tile* copy_link =
-      AddTile(quick_grid_, kCopyLinkTileElementId,
-              l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_COPY_LINK),
-              base::BindRepeating(&SiteActionsView::OnCopyLinkPressed,
-                                  base::Unretained(this)));
+  Tile* copy_link = AddAddressActionTile(
+      kCopyLinkTileElementId, AddressAction::kCopyLink,
+      l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_COPY_LINK),
+      base::BindRepeating(&SiteActionsView::OnCopyLinkPressed,
+                          base::Unretained(this)));
   copy_link->SetVectorIcon(vector_icons::kLinkIcon);
   copy_link->SetEnabled(chrome::IsCommandEnabled(browser_, IDC_COPY_URL));
 
-  // Reader, on an article, when the address has no button for it
-  // (prefs::kShowReaderButton; docs/design/reader-mode.md).
+  // Reader, on an article (docs/design/reader-mode.md).
   ReaderMode* reader = ReaderMode::From(browser_);
-  if (reader && reader->IsAvailable() &&
-      !browser_->GetProfile()->GetPrefs()->GetBoolean(
-          prefs::kShowReaderButton)) {
-    Tile* tile = AddTile(
-        quick_grid_, kReaderTileElementId,
+  if (reader && reader->IsAvailable()) {
+    Tile* tile = AddAddressActionTile(
+        kReaderTileElementId, AddressAction::kReader,
         l10n_util::GetStringUTF16(reader->IsShowing()
                                       ? IDS_COMPASS_SIDEBAR_HEADER_HIDE_READER
                                       : IDS_COMPASS_SIDEBAR_HEADER_SHOW_READER),
@@ -412,6 +319,36 @@ void SiteActionsView::AddQuickActions() {
                             base::Unretained(this)));
     tile->SetVectorIcon(kMenuBookIcon);
   }
+
+  // Translate, on a page in another language (or translated).
+  Tile* translate = AddAddressActionTile(
+      kTranslateTileElementId, AddressAction::kTranslate,
+      l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_TRANSLATE),
+      base::BindRepeating(&SiteActionsView::OnTranslatePressed,
+                          base::Unretained(this)));
+  translate->SetVectorIcon(kTranslateOldIcon);
+  translate->SetEnabled(header_ && header_->CanTranslate());
+
+  // Compass Shield, the ad blocker's panel, on a web page while it's on.
+  Tile* shield = AddAddressActionTile(
+      kShieldTileElementId, AddressAction::kShield,
+      l10n_util::GetStringUTF16(IDS_COMPASS_SHIELD_TITLE),
+      base::BindRepeating(&SiteActionsView::OnShieldPressed,
+                          base::Unretained(this)));
+  shield->SetVectorIcon(vector_icons::kShieldIcon);
+  shield->SetEnabled(header_ && header_->CanUseShield());
+}
+
+SiteActionsView::Tile* SiteActionsView::AddAddressActionTile(
+    ui::ElementIdentifier id,
+    AddressAction action,
+    const std::u16string& name,
+    base::RepeatingClosure pressed) {
+  Tile* tile = AddTile(quick_grid_, id, name, std::move(pressed));
+  address_action_menus_.push_back(std::make_unique<AddressActionMenu>(
+      browser_->GetProfile()->GetPrefs(), action));
+  tile->set_context_menu_controller(address_action_menus_.back().get());
+  return tile;
 }
 
 void SiteActionsView::AddToolbarActions() {
@@ -551,121 +488,29 @@ void SiteActionsView::OnThemeChanged() {
   }
 }
 
-bool SiteActionsView::IsCommandIdEnabled(int command_id) const {
-  // "Send to Your Devices" and its devices.
-  if (command_id >= kSendToDeviceFirst - 1) {
-    return true;
-  }
-  return chrome::IsCommandEnabled(browser_, command_id);
-}
-
-void SiteActionsView::ExecuteCommand(int command_id, int event_flags) {
-  BrowserWindowInterface* browser = browser_;
-  base::WeakPtr<content::WebContents> contents = contents_;
-  std::optional<syncer::RemoteDeviceInfo> device;
-  if (command_id >= kSendToDeviceFirst &&
-      static_cast<size_t>(command_id - kSendToDeviceFirst) <
-          send_targets_.size()) {
-    device = send_targets_[command_id - kSendToDeviceFirst];
-  }
-  CloseBubble();
-  if (device) {
-    SendToDevice(contents, *device);
-  } else if (command_id < kSendToDeviceFirst) {
-    chrome::ExecuteCommand(browser, command_id);
-  }
-}
-
 void SiteActionsView::OnPinPressed() {
-  WindowFeatures* features = nullptr;
-  SidebarNode* entry = GetActiveEntry(browser_, &features);
-  if (!entry) {
-    return;
-  }
-  SpaceModel& space = features->space_model();
-  if (space.pinned_root()->Contains(entry)) {
-    if (space.CanMove(entry, space.today_root())) {
-      space.Move(entry, space.today_root(), 0);
-    }
-  } else if (space.CanMove(entry, space.pinned_root())) {
-    space.Move(entry, space.pinned_root(),
-               space.pinned_root()->children().size());
-  }
+  BrowserWindowInterface* browser = browser_;
   CloseBubble();
+  TogglePinTab(browser);
 }
 
 void SiteActionsView::OnScreenshotPressed() {
   content::WebContents* contents = contents_.get();
   CloseBubble();
-  if (contents && easels::CanCaptureScreenshot(contents)) {
-    // The overlay takes the page's keys (Esc cancels).
-    easels::StartCaptureScreenshot(contents);
-    contents->Focus();
-  }
+  TakeScreenshot(contents);
 }
 
 void SiteActionsView::OnSharePressed() {
+  // On macOS the popup closes as the system's picker opens, beside site
+  // info; elsewhere the menu opens on the tile and the popup closes after
+  // a choice.
 #if BUILDFLAG(IS_MAC)
-  // The system's picker (AirDrop, Messages, Mail, ...), after Compass's own:
-  // the user's devices over Compass sync, and a QR code.
-  content::WebContents* contents = contents_.get();
-  if (!CanShare(contents)) {
-    return;
-  }
-  std::vector<SharePickerItem> items;
-  for (const syncer::RemoteDeviceInfo& device : send_targets_) {
-    items.emplace_back(
-        l10n_util::GetStringFUTF16(IDS_COMPASS_SITE_ACTIONS_SEND_TO_DEVICE,
-                                   base::UTF8ToUTF16(device.device_name)),
-        DeviceSymbol(device),
-        base::BindRepeating(&SendToDevice, contents->GetWeakPtr(), device));
-  }
-  if (chrome::IsCommandEnabled(browser_, IDC_QRCODE_GENERATOR)) {
-    items.emplace_back(
-        l10n_util::GetStringUTF16(IDS_COMPASS_SITE_ACTIONS_QR_CODE), "qrcode",
-        base::BindRepeating(
-            [](base::WeakPtr<content::WebContents> contents) {
-              tabs::TabInterface* tab =
-                  contents
-                      ? tabs::TabInterface::MaybeGetFromContents(contents.get())
-                      : nullptr;
-              if (tab && tab->IsActivated()) {
-                chrome::ExecuteCommand(tab->GetBrowserWindowInterface(),
-                                       IDC_QRCODE_GENERATOR);
-              }
-            },
-            contents->GetWeakPtr()));
-  }
-  // Beside site info, as the popup closes.
   views::View* anchor = header_->GetSiteInfoAnchorView();
-  const GURL url = contents->GetLastCommittedURL();
-  CloseBubble();
-  ShowSharePicker(anchor, url, std::move(items));
 #else
-  share_menu_model_ = std::make_unique<ui::SimpleMenuModel>(this);
-  devices_menu_model_ = std::make_unique<ui::SimpleMenuModel>(this);
-  for (size_t i = 0; i < send_targets_.size(); ++i) {
-    devices_menu_model_->AddItem(
-        kSendToDeviceFirst + static_cast<int>(i),
-        base::UTF8ToUTF16(send_targets_[i].device_name));
-  }
-  if (!send_targets_.empty()) {
-    share_menu_model_->AddSubMenuWithStringId(
-        kSendToDeviceFirst - 1, IDS_COMPASS_SIDEBAR_MENU_SEND_TO_DEVICES,
-        devices_menu_model_.get());
-  }
-  share_menu_model_->AddItemWithStringId(IDC_QRCODE_GENERATOR,
-                                         IDS_COMPASS_SITE_ACTIONS_QR_CODE);
-  share_menu_model_->AddItemWithStringId(IDC_ROUTE_MEDIA,
-                                         IDS_MEDIA_ROUTER_MENU_ITEM_TITLE);
-  share_menu_model_->AddSeparator(ui::NORMAL_SEPARATOR);
-  share_menu_model_->AddItemWithStringId(IDC_SAVE_PAGE, IDS_SAVE_PAGE);
-  share_menu_runner_ = std::make_unique<views::MenuRunner>(
-      share_menu_model_.get(), views::MenuRunner::HAS_MNEMONICS);
-  share_menu_runner_->RunMenuAt(
-      GetWidget(), nullptr, share_tile_->GetBoundsInScreen(),
-      views::MenuAnchorPosition::kTopLeft, ui::mojom::MenuSourceType::kNone);
+  views::View* anchor = share_tile_;
 #endif
+  share_popup_->Show(anchor, base::BindOnce(&SiteActionsView::CloseBubble,
+                                            weak_factory_.GetWeakPtr()));
 }
 
 void SiteActionsView::OnCopyLinkPressed() {
@@ -679,6 +524,22 @@ void SiteActionsView::OnReaderPressed() {
   CloseBubble();
   if (ReaderMode* reader = ReaderMode::From(browser)) {
     reader->Toggle();
+  }
+}
+
+void SiteActionsView::OnTranslatePressed() {
+  SidebarHeader* header = header_;
+  CloseBubble();
+  if (header) {
+    header->PressTranslate(header->GetSiteInfoAnchorView());
+  }
+}
+
+void SiteActionsView::OnShieldPressed() {
+  SidebarHeader* header = header_;
+  CloseBubble();
+  if (header) {
+    header->ToggleShieldPanel(header->GetSiteInfoAnchorView());
   }
 }
 

@@ -822,6 +822,35 @@ back in the toolbar), and the hover outline around them is transparent
 (`kColorToolbarIconContainerBorder`, `compass_color_mixers.cc`). Test:
 `SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`.
 
+### Address actions
+
+The site's actions are tiles in the site information popup, and the user
+chooses which also have a button in the pill (2026-12-15):
+
+- **Which:** Pin Tab (or Unpin), Screenshot, Share, Copy Link, Reader (on
+  an article), Translate (on a page in another language; disabled
+  otherwise) and Compass Shield (on a web page while the ad blocker is on).
+  Their tiles always show, in that order, disabled where the page doesn't
+  have them (`SiteActionsView::AddQuickActions()`).
+- **Pinning:** a right click on a tile shows Pin to Address Bar, or Unpin
+  from Address Bar; on a button in the pill, Unpin from Address Bar
+  (Translate's menu has it at the end). `AddressActionMenu`
+  (`views/site_actions/address_actions.h`).
+- **Where it's kept:** `compass.sidebar.address_actions`, a list of ids
+  (`pin_tab`, `screenshot`, `share`, `copy_link`, `translate`, `shield`),
+  by default Translate, Shield and Copy Link, as the pill had them; Reader
+  is `compass.sidebar.show_reader_button` (its setting in General). Not
+  synced.
+- **The pill:** right to left, reload, Copy Link, Compass Shield, Reader,
+  Translate, then Share, Screenshot and Pin Tab; each shows while pinned,
+  the page has it, and (except Reader and Translate) the sidebar is wide
+  enough. The tiles and buttons run the same code: `TogglePinTab()`,
+  `TakeScreenshot()`, `SharePopup` (the system's picker on macOS, a menu
+  elsewhere); Translate and Shield through the header
+  (`SidebarHeader::PressTranslate()`, `ToggleShieldPanel()`), whose menu
+  and panel point at site info while their button isn't in the pill.
+- **Test:** `SidebarHeaderSiteActionsBrowserTest.AddressActionsPinAndUnpin`.
+
 ### The site information popup
 
 `compass::AddSiteActions()` (`browser/ui/views/site_actions/`), called by

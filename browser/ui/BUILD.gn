@@ -120,6 +120,8 @@ source_set("ui") {
     "views/sidebar/sidebar_header.h",
     "send_tab/send_to_devices.cc",
     "send_tab/send_to_devices.h",
+    "views/site_actions/address_actions.cc",
+    "views/site_actions/address_actions.h",
     "views/site_actions/site_actions_view.cc",
     "views/site_actions/site_actions_view.h",
     "views/sidebar/sidebar_hover_card.cc",

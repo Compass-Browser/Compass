@@ -106,8 +106,8 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
-     "Show the Reader button in the sidebar's address on articles; off, "
-     "Reader is in the site information popup."},
+     "Show the Reader button in the sidebar's address on articles; Reader "
+     "is always in the site information popup too."},
     {compass::prefs::kShowToolbar, Type::BOOLEAN, false,
      "Show the toolbar (back, forward, address field, extensions, menu) "
      "across the top beside the sidebar, as in Chrome, instead of in the "

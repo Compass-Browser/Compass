@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "ui/menus/simple_menu_model.h"
 
@@ -30,7 +31,10 @@ namespace compass {
 // Translate This Site.
 class TranslatePillMenu : public ui::SimpleMenuModel::Delegate {
  public:
-  explicit TranslatePillMenu(content::WebContents* web_contents);
+  // |unpin|, if given, adds Unpin from Address Bar at the end (the menu of
+  // the address's button; docs/design/command-bar.md, "Address actions").
+  explicit TranslatePillMenu(content::WebContents* web_contents,
+                             base::RepeatingClosure unpin = {});
   TranslatePillMenu(const TranslatePillMenu&) = delete;
   TranslatePillMenu& operator=(const TranslatePillMenu&) = delete;
   ~TranslatePillMenu() override;
@@ -46,6 +50,7 @@ class TranslatePillMenu : public ui::SimpleMenuModel::Delegate {
   void Build();
 
   base::WeakPtr<content::WebContents> web_contents_;
+  base::RepeatingClosure unpin_;
   std::string source_;
   std::string target_;
   std::vector<std::string> targets_;
