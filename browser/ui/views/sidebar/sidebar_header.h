@@ -430,6 +430,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
     bool show = false;
   };
   std::vector<ExtraAction> extra_actions_;
+  // Follows the window's space, so Pin Tab's button shows Pin or Unpin
+  // however the tab moves in or out of Pinned (a drag, the command bar).
+  class PinStateObserver;
+  std::unique_ptr<PinStateObserver> pin_state_observer_;
+  bool window_closing_ = false;
   std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
   std::unique_ptr<SharePopup> share_popup_;
   // Whether the Reader button shows, and whether the tab is in Reader.

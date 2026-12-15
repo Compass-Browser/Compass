@@ -47,6 +47,8 @@
 #include "ui/views/view_observer.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "base/scoped_observation.h"
+#include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/adblock/compass_shield.h"
 #include "compass/browser/ui/views/bubble_look.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
@@ -80,6 +82,7 @@
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/ui/views/translate/translate_pill_menu.h"
 #include "compass/browser/window_sync/empty_tab.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "compass/common/compass_url.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/download/content/public/all_download_item_notifier.h"
@@ -597,6 +600,61 @@ class TranslateContextMenu : public views::ContextMenuController {
   }
 
   base::RepeatingClosure show_;
+};
+
+// Watches the window's space for entries moving in or out of Pinned (and
+// the space the window shows), and has the header update Pin Tab's button,
+// after the change is done.
+class SidebarHeader::PinStateObserver : public WindowFeatures::Observer,
+                                        public SpaceModel::Observer {
+ public:
+  PinStateObserver(WindowFeatures* features, SidebarHeader* header)
+      : features_(features), header_(header) {
+    features_observation_.Observe(features_);
+    ObserveSpace();
+  }
+  PinStateObserver(const PinStateObserver&) = delete;
+  PinStateObserver& operator=(const PinStateObserver&) = delete;
+  ~PinStateObserver() override = default;
+
+  // WindowFeatures::Observer:
+  void OnSpaceSwitched() override {
+    ObserveSpace();
+    Update();
+  }
+  void OnSwappedAway() override { space_observation_.Reset(); }
+
+  // SpaceModel::Observer:
+  void OnNodeAdded(const SidebarNode& node) override { Update(); }
+  void OnNodeMoved(const SidebarNode& node,
+                   const SidebarNode& old_parent,
+                   size_t old_index) override {
+    Update();
+  }
+  void OnNodeWillBeRemoved(const SidebarNode& node) override { Update(); }
+  void OnSpaceChanged(const SpaceModel& space) override { Update(); }
+
+ private:
+  void ObserveSpace() {
+    space_observation_.Reset();
+    if (!features_->swapped_away() && !features_->is_parking_window() &&
+        features_->has_tab_strip_bridge()) {
+      space_observation_.Observe(&features_->space_model());
+    }
+  }
+  // Posted: a removal isn't done yet, and a move may be one of several.
+  void Update() {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&SidebarHeader::UpdateExtraActionButtons,
+                                  header_->weak_factory_.GetWeakPtr()));
+  }
+
+  const raw_ptr<WindowFeatures> features_;
+  const raw_ptr<SidebarHeader> header_;
+  base::ScopedObservation<WindowFeatures, WindowFeatures::Observer>
+      features_observation_{this};
+  base::ScopedObservation<SpaceModel, SpaceModel::Observer>
+      space_observation_{this};
 };
 
 DEFINE_USER_DATA(SidebarHeader);
@@ -1550,6 +1608,13 @@ SidebarHeader::GetContentSettingBubbleModelDelegate() {
 }
 
 void SidebarHeader::SetToolbar(ToolbarView* toolbar) {
+  // Without a toolbar the window is closing (compass::DetachToolbar(), from
+  // ~BrowserView): its features go before the header, so stop watching them.
+  // A toolbar again, and the next update watches them again.
+  window_closing_ = !toolbar;
+  if (!toolbar) {
+    pin_state_observer_.reset();
+  }
   if (!toolbar) {
     ReturnToolbarControls();
     toolbar_styled_ = false;
@@ -2325,6 +2390,13 @@ void SidebarHeader::OnAddressActionsChanged() {
 void SidebarHeader::UpdateExtraActionButtons() {
   if (extra_actions_.empty()) {
     return;
+  }
+  // The window's features come after the header: watch its space from the
+  // first update that finds them.
+  if (!pin_state_observer_ && !window_closing_) {
+    if (WindowFeatures* features = WindowFeatures::From(browser_)) {
+      pin_state_observer_ = std::make_unique<PinStateObserver>(features, this);
+    }
   }
   PrefService* prefs = browser_->GetProfile()->GetPrefs();
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();

@@ -849,6 +849,9 @@ chooses which also have a button in the pill (2026-12-15):
   elsewhere); Translate and Shield through the header
   (`SidebarHeader::PressTranslate()`, `ToggleShieldPanel()`), whose menu
   and panel point at site info while their button isn't in the pill.
+  Pin Tab's button shows Pin or Unpin however the tab gets in or out of
+  Pinned (a drag, the command bar): the header watches the window's space
+  (`SidebarHeader::PinStateObserver`), and stops as the window closes.
 - **Test:** `SidebarHeaderSiteActionsBrowserTest.AddressActionsPinAndUnpin`.
 
 ### The site information popup

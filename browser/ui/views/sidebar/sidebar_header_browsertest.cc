@@ -50,6 +50,7 @@
 #include "chrome/browser/ui/views/extensions/extensions_menu_item_view.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/compositor/layer.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/separator.h"
@@ -96,6 +97,7 @@
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "compass/strings/grit/compass_strings.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/metrics_proto/omnibox_input_type.pb.h"
 #include "ui/base/clipboard/clipboard.h"
@@ -1877,6 +1879,27 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
                 ->GetAnchorView(),
             header()->site_info_button_for_testing());
   header()->shield_button_for_testing()->ClosePanel();
+
+  // Pin Tab's button follows the tab however it's pinned: here a move in
+  // the space, as a drag makes.
+  SetInAddress(*prefs, AddressAction::kPinTab, true);
+  views::ImageButton* pin =
+      header()->address_action_button_for_testing(AddressAction::kPinTab);
+  ASSERT_TRUE(pin);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return pin->IsDrawn(); }));
+  EXPECT_EQ(l10n_util::GetStringUTF16(IDS_COMPASS_COMMAND_BAR_PIN_TAB),
+            pin->GetTooltipText());
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& space = features->space_model();
+  SidebarNode* entry =
+      features->tab_strip_bridge().GetNode(browser()->GetActiveTabInterface());
+  ASSERT_TRUE(entry);
+  ASSERT_TRUE(space.CanMove(entry, space.pinned_root()));
+  space.Move(entry, space.pinned_root(), 0);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return pin->GetTooltipText() ==
+           l10n_util::GetStringUTF16(IDS_COMPASS_COMMAND_BAR_UNPIN_TAB);
+  }));
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {
