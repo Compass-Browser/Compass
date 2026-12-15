@@ -2,6 +2,40 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261215.1836",
+   "channel": "beta",
+   "date": "2026-12-15",
+   "chromium": "",
+   "lead": "New icons, split layouts on iPad, and folder colors.",
+   "items": [
+    {
+     "title": "New icons",
+     "text": "Throughout, from the Solar set: a lighter line, filled for what’s on.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Split layouts",
+     "text": "On iPad: a split can be stacked or a grid of three or four tabs; drag between panes to resize them. Layouts sync with your other devices.",
+     "glyph": "split"
+    },
+    {
+     "title": "Folder colors",
+     "text": "Pick one in a folder’s menu; it syncs.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Space symbols",
+     "text": "Over 300 symbols to choose from for your first space in the welcome, with search.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Settings",
+     "text": "Is at the top of the sidebar, and Settings › Sync has What Syncs, with an Easels switch.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261213.1958",
    "channel": "beta",
    "date": "2026-12-13",

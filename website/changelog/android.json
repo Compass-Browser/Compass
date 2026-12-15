@@ -2,6 +2,40 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261215.1853",
+   "channel": "beta",
+   "date": "2026-12-15",
+   "chromium": "159.0.8154.34",
+   "lead": "New icons, split layouts on tablets, and folder colors.",
+   "items": [
+    {
+     "title": "New icons",
+     "text": "Throughout, from the Solar set.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Split layouts",
+     "text": "On tablets: a split can be stacked or a grid of three or four tabs, with panes you resize. Layouts sync.",
+     "glyph": "split"
+    },
+    {
+     "title": "Folder colors",
+     "text": "Pick one in a folder’s menu; it syncs.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Space symbols",
+     "text": "Over 300 symbols to choose from, with search, in the theme editor.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Settings",
+     "text": "Is at the top of the sidebar, and Sync has an Easels switch.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261213.2001",
    "channel": "beta",
    "date": "2026-12-13",

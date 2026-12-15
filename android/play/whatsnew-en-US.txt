@@ -1,3 +1,5 @@
-- Sidebar button: the bar has one now, left of Back; it opens your tabs, favorites and Easels. Settings › Sidebar Button hides it.
-- Easels: Copy Image puts an image's or a capture's picture on the clipboard, and captures turn like images.
-- PDFs: the edit button and drawing tools are no longer under the bar.
+- New icons throughout, from the Solar set.
+- Tablets: a split can be stacked or a grid of three or four tabs, with panes you resize. Layouts sync.
+- Folder colors: pick one in a folder's menu; it syncs.
+- Spaces: over 300 symbols to choose from, with search, in the theme editor.
+- Settings is at the top of the sidebar, and Sync has an Easels switch.

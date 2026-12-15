@@ -2,6 +2,75 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261215.1823",
+   "channel": "canary",
+   "date": "2026-12-15",
+   "chromium": "159.0.8154.34",
+   "lead": "Split layouts, a refreshed sidebar with new icons, and Compass Shield.",
+   "items": [
+    {
+     "title": "Split layouts",
+     "text": "A split can be side by side, stacked, or a grid of three or four tabs. Pick one in a split’s right-click menu, drag the edges between panes to resize them, and drag a pane by its toolbar to move it. Layouts and sizes sync.",
+     "glyph": "split"
+    },
+    {
+     "title": "New icons",
+     "text": "Everywhere, from the Solar set: a lighter line, filled for what’s on.",
+     "glyph": "palette"
+    },
+    {
+     "title": "A refreshed sidebar",
+     "text": "The menu sits beside Back, Reload is inside the address, a copy-link button copies the page’s address, and the sidebar can be narrower. Compact favorites (Settings › General › Appearance) makes their tiles smaller, and switches look like macOS’s.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Compass Shield",
+     "text": "The address shows how much the ad blocker stopped on the page. Click it to turn blocking off for the site or pick how strict it is, also in Settings › Privacy.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Your buttons in the address",
+     "text": "Site information has Pin Tab, Screenshot, Share, Copy Link, Reader, Translate and Compass Shield. Right-click one to pin it to the address bar, or a button there to unpin it.",
+     "glyph": "translate"
+    },
+    {
+     "title": "Pinned extensions",
+     "text": "Get a row under the address, and Downloads can join them: right-click its tile in site information and choose Pin. The extensions menu matches site information’s look.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "Space symbols",
+     "text": "Over 300 symbols to choose from for a space, with search, beside the emoji.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Folder colors",
+     "text": "Pick a color in a folder’s menu; it syncs.",
+     "glyph": "folder"
+    },
+    {
+     "title": "The sidebar’s player",
+     "text": "Fits in one row, with a volume slider for the tab.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Icons in the page’s right-click menu",
+     "text": "Icons in the page’s right-click menu, so items are told apart at a glance.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Little windows",
+     "text": "Drag a sidebar entry anywhere but a sidebar, onto a page, another app or the desktop, and it opens in a little window, centered, that stays in front, also over full-screen apps.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Sync",
+     "text": "Has an Easels switch.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
    "version": "20261213.1913",
    "channel": "canary",
    "date": "2026-12-13",
@@ -1149,20 +1218,6 @@
      "title": "Links from other apps go to a space",
      "text": "(Settings → Links from Other Apps): pick a space for a site, and links to it opened from other apps open there instead of in a little window. Make a rule from the little window's space menu (\"Always Open … in\") or with \"Route this site to space…\" in the command bar. Rules sync.",
      "glyph": "share"
-    }
-   ]
-  },
-  {
-   "version": "20261114.2310",
-   "channel": "canary",
-   "date": "2026-11-14",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Fixed.",
-     "text": "In picture in picture, the bottom row (timeline, live badge, mute, captions) was drawn at the top of the window over Back to Tab and Close on most videos and live streams. It's at the bottom again, as far from the edge as the top row.",
-     "glyph": "bug"
     }
    ]
   }

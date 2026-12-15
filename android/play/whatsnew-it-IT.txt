@@ -1,3 +1,5 @@
-- Pulsante della barra laterale: ora la barra ne ha uno, a sinistra di Indietro; apre schede, preferiti ed Easel. Impostazioni › Pulsante della barra laterale lo nasconde.
-- Easel: Copia immagine mette negli appunti l’immagine di un’immagine o di un’acquisizione, e le acquisizioni ruotano come le immagini.
-- PDF: il pulsante di modifica e gli strumenti di disegno non sono più sotto la barra.
+- Nuove icone ovunque, dal set Solar.
+- Tablet: una suddivisione può essere impilata o una griglia di tre o quattro schede, con riquadri ridimensionabili. I layout si sincronizzano.
+- Colori delle cartelle: scegline uno nel menu di una cartella; si sincronizza.
+- Spazi: oltre 300 simboli tra cui scegliere, con la ricerca, nell’editor del tema.
+- Le impostazioni sono in cima alla barra laterale, e Sincronizzazione ha un interruttore per gli Easel.
