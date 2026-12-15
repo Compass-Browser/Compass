@@ -82,6 +82,34 @@ class AddressActionMenu : public views::ContextMenuController,
   std::unique_ptr<views::MenuRunner> runner_;
 };
 
+// A right click on Downloads' tile in site info, or its button in the row
+// under the address: Pin, or Unpin, there with the pinned extensions
+// (prefs::kDownloadsInRow).
+class DownloadsRowMenu : public views::ContextMenuController,
+                         public ui::SimpleMenuModel::Delegate {
+ public:
+  static constexpr int kToggleCommandId = 1;
+
+  explicit DownloadsRowMenu(PrefService* prefs);
+  DownloadsRowMenu(const DownloadsRowMenu&) = delete;
+  DownloadsRowMenu& operator=(const DownloadsRowMenu&) = delete;
+  ~DownloadsRowMenu() override;
+
+  // ui::SimpleMenuModel::Delegate:
+  void ExecuteCommand(int command_id, int event_flags) override;
+
+ private:
+  // views::ContextMenuController:
+  void ShowContextMenuForViewImpl(
+      views::View* source,
+      const gfx::Point& point,
+      ui::mojom::MenuSourceType source_type) override;
+
+  raw_ptr<PrefService> prefs_;
+  std::unique_ptr<ui::SimpleMenuModel> model_;
+  std::unique_ptr<views::MenuRunner> runner_;
+};
+
 // The menu item's label for |action|: Pin to Address Bar, or Unpin.
 int AddressActionMenuLabel(const PrefService& prefs, AddressAction action);
 

@@ -176,6 +176,32 @@ void AddressActionMenu::ExecuteCommand(int command_id, int event_flags) {
   }
 }
 
+DownloadsRowMenu::DownloadsRowMenu(PrefService* prefs) : prefs_(prefs) {}
+
+DownloadsRowMenu::~DownloadsRowMenu() = default;
+
+void DownloadsRowMenu::ShowContextMenuForViewImpl(
+    views::View* source,
+    const gfx::Point& point,
+    ui::mojom::MenuSourceType source_type) {
+  model_ = std::make_unique<ui::SimpleMenuModel>(this);
+  model_->AddItemWithStringId(
+      kToggleCommandId, prefs_->GetBoolean(prefs::kDownloadsInRow)
+                            ? IDS_SIDE_PANEL_TOOLBAR_BUTTON_CXMENU_UNPIN
+                            : IDS_SIDE_PANEL_TOOLBAR_BUTTON_CXMENU_PIN);
+  runner_ = std::make_unique<views::MenuRunner>(
+      model_.get(), views::MenuRunner::CONTEXT_MENU);
+  runner_->RunMenuAt(source->GetWidget(), nullptr, gfx::Rect(point, gfx::Size()),
+                     views::MenuAnchorPosition::kTopLeft, source_type);
+}
+
+void DownloadsRowMenu::ExecuteCommand(int command_id, int event_flags) {
+  if (command_id == kToggleCommandId) {
+    prefs_->SetBoolean(prefs::kDownloadsInRow,
+                       !prefs_->GetBoolean(prefs::kDownloadsInRow));
+  }
+}
+
 bool CanTogglePinTab(BrowserWindowInterface* browser, bool* pinned) {
   WindowFeatures* features = nullptr;
   SidebarNode* entry = GetActiveEntry(browser, &features);

@@ -819,7 +819,12 @@ stay in the popup. The row is the pinned extensions only: the extensions
 button hides while the popup holds the toolbar actions (its Extensions tile
 opens the same menu; `SidebarHeader::UpdateExtensionsLook()`, shown again
 back in the toolbar), and the hover outline around them is transparent
-(`kColorToolbarIconContainerBorder`, `compass_color_mixers.cc`). Test:
+(`kColorToolbarIconContainerBorder`, `compass_color_mixers.cc`). Downloads
+can join them at the row's end: a right click on its tile in the popup
+pins it there (Pin), one on its button there unpins it (Unpin;
+`DownloadsRowMenu`, `compass.sidebar.downloads_in_row`, off by default;
+upstream's menu again in the toolbar); its tile stays in the popup. Tests:
+`SidebarHeaderSiteActionsBrowserTest.DownloadsPinsToTheRow` and
 `SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`.
 
 ### Address actions

@@ -51,6 +51,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
     registry->RegisterListPref(prefs::kAddressActions,
                                std::move(address_actions));
   }
+  registry->RegisterBooleanPref(prefs::kDownloadsInRow, false);
   registry->RegisterBooleanPref(prefs::kCompactFavorites, false);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterBooleanPref(prefs::kSidebarOnRight, false);

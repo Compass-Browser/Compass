@@ -852,6 +852,10 @@ SidebarHeader::SidebarHeader(
   reader_button_enabled_ = browser_->GetProfile()->GetPrefs()->GetBoolean(
       prefs::kShowReaderButton);
   pref_change_registrar_.Add(
+      prefs::kDownloadsInRow,
+      base::BindRepeating(&SidebarHeader::OnPinnedExtensionsChanged,
+                          base::Unretained(this)));
+  pref_change_registrar_.Add(
       prefs::kAddressActions,
       base::BindRepeating(&SidebarHeader::OnAddressActionsChanged,
                           base::Unretained(this)));
@@ -1136,22 +1140,38 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   if (ShowsToolbarActionsInSiteInfo()) {
     // Held but not drawn: site info lists them. They still size themselves
     // to the row they'd have, so they're ready when they come back. Pinned
-    // extensions are the exception: a row of their own under the pill.
-    const bool pinned_row = ShowsPinnedExtensionsRow();
-    layout.child_layouts.emplace_back(pinned_actions_slot_.get(), false,
-                                      gfx::Rect(),
-                                      views::SizeBounds(pinned_available, {}));
-    if (pinned_row) {
-      const int row_height = GetSlotSize(extensions_slot_).height();
-      const int row_center_y = content_bottom + kPillMargin + row_height / 2;
-      place(extensions_slot_, column_end, row_center_y, width);
-      if (row_height > 0) {
-        content_bottom += kPillMargin + row_height;
-      }
+    // extensions, and Downloads when the user pinned it there, are the
+    // exception: a row of their own under the pill, Downloads at its end.
+    const bool extensions_row = ShowsPinnedExtensionsRow();
+    const bool downloads_row = ShowsDownloadsInRow();
+    int row_height = 0;
+    if (extensions_row) {
+      row_height = GetSlotSize(extensions_slot_).height();
+    }
+    if (downloads_row) {
+      row_height =
+          std::max(row_height, GetSlotSize(pinned_actions_slot_).height());
+    }
+    const int row_center_y = content_bottom + kPillMargin + row_height / 2;
+    int row_right = column_end;
+    if (downloads_row) {
+      row_right = place(pinned_actions_slot_, row_right, row_center_y,
+                        pinned_available);
+    } else {
+      layout.child_layouts.emplace_back(
+          pinned_actions_slot_.get(), false, gfx::Rect(),
+          views::SizeBounds(pinned_available, {}));
+    }
+    if (extensions_row) {
+      place(extensions_slot_, row_right, row_center_y,
+            downloads_row ? extensions_available : width);
     } else {
       layout.child_layouts.emplace_back(extensions_slot_.get(), false,
                                         gfx::Rect(),
                                         views::SizeBounds(width, {}));
+    }
+    if (row_height > 0) {
+      content_bottom += kPillMargin + row_height;
     }
   } else {
     int row_height = 0;
@@ -1344,6 +1364,27 @@ void SidebarHeader::OnPinnedExtensionsChanged() {
 }
 
 void SidebarHeader::UpdateExtensionsLook() {
+  // Downloads' button, in the row under the pill when pinned there: its
+  // right click unpins it from the row (DownloadsRowMenu); upstream's menu
+  // has no Unpin for it. Upstream's again in the toolbar.
+  if (PinnedToolbarActionsContainer* pinned = GetPinnedToolbarActions()) {
+    if (views::View* downloads = pinned->GetButtonFor(kActionShowDownloads)) {
+      if (!downloads_row_menu_) {
+        downloads_row_menu_ = std::make_unique<DownloadsRowMenu>(
+            browser_->GetProfile()->GetPrefs());
+      }
+      views::ContextMenuController* current =
+          downloads->context_menu_controller();
+      if (ShowsToolbarActionsInSiteInfo()) {
+        if (current != downloads_row_menu_.get()) {
+          downloads_upstream_menu_ = current;
+          downloads->set_context_menu_controller(downloads_row_menu_.get());
+        }
+      } else if (current == downloads_row_menu_.get()) {
+        downloads->set_context_menu_controller(downloads_upstream_menu_);
+      }
+    }
+  }
   ExtensionsToolbarDesktop* extensions = GetExtensionsToolbar();
   if (!extensions) {
     return;
@@ -1352,6 +1393,13 @@ void SidebarHeader::UpdateExtensionsLook() {
     button->SetVisible(!ShowsToolbarActionsInSiteInfo());
   }
   extensions->InvalidateLayout();
+}
+
+bool SidebarHeader::ShowsDownloadsInRow() const {
+  return ShowsToolbarActionsInSiteInfo() &&
+         !pinned_actions_slot_->children().empty() &&
+         browser_->GetProfile()->GetPrefs()->GetBoolean(
+             prefs::kDownloadsInRow);
 }
 
 bool SidebarHeader::ShowsPinnedExtensionsRow() const {
@@ -1380,9 +1428,10 @@ PinnedToolbarActionsContainer* SidebarHeader::GetPinnedToolbarActions() {
 }
 
 bool SidebarHeader::IsInHiddenToolbarActions(const views::View* view) const {
+  // Downloads in the row under the pill shows: its bubble points at it.
   return view && ShowsToolbarActionsInSiteInfo() &&
          (extensions_slot_->Contains(view) ||
-          pinned_actions_slot_->Contains(view));
+          (pinned_actions_slot_->Contains(view) && !ShowsDownloadsInRow()));
 }
 
 views::View* SidebarHeader::GetSiteInfoAnchorView() {
@@ -2000,6 +2049,15 @@ void SidebarHeader::ReturnToolbarControls() {
     toolbar_->AddChildViewAt(
         it->view.get(),
         std::min(it->toolbar_index, toolbar_->children().size()));
+  }
+  // Downloads' own menu again, in the toolbar.
+  if (PinnedToolbarActionsContainer* pinned = GetPinnedToolbarActions()) {
+    if (views::View* downloads = pinned->GetButtonFor(kActionShowDownloads)) {
+      if (downloads_row_menu_ &&
+          downloads->context_menu_controller() == downloads_row_menu_.get()) {
+        downloads->set_context_menu_controller(downloads_upstream_menu_);
+      }
+    }
   }
   // The toolbar has no site info to open the extensions menu from. Shown
   // once back there: here, it would lay out the header, which asks the

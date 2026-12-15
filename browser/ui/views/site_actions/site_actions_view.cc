@@ -371,6 +371,11 @@ void SiteActionsView::AddToolbarActions() {
               l10n_util::GetStringUTF16(IDS_COMPASS_COMMAND_BAR_DOWNLOADS),
               base::BindRepeating(&SiteActionsView::OnDownloadsPressed,
                                   base::Unretained(this)));
+  // A right click pins it to the row under the address, beside the pinned
+  // extensions, or unpins it.
+  downloads_row_menu_ =
+      std::make_unique<DownloadsRowMenu>(browser_->GetProfile()->GetPrefs());
+  downloads->set_context_menu_controller(downloads_row_menu_.get());
   if (download_button && download_button->GetVisible()) {
     downloads->SetImage(ui::ImageModel::FromImageSkia(
         download_button->GetImage(views::Button::STATE_NORMAL)));

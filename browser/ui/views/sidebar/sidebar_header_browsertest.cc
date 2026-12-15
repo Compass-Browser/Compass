@@ -1664,6 +1664,55 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
   EXPECT_TRUE(lists_it());
 }
 
+// Downloads pins to the row under the pill with a right click on its tile,
+// beside the pinned extensions, and unpins with one on its button there.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       DownloadsPinsToTheRow) {
+  // As in a real window: the pinned actions animate their buttons in.
+  auto rich_animations = gfx::AnimationTestApi::SetRichAnimationRenderMode(
+      gfx::Animation::RichAnimationRenderMode::FORCE_ENABLED);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::View* pinned_view = toolbar_controls()[1];
+  ASSERT_TRUE(pinned_view);
+  EXPECT_FALSE(header()->ShowsDownloadsInRow());
+  const int compact_height = header()->height();
+
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  views::View* tile = FindByElementId(bubble->GetContentsView(),
+                                      SiteActionsView::kDownloadsTileElementId);
+  ASSERT_TRUE(tile);
+  auto* menu = static_cast<DownloadsRowMenu*>(tile->context_menu_controller());
+  ASSERT_TRUE(menu);
+  menu->ExecuteCommand(DownloadsRowMenu::kToggleCommandId, 0);
+  bubble->GetWidget()->CloseNow();
+  EXPECT_TRUE(header()->ShowsDownloadsInRow());
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return pinned_view->IsDrawn() && header()->height() > compact_height;
+  }));
+  EXPECT_GE(pinned_view->GetBoundsInScreen().y(),
+            header()->pill_for_testing()->GetBoundsInScreen().bottom());
+  // The button itself shows, not only its container.
+  views::View* downloads =
+      views::AsViewClass<PinnedToolbarActionsContainer>(pinned_view)
+          ->GetButtonFor(kActionShowDownloads);
+  ASSERT_TRUE(downloads);
+  const bool drawn = RunUntilLaidOut(browser_view(), [&] {
+    return downloads->IsDrawn() && !downloads->GetBoundsInScreen().IsEmpty();
+  });
+  ASSERT_TRUE(drawn);
+
+  // Its button there unpins it.
+  auto* row_menu =
+      static_cast<DownloadsRowMenu*>(downloads->context_menu_controller());
+  ASSERT_TRUE(row_menu);
+  row_menu->ExecuteCommand(DownloadsRowMenu::kToggleCommandId, 0);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return !pinned_view->IsDrawn() && header()->height() == compact_height;
+  }));
+}
+
 // Downloads is always there, and with no downloads opens the folders'
 // tabs, pointing at site info.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,

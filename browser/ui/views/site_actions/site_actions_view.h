@@ -122,6 +122,7 @@ class SiteActionsView : public views::View {
   raw_ptr<Tile> share_tile_ = nullptr;
   std::unique_ptr<SharePopup> share_popup_;
   std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
+  std::unique_ptr<DownloadsRowMenu> downloads_row_menu_;
   base::WeakPtrFactory<SiteActionsView> weak_factory_{this};
 };
 

@@ -138,6 +138,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // still show in a row under the pill (Discord "UI Refresh", idea 1): site
   // info then lists only the others.
   bool ShowsPinnedExtensionsRow() const;
+  // Whether Downloads is in that row too (prefs::kDownloadsInRow).
+  bool ShowsDownloadsInRow() const;
   // Lays out again when extensions are pinned or unpinned (the row).
   void OnPinnedExtensionsChanged();
   // The extensions' row holds only the pinned ones while site info holds the
@@ -435,6 +437,10 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   class PinStateObserver;
   std::unique_ptr<PinStateObserver> pin_state_observer_;
   bool window_closing_ = false;
+  // Downloads' right-click menu in the row under the pill, and upstream's,
+  // put back in the toolbar.
+  std::unique_ptr<DownloadsRowMenu> downloads_row_menu_;
+  raw_ptr<views::ContextMenuController> downloads_upstream_menu_ = nullptr;
   std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
   std::unique_ptr<SharePopup> share_popup_;
   // Whether the Reader button shows, and whether the tab is in Reader.

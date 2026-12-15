@@ -136,6 +136,12 @@ inline constexpr char kShowReaderButton[] = "compass.sidebar.show_reader_button"
 // click on a tile or button.
 inline constexpr char kAddressActions[] = "compass.sidebar.address_actions";
 
+// Whether the Downloads button shows in the row under the sidebar's address
+// with the pinned extensions, while site information holds the toolbar
+// actions (kToolbarActionsInSiteInfo); off by default, it's then only a tile
+// in site information. Changed with a right click (Pin, Unpin).
+inline constexpr char kDownloadsInRow[] = "compass.sidebar.downloads_in_row";
+
 // Smaller favorites tiles and icons in the sidebar (#35;
 // docs/design/sidebar.md, "Compact favorites"). Off by default.
 inline constexpr char kCompactFavorites[] =
