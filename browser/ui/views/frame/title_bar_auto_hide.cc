@@ -91,14 +91,14 @@ class CaptionPanelBackground : public views::Background {
     // and along the bottom, half a pixel in.
     const float inset = 0.5f;
     const float side = rtl ? bounds.right() - inset : bounds.x() + inset;
-    const float far = rtl ? bounds.x() : bounds.right();
+    const float far_x = rtl ? bounds.x() : bounds.right();
     const float bottom = bounds.bottom() - inset;
     const float toward = rtl ? -1.f : 1.f;
     SkPathBuilder edge;
     edge.moveTo(side, bounds.y());
     edge.lineTo(side, bottom - r);
     edge.conicTo(side, bottom, side + toward * r, bottom, SK_ScalarRoot2Over2);
-    edge.lineTo(far, bottom);
+    edge.lineTo(far_x, bottom);
     cc::PaintFlags stroke;
     stroke.setAntiAlias(true);
     stroke.setStyle(cc::PaintFlags::kStroke_Style);

@@ -139,13 +139,14 @@ gfx::Size GetNewWindowSize(const display::Display& display) {
   return size;
 }
 
-// Centered on the display of |near| (the window the link came from, or the
-// one Cmd+Option+N was typed in), else the pointer's.
-gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near) {
+// Centered on the display of |near_bounds| (the window the link came from,
+// or the one Cmd+Option+N was typed in), else the pointer's.
+gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near_bounds) {
   display::Screen* screen = display::Screen::Get();
   const display::Display display =
-      near ? screen->GetDisplayMatching(*near)
-           : screen->GetDisplayNearestPoint(screen->GetCursorScreenPoint());
+      near_bounds
+          ? screen->GetDisplayMatching(*near_bounds)
+          : screen->GetDisplayNearestPoint(screen->GetCursorScreenPoint());
   const gfx::Rect work_area = display.work_area();
   const gfx::Size size = GetNewWindowSize(display);
   gfx::Rect bounds(size);
@@ -733,15 +734,15 @@ BrowserWindowInterface* CreateEmptyLittleWindow(Profile* profile,
   return browser;
 }
 
-// A little window on |url|, centered on |near|'s display (else the
+// A little window on |url|, centered on |near_bounds|'s display (else the
 // pointer's). Over |opener|, another app's window, if there's one.
 BrowserWindowInterface* CreateLittleWindow(
     Profile* profile,
     const GURL& url,
-    const std::optional<gfx::Rect>& near,
+    const std::optional<gfx::Rect>& near_bounds,
     const std::optional<OpenerWindow>& opener) {
   BrowserWindowInterface* browser =
-      CreateEmptyLittleWindow(profile, GetNewWindowBounds(near));
+      CreateEmptyLittleWindow(profile, GetNewWindowBounds(near_bounds));
   if (!browser) {
     return nullptr;
   }
@@ -778,10 +779,10 @@ namespace {
 // address.
 BrowserWindowInterface* CreateNewLittleWindow(
     Profile* profile,
-    const std::optional<gfx::Rect>& near,
+    const std::optional<gfx::Rect>& near_bounds,
     const std::optional<OpenerWindow>& opener) {
   BrowserWindowInterface* browser = CreateLittleWindow(
-      profile, GURL(chrome::kChromeUINewTabPageURL), near, opener);
+      profile, GURL(chrome::kChromeUINewTabPageURL), near_bounds, opener);
   if (browser) {
     browser->GetWindow()->Activate();
     if (BrowserView* view = BrowserView::GetBrowserViewForBrowser(browser)) {
@@ -795,11 +796,11 @@ BrowserWindowInterface* CreateNewLittleWindow(
 
 BrowserWindowInterface* OpenNewLittleWindow(BrowserWindowInterface* from) {
   BrowserView* from_view = BrowserView::GetBrowserViewForBrowser(from);
-  std::optional<gfx::Rect> near;
+  std::optional<gfx::Rect> near_bounds;
   if (from_view && from_view->GetWidget()) {
-    near = from_view->GetWidget()->GetWindowBoundsInScreen();
+    near_bounds = from_view->GetWidget()->GetWindowBoundsInScreen();
   }
-  return CreateNewLittleWindow(from->GetProfile(), near,
+  return CreateNewLittleWindow(from->GetProfile(), near_bounds,
                                /*opener=*/std::nullopt);
 }
 
