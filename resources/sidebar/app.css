@@ -160,6 +160,34 @@ input {
   width: 24px;
 }
 
+/* Compact favorites (#35, prefs::kCompactFavorites): smaller tiles and
+ * icons, more to a row. */
+#favorites[compact] {
+  gap: 4px;
+}
+
+#favorites[compact] .tile {
+  border-radius: 8px;
+  flex-basis: 34px;
+  height: 34px;
+  min-width: 34px;
+}
+
+#favorites[compact] .tile .favicon {
+  height: 16px;
+  width: 16px;
+}
+
+/* The shown favorite has a ring in the space's color, with a soft glow
+ * (#35). */
+.tile[active] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12),
+      inset 0 0 0 1.5px
+          color-mix(in srgb, var(--color-sys-primary, #0b57d0) 70%, transparent),
+      0 0 8px
+          color-mix(in srgb, var(--color-sys-primary, #0b57d0) 35%, transparent);
+}
+
 .tile[unloaded] .favicon,
 .tile[hibernated] .favicon {
   opacity: 0.5;
@@ -972,6 +1000,25 @@ input.title-input {
 .folder-icon[open] .front {
   d: path('M1.5 13.5L12.5 13.5L15.5 8L4.5 8Z');
   fill-opacity: 0.18;
+}
+
+/* A folder's color (#35, docs/design/sidebar.md, "Folder colors"): the
+ * icon in it, at full strength, filled. */
+.folder-icon[colored] {
+  opacity: 1;
+}
+
+.folder-icon[colored] .back {
+  fill: currentColor;
+  fill-opacity: 0.28;
+}
+
+.folder-icon[colored] .front {
+  fill-opacity: 0.5;
+}
+
+.folder-icon[colored][open] .front {
+  fill-opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -380,6 +380,8 @@ to views.
   stop mode and menu), wired as `ToolbarView` wires them: back and forward
   run `IDC_BACK`/`IDC_FORWARD`, and the header observes the commands'
   enabled state. Reload switches to stop while the active tab loads.
+  Since GitHub #35 (item 2) reload sits at the pill's right end and the app
+  menu takes its place in the top row, before back ("Layout").
 - **URL pill**: a full-width button under the row showing the active tab's
   host (`www.` dropped), or its full URL for schemes without a host, and
   "Search or enter URL" for a new tab page. Clicking it opens the command
@@ -444,7 +446,7 @@ appear in the sidebar with no further change:
 |---|---|---|
 | Extensions container (pinned extensions and the extensions button) | `kToolbarExtensionsContainerElementId` | a row under the pill |
 | Pinned toolbar actions (downloads while there are any, actions the user pinned) | `kPinnedToolbarActionsContainerElementId` | next to the extensions, without upstream's divider after them |
-| App menu button | `VIEW_ID_APP_MENU` | the end of the pill's row |
+| App menu button | `VIEW_ID_APP_MENU` | the top row, right before back |
 
 The profile menu is a submenu of the app menu, so the avatar button stays in
 the hidden toolbar. Everything else in the toolbar (home, the split tabs
@@ -541,7 +543,14 @@ Collapsed, the header isn't drawn, so neither works (window-frame.md).
 
 ### Layout
 
-Expanded: the pill row is `[pill][app menu]`, and the extensions and pinned
+Expanded: the top row ends `[app menu][back][forward]` (GitHub #35, item
+2: the menu at the top, by the nav buttons), forward at the trailing column.
+Reload is a pill button at the pill's right end (`PillReloadButton`,
+upstream's `ReloadButton` with the pill's icon size and corners: stop while
+loading, its menu and modifiers as upstream's), with copy link, the Shield,
+Reader and Translate before it. Three buttons is what fits after the caption
+buttons and the collapse button at the default width; four would wrap the
+row. The pill row is the pill alone, and the extensions and pinned
 actions (downloads among them) always have a row of their own under it,
 aligned right; without any, there's no row. The pinned actions' divider,
 which upstream puts before the app menu, is squeezed to no size while the
@@ -797,6 +806,16 @@ The setting applies at once (a `PrefChangeRegistrar`).
   info button stays while the setting is on, with a sliders icon ("Extensions
   and downloads"): it opens a popup of its own (`ShowSiteActionsBubble()`)
   with the Extensions grid alone. Off, it's hidden there, as before.
+
+### Pinned extensions
+
+With the setting on, pinned extensions keep a row of their own under the
+pill (Discord "UI Refresh", idea 1), and the popup lists only the others;
+unpinned, an extension goes back to the popup and the row goes with the
+last one (`SidebarHeader::ShowsPinnedExtensionsRow()`, which follows the
+profile's `ToolbarActionsModel`). Downloads and the other pinned actions
+stay in the popup. Test:
+`SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`.
 
 ### The site information popup
 

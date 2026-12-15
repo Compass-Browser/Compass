@@ -143,10 +143,15 @@ from its leading edge with the sidebar collapsed.
 
 The sidebar is upstream's resize area on the region's trailing edge:
 dragged, it snaps to the default width (`kVerticalTabStripDefaultUncollapsedWidth`,
-240) when close to it, stops at 400, and collapses when dragged below half
-the minimum. The minimum is 180 rather than upstream's 126
-(`vertical_tab_strip_state.h` patch): narrower, the header's controls and
-the rows' titles don't fit. A double click on the handle puts the default
+260 rather than upstream's 240, so the header's top row, the traffic
+lights, collapse, the app menu, back and forward, stays one row with room
+to spare) when close to it, stops at 400, and collapses when dragged below half
+the minimum. The minimum is 150 rather than upstream's 126
+(`vertical_tab_strip_state.h` patch; 180 until #35 asked for narrower):
+narrower, the header's controls and the rows' titles don't fit. At 150 the
+nav buttons take a row of their own and the pill drops its copy-link
+button under a 170 DIP header (`kMinWidthForCopyLink`), so the address
+keeps room (`SidebarHeaderBrowserTest.FitsAtTheMinimumWidth`). A double click on the handle puts the default
 width back (`CreateSidebarResizeArea()` in `compass_sidebar_view.cc`, which
 calls the region's `ResetCompassSidebarWidth()`; region patches); it starts
 no drag, so its release reports nothing. Collapsed, it does nothing.
@@ -183,8 +188,8 @@ as before.
 
 ## Traffic lights
 
-The traffic lights and the sidebar header's top row (collapse, back,
-forward, reload) are centered on one line, `kCaptionButtonsCenterY` (20 DIP
+The traffic lights and the sidebar header's top row (collapse, app menu,
+back, forward) are centered on one line, `kCaptionButtonsCenterY` (20 DIP
 from the window's top). Upstream puts the lights 13 DIP from the leading
 edge on macOS 26 and later, concentric with the window's corner; macOS
 centers them in the title bar height the window reports, which upstream
@@ -392,8 +397,8 @@ so the two never share a side. It changes at once, in every window.
   trailing exclusions (patch to `browser_view_layout_delegate_impl.cc`), so
   the card no longer starts below them, and the layout gives their width to
   the region as `SetSidebarTrailingCaptionWidth()` instead of upstream's
-  leading caption width (patch); the header ends its top row (back,
-  forward, reload) before them, or wraps it under them.
+  leading caption width (patch); the header ends its top row (app menu,
+  back, forward) before them, or wraps it under them.
 - **Popups.** Bubbles that open from the sidebar toward the page open
   leftward (`GetArrowTowardPage()`): hover cards, the site information and
   site actions popups, the sidebar's bubbles (`ShowCompassBubble()`), and

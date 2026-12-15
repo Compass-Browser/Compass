@@ -994,7 +994,7 @@ an entry's menu under its row.
 | Today tab | Copy Link, Duplicate, Reload, Mute Tab, Hibernate Tab · Pin, Add to Favorites, Move to Space ▸ · Close Tab |
 | Pinned tab | Copy Link, Duplicate, Use This Page as Pinned URL, Back to Pinned URL, Reload, Mute Tab, Hibernate Tab · Unpin, Add to Favorites, Move to Space ▸ · Close Tab, Remove from Pinned |
 | Favorite | Copy Link, Duplicate, Use This Page as Favorite URL, Back to Favorite URL, Reload, Mute Tab, Hibernate Tab · Close Tab, Remove from Favorites |
-| Folder | New Folder, Rename, Undo Name or Suggest a Name (Claude, docs/design/ai-sidebar.md), Move to Space ▸ · Delete Folder |
+| Folder | New Folder, Rename, Color ▸ ("Folder colors"), Undo Name or Suggest a Name (Claude, docs/design/ai-sidebar.md), Move to Space ▸ · Delete Folder |
 | Split | Pin or Unpin, Move to Space ▸ · Close Split |
 | Pane | Copy Link, Reload, Mute Tab, Hibernate Tab · Close Tab |
 
@@ -1123,21 +1123,59 @@ restart (issue #11).
   every row, pane and tile of that page loads it again on the next render.
   `chrome://favicon2` ignores parameters it doesn't know.
 
+## Folder colors
+
+#35 ("Colored folders like Dia"): a folder can have one of the space
+palette's colors (blue, purple, pink, red, orange, yellow, green), or none.
+
+- **Model.** `SidebarNode::color()`, the palette index as
+  `CompassSpace.color` numbers them (2 blue to 8 green; 0 none),
+  `SpaceModel::SetFolderColor()`; `FolderColorToSpaceColor()` gives the
+  color. Saved as the folder's `"color"` (only with one); synced as
+  `CompassNode.color` (field 20, absent for none), also in rooms. A client
+  that predates it leaves the field as received; an unknown index is none.
+- **Desktop.** The folder's menu has **Color ▸**: None, then the seven
+  colors, each with a folder in its color, the folder's own checked
+  (`NodeMenu::AddFolderColor()`, `kFolderColorFirst` + index). The page
+  gets `Node.color` as `#rrggbb` and draws the folder's icon in it, filled
+  (`.folder-icon[colored]`).
+- **iOS and Android.** The same menu (iOS a Color submenu, Android
+  "Color…" in the long-press menu) and a folder glyph in the color
+  (ios.md; android.md, "Folder colors").
+- Live folders have none: their icon is their source's.
+- **Tests:** `SidebarSerializerTest.RoundTripsFolderColors`,
+  `CompassSpacesSyncBridgeTest.FolderColorsSync`,
+  `SidebarPageHandlerTest.FolderColors`; iOS `FolderColorTests`,
+  `FolderColorSyncTests`; Android `SidebarStateTest.readsFolderColors`.
+
 ## Now playing
 
 Goal: as in Arc, a tab that plays media (or paused it) and isn't on screen
 gets a "now playing" widget at the bottom of the sidebar, above the space
-switcher: the tab's icon, previous, play/pause, next and a speaker. Several
-tabs, several widgets, stacked. Its title row (the media's title, a
-picture-in-picture button and ×) shows when the pointer is on it, and on
-every widget when there are several, to tell them apart.
+switcher. Several tabs, several widgets, stacked. Since Discord "UI
+Refresh" idea 6 (a clip of another browser's player), one row: the tab's
+icon, the media's title with the site under it, a level meter whose four
+bars bounce while it plays (flat paused or muted; still with reduced
+motion), previous and next only when the site handles them, play/pause
+(the two glyphs cross-fade with a turn) and a speaker. Picture in picture
+and × sit in a small pill over the card's top right corner while the
+pointer is on it. The card comes in from below with a little spring.
+While the pointer is on the card, a volume slider slides open under it:
+the tab's own volume, which scales every `<video>` and `<audio>` of the
+tab (frames of other sites included) on top of the page's own volume, so
+the site's control keeps its level. It's Chromium's ducking multiplier,
+times the tab's (`MediaSession::SetUserVolumeMultiplier()`, a patch), and
+lasts as long as the tab. Web Audio doesn't go through it, so once the
+page plays sound with an `AudioContext` the slider hides until the page
+changes (`WebContentsObserver::AudioContextPlaybackStarted`); it also hides
+while muted. The speaker mutes, as before.
 
 - `NowPlayingTracker` (`browser/ui/webui/sidebar/`), one per sidebar page,
   finds media sessions through the audio focus manager (every session that
   ever requests focus, so a tab is watched only once it plays) and follows
   each with a `MediaSessionObserver` (state, title, actions), a
-  `WebContentsObserver` (muting, title) and its tab's visibility and
-  insert/detach callbacks, until its contents go. Not until its focus
+  `WebContentsObserver` (muting, title, Web Audio) and its tab's
+  visibility and insert/detach callbacks, until its contents go. Not until its focus
   request is released: pausing from the widget abandons focus, and the
   paused widget must stay. Updates are coalesced in a posted task.
 - A session shows in a window if it's the profile's, controllable, not
@@ -1153,7 +1191,7 @@ every widget when there are several, to tell them apart.
   previous/next track and picture-in-picture through
   `content::MediaSession`; mute through `SetTabAudioMuted()` as the
   speakers do; the icon and the title show the tab (`RevealParkedTab()` for a
-  parked one). Previous and next are dimmed unless the site handles them;
+  parked one). Previous and next show only when the site handles them;
   the picture-in-picture button shows only when the session offers it.
 - Muting a tab takes its players out of its media session (Chromium's
   rule), which goes inactive. Its widget stays, as the session last was,

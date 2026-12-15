@@ -3100,6 +3100,47 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderCollapseIsShared) {
                                   content::JsReplace(kWaitForFolder, false)));
 }
 
+// Folder colors and compact favorites (#35): the page draws a folder in its
+// color, and favorites smaller with the setting on.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderColorsAndCompactFavorites) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  SidebarNode* folder = model.AddFolder(model.pinned_root(), 0, u"Work");
+  model.SetFolderColor(folder, 5);
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_EQ(true, content::EvalJs(
+                      contents, content::JsReplace(kWaitForFolder, false)));
+  // The folder's icon in red (#ef4444), drawn at full strength.
+  EXPECT_EQ("rgb(239, 68, 68)", content::EvalJs(contents, R"(
+    new Promise(resolve => {
+      const look = () => {
+        const icon = document.querySelector('compass-sidebar-app').shadowRoot
+            .querySelector('.folder-icon[colored]');
+        if (icon) {
+          resolve(getComputedStyle(icon).color);
+        } else {
+          setTimeout(look, 50);
+        }
+      };
+      look();
+    }))"));
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kCompactFavorites,
+                                                   true);
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    new Promise(resolve => {
+      const look = () => {
+        const favorites = document.querySelector('compass-sidebar-app')
+            .shadowRoot.querySelector('#favorites');
+        if (favorites && favorites.hasAttribute('compact')) {
+          resolve(true);
+        } else {
+          setTimeout(look, 50);
+        }
+      };
+      look();
+    }))"));
+}
+
 // Right-clicks the first element matching selector $1 in the sidebar page,
 // in its middle. Returns whether the page took the event (its own menu
 // doesn't show).

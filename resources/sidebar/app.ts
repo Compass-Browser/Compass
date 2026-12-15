@@ -201,6 +201,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       activeSpaceId_: {type: String},
       nowPlaying_: {type: Array},
       updateReady_: {type: Boolean},
+      compactFavorites_: {type: Boolean},
       whatsNewLead_: {type: String},
       previews_: {type: Array},
       tidyAvailable_: {type: Boolean},
@@ -243,6 +244,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   // The "update ready" card above them (docs/design/sidebar.md, "Update
   // ready").
   protected accessor updateReady_: boolean = false;
+  // Smaller favorites (#35, prefs::kCompactFavorites).
+  protected accessor compactFavorites_: boolean = false;
   // The "Compass updated" card's line, or null when it doesn't show.
   protected accessor whatsNewLead_: string|null = null;
   // Tidy Today (docs/design/ai-sidebar.md): offered in Today's header, and
@@ -393,6 +396,13 @@ export class CompassSidebarAppElement extends CrLitElement {
               this.requestUpdate();
             }
           }),
+      router.folderColorChanged.addListener((id: string, color: string) => {
+        const node = this.nodes_.get(id);
+        if (node) {
+          node.color = color;
+          this.requestUpdate();
+        }
+      }),
       router.liveFolderStateChanged.addListener(
           (id: string, state: LiveFolderState) => {
             const node = this.nodes_.get(id) as LiveNode | undefined;
@@ -413,6 +423,8 @@ export class CompassSidebarAppElement extends CrLitElement {
           (ready: boolean) => this.updateReady_ = ready),
       router.setWhatsNew.addListener(
           (lead: string|null) => this.whatsNewLead_ = lead),
+      router.setCompactFavorites.addListener(
+          (compact: boolean) => this.compactFavorites_ = compact),
       router.swipe.addListener(this.onSwipe_.bind(this)),
       router.startRename.addListener((id: string) => {
         this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);

@@ -5,6 +5,7 @@
 #include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -18,6 +19,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/strings/stringprintf.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/trace_event/trace_event.h"
@@ -46,6 +48,7 @@
 #include "compass/browser/claude/claude_quick.h"
 #include "compass/browser/dev_mode/dev_mode.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/prefs/copy_link.h"
 #include "compass/browser/rooms/room_model.h"
 #include "compass/browser/rooms/room_service.h"
@@ -83,6 +86,7 @@
 #include "components/send_tab_to_self/send_tab_to_self_model.h"
 #include "components/send_tab_to_self/send_tab_to_self_sync_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/web_contents.h"
@@ -92,6 +96,8 @@
 #include "ui/base/clipboard/clipboard_buffer.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/models/image_model.h"
+#include "ui/color/color_id.h"
 #include "ui/base/models/menu_separator_types.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
@@ -188,6 +194,17 @@ sidebar::mojom::NodeType ToMojoType(SidebarNode::Type type) {
   }
 }
 
+// A folder's color as Node.color: "#rrggbb", empty for none.
+std::string FolderColorForPage(const SidebarNode& node) {
+  if (node.type() != SidebarNode::Type::kFolder ||
+      !IsFolderColor(node.color())) {
+    return std::string();
+  }
+  const SkColor tint =
+      FolderColorToSpaceColor(node.color()).tint().value_or(SK_ColorGRAY);
+  return base::StringPrintf("#%02x%02x%02x", SkColorGetR(tint),
+                            SkColorGetG(tint), SkColorGetB(tint));
+}
 
 // A node's context menu. Commands go to the handler by the node's ID, so a
 // node that's gone by then is left alone.
@@ -200,7 +217,8 @@ class NodeMenu : public ui::SimpleMenuModel,
         id_(std::move(id)),
         spaces_menu_(this),
         devices_menu_(this),
-        layout_menu_(this) {}
+        layout_menu_(this),
+        color_menu_(this) {}
   NodeMenu(const NodeMenu&) = delete;
   NodeMenu& operator=(const NodeMenu&) = delete;
   ~NodeMenu() override = default;
@@ -273,13 +291,58 @@ class NodeMenu : public ui::SimpleMenuModel,
         &layout_menu_);
   }
 
+  // Adds a folder's "Color": none, then the palette's colors, each with a
+  // folder in its color, the folder's own checked.
+  void AddFolderColor(const SidebarNode& folder) {
+    static constexpr auto kNames = std::to_array<int>({
+        IDS_COMPASS_THEME_EDITOR_COLOR_BLUE,
+        IDS_COMPASS_THEME_EDITOR_COLOR_PURPLE,
+        IDS_COMPASS_THEME_EDITOR_COLOR_PINK,
+        IDS_COMPASS_THEME_EDITOR_COLOR_RED,
+        IDS_COMPASS_THEME_EDITOR_COLOR_ORANGE,
+        IDS_COMPASS_THEME_EDITOR_COLOR_YELLOW,
+        IDS_COMPASS_THEME_EDITOR_COLOR_GREEN,
+    });
+    static_assert(kNames.size() == kFolderColorLast - kFolderColorFirst + 1);
+    color_menu_.AddRadioItem(
+        SidebarPageHandler::kFolderColorFirst + kFolderColorNone,
+        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR_NONE),
+        1);
+    color_menu_.SetIcon(
+        color_menu_.GetItemCount() - 1,
+        ui::ImageModel::FromVectorIcon(vector_icons::kFolderFilledIcon,
+                                       ui::kColorMenuIcon,
+                                       ui::SimpleMenuModel::kDefaultIconSize));
+    for (int color = kFolderColorFirst; color <= kFolderColorLast; ++color) {
+      color_menu_.AddRadioItem(
+          SidebarPageHandler::kFolderColorFirst + color,
+          l10n_util::GetStringUTF16(kNames[color - kFolderColorFirst]), 1);
+      color_menu_.SetIcon(
+          color_menu_.GetItemCount() - 1,
+          ui::ImageModel::FromVectorIcon(
+              vector_icons::kFolderFilledIcon,
+              FolderColorToSpaceColor(color).tint().value_or(SK_ColorGRAY),
+              ui::SimpleMenuModel::kDefaultIconSize));
+    }
+    checked_color_ = SidebarPageHandler::kFolderColorFirst + folder.color();
+    AddSubMenu(
+        SidebarPageHandler::kFolderColor,
+        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR),
+        &color_menu_);
+  }
+
   // ui::SimpleMenuModel::Delegate:
   bool IsCommandIdChecked(int command_id) const override {
-    return command_id == checked_layout_;
+    return command_id == checked_layout_ || command_id == checked_color_;
   }
 
   void ExecuteCommand(int command_id, int event_flags) override {
     if (!handler_) {
+      return;
+    }
+    if (command_id >= SidebarPageHandler::kFolderColorFirst) {
+      handler_->SetFolderColor(
+          id_, command_id - SidebarPageHandler::kFolderColorFirst);
       return;
     }
     if (command_id >= SidebarPageHandler::kSendToDeviceFirst) {
@@ -306,6 +369,8 @@ class NodeMenu : public ui::SimpleMenuModel,
   std::vector<syncer::RemoteDeviceInfo> devices_;
   ui::SimpleMenuModel layout_menu_;
   int checked_layout_ = -1;
+  ui::SimpleMenuModel color_menu_;
+  int checked_color_ = -1;
 };
 
 // The menu of several selected entries (docs/design/sidebar.md, "Selecting
@@ -425,6 +490,12 @@ SidebarPageHandler::SidebarPageHandler(
           send);
     }
   }
+  look_prefs_.Init(browser_->GetProfile()->GetPrefs());
+  look_prefs_.Add(
+      prefs::kCompactFavorites,
+      base::BindRepeating(&SidebarPageHandler::SendCompactFavorites,
+                          base::Unretained(this)));
+  SendCompactFavorites();
   if (page_contents_) {
     now_playing_ = std::make_unique<NowPlayingTracker>(
         browser_, base::BindRepeating(&SidebarPageHandler::SendNowPlaying,
@@ -1435,6 +1506,13 @@ void SidebarPageHandler::ActOnNowPlaying(
   now_playing_->Act(id, kActions.at(action));
 }
 
+void SidebarPageHandler::SetNowPlayingVolume(const std::string& id,
+                                             double volume) {
+  if (now_playing_) {
+    now_playing_->SetVolume(id, volume);
+  }
+}
+
 void SidebarPageHandler::ActOnUpdateNotice(
     sidebar::mojom::UpdateNoticeAction action) {
   // Only while it shows: the page can be behind.
@@ -1469,6 +1547,13 @@ void SidebarPageHandler::ActOnWhatsNewNotice(
 
 void SidebarPageHandler::OnWhatsNewChanged() {
   SendWhatsNew();
+}
+
+void SidebarPageHandler::SetFolderColor(const std::string& id, int color) {
+  SidebarNode* node = FindNode(id);
+  if (node && node->type() == SidebarNode::Type::kFolder) {
+    GetModelOf(node).SetFolderColor(node, color);
+  }
 }
 
 std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
@@ -1517,6 +1602,10 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
       }
     }
     menu->AddItem(kRename, l10n_util::GetStringUTF16(IDS_COMPASS_RENAME));
+    // Not a live folder's: its icon is its source's, not a folder.
+    if (!node->is_live_folder()) {
+      menu->AddFolderColor(*node);
+    }
     // Claude's names (docs/design/ai-sidebar.md): back to the name before
     // Claude's, or one from Claude for a folder that has none of its.
     if (node->name_source() == SidebarNode::NameSource::kClaude &&
@@ -1967,6 +2056,8 @@ void SidebarPageHandler::OnNodeChanged(const SidebarNode& node) {
   } else if (node.type() == SidebarNode::Type::kFolder) {
     page_->LiveFolderChanged(node.id().AsLowercaseString(),
                              ToMojoLiveFolder(node));
+    page_->FolderColorChanged(node.id().AsLowercaseString(),
+                              FolderColorForPage(node));
   }
 }
 
@@ -2264,6 +2355,8 @@ void SidebarPageHandler::SendNowPlaying() {
       mojo_item->can_previous = item.can_previous;
       mojo_item->can_next = item.can_next;
       mojo_item->can_picture_in_picture = item.can_picture_in_picture;
+      mojo_item->volume = item.volume;
+      mojo_item->can_set_volume = item.can_set_volume;
       items.push_back(std::move(mojo_item));
     }
   }
@@ -2272,6 +2365,12 @@ void SidebarPageHandler::SendNowPlaying() {
 
 void SidebarPageHandler::SendUpdateReady() {
   page_->SetUpdateReady(update_notice_ && update_notice_->ShouldShow());
+}
+
+void SidebarPageHandler::SendCompactFavorites() {
+  page_->SetCompactFavorites(
+      browser_->GetProfile()->GetPrefs()->GetBoolean(
+          prefs::kCompactFavorites));
 }
 
 void SidebarPageHandler::SendWhatsNew() {
@@ -2358,6 +2457,7 @@ sidebar::mojom::NodePtr SidebarPageHandler::ToMojo(
   result->badge_count =
       node.type() == SidebarNode::Type::kTab ? BadgeCount(node, registry) : 0;
   result->collapsed = node.collapsed();
+  result->color = FolderColorForPage(node);
   result->tab_tree = node.tab_tree();
   result->live_folder = ToMojoLiveFolder(node);
   result->live_item = node.is_live_item();

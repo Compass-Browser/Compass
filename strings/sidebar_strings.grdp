@@ -358,6 +358,12 @@
   <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_GENERIC" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. A step whose tool has no name.">
     Tool
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR" desc="Submenu of a sidebar folder's context menu that gives the folder a color.">
+    Color
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR_NONE" meaning="Folder color" desc="Item of a sidebar folder's Color submenu: the folder has no color.">
+    None
+  </message>
   <message name="IDS_COMPASS_THEME_EDITOR_COLOR_GREY" desc="Name of a color a space can have, shown as the tooltip of its swatch in the theme editor.">
     Grey
   </message>
@@ -1047,6 +1053,9 @@
   </message>
   <message name="IDS_COMPASS_NOW_PLAYING_UNMUTE" desc="Media control: unmute.">
     Unmute
+  </message>
+  <message name="IDS_COMPASS_NOW_PLAYING_VOLUME" desc="Accessible name and tooltip of the slider that sets the volume of the tab playing media.">
+    Volume
   </message>
   <message name="IDS_COMPASS_UPDATE_NOTICE_TITLE" desc="Sidebar card shown when a Compass update was downloaded: its title.">
     Update ready

@@ -43,15 +43,12 @@ struct SidebarScreen: View {
     .modifier(IncognitoLook(on: app.selectedSpace?.isIncognito == true))
   }
 
-  /// Settings, the space switcher (`#spaces`: each space's icon, the shown
-  /// one at full opacity, the others dimmed, then "+"), and a new tab.
+  /// The space switcher (`#spaces`: each space's icon, the shown one at full
+  /// opacity, the others dimmed, then "+"), and a new tab. Settings is at
+  /// the top, in the space's header (#35).
   private var bottomBar: some View {
     HStack(spacing: 0) {
-      Button { app.showingSettings = true } label: {
-        Image(systemName: syncIcon).font(.system(size: 18, weight: .medium)).frame(width: 44, height: 44)
-      }
-      .accessibilityLabel("Settings")
-      Spacer(minLength: 4)
+      Spacer(minLength: 48)
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 2) {
           let spaces = app.visibleSpaces
@@ -102,7 +99,7 @@ struct SidebarScreen: View {
     .padding(.bottom, 2)
   }
 
-  private var syncIcon: String {
+  static func syncIcon(_ app: AppModel) -> String {
     switch app.sync.state {
     case .off: "gearshape"
     case .syncing: "arrow.triangle.2.circlepath"
@@ -344,6 +341,15 @@ struct SpacePage: View {
           .background(SidebarStyle.fill, in: Capsule())
       }
       Spacer()
+      // Settings, showing sync's state (#35: at the top, beside the menu).
+      Button { app.showingSettings = true } label: {
+        Image(systemName: SidebarScreen.syncIcon(app))
+          .font(.system(size: 14, weight: .semibold))
+          .frame(width: 32, height: 32)
+          .background(SidebarStyle.fill, in: Circle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel("Settings")
       Menu {
         spaceMenu
       } label: {
@@ -656,9 +662,11 @@ struct NodeRow: View {
               .opacity(0.7)
               .frame(width: 18)
           } else {
+            // Its color (#35), at full strength; else the text's, dimmed.
             Image(systemName: item.collapsed ? "folder" : "folder.fill")
               .font(.system(size: 15))
-              .opacity(0.7)
+              .foregroundStyle(item.color?.rgb?.color ?? Color.primary)
+              .opacity(item.color == nil ? 0.7 : 1)
               .contentTransition(.symbolEffect(.replace))
               // Claude just named it (docs/design/ai-sidebar.md).
               .overlay(alignment: .topTrailing) {
@@ -862,6 +870,7 @@ struct NodeRow: View {
       newTitle = node.isFolder ? node.title : node.displayTitle
       renaming = true
     }
+    if node.isFolder { FolderColorMenu(folder: node) }
     // Claude's names (docs/design/ai-sidebar.md): Undo Name while the name
     // is Claude's, else Suggest a Name with "Name Link Folders" on.
     if node.isFolder {
@@ -930,6 +939,42 @@ struct NodeRow: View {
         app.userClose([(node, .remove)])
       }
     }
+  }
+}
+
+/// A folder's Color submenu (#35, "Colored folders"; the desktop's
+/// AddFolderColor()): None and the palette without grey, the folder's
+/// checked.
+struct FolderColorMenu: View {
+  @Environment(AppModel.self) private var app
+  let folder: SidebarNode
+
+  var body: some View {
+    Menu {
+      Picker(
+        selection: Binding(get: { folder.color }, set: { app.store.setFolderColor(folder, $0) })
+      ) {
+        Text(String(localized: "Folder color: none", defaultValue: "None", comment: "Item of a sidebar folder's Color submenu: the folder has no color."))
+          .tag(SpaceColor?.none)
+        ForEach(SpaceColor.folderColors, id: \.self) { color in
+          Label { Text(color.name) } icon: { Self.swatch(color) }
+            .tag(SpaceColor?.some(color))
+        }
+      } label: {
+        EmptyView()
+      }
+      .pickerStyle(.inline)
+    } label: {
+      Label(String(localized: "Color", comment: "Submenu of a sidebar folder's context menu that gives the folder a color."), systemImage: "paintpalette")
+    }
+  }
+
+  /// A circle in the color; menus draw template images in the text color.
+  private static func swatch(_ color: SpaceColor) -> Image {
+    let rgb = color.rgb ?? RGB(128, 128, 128)
+    let ui = UIColor(red: CGFloat(rgb.red) / 255, green: CGFloat(rgb.green) / 255, blue: CGFloat(rgb.blue) / 255, alpha: 1)
+    let image = UIImage(systemName: "circle.fill")?.withTintColor(ui, renderingMode: .alwaysOriginal) ?? UIImage()
+    return Image(uiImage: image)
   }
 }
 

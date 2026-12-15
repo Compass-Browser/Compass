@@ -14,6 +14,7 @@ export function getHtml(this: CompassSidebarAppElement) {
   return html`<!--_html_template_start_-->
 <div id="favorites" role="list" aria-label="${i18n('sidebarFavorites')}"
     ?empty="${this.isFavoritesEmpty_()}" ?dragging="${this.dragActive_}"
+    ?compact="${this.compactFavorites_}"
     @pointerover="${this.onSectionsPointerover_}"
     @pointerleave="${this.onSectionsPointerleave_}"
     @pointerdown="${this.onSectionsPointerdown_}"

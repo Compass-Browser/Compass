@@ -602,7 +602,10 @@
     "gap": "CompassRemovedFeaturesBrowserTest: a new profile's kTabSearchPinnedToTabstrip and kEverythingMenuPinnedToTabstrip default to false and kVerticalTabsEnabled to true."
   },
   "patches/chrome-browser-ui-tabs-vertical_tab_strip_state.h.patch": {
-    "gap": "CompassSidebarBrowserTest.CollapsesAndResizes should expect the literal 180 minimum width (the 8 collapsed width is a static_assert in sidebar_header.cc)."
+    "tests": [
+      "SidebarHeaderBrowserTest.ShowsNavButtonsAndPill",
+      "SidebarHeaderBrowserTest.FitsAtTheMinimumWidth"
+    ]
   },
   "patches/chrome-browser-ui-tabs-vertical_tab_strip_state_controller_impl.cc.patch": {
     "tests": [
@@ -888,12 +891,12 @@
   },
   "patches/chrome-browser-ui-views-toolbar-toolbar_button.cc.patch": {
     "tests": [
-      "SidebarHeaderBrowserTest.ReloadLinesUpWithTheAppMenuAndButtonsAreRoundedRects"
+      "SidebarHeaderBrowserTest.ReloadIsInThePillAndButtonsAreRoundedRects"
     ]
   },
   "patches/chrome-browser-ui-views-toolbar-toolbar_ink_drop_util.cc.patch": {
     "tests": [
-      "SidebarHeaderBrowserTest.ReloadLinesUpWithTheAppMenuAndButtonsAreRoundedRects"
+      "SidebarHeaderBrowserTest.ReloadIsInThePillAndButtonsAreRoundedRects"
     ]
   },
   "patches/chrome-browser-ui-views-toolbar-toolbar_view.cc.patch": {
@@ -1188,9 +1191,33 @@
   "patches/components-resources-default_200_percent-chromium-favicon_product.png.patch": "build",
   "patches/components-resources-default_200_percent-chromium-product_logo.png.patch": "build",
   "patches/components-resources-default_200_percent-chromium-product_logo_white.png.patch": "build",
+  "patches/components-subresource_filter-content-browser-content_subresource_filter_throttle_manager.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.CountsWhatItBlocked",
+      "CompassShieldBrowserTest.ShowsTheCount"
+    ]
+  },
   "patches/components-subresource_filter-content-browser-profile_interaction_manager.cc.patch": {
     "tests": [
       "AdBlockBrowserTest.NoAdsBlockedUi"
+    ]
+  },
+  "patches/components-subresource_filter-content-browser-subresource_filter_observer.h.patch": {
+    "tests": [
+      "AdBlockBrowserTest.CountsWhatItBlocked",
+      "CompassShieldBrowserTest.ShowsTheCount"
+    ]
+  },
+  "patches/components-subresource_filter-content-browser-subresource_filter_observer_manager.cc.patch": {
+    "tests": [
+      "AdBlockBrowserTest.CountsWhatItBlocked",
+      "CompassShieldBrowserTest.ShowsTheCount"
+    ]
+  },
+  "patches/components-subresource_filter-content-browser-subresource_filter_observer_manager.h.patch": {
+    "tests": [
+      "AdBlockBrowserTest.CountsWhatItBlocked",
+      "CompassShieldBrowserTest.ShowsTheCount"
     ]
   },
   "patches/components-subresource_filter-content-renderer-subresource_filter_agent.h.patch": {
@@ -1250,11 +1277,22 @@
   },
   "patches/content-browser-media-session-media_session_impl.cc.patch": {
     "tests": [
-      "CompassCallPipBrowserTest.CallInAFrame"
+      "CompassCallPipBrowserTest.CallInAFrame",
+      "NowPlayingBrowserTest.Volume"
+    ]
+  },
+  "patches/content-browser-media-session-media_session_impl.h.patch": {
+    "tests": [
+      "NowPlayingBrowserTest.Volume"
     ]
   },
   "patches/content-browser-web_contents-web_drag_dest_mac.mm.patch": {
     "manual": "On macOS, drag a tab from the sidebar onto a web page of its window: it opens in a little window there, in front of that window."
+  },
+  "patches/content-public-browser-media_session.h.patch": {
+    "tests": [
+      "NowPlayingBrowserTest.Volume"
+    ]
   },
   "patches/content-renderer-BUILD.gn.patch": "build",
   "patches/content-renderer-media-media_factory.cc.patch": {
@@ -1399,6 +1437,9 @@
   },
   "patches/ui-message_center-vector_icons-chrome_product.icon.patch": "build",
   "patches/ui-message_center-vector_icons-product_old.icon.patch": "build",
+  "patches/ui-views-controls-button-toggle_button.cc.patch": {
+    "manual": "Page info's and dialogs' switches look like macOS's: a 34x20 rounded track in the accent color when on, a white thumb with a shadow inset 2 DIP, no ripple (docs/design/switches.md)."
+  },
   "patches/ui-views-controls-menu-menu_config.cc.patch": {
     "manual": "Open a context menu and check rows highlight as inset rounded tiles with 12 DIP menu corners."
   },

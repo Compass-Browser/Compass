@@ -68,6 +68,7 @@ class DownloadsHoverOpener;
 }  // namespace downloads_bubble
 
 class CollapseButtonWatcher;
+class CompassShieldButton;
 
 class TranslateContextMenu;
 class TranslatePillMenu;
@@ -132,6 +133,12 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // held here but shown in the site information popup instead of a row under
   // the pill (prefs::kToolbarActionsInSiteInfo).
   bool ShowsToolbarActionsInSiteInfo() const;
+  // Whether, with the toolbar actions in site info, the pinned extensions
+  // still show in a row under the pill (Discord "UI Refresh", idea 1): site
+  // info then lists only the others.
+  bool ShowsPinnedExtensionsRow() const;
+  // Lays out again when extensions are pinned or unpinned (the row).
+  void OnPinnedExtensionsChanged();
   // The toolbar's extensions and pinned actions while they're here, else
   // null.
   ExtensionsToolbarDesktop* GetExtensionsToolbar();
@@ -160,6 +167,11 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // (docs/design/reader-mode.md), highlighted in Reader.
   void UpdateCopyLinkButton();
   void OnCopyLinkPressed();
+  // Compass Shield (docs/design/ad-blocker.md, "Compass Shield"): follows
+  // the active tab; OnShieldChanged() makes room for it as it shows, hides
+  // or its count changes width.
+  void UpdateShieldButton();
+  void OnShieldChanged();
   void OnReaderButtonPrefChanged();
   void UpdateReaderButton();
 
@@ -208,6 +220,7 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   views::ImageButton* site_info_button_for_testing() { return site_info_; }
   views::ImageButton* reader_button_for_testing() { return reader_; }
   views::ImageButton* copy_link_button_for_testing() { return copy_link_; }
+  CompassShieldButton* shield_button_for_testing() { return shield_; }
   views::LabelButton* translate_button_for_testing() { return translate_; }
   WebAppContentSettingsContainer* content_settings_for_testing() {
     return content_settings_;
@@ -345,6 +358,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   void ShowTranslateMenu();
   // Its width in the pill, when it shows.
   int TranslateButtonWidth() const;
+  // The same for Compass Shield's.
+  int ShieldButtonWidth() const;
 
   const raw_ptr<tabs::VerticalTabStripStateController> state_controller_;
   const raw_ptr<BrowserWindowInterface> browser_;
@@ -362,8 +377,16 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // At the pill's right end: copies the page's address (#35).
   raw_ptr<views::ImageButton> copy_link_ = nullptr;
   bool show_copy_link_ = false;
+  // Before Copy Link: Compass Shield, the ad blocker's, and its width when
+  // the layout last made room for it.
+  raw_ptr<CompassShieldButton> shield_ = nullptr;
+  bool show_shield_ = false;
+  int shield_width_ = 0;
   // prefs::kShowReaderButton: off, Reader is a tile in site info instead.
   bool reader_button_enabled_ = true;
+  // Follows the profile's pinned extensions (ShowsPinnedExtensionsRow()).
+  class PinnedExtensionsObserver;
+  std::unique_ptr<PinnedExtensionsObserver> pinned_extensions_observer_;
   // Before Reader: page translation.
   raw_ptr<views::LabelButton> translate_ = nullptr;
   bool show_translate_ = false;

@@ -39,6 +39,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "components/prefs/pref_service.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -177,6 +178,10 @@ class FakePage : public sidebar::mojom::Page {
                            bool unseen) override {}
   void LiveFolderChanged(const std::string& id,
                          sidebar::mojom::LiveFolderPtr live_folder) override {}
+  void FolderColorChanged(const std::string& id,
+                          const std::string& color) override {
+    events_.push_back("folder color " + color);
+  }
   void LiveFolderStateChanged(
       const std::string& id,
       sidebar::mojom::LiveFolderStatePtr state) override {}
@@ -207,6 +212,10 @@ class FakePage : public sidebar::mojom::Page {
   // Nor an update notice: see update_notice_browsertest.cc.
   void SetUpdateReady(bool ready) override {}
   void SetWhatsNew(const std::optional<std::string>& lead) override {}
+  void SetCompactFavorites(bool compact) override {
+    events_.push_back(std::string("compact favorites ") +
+                      (compact ? "on" : "off"));
+  }
   void Swipe(sidebar::mojom::SwipePhase phase, float delta_x) override {}
 
   sidebar::mojom::TreePtr TakeTree() { return std::move(tree_); }
@@ -1776,7 +1785,8 @@ TEST_F(SidebarPageHandlerTest, FolderMenu) {
   const std::string id = folder->id().AsLowercaseString();
   EXPECT_THAT(MenuCommands(id),
               ElementsAre(Command::kNewFolder, Command::kRename,
-                          Command::kUnpin, Command::kRemove));
+                          Command::kFolderColor, Command::kUnpin,
+                          Command::kRemove));
   page_.TakeEvents();
 
   Choose(id, Command::kRename);
@@ -1788,6 +1798,55 @@ TEST_F(SidebarPageHandlerTest, FolderMenu) {
 
   Choose(id, Command::kRemove);
   EXPECT_THAT(space_model().pinned_root()->children(), IsEmpty());
+}
+
+// A folder's Color submenu (#35): none and the palette, the folder's own
+// checked; the page gets the color.
+TEST_F(SidebarPageHandlerTest, FolderColors) {
+  handler_remote_->AddFolder(PinnedId(), 0, "Work");
+  Settle();
+  SidebarNode* folder = space_model().pinned_root()->children()[0].get();
+  const std::string id = folder->id().AsLowercaseString();
+  EXPECT_EQ(GetTree()->pinned->children[0]->color, "");
+
+  std::unique_ptr<ui::SimpleMenuModel> menu = handler_->CreateContextMenu(id);
+  ASSERT_TRUE(menu);
+  ui::MenuModel* model = menu.get();
+  size_t index = 0;
+  ASSERT_TRUE(ui::MenuModel::GetModelAndIndexForCommandId(
+      Command::kFolderColorFirst + 5, &model, &index));
+  EXPECT_NE(model, menu.get());
+  EXPECT_EQ(model->GetItemCount(), 8u);
+  EXPECT_EQ(model->GetLabelAt(index), u"Red");
+  EXPECT_TRUE(model->IsItemCheckedAt(0));  // None.
+  page_.TakeEvents();
+  model->ActivatedAt(index);
+  Settle();
+  EXPECT_EQ(folder->color(), 5);
+  EXPECT_THAT(page_.TakeEvents(), Contains("folder color #ef4444"));
+  EXPECT_EQ(GetTree()->pinned->children[0]->color, "#ef4444");
+
+  // Checked now; None takes it away.
+  menu = handler_->CreateContextMenu(id);
+  model = menu.get();
+  ASSERT_TRUE(ui::MenuModel::GetModelAndIndexForCommandId(
+      Command::kFolderColorFirst + kFolderColorNone, &model, &index));
+  EXPECT_FALSE(model->IsItemCheckedAt(index));
+  EXPECT_TRUE(model->IsItemCheckedAt(4));  // Red, after None and 3 others.
+  model->ActivatedAt(index);
+  Settle();
+  EXPECT_EQ(folder->color(), kFolderColorNone);
+}
+
+// Compact favorites (#35) follows its setting.
+TEST_F(SidebarPageHandlerTest, CompactFavorites) {
+  page_.TakeEvents();
+  profile()->GetPrefs()->SetBoolean(prefs::kCompactFavorites, true);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("compact favorites on"));
+  profile()->GetPrefs()->SetBoolean(prefs::kCompactFavorites, false);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("compact favorites off"));
 }
 
 TEST_F(SidebarPageHandlerTest, RenamesTabs) {

@@ -129,6 +129,11 @@ inline constexpr char kToolbarActionsInSiteInfo[] =
 // (docs/design/reader-mode.md, "Where Reader shows"). On by default.
 inline constexpr char kShowReaderButton[] = "compass.sidebar.show_reader_button";
 
+// Smaller favorites tiles and icons in the sidebar (#35;
+// docs/design/sidebar.md, "Compact favorites"). Off by default.
+inline constexpr char kCompactFavorites[] =
+    "compass.sidebar.compact_favorites";
+
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from
 // the UI's leading edge, so the right in left-to-right languages. The page's

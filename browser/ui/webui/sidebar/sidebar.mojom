@@ -88,6 +88,9 @@ struct Node {
   // Whether a folder shows only its own row (a tab tree: only its head's).
   // The same in every window.
   bool collapsed;
+  // A folder's color (#35, docs/design/sidebar.md, "Folder colors"), as
+  // "#rrggbb"; empty for none and for other nodes.
+  string color;
   // A folder that's a tab tree (docs/design/sidebar.md, "Tree-style tabs"):
   // the page draws its first entry, a tab or a split, as its row, with a
   // disclosure, and the rest of its entries under it.
@@ -277,6 +280,11 @@ struct NowPlaying {
   bool can_previous;
   bool can_next;
   bool can_picture_in_picture;
+  // The tab's own volume, from 0 to 1: it scales its media elements' sound.
+  double volume;
+  // False once the page played sound through Web Audio, which the volume
+  // doesn't reach, and while it's muted: the slider hides.
+  bool can_set_volume;
 };
 
 // What a now playing widget's buttons do.
@@ -565,6 +573,8 @@ interface PageHandler {
 
   // A now playing widget's button. Ignored for a widget that's gone.
   ActOnNowPlaying(string id, NowPlayingAction action);
+  // Sets a now playing tab's own volume, from 0 to 1.
+  SetNowPlayingVolume(string id, double volume);
   // The "update ready" card's buttons.
   ActOnUpdateNotice(UpdateNoticeAction action);
   // The "Compass updated" card's buttons. Ignored unless it shows.
@@ -620,6 +630,8 @@ interface Page {
   NodeLiveItemChanged(string id, bool live_item, bool unseen);
   // A folder became live, changed plugin, or became plain (null).
   LiveFolderChanged(string id, LiveFolder? live_folder);
+  // A folder's color changed (Node.color: "#rrggbb", empty for none).
+  FolderColorChanged(string id, string color);
   // A live folder started or finished refreshing. Sent for every live folder
   // after the tree.
   LiveFolderStateChanged(string id, LiveFolderState state);
@@ -653,6 +665,10 @@ interface Page {
   // (docs/design/whats-new.md): the newest release's lead, in English, or
   // null when it doesn't show. Sent after the tree, and on changes.
   SetWhatsNew(string? lead);
+  // Whether favorites are compact: smaller tiles and icons (#35,
+  // prefs::kCompactFavorites). Sent when the page binds and whenever it
+  // changes.
+  SetCompactFavorites(bool compact);
   // A two-finger swipe across the sidebar (docs/design/spaces.md,
   // "Swiping"), told by the browser so vertical scrolls never wait on the
   // page: kBegin, then kUpdate with how far the fingers moved right since
@@ -1150,6 +1166,16 @@ struct SitePermission {
   bool managed;
 };
 
+// Compass Shield's blocking levels: which built-in lists are on
+// (compass::adblock::BlockingLevel, docs/design/ad-blocker.md).
+enum BlockingLevel {
+  kStandard,
+  kStrict,
+  kStrictest,
+  // The built-in lists match no level.
+  kCustom,
+};
+
 // A filter list of the ad blocker (Privacy › Ad blocker,
 // docs/design/ad-blocker.md).
 struct FilterList {
@@ -1447,6 +1473,10 @@ interface SettingsWindowHandler {
   RemoveFilterList(string id);
   // Asks every enabled list's server for a newer copy now.
   UpdateFilterListsNow();
+  // The level the built-in lists match; FilterListsChanged() follows
+  // changes. Setting kCustom does nothing.
+  GetBlockingLevel() => (BlockingLevel level);
+  SetBlockingLevel(BlockingLevel level);
 
   // Passwords (phase 4), through upstream's PasswordsPrivateDelegate.
   GetPasswords() => (array<SavedPassword> passwords);

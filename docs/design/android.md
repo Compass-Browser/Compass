@@ -143,6 +143,11 @@ It costs:
   tab. Not yet: dropping on another space's icon (the menu's "Move to"
   does that), dragging favorites or a split's panes, and scrolling the
   list while dragging.
+- **Folder colors (#35)** (sidebar.md, "Folder colors"): a folder's
+  long-press menu has Color… (None and the space palette's seven, each
+  with its dot, the folder's checked; not live folders), which
+  `SpacesBridge.setFolderColor()` sets (`SetFolderColor()`, saved and
+  synced); the folder's icon takes the color. The snapshot's `color`.
 - **Link folders (P11)** (sidebar.md, "Link folders"), the desktop's
   rules: a link opened in the background from a page in the sidebar (the
   link's long-press "Open in new tab", Ctrl+click or middle click with a
@@ -1079,7 +1084,8 @@ It costs:
     `UndoBarController` patch keeps Chrome's snackbar away.
     A Today tab brought back gets its entry back from the archive (P1).
   - **Settings** (`CompassSettings`, `CompassSettingsUi.kt`), from the
-    sidebar's gear and the page menu, a Material settings screen. It
+    sidebar's gear (at the top, beside the space's ⋯, since #35; iOS the
+    same) and the page menu, a Material settings screen. It
     moves on Material's shared axis X (30 dp and a fade, 300 ms): in from
     the trailing edge and back out there, and each of its pages forward
     from the list and back to it, over an opaque surface; the list keeps

@@ -206,6 +206,11 @@ export const PANES: Pane[] = [
           keywords: 'extensions downloads toolbar compact site info'
         },
         {
+          id: 'compactFavorites',
+          label: i18n('generalPaneCompactFavorites'),
+          keywords: 'favorites tiles icons small compact sidebar'
+        },
+        {
           id: 'showReaderButton',
           label: i18n('generalPaneShowReaderButton'),
           keywords: 'reader reading mode article address button'
@@ -462,6 +467,12 @@ export const PANES: Pane[] = [
           id: 'adblockEnabled',
           label: i18n('privacyPaneBlockAds'),
           keywords: 'ad blocker adblock content blocking trackers'
+        },
+        {
+          id: 'blockingLevel',
+          label: i18n('privacyPaneBlockingLevel'),
+          keywords: 'ad blocker adblock compass shield standard strict ' +
+              'strictest trackers cookie notices',
         },
         {
           id: 'filterLists',

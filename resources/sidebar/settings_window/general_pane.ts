@@ -40,6 +40,8 @@ export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';
 // compass::prefs::kShowReaderButton.
 export const PREF_SHOW_READER_BUTTON = 'compass.sidebar.show_reader_button';
+// compass::prefs::kCompactFavorites.
+export const PREF_COMPACT_FAVORITES = 'compass.sidebar.compact_favorites';
 // compass::prefs::CommandBarCentering.
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 // compass::prefs::kShowToolbar.
@@ -97,6 +99,7 @@ const ALL_PREFS = [
   PREF_FRAME_WIDTH,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
   PREF_SHOW_READER_BUTTON,
+  PREF_COMPACT_FAVORITES,
   PREF_COMMAND_BAR_CENTERING,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,

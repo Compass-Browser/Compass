@@ -3869,6 +3869,24 @@
         }
       }
     },
+    "Folder color: none" : {
+      "comment" : "Item of a sidebar folder's Color submenu: the folder has no color.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno"
+          }
+        }
+      }
+    },
     "Font" : {
       "localizations" : {
         "it" : {
