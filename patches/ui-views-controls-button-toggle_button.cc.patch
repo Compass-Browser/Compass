@@ -1,0 +1,38 @@
+diff --git a/ui/views/controls/button/toggle_button.cc b/ui/views/controls/button/toggle_button.cc
+index 585e7889f9af4807bbb060d37ac265b07bef5222..5b7fdbe1a3cb480c7f8bf792aeecd3d04f0bf1c3 100644
+--- a/ui/views/controls/button/toggle_button.cc
++++ b/ui/views/controls/button/toggle_button.cc
+@@ -47,8 +47,10 @@ namespace views {
+ namespace {
+ 
+ // Constants are measured in dip.
+-constexpr gfx::Size kTrackSize = gfx::Size(26, 16);
+-constexpr int kThumbInset = -4;
++// Compass: macOS's switch on every platform, as the settings window's
++// (docs/design/switches.md): a wider track, one white thumb size on and off.
++constexpr gfx::Size kTrackSize = gfx::Size(34, 20);
++constexpr int kThumbInset = -2;
+ constexpr int kThumbInsetSelected = -2;
+ constexpr int kThumbPressedOutset = 1;
+ constexpr int kHoverDiameter = 20;
+@@ -185,8 +187,9 @@ class ToggleButton::ThumbView : public View {
+   float hover_ratio_ = 0.0f;
+ };
+ 
++// Compass: the thumb casts a shadow, as macOS's does.
+ ToggleButton::ToggleButton(PressedCallback callback)
+-    : ToggleButton(std::move(callback), /*has_thumb_shadow=*/false) {}
++    : ToggleButton(std::move(callback), /*has_thumb_shadow=*/true) {}
+ 
+ ToggleButton::ToggleButton(PressedCallback callback, bool has_thumb_shadow)
+     : Button(std::move(callback)) {
+@@ -195,7 +198,8 @@ ToggleButton::ToggleButton(PressedCallback callback, bool has_thumb_shadow)
+   hover_animation_.SetSlideDuration(base::Milliseconds(250));
+   hover_animation_.SetTweenType(gfx::Tween::LINEAR);
+   thumb_view_ = AddChildView(std::make_unique<ThumbView>(has_thumb_shadow));
+-  InkDrop::Get(this)->SetMode(InkDropHost::InkDropMode::ON);
++  // Compass: no Material halo around the thumb.
++  InkDrop::Get(this)->SetMode(InkDropHost::InkDropMode::OFF);
+   InkDrop::Get(this)->SetLayerRegion(LayerRegion::kAbove);
+   // Do not set a clip, allow the ink drop to burst out.
+   // TODO(pbos): Consider an explicit InkDrop API to not use a clip rect / mask.

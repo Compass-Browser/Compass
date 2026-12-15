@@ -72,4 +72,24 @@ TEST(CompassColorMixersTest, ToastIsALightPillWithTheWindowsText) {
 }
 
 }  // namespace
+// Switches: the space's color on, a grey track off, a white thumb, no
+// hover halo (docs/design/switches.md).
+TEST(CompassColorMixersTest, SwitchesLookLikeMacOs) {
+  EXPECT_EQ(MenuColor(SK_ColorWHITE, SK_ColorBLUE,
+                      ui::kColorToggleButtonTrackOn),
+            SK_ColorBLUE);
+  const SkColor off =
+      MenuColor(SK_ColorWHITE, std::nullopt, ui::kColorToggleButtonTrackOff);
+  EXPECT_EQ(SkColorGetR(off), SkColorGetG(off));
+  EXPECT_LT(color_utils::GetRelativeLuminance(off), 0.9f);
+  for (ui::ColorId id :
+       {ui::kColorToggleButtonThumbOn, ui::kColorToggleButtonThumbOff}) {
+    EXPECT_EQ(MenuColor(SkColorSetRGB(0x20, 0x20, 0x22), std::nullopt, id),
+              SK_ColorWHITE);
+  }
+  EXPECT_EQ(SkColorGetA(MenuColor(SK_ColorWHITE, std::nullopt,
+                                  ui::kColorToggleButtonHover)),
+            0u);
+}
+
 }  // namespace compass

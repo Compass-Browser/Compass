@@ -39,6 +39,28 @@ SkColor Text(const ui::ColorMixer& mixer) {
              : kLightText;
 }
 
+// The accent: the space's tint (lighter on dark backgrounds), else the
+// system blue, as toasts' buttons and the settings window's switches.
+SkColor Accent(std::optional<SkColor> tint, const ui::ColorMixer& mixer) {
+  const bool dark =
+      color_utils::IsDark(mixer.GetResultColor(ui::kColorDialogBackground));
+  if (!tint) {
+    return dark ? SkColorSetRGB(0x0A, 0x84, 0xFF)
+                : SkColorSetRGB(0x00, 0x7A, 0xFF);
+  }
+  return dark ? color_utils::AlphaBlend(SK_ColorWHITE, *tint, 0.35f) : *tint;
+}
+
+ui::ColorTransform AccentOver(std::optional<SkColor> tint, float alpha) {
+  return base::BindRepeating(
+      [](std::optional<SkColor> tint, float alpha, SkColor,
+         const ui::ColorMixer& mixer) {
+        return color_utils::AlphaBlend(Accent(tint, mixer),
+                                       Background(tint, mixer), alpha);
+      },
+      tint, alpha);
+}
+
 // The text color at |alpha| over the background.
 ui::ColorTransform TextOver(std::optional<SkColor> tint, float alpha) {
   return base::BindRepeating(
@@ -92,18 +114,23 @@ void AddCompassColorMixers(ui::ColorProvider* provider,
   mixer[ui::kColorToastBackground] = {ui::kColorToastBackgroundProminent};
   mixer[ui::kColorToastForeground] = ui::ColorTransform(base::BindRepeating(
       [](SkColor, const ui::ColorMixer& mixer) { return Text(mixer); }));
-  mixer[ui::kColorToastButton] = ui::ColorTransform(base::BindRepeating(
-      [](std::optional<SkColor> tint, SkColor, const ui::ColorMixer& mixer) {
-        const bool dark =
-            color_utils::IsDark(mixer.GetResultColor(ui::kColorDialogBackground));
-        if (!tint) {
-          return dark ? SkColorSetRGB(0x0A, 0x84, 0xFF)
-                      : SkColorSetRGB(0x00, 0x7A, 0xFF);
-        }
-        return dark ? color_utils::AlphaBlend(SK_ColorWHITE, *tint, 0.35f)
-                    : *tint;
-      },
-      tint));
+  mixer[ui::kColorToastButton] = AccentOver(tint, 1.0f);
+
+  // Switches, macOS's on every platform (docs/design/switches.md; the
+  // shape is the toggle_button.cc patch): the accent on, grey off, a white
+  // thumb with a soft shadow, no hover halo.
+  mixer[ui::kColorToggleButtonTrackOn] = AccentOver(tint, 1.0f);
+  mixer[ui::kColorToggleButtonTrackOnDisabled] = AccentOver(tint, 0.4f);
+  mixer[ui::kColorToggleButtonTrackOff] = TextOver(tint, 0.2f);
+  mixer[ui::kColorToggleButtonTrackOffDisabled] = TextOver(tint, 0.1f);
+  mixer[ui::kColorToggleButtonThumbOn] = {SK_ColorWHITE};
+  mixer[ui::kColorToggleButtonThumbOff] = {SK_ColorWHITE};
+  mixer[ui::kColorToggleButtonThumbOnHover] = {SK_ColorWHITE};
+  mixer[ui::kColorToggleButtonThumbOnDisabled] = {SK_ColorWHITE};
+  mixer[ui::kColorToggleButtonThumbOffDisabled] = {SK_ColorWHITE};
+  mixer[ui::kColorToggleButtonShadow] = {SkColorSetA(SK_ColorBLACK, 0x40)};
+  mixer[ui::kColorToggleButtonHover] = {SK_ColorTRANSPARENT};
+  mixer[ui::kColorToggleButtonPressed] = {SK_ColorTRANSPARENT};
 }
 
 }  // namespace compass
