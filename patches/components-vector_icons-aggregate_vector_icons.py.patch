@@ -1,0 +1,67 @@
+diff --git a/components/vector_icons/aggregate_vector_icons.py b/components/vector_icons/aggregate_vector_icons.py
+index 3b521ceaeb48a6bfe29882533136781dc397317a..f5856d8fb3375fb560624bd01a30b8ecce145d25 100644
+--- a/components/vector_icons/aggregate_vector_icons.py
++++ b/components/vector_icons/aggregate_vector_icons.py
+@@ -118,8 +118,28 @@ def ExtractIconReps(icon_file_name):
+     return icon_representations
+ 
+ 
++def ReadOverrides(overrides):
++    """Compass: the icons its Solar icons replace, as {name: path}.
++
++    |overrides| lists one icon name per line ('#' starts a comment); each
++    name's replacement is name.icon next to it
++    (compass/docs/design/icons.md).
++    """
++    if not overrides:
++        return {}
++    directory = os.path.dirname(overrides)
++    result = {}
++    with open(overrides, "r") as f:
++        for line in f:
++            name = line.partition("#")[0].strip()
++            if name:
++                result[name] = os.path.join(directory, name + ".icon")
++    return result
++
++
+ def AggregateVectorIcons(
+-    working_directory, file_list, output_cc, output_h, output_test_h
++    working_directory, file_list, output_cc, output_h, output_test_h,
++    overrides=None
+ ):
+     """Compiles all .icon files in a directory into two C++ files.
+ 
+@@ -156,6 +176,11 @@ def AggregateVectorIcons(
+         else:
+             Error("A vector icon with name '" + icon_name + "' already exists.")
+ 
++    # Compass: an icon with a Solar replacement is drawn from it instead.
++    for icon_name, override_path in ReadOverrides(overrides).items():
++        if icon_name in path_map:
++            path_map[icon_name] = override_path
++
+     # Generate the file vector_icons.h which declares a variable for each
+     # icon in |path_map|. The variable name is derived from the icon name by
+     # converting to camel case, prepending 'k', and appending 'Icon'. For
+@@ -288,6 +313,12 @@ def main():
+         help="The path to output the unittest header file to.",
+     )
+ 
++    # Compass: ReadOverrides().
++    parser.add_option(
++        "--overrides",
++        help="A file listing the icons to draw from a replacement.",
++    )
++
+     (options, args) = parser.parse_args()
+ 
+     AggregateVectorIcons(
+@@ -296,6 +327,7 @@ def main():
+         options.output_cc,
+         options.output_h,
+         options.output_test_h,
++        options.overrides,
+     )
+ 
+ 

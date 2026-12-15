@@ -1,0 +1,24 @@
+diff --git a/components/vector_icons/vector_icons.gni b/components/vector_icons/vector_icons.gni
+index 673638298946eb808ed6693ebb45983bc8acd901..498758e54e2600ce71463007e142071a585eb648 100644
+--- a/components/vector_icons/vector_icons.gni
++++ b/components/vector_icons/vector_icons.gni
+@@ -47,6 +47,11 @@ template("aggregate_vector_icons") {
+         rebase_path(templates + invoker.sources, ".", invoker.icon_directory) +
+         [ "//components/vector_icons/aggregate_vector_icons.py" ]
+ 
++    # Compass: its Solar icons replace upstream's of the same name
++    # (compass/docs/design/icons.md). The list changes with every icon.
++    _compass_overrides = "//compass/ui/solar_icons/chromium/overrides.txt"
++    inputs += [ _compass_overrides ]
++
+     outputs = [
+       output_cc,
+       output_h,
+@@ -61,6 +66,7 @@ template("aggregate_vector_icons") {
+       "--file_list={{response_file_name}}",
+       "--output_cc=" + rebase_path(output_cc, root_build_dir),
+       "--output_h=" + rebase_path(output_h, root_build_dir),
++      "--overrides=" + rebase_path(_compass_overrides, root_build_dir),
+     ]
+ 
+     if (defined(invoker.generate_unittests) && invoker.generate_unittests) {

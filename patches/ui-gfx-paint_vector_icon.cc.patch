@@ -1,0 +1,14 @@
+diff --git a/ui/gfx/paint_vector_icon.cc b/ui/gfx/paint_vector_icon.cc
+index 9d529901e6376f4b31c9a12bc3a1fdfeecf4af6c..303a6c81ab2612463cc550f4f3f61aad323c3d05 100644
+--- a/ui/gfx/paint_vector_icon.cc
++++ b/ui/gfx/paint_vector_icon.cc
+@@ -149,6 +149,9 @@ void PaintPath(Canvas* canvas,
+       flags_array.back().setColor(color);
+       flags_array.back().setAntiAlias(true);
+       flags_array.back().setStrokeCap(cc::PaintFlags::kRound_Cap);
++      // Compass: round joins, as its Solar icons are drawn
++      // (compass/docs/design/icons.md); miters would point their corners.
++      flags_array.back().setStrokeJoin(cc::PaintFlags::kRound_Join);
+     };
+ 
+     if (paths.empty() || command_type == NEW_PATH) {
