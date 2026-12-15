@@ -1,0 +1,18 @@
+diff --git a/components/subresource_filter/content/browser/subresource_filter_observer.h b/components/subresource_filter/content/browser/subresource_filter_observer.h
+index 34ed40a4e50a48063812a5293ff4fbb213aa752e..82f4a654b8bb94d187e660b7eafefc4d73b29b46 100644
+--- a/components/subresource_filter/content/browser/subresource_filter_observer.h
++++ b/components/subresource_filter/content/browser/subresource_filter_observer.h
+@@ -65,6 +65,13 @@ class SubresourceFilterObserver {
+   // time in the case of an initial synchronous load or at
+   // ReadyToCommitNavigation otherwise.
+   virtual void OnFrameTaggedAsAd(content::RenderFrameHost* render_frame_host) {}
++
++  // Compass: a document finished loading, with this many subresource loads
++  // disallowed (its DocumentLoadStatistics). The ad blocker's count,
++  // //compass/browser/adblock/blocked_counter.h.
++  virtual void OnDocumentLoadStatistics(
++      content::RenderFrameHost* render_frame_host,
++      int num_loads_disallowed) {}
+ };
+ 
+ }  // namespace subresource_filter

@@ -1,0 +1,15 @@
+diff --git a/components/subresource_filter/content/browser/subresource_filter_observer_manager.h b/components/subresource_filter/content/browser/subresource_filter_observer_manager.h
+index 4f670bcce14c4dcfd7b250ebf1174111ddf20352..5cc2ff6da455aa57437acaf1ba051b9df8cf0a78 100644
+--- a/components/subresource_filter/content/browser/subresource_filter_observer_manager.h
++++ b/components/subresource_filter/content/browser/subresource_filter_observer_manager.h
+@@ -72,6 +72,10 @@ class SubresourceFilterObserverManager
+   // detected as an ad.
+   void NotifyFrameTaggedAsAd(content::RenderFrameHost* render_frame_host);
+ 
++  // Compass: see SubresourceFilterObserver::OnDocumentLoadStatistics().
++  void NotifyDocumentLoadStatistics(content::RenderFrameHost* render_frame_host,
++                                    int num_loads_disallowed);
++
+  private:
+   friend class content::WebContentsUserData<SubresourceFilterObserverManager>;
+   base::ObserverList<SubresourceFilterObserver>::Unchecked observers_;

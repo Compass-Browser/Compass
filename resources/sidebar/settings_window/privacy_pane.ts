@@ -9,7 +9,7 @@ import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
 import type {FilterList, PermissionDefault, SafetyCheckResult, SitePermission, SiteSummary} from '../sidebar.mojom-webui.js';
-import {PermissionValue, UpdateState} from '../sidebar.mojom-webui.js';
+import {BlockingLevel, PermissionValue, UpdateState} from '../sidebar.mojom-webui.js';
 
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {PrefValue} from './prefs.js';
@@ -221,6 +221,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
       updateState_: {type: Number},
       updateMessage_: {type: String},
       filterLists_: {type: Array},
+      blockingLevel_: {type: Number},
       listUrl_: {type: String},
       listError_: {type: String},
     };
@@ -243,6 +244,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   protected accessor updateState_: UpdateState|null = null;
   protected accessor updateMessage_: string = '';
   protected accessor filterLists_: FilterList[] = [];
+  protected accessor blockingLevel_: BlockingLevel = BlockingLevel.kStrictest;
   protected accessor listUrl_: string = '';
   protected accessor listError_: string = '';
 
@@ -431,6 +433,43 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     const updated = Math.max(0, ...enabled.map(list => list.updatedMs));
     return updated ? i18nF('privacyPaneListsUpdated', count, timeAgo(updated)) :
                      count;
+  }
+
+  // Compass Shield's levels; Custom only while the lists match none.
+  protected getBlockingLevels_(): Array<{value: BlockingLevel, label: string}> {
+    const levels = [
+      {value: BlockingLevel.kStandard, label: i18n('privacyPaneLevelStandard')},
+      {value: BlockingLevel.kStrict, label: i18n('privacyPaneLevelStrict')},
+      {
+        value: BlockingLevel.kStrictest,
+        label: i18n('privacyPaneLevelStrictest'),
+      },
+    ];
+    if (this.blockingLevel_ === BlockingLevel.kCustom) {
+      levels.push(
+          {value: BlockingLevel.kCustom, label: i18n('privacyPaneLevelCustom')});
+    }
+    return levels;
+  }
+
+  protected getBlockingLevelDetail_(): string {
+    switch (this.blockingLevel_) {
+      case BlockingLevel.kStandard:
+        return i18n('privacyPaneLevelStandardDetail');
+      case BlockingLevel.kStrict:
+        return i18n('privacyPaneLevelStrictDetail');
+      case BlockingLevel.kStrictest:
+        return i18n('privacyPaneLevelStrictestDetail');
+      default:
+        return i18n('privacyPaneLevelCustomDetail');
+    }
+  }
+
+  protected onBlockingLevelChange_(e: Event) {
+    const level =
+        Number((e.target as HTMLSelectElement).value) as BlockingLevel;
+    this.blockingLevel_ = level;
+    this.handler_.setBlockingLevel(level);
   }
 
   protected getFilterListDetail_(list: FilterList): string {
@@ -777,8 +816,12 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   }
 
   private async loadFilterLists_() {
-    const {lists} = await this.handler_.getFilterLists();
+    const [{lists}, {level}] = await Promise.all([
+      this.handler_.getFilterLists(),
+      this.handler_.getBlockingLevel(),
+    ]);
     this.filterLists_ = lists;
+    this.blockingLevel_ = level;
   }
 
   private onContentSettingsChanged_() {

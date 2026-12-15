@@ -1,0 +1,19 @@
+diff --git a/components/subresource_filter/content/browser/subresource_filter_observer_manager.cc b/components/subresource_filter/content/browser/subresource_filter_observer_manager.cc
+index d5cdc2410bead8fbac291648ebb48c58b142e14e..41e5f4e85e97ee92339bda41a491015d242258ef 100644
+--- a/components/subresource_filter/content/browser/subresource_filter_observer_manager.cc
++++ b/components/subresource_filter/content/browser/subresource_filter_observer_manager.cc
+@@ -68,6 +68,14 @@ void SubresourceFilterObserverManager::NotifyFrameTaggedAsAd(
+   }
+ }
+ 
++void SubresourceFilterObserverManager::NotifyDocumentLoadStatistics(
++    content::RenderFrameHost* render_frame_host,
++    int num_loads_disallowed) {
++  for (auto& observer : observers_) {
++    observer.OnDocumentLoadStatistics(render_frame_host, num_loads_disallowed);
++  }
++}
++
+ WEB_CONTENTS_USER_DATA_KEY_IMPL(SubresourceFilterObserverManager);
+ 
+ }  // namespace subresource_filter

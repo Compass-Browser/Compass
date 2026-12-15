@@ -1,0 +1,19 @@
+diff --git a/components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc b/components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
+index 839575284340deb4f7e963bd8aa45058e03e95b7..1ea6a6c315a7ce4578c0145cafae40aa792a0de5 100644
+--- a/components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
++++ b/components/subresource_filter/content/browser/content_subresource_filter_throttle_manager.cc
+@@ -852,6 +852,14 @@ void ContentSubresourceFilterThrottleManager::FrameIsAd() {
+ 
+ void ContentSubresourceFilterThrottleManager::SetDocumentLoadStatistics(
+     mojom::DocumentLoadStatisticsPtr statistics) {
++  // Compass: the ad blocker's count (SubresourceFilterObserver).
++  if (auto* observer_manager =
++          SubresourceFilterObserverManager::FromWebContents(
++              content::WebContents::FromRenderFrameHost(
++                  &receiver_.CurrentTargetFrame()))) {
++    observer_manager->NotifyDocumentLoadStatistics(
++        &receiver_.CurrentTargetFrame(), statistics->num_loads_disallowed);
++  }
+   if (statistics_) {
+     statistics_->OnDocumentLoadStatistics(*statistics);
+   }

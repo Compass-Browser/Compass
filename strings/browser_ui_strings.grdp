@@ -82,6 +82,55 @@
   <message name="IDS_COMPASS_ADBLOCK_PAGE_INFO_OFF" desc="Under the ad blocker&#x27;s row in the site information popup, when the user turned it off for the site.">
     Off for this site
   </message>
+  <!-- Compass Shield: the ad blocker's button in the address pill and its panel -->
+  <message name="IDS_COMPASS_SHIELD_TITLE" desc="Name of Compass Shield, the ad blocker&#x27;s button in the sidebar&#x27;s address pill and the title of its panel. Compass Shield is a product name; keep it in English.">
+    Compass Shield
+  </message>
+  <message name="IDS_COMPASS_SHIELD_TOOLTIP" desc="Tooltip of the Compass Shield button in the address pill: how many requests (ads, trackers) the ad blocker blocked on the page.">
+    Compass Shield: <ph name="COUNT">$1<ex>12</ex></ph> blocked
+  </message>
+  <message name="IDS_COMPASS_SHIELD_TOOLTIP_OFF" desc="Tooltip of the Compass Shield button in the address pill when the user turned the ad blocker off for the site.">
+    Compass Shield: off for this site
+  </message>
+  <message name="IDS_COMPASS_SHIELD_SWITCH" desc="Label of the switch in the Compass Shield panel that turns the ad blocker on or off for the site.">
+    Block ads and trackers on <ph name="HOST">$1<ex>example.com</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_SHIELD_BLOCKED_ON_PAGE" desc="In the Compass Shield panel: how many requests (ads, trackers) the ad blocker blocked on the page.">
+    <ph name="COUNT">$1<ex>12</ex></ph> blocked on this page
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL" desc="Heading of the choice of how much the ad blocker blocks, in the Compass Shield panel.">
+    Blocking level
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STANDARD" meaning="Ad blocker level" desc="The ad blocker&#x27;s first blocking level, in the Compass Shield panel: blocks ads only.">
+    Standard
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STANDARD_DESC" desc="Under the Standard blocking level: what it blocks, and the filter list it uses (EasyList is a name).">
+    Ads (EasyList)
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICT" meaning="Ad blocker level" desc="The ad blocker&#x27;s second blocking level, in the Compass Shield panel: blocks ads and trackers.">
+    Strict
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICT_DESC" desc="Under the Strict blocking level: what it blocks, and the filter lists it uses (EasyList and EasyPrivacy are names).">
+    Ads and trackers (EasyList, EasyPrivacy)
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICTEST" meaning="Ad blocker level" desc="The ad blocker&#x27;s third blocking level, in the Compass Shield panel: blocks ads, trackers and cookie notices.">
+    Strictest
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICTEST_DESC" desc="Under the Strictest blocking level: what it adds, and the filter list it adds (EasyList Cookie List is a name).">
+    Also cookie notices (EasyList Cookie List)
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_CUSTOM" meaning="Ad blocker level" desc="Shown as the ad blocker&#x27;s blocking level in the Compass Shield panel when the user turned filter lists on or off in settings so they match no level.">
+    Custom
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_CUSTOM_DESC" desc="Under the Custom blocking level in the Compass Shield panel.">
+    The lists you chose in settings
+  </message>
+  <message name="IDS_COMPASS_SHIELD_LEVEL_NOTE" desc="Note under the blocking levels in the Compass Shield panel: a new level takes effect on pages loaded after the change.">
+    A new level applies to pages you load next.
+  </message>
+  <message name="IDS_COMPASS_SHIELD_SETTINGS" desc="Button in the Compass Shield panel that opens the ad blocker&#x27;s settings (Settings, Privacy).">
+    Ad blocker settings
+  </message>
   <message name="IDS_COMPASS_DEV_MODE_PAGE_INFO_TITLE" desc="Title of the row in the site information popup that turns development mode (tools for web developers) on or off for the site, and its switch&#x27;s accessible name.">
     Development mode
   </message>

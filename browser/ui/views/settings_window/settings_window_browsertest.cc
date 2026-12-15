@@ -17,6 +17,8 @@
 #include "base/threading/thread_restrictions.h"
 #include "chrome/browser/autofill/personal_data_manager_factory.h"
 #include "chrome/browser/browser_process.h"
+#include "compass/browser/adblock/adblock_service.h"
+#include "compass/browser/adblock/blocking_level.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/password_manager/factories/profile_password_store_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -610,6 +612,36 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyPermissionDefaults) {
   ASSERT_TRUE(base::test::RunUntil([&] {
     return map->GetDefaultContentSetting(ContentSettingsType::POPUPS) != before;
   }));
+}
+
+// Privacy › Ad blocker: the blocking level shows the built-in lists' level
+// and sets it, as the Compass Shield's panel does.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyBlockingLevel) {
+  adblock::AdBlockService* service = adblock::AdBlockService::Get();
+  ASSERT_TRUE(service);
+  PrefService* local_state = g_browser_process->local_state();
+  adblock::SetBlockingLevel(*service, adblock::BlockingLevel::kStrict);
+  chrome::ShowSettingsSubPage(browser(), "privacy");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  const std::string level =
+      "document.querySelector('[data-row=\"blockingLevel\"] select')";
+  // kStrict is 1.
+  EXPECT_EQ(WaitFor(level + " && " + level + ".value === '1' && " + level +
+                    ".value"),
+            "1");
+
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              level + ".value = '0';" + level +
+                                  ".dispatchEvent(new Event('change'));"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return adblock::GetBlockingLevel(local_state) ==
+           adblock::BlockingLevel::kStandard;
+  }));
+
+  // A change elsewhere (the panel, the lists) shows.
+  adblock::SetBlockingLevel(*service, adblock::BlockingLevel::kStrictest);
+  EXPECT_EQ(WaitFor(level + ".value === '2' && " + level + ".value"), "2");
 }
 
 // Privacy: the cookies menu and Safe Browsing write their prefs, and Clear

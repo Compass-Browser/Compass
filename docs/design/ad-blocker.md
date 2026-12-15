@@ -188,6 +188,77 @@ look them up by (`##a[href*="..."]`), and only those. iOS applies them.
 Setting Ads to Allow as a profile's default turns blocking off for that
 profile.
 
+## Compass Shield
+
+Desktop (Discord "UI Refresh", idea 3): the ad blocker's own button in the
+sidebar's address pill, as Brave Shields.
+
+- **The button** (`browser/ui/views/adblock/compass_shield.cc`,
+  `CompassShieldButton`): a shield in the pill, left of Copy Link. It shows
+  on http(s) pages while `compass.adblock.enabled` is on. Beside it, what was
+  blocked on the page, when more than 0 ("99+" past 99). Not in a sidebar
+  under 170 DIP, as Copy Link: the address needs the room, and page info
+  still has the site's switch. Its tooltip says
+  "Compass Shield: N blocked". Where the user turned the blocker off for the
+  site, the shield is dimmed, has no count, and says "Compass Shield: off
+  for this site".
+- **The panel** (`CompassShieldView`), a bubble from the button in
+  Compass's bubble look (`bubble_look.h`):
+  - "Compass Shield" and the site's host.
+  - "Block ads and trackers on <host>": the site's switch, the same as page
+    info's "Ad blocker" row (`SetAdsAllowedOn()`, then a reload). Page info
+    keeps its row.
+  - "N blocked on this page", or "Off for this site".
+  - **Blocking level**, by the built-in lists it turns on through
+    `compass.adblock.disabled_lists` (`blocking_level.{h,cc}`, through
+    `AdBlockService::SetListEnabled()`, as the lists view's switches, so the
+    ruleset is built again):
+
+    | Level | EasyList | EasyPrivacy | Cookie List |
+    |---|---|---|---|
+    | Standard (ads) | on | off | off |
+    | Strict (ads and trackers) | on | on | off |
+    | Strictest (also cookie notices) | on | on | on |
+
+    The defaults (every list on) are Strictest. The user's own lists aren't
+    part of a level. Built-in lists that match no level (changed in
+    settings) show as Custom, which can't be picked here. A new level
+    applies to pages loaded after the ruleset is built again (about 2 s,
+    plus indexing). Each level's description lines up with its name
+    (indented by the radio's inset, circle and spacing, from the theme).
+    The same choice is a setting: Settings › Privacy › Ad blocker,
+    **Blocking level**, a menu between the switch and Filter lists
+    (`SettingsWindowHandler::GetBlockingLevel()`/`SetBlockingLevel()`; it
+    follows `FilterListsChanged()`, so a change in the panel or the lists
+    shows there). Custom is listed, disabled, only while it's the level.
+    Tests: `CompassShieldBrowserTest.LevelDescriptionsLineUp`,
+    `SettingsWindowBrowserTest.PrivacyBlockingLevel`.
+  - "Ad blocker settings": Settings › Privacy, at the Ad blocker group
+    (`privacy?focus=adblock`).
+- **The count** (`browser/adblock/blocked_counter.{h,cc}`,
+  `BlockedCounter`, a WebContentsUserData created with a tab's first
+  navigation in `MaybeAddPageActivationThrottle()`): for the primary page
+  (fenced frames in it included), the sum of each document's
+  `num_loads_disallowed`, plus the child frames whose navigation was
+  blocked (`OnChildFrameNavigationEvaluated()` with `DISALLOW`). It starts
+  at 0 on every primary page change.
+  - The renderer reports a document's statistics when it finishes loading
+    (`DidFinishLoad`). Loads blocked after that (a script's later requests,
+    infinite scroll) count only when another document of the page finishes
+    loading, if ever. A document's second report replaces its first.
+  - It counts requests, not resources: the renderer's filter counts each
+    load it refuses, so a script the preload scanner and then the parser
+    ask for counts twice.
+  - A page restored from the back/forward cache starts at 0.
+  - Element hiding isn't counted, nor what extensions block.
+  - Upstream's `SubresourceFilterObserver` has no statistics, so a patch
+    adds `OnDocumentLoadStatistics()` to it, which
+    `ContentSubresourceFilterThrottleManager::SetDocumentLoadStatistics()`
+    notifies through `SubresourceFilterObserverManager`
+    (`components-subresource_filter-content-browser-*.patch`). An observer,
+    not a hook into Compass, so the component's other users (its unit
+    tests) link without Compass.
+
 ## Not supported
 
 - Scriptlets, `$redirect`, `$removeparam`, `$csp`, regular expressions,

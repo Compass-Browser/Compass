@@ -166,6 +166,8 @@ class SettingsWindowHandler
                      AddFilterListCallback callback) override;
   void RemoveFilterList(const std::string& id) override;
   void UpdateFilterListsNow() override;
+  void GetBlockingLevel(GetBlockingLevelCallback callback) override;
+  void SetBlockingLevel(sidebar::mojom::BlockingLevel level) override;
   void GetPasswords(GetPasswordsCallback callback) override;
   void RevealPassword(int32_t id, RevealPasswordCallback callback) override;
   void CopyPassword(int32_t id, CopyPasswordCallback callback) override;

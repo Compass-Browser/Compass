@@ -11,6 +11,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/adblock/adblock_hooks.h"
 #include "compass/browser/adblock/adblock_prefs.h"
+#include "compass/browser/adblock/blocked_counter.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
@@ -117,6 +118,8 @@ void MaybeAddPageActivationThrottle(
           handle.GetWebContents())) {
     return;
   }
+  // Compass Shield's count, from the tab's first page on.
+  BlockedCounter::CreateForWebContents(handle.GetWebContents());
   registry.AddThrottle(std::make_unique<PageActivationThrottle>(registry));
 }
 

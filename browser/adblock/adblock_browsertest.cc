@@ -8,6 +8,7 @@
 #include "base/functional/bind.h"
 #include "base/run_loop.h"
 #include "base/strings/string_util.h"
+#include "base/test/run_until.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -17,6 +18,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/adblock/adblock_prefs.h"
 #include "compass/browser/adblock/adblock_service.h"
+#include "compass/browser/adblock/blocked_counter.h"
 #include "compass/browser/adblock/filter_lists.h"
 #include "compass/browser/adblock/page_activation_throttle.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -43,6 +45,7 @@ constexpr char kTestList[] =
     "! Title: Test list\n"
     "/adblock/ad.js\n"
     "/adblock/ad.json$xhr\n"
+    "/adblock/adframe.html\n"
     "##.ad-box\n"
     "a.test##.only-a\n"
     "c.test#@#.ad-box\n";
@@ -81,7 +84,8 @@ class AdBlockBrowserTest : public InProcessBrowserTest {
       const net::test_server::HttpRequest& request) {
     auto response = std::make_unique<net::test_server::BasicHttpResponse>();
     const std::string path(request.GetURL().path());
-    if (path == "/adblock/page.html" || path == "/adblock/frame.html") {
+    if (path == "/adblock/page.html" || path == "/adblock/frame.html" ||
+        path == "/adblock/adframe.html") {
       response->set_content_type("text/html");
       response->set_content(kPage);
     } else if (path == "/adblock/ad.js") {
@@ -220,6 +224,43 @@ IN_PROC_BROWSER_TEST_F(AdBlockBrowserTest, CrossSiteFrame) {
   EXPECT_EQ(Display(frame, "generic"), "none");
   // Site rules go by the frame's own site.
   EXPECT_EQ(Display(frame, "site"), "none");
+}
+
+// Compass Shield's count: the page's blocked loads, reported as each
+// document finishes loading, and its blocked frames; again from 0 on the
+// next page.
+IN_PROC_BROWSER_TEST_F(AdBlockBrowserTest, CountsWhatItBlocked) {
+  Load("a.test");
+  BlockedCounter* counter = BlockedCounter::FromWebContents(web_contents());
+  ASSERT_TRUE(counter);
+  // ad.js: each request the renderer's filter refuses counts, so the
+  // preload scanner's and the parser's are two.
+  ASSERT_TRUE(base::test::RunUntil([&] { return counter->count() > 0; }));
+  const int page = counter->count();
+
+  // A frame the list blocks (its navigation is canceled): one. A frame it
+  // lets load, whose document blocks its own ad.js: as the page.
+  ASSERT_TRUE(content::ExecJs(
+      web_contents(),
+      "for (const src of ['/adblock/adframe.html', '/adblock/frame.html']) {"
+      "  const f = document.createElement('iframe');"
+      "  f.src = src; document.body.appendChild(f); }"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return counter->count() == page + 1 + page; }))
+      << counter->count() << " after " << page;
+
+  // The next page starts again.
+  Load("b.test");
+  ASSERT_TRUE(base::test::RunUntil([&] { return counter->count() == page; }))
+      << counter->count();
+
+  // Off for the site: nothing blocked.
+  HostContentSettingsMap* settings =
+      HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+  SetAdsAllowedOn(settings, PageUrl("a.test"), true);
+  Load("a.test");
+  EXPECT_TRUE(Eval(web_contents(), "window.adRan"));
+  EXPECT_EQ(counter->count(), 0);
 }
 
 IN_PROC_BROWSER_TEST_F(AdBlockBrowserTest, NoAdsBlockedUi) {

@@ -6,7 +6,10 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n, i18nF} from '../i18n.js';
 
+import {BlockingLevel} from '../sidebar.mojom-webui.js';
+
 import type {CompassSettingsPrivacyPaneElement} from './privacy_pane.js';
+
 import {PREF_ADBLOCK, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_KEEP_HISTORY, PREF_SECURE_DNS} from './privacy_pane.js';
 
 export function getHtml(this: CompassSettingsPrivacyPaneElement) {
@@ -123,6 +126,24 @@ ${this.isView_('main') ? html`
           ?disabled="${this.isEnforced_(PREF_ADBLOCK)}"
           @change="${this.onSwitchChange_}">
     </label>
+    <div class="row control-row" data-row="blockingLevel">
+      <span class="tile" data-color="orange">
+        <compass-settings-icon name="eyeoff"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">${i18n('privacyPaneBlockingLevel')}</span>
+        <span class="row-detail">${this.getBlockingLevelDetail_()}</span>
+      </span>
+      <select class="popup" aria-label="${i18n('privacyPaneBlockingLevel')}"
+          @change="${this.onBlockingLevelChange_}">
+        ${this.getBlockingLevels_().map(level => html`
+          <option value="${level.value}"
+              ?selected="${level.value === this.blockingLevel_}"
+              ?disabled="${level.value === BlockingLevel.kCustom}">
+            ${level.label}
+          </option>`)}
+      </select>
+    </div>
     <button class="row" data-row="filterLists" data-view="adblock"
         @click="${this.onViewClick_}">
       <span class="tile" data-color="gray">

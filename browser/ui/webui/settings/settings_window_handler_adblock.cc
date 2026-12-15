@@ -9,7 +9,9 @@
 #include <utility>
 #include <vector>
 
+#include "chrome/browser/browser_process.h"
 #include "compass/browser/adblock/adblock_service.h"
+#include "compass/browser/adblock/blocking_level.h"
 #include "compass/browser/ui/webui/settings/settings_window_handler.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -62,6 +64,50 @@ void SettingsWindowHandler::RemoveFilterList(const std::string& id) {
 void SettingsWindowHandler::UpdateFilterListsNow() {
   if (adblock::AdBlockService* service = adblock::AdBlockService::Get()) {
     service->UpdateNow();
+  }
+}
+
+void SettingsWindowHandler::GetBlockingLevel(
+    GetBlockingLevelCallback callback) {
+  using Level = adblock::BlockingLevel;
+  using Mojo = sidebar::mojom::BlockingLevel;
+  Mojo level = Mojo::kCustom;
+  switch (adblock::GetBlockingLevel(g_browser_process->local_state())) {
+    case Level::kStandard:
+      level = Mojo::kStandard;
+      break;
+    case Level::kStrict:
+      level = Mojo::kStrict;
+      break;
+    case Level::kStrictest:
+      level = Mojo::kStrictest;
+      break;
+    case Level::kCustom:
+      break;
+  }
+  std::move(callback).Run(level);
+}
+
+void SettingsWindowHandler::SetBlockingLevel(
+    sidebar::mojom::BlockingLevel level) {
+  adblock::AdBlockService* service = adblock::AdBlockService::Get();
+  if (!service) {
+    return;
+  }
+  using Level = adblock::BlockingLevel;
+  using Mojo = sidebar::mojom::BlockingLevel;
+  switch (level) {
+    case Mojo::kStandard:
+      adblock::SetBlockingLevel(*service, Level::kStandard);
+      break;
+    case Mojo::kStrict:
+      adblock::SetBlockingLevel(*service, Level::kStrict);
+      break;
+    case Mojo::kStrictest:
+      adblock::SetBlockingLevel(*service, Level::kStrictest);
+      break;
+    case Mojo::kCustom:
+      break;
   }
 }
 
