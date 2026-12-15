@@ -104,6 +104,12 @@ export class CompassSidebarNodeElement extends CrLitElement {
   }
 
   // The plugin's icon, painted in the text color.
+  // A folder's color (#35), or none.
+  protected folderIconStyle_(): string {
+    const color = this.node?.color;
+    return color ? `color: ${color}` : '';
+  }
+
   protected liveIconStyle_(): string {
     const url = this.node?.liveFolder?.iconUrl;
     return url ? `--live-icon: url("${url}")` : '';

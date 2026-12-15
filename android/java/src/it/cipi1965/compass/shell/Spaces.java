@@ -1172,6 +1172,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     }
 
     @Override
+    public void onSetFolderColor(String folderId, int color) {
+        mBridge.setFolderColor(folderId, color);
+    }
+
+    @Override
     public void onSuggestName(String folderId) {
         if (mClaude != null) mClaude.suggestName(folderId);
     }

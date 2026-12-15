@@ -190,6 +190,14 @@ public class SpacesBridge {
         SpacesBridgeJni.get().undoFolderName(mNativeSpacesBridge, folderId);
     }
 
+    /**
+     * Colors a folder (#35, docs/design/sidebar.md, "Folder colors"): a palette index, 2 blue to 8
+     * green, or 0 for none.
+     */
+    public void setFolderColor(String folderId, int color) {
+        SpacesBridgeJni.get().setFolderColor(mNativeSpacesBridge, folderId, color);
+    }
+
     /** The tab showing a node, or -1. */
     public int tabFor(String nodeId) {
         return SpacesBridgeJni.get().tabFor(mNativeSpacesBridge, nodeId);
@@ -412,6 +420,9 @@ public class SpacesBridge {
                 @JniType("std::u16string") String name);
 
         void undoFolderName(long nativeSpacesBridge, @JniType("std::string") String folderId);
+
+        void setFolderColor(
+                long nativeSpacesBridge, @JniType("std::string") String folderId, int color);
 
         int tabFor(long nativeSpacesBridge, @JniType("std::string") String nodeId);
 

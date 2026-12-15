@@ -105,6 +105,16 @@ public enum SpaceColor: Int32, Sendable, CaseIterable {
     }
   }
 
+  /// The colors a folder can have (#35): the palette without grey.
+  public static let folderColors: [SpaceColor] = allCases.filter { $0 != .grey }
+
+  /// A folder's color by its palette index (CompassNode.color, the
+  /// desktop's IsFolderColor()): nil for none (0), grey and unknown ones.
+  public init?(folderIndex: Int32) {
+    guard let color = SpaceColor(rawValue: folderIndex), color != .grey else { return nil }
+    self = color
+  }
+
   /// The palette color that is exactly `rgb`, if any.
   public init?(exactly rgb: RGB) {
     guard let match = Self.allCases.first(where: { $0.rgb == rgb }) else { return nil }

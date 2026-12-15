@@ -110,6 +110,9 @@ class SpacesBridge : public SpacesAndroid::Observer {
                     const std::u16string& name);
   // Undo Name: a folder Claude named gets its name from before back.
   void UndoFolderName(JNIEnv* env, const std::string& folder_id);
+  // Colors a folder (#35, docs/design/sidebar.md, "Folder colors"): |color|
+  // is a palette index (kFolderColor*); 0 or an unknown one is none.
+  void SetFolderColor(JNIEnv* env, const std::string& folder_id, int32_t color);
   int32_t TabFor(JNIEnv* env, const std::string& node_id);
   // |opener_tab_id|: the page a link opened in the background came from, or
   // -1 (SpacesAndroid::TabOpened(), link folders).

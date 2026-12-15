@@ -563,6 +563,17 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
     set {_uniqueStorage()._splitShares = newValue}
   }
 
+  /// FOLDERs: the folder's color, a palette index as CompassSpace.color
+  /// (2 blue to 8 green); absent (or 1, or unknown) for none.
+  public var color: Int32 {
+    get {_storage._color ?? 0}
+    set {_uniqueStorage()._color = newValue}
+  }
+  /// Returns true if `color` has been explicitly set.
+  public var hasColor: Bool {_storage._color != nil}
+  /// Clears the value of `color`. Subsequent reads from it will return its default value.
+  public mutating func clearColor() {_uniqueStorage()._color = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2194,7 +2205,7 @@ nonisolated extension SyncPb_CompassColor: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassNode"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0\u{3}split_layout\0\u{3}split_shares\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0\u{3}split_layout\0\u{3}split_shares\0\u{1}color\0")
 
   fileprivate class _StorageClass {
     var _uuid: String? = nil
@@ -2216,6 +2227,7 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
     var _tabTree: Bool? = nil
     var _splitLayout: Int32? = nil
     var _splitShares: [Float] = []
+    var _color: Int32? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2245,6 +2257,7 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       _tabTree = source._tabTree
       _splitLayout = source._splitLayout
       _splitShares = source._splitShares
+      _color = source._color
     }
   }
 
@@ -2282,6 +2295,7 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         case 17: try { try decoder.decodeSingularBoolField(value: &_storage._tabTree) }()
         case 18: try { try decoder.decodeSingularInt32Field(value: &_storage._splitLayout) }()
         case 19: try { try decoder.decodeRepeatedFloatField(value: &_storage._splitShares) }()
+        case 20: try { try decoder.decodeSingularInt32Field(value: &_storage._color) }()
         default: break
         }
       }
@@ -2351,6 +2365,9 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       if !_storage._splitShares.isEmpty {
         try visitor.visitRepeatedFloatField(value: _storage._splitShares, fieldNumber: 19)
       }
+      try { if let v = _storage._color {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 20)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2379,6 +2396,7 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._tabTree != rhs_storage._tabTree {return false}
         if _storage._splitLayout != rhs_storage._splitLayout {return false}
         if _storage._splitShares != rhs_storage._splitShares {return false}
+        if _storage._color != rhs_storage._color {return false}
         return true
       }
       if !storagesAreEqual {return false}

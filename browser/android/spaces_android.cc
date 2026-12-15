@@ -293,6 +293,11 @@ base::ListValue SpacesAndroid::SnapshotSection(const SidebarNode& root) const {
       case SidebarNode::Type::kFolder:
         dict.Set("type", "folder");
         dict.Set("collapsed", node.collapsed());
+        // Its color (#35, docs/design/sidebar.md, "Folder colors"): a
+        // palette index (kFolderColor*); none is left out.
+        if (IsFolderColor(node.color())) {
+          dict.Set("color", node.color());
+        }
         // A tab tree (docs/design/sidebar.md, "Tree-style tabs"): drawn as
         // its first entry, with the rest under it.
         if (node.tab_tree()) {

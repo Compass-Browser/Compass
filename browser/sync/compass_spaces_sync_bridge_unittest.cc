@@ -712,6 +712,29 @@ TEST_F(CompassSpacesSyncBridgeTest, RenamesMovesAndCollapseFlowBothWays) {
   EXPECT_EQ(a->Push(), 0u);
 }
 
+// A folder's color (#35) syncs both ways, and back to none.
+TEST_F(CompassSpacesSyncBridgeTest, FolderColorsSync) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  SpaceModel& space_a = a->space(0);
+  space_a.SetFolderColor(FindByTitle(*space_a.pinned_root(), u"Work"), 6);
+  EXPECT_EQ(a->Push(), 1u);
+  b->Pull();
+  SidebarNode* work_b = FindByTitle(*b->space(0).pinned_root(), u"Work");
+  EXPECT_EQ(work_b->color(), 6);
+  EXPECT_EQ(b->Push(), 0u);
+
+  b->space(0).SetFolderColor(work_b, kFolderColorNone);
+  EXPECT_EQ(b->Push(), 1u);
+  a->Pull();
+  EXPECT_EQ(FindByTitle(*space_a.pinned_root(), u"Work")->color(),
+            kFolderColorNone);
+}
+
 TEST_F(CompassSpacesSyncBridgeTest, SpacesSyncWithTheirOrder) {
   std::unique_ptr<Device> a = MakeDevice();
   Populate(*a);

@@ -247,6 +247,16 @@ void FillNodeContent(const SidebarNode& node, sync_pb::CompassNode& proto) {
                      tab && node.saved_url().is_valid()
                          ? base::UTF16ToUTF8(node.saved_title())
                          : std::string());
+  // A folder's color (#35); absent for none.
+  const int color =
+      node.type() == Type::kFolder ? node.color() : kFolderColorNone;
+  if (proto.color() != color) {
+    if (IsFolderColor(color)) {
+      proto.set_color(color);
+    } else {
+      proto.clear_color();
+    }
+  }
   const bool collapsed = node.type() == Type::kFolder && node.collapsed();
   if (proto.collapsed() != collapsed) {
     if (collapsed) {
@@ -2953,10 +2963,12 @@ SidebarNode* CompassSpacesSyncBridge::CopyNode(SpaceModel& model,
         copy = model.AddLiveFolder(parent, index, node.title(),
                                    *node.live_source());
         model.SetCollapsed(copy, node.collapsed());
+        model.SetFolderColor(copy, node.color());
         break;
       }
       copy = model.AddFolder(parent, index, node.title());
       model.SetCollapsed(copy, node.collapsed());
+      model.SetFolderColor(copy, node.color());
       model.SetNameSource(copy, node.name_source());
       model.SetNameBeforeClaude(copy, node.name_before_claude());
       for (const auto& child : node.children()) {
@@ -3529,6 +3541,7 @@ void ApplyNodeContent(SpaceModel& model,
       model.SetTitle(node, title);
     }
     model.SetCollapsed(node, remote.collapsed());
+    model.SetFolderColor(node, remote.color());
     model.SetTabTree(node, remote.tab_tree() && !node->is_live_folder());
     // Whose name it is: a name the user gave on another device stops
     // Claude here too.

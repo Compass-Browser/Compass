@@ -68,6 +68,11 @@ class SidebarState {
         @JvmField val layout: Int = 0,
         @JvmField val shownLayout: Int = 0,
         @JvmField val fractions: List<Double> = emptyList(),
+        /**
+         * A folder's color (#35, docs/design/sidebar.md, "Folder colors"): a palette index as
+         * CompassSpace.color numbers them, FOLDER_COLORS (2 blue to 8 green), or 0 for none.
+         */
+        @JvmField val color: Int = 0,
     ) {
         val isFolder: Boolean
             get() = type == "folder"
@@ -79,6 +84,11 @@ class SidebarState {
         /** A pinned tab or favorite that's on another page than its pinned URL. */
         val isAwayFromSavedUrl: Boolean
             get() = type == "tab" && savedUrl.isNotEmpty() && url != savedUrl
+
+        companion object {
+            /** A folder's colors (sidebar_node.h, kFolderColor*): SpaceTheme.PALETTE[color - 1]. */
+            val FOLDER_COLORS = 2..8
+        }
     }
 
     /** An archived Today entry: a tab, or a split's panes (title: theirs, joined). */
@@ -256,6 +266,7 @@ class SidebarState {
                 it.optJSONArray("fractions").let { list ->
                     if (list == null) emptyList() else (0 until list.length()).map { i -> list.optDouble(i) }
                 },
+                it.optInt("color").takeIf { color -> color in Node.FOLDER_COLORS } ?: 0,
             )
         }
 

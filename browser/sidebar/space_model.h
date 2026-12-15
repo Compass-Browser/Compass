@@ -83,6 +83,29 @@ inline constexpr SpaceColor SpaceColor::kYellow =
     SpaceColor::FromRGB(234, 179, 8);
 inline constexpr SpaceColor SpaceColor::kGreen = SpaceColor::FromRGB(34, 197, 94);
 
+// A folder's color (SidebarNode::color(), a palette index) as the palette's
+// color; grey for none.
+constexpr SpaceColor FolderColorToSpaceColor(int color) {
+  switch (color) {
+    case 2:
+      return SpaceColor::kBlue;
+    case 3:
+      return SpaceColor::kPurple;
+    case 4:
+      return SpaceColor::kPink;
+    case 5:
+      return SpaceColor::kRed;
+    case 6:
+      return SpaceColor::kOrange;
+    case 7:
+      return SpaceColor::kYellow;
+    case 8:
+      return SpaceColor::kGreen;
+    default:
+      return SpaceColor::kGrey;
+  }
+}
+
 // A space's color and its gradient colors, at most this many in all.
 inline constexpr size_t kMaxSpaceGradientColors = 3;
 
@@ -550,6 +573,9 @@ class SpaceModel {
   void SetLastActive(SidebarNode* tab, base::Time time);
   // Observers see OnNodeChanged().
   void SetCollapsed(SidebarNode* folder, bool collapsed);
+  // Observers see OnNodeChanged(). |color| is kFolderColorNone or
+  // IsFolderColor(); others are taken as none.
+  void SetFolderColor(SidebarNode* folder, int color);
   // Observers see OnNodeChanged(). Doesn't touch a live tab: LiveTabRegistry
   // and SpaceService keep the two in step.
   void SetMuted(SidebarNode* tab, bool muted);

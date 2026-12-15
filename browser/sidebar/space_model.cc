@@ -941,6 +941,20 @@ void SpaceModel::SetCollapsed(SidebarNode* folder, bool collapsed) {
   }
 }
 
+void SpaceModel::SetFolderColor(SidebarNode* folder, int color) {
+  CHECK_EQ(folder->type(), Type::kFolder);
+  if (!IsFolderColor(color)) {
+    color = kFolderColorNone;
+  }
+  if (folder->color_ == color) {
+    return;
+  }
+  folder->color_ = color;
+  for (auto& observer : observers_) {
+    observer.OnNodeChanged(*folder);
+  }
+}
+
 void SpaceModel::SetMuted(SidebarNode* tab, bool muted) {
   CHECK_EQ(tab->type(), Type::kTab);
   if (tab->muted_ == muted) {

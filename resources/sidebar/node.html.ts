@@ -151,7 +151,8 @@ ${this.isFolder_() ? html`
           ?refreshing="${this.liveState_().refreshing}"
           style="${this.liveIconStyle_()}"></span>` : html`
       <svg class="folder-icon" viewBox="0 0 16 16" aria-hidden="true"
-          ?open="${!this.isCollapsed_()}">
+          ?open="${!this.isCollapsed_()}" ?colored="${!!this.node!.color}"
+          style="${this.folderIconStyle_()}">
         <path class="back"
             d="M1.5 12.5V4a1 1 0 0 1 1-1h3.4l1.5 1.5h5.6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-10.5a1 1 0 0 1-1-1z">
         </path>

@@ -658,6 +658,14 @@ public final class SpaceStore {
     record { $0.putNodes.insert(node.id) }
   }
 
+  /// Gives a folder a color, or none (nil; grey counts as none).
+  public func setFolderColor(_ node: SidebarNode, _ color: SpaceColor?) {
+    let color = color == .grey ? nil : color
+    guard node.isFolder, node.color != color else { return }
+    node.color = color
+    record { $0.putNodes.insert(node.id) }
+  }
+
   /// A navigation or title change in a tab.
   public func update(_ node: SidebarNode, url: String? = nil, title: String? = nil) {
     var changed = false
@@ -1077,6 +1085,13 @@ public final class SpaceStore {
   public func rawSetTabTree(_ folder: SidebarNode, _ tabTree: Bool) {
     guard folder.isFolder, !folder.isLiveFolder || !tabTree else { return }
     if folder.tabTree != tabTree { folder.tabTree = tabTree }
+  }
+
+  /// Sets a folder's color, as loaded or received (sync); grey is none.
+  public func rawSetFolderColor(_ folder: SidebarNode, _ color: SpaceColor?) {
+    let color = color == .grey ? nil : color
+    guard folder.isFolder, folder.color != color else { return }
+    folder.color = color
   }
 
   public func rawDetach(_ node: SidebarNode) { node.parent?.remove(node) }

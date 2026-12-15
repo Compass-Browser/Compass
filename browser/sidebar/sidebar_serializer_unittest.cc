@@ -89,6 +89,29 @@ TEST(SidebarSerializerTest, RoundTripsFolderCollapseState) {
   EXPECT_FALSE(restored.pinned_root()->children()[1]->collapsed());
 }
 
+// Folder colors (#35): kept, none not written, an unknown index dropped.
+TEST(SidebarSerializerTest, RoundTripsFolderColors) {
+  SpaceModel model;
+  SidebarNode* work = model.AddFolder(model.pinned_root(), 0, u"Work");
+  model.AddFolder(model.pinned_root(), 1, u"Play");
+  model.SetFolderColor(work, 5);
+
+  base::DictValue saved = SerializeSpace(model);
+  SpaceModel restored;
+  DeserializeSpace(saved, restored);
+  EXPECT_EQ(restored.pinned_root()->children()[0]->color(), 5);
+  EXPECT_EQ(restored.pinned_root()->children()[1]->color(), kFolderColorNone);
+
+  // A color this version doesn't know is none.
+  base::DictValue* work_dict =
+      saved.FindList("pinned")->front().GetIfDict();
+  ASSERT_TRUE(work_dict);
+  work_dict->Set("color", 42);
+  SpaceModel unknown;
+  DeserializeSpace(saved, unknown);
+  EXPECT_EQ(unknown.pinned_root()->children()[0]->color(), kFolderColorNone);
+}
+
 TEST(SidebarSerializerTest, RoundTripsCustomTitles) {
   SpaceModel model;
   SidebarNode* pinned = model.pinned_root();

@@ -344,6 +344,8 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
       n.clearSavedTitle()
     }
     if node.isFolder, node.collapsed { n.collapsed = true } else { n.clearCollapsed() }
+    // A folder's color (#35), as a palette index; absent for none.
+    if node.isFolder, let color = node.color { n.color = color.rawValue } else { n.clearColor() }
     // A tab tree (docs/design/sidebar.md, "Tree-style tabs").
     if node.isFolder, node.tabTree { n.tabTree = true } else { n.clearTabTree() }
     // A split's layout and pane sizes (docs/design/sidebar.md, "Split
@@ -806,6 +808,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         // Claude here too.
         if node.isFolder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
         if node.isFolder { store.rawSetTabTree(node, n.tabTree && !node.isLiveFolder) }
+        if node.isFolder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
         if node.isSplit {
           store.rawSetSplitLayout(
             node, SplitLayout(rawValue: Int(n.splitLayout)) ?? .sideBySide, shares: n.splitShares.map(Double.init))
@@ -837,6 +840,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         if kind == .folder, section == .pinned, let live = Self.liveSource(n) { store.rawSetLiveSource(node, live) }
         if kind == .folder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
         if kind == .folder, n.tabTree, node.liveSource == nil { store.rawSetTabTree(node, true) }
+        if kind == .folder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
         if kind == .split {
           store.rawSetSplitLayout(
             node, SplitLayout(rawValue: Int(n.splitLayout)) ?? .sideBySide, shares: n.splitShares.map(Double.init))

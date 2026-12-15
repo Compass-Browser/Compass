@@ -397,6 +397,23 @@ void SpacesBridge::UndoFolderName(JNIEnv* env, const std::string& folder_id) {
   }
 }
 
+void SpacesBridge::SetFolderColor(JNIEnv* env,
+                                  const std::string& folder_id,
+                                  int32_t color) {
+  SidebarNode* node =
+      spaces_->FindNode(base::Uuid::ParseLowercase(folder_id));
+  if (!node || node->type() != SidebarNode::Type::kFolder) {
+    return;
+  }
+  SpaceList& list = spaces_->list();
+  SpaceModel* space = list.favorites().Contains(node) ? &list.favorites()
+                                                       : list.FindSpaceOf(node);
+  if (space) {
+    space->SetFolderColor(node,
+                          IsFolderColor(color) ? color : kFolderColorNone);
+  }
+}
+
 int32_t SpacesBridge::TabFor(JNIEnv* env, const std::string& node_id) {
   return spaces_->TabFor(base::Uuid::ParseLowercase(node_id));
 }

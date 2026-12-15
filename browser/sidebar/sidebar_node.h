@@ -45,6 +45,15 @@ struct LiveSource {
   std::string plugin_sha256;
 };
 
+// A folder's colors, the space palette's (SpaceColor) without grey, numbered
+// as CompassSpace.color in compass_spaces_specifics.proto.
+inline constexpr int kFolderColorNone = 0;
+inline constexpr int kFolderColorFirst = 2;  // blue
+inline constexpr int kFolderColorLast = 8;   // green
+constexpr bool IsFolderColor(int color) {
+  return color >= kFolderColorFirst && color <= kFolderColorLast;
+}
+
 // One node in a space's sidebar tree. Nodes are created and changed only
 // through SpaceModel, which enforces the tree's invariants.
 class SidebarNode {
@@ -136,6 +145,10 @@ class SidebarNode {
   // Whether a folder shows only its own row. Shared by every window, and
   // saved. False for other nodes.
   bool collapsed() const { return collapsed_; }
+  // A folder's color (#35, docs/design/sidebar.md, "Folder colors"): a
+  // palette index as CompassSpace.color numbers them, 2 blue to 8 green
+  // (kFolderColor*), or 0 for none. Saved and synced. 0 for other nodes.
+  int color() const { return color_; }
   // Whether a folder is a tab tree (docs/design/sidebar.md, "Tree-style
   // tabs"): drawn as its first entry, a tab or a split, with the rest of its
   // entries (the tabs opened from it) under that one, and no row of its own.
@@ -196,6 +209,7 @@ class SidebarNode {
   std::u16string saved_title_;
   base::Time last_active_;
   bool collapsed_ = false;
+  int color_ = 0;
   bool tab_tree_ = false;
   SplitLayout split_layout_ = SplitLayout::kSideBySide;
   std::vector<double> split_shares_;

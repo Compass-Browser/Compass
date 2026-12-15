@@ -109,6 +109,9 @@ public final class SidebarNode: Identifiable {
   public internal(set) var archivedAt: Date?
   /// Folders: whether only the folder's own row shows.
   public internal(set) var collapsed: Bool
+  /// Folders: the folder's color (#35, "Colored folders"), never grey; nil
+  /// for none, and for other nodes. Saved and synced (CompassNode.color).
+  public internal(set) var color: SpaceColor?
   /// Folders: whether it's a tab tree (docs/design/sidebar.md, "Tree-style
   /// tabs"; the desktop's SidebarNode::tab_tree()): drawn as its first
   /// entry, a tab or a split (its head), with the rest of its entries, the

@@ -521,6 +521,7 @@ public final class RoomSync {
         if node.isFolder, let source = CompassSpacesBridge.nameSource(proto: n.nameSource) {
           store.rawSetNameSource(node, source)
         }
+        if node.isFolder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
         if node.isFolder {
           let live = CompassSpacesBridge.liveSource(n)
           if live != node.liveSource, live != nil || node.isLiveFolder {
@@ -535,6 +536,7 @@ public final class RoomSync {
         let parent = id == rootUUID ? placementParent() : (scopeRoot ?? placementParent())
         guard let parent else { continue }
         if kind == .folder, let live = CompassSpacesBridge.liveSource(n) { store.rawSetLiveSource(node, live) }
+        if kind == .folder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
         if kind == .folder, let source = CompassSpacesBridge.nameSource(proto: n.nameSource) {
           store.rawSetNameSource(node, source)
         }

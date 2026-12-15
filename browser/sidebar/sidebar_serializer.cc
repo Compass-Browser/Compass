@@ -58,6 +58,9 @@ constexpr char kUrlKey[] = "url";
 constexpr char kChildrenKey[] = "children";
 constexpr char kLastActiveKey[] = "last_active";
 constexpr char kCollapsedKey[] = "collapsed";
+// Folders: present only with a color, its palette index
+// (SidebarNode::color()).
+constexpr char kFolderColorKey[] = "color";
 // Present (true) only for a tab tree (SidebarNode::tab_tree()).
 constexpr char kTabTreeKey[] = "tab_tree";
 // Splits: present only when not side by side (SidebarNode::split_layout()).
@@ -211,6 +214,9 @@ std::optional<base::DictValue> SerializeNode(const SidebarNode& node,
       dict.Set(kTypeKey, kFolder);
       if (node.collapsed()) {
         dict.Set(kCollapsedKey, true);
+      }
+      if (IsFolderColor(node.color())) {
+        dict.Set(kFolderColorKey, node.color());
       }
       if (node.tab_tree()) {
         dict.Set(kTabTreeKey, true);
@@ -406,6 +412,8 @@ bool DeserializeNode(const base::DictValue& dict,
       }
     }
     model.SetCollapsed(folder, dict.FindBool(kCollapsedKey).value_or(false));
+    model.SetFolderColor(folder,
+                         dict.FindInt(kFolderColorKey).value_or(kFolderColorNone));
     if (const std::string* source = dict.FindString(kNameSourceKey)) {
       if (*source == kNameSourceOpener) {
         model.SetNameSource(folder, SidebarNode::NameSource::kOpener);

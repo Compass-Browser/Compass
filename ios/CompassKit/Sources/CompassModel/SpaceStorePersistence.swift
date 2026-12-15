@@ -21,6 +21,9 @@ struct SidebarSnapshot: Codable {
     var lastActive: Date?
     var archivedAt: Date?
     var collapsed: Bool
+    /// Folders: the color's palette index (the desktop's "color"); absent
+    /// for none.
+    var color: Int32?
     /// True for a tab tree (the desktop's "tab_tree"); absent otherwise.
     var tabTree: Bool?
     /// Splits: "stacked" or "grid" (the desktop's "layout"); absent for
@@ -116,6 +119,7 @@ extension SpaceStore {
         id: n.id, kind: kind, title: n.title, customTitle: n.customTitle, url: n.url,
         savedURL: n.savedURL.isEmpty ? nil : n.savedURL, savedTitle: n.savedURL.isEmpty ? nil : n.savedTitle,
         lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
+        color: n.isFolder ? n.color?.rawValue : nil,
         tabTree: n.isFolder && n.tabTree ? true : nil,
         splitLayout: n.isSplit ? Self.savedSplitLayout(n.splitLayout) : nil,
         splitShares: n.isSplit && !n.splitShares.isEmpty ? n.splitShares : nil, position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
@@ -169,6 +173,7 @@ extension SpaceStore {
         archivedAt: n.archivedAt, collapsed: n.collapsed, position: UniquePosition(compressed: [UInt8](n.position)),
         savedURL: n.savedURL ?? "", savedTitle: n.savedTitle ?? "")
       node.unknownFields = n.unknownFields
+      if kind == .folder, let index = n.color { rawSetFolderColor(node, SpaceColor(folderIndex: index)) }
       if let live = n.live, kind == .folder, !live.plugin.isEmpty {
         node.liveSource = LiveSource(
           pluginID: live.plugin, configJSON: live.config, pluginURL: live.source ?? "", pluginSHA256: live.sha256 ?? "")

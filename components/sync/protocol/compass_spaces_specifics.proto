@@ -158,6 +158,9 @@ message CompassNode {
   // per pane, adding up to 100. GRID: the first column's width and the
   // first row's height. Empty, or not one per pane: equal sizes.
   repeated float split_shares = 19;
+  // FOLDERs: the folder's color, a palette index as CompassSpace.color
+  // (2 blue to 8 green); absent (or 1, or unknown) for none.
+  optional int32 color = 20;
 }
 
 // Where a live folder's entries come from (compass::LiveSource).

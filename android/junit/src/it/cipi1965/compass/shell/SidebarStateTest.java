@@ -230,6 +230,28 @@ public class SidebarStateTest {
         assertNull(state.findNode("nope"));
     }
 
+    @Test
+    public void readsFolderColors() {
+        // Today: a blue folder, one with no color, and one with a color off the palette.
+        SidebarState state = new SidebarState();
+        state.update(
+                "{\"loaded\": true, \"active\": \"s1\", \"favorites\": [], \"pinned\": [],"
+                        + " \"today\": ["
+                        + "  {\"id\": \"blue\", \"type\": \"folder\", \"title\": \"B\","
+                        + "   \"url\": \"\", \"collapsed\": false, \"color\": 2, \"tab\": -1,"
+                        + "   \"children\": []},"
+                        + "  {\"id\": \"plain\", \"type\": \"folder\", \"title\": \"P\","
+                        + "   \"url\": \"\", \"collapsed\": false, \"tab\": -1, \"children\": []},"
+                        + "  {\"id\": \"odd\", \"type\": \"folder\", \"title\": \"O\","
+                        + "   \"url\": \"\", \"collapsed\": false, \"color\": 9, \"tab\": -1,"
+                        + "   \"children\": []}]}",
+                -1);
+        assertEquals(2, state.findNode("blue").color);
+        assertEquals(0, state.findNode("plain").color);
+        // An unknown color is none.
+        assertEquals(0, state.findNode("odd").color);
+    }
+
     // Today: a tab tree "t" headed by "h", with "k" under it, then "e".
     private static SidebarState treeState(boolean collapsed) {
         SidebarState state = new SidebarState();
