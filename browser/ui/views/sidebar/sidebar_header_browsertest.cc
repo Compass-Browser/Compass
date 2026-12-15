@@ -43,6 +43,16 @@
 #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/views/location_bar/location_icon_view.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/views/controls/rich_hover_button.h"
+#include "chrome/browser/ui/views/extensions/extensions_menu_view.h"
+#include "chrome/browser/ui/views/controls/hover_button.h"
+#include "chrome/browser/ui/views/extensions/extensions_menu_item_view.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
+#include "ui/compositor/layer.h"
+#include "ui/views/controls/scroll_view.h"
+#include "ui/views/controls/separator.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_view_base.h"
 #include "chrome/browser/ui/views/page_info/page_info_view_factory.h"
 #include "chrome/browser/ui/views/profiles/avatar_toolbar_button.h"
@@ -700,6 +710,30 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbar) {
     return page_info->height() >= page_info->GetPreferredSize().height();
   })) << page_info->height() << " < "
       << page_info->GetPreferredSize().height();
+  // Its rows have the same padding on every side, and a card of one row
+  // (the connection, Site settings) is that row, so its hover fills it.
+  int rows = 0;
+  std::vector<views::View*> pending = {page_info};
+  while (!pending.empty()) {
+    views::View* view = pending.back();
+    pending.pop_back();
+    for (views::View* child : view->children()) {
+      pending.push_back(child);
+    }
+    if (!views::IsViewClass<RichHoverButton>(view) || !view->GetVisible()) {
+      continue;
+    }
+    ++rows;
+    const gfx::Insets insets = view->GetInsets();
+    EXPECT_EQ(insets.top(), insets.left()) << insets.ToString();
+    EXPECT_EQ(insets.top(), insets.bottom()) << insets.ToString();
+    EXPECT_EQ(insets.left(), insets.right()) << insets.ToString();
+    if (view->parent()->GetBackground() &&
+        view->parent()->children().size() == 1) {
+      EXPECT_EQ(view->bounds(), view->parent()->GetLocalBounds());
+    }
+  }
+  EXPECT_GE(rows, 2);
   page_info->GetWidget()->CloseNow();
 
   // Ctrl+L, and a press on the address field, open the command bar over the
@@ -1560,8 +1594,8 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
   }));
 }
 
-// A pinned extension has a row under the pill and leaves site info; unpinned,
-// it goes back (Discord "UI Refresh", idea 1).
+// A pinned extension has a row under the pill too, and stays in site info;
+// unpinned, the row goes (Discord "UI Refresh", idea 1).
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
                        PinnedExtensionsHaveARow) {
   const extensions::Extension* extension = LoadPopupExtension();
@@ -1600,7 +1634,17 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
   }));
   EXPECT_GE(extensions_view->GetBoundsInScreen().y(),
             header()->pill_for_testing()->GetBoundsInScreen().bottom());
-  EXPECT_FALSE(lists_it());
+  // Site info still lists it, with the extensions menu.
+  EXPECT_TRUE(lists_it());
+  // Only the pinned extension: the extensions menu stays in site info, and
+  // the row has no outline.
+  auto* extensions =
+      views::AsViewClass<ExtensionsToolbarDesktop>(extensions_view);
+  ASSERT_TRUE(extensions);
+  ASSERT_TRUE(extensions->GetExtensionsButton());
+  EXPECT_FALSE(extensions->GetExtensionsButton()->GetVisible());
+  EXPECT_EQ(SK_ColorTRANSPARENT, extensions->GetColorProvider()->GetColor(
+                                     kColorToolbarIconContainerBorder));
 
   model->SetActionVisibility(extension->id(), false);
   ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
@@ -1645,6 +1689,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
                        ExtensionsMenuTileOpensTheMenu) {
+  ASSERT_TRUE(LoadPopupExtension());
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
@@ -1675,6 +1720,85 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     }
     return false;
   }));
+  // In page info's look: its parts are cards, with no separator between.
+  ASSERT_TRUE(ExtensionsMenuView::IsShowing());
+  views::View* menu = ExtensionsMenuView::GetExtensionsMenuViewForTesting();
+  ASSERT_TRUE(menu);
+  int cards = 0;
+  for (views::View* child : menu->children()) {
+    if (views::IsViewClass<views::Separator>(child)) {
+      EXPECT_FALSE(child->GetVisible());
+    } else if (child->GetVisible()) {
+      EXPECT_TRUE(child->GetBackground());
+      EXPECT_TRUE(child->layer());
+      ++cards;
+    }
+  }
+  EXPECT_EQ(cards, 2);
+  // The list's scroller is opaque, in the card's color as it shows over the
+  // bubble, and has no side margin, so a row's hover spans the card.
+  views::ScrollView* list = nullptr;
+  for (views::View* child : menu->children()) {
+    list = list ? list : views::AsViewClass<views::ScrollView>(child);
+  }
+  ASSERT_TRUE(list);
+  std::optional<ui::ColorVariant> color = list->GetBackgroundColor();
+  ASSERT_TRUE(color);
+  EXPECT_EQ(SkColorGetA(color->ResolveToSkColor(list->GetColorProvider())),
+            0xFFu);
+  EXPECT_EQ(list->contents()->GetInsets().left(), 0);
+  EXPECT_EQ(list->contents()->GetInsets().right(), 0);
+  // A row's icon lines up with the headings' text, 14 in; its buttons'
+  // hovers are rounded, inside the card.
+  const gfx::Rect card = list->GetBoundsInScreen();
+  views::View* row = nullptr;
+  std::vector<views::View*> pending = {list};
+  while (!pending.empty() && !row) {
+    views::View* view = pending.back();
+    pending.pop_back();
+    if (views::IsViewClass<ExtensionMenuItemView>(view)) {
+      row = view;
+    }
+    for (views::View* child : view->children()) {
+      pending.push_back(child);
+    }
+  }
+  ASSERT_TRUE(row);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return row->width() > 0; }));
+  for (views::View* child : row->children()) {
+    auto* button = views::AsViewClass<HoverButton>(child);
+    ASSERT_TRUE(button);
+    const gfx::Rect bounds = button->GetBoundsInScreen();
+    EXPECT_GE(bounds.x(), card.x() + 6);
+    EXPECT_LE(bounds.right(), card.right() - 6);
+    SkRRect rrect;
+    views::HighlightPathGenerator* generator =
+        button->GetProperty(views::kHighlightPathGeneratorKey);
+    ASSERT_TRUE(generator);
+    ASSERT_TRUE(generator->GetHighlightPath(button).isRRect(&rrect));
+    EXPECT_EQ(rrect.getSimpleRadii().x(), 8);
+  }
+  views::View* primary = row->children().front();
+  EXPECT_EQ(primary->GetBoundsInScreen().x() + primary->GetInsets().left(),
+            card.x() + 14);
+  // The same room above the first heading as beside it, and below the last
+  // row as beside it; "Manage extensions" the same on every side.
+  views::View* heading = list->contents()->children().front()->children().front();
+  for (views::View* section : list->contents()->children()) {
+    if (section->GetVisible()) {
+      heading = section->children().front();
+      break;
+    }
+  }
+  EXPECT_EQ(heading->GetBoundsInScreen().y() + heading->GetInsets().top(),
+            card.y() + 14);
+  EXPECT_EQ(heading->GetInsets().left(), 14);
+  EXPECT_EQ(card.bottom() - row->GetBoundsInScreen().bottom(), 6);
+  for (views::View* child : menu->children()) {
+    if (child->GetVisible() && views::IsViewClass<HoverButton>(child)) {
+      EXPECT_EQ(child->GetInsets(), gfx::Insets(14));
+    }
+  }
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {

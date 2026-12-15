@@ -23,7 +23,8 @@ the vector icon aggregator patch), webui (one TypeScript module of SVG
 bodies), android (vector drawables) or ios (asset catalog image sets). An
 icon's value is a Solar name ("settings-linear") or an object with "solar"
 and the format's options (android: "size", "color", "tint",
-"autoMirrored").
+"autoMirrored"; chromium: "scale", the drawing shrunk about the center, its
+lines as thick, for an icon that looks bigger than the others).
 """
 
 import argparse
@@ -413,9 +414,31 @@ def path_data(commands, scale=1.0):
     return ''.join(out)
 
 
-def chromium_icon(name, solar, body, map_name):
+def scaled_shapes(shapes, factor):
+    """|shapes| shrunk (or grown) by |factor| about the 24 grid's center;
+    stroke widths stay."""
+    def at(v):
+        return 12 + (v - 12) * factor
+    result = []
+    for shape in shapes:
+        commands = []
+        for c in shape.commands:
+            if c[0] == 'A':
+                rx, ry, angle, large, sweep, x, y = c[1:]
+                commands.append(('A', rx * factor, ry * factor, angle, large,
+                                 sweep, at(x), at(y)))
+            else:
+                commands.append((c[0],) + tuple(at(v) for v in c[1:]))
+        result.append(Shape(commands, shape.stroke_width, shape.cap,
+                            shape.join, shape.even_odd))
+    return result
+
+
+def chromium_icon(name, solar, body, map_name, scale=1):
     """A Chromium .icon file: one representation per size."""
     shapes = shapes_for(body)
+    if scale != 1:
+        shapes = scaled_shapes(shapes, scale)
     stroked = any(s.stroked for s in shapes)
     sizes = sorted(CHROMIUM_STROKE_WIDTHS, reverse=True) if stroked else [24]
     lines = [
@@ -572,7 +595,8 @@ def outputs(maps, bodies):
             try:
                 if kind == 'chromium':
                     files[f'{out}/{name}.icon'] = chromium_icon(
-                        name, solar, bodies[solar], map_name)
+                        name, solar, bodies[solar], map_name,
+                        options.get('scale', 1))
                 elif kind == 'android':
                     files[f'{out}/{name}.xml'] = android_drawable(
                         name, options, bodies[solar], map_name)

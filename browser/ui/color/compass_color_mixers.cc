@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "base/functional/bind.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_mixer.h"
 #include "ui/color/color_provider.h"
@@ -131,6 +132,10 @@ void AddCompassColorMixers(ui::ColorProvider* provider,
   mixer[ui::kColorToggleButtonShadow] = {SkColorSetA(SK_ColorBLACK, 0x40)};
   mixer[ui::kColorToggleButtonHover] = {SK_ColorTRANSPARENT};
   mixer[ui::kColorToggleButtonPressed] = {SK_ColorTRANSPARENT};
+
+  // No outline around the extensions as one is hovered (upstream's
+  // ToolbarIconContainerView, its only user).
+  mixer[kColorToolbarIconContainerBorder] = {SK_ColorTRANSPARENT};
 }
 
 }  // namespace compass

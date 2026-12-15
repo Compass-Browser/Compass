@@ -14,7 +14,10 @@
     "back_arrow_chrome_refresh_old": "arrow-left-linear",
     "bluetooth": "bluetooth-linear",
     "bookmark_manager": "bookmark-linear",
-    "browser_tools_chrome_refresh_old": "menu-dots-vertical-linear",
+    "browser_tools_chrome_refresh_old": {
+      "solar": "menu-dots-vertical-linear",
+      "scale": 0.75
+    },
     "business_chrome_refresh_old": "case-linear",
     "cast": "screencast-linear",
     "cast_chrome_refresh_old": "screencast-linear",
@@ -85,7 +88,10 @@
     "mic_off": "microphone-off-linear",
     "midi_chrome_refresh_old": "music-note-linear",
     "mobile": "smartphone-linear",
-    "more_vert": "menu-dots-vertical-linear",
+    "more_vert": {
+      "solar": "menu-dots-vertical-linear",
+      "scale": 0.75
+    },
     "mouse_lock": "mouse-linear",
     "navigate_stop_chrome_refresh_old": "close-linear",
     "new_tab_refresh_old": "add-square-linear",

@@ -677,12 +677,18 @@
       "DownloadsBubbleBrowserTest.ListsTheFoldersWithoutRecentDownloads"
     ]
   },
+  "patches/chrome-browser-ui-views-extensions-BUILD.gn.patch": "build",
   "patches/chrome-browser-ui-views-extensions-extension_keybinding_registry_views.cc.patch": {
     "tests": [
       "CompassProfileSwitchBrowserTest.ExtensionShortcutsMoveWithTheView"
     ]
   },
   "patches/chrome-browser-ui-views-extensions-extension_keybinding_registry_views.h.patch": "build",
+  "patches/chrome-browser-ui-views-extensions-extensions_menu_view.cc.patch": {
+    "tests": [
+      "SidebarHeaderSiteActionsBrowserTest.ExtensionsMenuTileOpensTheMenu"
+    ]
+  },
   "patches/chrome-browser-ui-views-frame-BUILD.gn.patch": "build",
   "patches/chrome-browser-ui-views-frame-base_tab_strip_region_view.cc.patch": {
     "tests": [

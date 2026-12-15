@@ -465,15 +465,12 @@ void SiteActionsView::AddToolbarActions() {
   ExtensionsToolbarViewModel* model =
       extensions ? extensions->GetToolbarViewModel() : nullptr;
   if (model) {
+    // Pinned ones first, also when they have their row under the pill.
     std::vector<std::string> ids;
-    // Pinned ones first, unless they have their row under the pill.
-    const bool pinned_in_row = header_->ShowsPinnedExtensionsRow();
     std::vector<std::string> pinned_ids;
     for (const auto& id : model->GetPinnedActionIds()) {
       pinned_ids.push_back(id);
-      if (!pinned_in_row) {
-        ids.push_back(id);
-      }
+      ids.push_back(id);
     }
     for (const auto& id : model->GetAllActionIds()) {
       if (!std::ranges::contains(pinned_ids, id)) {

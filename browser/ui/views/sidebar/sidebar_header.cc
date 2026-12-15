@@ -40,6 +40,7 @@
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "third_party/skia/include/core/SkRRect.h"
@@ -1238,8 +1239,20 @@ bool SidebarHeader::ShowsToolbarActionsInSiteInfo() const {
 }
 
 void SidebarHeader::OnPinnedExtensionsChanged() {
+  UpdateExtensionsLook();
   InvalidateLayout();
   PreferredSizeChanged();
+}
+
+void SidebarHeader::UpdateExtensionsLook() {
+  ExtensionsToolbarDesktop* extensions = GetExtensionsToolbar();
+  if (!extensions) {
+    return;
+  }
+  if (views::View* button = extensions->GetExtensionsButton()) {
+    button->SetVisible(!ShowsToolbarActionsInSiteInfo());
+  }
+  extensions->InvalidateLayout();
 }
 
 bool SidebarHeader::ShowsPinnedExtensionsRow() const {
@@ -1287,6 +1300,7 @@ void SidebarHeader::OnToolbarActionsPlacementChanged() {
   toolbar_actions_in_site_info_ =
       browser_->GetProfile()->GetPrefs()->GetBoolean(
           prefs::kToolbarActionsInSiteInfo);
+  UpdateExtensionsLook();
   // Site info shows on the new tab page only while it holds them.
   UpdateForActiveTab();
   UpdateDownloadRing();
@@ -1837,6 +1851,7 @@ void SidebarHeader::TakeToolbarControls() {
   if (ExtensionsToolbarDesktop* extensions = GetExtensionsToolbar()) {
     extensions->UpdateContainerVisibility();
   }
+  UpdateExtensionsLook();
   // No separator after the pinned actions: in their own row, nothing follows
   // them. Their layout shows and hides the divider, so it takes no room
   // instead.
@@ -1879,6 +1894,17 @@ void SidebarHeader::ReturnToolbarControls() {
     toolbar_->AddChildViewAt(
         it->view.get(),
         std::min(it->toolbar_index, toolbar_->children().size()));
+  }
+  // The toolbar has no site info to open the extensions menu from. Shown
+  // once back there: here, it would lay out the header, which asks the
+  // window's animations (gone when the window closes).
+  for (const auto& moved : moved_views_) {
+    if (auto* extensions =
+            views::AsViewClass<ExtensionsToolbarDesktop>(moved.view.get())) {
+      if (views::View* button = extensions->GetExtensionsButton()) {
+        button->SetVisible(true);
+      }
+    }
   }
   moved_views_.clear();
   // Back in the toolbar first: from here, the size change lays out the

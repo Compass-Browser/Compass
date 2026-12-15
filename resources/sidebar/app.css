@@ -306,13 +306,22 @@ compass-sidebar-preview[side='next'] {
 }
 
 /* The space switcher, under everything else. */
+/* The spaces centered under the sidebar; "+" at its trailing edge, on the
+ * first row. The same room on both sides keeps the spaces centered. */
 #spaces {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   justify-content: center;
-  padding: 6px 0 4px;
+  padding: 6px 30px 4px;
+  position: relative;
+}
+
+#addSpace {
+  inset-inline-end: 0;
+  position: absolute;
+  top: 6px;
 }
 
 .space,

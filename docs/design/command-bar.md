@@ -811,11 +811,15 @@ The setting applies at once (a `PrefChangeRegistrar`).
 ### Pinned extensions
 
 With the setting on, pinned extensions keep a row of their own under the
-pill (Discord "UI Refresh", idea 1), and the popup lists only the others;
-unpinned, an extension goes back to the popup and the row goes with the
-last one (`SidebarHeader::ShowsPinnedExtensionsRow()`, which follows the
+pill (Discord "UI Refresh", idea 1), and the popup still lists them,
+first, beside the others and the extensions menu; the row goes with the
+last one unpinned (`SidebarHeader::ShowsPinnedExtensionsRow()`, which follows the
 profile's `ToolbarActionsModel`). Downloads and the other pinned actions
-stay in the popup. Test:
+stay in the popup. The row is the pinned extensions only: the extensions
+button hides while the popup holds the toolbar actions (its Extensions tile
+opens the same menu; `SidebarHeader::UpdateExtensionsLook()`, shown again
+back in the toolbar), and the hover outline around them is transparent
+(`kColorToolbarIconContainerBorder`, `compass_color_mixers.cc`). Test:
 `SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`.
 
 ### The site information popup

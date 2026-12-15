@@ -2079,6 +2079,33 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DroppingALinkOpensIt) {
   EXPECT_EQ(contents->GetLastCommittedURL(), GURL("chrome://compass-sidebar/"));
 }
 
+// The spaces are centered under the sidebar; "+" sits at its trailing edge,
+// on their first row.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AddSpaceSitsAtTheEnd) {
+  content::WebContents* contents = sidebar_contents();
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    new Promise(resolve => {
+      const check = () => {
+        const root = document.querySelector('compass-sidebar-app').shadowRoot;
+        const bar = root.querySelector('#spaces');
+        const add = root.querySelector('#addSpace');
+        const space = root.querySelector('.space');
+        if (!bar || !add || !space || !bar.getBoundingClientRect().width) {
+          setTimeout(check, 50);
+          return;
+        }
+        const b = bar.getBoundingClientRect();
+        const a = add.getBoundingClientRect();
+        const s = space.getBoundingClientRect();
+        const centered = Math.abs((s.left + s.right) / 2 -
+                                  (b.left + b.right) / 2) <= 1;
+        resolve(Math.abs(a.right - b.right) <= 1 && centered &&
+                Math.abs((a.top + a.bottom) / 2 - (s.top + s.bottom) / 2) <= 1);
+      };
+      check();
+    }))"));
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SwitchesSpaces) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), GURL("data:text/html,<title>One</title>")));

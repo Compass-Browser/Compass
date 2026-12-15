@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
+index 3bbfbd1bdd47710e61712141dfff08f916864c3c..2f58d7c9772682ce542a174d6eb3b2bd1e722485 100644
+--- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
++++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/ui/views/extensions/extensions_container_views.h"
+ #include "chrome/browser/ui/views/extensions/extensions_menu_item_view.h"
+ #include "chrome/grit/generated_resources.h"
++#include "compass/browser/ui/views/page_info_look/page_info_look.h"
+ #include "components/vector_icons/vector_icons.h"
+ #include "extensions/common/extension_features.h"
+ #include "ui/base/l10n/l10n_util.h"
+@@ -529,6 +530,8 @@ views::Widget* ExtensionsMenuView::ShowBubble(
+       anchor, browser, extensions_container, extensions_container_views);
+   views::Widget* widget =
+       views::BubbleDialogDelegateView::CreateBubble(g_extensions_dialog);
++  // Compass: page info's look, its parts as cards.
++  compass::InstallExtensionsMenuLook(g_extensions_dialog, browser);
+   widget->Show();
+   return widget;
+ }

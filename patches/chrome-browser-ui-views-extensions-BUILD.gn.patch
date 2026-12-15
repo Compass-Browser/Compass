@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
+index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..201e468c1670cafb6f5137b3a6a3599530dd356f 100644
+--- a/chrome/browser/ui/views/extensions/BUILD.gn
++++ b/chrome/browser/ui/views/extensions/BUILD.gn
+@@ -690,6 +690,9 @@ source_set("extensions_menu_view") {
+     "//chrome/browser/ui/views:bubble_menu_item_factory",
+     "//chrome/browser/ui/views:layout_provider",
+     "//chrome/browser/ui/views/controls",
++
++    # Compass: page info's look (InstallExtensionsMenuLook()).
++    "//compass/browser/ui:page_info_hooks",
+     "//components/vector_icons",
+     "//extensions/common",
+     "//ui/base",

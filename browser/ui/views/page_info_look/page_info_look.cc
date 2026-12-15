@@ -4,23 +4,31 @@
 
 #include "compass/browser/ui/views/page_info_look/page_info_look.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_multi_source_observation.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/views/controls/rich_controls_container_view.h"
+#include "chrome/browser/ui/views/controls/hover_button.h"
+#include "chrome/browser/ui/views/controls/rich_hover_button.h"
+#include "chrome/browser/ui/views/extensions/extensions_menu_button.h"
 #include "compass/browser/ui/views/bubble_look.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/color/color_variant.h"
 #include "ui/compositor/layer.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/controls/button/button.h"
+#include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/controls/label.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/separator.h"
 #include "ui/views/view.h"
@@ -37,12 +45,23 @@ namespace {
 constexpr int kCardInset = 12;
 constexpr int kCardRadius = 12;
 constexpr int kCardGap = 8;
-// Room above and below a card's rows, so their hover backgrounds don't touch
-// its corners.
-constexpr int kCardPadding = 4;
+// A row's padding, the same on every side (upstream's is 10 above and below,
+// 20 at the sides): a card of one row looks as tall around its icon as it is
+// wide. Rows have no card padding around them, so a row's hover fills a card
+// of one row; the card's rounded layer clips it to its corners.
+constexpr int kRowPadding = 14;
+// The extensions menu's list: its headings' margin, beside and above them,
+// in line with the rows' icons; as a row's padding in page info.
+constexpr int kTextMargin = kRowPadding;
+// Its rows, inset in the card, with rounded hovers.
+constexpr int kRowInset = 6;
+constexpr int kRowHoverRadius = 8;
 
 // Restyles the bubble's pages as they come, and their sections as their
 // rows come and go. Deletes itself with the bubble.
+//
+// Page info: |pages| holds its pages, each a header then sections. The
+// extensions menu: no pages, the bubble's own children are the sections.
 class PageInfoLook : public views::ViewObserver {
  public:
   PageInfoLook(views::BubbleDialogDelegateView* bubble,
@@ -50,7 +69,9 @@ class PageInfoLook : public views::ViewObserver {
                std::optional<SkColor> tint)
       : bubble_(bubble), pages_(pages), tint_(tint) {
     observation_.AddObservation(bubble_);
-    observation_.AddObservation(pages_);
+    if (pages_) {
+      observation_.AddObservation(pages_);
+    }
     Restyle();
   }
   PageInfoLook(const PageInfoLook&) = delete;
@@ -65,7 +86,10 @@ class PageInfoLook : public views::ViewObserver {
   }
 
   void OnChildViewAdded(views::View* observed, views::View* child) override {
-    if (observed == pages_) {
+    if (!pages_ && observed == bubble_) {
+      // The extensions menu fills itself once the extensions are known.
+      StyleSections(bubble_, 0);
+    } else if (observed == pages_) {
       // A page switched to: its sections are added before it is.
       StylePage(child);
     } else {
@@ -104,6 +128,8 @@ class PageInfoLook : public views::ViewObserver {
       for (views::View* page : pages_->children()) {
         StylePage(page);
       }
+    } else {
+      StyleSections(bubble_, 0);
     }
     Resize();
   }
@@ -121,9 +147,17 @@ class PageInfoLook : public views::ViewObserver {
   // A page is its header, then its sections: the main page's (the
   // connection, the permissions, the site's settings and switches, Site
   // settings), or a sub-page's content.
-  void StylePage(views::View* page) {
-    const auto& children = page->children();
-    for (size_t i = 1; i < children.size(); ++i) {
+  void StylePage(views::View* page) { StyleSections(page, 1); }
+
+  // |parent|'s children from |first| on are sections; separators between
+  // them go, the gaps between cards are enough.
+  void StyleSections(views::View* parent, size_t first) {
+    const auto& children = parent->children();
+    for (size_t i = first; i < children.size(); ++i) {
+      if (views::IsViewClass<views::Separator>(children[i])) {
+        children[i]->SetVisible(false);
+        continue;
+      }
       // Its tiles are cards of their own.
       if (views::IsViewClass<SiteActionsView>(children[i])) {
         continue;
@@ -150,6 +184,7 @@ class PageInfoLook : public views::ViewObserver {
       }
     }
     StyleDescendants(section);
+    StyleMenuButton(section);
 
     if (!has_rows) {
       // Nothing yet, only separators, or rows not shown yet: no card.
@@ -158,11 +193,6 @@ class PageInfoLook : public views::ViewObserver {
     }
     section->SetProperty(views::kMarginsKey,
                          gfx::Insets::TLBR(0, kCardInset, kCardGap, kCardInset));
-    // A card of one button (Site settings) has the button's own padding.
-    if (!views::IsViewClass<views::Button>(section)) {
-      section->SetBorder(
-          views::CreateEmptyBorder(gfx::Insets::VH(kCardPadding, 0)));
-    }
     section->SetBackground(views::CreateRoundedRectBackground(
         ui::ColorVariant(look_->card), kCardRadius));
     // Its rows' hover backgrounds stay inside its corners.
@@ -178,19 +208,102 @@ class PageInfoLook : public views::ViewObserver {
 
   void ClearCard(views::View* section) {
     section->ClearProperty(views::kMarginsKey);
-    if (!views::IsViewClass<views::Button>(section)) {
-      section->SetBorder(nullptr);
-    }
     section->SetBackground(nullptr);
   }
 
   void StyleDescendants(views::View* view) {
-    for (views::View* child : view->children()) {
-      if (auto* scroll = views::AsViewClass<views::ScrollView>(child)) {
-        // Scrolling contents paint on an opaque layer: the card's color.
-        scroll->SetBackgroundColor(ui::ColorVariant(look_->card));
+    // Rows: buttons (the connection, cookies, Site settings) and switch rows
+    // (permissions, the ad blocker, development and dark mode).
+    if (views::IsViewClass<RichHoverButton>(view)) {
+      if (view->GetInsets() != gfx::Insets(kRowPadding)) {
+        view->SetBorder(views::CreateEmptyBorder(kRowPadding));
       }
+    } else if (auto* row = views::AsViewClass<RichControlsContainerView>(view)) {
+      row->SetInteriorMargin(gfx::Insets(kRowPadding));
+    }
+    if (auto* scroll = views::AsViewClass<views::ScrollView>(view)) {
+      StyleScroller(scroll);
+    }
+    for (views::View* child : view->children()) {
       StyleDescendants(child);
+    }
+  }
+
+  // The extensions menu's "Manage extensions", a card of one row: the same
+  // padding on every side, as page info's rows.
+  void StyleMenuButton(views::View* section) {
+    if (pages_ || !views::IsViewClass<HoverButton>(section)) {
+      return;
+    }
+    if (section->GetInsets() != gfx::Insets(kRowPadding)) {
+      section->SetBorder(views::CreateEmptyBorder(kRowPadding));
+    }
+  }
+
+  void StyleScroller(views::ScrollView* scroll) {
+    // Scrolling contents paint on an opaque layer: the card's color, as it
+    // shows over the bubble (the card's own is translucent, and would show
+    // over nothing, near black).
+    scroll->SetBackgroundColor(ui::ColorVariant(
+        color_utils::GetResultingPaintColor(look_->card, look_->background)));
+    views::View* contents = scroll->contents();
+    if (pages_ || !contents) {
+      return;
+    }
+    // The extensions menu's list: upstream's side margin goes, so a row's
+    // hover spans the card (clipped to its corners); the sections' headings
+    // and descriptions keep a margin of their own, in line with the rows'
+    // icons.
+    // The same room above the first heading as beside it (each heading has
+    // upstream's room above it already), and below the last row as beside
+    // the rows.
+    int heading_top = 0;
+    if (!contents->children().empty() &&
+        !contents->children().front()->children().empty()) {
+      heading_top =
+          contents->children().front()->children().front()->GetInsets().top();
+    }
+    const gfx::Insets list_insets = gfx::Insets::TLBR(
+        std::max(0, kTextMargin - heading_top), 0, kRowInset, 0);
+    if (contents->GetInsets() != list_insets) {
+      contents->SetBorder(views::CreateEmptyBorder(list_insets));
+    }
+    for (views::View* section : contents->children()) {
+      for (views::View* child : section->children()) {
+        if (views::IsViewClass<views::Label>(child)) {
+          const gfx::Insets insets = child->GetInsets();
+          const gfx::Insets wanted = gfx::Insets::TLBR(
+              insets.top(), kTextMargin, insets.bottom(), kTextMargin);
+          if (insets != wanted) {
+            child->SetBorder(views::CreateEmptyBorder(wanted));
+          }
+          continue;
+        }
+        // The rows: inset in the card, their buttons' hovers rounded, the
+        // extension's own button padded so its icon lines up with the text.
+        const gfx::Insets rows_insets = gfx::Insets::VH(0, kRowInset);
+        if (child->GetInsets() != rows_insets) {
+          child->SetBorder(views::CreateEmptyBorder(rows_insets));
+        }
+        for (views::View* row : child->children()) {
+          for (views::View* view : row->children()) {
+            auto* button = views::AsViewClass<HoverButton>(view);
+            if (!button) {
+              continue;
+            }
+            views::InstallRoundRectHighlightPathGenerator(
+                button, gfx::Insets(), kRowHoverRadius);
+            if (views::IsViewClass<ExtensionsMenuButton>(button)) {
+              const gfx::Insets insets = button->GetInsets();
+              const int side = kTextMargin - kRowInset;
+              if (insets.left() != side) {
+                button->SetBorder(views::CreateEmptyBorder(gfx::Insets::TLBR(
+                    insets.top(), side, insets.bottom(), side)));
+              }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -215,6 +328,14 @@ void InstallPageInfoLook(views::BubbleDialogDelegateView* bubble,
   }
   // Deletes itself with the bubble.
   new PageInfoLook(bubble, pages, GetBubbleTint(browser));
+}
+
+void InstallExtensionsMenuLook(views::BubbleDialogDelegateView* bubble,
+                               BrowserWindowInterface* browser) {
+  // The first card a gap below the title, as page info's under its header.
+  bubble->set_margins(gfx::Insets::TLBR(kCardGap, 0, kCardInset - kCardGap, 0));
+  // Deletes itself with the bubble.
+  new PageInfoLook(bubble, nullptr, GetBubbleTint(browser));
 }
 
 }  // namespace compass

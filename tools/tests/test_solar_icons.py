@@ -42,6 +42,16 @@ class PathTest(unittest.TestCase):
 
 class FormatTest(unittest.TestCase):
 
+    def test_scale_shrinks_about_the_center_and_keeps_the_line(self):
+        body = ('<circle cx="12" cy="5" r="2" fill="none" '
+                'stroke="currentColor" stroke-width="1.5"/>')
+        text = solar_icons.chromium_icon('more_vert', 'x-linear', body, 'm',
+                                         scale=0.75)
+        rep = text.split('CANVAS_DIMENSIONS, 24,')[1].split('CANVAS')[0]
+        self.assertIn('STROKE, 1.5f,', rep)
+        self.assertIn('MOVE_TO, 10.5f, 6.75f,', rep)
+        self.assertIn('ARC_TO, 1.5f, 1.5f,', rep)
+
     def test_linear_icons_are_stroked_at_every_size(self):
         text = solar_icons.chromium_icon('arrow_back', 'x-linear', LINEAR,
                                          'map.json')

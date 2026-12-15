@@ -54,6 +54,10 @@ name that's in several targets is replaced in all of them.
   picture in picture, and every upstream icon Compass's own views use.
   Upstream's `...Old` and `ChromeRefreshOld` variants are mapped where the
   current UI still draws them. Brand marks (Google, Chrome Web Store) stay.
+- **Optical size.** An entry's `"scale"` shrinks the drawing about the
+  grid's center, lines as thick: Solar's vertical dots fill the whole grid
+  and looked bigger than back and forward beside them, so the app menu's
+  (`browser_tools_chrome_refresh_old`, `more_vert`) are at 0.75.
 - Compass's own vector icon that isn't upstream's (dark mode's moon in page
   info, `dark_mode_page_info.cc`) is the converter's output pasted in.
 

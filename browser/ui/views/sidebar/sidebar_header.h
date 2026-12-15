@@ -139,6 +139,10 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   bool ShowsPinnedExtensionsRow() const;
   // Lays out again when extensions are pinned or unpinned (the row).
   void OnPinnedExtensionsChanged();
+  // The extensions' row holds only the pinned ones while site info holds the
+  // toolbar actions (its tiles open the extensions menu). It has no outline:
+  // compass_color_mixers.cc.
+  void UpdateExtensionsLook();
   // The toolbar's extensions and pinned actions while they're here, else
   // null.
   ExtensionsToolbarDesktop* GetExtensionsToolbar();

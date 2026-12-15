@@ -11,6 +11,7 @@ source_set("color") {
   ]
   deps = [
     "//base",
+    "//chrome/browser/ui/color:color_headers",
     "//skia",
     "//ui/color",
     "//ui/gfx",

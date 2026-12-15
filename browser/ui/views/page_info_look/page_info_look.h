@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_UI_VIEWS_PAGE_INFO_LOOK_PAGE_INFO_LOOK_H_
 #define COMPASS_BROWSER_UI_VIEWS_PAGE_INFO_LOOK_PAGE_INFO_LOOK_H_
 
+class BrowserWindowInterface;
+
 namespace content {
 class WebContents;
 }  // namespace content
@@ -28,6 +30,12 @@ namespace compass {
 void InstallPageInfoLook(views::BubbleDialogDelegateView* bubble,
                          views::View* pages,
                          content::WebContents* contents);
+
+// The same look for upstream's extensions menu (ExtensionsMenuView, patch):
+// the bubble's own children (the extensions' list, the "Manage extensions"
+// row) are its cards, without the separator between them.
+void InstallExtensionsMenuLook(views::BubbleDialogDelegateView* bubble,
+                               BrowserWindowInterface* browser);
 
 }  // namespace compass
 
