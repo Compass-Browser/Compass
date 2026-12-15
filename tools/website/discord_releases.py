@@ -8,7 +8,8 @@ Run it after publishing compassbrowser.org. It reads the changelog JSON the
 live site serves (https://compassbrowser.org/changelog/<platform>.json,
 written by tools/website/changelog_json.py), so a release is announced only
 once its page is up, and posts each release not yet announced to the
-Compass Discord server's #releases channel through its webhook.
+Compass Discord server through a webhook: canary releases to
+#canary-releases, beta releases to #beta-releases, stable ones to #releases.
 
 A release is a version on a channel: the same version promoted from canary
 to stable is announced again, as stable. Platforms with the same version,
@@ -19,9 +20,10 @@ What has been announced is kept in a state file outside the repo. Without
 one, the first run records everything the site has and posts nothing, so
 the server isn't flooded with old releases.
 
-The webhook URL is a secret (anyone with it can post as the webhook): it's
-read from $COMPASS_DISCORD_RELEASES_WEBHOOK, else from the file
---webhook-file names. Never commit it.
+Each channel's webhook URL is a secret (anyone with it can post as the
+webhook): it's read from an environment variable, else from a file in
+compass-ops (WEBHOOKS below; --webhook-file, --canary-webhook-file and
+--beta-webhook-file name others). Never commit them.
 
   python3 tools/website/discord_releases.py --dry-run  # shows what it'd post
   python3 tools/website/discord_releases.py            # posts it
@@ -48,9 +50,25 @@ PLATFORM_NAMES = {
 CHANNEL_COLORS = {'stable': 0x3BA55C, 'beta': 0x5865F2, 'canary': 0xF0B232}
 
 OPS = Path.home() / 'Developer' / 'compass-ops'
-DEFAULT_WEBHOOK_FILE = OPS / 'discord-releases-webhook'
 DEFAULT_STATE_FILE = OPS / 'discord-announced.json'
-WEBHOOK_ENV = 'COMPASS_DISCORD_RELEASES_WEBHOOK'
+
+# Where each release channel posts: (Discord channel, environment variable,
+# default webhook file). Stable, and anything without a channel, posts to
+# #releases.
+WEBHOOKS = {
+    'stable': ('#releases', 'COMPASS_DISCORD_RELEASES_WEBHOOK',
+               OPS / 'discord-releases-webhook'),
+    'beta': ('#beta-releases', 'COMPASS_DISCORD_BETA_WEBHOOK',
+             OPS / 'discord-beta-releases-webhook'),
+    'canary': ('#canary-releases', 'COMPASS_DISCORD_CANARY_WEBHOOK',
+               OPS / 'discord-canary-releases-webhook'),
+}
+DEFAULT_WEBHOOK_FILE = WEBHOOKS['stable'][2]
+
+
+def webhook_channel(channel):
+  """The WEBHOOKS key a release on |channel| posts with."""
+  return channel if channel in WEBHOOKS else 'stable'
 
 USER_AGENT = 'CompassReleaseNotes (https://compassbrowser.org, 1)'
 
@@ -167,15 +185,16 @@ def post(webhook, payload):
   raise RuntimeError('Discord kept rate-limiting the webhook')
 
 
-def read_webhook(path):
-  url = os.environ.get(WEBHOOK_ENV, '').strip()
+def read_webhook(path, channel='stable'):
+  discord_channel, env, _ = WEBHOOKS[channel]
+  url = os.environ.get(env, '').strip()
   if not url and path.exists():
     url = path.read_text(encoding='utf-8').strip()
   if not url.startswith('https://discord.com/api/webhooks/'):
     raise SystemExit(
-        f'No Discord webhook: set ${WEBHOOK_ENV} or put the URL in {path} '
-        "(#releases > Edit Channel > Integrations > Webhooks > "
-        "Compass Releases > Copy Webhook URL).")
+        f'No Discord webhook for {discord_channel}: set ${env} or put the URL '
+        f'in {path} ({discord_channel} > Edit Channel > Integrations > '
+        'Webhooks > New Webhook > Copy Webhook URL).')
   return url
 
 
@@ -198,7 +217,12 @@ def main(argv=None):
   parser.add_argument('--dry-run', action='store_true',
                       help='print the messages instead of posting them')
   parser.add_argument('--webhook-file', type=Path,
-                      default=DEFAULT_WEBHOOK_FILE)
+                      default=WEBHOOKS['stable'][2],
+                      help="#releases' webhook (stable releases)")
+  parser.add_argument('--beta-webhook-file', type=Path,
+                      default=WEBHOOKS['beta'][2])
+  parser.add_argument('--canary-webhook-file', type=Path,
+                      default=WEBHOOKS['canary'][2])
   parser.add_argument('--state-file', type=Path, default=DEFAULT_STATE_FILE)
   parser.add_argument('--site', default=SITE)
   args = parser.parse_args(argv)
@@ -221,16 +245,25 @@ def main(argv=None):
   if not groups:
     print('Nothing new to announce.')
     return 0
-  webhook = None if args.dry_run else read_webhook(args.webhook_file)
+  files = {'stable': args.webhook_file, 'beta': args.beta_webhook_file,
+           'canary': args.canary_webhook_file}
+  # Every webhook needed, before anything is posted.
+  webhooks = {}
+  if not args.dry_run:
+    for group in groups:
+      channel = webhook_channel(group['channel'])
+      if channel not in webhooks:
+        webhooks[channel] = read_webhook(files[channel], channel)
   for group in groups:
     payload = message(group, args.site)
+    channel = webhook_channel(group['channel'])
     label = (f'{group["version"]} {group["channel"]} '
-             f'({", ".join(group["platforms"])})')
+             f'({", ".join(group["platforms"])}) to {WEBHOOKS[channel][0]}')
     if args.dry_run:
       print(f'Would post {label}:')
       print(json.dumps(payload, ensure_ascii=False, indent=1))
       continue
-    post(webhook, payload)
+    post(webhooks[channel], payload)
     announced.update(group['keys'])
     save_state(args.state_file, announced)
     print(f'Posted {label}')

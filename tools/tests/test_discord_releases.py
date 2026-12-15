@@ -106,9 +106,12 @@ class MainTest(unittest.TestCase):
     self.dir = Path(tempfile.mkdtemp())
     self.state = self.dir / 'state.json'
     self.args = ['--state-file', str(self.state),
-                 '--webhook-file', str(self.dir / 'webhook')]
-    (self.dir / 'webhook').write_text(
-        'https://discord.com/api/webhooks/1/secret\n')
+                 '--webhook-file', str(self.dir / 'webhook'),
+                 '--beta-webhook-file', str(self.dir / 'beta'),
+                 '--canary-webhook-file', str(self.dir / 'canary')]
+    for name, number in (('webhook', 1), ('beta', 2), ('canary', 3)):
+      (self.dir / name).write_text(
+          f'https://discord.com/api/webhooks/{number}/secret\n')
     patcher = mock.patch.object(discord_releases, 'fetch_changelogs',
                                 return_value=CHANGELOGS)
     patcher.start()
@@ -131,10 +134,45 @@ class MainTest(unittest.TestCase):
          mock.patch.object(discord_releases, 'post') as post:
       discord_releases.main(self.args)
       self.assertEqual(post.call_count, 2)
-      self.assertEqual(post.call_args[0][0],
-                       'https://discord.com/api/webhooks/1/secret')
+      # Both are canary releases: #canary-releases.
+      for call in post.call_args_list:
+        self.assertEqual(call[0][0],
+                         'https://discord.com/api/webhooks/3/secret')
       discord_releases.main(self.args)
       self.assertEqual(post.call_count, 2)
+
+  def test_each_channel_posts_to_its_own(self):
+    changelogs = {
+        'mac': {'releases': [_release('3', 'canary'), _release('2', 'beta'),
+                             _release('1', 'stable')]},
+    }
+    discord_releases.save_state(self.state, set())
+    with mock.patch.dict('os.environ', clear=True), \
+         mock.patch.object(discord_releases, 'fetch_changelogs',
+                           return_value=changelogs), \
+         mock.patch.object(discord_releases, 'post') as post:
+      discord_releases.main(self.args)
+    self.assertEqual(
+        [(call[0][0], call[0][1]['embeds'][0]['title'])
+         for call in post.call_args_list],
+        [('https://discord.com/api/webhooks/1/secret', 'Compass 1 · Stable'),
+         ('https://discord.com/api/webhooks/2/secret', 'Compass 2 · Beta'),
+         ('https://discord.com/api/webhooks/3/secret', 'Compass 3 · Canary')])
+
+  def test_a_missing_webhook_posts_nothing(self):
+    (self.dir / 'beta').unlink()
+    changelogs = {'mac': {'releases': [_release('3', 'canary'),
+                                       _release('2', 'beta')]}}
+    discord_releases.save_state(self.state, set())
+    with mock.patch.dict('os.environ', clear=True), \
+         mock.patch.object(discord_releases, 'fetch_changelogs',
+                           return_value=changelogs), \
+         mock.patch.object(discord_releases, 'post') as post:
+      with self.assertRaises(SystemExit) as raised:
+        discord_releases.main(self.args)
+      post.assert_not_called()
+    self.assertIn('#beta-releases', str(raised.exception))
+    self.assertEqual(discord_releases.load_state(self.state), set())
 
   def test_dry_run_posts_and_records_nothing(self):
     discord_releases.save_state(self.state, set())

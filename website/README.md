@@ -34,7 +34,8 @@ To publish, copy `index.html`, `privacy.html`, `compare.html`, `boost.html`,
 web server's document root.
 
 After publishing, `python3 tools/website/discord_releases.py` posts the
-releases the changelog gained to the Discord server's #releases channel,
+releases the changelog gained to the Discord server: canary releases to
+#canary-releases, beta to #beta-releases, stable to #releases, each
 through a webhook whose URL is kept outside the repo (see its docstring).
 
 `site.css` is the shared look (colors, fonts, nav, buttons, footer); every
