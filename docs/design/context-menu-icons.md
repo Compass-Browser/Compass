@@ -29,10 +29,18 @@ user with dyslexia-like reading difficulty asked for it (Discord #ideas,
   also changes the items; `ui-menus-cocoa-menu_controller.mm.patch` lets
   them show regardless (`SetMenuItemIcon()`). This also shows the few icons
   upstream already sets in its other context menus.
+- The sidebar's menus (an entry's, and several selected entries'), the
+  same way: `GetMenuIcon()` in `sidebar_page_handler.cc` maps each
+  `SidebarPageHandler::MenuCommand` to Chromium's icon (Solar-drawn), or to
+  a space glyph (Solar too) where Chromium has none: a folder (New Folder,
+  New Live Folder, Convert to Plain Folder), sparkles (the AI items), a
+  moon (Hibernate), layers (Flatten Tabs), a palette (Color). The radio
+  items of Layout and Color's submenus keep their checks.
 - Android and iOS: not yet (their menus are the system's).
 
 ## Tests
 
 `ContextMenuIconsBrowserTest.PageAndLinkItems`: a page's and a link's
-items have their icons, separators none. On macOS, by hand: right-click a
+items have their icons, separators none; `SidebarPageHandlerTest.MenuIcons`
+the same for an entry's menu. On macOS, by hand: right-click a
 page, a link, an image and selected text.

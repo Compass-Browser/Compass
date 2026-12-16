@@ -24,6 +24,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/trace_event/trace_event.h"
 #include "base/uuid.h"
+#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
@@ -67,6 +68,7 @@
 #include "compass/browser/ui/views/share_bubble/share_bubble.h"
 #include "compass/browser/ui/views/sidebar/sidebar_context_menu.h"
 #include "compass/browser/ui/views/sidebar/sidebar_hover_card.h"
+#include "compass/browser/ui/views/sidebar/space_icon_image.h"
 #include "compass/browser/ui/views/space_editor_bubble/space_editor_bubble.h"
 #include "compass/browser/ui/webui/sidebar/now_playing_tracker.h"
 #include "compass/browser/ui/webui/sidebar/space_mojo.h"
@@ -86,6 +88,7 @@
 #include "components/send_tab_to_self/send_tab_to_self_model.h"
 #include "components/send_tab_to_self/send_tab_to_self_sync_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "components/omnibox/browser/vector_icons.h"
 #include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/reload_type.h"
@@ -204,6 +207,100 @@ std::string FolderColorForPage(const SidebarNode& node) {
       FolderColorToSpaceColor(node.color()).tint().value_or(SK_ColorGRAY);
   return base::StringPrintf("#%02x%02x%02x", SkColorGetR(tint),
                             SkColorGetG(tint), SkColorGetB(tint));
+}
+
+// The icon beside each of an entry's menu items, as the page's context menu
+// has them (docs/design/context-menu-icons.md): Chromium's icons, drawn with
+// Solar's (ui/solar_icons/chromium.json), and space glyphs (also Solar) for
+// what Chromium has none of. Items without one (the radio items in the
+// submenus) stay without.
+ui::ImageModel GetMenuIcon(int command_id) {
+  const auto vector = [](const gfx::VectorIcon& icon) {
+    return ui::ImageModel::FromVectorIcon(
+        icon, ui::kColorMenuIcon, ui::SimpleMenuModel::kDefaultIconSize);
+  };
+  const auto glyph = [](std::string_view name) {
+    std::optional<SpaceIcon> icon = SpaceIcon::Symbol(name);
+    return icon ? GetSpaceIconImage(*icon,
+                                    ui::SimpleMenuModel::kDefaultIconSize)
+                : ui::ImageModel();
+  };
+  switch (command_id) {
+    case SidebarPageHandler::kCopyLink:
+      return vector(vector_icons::kLinkIcon);
+    case SidebarPageHandler::kDuplicate:
+      return vector(vector_icons::kContentCopyIcon);
+    case SidebarPageHandler::kReload:
+    case SidebarPageHandler::kRefreshLiveFolder:
+      return vector(vector_icons::kRefreshIcon);
+    case SidebarPageHandler::kPin:
+    case SidebarPageHandler::kSetSavedUrl:
+      return vector(kKeepIcon);
+    case SidebarPageHandler::kUnpin:
+      return vector(kKeepOffIcon);
+    case SidebarPageHandler::kAddToFavorites:
+      return vector(kStarIcon);
+    case SidebarPageHandler::kNewFolder:
+    case SidebarPageHandler::kNewLiveFolder:
+    case SidebarPageHandler::kConvertToPlainFolder:
+      return glyph("folder");
+    case SidebarPageHandler::kRename:
+    case SidebarPageHandler::kEditLiveSource:
+      return vector(vector_icons::kEditIcon);
+    case SidebarPageHandler::kMoveToSpace:
+      return vector(kExitToAppIcon);
+    case SidebarPageHandler::kCloseTab:
+      return vector(vector_icons::kCloseIcon);
+    case SidebarPageHandler::kRemove:
+      return vector(kDeleteIcon);
+    case SidebarPageHandler::kOpenInSplit:
+    case SidebarPageHandler::kSplitLayout:
+      return vector(kSplitSceneIcon);
+    case SidebarPageHandler::kSeparate:
+      return vector(kOpenInFullIcon);
+    case SidebarPageHandler::kMute:
+      return vector(vector_icons::kVolumeOffIcon);
+    case SidebarPageHandler::kUnmute:
+      return vector(vector_icons::kVolumeUpIcon);
+    case SidebarPageHandler::kSendToDevices:
+      return vector(vector_icons::kDevicesIcon);
+    case SidebarPageHandler::kBackToSavedUrl:
+      return vector(vector_icons::kArrowBackIcon);
+    case SidebarPageHandler::kMarkAllSeen:
+      return vector(kCheckIcon);
+    case SidebarPageHandler::kUndoName:
+      return vector(vector_icons::kUndoIcon);
+    case SidebarPageHandler::kSuggestName:
+    case SidebarPageHandler::kMakePreview:
+    case SidebarPageHandler::kDescribeLiveFolder:
+      return glyph("sparkles");
+    case SidebarPageHandler::kShare:
+      return vector(omnibox::kShareIcon);
+    case SidebarPageHandler::kHibernate:
+      return glyph("moon");
+    case SidebarPageHandler::kFlattenTabs:
+      return glyph("layers");
+    case SidebarPageHandler::kFolderColor:
+      return glyph("palette");
+  }
+  return ui::ImageModel();
+}
+
+// |menu| with its items' icons (GetMenuIcon()).
+template <typename Menu>
+std::unique_ptr<Menu> WithIcons(std::unique_ptr<Menu> menu) {
+  for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+    const ui::MenuModel::ItemType type = menu->GetTypeAt(i);
+    if (type == ui::MenuModel::TYPE_SEPARATOR ||
+        type == ui::MenuModel::TYPE_TITLE || !menu->GetIconAt(i).IsEmpty()) {
+      continue;
+    }
+    if (ui::ImageModel icon = GetMenuIcon(menu->GetCommandIdAt(i));
+        !icon.IsEmpty()) {
+      menu->SetIcon(i, std::move(icon));
+    }
+  }
+  return menu;
 }
 
 // A node's context menu. Commands go to the handler by the node's ID, so a
@@ -876,7 +973,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateSelectionMenu(
   menu->AddItem(kCloseTab,
                 l10n_util::GetPluralStringFUTF16(
                     IDS_COMPASS_SIDEBAR_MENU_CLOSE_SELECTION, count));
-  return menu;
+  return WithIcons(std::move(menu));
 }
 
 void SidebarPageHandler::ExecuteSelectionCommand(
@@ -1637,7 +1734,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
     menu->AddSeparator(ui::NORMAL_SEPARATOR);
     menu->AddItem(kRemove, l10n_util::GetStringUTF16(
                                IDS_COMPASS_SIDEBAR_MENU_DELETE_FOLDER));
-    return menu;
+    return WithIcons(std::move(menu));
   }
 
   // A split acts as one entry; its panes only as tabs.
@@ -1762,7 +1859,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
     // Closing an unloaded Today entry removes it, as its × does.
     menu->AddItem(kCloseTab, l10n_util::GetStringUTF16(IDS_COMPASS_REMOVE));
   }
-  return menu;
+  return WithIcons(std::move(menu));
 }
 
 void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,

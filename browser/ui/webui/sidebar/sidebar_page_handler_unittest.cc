@@ -1284,6 +1284,23 @@ TEST_F(SidebarPageHandlerTest, TodayEntryMenu) {
   EXPECT_EQ(space_model().today_root()->children().size(), 1u);
 }
 
+// Every item of an entry's menu has an icon, as the page's context menu's
+// do (docs/design/context-menu-icons.md); separators none.
+TEST_F(SidebarPageHandlerTest, MenuIcons) {
+  SidebarNode* head = space_model().today_root()->children()[0].get();
+  SidebarNode* tree = space_model().AddTabTree(head, u"Head");
+  space_model().AddTab(tree, 1, GURL("https://under.test/"), u"Under");
+  std::unique_ptr<ui::SimpleMenuModel> menu =
+      handler_->CreateContextMenu(head->id().AsLowercaseString());
+  ASSERT_TRUE(menu);
+  for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+    const bool separator =
+        menu->GetTypeAt(i) == ui::MenuModel::TYPE_SEPARATOR;
+    EXPECT_EQ(menu->GetIconAt(i).IsEmpty(), separator)
+        << "item " << i << ", command " << menu->GetCommandIdAt(i);
+  }
+}
+
 // A page with tabs under it has Flatten Tabs, after its own items (#45).
 TEST_F(SidebarPageHandlerTest, FlattenTabs) {
   SidebarNode* head = space_model().today_root()->children()[0].get();
