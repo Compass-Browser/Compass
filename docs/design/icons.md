@@ -58,8 +58,9 @@ name that's in several targets is replaced in all of them.
   grid's center, lines as thick: Solar's vertical dots fill the whole grid
   and looked bigger than back and forward beside them, so the app menu's
   (`browser_tools_chrome_refresh_old`, `more_vert`) are at 0.75.
-- Compass's own vector icon that isn't upstream's (dark mode's moon in page
-  info, `dark_mode_page_info.cc`) is the converter's output pasted in.
+- Compass's own vector icons that aren't upstream's (dark mode's moon and
+  sun, its tile in site info, `dark_mode_page_info.cc`) are the converter's
+  output pasted in.
 
 ## WebUI, Android, iOS
 

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/page_info/BUILD.gn b/chrome/browser/ui/views/page_info/BUILD.gn
-index 978a682c5d9ffe5cfaaea21d6620e55f89ada2b5..39608333b9bbd1a0f3e50b2e078af38e6be893ff 100644
+index 978a682c5d9ffe5cfaaea21d6620e55f89ada2b5..ef74d9ddf91da2e6001216204af5fae190f37ffc 100644
 --- a/chrome/browser/ui/views/page_info/BUILD.gn
 +++ b/chrome/browser/ui/views/page_info/BUILD.gn
 @@ -104,6 +104,10 @@ source_set("impl") {
@@ -7,8 +7,8 @@ index 978a682c5d9ffe5cfaaea21d6620e55f89ada2b5..39608333b9bbd1a0f3e50b2e078af38e
      "//chrome/browser/ui/views/frame:browser_view_header",
      "//chrome/browser/vr",
 +
-+    # Compass: the ad blocker's and development mode's switches for the site,
-+    # and the popup's look.
++    # Compass: development mode's and protected video's switches for the
++    # site, its actions, and the popup's look.
 +    "//compass/browser/ui:page_info_hooks",
      "//components/content_settings/browser/ui",
      "//components/omnibox/browser:vector_icons",

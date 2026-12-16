@@ -239,7 +239,7 @@ void CompassShieldView::Update() {
   status_->SetText(
       on ? l10n_util::GetStringFUTF16(IDS_COMPASS_SHIELD_BLOCKED_ON_PAGE,
                                       base::FormatNumber(button_->count()))
-         : l10n_util::GetStringUTF16(IDS_COMPASS_ADBLOCK_PAGE_INFO_OFF));
+         : l10n_util::GetStringUTF16(IDS_COMPASS_SHIELD_OFF_FOR_SITE));
   if (GetWidget()) {
     // A label that wraps differently changes the bubble's height.
     PreferredSizeChanged();

@@ -42,7 +42,8 @@ class SidebarHeader;
 // Screenshot, Share: the system's picker on macOS, a menu elsewhere, with the
 // user's devices over Compass sync; Copy Link, Reader on an article,
 // Translate, Compass Shield), each with a right-click menu to pin it to the
-// address or unpin it; and while the
+// address or unpin it, then Dark Mode for the site (dark-mode.md); and
+// while the
 // sidebar header shows them here (prefs::kToolbarActionsInSiteInfo) an
 // "Extensions" grid: Downloads (always), other pinned actions that show, each
 // extension with an action, then the extensions menu. A tile does what its
@@ -60,6 +61,7 @@ class SiteActionsView : public views::View {
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kReaderTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kTranslateTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kShieldTileElementId);
+  DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kDarkModeTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsGridElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kDownloadsTileElementId);
   DECLARE_CLASS_ELEMENT_IDENTIFIER_VALUE(kExtensionsMenuTileElementId);
@@ -105,6 +107,7 @@ class SiteActionsView : public views::View {
   void OnReaderPressed();
   void OnTranslatePressed();
   void OnShieldPressed();
+  void OnDarkModePressed();
   void OnExtensionPressed(const std::string& action_id);
   void OnDownloadsPressed();
   void OnPinnedActionPressed(int action_id);

@@ -63,16 +63,19 @@ so open pages of the site change at once, without a reload.
 A change of any of the three prefs gives every page of the profile its
 preferences again (`DarkModeWatcher`, a keyed service made with the
 profile's first page, which finds them through their render widget hosts),
-so the choice shows at once. The site information switch and the command
+so the choice shows at once. The site information tile and the command
 bar read a page's state from its preferences
 (`dark_mode::IsEnabledFor(contents)`).
 
 ## Where it's turned on and off
 
-- **The site information popup**: a "Dark mode" row with a switch, for web
-  pages, after development mode's (`compass::AddDarkModePageInfoRow()`,
-  which upstream's `PageInfoMainView` calls; the icon is a crescent drawn
-  as a vector icon in the same file).
+- **The site information popup**: a tile among its actions, after Compass
+  Shield (`SiteActionsView`, `kDarkModeTileElementId`). A moon turns dark
+  mode on for the site, a sun turns it off; the tooltip is the command
+  bar's text. It's disabled where dark mode can't apply. The icons are
+  Solar's moon and sun, drawn as vector icons in `dark_mode_page_info.cc`
+  (`GetDarkModeTileIcon()`). Test:
+  `SidebarHeaderSiteActionsBrowserTest.DarkModeTileTogglesTheSite`.
 - **The command bar**: "Dark Mode for This Site" and "Turn Off Dark Mode
   for This Site" (command-bar.md, the `dark_mode` symbol).
 

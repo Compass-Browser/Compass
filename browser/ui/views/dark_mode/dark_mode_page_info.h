@@ -9,19 +9,15 @@ namespace content {
 class WebContents;
 }  // namespace content
 
-namespace views {
-class View;
-}  // namespace views
+namespace gfx {
+struct VectorIcon;
+}  // namespace gfx
 
 namespace compass {
 
-// Adds dark mode's switch for |contents|' site to the site information
-// popup's |container| (docs/design/dark-mode.md), for a web page. Upstream's
-// PageInfoMainView calls it (see
-// patches/chrome-browser-ui-views-page_info-page_info_main_view.cc.patch);
-// declared in a target with no dependencies, defined in //compass/browser/ui.
-void AddDarkModePageInfoRow(views::View* container,
-                            content::WebContents* contents);
+// The icon of dark mode's tile in the site information popup
+// (SiteActionsView): a moon to turn it on for the site, a sun to turn it off.
+const gfx::VectorIcon& GetDarkModeTileIcon(bool dark);
 
 // Darkens |contents|' site, or stops, and gives every open page of its
 // profile its new web preferences, so the change shows at once.

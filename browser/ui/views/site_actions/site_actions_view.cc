@@ -35,7 +35,9 @@
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/easels/easel_capture.h"
 #include "compass/browser/ui/send_tab/send_to_devices.h"
+#include "compass/browser/dark_mode/dark_mode.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/dark_mode/dark_mode_page_info.h"
 #include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/site_actions/site_actions_page_info.h"
@@ -227,6 +229,7 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kReaderTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
                                       kTranslateTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kShieldTileElementId);
+DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kDarkModeTileElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView,
                                       kExtensionsGridElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(SiteActionsView, kDownloadsTileElementId);
@@ -337,6 +340,19 @@ void SiteActionsView::AddQuickActions() {
                           base::Unretained(this)));
   shield->SetVectorIcon(vector_icons::kShieldIcon);
   shield->SetEnabled(header_ && header_->CanUseShield());
+
+  // Dark mode for the site, on a web page (docs/design/dark-mode.md).
+  content::WebContents* contents = contents_.get();
+  const bool dark = contents && dark_mode::IsEnabledFor(contents);
+  Tile* dark_mode = AddTile(
+      quick_grid_, kDarkModeTileElementId,
+      l10n_util::GetStringUTF16(dark ? IDS_COMPASS_COMMAND_BAR_LEAVE_DARK_MODE
+                                     : IDS_COMPASS_COMMAND_BAR_DARK_MODE),
+      base::BindRepeating(&SiteActionsView::OnDarkModePressed,
+                          base::Unretained(this)));
+  dark_mode->SetVectorIcon(GetDarkModeTileIcon(dark));
+  dark_mode->SetEnabled(contents &&
+                        dark_mode::CanEnable(contents->GetLastCommittedURL()));
 }
 
 SiteActionsView::Tile* SiteActionsView::AddAddressActionTile(
@@ -537,6 +553,14 @@ void SiteActionsView::OnTranslatePressed() {
   CloseBubble();
   if (header) {
     header->PressTranslate(header->GetSiteInfoAnchorView());
+  }
+}
+
+void SiteActionsView::OnDarkModePressed() {
+  content::WebContents* contents = contents_.get();
+  CloseBubble();
+  if (contents) {
+    SetDarkModeForSite(contents, !dark_mode::IsEnabledFor(contents));
   }
 }
 

@@ -173,10 +173,8 @@ look them up by (`##a[href*="..."]`), and only those. iOS applies them.
     `RemoveFilterList`, `UpdateFilterListsNow`, `FilterListsChanged`).
   - Search finds both rows.
   - The site lists show the Ads setting as "Ads".
-- **Desktop, per site:** page info's "Ad blocker" row
-  (`browser/ui/views/adblock/adblock_page_info.cc`, next to development
-  mode's). Turning it off sets the site's Ads setting to Allow and reloads
-  the page; turning it on resets it.
+- **Desktop, per site:** Compass Shield (below). Site info no longer has
+  its own "Ad blocker" row.
 - **Android:**
   - Settings › Privacy › Ad Blocker (`CompassSettingsUi.kt`
     `AdBlockerPage`) has the same controls as the desktop, through

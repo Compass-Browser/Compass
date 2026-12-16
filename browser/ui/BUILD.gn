@@ -54,7 +54,6 @@ source_set("ui") {
     "live_folders/tab_preview_service.h",
     "new_tab/new_tab_page.cc",
     "new_tab/new_tab_page.h",
-    "views/adblock/adblock_page_info.cc",
     "views/adblock/compass_shield.cc",
     "views/adblock/compass_shield.h",
     "views/bubble_look.cc",
@@ -70,6 +69,7 @@ source_set("ui") {
     "views/dev_mode/dev_mode_controller.cc",
     "views/dev_mode/dev_mode_controller.h",
     "views/dark_mode/dark_mode_page_info.cc",
+    "views/dark_mode/dark_mode_page_info.h",
     "views/dev_mode/dev_mode_page_info.cc",
     "views/webkit_player/webkit_player_page_info.cc",
     "views/downloads_bubble/downloads_bubble.cc",
@@ -628,7 +628,7 @@ source_set("page_look_hooks") {
   public = [ "webui/page_look/page_look.h" ]
 }
 
-# The site information popup's ad blocker and development mode switches and
+# The site information popup's development mode and protected video switches and
 # its actions (Pin, Share, the extensions...), which upstream's
 # PageInfoMainView adds, and its look, which
 # PageInfoBubbleView installs (see
@@ -636,8 +636,6 @@ source_set("page_look_hooks") {
 # defined in :ui.
 source_set("page_info_hooks") {
   public = [
-    "views/adblock/adblock_page_info.h",
-    "views/dark_mode/dark_mode_page_info.h",
     "views/dev_mode/dev_mode_page_info.h",
     "views/page_info_look/page_info_look.h",
     "views/site_actions/site_actions_page_info.h",

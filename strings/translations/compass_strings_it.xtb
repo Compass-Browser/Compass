@@ -248,7 +248,6 @@
 <translation id="1975500003782052650">Download recenti</translation>
 <translation id="197560921582345123">Può modificare</translation>
 <translation id="1978955286891408211">File salvato.</translation>
-<translation id="1979322498331262687">Blocca annunci e tracker su questo sito</translation>
 <translation id="1985173629672705015">Controlla l’ortografia durante la digitazione</translation>
 <translation id="1989499464618084071">Compass crea una nuova catena di sincronizzazione con un nuovo codice di recupero, e i dati di questo dispositivo vi vengono caricati dopo un riavvio. Gli altri tuoi dispositivi restano sulla vecchia catena finché non li aggiungi di nuovo, e il vecchio codice di recupero smette di funzionare qui.</translation>
 <translation id="1990916714738683953">Cloudflare ha rifiutato di configurare il server.</translation>
@@ -256,7 +255,6 @@
 <translation id="1995759641353982113">Gli Easel sono ancora in caricamento. Riprova tra un attimo.</translation>
 <translation id="1998381054234508221">Iberna scheda</translation>
 <translation id="200609721079999447">Compare sugli articoli. Se disattivato, apri Reader dall’icona a sinistra dell’indirizzo.</translation>
-<translation id="200797120583171437">Compass scurisce le pagine di questo sito</translation>
 <translation id="2011624535782086931">Il tuo accesso a ChatGPT è terminato. Accedi di nuovo nelle impostazioni AI di Compass.</translation>
 <translation id="2020136133686097253">Viene inviata solo la domanda</translation>
 <translation id="2025115093177348061">Realtà aumentata</translation>
@@ -571,7 +569,6 @@
 <translation id="3530897567848484208">Consenti all’AI di creare plug-in</translation>
 <translation id="3538517678782606024">Già importato.</translation>
 <translation id="3541404782076793939">Chiedi all’AI di qualsiasi pagina</translation>
-<translation id="3545628389616328826">Pagine scure, anche senza un tema scuro</translation>
 <translation id="3547954654003013442">Impostazioni proxy</translation>
 <translation id="3548542983669789793">Codice di recupero</translation>
 <translation id="3551320343578183772">Chiudi scheda</translation>
@@ -700,7 +697,6 @@
 <translation id="4107552462144089482">example.com (con www.), *.example.com (con tutti i sottodomini) o un percorso: github.com/settings</translation>
 <translation id="4108236103284306276">Questo Boost è troppo grande per essere aggiunto: i Boost condivisi possono essere al massimo di 512 KB.</translation>
 <translation id="4113227626642910119">“<ph name="TYPED"/>” non è un sito, come localhost o example.com.</translation>
-<translation id="4117637339509843559">Modalità scura</translation>
 <translation id="4120518207670637044">Filtra le password salvate</translation>
 <translation id="4123904912871771673">Cosa possono usare i siti per impostazione predefinita: posizione, fotocamera, notifiche…</translation>
 <translation id="4135276452402444123">Notifiche sul telefono</translation>

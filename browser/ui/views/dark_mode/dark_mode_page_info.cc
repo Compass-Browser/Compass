@@ -4,46 +4,22 @@
 
 #include "compass/browser/ui/views/dark_mode/dark_mode_page_info.h"
 
-#include <memory>
-#include <string>
-
-#include "base/functional/bind.h"
-#include "base/memory/raw_ptr.h"
-#include "base/memory/weak_ptr.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/browser/ui/views/chrome_layout_provider.h"
-#include "chrome/browser/ui/views/controls/rich_controls_container_view.h"
 #include "compass/browser/dark_mode/dark_mode.h"
-#include "compass/strings/grit/compass_strings.h"
 #include "content/public/browser/web_contents.h"
-#include "ui/base/l10n/l10n_util.h"
-#include "ui/base/metadata/metadata_header_macros.h"
-#include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/models/image_model.h"
-#include "ui/color/color_id.h"
-#include "ui/gfx/geometry/insets.h"
-#include "ui/gfx/geometry/size.h"
 #include "ui/gfx/vector_icon_types.h"
-#include "ui/views/accessibility/view_accessibility.h"
-#include "ui/views/controls/button/toggle_button.h"
-#include "ui/views/controls/label.h"
-#include "ui/views/layout/layout_provider.h"
-#include "ui/views/view_class_properties.h"
-#include "url/gurl.h"
 
 namespace compass {
 
 namespace {
 
-constexpr int kIconSize = 20;
-
 // Solar's "moon-linear" (third_party/solar, CC BY 4.0;
 // docs/design/icons.md), as tools/solar_icons.py converts it: drawn here
 // since no upstream icon it could replace is a moon. Round joins are
-// paint_vector_icon.cc's (patch).
+// paint_vector_icon.cc's (patch). The tile's icon while the site isn't dark.
 constexpr gfx::PathElement kMoonPath[] = {
     gfx::CANVAS_DIMENSIONS, 24,
     gfx::STROKE, 1.5f,
@@ -61,71 +37,55 @@ constexpr gfx::PathElement kMoonPath[] = {
 constexpr gfx::VectorIconRep kMoonRep[] = {{kMoonPath}};
 constexpr gfx::VectorIcon kMoonIcon(kMoonRep, 1u, "compass_dark_mode");
 
-// "Dark mode" with a switch, laid out as the popup's permission rows
-// (RichControlsContainerView), as development mode's row.
-class DarkModePageInfoRow : public views::View {
-  METADATA_HEADER(DarkModePageInfoRow, views::View)
-
- public:
-  explicit DarkModePageInfoRow(content::WebContents* contents)
-      : contents_(contents->GetWeakPtr()) {
-    SetUseDefaultFillLayout(true);
-    auto* row = AddChildView(std::make_unique<RichControlsContainerView>());
-    row->SetIcon(
-        ui::ImageModel::FromVectorIcon(kMoonIcon, ui::kColorIcon, kIconSize));
-    row->SetTitle(
-        l10n_util::GetStringUTF16(IDS_COMPASS_DARK_MODE_PAGE_INFO_TITLE));
-    subtitle_ = row->AddSecondaryLabel(std::u16string());
-
-    auto toggle = std::make_unique<views::ToggleButton>(base::BindRepeating(
-        &DarkModePageInfoRow::OnToggled, base::Unretained(this)));
-    toggle->SetPreferredSize(gfx::Size(toggle->GetPreferredSize().width(),
-                                       row->GetFirstLineHeight()));
-    toggle->SetProperty(
-        views::kMarginsKey,
-        gfx::Insets::TLBR(0,
-                          ChromeLayoutProvider::Get()->GetDistanceMetric(
-                              views::DISTANCE_RELATED_LABEL_HORIZONTAL),
-                          0, 0));
-    toggle_ = row->AddControl(std::move(toggle));
-    toggle_->GetViewAccessibility().SetName(
-        l10n_util::GetStringUTF16(IDS_COMPASS_DARK_MODE_PAGE_INFO_TITLE));
-    Update();
-  }
-
- private:
-  void OnToggled() {
-    if (contents_) {
-      SetDarkModeForSite(contents_.get(), toggle_->GetIsOn());
-    }
-    Update();
-  }
-
-  void Update() {
-    const bool on = dark_mode::IsEnabledFor(contents_.get());
-    toggle_->SetIsOn(on);
-    subtitle_->SetText(
-        l10n_util::GetStringUTF16(on ? IDS_COMPASS_DARK_MODE_PAGE_INFO_ON
-                                     : IDS_COMPASS_DARK_MODE_PAGE_INFO_OFF));
-  }
-
-  base::WeakPtr<content::WebContents> contents_;
-  raw_ptr<views::Label> subtitle_ = nullptr;
-  raw_ptr<views::ToggleButton> toggle_ = nullptr;
+// Solar's "sun-linear", as the moon: the tile's icon while the site is
+// dark, to turn it off.
+constexpr gfx::PathElement kSunPath[] = {
+    gfx::CANVAS_DIMENSIONS, 24,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 6, 12,
+    gfx::ARC_TO, 6, 6, 0, 1, 0, 18, 12,
+    gfx::ARC_TO, 6, 6, 0, 1, 0, 6, 12,
+    gfx::CLOSE,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 12, 2,
+    gfx::LINE_TO, 12, 3,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 12, 21,
+    gfx::LINE_TO, 12, 22,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 22, 12,
+    gfx::LINE_TO, 21, 12,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 3, 12,
+    gfx::LINE_TO, 2, 12,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 19.07f, 4.929f,
+    gfx::LINE_TO, 18.677f, 5.322f,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 5.322f, 18.678f,
+    gfx::LINE_TO, 4.929f, 19.071f,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 19.07f, 19.071f,
+    gfx::LINE_TO, 18.677f, 18.678f,
+    gfx::NEW_PATH,
+    gfx::STROKE, 1.5f,
+    gfx::MOVE_TO, 5.322f, 5.322f,
+    gfx::LINE_TO, 4.929f, 4.929f,
 };
-
-BEGIN_METADATA(DarkModePageInfoRow)
-END_METADATA
+constexpr gfx::VectorIconRep kSunRep[] = {{kSunPath}};
+constexpr gfx::VectorIcon kSunIcon(kSunRep, 1u, "compass_light_mode");
 
 }  // namespace
 
-void AddDarkModePageInfoRow(views::View* container,
-                            content::WebContents* contents) {
-  if (!container || !contents ||
-      !dark_mode::CanEnable(contents->GetLastCommittedURL())) {
-    return;
-  }
-  container->AddChildView(std::make_unique<DarkModePageInfoRow>(contents));
+const gfx::VectorIcon& GetDarkModeTileIcon(bool dark) {
+  return dark ? kSunIcon : kMoonIcon;
 }
 
 void SetDarkModeForSite(content::WebContents* contents, bool enabled) {

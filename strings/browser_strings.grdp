@@ -792,10 +792,10 @@
   <message name="IDS_COMPASS_COMMAND_BAR_LEAVE_DEV_MODE" desc="Command bar command: turn off development mode.">
     Leave Development Mode
   </message>
-  <message name="IDS_COMPASS_COMMAND_BAR_DARK_MODE" desc="Command bar command: make the browser darken the current site&#x27;s pages.">
+  <message name="IDS_COMPASS_COMMAND_BAR_DARK_MODE" desc="Command bar command, and the tooltip of the moon tile in the site information popup: make the browser darken the current site&#x27;s pages.">
     Dark Mode for This Site
   </message>
-  <message name="IDS_COMPASS_COMMAND_BAR_LEAVE_DARK_MODE" desc="Command bar command: stop darkening the current site&#x27;s pages.">
+  <message name="IDS_COMPASS_COMMAND_BAR_LEAVE_DARK_MODE" desc="Command bar command, and the tooltip of the sun tile in the site information popup: stop darkening the current site&#x27;s pages.">
     Turn Off Dark Mode for This Site
   </message>
   <message name="IDS_COMPASS_COMMAND_BAR_ACTION_ASK" desc="Label at the end of a command bar row: pressing Enter asks Claude the typed question.">

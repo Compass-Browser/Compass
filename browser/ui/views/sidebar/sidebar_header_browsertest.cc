@@ -93,6 +93,7 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/dark_mode/dark_mode.h"
 #include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
@@ -2007,6 +2008,35 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {
   // Again: Unpin.
   content::WebContents* contents =
       browser()->tab_strip_model()->GetActiveWebContents();
+// Dark mode for the site is a tile in site info (docs/design/dark-mode.md):
+// a moon turns it on, then a sun turns it off.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       DarkModeTileTogglesTheSite) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_FALSE(dark_mode::IsEnabledFor(contents));
+
+  for (const bool turn_on : {true, false}) {
+    ASSERT_TRUE(base::test::RunUntil([&] {
+      return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+    }));
+    views::BubbleDialogDelegateView* bubble =
+        OpenPageInfo(browser(), header());
+    ASSERT_TRUE(bubble);
+    auto* tile = views::Button::AsButton(FindByElementId(
+        bubble->GetContentsView(), SiteActionsView::kDarkModeTileElementId));
+    ASSERT_TRUE(tile);
+    ASSERT_TRUE(tile->GetEnabled());
+    EXPECT_EQ(tile->GetTooltipText(),
+              turn_on ? u"Dark Mode for This Site"
+                      : u"Turn Off Dark Mode for This Site");
+    Click(tile);
+    EXPECT_EQ(dark_mode::IsEnabledFor(contents), turn_on);
+  }
+}
+
   ASSERT_TRUE(base::test::RunUntil([&] {
     return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
   }));
