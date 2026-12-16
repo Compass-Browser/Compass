@@ -84,6 +84,13 @@ pref, 8; issue #18): None, Extra thin, Thin, Default or Thick, 0, 2, 4, 8 or
 the card's distance from the window's top, trailing and bottom edges, and
 from its leading edge with the sidebar collapsed.
 
+- **In full screen** (#40): "No page frame in full screen"
+  (`compass.window.no_frame_in_full_screen`, off) makes it 0 while the
+  window is in full screen, whatever the width chosen, so the page meets the
+  screen's edges and is square. `FrameWidth` watches the browser view's
+  bounds, which change on the way in and out, and lays out again when the
+  width it gives changes; its event monitor then keeps the hover strip
+  working over the page, as with no frame.
 - **Reading it.** `GetContentFrameInset(view)` finds the view's
   `BrowserView` and reads its profile's pref, at each layout; outside a
   browser window, the default. Upstream's layout (patch), the load bar,

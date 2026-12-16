@@ -214,6 +214,7 @@ export const SECTIONS: SettingsSection[] = [
               title: i18n('settingsWindowGroupFrameAndTheme'),
               rows: [
                 {id: 'frameWidth', pic: 'page_frame'},
+                'noFrameInFullScreen',
                 {id: 'darkModeSites', pic: 'dark_sites'},
               ],
             },
@@ -678,6 +679,11 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'frameWidth',
     label: i18n('generalPaneFrameWidth'),
     keywords: 'frame border margin edge padding thin thick width window',
+  },
+  {
+    id: 'noFrameInFullScreen',
+    label: i18n('generalPaneNoFrameInFullScreen'),
+    keywords: 'frame border margin edge full screen fullscreen',
   },
   {
     id: 'sidebarPosition',

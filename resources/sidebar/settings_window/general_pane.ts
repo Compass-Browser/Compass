@@ -38,6 +38,9 @@ export const PREF_WEBKIT_PLAYER = 'compass.webkit_player.enabled';
 export const PREF_AUTO_HIDE_TITLE_BAR = 'compass.window.auto_hide_title_bar';
 // compass::prefs::kFrameWidth, one of compass::kContentFrameInsets.
 export const PREF_FRAME_WIDTH = 'compass.window.frame_width';
+// compass::prefs::kNoFrameInFullScreen.
+export const PREF_NO_FRAME_IN_FULL_SCREEN =
+    'compass.window.no_frame_in_full_screen';
 export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
     'compass.sidebar.toolbar_actions_in_site_info';
 // compass::prefs::kShowReaderButton.
@@ -79,7 +82,8 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
       'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'startPage',
-      'startPageImage', 'startPageWebsite', 'frameWidth', 'sidebarPosition',
+      'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
+      'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'showReaderButton',
       'autoHideTitleBar',
@@ -135,6 +139,7 @@ const ALL_PREFS = [
   PREF_SITE_SEARCH,
   PREF_AUTO_HIDE_TITLE_BAR,
   PREF_FRAME_WIDTH,
+  PREF_NO_FRAME_IN_FULL_SCREEN,
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
   PREF_SHOW_READER_BUTTON,
   PREF_COMPACT_FAVORITES,

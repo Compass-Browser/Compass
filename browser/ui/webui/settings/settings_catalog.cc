@@ -100,6 +100,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kFrameWidth, Type::INTEGER, false,
      "How far the page is from the window's edges, in DIP: 0 (none), 2, 4, 8 "
      "(the default) or 12."},
+    {compass::prefs::kNoFrameInFullScreen, Type::BOOLEAN, false,
+     "No page frame while the window is in full screen, whatever the frame "
+     "width."},
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},

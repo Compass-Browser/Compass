@@ -231,6 +231,12 @@ inline constexpr char kAutoHideTitleBar[] =
 // (docs/design/window-frame.md, "Frame width").
 inline constexpr char kFrameWidth[] = "compass.window.frame_width";
 
+// Whether the page has no frame while its window is in full screen, whatever
+// kFrameWidth says. General › Appearance › "No page frame in full screen"
+// (docs/design/window-frame.md, "Frame width"; #40). Default off.
+inline constexpr char kNoFrameInFullScreen[] =
+    "compass.window.no_frame_in_full_screen";
+
 // Whether sidebar hover cards show plugins' tab previews
 // (docs/design/live-folders.md, "Tab previews"). Default on.
 inline constexpr char kTabPreviewsEnabled[] = "compass.tab_previews.enabled";

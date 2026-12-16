@@ -211,6 +211,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_DETAIL" desc="Explains the 'Page frame' setting.">
     The border of the space's color around the page.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NO_FRAME_IN_FULL_SCREEN" desc="Switch in General › Appearance, under 'Page frame': no border around the web page while the window is in full screen.">
+    No page frame in full screen
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NO_FRAME_IN_FULL_SCREEN_DETAIL" desc="Explains the 'No page frame in full screen' switch.">
+    In full screen the page fills the screen to its edges. The sidebar still opens when the pointer reaches the edge.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_NONE" meaning="Page frame width" desc="Option of the 'Page frame' menu: no border, the page goes to the window's edges.">
     None
   </message>

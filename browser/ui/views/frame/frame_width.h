@@ -46,6 +46,7 @@ class FrameWidth : public ui::EventObserver, public views::ViewObserver {
 
   // views::ViewObserver:
   void OnViewAddedToWidget(views::View* observed_view) override;
+  void OnViewBoundsChanged(views::View* observed_view) override;
   void OnViewRemovedFromWidget(views::View* observed_view) override;
   void OnViewIsDeleting(views::View* observed_view) override;
 
@@ -59,6 +60,8 @@ class FrameWidth : public ui::EventObserver, public views::ViewObserver {
   raw_ptr<views::View> region_;
   raw_ptr<views::View> browser_view_;
   base::RepeatingClosure on_changed_;
+  // The frame's width when last laid out for (GetContentFrameInset()).
+  int inset_ = 0;
   PrefChangeRegistrar pref_change_registrar_;
   std::unique_ptr<views::EventMonitor> event_monitor_;
   base::ScopedObservation<views::View, views::ViewObserver> view_observation_{

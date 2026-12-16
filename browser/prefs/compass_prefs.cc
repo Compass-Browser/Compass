@@ -41,6 +41,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kAutoHideTitleBar, false);
   // compass::kDefaultContentFrameInset, which this target can't include.
   registry->RegisterIntegerPref(prefs::kFrameWidth, 8);
+  registry->RegisterBooleanPref(prefs::kNoFrameInFullScreen, false);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
   // Nothing is pinned to the address for a new profile; older ones keep
   // what they had (MigrateCompassProfilePrefs()).

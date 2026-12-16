@@ -295,6 +295,7 @@
 <translation id="2170020978954887264">“<ph name="NAME"/>” è nella barra laterale.</translation>
 <translation id="2170997328281717647">Scrivere plug-in per le cartelle live e le anteprime delle schede, e salvarli su questo computer.</translation>
 <translation id="2172439065159711511">Un nuovo profilo</translation>
+<translation id="2174467433205504618">A schermo intero la pagina arriva fino ai bordi dello schermo. La barra laterale si apre comunque quando il puntatore raggiunge il bordo.</translation>
 <translation id="2179094742117065492">Nessuna carta salvata.</translation>
 <translation id="2180101276940999732">Passa allo spazio <ph name="NUMBER"/></translation>
 <translation id="2184341220659559355">Impossibile scaricare l’aggiornamento.</translation>
@@ -735,6 +736,7 @@
 <translation id="4221165203939924940">Rimuovi <ph name="LANGUAGE"/></translation>
 <translation id="4232026224982054408">Usare una cartella</translation>
 <translation id="4233690893904524304">Chiedi a <ph name="ASSISTANT"/></translation>
+<translation id="4236545763322514002">Nessuna cornice a schermo intero</translation>
 <translation id="4245189249765776805">Sincronizzazione: dispositivo rimosso</translation>
 <translation id="4246329686954300426">Fino a <ph name="COUNT"/> persone</translation>
 <translation id="4246990954032621369">Claude Code non si trova in quel percorso.</translation>

@@ -1401,6 +1401,39 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FrameWidth) {
             kDefaultContentFrameInset);
 }
 
+// "No page frame in full screen" (#40): the page goes to the screen's edges
+// in full screen, square, and the frame comes back as the window leaves it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NoFrameInFullScreen) {
+  views::Widget* widget = browser_view()->GetWidget();
+  MultiContentsView* card =
+      BrowserView::GetBrowserViewForBrowser(browser())->multi_contents_view();
+  auto layout = [&] {
+    widget->LayoutRootViewIfNecessary();
+    return card->bounds();
+  };
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetInteger(prefs::kFrameWidth, 12);
+
+  // Off: full screen keeps the frame.
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_TRUE(widget->IsFullscreen());
+  EXPECT_EQ(GetContentFrameInset(browser_view()), 12);
+
+  // On, in full screen: none, at once.
+  prefs->SetBoolean(prefs::kNoFrameInFullScreen, true);
+  EXPECT_EQ(GetContentFrameInset(browser_view()), 0);
+  EXPECT_EQ(browser_view()->width() - layout().right(), 0);
+  EXPECT_EQ(browser_view()->height() - layout().bottom(), 0);
+  EXPECT_EQ(card->GetBackgroundRadii(), gfx::RoundedCornersF(0.f));
+
+  // Out of full screen: the frame again.
+  ui_test_utils::ToggleFullscreenModeAndWait(browser());
+  ASSERT_FALSE(widget->IsFullscreen());
+  EXPECT_EQ(GetContentFrameInset(browser_view()), 12);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return browser_view()->width() - layout().right() == 12; }));
+}
+
 #if BUILDFLAG(IS_WIN)
 // "Auto-hide the title bar": the card goes up to the frame's edge and the
 // caption buttons hide; shown, they're over the card and take its clicks.

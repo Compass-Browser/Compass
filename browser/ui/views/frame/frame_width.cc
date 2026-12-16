@@ -51,9 +51,13 @@ int GetContentFrameInset(const views::View* view) {
   if (!browser_view || !browser_view->browser()) {
     return kDefaultContentFrameInset;
   }
-  return SanitizeContentFrameInset(
-      browser_view->browser()->GetProfile()->GetPrefs()->GetInteger(
-          prefs::kFrameWidth));
+  const PrefService* prefs = browser_view->browser()->GetProfile()->GetPrefs();
+  const views::Widget* widget = browser_view->GetWidget();
+  if (widget && widget->IsFullscreen() &&
+      prefs->GetBoolean(prefs::kNoFrameInFullScreen)) {
+    return 0;
+  }
+  return SanitizeContentFrameInset(prefs->GetInteger(prefs::kFrameWidth));
 }
 
 float GetContentCornerRadius(const views::View* view) {
@@ -124,7 +128,11 @@ FrameWidth::FrameWidth(views::View* region,
   pref_change_registrar_.Add(
       prefs::kFrameWidth,
       base::BindRepeating(&FrameWidth::OnPrefChanged, base::Unretained(this)));
+  pref_change_registrar_.Add(
+      prefs::kNoFrameInFullScreen,
+      base::BindRepeating(&FrameWidth::OnPrefChanged, base::Unretained(this)));
   view_observation_.Observe(browser_view_);
+  inset_ = GetContentFrameInset(browser_view_);
   UpdateEventMonitor();
 }
 
@@ -153,6 +161,14 @@ void FrameWidth::OnViewAddedToWidget(views::View* observed_view) {
   UpdateEventMonitor();
 }
 
+void FrameWidth::OnViewBoundsChanged(views::View* observed_view) {
+  // Into or out of full screen, where the frame can be another width
+  // (kNoFrameInFullScreen): the window's size changes with it.
+  if (browser_view_ && GetContentFrameInset(browser_view_) != inset_) {
+    OnPrefChanged();
+  }
+}
+
 void FrameWidth::OnViewRemovedFromWidget(views::View* observed_view) {
   event_monitor_.reset();
 }
@@ -168,6 +184,7 @@ void FrameWidth::OnPrefChanged() {
   if (!browser_view_) {
     return;
   }
+  inset_ = GetContentFrameInset(browser_view_);
   UpdateEventMonitor();
   // Upstream's layout insets the card (patches/).
   browser_view_->InvalidateLayout();
