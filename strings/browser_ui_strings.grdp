@@ -106,20 +106,20 @@
   <message name="IDS_COMPASS_SHIELD_LEVEL_STANDARD" meaning="Ad blocker level" desc="The ad blocker&#x27;s first blocking level, in the Compass Shield panel: blocks ads only.">
     Standard
   </message>
-  <message name="IDS_COMPASS_SHIELD_LEVEL_STANDARD_DESC" desc="Under the Standard blocking level: what it blocks, and the filter list it uses (EasyList is a name).">
-    Ads (EasyList)
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STANDARD_DESC" desc="Under the Standard blocking level: what it blocks.">
+    Ads
   </message>
   <message name="IDS_COMPASS_SHIELD_LEVEL_STRICT" meaning="Ad blocker level" desc="The ad blocker&#x27;s second blocking level, in the Compass Shield panel: blocks ads and trackers.">
     Strict
   </message>
-  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICT_DESC" desc="Under the Strict blocking level: what it blocks, and the filter lists it uses (EasyList and EasyPrivacy are names).">
-    Ads and trackers (EasyList, EasyPrivacy)
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICT_DESC" desc="Under the Strict blocking level: what it blocks.">
+    Ads and trackers
   </message>
   <message name="IDS_COMPASS_SHIELD_LEVEL_STRICTEST" meaning="Ad blocker level" desc="The ad blocker&#x27;s third blocking level, in the Compass Shield panel: blocks ads, trackers and cookie notices.">
     Strictest
   </message>
-  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICTEST_DESC" desc="Under the Strictest blocking level: what it adds, and the filter list it adds (EasyList Cookie List is a name).">
-    Also cookie notices (EasyList Cookie List)
+  <message name="IDS_COMPASS_SHIELD_LEVEL_STRICTEST_DESC" desc="Under the Strictest blocking level: what it adds to Strict.">
+    Also cookie notices
   </message>
   <message name="IDS_COMPASS_SHIELD_LEVEL_CUSTOM" meaning="Ad blocker level" desc="Shown as the ad blocker&#x27;s blocking level in the Compass Shield panel when the user turned filter lists on or off in settings so they match no level.">
     Custom

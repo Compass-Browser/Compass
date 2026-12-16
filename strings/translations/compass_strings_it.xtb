@@ -20,7 +20,6 @@
 <translation id="1068505757538917114"><ph name="SOURCE"/> · versione <ph name="VERSION"/></translation>
 <translation id="1076176485976385390">Naviga nelle pagine con un cursore di testo</translation>
 <translation id="1079314764977154308">Il server di sincronizzazione ha rifiutato la chiave di questo dispositivo.</translation>
-<translation id="1089277726102450403">Annunci (EasyList)</translation>
 <translation id="1095721420449341168">Albero di schede</translation>
 <translation id="1097016918605049747">Impossibile tradurre questa pagina</translation>
 <translation id="1100341197968771382">una scorciatoia integrata</translation>
@@ -650,8 +649,8 @@
 <translation id="3810838688059735925">Video</translation>
 <translation id="3810973564298564668">Gestisci</translation>
 <translation id="3826050100957962900">Accesso di terze parti</translation>
+<translation id="3831731009133380864">Annunci e tracker</translation>
 <translation id="3835233591525155343">Utilizzo del dispositivo</translation>
-<translation id="383979903454499321">Anche gli avvisi sui cookie (EasyList Cookie List)</translation>
 <translation id="3841356782900714251">Lettori di smart card</translation>
 <translation id="38418030515519930">Incolla prima una chiave.</translation>
 <translation id="3842552989725514455">Carattere serif</translation>
@@ -1409,7 +1408,6 @@
 <translation id="7191279237095566522">I pannelli come la chat dell’AI si aprono sul lato opposto.</translation>
 <translation id="7195498039601481720">Compass non è il tuo browser predefinito.</translation>
 <translation id="7199775805030822672">Easel senza titolo</translation>
-<translation id="7203364839683537727">Annunci e tracker (EasyList, EasyPrivacy)</translation>
 <translation id="7206553773030500953">Solo i siti che scegli</translation>
 <translation id="720711081406491594">Compass ha trovato un altro browser su questo computer. Importa preferiti, schede aperte, cronologia e password.</translation>
 <translation id="7215893123789531173">Questo server richiede l’accesso con <ph name="PROVIDER"/>.</translation>
@@ -1776,6 +1774,7 @@
 <translation id="8709247564481747770">Nessuna scheda archiviata. L’archiviazione automatica è disattivata per questo spazio.</translation>
 <translation id="8715548065732069095">Salva pagina con nome</translation>
 <translation id="8717864919010420084">Copia link</translation>
+<translation id="8722486278020359084">Anche gli avvisi sui cookie</translation>
 <translation id="8725066075913043281">Riprova</translation>
 <translation id="8730621377337864115">Fine</translation>
 <translation id="8731135078616123223">Gli elenchi scelti nelle impostazioni</translation>
