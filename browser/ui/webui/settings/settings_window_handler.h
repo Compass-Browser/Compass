@@ -233,6 +233,11 @@ class SettingsWindowHandler
  private:
   SpaceList* GetSpaceList();
   sidebar::mojom::SpaceColorPtr GetAccentColor();
+  // The active space's translucency, where the window can show it (macOS,
+  // as the browser window: not off the record or under an extension theme).
+  double GetAccentTranslucency();
+  // Sends the accent to the page, and has the window's backdrop follow.
+  void SendAccent();
   void ShowPath(const std::string& path);
   // The service holding |name| (the profile's, or Local State), if it's on
   // the allowlist.

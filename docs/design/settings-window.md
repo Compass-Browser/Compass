@@ -20,21 +20,23 @@ the window's, Chrome's included, and nothing shows upstream's settings page.
 - Typing or following any `chrome://settings/…` (or `compass://settings/…`)
   or `chrome://compass-settings/…` URL in a tab opens the window at the pane
   for it instead. A tab that was opened only for it closes.
-- **Toolbar:** the panes as icon tabs under the title, which names the pane.
-  ←/→ move between tabs, and the window opens at the pane shown last.
-  - General
-  - Profiles: the profile's name and picture, then rows for Sync and Import
-    from Another Browser, each opening a page of its own
-  - Links: Links from Other Apps
+- **Toolbar:** ten sections as icon tabs under the title, which names the
+  section; a section with more than one page lists them on the left
+  ("Sections and pages"). ←/→ move between tabs, and the window opens at the
+  page shown last.
+  - You: the default browser, and rows for Sync and Import from Another
+    Browser, each opening a page of its own
+  - Profiles: Profiles, Spaces
+  - Design: Sidebar, Address bar, Command bar, Pages
+  - Tabs & Links: Tabs, Links (from other apps), Search, Video
+  - AI: Chat, In the sidebar, Files, Memory
   - Shortcuts
-  - Boosts
-  - Plugins
-  - AI: Claude's settings
-  - Privacy
-  - Passwords
-  - Advanced: performance, accessibility, reset, and a row for Development
-    Mode
-  - About: Compass's icon, version, updates and update channel
+  - Extensions: Extensions, Plugins, Boosts
+  - Privacy: Overview (Safety check), Browsing data, Tracking, Ad blocker,
+    Security, Site settings
+  - Passwords: Passwords, Cards, Addresses
+  - System: About (with Reset), Downloads, Languages, Performance,
+    Accessibility, Developers (development mode)
 - **Search** (Cmd+F) is at the title row's right. It lists the matching
   sections and rows across panes, and picking one (or Enter for the first)
   goes there and highlights it.
@@ -125,7 +127,8 @@ sections, and never shown.
     Each section binds its own `SettingsHandler` (shortcuts, links, Boosts,
     plugins, development mode), and they all stay bound.
   - `SettingsWindowHandler` (`browser/ui/webui/settings/`) gives the accent
-    (the profile's active space's color, or null for grey) and pushes it as
+    (the profile's active space's color, or null for grey, and its
+    translucency) and pushes it as
     the space changes. It sizes the window, opens chrome:// pages
     (`OpenUrl()`: the password manager, chrome://extensions, the
     certificate manager, the licenses; and, as the only web pages, Compass's
@@ -150,6 +153,57 @@ sections, and never shown.
     `ResizeObserver`).
   - Esc clears the search, else closes the window when focus isn't in a
     section. Cmd+W closes it; Cmd+F focuses search.
+
+## Sections and pages
+
+The window was reorganized after the FigCraft redesign (2026-12-16, "Settings
+redesign" pages of ~/Documents/FigCraft/Compass Desktop.figcraft): ten
+sections instead of twelve panes, each with its pages listed on the left, so
+no setting is more than two clicks away and no page is long.
+
+- **The model** (`settings_window/panes.ts`): `SECTIONS`, each with
+  `pages`; a page has a label, an icon, a blurb and `parts`, the elements it
+  shows. A part is one of the window's elements (`tag`), with the `layout`
+  of its rows that page shows, or a `view` it opens it at (the AI pages open
+  the AI element's own views). A page can also have `pageRows` (rows opening
+  the section's hidden pages, with the status their element reports, as
+  You's Sync and Import) and `urlRows` (rows opening a browser page in a
+  tab, as Extensions' Manage extensions).
+- **Layouts** (`layout.ts`): the Lit panes (General, Privacy, Passwords,
+  Advanced, About) render their main view from a map of row templates by
+  `data-row` id (`getRows()` in their `.html.ts`) and a layout: groups of row
+  ids with an optional caption and note. `renderLayout()` leaves out rows the
+  element doesn't own, rows whose template is `nothing` (another platform, a
+  choice that hides them) and so empty groups; a group can instead `embed`
+  one of the element's views ('@clear', '@adblock', '@permissions',
+  '@safety', '@cards', '@addresses'), which then loads with the main view.
+  Without a layout (tests, the standalone pages) each pane shows its old
+  grouping (`DEFAULT_LAYOUT`). One element serves every page it's on: the
+  window sets its `layout` as it shows the page. A page can show several
+  elements (System › Performance: Advanced's memory and energy savers, then
+  General's graphics and proxy).
+- **Illustrations:** a layout row can name a picture (`{id, pic}`): the row's
+  tile becomes it, 60 × 40, light or dark with the window (`applyPics()` sets
+  `--pic` and `--pic-dark` on the tile; window.css). The pictures are
+  `settings_window/pics/<name>.svg` and `<name>_dark.svg`, exported from the
+  FigCraft file's "Illustration / … / Light|Dark" components.
+- **Paths:** `<section>/<page>` ("design/pages"), or the section alone for
+  its first page; a query is for the page's elements ("?view=fonts",
+  "?add=example.com"). `migratePath()` turns the old paths (and upstream's,
+  which `SettingsWindowPathFor()` still gives) into new ones: "general" →
+  design/sidebar, "privacy?view=clear" → privacy/browsingData,
+  "general?focus=bangs" → the page with that row, "help" → system/about.
+  Elements write their views into the path they're on
+  (`window.location.pathname`).
+- **Search** lists the `SEARCH_ROWS` (their page is the one whose layout has
+  them, or the one showing their element) and the pages, by their label,
+  blurb, keywords and the text of the elements they show whole.
+- **Not yet** (in the design, not built): the You page's profile card and
+  Share Compass; profiles and spaces in one list; Shortcuts split by
+  category; the AI Agents page with one-click Add for Claude Code and Claude
+  Desktop; the sidebar's hover delay (#41) and flat tabs (#45); the Privacy
+  overview's "at a glance" rows; Ctrl+Tab and hover cards on the Tabs page
+  (still in Shortcuts and Plugins).
 
 ## Pages and views
 
@@ -463,6 +517,18 @@ look read as a plain copy of System Settings).
   - `--space` is the space's color, which app.ts sets (unset for a grey
     space). The window is a gradient of it over `--base`, 20 % to 9 % (16 % to
     6 % in dark mode); grey spaces get a neutral grey.
+  - `--translucency` is the active space's (docs/design/spaces.md,
+    "Translucency"), which app.ts sets with the color: `--base` is painted at
+    1 − translucency and the space's gradient over it as strong as ever, as
+    the browser window's tint. On macOS (not off the record or under an
+    extension theme; 0 elsewhere) `SettingsWindowHandler` then has the window
+    add the system's backdrop under its transparent page
+    (`SettingsWindow::SetTranslucent()`, `SetWindowBackdrop()`: the sidebar
+    material, blended behind the window). Once added it stays: an opaque
+    space paints an opaque tint over it, so turning translucency off never
+    shows what's behind the window for a frame. Windows' Acrylic needs the
+    browser window's own host, so the window stays opaque there. Test:
+    `SettingsWindowBrowserTest.FollowsTheSpacesTranslucency`.
   - `--accent` is `--space`, or a fixed saturated blue for a grey space,
     with `--accent-soft`, `--accent-ring` and `--accent-text` (lighter in dark
     mode, so a deep color stays readable) derived from it.

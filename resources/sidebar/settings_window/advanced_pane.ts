@@ -10,6 +10,8 @@ import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import {getHtml} from './advanced_pane.html.js';
+import type {LayoutGroup} from './layout.js';
+import {applyPics} from './layout.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
@@ -34,6 +36,21 @@ export const ENERGY_SAVER_MODES: Array<Choice<number>> = [
   {value: 3, label: i18n('advancedPaneEnergySaverAlways')},
 ];
 
+
+// The pane's rows as it grouped them before the window had pages: shown
+// where no page says otherwise.
+const DEFAULT_LAYOUT: LayoutGroup[] = [
+  {
+    title: i18n('advancedPanePerformance'),
+    rows: ['memorySaver', 'energySaver'],
+  },
+  {
+    title: i18n('advancedPaneAccessibility'),
+    rows: ['liveCaption', 'focusHighlight', 'caretBrowsing'],
+  },
+  {title: i18n('advancedPaneReset'), rows: ['reset']},
+];
+
 // Advanced (docs/design/settings-window.md, phase 5): performance,
 // accessibility, and resetting upstream's settings. Development Mode is a row
 // under it that opens its own page (panes.ts); Compass's version and updates
@@ -53,6 +70,7 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
       confirmingReset_: {type: Boolean},
       resetting_: {type: Boolean},
       resetDone_: {type: Boolean},
+      layout: {type: Array},
     };
   }
 
@@ -68,6 +86,14 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
       this.prefsVersion_++;
   // What the path asked to scroll to ("performance", "reset"...).
   private focus_ = '';
+
+  // The page's groups of this pane's rows (layout.ts), set by the window;
+  // the pane's own grouping without one.
+  accessor layout: LayoutGroup[]|null = null;
+
+  protected getLayout_(): LayoutGroup[] {
+    return this.layout || DEFAULT_LAYOUT;
+  }
 
   override createRenderRoot() {
     return this;
@@ -96,6 +122,7 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
+    applyPics(this, this.getLayout_());
     if (this.focus_) {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});

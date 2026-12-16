@@ -1330,17 +1330,19 @@ interface SettingsWindowPage {
   // Shows |path| ("boosts?add=example.com", "sync"), as opening the window
   // at it does; the window was open already.
   ShowPath(string path);
-  // The profile's active space changed color; null for grey.
-  SetAccent(SpaceColor? color);
+  // The profile's active space changed color (null for grey) or
+  // translucency (0 to 1; 0 where the window can't be translucent): the page
+  // paints its tint at 1 - |translucency| over the window's backdrop.
+  SetAccent(SpaceColor? color, double translucency);
   // The ad blocker's lists, their downloads or its switch changed.
   FilterListsChanged();
 };
 
 // The settings window's browser side.
 interface SettingsWindowHandler {
-  // The profile's active space's color, which the page uses as its accent;
-  // null for grey.
-  GetAccent() => (SpaceColor? color);
+  // The profile's active space's color, which the page uses as its accent
+  // (null for grey), and its translucency, as SetAccent() gives them.
+  GetAccent() => (SpaceColor? color, double translucency);
   // The height the page needs (its toolbar and the shown pane, in CSS
   // pixels): the window takes it, within the screen.
   SetContentHeight(int32 height);

@@ -14,6 +14,8 @@ import {BlockingLevel, PermissionValue, UpdateState} from '../sidebar.mojom-webu
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
+import type {LayoutGroup} from './layout.js';
+import {applyPics, embeddedViews} from './layout.js';
 import {getHtml} from './privacy_pane.html.js';
 
 export const PREF_COOKIE_CONTROLS = 'profile.cookie_controls_mode';
@@ -170,6 +172,31 @@ function byPermissionOrder(a: {type: string}, b: {type: string}): number {
 export type View =
     'main'|'clear'|'permissions'|'sites'|'site'|'safety'|'adblock';
 
+// The pane's rows as it grouped them before the window had pages: shown
+// where no page says otherwise.
+const DEFAULT_LAYOUT: LayoutGroup[] = [
+  {
+    title: i18n('privacyPaneBrowsingData'),
+    rows: ['clearBrowserData', 'keepHistory'],
+  },
+  {
+    title: i18n('privacyPaneCookiesAndTracking'),
+    rows: ['cookies', 'doNotTrack', 'cleanLinks'],
+  },
+  {
+    title: i18n('privacyPaneAdBlocker'),
+    rows: ['adblockEnabled', 'blockingLevel', 'filterLists'],
+  },
+  {
+    title: i18n('privacyPaneSecurity'),
+    rows: ['safeBrowsing', 'httpsOnly', 'secureDns', 'certificates'],
+  },
+  {
+    title: i18n('privacyPaneSiteSettings'),
+    rows: ['permissions', 'sites', 'safetyCheck'],
+  },
+];
+
 // "3 hours ago", for a list's last update.
 function timeAgo(ms: number): string {
   const minutes = Math.round((Date.now() - ms) / 60000);
@@ -224,10 +251,14 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
       blockingLevel_: {type: Number},
       listUrl_: {type: String},
       listError_: {type: String},
+      layout: {type: Array},
     };
   }
 
   protected accessor view_: View = 'main';
+  // The page's groups of this pane's rows and views (layout.ts), set by the
+  // window; the pane's own grouping without one.
+  accessor layout: LayoutGroup[]|null = null;
   protected accessor prefsVersion_: number = 0;
   protected accessor defaults_: PermissionDefault[] = [];
   protected accessor sites_: SiteSummary[] = [];
@@ -331,8 +362,20 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     this.filterListsListenerId_ = null;
   }
 
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties);
+    // A page that embeds views needs their data with the main view's.
+    if (changedProperties.has('layout') && this.isConnected) {
+      if (this.embeds_('clear')) {
+        this.resetClearChoices_();
+      }
+      this.loadView_();
+    }
+  }
+
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
+    applyPics(this, this.getLayout_());
     if (this.focus_ && this.view_ === 'main') {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});
@@ -341,6 +384,16 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   }
 
   // Template helpers.
+
+  protected getLayout_(): LayoutGroup[] {
+    return this.layout || DEFAULT_LAYOUT;
+  }
+
+  // Whether the main view shows |view| in it (a page that embeds it).
+  private embeds_(view: View): boolean {
+    return this.view_ === 'main' &&
+        embeddedViews(this.getLayout_()).includes(view);
+  }
 
   protected isView_(view: View): boolean {
     return this.view_ === view;
@@ -775,7 +828,8 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     const query = view === 'main' ? '' :
         view === 'site'           ? `?site=${encodeURIComponent(this.site_)}` :
                                     `?view=${view}`;
-    window.history.replaceState(null, '', '/privacy' + query);
+    // The path of the page the pane is on ("privacy/browsingData").
+    window.history.replaceState(null, '', window.location.pathname + query);
     // The window hides the pane's header while a view is shown (app.ts).
     this.toggleAttribute('nested', view !== 'main');
     this.dispatchEvent(new CustomEvent('settings-view', {bubbles: true}));
@@ -790,7 +844,8 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   }
 
   private async loadView_() {
-    if (this.view_ === 'permissions' || this.view_ === 'site') {
+    if (this.view_ === 'permissions' || this.view_ === 'site' ||
+        this.embeds_('permissions')) {
       const {defaults} = await this.handler_.getPermissionDefaults();
       this.defaults_ = [...defaults].sort(byPermissionOrder);
     }
@@ -801,7 +856,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     if (this.view_ === 'main' || this.view_ === 'adblock') {
       this.loadFilterLists_();
     }
-    if (this.view_ === 'safety') {
+    if (this.view_ === 'safety' || this.embeds_('safety')) {
       const [{result}, {about}] = await Promise.all(
           [this.handler_.getSafetyCheck(), this.handler_.getAbout()]);
       this.safety_ = result;

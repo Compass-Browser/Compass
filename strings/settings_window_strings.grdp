@@ -1372,4 +1372,134 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SYNC_AND_IMPORT" desc="Title of the Profiles pane's group of rows opening the Sync and Import pages.">
     Sync and import
   </message>
+  <!-- Sections and pages (docs/design/settings-window.md) -->
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_YOU" desc="Settings window: the toolbar section about the user: default browser, sync and import.">
+    You
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_DESIGN" desc="Settings window: the toolbar section with how the browser looks (sidebar, address bar, command bar, pages).">
+    Design
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_TABS_LINKS" desc="Settings window: the toolbar section about tabs, links, search and video.">
+    Tabs &amp; Links
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_EXTENSIONS" desc="Settings window: the toolbar section with browser extensions, plugins and Boosts.">
+    Extensions
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_SYSTEM" desc="Settings window: the toolbar section with About, downloads, languages, performance, accessibility and developer settings.">
+    System
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SIDEBAR" desc="Settings window: page about the sidebar (where the tabs are).">
+    Sidebar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SIDEBAR_BLURB" desc="Settings window: under the Sidebar page&#x27;s title.">
+    Where your tabs live, and how much fits.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_ADDRESS_BAR" desc="Settings window: page about the address and the buttons beside it.">
+    Address bar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_ADDRESS_BAR_BLURB" desc="Settings window: under the Address bar page&#x27;s title.">
+    The address, and the buttons beside it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_COMMAND_BAR" desc="Settings window: page about the command bar (the search and command box that opens with New Tab).">
+    Command bar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_COMMAND_BAR_BLURB" desc="Settings window: under the Command bar page&#x27;s title.">
+    How the command bar looks when you open it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_PAGES" desc="Settings window: page about web pages: text size, zoom, the frame around them, dark mode.">
+    Pages
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_PAGES_BLURB" desc="Settings window: under the Pages page&#x27;s title.">
+    Text, zoom and the frame around what you read.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_FRAME_AND_THEME" desc="Settings window, Pages page: caption of the group with the page frame and dark mode for websites.">
+    Frame and theme
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_TEXT" desc="Settings window, Pages page: caption of the group with font size, page zoom and fonts.">
+    Text
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TABS" desc="Settings window: page about how tabs open.">
+    Tabs
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TABS_BLURB" desc="Settings window: under the Tabs page&#x27;s title.">
+    How new tabs open, and what they show.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SEARCH" meaning="Settings page title" desc="Settings window: page about the search engine and searching one site.">
+    Search
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SEARCH_BLURB" desc="Settings window: under the Search page&#x27;s title.">
+    Where the command bar looks things up.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_SEARCH_ONE_SITE" desc="Settings window, Search page: caption of the group with bangs and searching a site with Tab.">
+    Search one site
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_VIDEO" desc="Settings window: page about picture-in-picture and protected video.">
+    Video
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_VIDEO_BLURB" desc="Settings window: under the Video page&#x27;s title.">
+    Picture-in-picture and protected video.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_CHAT" desc="Settings window, AI section: page about chatting with the AI (its connection and what it can do).">
+    Chat
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_IN_THE_SIDEBAR" desc="Settings window, AI section: page about the small tasks the AI does in the sidebar.">
+    In the sidebar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_EXTENSIONS_BLURB" desc="Settings window: under the Extensions page&#x27;s title.">
+    Add-ons from the Chrome Web Store.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_MANAGE_EXTENSIONS" desc="Settings window, Extensions page: row that opens the browser&#x27;s extensions page in a tab.">
+    Manage extensions
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_MANAGE_EXTENSIONS_DETAIL" desc="Settings window, Extensions page: under the Manage extensions row.">
+    Turn them on or off, and change what they can do.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_OVERVIEW" desc="Settings window, Privacy section: its first page, with the safety check.">
+    Overview
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_PRIVACY_OVERVIEW_BLURB" desc="Settings window: under the Privacy Overview page&#x27;s title.">
+    What Compass protects, at a glance.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_BROWSING_DATA_BLURB" desc="Settings window: under the Browsing data page&#x27;s title.">
+    What Compass remembers, and for how long.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TRACKING" desc="Settings window, Privacy section: page about third-party cookies, Do Not Track and tracking in copied links.">
+    Tracking
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TRACKING_BLURB" desc="Settings window: under the Tracking page&#x27;s title.">
+    What sites can learn about you from one to the next.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_AD_BLOCKER_BLURB" desc="Settings window: under the Ad blocker page&#x27;s title. Compass Shield is a product name; keep it in English.">
+    On every site unless you turn it off for one, from Compass Shield.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SECURITY_BLURB" desc="Settings window: under the Security page&#x27;s title.">
+    Connections, certificates and dangerous sites.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SITE_SETTINGS_BLURB" desc="Settings window: under the Site settings page&#x27;s title.">
+    What sites can use: location, camera, notifications…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_SAVED" meaning="Settings group caption" desc="Settings window, Passwords page: caption of the group with the saved passwords and the Password Manager.">
+    Saved
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_CARDS_BLURB" desc="Settings window: under the Cards page&#x27;s title.">
+    Payment methods Compass fills in for you.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_ADDRESSES_BLURB" desc="Settings window: under the Addresses page&#x27;s title.">
+    Names, addresses, phone numbers and emails.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_DOWNLOADS_BLURB" desc="Settings window: under the Downloads page&#x27;s title.">
+    Where files go.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_LANGUAGES_BLURB" desc="Settings window: under the Languages page&#x27;s title.">
+    Reading, translating and spelling.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_PERFORMANCE_BLURB" desc="Settings window: under the Performance page&#x27;s title.">
+    Memory, battery, graphics and network.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_ACCESSIBILITY_BLURB" desc="Settings window: under the Accessibility page&#x27;s title.">
+    Captions, focus and the keyboard.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_DEVELOPERS_BLURB" desc="Settings window: under the Developers page&#x27;s title.">
+    For people who make sites.
+  </message>
 </grit-part>

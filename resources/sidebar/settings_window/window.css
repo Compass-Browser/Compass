@@ -33,8 +33,20 @@
   /* As the sidebar: the window is tinted with the space's color, and what's
    * on it is translucent white over the tint. */
   --base: #f4f4f6;
-  --window-tint: color-mix(in srgb, var(--space, #8e8e93) 20%, var(--base));
-  --window-tint-end: color-mix(in srgb, var(--space, #8e8e93) 9%, var(--base));
+  /* The window's background: the base color at 1 - the space's
+   * translucency (app.ts sets --translucency; the window then has the
+   * system's backdrop behind the page: SettingsWindow::SetTranslucent()),
+   * and the space's color over it as strong whatever the translucency, as
+   * the browser window's tint (docs/design/spaces.md, "Translucency"). */
+  --translucency: 0;
+  --tint-start: 20%;
+  --tint-end: 9%;
+  --window-base: color-mix(in srgb, var(--base)
+      calc((1 - var(--translucency)) * 100%), transparent);
+  --window-background: linear-gradient(165deg,
+      color-mix(in srgb, var(--space, #8e8e93) var(--tint-start), transparent),
+      color-mix(in srgb, var(--space, #8e8e93) var(--tint-end), transparent))
+      fixed, var(--window-base);
   --group: rgba(255, 255, 255, 0.72);
   --group-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05),
       0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.03);
@@ -70,9 +82,8 @@
     --fg: #f2f2f4;
     --danger: #ff8a80;
     --base: #19191c;
-    --window-tint: color-mix(in srgb, var(--space, #8e8e93) 16%, var(--base));
-    --window-tint-end: color-mix(in srgb, var(--space, #8e8e93) 6%,
-        var(--base));
+    --tint-start: 16%;
+    --tint-end: 6%;
     --group: rgba(255, 255, 255, 0.06);
     --group-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06);
     --selected: rgba(255, 255, 255, 0.13);
@@ -89,8 +100,7 @@
 }
 
 body {
-  background: linear-gradient(165deg, var(--window-tint),
-      var(--window-tint-end)) fixed;
+  background: var(--window-background);
   margin: 0;
   min-height: 100vh;
 }
@@ -115,8 +125,9 @@ compass-settings-icon {
  * tab. A hairline shows only once the pane scrolls under it. */
 #toolbar {
   -webkit-app-region: drag;
-  background: linear-gradient(165deg, var(--window-tint),
-      var(--window-tint-end)) fixed;
+  /* Over the page's background: the scroller starts under it, so nothing
+   * scrolls behind it, and a second tint would darken it on a translucent
+   * window. */
   box-sizing: border-box;
   height: var(--toolbar-height);
   left: 0;
@@ -271,7 +282,108 @@ compass-settings-icon {
   box-sizing: border-box;
   margin: 0 auto;
   max-width: 680px;
+  min-width: 0;
   padding: 14px 28px 28px;
+}
+
+/* A section with more than one page lists them on the left
+ * (docs/design/settings-window.md, "Sections and pages"). */
+#body[data-list] {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+}
+
+#body[data-list] #content {
+  margin: 0;
+  max-width: none;
+  padding-inline-start: 18px;
+}
+
+#pageList {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 0 28px 12px;
+  position: sticky;
+  top: 0;
+}
+
+.page-item {
+  --icon-size: 17px;
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-control);
+  color: inherit;
+  display: flex;
+  font: inherit;
+  gap: 9px;
+  height: 30px;
+  padding: 0 10px;
+  text-align: start;
+}
+
+.page-item compass-settings-icon {
+  color: var(--fg-dim);
+  flex: none;
+}
+
+.page-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-item:hover {
+  background: var(--hover);
+}
+
+.page-item[aria-current='page'] {
+  background: var(--selected);
+  box-shadow: var(--selected-shadow);
+}
+
+.page-item[aria-current='page'] compass-settings-icon {
+  color: var(--accent-text);
+}
+
+.page-item:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: -2px;
+}
+
+/* A page's name and what it's for. */
+.page-header {
+  margin: 4px 0 18px 14px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 26px;
+  margin: 0;
+}
+
+.page-blurb {
+  color: var(--fg-dim);
+  font-size: 13px;
+  line-height: 17px;
+  margin: 2px 0 0;
+}
+
+/* A page that is one of an element's views (app.ts, mountParts_()): the
+ * window draws its title and way back. */
+[data-page-is-view] [data-page-view] > :is(.back[data-back], .subpage-title) {
+  display: none;
+}
+
+/* A note under a group (layout.ts). */
+.group-note {
+  color: var(--fg-dim);
+  font-size: 12px;
+  line-height: 16px;
+  margin: 7px 14px 0;
 }
 
 .row-group {
@@ -902,26 +1014,30 @@ img.app-icon {
   inset-inline-start: 54px;
 }
 
-/* A pane's header: its tile, its name and what it's for. */
-.pane-header {
-  align-items: center;
-  display: flex;
-  gap: 14px;
-  margin: 4px 0 22px 4px;
+/* A row with an illustration of what it changes (layout.ts, applyPics()):
+ * the picture in the tile's place, light or dark with the window. */
+.row[data-pic] > .tile {
+  background: var(--pic) center / cover no-repeat;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  height: 40px;
+  width: 60px;
 }
 
-.pane-header-title {
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 24px;
-  margin: 0;
+.row[data-pic] > .tile > * {
+  display: none;
 }
 
-.pane-header-blurb {
-  color: var(--fg-dim);
-  font-size: 13px;
-  line-height: 17px;
-  margin: 2px 0 0;
+@media (prefers-color-scheme: dark) {
+  .row[data-pic] > .tile {
+    background-image: var(--pic-dark);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  }
+}
+
+.row:has(> .tile) + .row[data-pic]::before,
+.row[data-pic] + .row::before {
+  inset-inline-start: 86px;
 }
 
 /* A section's page, or a pane's view: its name, under the way back. */
@@ -933,9 +1049,10 @@ img.app-icon {
   margin: 0 0 16px 14px;
 }
 
-/* The rows that open sections' pages, after the pane's own groups. */
-#subpageRows:empty {
-  display: none;
+/* The rows after a page's elements: other pages, browser pages. */
+#pageRows,
+#urlRows {
+  margin-top: 24px;
 }
 
 /* Buttons under a group. */

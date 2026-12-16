@@ -27,7 +27,8 @@ using HistoryRetentionBrowserTest = InProcessBrowserTest;
 IN_PROC_BROWSER_TEST_F(HistoryRetentionBrowserTest, KeepHistoryInPrivacy) {
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
   ASSERT_EQ(prefs->GetInteger(prefs::kHistoryKeepDays), 90);
-  chrome::ShowSettingsSubPage(browser(), "cookies");
+  // Keep history is on Privacy › Browsing data.
+  chrome::ShowSettingsSubPage(browser(), "clearBrowserData");
   SettingsWindow* window = SettingsWindow::FromProfile(browser()->GetProfile());
   ASSERT_TRUE(window);
   ASSERT_TRUE(content::WaitForLoadStop(window->web_contents()));

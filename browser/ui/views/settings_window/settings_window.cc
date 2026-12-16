@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "compass/browser/ui/settings_window_hooks.h"
+#include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -33,6 +34,7 @@
 #include "ui/display/screen.h"
 #include "ui/gfx/draggable_region.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/views/controls/webview/web_contents_set_background_color.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/widget/widget_delegate.h"
@@ -66,6 +68,21 @@ constexpr auto kWindowPaths = std::to_array<std::string_view>({
     "advanced",
     "devMode",
     "about",
+});
+
+// The window's sections (settings_window/panes.ts, SECTIONS): a path
+// "<section>/<page>" is the window's own, shown as it is.
+constexpr auto kSections = std::to_array<std::string_view>({
+    "you",
+    "profiles",
+    "design",
+    "tabs",
+    "ai",
+    "shortcuts",
+    "extensions",
+    "privacy",
+    "passwords",
+    "system",
 });
 
 base::flat_map<Profile*, SettingsWindow*>& Windows() {
@@ -131,6 +148,12 @@ std::optional<std::string> SettingsWindowPathFor(std::string_view sub_page) {
     path.remove_prefix(1);
   }
   if (path.empty()) {
+    return std::string(sub_page.substr(sub_page.starts_with('/') ? 1 : 0));
+  }
+  // A page of the window's: "system/developers", "privacy/adBlocker".
+  if (const size_t slash = path.find('/');
+      slash != std::string_view::npos &&
+      std::ranges::contains(kSections, path.substr(0, slash))) {
     return std::string(sub_page.substr(sub_page.starts_with('/') ? 1 : 0));
   }
   // Claude's section is the AI pane.
@@ -303,6 +326,10 @@ void SettingsWindow::Open(std::string_view path) {
   contents_->SetDelegate(this);
   // The toolbar's empty parts (app-region: drag) move the window.
   contents_->SetSupportsDraggableRegions(true);
+  // The page paints its own background, translucent over the window's
+  // backdrop with a translucent space (SetTranslucent()).
+  views::WebContentsSetBackgroundColor::CreateForWebContentsWithColor(
+      contents_.get(), SK_ColorTRANSPARENT);
 
   auto web_view = std::make_unique<views::WebView>(profile_);
   web_view_ = web_view.get();
@@ -363,6 +390,16 @@ void SettingsWindow::ShowPath(std::string_view path) {
 void SettingsWindow::SetShowPathCallback(
     base::RepeatingCallback<void(const std::string&)> callback) {
   show_path_ = std::move(callback);
+}
+
+void SettingsWindow::SetTranslucent(bool translucent) {
+  if (!translucent || !widget_ || widget_->IsClosed() ||
+      !IsWindowBackdropSupported()) {
+    return;
+  }
+  // Again each time, for the backdrop to take the window's mode.
+  SetWindowBackdrop(widget_.get(), true);
+  has_backdrop_ = true;
 }
 
 void SettingsWindow::SetContentHeight(int height) {

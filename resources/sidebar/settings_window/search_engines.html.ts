@@ -13,7 +13,7 @@ export function getHtml(this: CompassSettingsSearchEnginesElement) {
   return html`<!--_html_template_start_-->
 <button class="back" @click="${this.onBackClick_}">
   <compass-settings-icon name="back"></compass-settings-icon>
-  ${i18n('generalPaneTitle')}
+  ${i18n('settingsWindowPageSearch')}
 </button>
 ${this.draft_ ? html`
 <section class="row-group">

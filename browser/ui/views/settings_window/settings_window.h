@@ -86,6 +86,14 @@ class SettingsWindow : public content::WebContentsDelegate,
   // screen, keeping its top where it is.
   void SetContentHeight(int height);
 
+  // Shows what's behind the window, blurred, where the page paints less
+  // than opaque (the active space's translucency, as the browser window's:
+  // docs/design/spaces.md, "Translucency"). Once added, the backdrop stays:
+  // the page paints an opaque tint over it when the space is opaque, so the
+  // window never shows what's behind it for a frame.
+  void SetTranslucent(bool translucent);
+  bool has_backdrop_for_testing() const { return has_backdrop_; }
+
   void Close();
 
   Profile* profile() { return profile_; }
@@ -140,6 +148,8 @@ class SettingsWindow : public content::WebContentsDelegate,
   std::unique_ptr<content::WebContents> contents_;
   std::unique_ptr<views::WidgetDelegate> widget_delegate_;
   std::unique_ptr<views::Widget> widget_;
+  // Whether the window has its backdrop (SetTranslucent()).
+  bool has_backdrop_ = false;
   raw_ptr<views::WebView> web_view_ = nullptr;
   std::optional<SkRegion> draggable_region_;
   base::RepeatingCallback<void(const std::string&)> show_path_;

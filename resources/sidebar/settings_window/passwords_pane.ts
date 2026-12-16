@@ -12,6 +12,8 @@ import type {AddressDraft, CardDraft, SavedAddress, SavedCard, SavedPassword} fr
 
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import {getHtml} from './passwords_pane.html.js';
+import type {LayoutGroup} from './layout.js';
+import {applyPics} from './layout.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
 
@@ -74,6 +76,24 @@ const SITE_COLORS =
 // How long a revealed password stays shown.
 const REVEAL_MILLISECONDS = 30000;
 
+
+// The pane's rows as it grouped them before the window had pages: shown
+// where no page says otherwise.
+const DEFAULT_LAYOUT: LayoutGroup[] = [
+  {
+    title: i18n('settingsWindowPanePasswords'),
+    rows: ['offerToSave', 'autoSignIn', 'savedPasswords', 'passwordManager'],
+  },
+  {
+    title: i18n('passwordsPanePaymentMethods'),
+    rows: ['saveCards', 'cards'],
+  },
+  {
+    title: i18n('passwordsPaneAddresses'),
+    rows: ['saveAddresses', 'addresses'],
+  },
+];
+
 // Passwords (docs/design/settings-window.md, phase 4): saved passwords and
 // passkeys (shown after the system's authentication, copied without the page
 // seeing them), payment cards and addresses, with editors for cards and
@@ -101,6 +121,7 @@ export class CompassSettingsPasswordsPaneElement extends CrLitElement {
       addressDraft_: {type: Object},
       draftError_: {type: String},
       view_: {type: String},
+      layout: {type: Array},
     };
   }
 
@@ -130,6 +151,14 @@ export class CompassSettingsPasswordsPaneElement extends CrLitElement {
   private listenerIds_: number[] = [];
   // What the path asked to scroll to (?focus=saveCards, saveAddresses).
   private focus_ = '';
+
+  // The page's groups of this pane's rows (layout.ts), set by the window;
+  // the pane's own grouping without one.
+  accessor layout: LayoutGroup[]|null = null;
+
+  protected getLayout_(): LayoutGroup[] {
+    return this.layout || DEFAULT_LAYOUT;
+  }
 
   override createRenderRoot() {
     return this;
@@ -175,6 +204,7 @@ export class CompassSettingsPasswordsPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
+    applyPics(this, this.getLayout_());
     if (this.focus_) {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});
@@ -486,8 +516,10 @@ export class CompassSettingsPasswordsPaneElement extends CrLitElement {
     this.cardDraft_ = null;
     this.addressDraft_ = null;
     this.draftError_ = '';
+    // The path of the page the pane is on ("passwords/cards").
     window.history.replaceState(
-        null, '', view === 'main' ? '/passwords' : `/passwords?view=${view}`);
+        null, '',
+        window.location.pathname + (view === 'main' ? '' : `?view=${view}`));
     // The window hides the pane's header while a view is shown (app.ts).
     this.toggleAttribute('nested', view !== 'main');
     this.dispatchEvent(new CustomEvent('settings-view', {bubbles: true}));

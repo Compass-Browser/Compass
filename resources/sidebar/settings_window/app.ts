@@ -27,19 +27,20 @@ import type {SpaceColor} from '../sidebar.mojom-webui.js';
 
 import {getHtml} from './app.html.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
-import type {LinkRow, Pane, PaneSection, Subpage} from './panes.js';
-import {PANES, resolvePath} from './panes.js';
+import type {LayoutGroup} from './layout.js';
+import type {PageRow, PagePart, SettingsPage, SettingsSection, UrlRow} from './panes.js';
+import {pagePath, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS} from './panes.js';
 
 // The toolbar's height (window.css, #toolbar), which the window adds to the
-// pane's to take the height it needs (SettingsWindow::SetContentHeight()).
+// page's to take the height it needs (SettingsWindow::SetContentHeight()).
 const TOOLBAR_HEIGHT = 78;
 
-// The pane the window opens at with no path: the last one shown.
-const LAST_PANE_KEY = 'lastPane';
+// The page the window opens at with no path: the last one shown.
+const LAST_PAGE_KEY = 'lastPane';
 
-// A search result: a section or a row, and the pane it's in.
+// A search result: a page, or one of its rows.
 export interface SearchResult {
-  pane: Pane;
+  section: SettingsSection;
   label: string;
   detail: string;
   // The path that shows it.
@@ -48,46 +49,40 @@ export interface SearchResult {
   rowId: string;
 }
 
-// A pane's rows that open its sections' pages, by group.
-export interface SubpageGroup {
-  title: string;
-  rows: Array<{section: PaneSection, subpage: Subpage}>;
-}
-
-// What a section element can tell the window (docs/design/settings-window.md,
-// "Pages and views"):
-// - `subpage-detail` (detail: string): its status, the detail of the row that
+// What an element can tell the window (docs/design/settings-window.md,
+// "Sections and pages"):
+// - `subpage-detail` (detail: string): its status, the detail of a row that
 //   opens its page ("On · 3 devices").
 // - `settings-view`: it showed one of its own views, or went back to its
 //   main one. It marks itself with the `nested` attribute while in a view;
-//   the window then hides the pane's header and its own way back (the
-//   element draws a "‹ back" of its own).
-// - `settings-navigate` (detail: string): show that path ("devMode").
+//   the window then hides the page's title (the element draws a "‹ back" of
+//   its own).
+// - `settings-navigate` (detail: string): show that path ("system/developers").
 const SUBPAGE_DETAIL_EVENT = 'subpage-detail';
 const VIEW_EVENT = 'settings-view';
 const NAVIGATE_EVENT = 'settings-navigate';
 
-function readLastPane(): string {
+function readLastPage(): string {
   try {
-    return window.localStorage.getItem(LAST_PANE_KEY) || '';
+    return window.localStorage.getItem(LAST_PAGE_KEY) || '';
   } catch {
     return '';
   }
 }
 
-function writeLastPane(id: string) {
+function writeLastPage(path: string) {
   try {
-    window.localStorage.setItem(LAST_PANE_KEY, id);
+    window.localStorage.setItem(LAST_PAGE_KEY, path);
   } catch {
-    // Not kept: the window opens at General next time.
+    // Not kept: the window opens at the first page next time.
   }
 }
 
 // The settings window (docs/design/settings-window.md): a toolbar with the
-// panes as tabs (and search), and the shown pane under it. Compass's sections
-// are the same elements chrome://settings shows (settings/*_page.ts), kept
-// once made; window.css gives them the window's look. Rendered in the light
-// DOM, so that one stylesheet reaches the sections' markup too.
+// sections as tabs (and search), the section's pages on the left, and the
+// shown page. Its elements are kept once made; window.css gives them the
+// window's look. Rendered in the light DOM, so that one stylesheet reaches
+// the elements' markup too.
 export class CompassSettingsWindowAppElement extends CrLitElement {
   static get is() {
     return 'compass-settings-window-app';
@@ -99,8 +94,8 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
 
   static override get properties() {
     return {
-      pane_: {type: Object},
-      subpage_: {type: Object},
+      section_: {type: Object},
+      page_: {type: Object},
       subpageDetails_: {type: Object},
       nested_: {type: Boolean},
       query_: {type: String},
@@ -108,22 +103,21 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     };
   }
 
-  protected accessor pane_: Pane = PANES[0]!;
-  // The section whose page is shown, if one is.
-  protected accessor subpage_: PaneSection|null = null;
-  // The sections' statuses, by tag (`subpage-detail`).
+  protected accessor section_: SettingsSection = SECTIONS[0]!;
+  protected accessor page_: SettingsPage = SECTIONS[0]!.pages[0]!;
+  // The elements' statuses, by tag (`subpage-detail`).
   protected accessor subpageDetails_: Record<string, string> = {};
-  // Whether a shown section is in one of its own views.
+  // Whether a shown element is in one of its own views.
   protected accessor nested_: boolean = false;
   protected accessor query_: string = '';
   protected accessor results_: SearchResult[] = [];
 
-  protected readonly panes = PANES;
+  protected readonly sections = SECTIONS;
   protected readonly isMac = navigator.userAgent.includes('Mac OS X');
 
   private proxy_ = SettingsWindowBrowserProxy.getInstance();
-  // The sections made so far, by tag.
-  private sections_ = new Map<string, HTMLElement>();
+  // The elements made so far, by tag.
+  private elements_ = new Map<string, HTMLElement>();
   private resizeObserver_: ResizeObserver|null = null;
   private reportedHeight_ = 0;
 
@@ -131,58 +125,74 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     return this;
   }
 
-  // Whether search shows its results instead of the pane.
+  // Whether search shows its results instead of the page.
   protected isSearching_(): boolean {
     return !!this.query_.trim();
   }
 
   protected getTitle_(): string {
     return this.isSearching_() ? i18n('settingsWindowSearch') :
-                                 this.pane_.label;
+                                 this.section_.label;
   }
 
-  protected isSelected_(pane: Pane): boolean {
-    return !this.isSearching_() && pane === this.pane_;
+  protected isSelected_(section: SettingsSection): boolean {
+    return !this.isSearching_() && section === this.section_;
   }
 
-  // A pane of one section and no rows, or a section's page: the section's
-  // own heading is hidden (the pane's header, or the page's, names it).
-  protected isSinglePane_(): boolean {
-    return !!this.subpage_ ||
-        (this.pane_.sections.filter(s => !s.subpage).length === 1 &&
-         !this.pane_.groups.length && !this.getSubpageGroups_().length);
+  // The pages listed on the left, for a section with more than one.
+  protected getListedPages_(): SettingsPage[] {
+    const pages = this.section_.pages.filter(p => !p.hidden);
+    return pages.length > 1 ? pages : [];
   }
 
-  // The pane's header: on its main page, unless it draws its own.
-  protected showsHeader_(): boolean {
-    return !this.isSearching_() && !this.subpage_ && !this.nested_ &&
-        !!this.pane_.blurb;
+  protected showsPageList_(): boolean {
+    return !this.isSearching_() && this.getListedPages_().length > 0;
   }
 
-  // A section's page: its heading and the way back to the pane.
-  protected showsSubpageHeader_(): boolean {
-    return !this.isSearching_() && !!this.subpage_ && !this.nested_;
+  protected isPageSelected_(page: SettingsPage): boolean {
+    return page === this.page_;
   }
 
-  protected getSubpageGroups_(): SubpageGroup[] {
-    const groups: SubpageGroup[] = [];
-    for (const section of this.pane_.sections) {
-      const subpage = section.subpage;
-      if (!subpage) {
-        continue;
-      }
-      let group = groups.find(g => g.title === subpage.group);
-      if (!group) {
-        group = {title: subpage.group, rows: []};
-        groups.push(group);
-      }
-      group.rows.push({section, subpage});
-    }
-    return groups;
+  protected getPagePath_(page: SettingsPage): string {
+    return pagePath(this.section_, page);
   }
 
-  protected getSubpageDetail_(section: PaneSection): string {
-    return this.subpageDetails_[section.tag] || '';
+  // The page's title and blurb, unless an element is in one of its views
+  // (it draws its own way back).
+  protected showsPageHeader_(): boolean {
+    return !this.isSearching_() && !this.nested_ && !this.page_.noHeader;
+  }
+
+  // A page reached from a row: the way back to the section's first page.
+  protected showsBack_(): boolean {
+    return !this.isSearching_() && !this.nested_ && !!this.page_.hidden;
+  }
+
+  protected getBackLabel_(): string {
+    return this.section_.pages.find(p => !p.hidden)?.label ||
+        this.section_.label;
+  }
+
+  protected getPageRows_(): PageRow[] {
+    return this.nested_ ? [] : (this.page_.pageRows?.rows || []);
+  }
+
+  protected getPageRowsTitle_(): string {
+    return this.page_.pageRows?.title || '';
+  }
+
+  protected getRowPage_(row: PageRow): SettingsPage|undefined {
+    return this.section_.pages.find(p => p.id === row.page);
+  }
+
+  protected getPageRowDetail_(row: PageRow): string {
+    const page = this.getRowPage_(row);
+    const tag = page?.parts[0]?.tag;
+    return tag ? this.subpageDetails_[tag] || '' : '';
+  }
+
+  protected getUrlRows_(): UrlRow[] {
+    return this.nested_ ? [] : (this.page_.urlRows || []);
   }
 
   protected getQuery_(): string {
@@ -195,9 +205,12 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     const router = this.proxy_.callbackRouter;
     router.showPath.addListener((path: string) => this.showPath_(path));
     router.setAccent.addListener(
-        (color: SpaceColor|null) => this.setAccent_(color));
+        (color: SpaceColor|null, translucency: number) =>
+            this.setAccent_(color, translucency));
     this.proxy_.handler.getAccent().then(
-        ({color}: {color: SpaceColor|null}) => this.setAccent_(color));
+        ({color, translucency}:
+             {color: SpaceColor|null, translucency: number}) =>
+            this.setAccent_(color, translucency));
     document.addEventListener('keydown', e => this.onKeyDown_(e));
     this.addEventListener(SUBPAGE_DETAIL_EVENT, e => {
       const tag = (e.target as HTMLElement).localName;
@@ -216,10 +229,10 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
   }
 
   override firstUpdated() {
-    const content = this.querySelector<HTMLElement>('#content')!;
+    const content = this.querySelector<HTMLElement>('#body')!;
     this.resizeObserver_ = new ResizeObserver(() => this.reportHeight_());
     this.resizeObserver_.observe(content);
-    // The toolbar's hairline, once the pane scrolls under it.
+    // The toolbar's hairline, once the page scrolls under it.
     const scroller = this.querySelector<HTMLElement>('#scroller')!;
     const toolbar = this.querySelector<HTMLElement>('#toolbar')!;
     scroller.addEventListener('scroll', () => {
@@ -227,13 +240,13 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     }, {passive: true});
   }
 
-  // The window takes the height the pane needs, within the screen.
+  // The window takes the height the page needs, within the screen.
   private reportHeight_() {
-    const content = this.querySelector<HTMLElement>('#content');
-    if (!content) {
+    const body = this.querySelector<HTMLElement>('#body');
+    if (!body) {
       return;
     }
-    const height = Math.ceil(TOOLBAR_HEIGHT + content.offsetHeight);
+    const height = Math.ceil(TOOLBAR_HEIGHT + body.offsetHeight);
     if (height !== this.reportedHeight_) {
       this.reportedHeight_ = height;
       this.proxy_.handler.setContentHeight(height);
@@ -241,10 +254,14 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
   }
 
   // The profile's active space's color tints the window and is the accent
-  // (switches, focus rings, the sections' buttons); a grey space leaves the
-  // window grey and the accent a fixed blue (window.css).
-  private setAccent_(color: SpaceColor|null) {
+  // (switches, focus rings, the elements' buttons); a grey space leaves the
+  // window grey and the accent a fixed blue (window.css). A translucent
+  // space lets what's behind the window show through its background, as in
+  // the browser window.
+  private setAccent_(color: SpaceColor|null, translucency: number) {
     const root = document.documentElement.style;
+    root.setProperty(
+        '--translucency', String(Math.min(1, Math.max(0, translucency))));
     if (color) {
       root.setProperty(
           '--space', `rgb(${color.red}, ${color.green}, ${color.blue})`);
@@ -253,84 +270,125 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     }
   }
 
-  // Shows |path| ("boosts?add=example.com", "sync", "" for the last pane).
+  // Shows |path| ("design/pages?view=fonts", "extensions/boosts?add=x", an
+  // old path such as "privacy?view=clear", or "" for the last page).
   private async showPath_(path: string) {
-    let resolved = resolvePath(path);
-    if (!resolved) {
-      resolved =
-          resolvePath(readLastPane()) || {pane: PANES[0]!, section: null};
-      path = resolved.pane.id;
-    }
-    const {pane, section} = resolved;
-    const subpage = section && section.subpage ? section : null;
-    // A path with a query is for the section to act on ("?add=", "?edit=",
-    // "?import="): it reads it as it's made, so it's made again.
-    if (path.includes('?')) {
-      for (const paneSection of pane.sections) {
-        this.sections_.delete(paneSection.tag);
+    const resolved = resolvePath(path) || resolvePath(readLastPage()) ||
+        resolvePath(SECTIONS[0]!.id)!;
+    const {section, page} = resolved;
+    const params = new URLSearchParams(resolved.query);
+    // An older section opened at one of its views reads it from the path
+    // as it's made (settings/page_base.ts).
+    for (const part of page.parts) {
+      if (part.view && part.view !== 'main' && !params.has('view')) {
+        params.set('view', part.view);
       }
     }
-    window.history.replaceState(null, '', '/' + path);
-    writeLastPane(pane.id);
+    const query = params.toString();
+    const shownPath = pagePath(section, page);
+    window.history.replaceState(
+        null, '', '/' + shownPath + (query ? `?${query}` : ''));
+    writeLastPage(shownPath);
+    // A path with a query is for the elements to act on ("?add=",
+    // "?view="): they read it as they're made, so they're made again; so
+    // are those that a page opens at one of their views.
+    for (const part of page.parts) {
+      if (query || part.view) {
+        this.elements_.delete(part.tag);
+      }
+    }
     this.query_ = '';
     this.results_ = [];
-    this.pane_ = pane;
-    this.subpage_ = subpage;
+    this.section_ = section;
+    this.page_ = page;
     await this.updateComplete;
-    this.mountSections_(pane);
+    this.mountParts_();
     this.updateNested_();
     await this.updateComplete;
-    const scroller = this.querySelector<HTMLElement>('#scroller')!;
-    if (section && !subpage) {
-      this.sections_.get(section.tag)?.scrollIntoView({block: 'start'});
-    } else {
-      scroller.scrollTop = 0;
-    }
+    this.querySelector<HTMLElement>('#scroller')!.scrollTop = 0;
     this.reportHeight_();
   }
 
-  // All of the pane's sections are in the page, so that those on pages of
-  // their own report their status for their rows; only the shown ones are
-  // visible.
-  private mountSections_(pane: Pane) {
+  // The page's elements, with the rows it shows of each. The elements of
+  // the section's pages that rows here open are in the page too, hidden,
+  // so they can report their status for those rows.
+  private mountParts_() {
     const container = this.querySelector<HTMLElement>('#sections')!;
-    const elements = pane.sections.map(section => {
-      const element = this.sectionFor_(section);
-      element.hidden =
-          this.subpage_ ? section !== this.subpage_ : !!section.subpage;
+    const shown = this.page_.parts.map(part => {
+      const element = this.elementFor_(part);
+      element.hidden = false;
+      this.setLayout_(element, part.layout || null);
+      // A page that is one of the element's views has the page's title and
+      // way back, not the view's own (window.css).
+      element.toggleAttribute(
+          'data-page-is-view', !!part.view && part.view !== 'main');
       return element;
     });
-    container.replaceChildren(...elements);
-  }
-
-  private updateNested_() {
-    this.nested_ = this.pane_.sections.some(section => {
-      const element = this.sections_.get(section.tag);
-      return element && !element.hidden && element.hasAttribute('nested');
+    const linked = (this.page_.pageRows?.rows || []).flatMap(row => {
+      const page = this.getRowPage_(row);
+      return (page?.parts || [])
+          .filter(part => !this.page_.parts.some(p => p.tag === part.tag))
+          .map(part => {
+            const element = this.elementFor_(part);
+            element.hidden = true;
+            return element;
+          });
     });
+    container.replaceChildren(...shown, ...linked);
   }
 
-  protected onSubpageRowClick_(e: Event) {
-    this.showPath_((e.currentTarget as HTMLElement).dataset['path']!);
+  private setLayout_(element: HTMLElement, layout: LayoutGroup[]|null) {
+    if ('layout' in element) {
+      (element as HTMLElement & {layout: LayoutGroup[] | null}).layout =
+          layout;
+    }
   }
 
-  protected onBackClick_() {
-    this.showPath_(this.pane_.id);
-  }
-
-  private sectionFor_(section: PaneSection): HTMLElement {
-    let element = this.sections_.get(section.tag);
+  private elementFor_(part: PagePart): HTMLElement {
+    let element = this.elements_.get(part.tag);
     if (!element) {
-      element = document.createElement(section.tag);
-      element.dataset['path'] = section.path;
-      this.sections_.set(section.tag, element);
+      element = document.createElement(part.tag);
+      this.elements_.set(part.tag, element);
     }
     return element;
   }
 
+  private updateNested_() {
+    this.nested_ = this.page_.parts.some(part => {
+      const element = this.elements_.get(part.tag);
+      return element && !element.hidden && element.hasAttribute('nested') &&
+          // A page that opens an element at one of its views has it nested
+          // from the start: that's the page itself.
+          !(part.view && part.view !== 'main');
+    });
+  }
+
+  protected onPageClick_(e: Event) {
+    this.showPath_((e.currentTarget as HTMLElement).dataset['path']!);
+  }
+
+  protected onPageRowClick_(e: Event) {
+    const id = (e.currentTarget as HTMLElement).dataset['page']!;
+    const page = this.section_.pages.find(p => p.id === id);
+    if (page) {
+      this.showPath_(pagePath(this.section_, page));
+    }
+  }
+
+  protected onUrlRowClick_(e: Event) {
+    const id = (e.currentTarget as HTMLElement).dataset['row']!;
+    const row = this.page_.urlRows?.find(r => r.id === id);
+    if (row) {
+      this.proxy_.handler.openUrl(row.url);
+    }
+  }
+
+  protected onBackClick_() {
+    this.showPath_(this.section_.id);
+  }
+
   protected onTabClick_(e: Event) {
-    const id = (e.currentTarget as HTMLElement).dataset['pane']!;
-    this.showPath_(id);
+    this.showPath_((e.currentTarget as HTMLElement).dataset['section']!);
   }
 
   // Left and right move between the tabs, as in a toolbar.
@@ -339,39 +397,14 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
       return;
     }
     e.preventDefault();
-    const index = PANES.indexOf(this.pane_);
-    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + PANES.length) %
-        PANES.length;
-    this.showPath_(PANES[next]!.id).then(() => {
-      this.querySelector<HTMLElement>(`.tab[data-pane="${PANES[next]!.id}"]`)
+    const index = SECTIONS.indexOf(this.section_);
+    const next = SECTIONS[(index + (e.key === 'ArrowRight' ? 1 : -1) +
+                           SECTIONS.length) %
+                          SECTIONS.length]!;
+    this.showPath_(next.id).then(() => {
+      this.querySelector<HTMLElement>(`.tab[data-section="${next.id}"]`)
           ?.focus();
     });
-  }
-
-  protected onRowClick_(e: Event) {
-    const id = (e.currentTarget as HTMLElement).dataset['row']!;
-    const row = this.findRow_(id);
-    if (row) {
-      this.openRow_(row);
-    }
-  }
-
-  private findRow_(id: string): LinkRow|null {
-    for (const pane of PANES) {
-      for (const group of pane.groups) {
-        const row = group.rows.find(r => r.id === id);
-        if (row) {
-          return row;
-        }
-      }
-    }
-    return null;
-  }
-
-  private openRow_(row: LinkRow) {
-    if (row.url) {
-      this.proxy_.handler.openUrl(row.url);
-    }
   }
 
   protected onSearchInput_(e: Event) {
@@ -396,23 +429,16 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
 
   private async openResult_(result: SearchResult) {
     await this.showPath_(result.path);
-    if (result.rowId) {
-      // A section's element renders its rows once connected.
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      const row = this.querySelector<HTMLElement>(
-          `[data-row="${CSS.escape(result.rowId)}"]`);
-      if (row) {
-        row.scrollIntoView({block: 'center'});
-        this.flash_(row);
-      }
-    } else {
-      const section =
-          resolvePath(result.path)
-              ?.pane.sections.find(s => s.path === result.path.split('?')[0]);
-      const element = section && this.sections_.get(section.tag);
-      if (element) {
-        this.flash_(element);
-      }
+    if (!result.rowId) {
+      return;
+    }
+    // An element renders its rows once connected.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const row = this.querySelector<HTMLElement>(
+        `#sections [data-row="${CSS.escape(result.rowId)}"]`);
+    if (row) {
+      row.scrollIntoView({block: 'center'});
+      this.flash_(row);
     }
   }
 
@@ -423,7 +449,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     element.classList.add('flash');
   }
 
-  // Every pane's rows and sections whose words have all of |query|'s.
+  // The rows and pages whose words have all of |query|'s.
   private search_(query: string): SearchResult[] {
     const words = query.toLowerCase().split(/\s+/).filter(w => w);
     if (!words.length) {
@@ -434,57 +460,47 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
       return words.every(w => haystack.includes(w));
     };
     const results: SearchResult[] = [];
-    for (const pane of PANES) {
-      for (const section of pane.sections) {
-        for (const row of section.searchRows || []) {
-          if (matches([row.label, row.keywords || '', pane.label].join(' '))) {
-            results.push({
-              pane,
-              label: row.label,
-              detail: pane.label,
-              path: row.path || section.path,
-              rowId: row.id,
-            });
-          }
-        }
-        if (section.searchRows) {
-          // Its rows stand for it.
-          continue;
-        }
-        const element = this.sections_.get(section.tag);
-        const title = section.subpage?.label ||
-            element?.querySelector('.compass-title')?.textContent || pane.label;
-        const text = [
-          title, pane.label, section.keywords, element?.textContent || ''
-        ].join(' ');
-        if (matches(text)) {
+    for (const row of SEARCH_ROWS) {
+      const path = searchRowPath(row);
+      const resolved = path && resolvePath(path);
+      if (!resolved) {
+        continue;
+      }
+      const {section, page} = resolved;
+      if (matches([
+            row.label, row.keywords || '', page.label, section.label
+          ].join(' '))) {
+        results.push({
+          section,
+          label: row.label,
+          detail: `${section.label} › ${page.label}`,
+          path,
+          rowId: row.id,
+        });
+      }
+    }
+    // Pages by what they're called and for, not by their elements' text:
+    // that would depend on which ones were made already.
+    for (const section of SECTIONS) {
+      for (const page of section.pages) {
+        if (matches([
+              page.label, page.blurb || '', page.keywords || '', section.label,
+              ...(page.urlRows || []).map(r => `${r.label} ${r.detail}`)
+            ].join(' '))) {
           results.push({
-            pane,
-            label: title,
-            detail: pane.label,
-            path: section.path,
+            section,
+            label: page.label,
+            detail: section.label,
+            path: pagePath(section, page),
             rowId: '',
           });
         }
       }
-      for (const group of pane.groups) {
-        for (const row of group.rows) {
-          if (matches([
-                row.label, row.detail, row.keywords || '', group.title,
-                pane.label
-              ].join(' '))) {
-            results.push({
-              pane,
-              label: row.label,
-              detail: `${pane.label} › ${group.title}`,
-              path: pane.id,
-              rowId: row.id,
-            });
-          }
-        }
-      }
     }
-    return results;
+    // Those whose name has every word first ("Minimum font size" before
+    // Fonts, whose keywords name it); sort() keeps the order otherwise.
+    const named = (r: SearchResult) => matches(r.label) ? 0 : 1;
+    return results.sort((a, b) => named(a) - named(b));
   }
 
   private onKeyDown_(e: KeyboardEvent) {
@@ -507,7 +523,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
         this.results_ = [];
         return;
       }
-      // Not while a section's own field or dialog has it (it handles Esc).
+      // Not while an element's own field or dialog has it (it handles Esc).
       const target = e.composedPath()[0] as HTMLElement;
       if (target === document.body || target.closest('#toolbar')) {
         this.proxy_.handler.close();

@@ -54,7 +54,8 @@ constexpr char kDeepQuery[] = R"(
 // Where the preview shows: the settings window's Boosts pane
 // (docs/design/settings-window.md), which chrome://settings/boosts?import=
 // opens.
-constexpr char kPreview[] = "chrome://compass-settings/boosts?import=";
+constexpr char kPreview[] =
+    "chrome://compass-settings/extensions/boosts?import=";
 
 class BoostShareBrowserTest : public InProcessBrowserTest {
  protected:

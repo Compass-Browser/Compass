@@ -91,6 +91,7 @@
 <translation id="1372069034909497644">Persona invitata</translation>
 <translation id="1373048445933639277">Acquisisci in un Easel…</translation>
 <translation id="1383876407941801731">Cerca</translation>
+<translation id="1384374256467640963">Nomi, indirizzi, numeri di telefono ed email.</translation>
 <translation id="1405066053042861237">Nessuna password salvata.</translation>
 <translation id="140508340612847732"><ph name="FIELD"/> è obbligatorio.</translation>
 <translation id="1409480148997406989">L’AI riceve il testo di questa pagina insieme al tuo messaggio</translation>
@@ -167,6 +168,7 @@
 <translation id="1662550410081243962">Salva e compila i metodi di pagamento</translation>
 <translation id="1662751967334337406">Zoom al 100%</translation>
 <translation id="1662892844679939432">Lettura della richiesta <ph name="REQUEST"/></translation>
+<translation id="1663798357507930484">Connessioni, certificati e siti pericolosi.</translation>
 <translation id="1664842021929727413">Codice errato. Chiedine uno nuovo all’altro dispositivo.</translation>
 <translation id="1674208087726384591">Tutti i siti quando Compass è scuro</translation>
 <translation id="1681100743313816078">Ispeziona elementi</translation>
@@ -204,6 +206,7 @@
 <translation id="1807246157184219062">Chiaro</translation>
 <translation id="1809939268435598390">Elimina cartella</translation>
 <translation id="1823768272150895732">Carattere</translation>
+<translation id="182750013231624820">Sottotitoli, focus e tastiera.</translation>
 <translation id="1829244130665387512">Trova nella pagina</translation>
 <translation id="1834398142751010799">Nuovo profilo</translation>
 <translation id="18413608313972614">Gli indirizzi non sono disponibili qui.</translation>
@@ -238,6 +241,7 @@
 <translation id="1939059826036755332">Picture in picture automatico</translation>
 <translation id="1942183557236822385">Viene eseguito quando la pagina è stata caricata.</translation>
 <translation id="1943769075018686891">Legge le pagine su <ph name="HOSTS"/> per mostrare un’anteprima della scheda</translation>
+<translation id="1943994668912612445">Aspetto</translation>
 <translation id="1953116420101720357">Modalità sviluppatore</translation>
 <translation id="195346441909629810">Mostra Lettura</translation>
 <translation id="1957361862474275259">{COUNT, plural, =1 {Non è stato possibile decriptare 1 cookie o password, che non è stato importato: potresti dover accedere di nuovo ad alcuni siti.} other {Non è stato possibile decriptare # cookie e password, che non sono stati importati: potresti dover accedere di nuovo ad alcuni siti.}}</translation>
@@ -269,6 +273,7 @@
 <translation id="2080045199832394875">Interrompi (Esc)</translation>
 <translation id="2080151180798829823">Riprova tra un momento.</translation>
 <translation id="2091887806945687916">Audio</translation>
+<translation id="2104800231253246020">Dove stanno le schede, e quante ce ne stanno.</translation>
 <translation id="2105857072994477303">{COUNT, plural, =1 {Usato da 1 cartella} other {Usato da # cartelle}}</translation>
 <translation id="2111667253253405468">Usa il tasto con Ctrl o Alt.</translation>
 <translation id="2111698544734884454">L’AI non può usare i file su questo computer.</translation>
@@ -341,10 +346,12 @@
 <translation id="2391762656119864333">Revoca</translation>
 <translation id="23936382117158272">Condividi <ph name="BOOST"/></translation>
 <translation id="2394093493594194965">Massimo</translation>
+<translation id="2394813447468515098">Dove la barra dei comandi cerca.</translation>
 <translation id="2411119625499092663">Scorrimento <ph name="DIRECTION"/></translation>
 <translation id="2414886740292270097">Scuro</translation>
 <translation id="2416923424449931034">Barra dei comandi compatta</translation>
 <translation id="241806238049161633">“<ph name="NAME"/>”: non fai più parte della condivisione. La tua copia resta qui.</translation>
+<translation id="2422927186524098759">Barra laterale</translation>
 <translation id="2432876185343582491">Aggiungi una carta</translation>
 <translation id="2433507940547922241">Aspetto</translation>
 <translation id="2435202688523773060">Cerca emoji</translation>
@@ -355,6 +362,7 @@
 <translation id="2448450494989951910">Una domanda digitata nella barra dei comandi ottiene una riga “Chiedi” (Chiedi a Claude, Chiedi a GPT…); la breve risposta compare lì e “Continua nella chat” la porta nella chat. Viene inviata solo la domanda, con il titolo e il sito della scheda corrente quando “Su questa pagina” è attivo.</translation>
 <translation id="2451193039076617922">Una chiave API Gemini di aistudio.google.com. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene.</translation>
 <translation id="245149360020447338">Questo Boost è stato creato con una versione più recente di Compass. Aggiorna Compass per aggiungerlo.</translation>
+<translation id="2451607499823206582">Tracciamento</translation>
 <translation id="2453519211527718830">La pagina non ha dimensioni da acquisire.</translation>
 <translation id="245485267703993383">Ragionamento</translation>
 <translation id="245996985667455460">Questo link di invito ha raggiunto il numero massimo di utilizzi.</translation>
@@ -501,12 +509,14 @@
 <translation id="3166038559744832897">Inchiostro</translation>
 <translation id="3173397526570909331">Interrompi sincronizzazione</translation>
 <translation id="3175067642577044620">Corpo</translation>
+<translation id="3176760661765170031">Testo, zoom e la cornice intorno a ciò che leggi.</translation>
 <translation id="3177464037403376872">Un aggiornamento è pronto: riavvia Compass per installarlo.</translation>
 <translation id="3179003069759963478">{COUNT, plural, =1 {1 autorizzazione} other {# autorizzazioni}}</translation>
 <translation id="318592923264896016">Tenuto separato, con cookie, cronologia, password, estensioni e impostazioni: resti connesso ai siti.</translation>
 <translation id="3187543081707553986">Elimina per tutti</translation>
 <translation id="3189486816928273790">Sta pensando…</translation>
 <translation id="3192432733605957847">Riavvia Compass per completare</translation>
+<translation id="3193209684478707956">Nella barra laterale</translation>
 <translation id="3194537956767667502">Scarica le lingue di traduzione</translation>
 <translation id="3194638923503618887">Ripeti chiusura scheda (fuori dal testo)</translation>
 <translation id="3199966510073134558">Modifica cartella live</translation>
@@ -547,6 +557,7 @@
 <translation id="338933939216479625">Avvio: connessione al server di sincronizzazione…</translation>
 <translation id="3408919886384412254">Apri pannello Rete</translation>
 <translation id="3415540129166659161">Impossibile leggere il tuo accesso a ChatGPT. Accedi di nuovo nelle impostazioni AI di Compass.</translation>
+<translation id="3415606451469505996">I metodi di pagamento che Compass compila per te.</translation>
 <translation id="3420952443422016139">Lettura dello spazio di archiviazione del sito</translation>
 <translation id="3425350316255462907">Esporta spazi</translation>
 <translation id="3435738964857648380">Sicurezza</translation>
@@ -618,6 +629,7 @@
 <translation id="3746910100611277349">Impossibile salvare il plug-in su questo dispositivo.</translation>
 <translation id="375277956288153311">Assegna un nome.</translation>
 <translation id="3758664181343534511">Tempo per l’accesso scaduto.</translation>
+<translation id="3764878281363031842">Salvate</translation>
 <translation id="376496549735496273">Aperta in un’altra finestra</translation>
 <translation id="3778003001552564357">Nuovo spazio</translation>
 <translation id="3778480000181598963">Chiede conferma prima di caricare un sito che non supporta HTTPS.</translation>
@@ -630,6 +642,7 @@
 <translation id="3802134404246391299">Condiviso con te, sola visualizzazione</translation>
 <translation id="3803547616898390212">Nome di <ph name="SPACE_NAME"/></translation>
 <translation id="380640424734051188">ChatGPT ha risposto per una registrazione diversa da quella di Compass. Prova ad accedere di nuovo.</translation>
+<translation id="3810838688059735925">Video</translation>
 <translation id="3810973564298564668">Gestisci</translation>
 <translation id="3826050100957962900">Accesso di terze parti</translation>
 <translation id="3835233591525155343">Utilizzo del dispositivo</translation>
@@ -709,6 +722,7 @@
 <translation id="4159784952369912983">Viola</translation>
 <translation id="4165986682804962316">Impostazioni sito</translation>
 <translation id="4181841719683918333">Lingue</translation>
+<translation id="419465977960285008">Componenti aggiuntivi dal Chrome Web Store.</translation>
 <translation id="4202754788270198349">Trascina sull’area da mostrare in Picture in picture · Esc per annullare</translation>
 <translation id="4207218032414058264">ChatGPT non ha fornito a Compass un accesso duraturo. Riprova.</translation>
 <translation id="4209092469652827314">Grande</translation>
@@ -726,7 +740,9 @@
 <translation id="4278007904889850753">Nessuno con questo indirizzo email usa ancora Compass su questo server.</translation>
 <translation id="4281893838510281764">Solo i tuoi dispositivi e le persone che inviti possono sincronizzarsi sul tuo server. I loro dati sono criptati sui loro dispositivi: non puoi leggerli.</translation>
 <translation id="4285498937028063278">Stacca</translation>
+<translation id="4289540628985791613">Panoramica</translation>
 <translation id="4289915135004035454">Revoca <ph name="NAME"/></translation>
+<translation id="4291410058765729039">Cercare in un sito</translation>
 <translation id="429645601369491937">{COUNT, plural, =1 {1 scheda, in Fissate} other {# schede, in Fissate}}</translation>
 <translation id="4303341404047911726">Non è stato trovato nessun altro browser su questo computer.</translation>
 <translation id="4304713468139749426">Gestore delle password</translation>
@@ -799,6 +815,7 @@
 <translation id="4632889395592666446">Avvio in corso…</translation>
 <translation id="4638353747024801099">Rilascia qui per aggiungere ai Preferiti</translation>
 <translation id="4644275715246069464">Pulsante Reader nell’indirizzo</translation>
+<translation id="4646749904298890297">Picture-in-picture e video protetti.</translation>
 <translation id="4646758246986174269">Interrompere la sincronizzazione di “<ph name="SPACE_NAME"/>”? Verrà rimosso dagli altri tuoi dispositivi e resterà solo su questo.</translation>
 <translation id="464735696551417059">Invia il titolo e il sito di questa scheda: <ph name="PAGE"/></translation>
 <translation id="4652991094312810850">Compass è il tuo browser predefinito.</translation>
@@ -867,6 +884,7 @@
 <translation id="4977358359323523614">Ci sono già 200 Easel. Prima eliminane uno che non ti serve più.</translation>
 <translation id="49817956437618857">Alcuni browser sono aperti. Chiudili per importare i loro dati: i loro file sono in uso mentre sono in esecuzione.</translation>
 <translation id="4988230404855839943">Invita con un link</translation>
+<translation id="4988526792673242964">Pagine</translation>
 <translation id="4992066212339426712">Riattiva audio</translation>
 <translation id="4992904935293108811">Badge</translation>
 <translation id="499694995495226459">Configura la sincronizzazione…</translation>
@@ -925,6 +943,7 @@
 <translation id="5185059804220019158">Sincronizzazione: sospesa dal server</translation>
 <translation id="5188826623336401582">Build di sviluppo</translation>
 <translation id="5198105343314233599"><ph name="TOOLTIP"/> (sola lettura)</translation>
+<translation id="5198588046560145152">Come si aprono le nuove schede e cosa mostrano.</translation>
 <translation id="5201810533706869030">Oggetti</translation>
 <translation id="5210365745912300556">Chiudi scheda</translation>
 <translation id="5216285980882802727">Cosa sincronizzare</translation>
@@ -965,6 +984,7 @@
 <translation id="5374913240627931312">La versione <ph name="VERSION"/> è pronta per l’installazione.</translation>
 <translation id="5383474608382189391">Questa richiesta usa una funzione che il tuo piano ChatGPT non supporta qui. Prova un altro modello o una chiave API.</translation>
 <translation id="5392548462431682747">Usa un codice di recupero</translation>
+<translation id="5397794290049113714">Tu</translation>
 <translation id="5400836586163650660">Grigio</translation>
 <translation id="5415534064746984831">Questo invito è già stato usato o è scaduto. Chiedine uno nuovo.</translation>
 <translation id="5418612632702608336">Scegli un paese.</translation>
@@ -979,6 +999,7 @@
 <translation id="5456210549800385255">Riordino…</translation>
 <translation id="5466969975727463524">Aggiorna con Cloudflare</translation>
 <translation id="5469342165908761916">Controllo in corso…</translation>
+<translation id="5476400410582885250">Per chi crea siti.</translation>
 <translation id="5483838506518938965">È tutto pronto</translation>
 <translation id="5485129109608959010">{COUNT, plural, =1 {1 sito con autorizzazioni specifiche.} other {# siti con autorizzazioni specifiche.}}</translation>
 <translation id="5487426985799386720">Cibo e bevande</translation>
@@ -1006,6 +1027,7 @@
 <translation id="5599551157553090110">Impossibile codificare l’immagine.</translation>
 <translation id="5602164698934526670">Esecuzione di <ph name="COMMAND"/></translation>
 <translation id="5606956309514726608">Apri sempre <ph name="DOMAIN"/> in</translation>
+<translation id="5620462016633462080">Cosa protegge Compass, a colpo d’occhio.</translation>
 <translation id="5620623783375517304">Risposte nella barra dei comandi</translation>
 <translation id="5633029987065897167">Vuota</translation>
 <translation id="5638525293651134379">Niente da inviare.</translation>
@@ -1078,6 +1100,7 @@
 <translation id="5914537642430731985">Simboli</translation>
 <translation id="5927876635456407570">Il tuo piano ChatGPT non può essere usato in altre app. Usa invece una chiave API di OpenAI.</translation>
 <translation id="5939518447894949180">Ripristina</translation>
+<translation id="5948014427968579163">Dove vanno i file.</translation>
 <translation id="5950194638640688881">Importa da un altro browser</translation>
 <translation id="595479324313286705">Puntamento su <ph name="ELEMENT"/></translation>
 <translation id="5964247741333118902">Contenuti incorporati</translation>
@@ -1125,8 +1148,10 @@
 <translation id="6153946290314640611">Blocco annunci</translation>
 <translation id="6160242561339996919">I Boost si applicano solo alle pagine web (http e https).</translation>
 <translation id="616597480019722136">Questo dispositivo è stato rimosso</translation>
+<translation id="6166109008431359229">Ricerca</translation>
 <translation id="6171837509985297153">Impossibile raggiungere il server.</translation>
 <translation id="6180222530473431863"><ph name="LABEL"/> (<ph name="SHORTCUT"/>)</translation>
+<translation id="6187065185557150870">Chat</translation>
 <translation id="6190316998508814711">Rimuovi <ph name="PLUGIN"/></translation>
 <translation id="6193577991277737415">La sincronizzazione è già configurata. Prima riavvia.</translation>
 <translation id="6202630802089497441">Il modello integrato in macOS gestisce Nomi delle cartelle di link, Riordina Oggi e Titoli delle schede più brevi, senza chiave e anche in modalità Claude Code; titoli e siti non lasciano mai questo Mac. È più piccolo dei modelli del provider: i suoi nomi sono più semplici e Riordina lascia più schede sparse. Risposte nella barra dei comandi resta al provider indicato sopra.</translation>
@@ -1134,6 +1159,7 @@
 <translation id="6209361871048310598">Da <ph name="URL"/></translation>
 <translation id="621527480680373562">Chiedi a <ph name="ASSISTANT"/>…</translation>
 <translation id="6216696360484424239">Accedi automaticamente</translation>
+<translation id="6225572914528673855">Barra degli indirizzi</translation>
 <translation id="6233818009514043932">Il blocco annunci non è in esecuzione</translation>
 <translation id="6235740675267446435">Insieme agli script della pagina</translation>
 <translation id="6247152910634872706">Organizzazione</translation>
@@ -1178,6 +1204,7 @@
 <translation id="6371092262877009574">Apri in un altro spazio</translation>
 <translation id="637406999975196449">Persone (<ph name="COUNT"/>)</translation>
 <translation id="6374469231428023295">Riprova</translation>
+<translation id="6375024468449909721">Attivo su ogni sito, a meno che non lo disattivi per uno da Compass Shield.</translation>
 <translation id="6396245540664667690">Laguna</translation>
 <translation id="6398563884302288138">Impossibile preparare la richiesta.</translation>
 <translation id="6399962032705774348">Questa carta non può essere modificata qui.</translation>
@@ -1205,6 +1232,7 @@
 <translation id="6487281692408661661">Unione in corso…</translation>
 <translation id="6508132612281512167">Inserisci prima l’URL di base del server.</translation>
 <translation id="6520966475603893248">Arc è aperto. Chiudilo per importare: i suoi dati sono in uso mentre è in esecuzione.</translation>
+<translation id="6524863439075877784">Cosa ricorda Compass, e per quanto tempo.</translation>
 <translation id="6525297031601498167">Questo Boost esegue JavaScript su <ph name="SITE"/>. Aggiungilo solo se ti fidi di chi l’ha condiviso.</translation>
 <translation id="6526176297989860223">scade il <ph name="DATE"/></translation>
 <translation id="6527303717912515753">Condividi</translation>
@@ -1363,6 +1391,7 @@
 <translation id="7162984768817228027">Invia questo link alla persona che vuoi invitare. Funziona una sola volta, entro 7 giorni. In Compass, dovrà scegliere Sincronizzazione, poi Ho un invito.</translation>
 <translation id="7168109975831002660">Dimensione minima carattere</translation>
 <translation id="7170202440643260274">L’oggetto si trova in un altro Easel.</translation>
+<translation id="7172275863412256409">Schede e link</translation>
 <translation id="7180611975245234373">Aggiorna</translation>
 <translation id="7191279237095566522">I pannelli come la chat dell’AI si aprono sul lato opposto.</translation>
 <translation id="7195498039601481720">Compass non è il tuo browser predefinito.</translation>
@@ -1373,6 +1402,7 @@
 <translation id="7215893123789531173">Questo server richiede l’accesso con <ph name="PROVIDER"/>.</translation>
 <translation id="7217255557533336121">Lettura di “<ph name="FILE"/>”</translation>
 <translation id="7217323268296324003">Elimina spazio…</translation>
+<translation id="7221333014872464960">Cornice e tema</translation>
 <translation id="7226601474844773259">Pagina iniziale</translation>
 <translation id="7230367438659422189">Tutti gli Easel</translation>
 <translation id="7233885569012610139">{COUNT, plural, =1 {Impossibile importare un profilo. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.} other {Impossibile importare # profili. Verifica che Arc sia chiuso e che Compass sia autorizzato a usare “Arc Safe Storage”, poi riprova.}}</translation>
@@ -1455,6 +1485,7 @@
 <translation id="7525067979554623046">Crea</translation>
 <translation id="7529841777205072277">Gli Easel non sono disponibili qui.</translation>
 <translation id="7533713677136042911">Gli Easel non sono disponibili in questa finestra.</translation>
+<translation id="7535499150921873849">Cosa possono sapere di te i siti, da uno all’altro.</translation>
 <translation id="7536815228183532290">Accesso eseguito come <ph name="EMAIL"/></translation>
 <translation id="7545784002486079427">Eliminazione di un ricordo</translation>
 <translation id="7548295153675666409">Chiedi ai siti di non monitorarti</translation>
@@ -1484,6 +1515,7 @@
 <translation id="7654829590078009226">Questo Easel non è su questo dispositivo. Potrebbe essere stato eliminato o non essere ancora stato sincronizzato qui.</translation>
 <translation id="7656721520530864426">Nessun sito</translation>
 <translation id="7658239707568436148">Annulla</translation>
+<translation id="7667688382394913014">Attivale o disattivale, e cambia cosa possono fare.</translation>
 <translation id="7671025490851026264">Le scorciatoie qui sotto funzionano anche sui siti che usano gli stessi tasti, come Notion e Figma. Indietro e Avanti lasciano sempre i loro tasti al sito.</translation>
 <translation id="7671561314074826499">Salvato in <ph name="FOLDER"/> come <ph name="FILE_NAME"/></translation>
 <translation id="76794590093075959">Questo Easel è pieno (<ph name="MAX_OBJECTS"/> oggetti). Eliminane qualcuno prima.</translation>
@@ -1555,6 +1587,7 @@
 <translation id="7942349550061667556">Rosso</translation>
 <translation id="7945802445585266559"><ph name="APP_NAME"/> vuole controllare Compass</translation>
 <translation id="794594318472354809">Svuotamento di <ph name="STORE"/></translation>
+<translation id="7947461296570559291">Memoria, batteria, grafica e rete.</translation>
 <translation id="7952825963680094007">I plug-in non sono disponibili qui.</translation>
 <translation id="7956713633345437162">Preferiti su dispositivi mobili</translation>
 <translation id="7957068142919636676">Un Easel condiviso: non fai più parte della condivisione. La tua copia resta qui.</translation>
@@ -1604,6 +1637,7 @@
 <translation id="8129803802959652133">In uso: <ph name="TAB_TITLE"/></translation>
 <translation id="813082847718468539">Visualizza informazioni sul sito</translation>
 <translation id="813696222308132938">Ispezione di <ph name="ELEMENT"/></translation>
+<translation id="8137559199583651773">Gestisci estensioni</translation>
 <translation id="8143660160623733249">Nome della cartella</translation>
 <translation id="8151185429379586178">Strumenti per sviluppatori</translation>
 <translation id="8165673703188275761">Ottimizzazione JavaScript</translation>
@@ -1624,6 +1658,7 @@
 <translation id="8212388460228771668">Leggi le richieste di un’estensione</translation>
 <translation id="8213146275062996953">Apple Intelligence è disattivato in Impostazioni di Sistema.</translation>
 <translation id="8223295325435703569">Il server è configurato ma non risponde ancora. Riprova tra qualche minuto.</translation>
+<translation id="8230418182145941647">Lettura, traduzione e ortografia.</translation>
 <translation id="8232343889385851481">Unisciti con il codice di recupero</translation>
 <translation id="8244200047679906502">Nessuna impostazione corrisponde a “<ph name="QUERY"/>”.</translation>
 <translation id="8245543299390666212">Elenco delle richieste di rete</translation>
@@ -1660,6 +1695,7 @@
 <translation id="8364128140894476573">Usa un URL https:// (http:// solo verso questo computer), senza query.</translation>
 <translation id="8378700355051703741">Consenti all’AI di usare l’intero browser</translation>
 <translation id="8379402577559514411">Tutte le versioni, con tutti i dettagli, sono nel registro delle modifiche.</translation>
+<translation id="8380259244767927100">Cosa possono usare i siti: posizione, fotocamera, notifiche…</translation>
 <translation id="8381271682459941874"><ph name="NAME"/> · invito inviato</translation>
 <translation id="8385500265431723580">Grana</translation>
 <translation id="8390458944898117985">Configura e avvia la sincronizzazione</translation>
@@ -1804,6 +1840,7 @@
 <translation id="9037965129289936994">Mostra originale</translation>
 <translation id="9038940927403120310">Attiva o disattiva schermo intero</translation>
 <translation id="9042392629331729113">Smetterà di sincronizzarsi sul tuo server entro un minuto. I suoi dati restano sui suoi dispositivi. Puoi invitare di nuovo questa persona.</translation>
+<translation id="9042972173784383443">L’indirizzo e i pulsanti accanto.</translation>
 <translation id="9048450944153000477">Disattivata</translation>
 <translation id="9049053975478547443">Registro completo delle modifiche</translation>
 <translation id="9052940263575499111">Consente di usare come chiave un token di <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/> (sk-ant-oat…), che usa il tuo abbonamento a Claude. Compass lo invia come fa Claude Code, dichiarando di essere Claude Code. Anthropic non offre questi token per altre app: possono smettere di funzionare in qualsiasi momento e usarli così potrebbe violare i termini del tuo abbonamento. Se l’opzione è disattivata, un token di questo tipo viene rifiutato.</translation>
@@ -1825,6 +1862,7 @@
 <translation id="91385883005153514">Indirizzo dell’elenco</translation>
 <translation id="9142099284621707158">Il tuo CSS e JavaScript, aggiunti ai siti che scegli.</translation>
 <translation id="9159638582305559665">I Boost non sono disponibili qui.</translation>
+<translation id="9162023655591839435">Come appare la barra dei comandi quando la apri.</translation>
 <translation id="916607977885256133">Picture in picture</translation>
 <translation id="9173024898238803623">Risultato successivo</translation>
 <translation id="9177379755782054630">Impossibile leggere la chiave salvata. Inseriscila di nuovo.</translation>

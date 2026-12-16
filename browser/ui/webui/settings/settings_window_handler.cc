@@ -12,6 +12,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/lifetime/application_lifetime.h"
@@ -19,6 +20,8 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/search_engines/keyword_editor_controller.h"
@@ -176,8 +179,38 @@ sidebar::mojom::SpaceColorPtr SettingsWindowHandler::GetAccentColor() {
                                          SkColorGetB(tint));
 }
 
+double SettingsWindowHandler::GetAccentTranslucency() {
+#if BUILDFLAG(IS_MAC)
+  SpaceList* list = GetSpaceList();
+  if (!list || profile_->IsOffTheRecord()) {
+    return 0;
+  }
+  const ThemeService* theme_service =
+      ThemeServiceFactory::GetForProfile(profile_);
+  if (theme_service && theme_service->UsingExtensionTheme()) {
+    return 0;
+  }
+  return list->active_space().translucency();
+#else
+  // Windows' backdrop needs the browser window's host (window_frame_win.cc).
+  return 0;
+#endif
+}
+
 void SettingsWindowHandler::GetAccent(GetAccentCallback callback) {
-  std::move(callback).Run(GetAccentColor());
+  const double translucency = GetAccentTranslucency();
+  if (SettingsWindow* window = SettingsWindow::FromWebContents(web_contents_)) {
+    window->SetTranslucent(translucency > 0);
+  }
+  std::move(callback).Run(GetAccentColor(), translucency);
+}
+
+void SettingsWindowHandler::SendAccent() {
+  const double translucency = GetAccentTranslucency();
+  if (SettingsWindow* window = SettingsWindow::FromWebContents(web_contents_)) {
+    window->SetTranslucent(translucency > 0);
+  }
+  page_->SetAccent(GetAccentColor(), translucency);
 }
 
 void SettingsWindowHandler::SetContentHeight(int32_t height) {
@@ -215,7 +248,7 @@ void SettingsWindowHandler::OnSpaceAdded(SpaceModel& space) {
 void SettingsWindowHandler::OnSpaceUpdated(const SpaceModel& space) {
   SpaceList* list = GetSpaceList();
   if (list && &list->active_space() == &space) {
-    page_->SetAccent(GetAccentColor());
+    SendAccent();
   }
   if (!directory()) {
     SendProfilesAndSpaces();
@@ -235,7 +268,7 @@ void SettingsWindowHandler::OnSpaceMoved(const SpaceModel& space) {
 }
 
 void SettingsWindowHandler::OnActiveSpaceChanged() {
-  page_->SetAccent(GetAccentColor());
+  SendAccent();
 }
 
 void SettingsWindowHandler::ShowPath(const std::string& path) {

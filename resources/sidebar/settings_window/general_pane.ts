@@ -14,6 +14,8 @@ import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 // [font name, display name].
 export type FontEntry = string[];
 import {getHtml} from './general_pane.html.js';
+import type {LayoutGroup} from './layout.js';
+import {applyPics} from './layout.js';
 import {i18n} from '../i18n.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
@@ -56,6 +58,39 @@ export const PREF_NEW_TAB_IMAGE = 'compass.new_tab.image';
 export const PREF_NEW_TAB_URL = 'compass.new_tab.url';
 
 export type GeneralView = 'main'|'engines'|'languages'|'fonts';
+
+// The pane's rows as it grouped them before the window had pages: shown
+// where no page says otherwise (the standalone page, tests).
+const DEFAULT_LAYOUT: LayoutGroup[] = [
+  {
+    title: i18n('generalPaneBrowser'),
+    rows: ['defaultBrowser', 'search', 'searchEngines', 'bangs', 'siteSearch'],
+  },
+  {title: i18n('generalPanePip'), rows: ['pipOnLeavingWindow']},
+  {title: i18n('generalPaneProtectedVideo'), rows: ['webkitPlayer']},
+  {
+    title: i18n('generalPaneDownloads'),
+    rows: ['downloads', 'promptForDownload', 'downloadsOnHover'],
+  },
+  {
+    title: i18n('generalPaneAppearance'),
+    rows: [
+      'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
+      'commandBarCompact', 'newTabOpensTab', 'startPage', 'startPageImage',
+      'startPageWebsite', 'frameWidth', 'sidebarPosition', 'showToolbar',
+      'toolbarActionsInSiteInfo', 'compactFavorites', 'showReaderButton',
+      'autoHideTitleBar',
+    ],
+  },
+  {
+    title: i18n('generalPaneLanguages'),
+    rows: ['languages', 'translate', 'spellcheck'],
+  },
+  {
+    title: i18n('generalPaneSystem'),
+    rows: ['hardwareAcceleration', 'proxy'],
+  },
+];
 
 export interface FontPref {
   pref: string;
@@ -182,6 +217,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
       view_: {type: String},
       newTabImageFailed_: {type: Boolean},
       newTabUrlInvalid_: {type: Boolean},
+      layout: {type: Array},
     };
   }
 
@@ -199,6 +235,9 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected accessor newTabImageFailed_: boolean = false;
   // What was last typed as the start page's website isn't one.
   protected accessor newTabUrlInvalid_: boolean = false;
+  // The page's groups of this pane's rows (layout.ts), set by the window;
+  // the pane's own grouping without one.
+  accessor layout: LayoutGroup[]|null = null;
   // What the path asked to scroll to.
   private focus_ = '';
 
@@ -260,6 +299,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
+    applyPics(this, this.getLayout_());
     if (this.focus_ && this.view_ === 'main') {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});
@@ -268,6 +308,10 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   }
 
   // Template helpers.
+
+  protected getLayout_(): LayoutGroup[] {
+    return this.layout || DEFAULT_LAYOUT;
+  }
 
   protected isView_(view: GeneralView): boolean {
     return this.view_ === view;
@@ -512,8 +556,10 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
 
   private setView_(view: GeneralView) {
     this.view_ = view;
+    // The path of the page the pane is on ("design/pages").
     window.history.replaceState(
-        null, '', view === 'main' ? '/general' : `/general?view=${view}`);
+        null, '',
+        window.location.pathname + (view === 'main' ? '' : `?view=${view}`));
     // The window hides the pane's header while a view is shown (app.ts).
     this.toggleAttribute('nested', view !== 'main');
     this.dispatchEvent(new CustomEvent('settings-view', {bubbles: true}));

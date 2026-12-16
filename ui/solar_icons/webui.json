@@ -122,7 +122,13 @@
     "video": "videocamera-linear",
     "volume": "volume-loud-linear",
     "whats-new": "stars-bold",
-    "zoom": "magnifier-zoom-in-linear"
+    "zoom": "magnifier-zoom-in-linear",
+    "you": "user-circle-linear",
+    "you-filled": "user-circle-bold",
+    "design": "palette-linear",
+    "design-filled": "palette-bold",
+    "extensions": "puzzle-linear",
+    "extensions-filled": "puzzle-bold"
   },
   "space_glyphs": {
     "linear": "space-{name}",

@@ -23,93 +23,93 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
     </label>
   </div>
   <nav id="tabs" role="tablist" aria-label="${i18n('settingsWindowTitle')}">
-    ${this.panes.map(p => html`
-      <button class="tab" role="tab" data-pane="${p.id}"
-          aria-selected="${this.isSelected_(p)}"
-          tabindex="${p === this.pane_ ? 0 : -1}"
+    ${this.sections.map(s => html`
+      <button class="tab" role="tab" data-section="${s.id}"
+          aria-selected="${this.isSelected_(s)}"
+          tabindex="${s === this.section_ ? 0 : -1}"
           @click="${this.onTabClick_}" @keydown="${this.onTabKeydown_}">
-        <compass-settings-icon name="${p.id}" ?filled="${this.isSelected_(p)}">
+        <compass-settings-icon name="${s.icon}" ?filled="${this.isSelected_(s)}">
         </compass-settings-icon>
-        <span>${p.label}</span>
+        <span>${s.label}</span>
       </button>`)}
   </nav>
 </header>
 <main id="scroller">
-  <div id="content">
-    ${this.isSearching_() ? html`
-      <div id="results" class="group" role="list">
-        ${this.results_.map((r, index) => html`
-          <button class="row result" role="listitem" data-index="${index}"
-              @click="${this.onResultClick_}">
-            <compass-settings-icon class="row-icon" name="${r.pane.id}">
-            </compass-settings-icon>
-            <span class="row-text">
-              <span class="row-label">${r.label}</span>
-              <span class="row-detail">${r.detail}</span>
-            </span>
-            <compass-settings-icon class="row-trail" name="chevron">
-            </compass-settings-icon>
+  <div id="body" ?data-list="${this.showsPageList_()}">
+    ${this.showsPageList_() ? html`
+      <nav id="pageList" aria-label="${this.section_.label}">
+        ${this.getListedPages_().map(page => html`
+          <button class="page-item" data-path="${this.getPagePath_(page)}"
+              aria-current="${this.isPageSelected_(page) ? 'page' : 'false'}"
+              @click="${this.onPageClick_}">
+            <compass-settings-icon name="${page.icon}"></compass-settings-icon>
+            <span>${page.label}</span>
           </button>`)}
-        <p class="empty" ?hidden="${this.results_.length > 0}">
-          ${i18nF('settingsWindowNoResults', this.getQuery_())}
-        </p>
-      </div>` : nothing}
-    ${this.showsHeader_() ? html`
-      <header class="pane-header">
-        <span class="tile large" data-color="${this.pane_.color}">
-          <compass-settings-icon name="${this.pane_.id}">
-          </compass-settings-icon>
-        </span>
-        <div class="pane-header-text">
-          <h2 class="pane-header-title">${this.pane_.label}</h2>
-          <p class="pane-header-blurb">${this.pane_.blurb}</p>
-        </div>
-      </header>` : nothing}
-    ${this.showsSubpageHeader_() ? html`
-      <button class="back" id="subpageBack" @click="${this.onBackClick_}">
-        <compass-settings-icon name="back"></compass-settings-icon>
-        ${this.pane_.label}
-      </button>
-      <h2 class="subpage-title">${this.subpage_!.subpage!.label}</h2>` :
-      nothing}
-    <div id="sections" ?hidden="${this.isSearching_()}"
-        ?data-single="${this.isSinglePane_()}">
-    </div>
-    <div id="subpageRows"
-        ?hidden="${this.isSearching_() || !!this.subpage_}">
-      ${this.getSubpageGroups_().map(group => html`
-        <section class="row-group">
-          <h2 class="group-title">${group.title}</h2>
+      </nav>` : nothing}
+    <div id="content">
+      ${this.isSearching_() ? html`
+        <div id="results" class="group" role="list">
+          ${this.results_.map((r, index) => html`
+            <button class="row result" role="listitem" data-index="${index}"
+                @click="${this.onResultClick_}">
+              <compass-settings-icon class="row-icon" name="${r.section.icon}">
+              </compass-settings-icon>
+              <span class="row-text">
+                <span class="row-label">${r.label}</span>
+                <span class="row-detail">${r.detail}</span>
+              </span>
+              <compass-settings-icon class="row-trail" name="chevron">
+              </compass-settings-icon>
+            </button>`)}
+          <p class="empty" ?hidden="${this.results_.length > 0}">
+            ${i18nF('settingsWindowNoResults', this.getQuery_())}
+          </p>
+        </div>` : nothing}
+      ${this.showsBack_() ? html`
+        <button class="back" id="pageBack" @click="${this.onBackClick_}">
+          <compass-settings-icon name="back"></compass-settings-icon>
+          ${this.getBackLabel_()}
+        </button>` : nothing}
+      ${this.showsPageHeader_() ? html`
+        <header class="page-header">
+          <h2 class="page-title">${this.page_.label}</h2>
+          ${this.page_.blurb ? html`
+            <p class="page-blurb">${this.page_.blurb}</p>` : nothing}
+        </header>` : nothing}
+      <div id="sections" data-single ?hidden="${this.isSearching_()}"></div>
+      ${!this.isSearching_() && this.getPageRows_().length ? html`
+        <section class="row-group" id="pageRows">
+          <h2 class="group-title">${this.getPageRowsTitle_()}</h2>
           <div class="group">
-            ${group.rows.map(row => html`
-              <button class="row" data-path="${row.section.path}"
-                  data-row="${row.section.path}"
-                  @click="${this.onSubpageRowClick_}">
-                <span class="tile" data-color="${row.subpage.color}">
-                  <compass-settings-icon name="${row.subpage.icon}">
+            ${this.getPageRows_().map(row => html`
+              <button class="row" data-page="${row.page}" data-row="${row.page}"
+                  @click="${this.onPageRowClick_}">
+                <span class="tile" data-color="${row.color}">
+                  <compass-settings-icon name="${row.icon}">
                   </compass-settings-icon>
                 </span>
                 <span class="row-text">
-                  <span class="row-label">${row.subpage.label}</span>
+                  <span class="row-label">${this.getRowPage_(row)?.label}</span>
                   <span class="row-detail"
-                      ?hidden="${!this.getSubpageDetail_(row.section)}">
-                    ${this.getSubpageDetail_(row.section)}
+                      ?hidden="${!this.getPageRowDetail_(row)}">
+                    ${this.getPageRowDetail_(row)}
                   </span>
                 </span>
                 <compass-settings-icon class="row-trail" name="chevron">
                 </compass-settings-icon>
               </button>`)}
           </div>
-        </section>`)}
-    </div>
-    <div id="groups" ?hidden="${this.isSearching_() || !!this.subpage_}">
-      ${this.pane_.groups.map(group => html`
-        <section class="row-group">
-          <h2 class="group-title">${group.title}</h2>
+        </section>` : nothing}
+      ${!this.isSearching_() && this.getUrlRows_().length ? html`
+        <section class="row-group" id="urlRows">
           <div class="group">
-            ${group.rows.map(row => html`
+            ${this.getUrlRows_().map(row => html`
               <button class="row" data-row="${row.id}"
-                  @click="${this.onRowClick_}">
+                  @click="${this.onUrlRowClick_}">
+                <span class="tile" data-color="${row.color}">
+                  <compass-settings-icon name="${row.icon}">
+                  </compass-settings-icon>
+                </span>
                 <span class="row-text">
                   <span class="row-label">${row.label}</span>
                   <span class="row-detail">${row.detail}</span>
@@ -119,7 +119,7 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
                 </compass-settings-icon>
               </button>`)}
           </div>
-        </section>`)}
+        </section>` : nothing}
     </div>
   </div>
 </main>

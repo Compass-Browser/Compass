@@ -12,6 +12,8 @@ import type {AboutInfo} from '../sidebar.mojom-webui.js';
 import {UpdateState} from '../sidebar.mojom-webui.js';
 
 import {getHtml} from './about_pane.html.js';
+import type {LayoutGroup} from './layout.js';
+import {applyPics} from './layout.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
@@ -28,6 +30,17 @@ export const UPDATE_CHANNELS: Array<Choice<string>> = [
   {value: 'stable', label: i18n('aboutPaneChannelStable')},
   {value: 'beta', label: i18n('aboutPaneChannelBeta')},
   {value: 'canary', label: i18n('aboutPaneChannelCanary')},
+];
+
+
+// The pane's rows as it grouped them before the window had pages: shown
+// where no page says otherwise.
+const DEFAULT_LAYOUT: LayoutGroup[] = [
+  {
+    title: i18n('aboutPaneUpdates'),
+    rows: ['updates', 'channel', 'sidebarNotice'],
+  },
+  {rows: ['licenses']},
 ];
 
 // About (docs/design/settings-window.md): Compass's icon, name and version,
@@ -50,6 +63,7 @@ export class CompassSettingsAboutPaneElement extends CrLitElement {
       updateProgress_: {type: Number},
       updateMessage_: {type: String},
       prefsVersion_: {type: Number},
+      layout: {type: Array},
     };
   }
 
@@ -68,6 +82,14 @@ export class CompassSettingsAboutPaneElement extends CrLitElement {
   private listenerId_: number|null = null;
   // What the path asked to scroll to ("updates", "channel"...).
   private focus_ = '';
+
+  // The page's groups of this pane's rows (layout.ts), set by the window;
+  // the pane's own grouping without one.
+  accessor layout: LayoutGroup[]|null = null;
+
+  protected getLayout_(): LayoutGroup[] {
+    return this.layout || DEFAULT_LAYOUT;
+  }
 
   override createRenderRoot() {
     return this;
@@ -104,6 +126,7 @@ export class CompassSettingsAboutPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
+    applyPics(this, this.getLayout_());
     if (this.focus_) {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});
