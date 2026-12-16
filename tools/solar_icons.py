@@ -885,9 +885,12 @@ def owned_files(maps):
     for data in maps.values():
         out = os.path.join(ROOT, data['out'])
         if data['format'] == 'chromium' and os.path.isdir(out):
-            owned.update(os.path.relpath(os.path.join(out, n), ROOT)
-                         for n in os.listdir(out)
-                         if n.endswith('.icon'))
+            # With '/', as outputs() keys them, on Windows too.
+            owned.update(
+                os.path.relpath(os.path.join(out, n), ROOT).replace(
+                    os.sep, '/')
+                for n in os.listdir(out)
+                if n.endswith('.icon'))
     return owned
 
 
