@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state.h b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
-index 1cc98a4df8a6f3c2c5b394cfac44d826eb85bc9c..0bf7b1e4a6dd07bd6eeb4dc2d8cb1068e98f3dfd 100644
+index 1cc98a4df8a6f3c2c5b394cfac44d826eb85bc9c..36a7bac67e41c9cd233c990fdd4f8b539cc416f7 100644
 --- a/chrome/browser/ui/tabs/vertical_tab_strip_state.h
 +++ b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
 @@ -7,14 +7,22 @@
@@ -8,9 +8,9 @@ index 1cc98a4df8a6f3c2c5b394cfac44d826eb85bc9c..0bf7b1e4a6dd07bd6eeb4dc2d8cb1068
  
 -inline constexpr int kVerticalTabStripDefaultUncollapsedWidth = 240;
 +// Compass: wider than upstream's 240, so the header's top row (the traffic
-+// lights, collapse, the app menu, back and forward) stays one row with room
-+// to spare (docs/design/window-frame.md, "Width").
-+inline constexpr int kVerticalTabStripDefaultUncollapsedWidth = 260;
++// lights, collapse, the app menu, back, forward and reload) stays one row
++// with room to spare (docs/design/window-frame.md, "Width").
++inline constexpr int kVerticalTabStripDefaultUncollapsedWidth = 280;
  // TODO(crbug.com/465833741): Replace constant with derived value based on
  // caption buttons.
 -inline constexpr int kVerticalTabStripUncollapsedMinWidth = 126;

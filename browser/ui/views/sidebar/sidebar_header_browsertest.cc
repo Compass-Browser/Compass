@@ -270,9 +270,9 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowsNavButtonsAndPill) {
     EXPECT_TRUE(view->GetVisible());
     EXPECT_FALSE(view->bounds().IsEmpty());
   }
-  // One row, in order, on the collapse button's line: the app menu, back
-  // and forward (#35, item 2); the pill under it, the header's width, with
-  // reload at its right end.
+  // One row, in order, on the collapse button's line: the app menu, back,
+  // forward and reload (#35, item 2); the pill under it, the header's
+  // width.
   views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
   ASSERT_TRUE(app_menu);
   const gfx::Rect menu = app_menu->GetBoundsInScreen();
@@ -282,15 +282,15 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowsNavButtonsAndPill) {
   EXPECT_EQ(menu.CenterPoint().y(), back->GetBoundsInScreen().CenterPoint().y());
   EXPECT_LT(menu.right(), back->GetBoundsInScreen().x());
   EXPECT_LT(back->bounds().right(), forward->bounds().x());
+  EXPECT_LT(forward->bounds().right(), reload->bounds().x());
+  EXPECT_EQ(reload->bounds().CenterPoint().y(), row_center);
   // At the default width, with room to spare (window-frame.md, "Width").
   EXPECT_GE(menu.x() -
                 header()->GetCollapseButton()->GetBoundsInScreen().right(),
-            16);
+            12);
   EXPECT_GE(pill->y(), forward->bounds().bottom());
   EXPECT_EQ(pill->x(), 0);
   EXPECT_EQ(pill->bounds().right(), header()->width());
-  EXPECT_TRUE(pill->bounds().Contains(reload->bounds()));
-  EXPECT_EQ(reload->bounds().CenterPoint().y(), pill->bounds().CenterPoint().y());
   // Upstream's combo button is unpinned by default.
   EXPECT_TRUE(header()->GetComboButton()->bounds().IsEmpty() ||
               !header()->GetComboButton()->GetVisible());
@@ -315,6 +315,8 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   // Shield's switch in page info.
   EXPECT_FALSE(header()->copy_link_button_for_testing()->GetVisible());
   EXPECT_FALSE(header()->shield_button_for_testing()->GetVisible());
+  // The nav row holds the app menu, back and forward; reload doesn't fit.
+  EXPECT_FALSE(header()->reload_button_for_testing()->GetVisible());
   // The trailing column overhangs the header's edge by the rest of its
   // buttons' hover (CalculateProposedLayout()).
   gfx::Rect allowed = header()->GetLocalBounds();
@@ -838,17 +840,17 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbarAtStartup) {
   EXPECT_FALSE(location_bar->omnibox_view()->IsFocusable());
 }
 
-// The row's last button lines up with forward, at the top row's end:
+// The row's last button lines up with reload, at the top row's end:
 // pinned, or shown for a while (downloads, after a download).
 class SidebarHeaderRowAlignmentBrowserTest
     : public SidebarHeaderBrowserTest,
       public testing::WithParamInterface<bool> {};
 
 IN_PROC_BROWSER_TEST_P(SidebarHeaderRowAlignmentBrowserTest,
-                       LastButtonLinesUpWithForward) {
-  // Forward ends the top row, at the trailing column (the app menu is
+                       LastButtonLinesUpWithReload) {
+  // Reload ends the top row, at the trailing column (the app menu is
   // before back, #35 item 2).
-  views::View* app_menu = header()->forward_button_for_testing();
+  views::View* app_menu = header()->reload_button_for_testing();
   auto* pinned = views::AsViewClass<PinnedToolbarActionsContainer>(
       toolbar_controls()[1]);
   ASSERT_TRUE(pinned);
@@ -896,11 +898,11 @@ INSTANTIATE_TEST_SUITE_P(, SidebarHeaderRowAlignmentBrowserTest,
                            return info.param ? "PoppedOut" : "Pinned";
                          });
 
-// Reload is a pill button at the pill's right end (#35, item 2: the app
-// menu took its place by the nav buttons), and the header's buttons hover as
-// rounded rectangles, as the sidebar's rows, not upstream's circles.
+// Reload is a nav button again, after forward, and the header's buttons
+// hover as rounded rectangles, as the sidebar's rows, not upstream's
+// circles.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
-                       ReloadIsInThePillAndButtonsAreRoundedRects) {
+                       ReloadIsANavButtonAndButtonsAreRoundedRects) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
@@ -909,24 +911,10 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
   ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
     return app_menu->IsDrawn() && reload->IsDrawn();
   }));
-  // At the pill's right end, the size of the pill's other buttons, which
-  // come before it.
-  const gfx::Rect reload_bounds = reload->GetBoundsInScreen();
-  const gfx::Rect pill_bounds = pill->GetBoundsInScreen();
-  EXPECT_TRUE(pill_bounds.Contains(reload_bounds));
-  EXPECT_EQ(pill_bounds.right() - reload_bounds.right(), 6);
-  EXPECT_EQ(reload_bounds.size(),
-            header()->site_info_button_for_testing()->size());
-  EXPECT_LT(header()->copy_link_button_for_testing()->GetBoundsInScreen()
-                .right(),
-            reload_bounds.x());
-  // The pill's text ends before it.
-  EXPECT_LE(pill->GetContentsBounds().right(),
-            reload->bounds().x() - pill->bounds().x());
-  const float reload_radius =
-      reload->GetCornerRadiusFor(ToolbarButton::Edge::kTopLeft);
-  EXPECT_GT(reload_radius, 0);
-  EXPECT_LT(reload_radius, reload->height() / 2.f);
+  // Not in the pill: above it, the size of back and forward.
+  EXPECT_FALSE(
+      pill->GetBoundsInScreen().Intersects(reload->GetBoundsInScreen()));
+  EXPECT_EQ(reload->size(), header()->back_button_for_testing()->size());
 
   auto* menu_button = views::AsViewClass<ToolbarButton>(app_menu);
   ASSERT_TRUE(menu_button);
@@ -934,7 +922,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
       header()->back_button_for_testing());
   ASSERT_TRUE(back);
   for (ToolbarButton* button :
-       std::initializer_list<ToolbarButton*>{back, menu_button}) {
+       std::initializer_list<ToolbarButton*>{back, reload, menu_button}) {
     const float radius =
         button->GetCornerRadiusFor(ToolbarButton::Edge::kTopLeft);
     EXPECT_GT(radius, 0);
@@ -1431,8 +1419,6 @@ views::BubbleDialogDelegateView* OpenPageInfo(BrowserWindowInterface* browser,
   }
   Click(site_info);
   content::WebContents* contents =
-  SetInAddress(*browser()->GetProfile()->GetPrefs(), AddressAction::kCopyLink,
-               true);
       browser->GetTabStripModel()->GetActiveWebContents();
   if (!base::test::RunUntil([&] {
         return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
@@ -1444,6 +1430,8 @@ views::BubbleDialogDelegateView* OpenPageInfo(BrowserWindowInterface* browser,
 
 // The pill's copy-link button (#35): on web pages, copying the address.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CopyLinkButton) {
+  SetInAddress(*browser()->GetProfile()->GetPrefs(), AddressAction::kCopyLink,
+               true);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version/")));
   views::ImageButton* copy_link = header()->copy_link_button_for_testing();
   EXPECT_FALSE(copy_link->GetVisible());
@@ -1887,9 +1875,6 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     if (child->GetVisible() && views::IsViewClass<HoverButton>(child)) {
       EXPECT_EQ(child->GetInsets(), gfx::Insets(14));
     }
-  // A new profile has nothing pinned; as an older profile's defaults.
-  SetInAddress(*prefs, AddressAction::kCopyLink, true);
-  SetInAddress(*prefs, AddressAction::kShield, true);
   }
 }
 
@@ -1901,6 +1886,9 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  // A new profile has nothing pinned; as an older profile's defaults.
+  SetInAddress(*prefs, AddressAction::kCopyLink, true);
+  SetInAddress(*prefs, AddressAction::kShield, true);
   auto toggle = [](views::View* view) {
     auto* menu =
         static_cast<AddressActionMenu*>(view->context_menu_controller());
@@ -2008,6 +1996,18 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest, PinTilePinsTheTab) {
   // Again: Unpin.
   content::WebContents* contents =
       browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+  bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  pin = views::Button::AsButton(FindByElementId(
+      bubble->GetContentsView(), SiteActionsView::kPinTileElementId));
+  ASSERT_TRUE(pin);
+  Click(pin);
+  EXPECT_FALSE(features->space_model().pinned_root()->Contains(active_node()));
+}
+
 // Dark mode for the site is a tile in site info (docs/design/dark-mode.md):
 // a moon turns it on, then a sun turns it off.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
@@ -2035,18 +2035,6 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     Click(tile);
     EXPECT_EQ(dark_mode::IsEnabledFor(contents), turn_on);
   }
-}
-
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
-  }));
-  bubble = OpenPageInfo(browser(), header());
-  ASSERT_TRUE(bubble);
-  pin = views::Button::AsButton(FindByElementId(
-      bubble->GetContentsView(), SiteActionsView::kPinTileElementId));
-  ASSERT_TRUE(pin);
-  Click(pin);
-  EXPECT_FALSE(features->space_model().pinned_root()->Contains(active_node()));
 }
 
 // Animated, as in the app: the extensions container animates its size.

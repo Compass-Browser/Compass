@@ -381,8 +381,8 @@ to views.
   stop mode and menu), wired as `ToolbarView` wires them: back and forward
   run `IDC_BACK`/`IDC_FORWARD`, and the header observes the commands'
   enabled state. Reload switches to stop while the active tab loads.
-  Since GitHub #35 (item 2) reload sits at the pill's right end and the app
-  menu takes its place in the top row, before back ("Layout").
+  Since GitHub #35 (item 2) the app menu is in the top row, before back;
+  reload is after forward ("Layout").
 - **URL pill**: a full-width button under the row showing the active tab's
   host (`www.` dropped), or its full URL for schemes without a host, and
   "Search or enter URL" for a new tab page. Clicking it opens the command
@@ -544,14 +544,14 @@ Collapsed, the header isn't drawn, so neither works (window-frame.md).
 
 ### Layout
 
-Expanded: the top row ends `[app menu][back][forward]` (GitHub #35, item
-2: the menu at the top, by the nav buttons), forward at the trailing column.
-Reload is a pill button at the pill's right end (`PillReloadButton`,
-upstream's `ReloadButton` with the pill's icon size and corners: stop while
-loading, its menu and modifiers as upstream's), with copy link, the Shield,
-Reader and Translate before it. Three buttons is what fits after the caption
-buttons and the collapse button at the default width; four would wrap the
-row. The pill row is the pill alone, and the extensions and pinned
+Expanded: the top row ends `[app menu][back][forward][reload]` (GitHub
+#35, item 2: the menu at the top, by the nav buttons), reload at the
+trailing column: upstream's `ReloadButton` (stop while loading, its menu
+and modifiers). It was at the pill's right end for a while; it's back by
+the nav buttons, and the default width grew from 260 to 280 so the four
+fit after the caption buttons and the collapse button (they fit from 271;
+window-frame.md, "Width"). The pill's right end has copy link, the
+Shield, Reader and Translate. The pill row is the pill alone, and the extensions and pinned
 actions (downloads among them) always have a row of their own under it,
 aligned right; without any, there's no row. The pinned actions' divider,
 which upstream puts before the app menu, is squeezed to no size while the
