@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda59426773692bf2536c 100644
+index 6aab2644ff83c3301010734cc6d2797d8fbf671b..c412239d70762ce4f7a00072dab2ea40af97ae96 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -4,6 +4,9 @@
@@ -12,7 +12,32 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
  #include <algorithm>
  #include <optional>
  #include <utility>
-@@ -139,7 +142,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+@@ -99,22 +102,14 @@ constexpr ShadowFrameView::ShadowAlpha kExpandOnHoverShadowAlpha(
+      .dark_key = 0.6,
+      .dark_ambient = 0.0});
+ 
+-// This is the minimum time before EOH can be triggered.
+-constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicDelay =
+-    base::Milliseconds(50);
++// Compass: the least time before EOH, the speed threshold and the inner
++// edge's wait are compass::SidebarHoverTimings (#41).
+ // This in the minimum number of samples needed to calculate the heuristic.
+ constexpr int kVerticalTabsExpandOnHoverVelocityHeuristicMinSamples = 3;
+ // The interval with which to sample the mouse position to supplement mouse move
+ // events.
+ constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicInterval =
+     base::Milliseconds(10);
+-// Threshold for the ratio of dp/ms of horizontal movement before EOH is
+-// triggered.
+-constexpr double kVerticalTabsExpandOnHoverVelocityHeuristicThreshold = 0.25;
+-// When distance from edge is set, only evaluate that parameter until this delay
+-// is reached.
+-constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicEdgeDelay =
+-    base::Milliseconds(200);
+ 
+ }  // namespace
+ 
+@@ -139,7 +134,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
  
    // Create child views.
    top_button_container_ =
@@ -21,7 +46,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
            state_controller_, root_action_item, browser_view->browser()));
  
    auto content_area_view = std::make_unique<views::FlexLayoutView>();
-@@ -196,7 +199,11 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+@@ -196,7 +191,11 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
    // Views that go into the content area above
    // --------------
  
@@ -34,7 +59,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
    resize_area_->SetProperty(views::kViewIgnoredByLayoutKey, true);
    resize_area_->SetFocusBehavior(views::View::FocusBehavior::ACCESSIBLE_ONLY);
    views::FocusRing::Install(resize_area_);
-@@ -256,8 +263,10 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
+@@ -256,8 +255,10 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
        if (motion == TabStripAnimations::kExpand) {
          update_state_controller_collapsed_callback_.Run(false);
        }
@@ -47,7 +72,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
        if (tab_strip_view()) {
          tab_strip_view()->SetIsAnimatingSize(true);
        }
-@@ -439,8 +448,18 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -439,8 +440,18 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
      button_available_size.set_width(blend_target_width -
                                      2 * horizontal_padding);
    } else if (button_available_size.width().is_bounded()) {
@@ -68,7 +93,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
    }
    const gfx::Size button_size =
        top_button_container_->GetPreferredSize(button_available_size);
-@@ -465,15 +484,30 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -465,15 +476,30 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
    // There's a bit of padding at the bottom of the tabstrip.
    available.Inset(gfx::Insets::TLBR(0, 0, vertical_padding, 0));
  
@@ -101,7 +126,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
             button_size.height())});
    available.Inset(gfx::Insets::TLBR(button_size.height(), 0, 0, 0));
  
-@@ -501,12 +535,43 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -501,12 +527,43 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
           .bounds = organizer_bounds});
    }
  
@@ -145,7 +170,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
    // Manually position the resize area as it overlaps views handled by the flex
    // layout.
    resize_area_->SetBoundsRect(gfx::Rect(bounds().right() - resize_area_width_,
-@@ -554,12 +619,14 @@ bool VerticalTabStripRegionView::OnKeyPressed(const ui::KeyEvent& event) {
+@@ -554,12 +611,14 @@ bool VerticalTabStripRegionView::OnKeyPressed(const ui::KeyEvent& event) {
    if (resize_area_->HasFocus()) {
      int resize_amount = 0;
  
@@ -162,7 +187,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
      }
  
      if (resize_amount != 0) {
-@@ -733,8 +800,9 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
+@@ -733,8 +792,9 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
  
  void VerticalTabStripRegionView::OnResize(int resize_amount,
                                            bool done_resizing) {
@@ -174,7 +199,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
    if (!starting_width_on_resize_.has_value()) {
      starting_width_on_resize_ = width();
      state_controller_->SetIsResizing(true);
-@@ -820,7 +888,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
+@@ -820,7 +880,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
    // attached. target_collapse_state_ is still set so that when
    // SetTabStripView() is eventually called, the region view and all child
    // views initialize directly in the target collapse state.
@@ -183,7 +208,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
      return;
    }
    const auto motion =
-@@ -911,6 +979,56 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
+@@ -911,6 +971,56 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
    return BaseTabStripRegionView::RemoveTabStripView(view);
  }
  
@@ -240,7 +265,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
  void VerticalTabStripRegionView::OnCollapseStateChanged(
      tabs::VerticalTabStripCollapseState state) {
    // Apply padding immediately at the start of the animation by including
-@@ -1071,7 +1189,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1071,7 +1181,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
      return;
    }
  
@@ -249,3 +274,45 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..43e19eba2acf22e800adda5942677369
      hover_card_animation_lock_ =
          hover_card_controller()->GetHoverCardHideLock();
    }
+@@ -1094,6 +1204,14 @@ void VerticalTabStripRegionView::OnMouseVelocityHeuristicInterval() {
+ }
+ 
+ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
++  // Compass: "Open the sidebar on hover" (#41) sets the timings; Instant
++  // opens it at once.
++  const compass::SidebarHoverTimings timings =
++      compass::GetSidebarHoverTimings(browser_view()->browser());
++  if (timings.instant) {
++    AnimateExpandOnHover(/*expand=*/true);
++    return;
++  }
+   gfx::Point current_point = display::Screen::Get()->GetCursorScreenPoint();
+   ConvertPointFromScreen(this, &current_point);
+ 
+@@ -1124,7 +1242,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
+ 
+   // Wait a minimum amount of time before potentially expanding. This also
+   // avoids divide by zero errors because this param is at least 0.
+-  if (dt <= kVerticalTabsExpandOnHoverVelocityHeuristicDelay) {
++  if (dt <= timings.min_delay) {
+     return;
+   }
+ 
+@@ -1132,7 +1250,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
+   // more fully inside the tab strip.
+   const int distance_from_inside_edge =
+       std::abs(current_point.x() - GetContentsBounds().right());
+-  if (dt <= kVerticalTabsExpandOnHoverVelocityHeuristicEdgeDelay &&
++  if (dt <= timings.edge_delay &&
+       distance_from_inside_edge <=
+           GetLayoutConstant(
+               LayoutConstant::kVerticalTabStripHorizontalPadding)) {
+@@ -1142,7 +1260,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
+   if (expand_on_hover_heuristic_samples_ >=
+           kVerticalTabsExpandOnHoverVelocityHeuristicMinSamples &&
+       static_cast<double>(dx) / dt.InMilliseconds() <
+-          kVerticalTabsExpandOnHoverVelocityHeuristicThreshold) {
++          timings.velocity_threshold) {
+     AnimateExpandOnHover(/*expand=*/true);
+   }
+ }
