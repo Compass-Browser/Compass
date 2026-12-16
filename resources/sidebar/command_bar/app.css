@@ -62,7 +62,7 @@
 
 .result {
   align-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: default;
   display: flex;
   gap: 10px;
@@ -92,7 +92,7 @@
 
 /* The favicon sits on a white tile in the selected row. */
 .icon {
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   flex: none;
   height: 16px;
   padding: 3px;
@@ -156,7 +156,7 @@
 .about {
   background: none;
   border: 1px solid var(--color-tab-search-divider);
-  border-radius: 10px;
+  border-radius: var(--radius-full);
   color: inherit;
   flex: none;
   font: inherit;
@@ -209,7 +209,7 @@
 .continue {
   background: var(--color-sys-primary);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--color-sys-on-primary);
   font: inherit;
   font-weight: 600;
@@ -239,7 +239,7 @@
 }
 
 :host([compact]) .result {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   gap: 8px;
   min-height: 32px;
   padding: 0 8px;
@@ -269,7 +269,7 @@
 
 #siteHint .key {
   border: 1px solid var(--color-tab-search-divider);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-size: 11px;
   line-height: 14px;
   padding: 1px 5px;
@@ -279,7 +279,7 @@
  * its icon has none to tint with). */
 #siteChip {
   background: var(--site-color, var(--color-sys-primary));
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   color: var(--site-on-color, var(--color-sys-on-primary));
   flex: none;
   font-size: 13px;

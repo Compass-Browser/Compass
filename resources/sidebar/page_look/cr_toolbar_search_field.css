@@ -35,7 +35,7 @@
 
 #content {
   background: var(--hover);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 0.5px var(--line-strong);
   box-sizing: border-box;
   height: 30px;

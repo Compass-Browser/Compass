@@ -32,7 +32,7 @@
   --cr-nav-menu-item-icon-color-selected: var(--accent-text);
   --iron-icon-height: 18px;
   --iron-icon-width: 18px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   gap: 2px;
   margin: 1px 0;
@@ -48,7 +48,7 @@
 
 .cr-nav-menu-item:focus,
 :host-context([compass-look]) .cr-nav-menu-item:focus {
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   outline: none;
 }
 

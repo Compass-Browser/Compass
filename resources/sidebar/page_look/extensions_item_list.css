@@ -28,7 +28,7 @@
 
 .items-container:not(.panel, .section-header) {
   background: var(--group);
-  border-radius: var(--radius-group);
+  border-radius: var(--radius-md);
   box-shadow: var(--group-shadow);
   overflow: hidden;
 }

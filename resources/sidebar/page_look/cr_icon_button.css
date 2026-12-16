@@ -16,7 +16,7 @@
   --cr-icon-button-focus-outline-color: var(--accent-ring);
   --cr-icon-button-size: 28px;
   --cr-icon-button-icon-size: 18px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   transition: background-color 100ms;
 }
 

@@ -15,6 +15,7 @@
 #include "chrome/browser/ui/views/controls/rich_hover_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_menu_button.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
@@ -44,7 +45,7 @@ namespace {
 // The downloads bubble's (downloads_library_view.cc): cards 12 pixels in
 // from the bubble's edges, 12-pixel corners.
 constexpr int kCardInset = 12;
-constexpr int kCardRadius = 12;
+constexpr int kCardRadius = radius::kMd;
 constexpr int kCardGap = 8;
 // A row's padding, the same on every side (upstream's is 10 above and below,
 // 20 at the sides): a card of one row looks as tall around its icon as it is
@@ -58,7 +59,7 @@ constexpr int kActionIconSize = 16;
 constexpr int kTextMargin = kRowPadding;
 // Its rows, inset in the card, with rounded hovers.
 constexpr int kRowInset = 6;
-constexpr int kRowHoverRadius = 8;
+constexpr int kRowHoverRadius = radius::kSm;
 
 // Restyles the bubble's pages as they come, and their sections as their
 // rows come and go. Deletes itself with the bubble.

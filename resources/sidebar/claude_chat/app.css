@@ -14,7 +14,7 @@
   background: color-mix(in srgb, var(--color-sys-base, #fff) 50%,
                         transparent);
   border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-sizing: border-box;
   overflow: hidden;
   --fg: var(--color-sys-on-surface, #1f1f1f);
@@ -60,7 +60,7 @@ header {
   appearance: none;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: var(--fg-dim);
   color-scheme: light dark;
   cursor: pointer;
@@ -107,7 +107,7 @@ button.icon {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: inherit;
   display: flex;
   flex: none;
@@ -169,7 +169,7 @@ main {
 #openSettings {
   background: var(--accent);
   border: none;
-  border-radius: 16px;
+  border-radius: var(--radius-full);
   color: var(--color-sys-on-primary, #fff);
   padding: 7px 16px;
 }
@@ -184,7 +184,7 @@ main {
 .suggestion {
   background: var(--tint);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: inherit;
   padding: 8px 10px;
   text-align: start;
@@ -214,7 +214,7 @@ footer {
   align-self: flex-start;
   background: none;
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-full);
   color: var(--fg-dim);
   display: flex;
   font-size: 11px;
@@ -259,7 +259,7 @@ footer {
 .approval {
   background: var(--tint);
   border: 1px solid color-mix(in srgb, #d97757 55%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -273,7 +273,7 @@ footer {
 
 .approval-detail {
   background: color-mix(in srgb, var(--fg) 5%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-family: ui-monospace, monospace;
   font-size: 11px;
   margin: 0;
@@ -299,7 +299,7 @@ footer {
 .approval-button {
   background: none;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-full);
   color: inherit;
   padding: 4px 11px;
 }
@@ -330,7 +330,7 @@ footer {
 .queued-item {
   align-items: center;
   border: 1px dashed var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   display: flex;
   gap: 2px;
   padding: 0 2px 0 0;
@@ -363,7 +363,7 @@ footer {
   align-items: flex-end;
   background: var(--tint);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   display: flex;
   gap: 6px;
   padding: 6px 6px 6px 12px;

@@ -25,6 +25,7 @@ build_webui("build") {
     "live_folder_editor.html",
     "live_folders.html",
     "placeholder.html",
+    "radius.css",
     "compass_sidebar.html",
     "settings_window.html",
     "settings_window/compass_logo.svg",

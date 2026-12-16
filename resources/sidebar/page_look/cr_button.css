@@ -14,7 +14,7 @@
 :host {
   background: var(--raised);
   border: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   box-shadow: var(--control-shadow);
   color: var(--fg);
   font-size: 13px;

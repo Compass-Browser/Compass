@@ -23,7 +23,7 @@
 #bar {
   align-items: center;
   background: var(--color-tab-search-background);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: 0 1px 3px rgb(0 0 0 / 14%), 0 4px 10px rgb(0 0 0 / 12%);
   box-sizing: border-box;
   display: flex;
@@ -79,7 +79,7 @@ button.icon {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: inherit;
   display: flex;
   flex: none;

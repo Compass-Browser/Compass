@@ -74,14 +74,14 @@ input {
 }
 
 #favorites[drop='end'] {
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   outline: 2px solid var(--color-sys-primary, #8ab4f8);
 }
 
 .tile {
   align-items: center;
   background: rgba(128, 128, 128, 0.14);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-sizing: border-box;
   display: flex;
   flex: 1 1 48px;
@@ -167,7 +167,7 @@ input {
 }
 
 #favorites[compact] .tile {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   flex-basis: 34px;
   height: 34px;
   min-width: 34px;
@@ -199,7 +199,7 @@ input {
 .tile-site {
   background: var(--color-sys-base, #fff);
   border: 2px solid var(--color-sys-base, #fff);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   height: 14px;
   inset-block-end: 3px;
   inset-inline-end: 3px;
@@ -362,7 +362,7 @@ compass-sidebar-preview[side='next'] {
  * in the gap. */
 .space[reorder]::before {
   background: var(--color-sys-primary, #8ab4f8);
-  border-radius: 1px;
+  border-radius: var(--radius-full);
   content: '';
   height: 18px;
   position: absolute;
@@ -470,7 +470,7 @@ compass-sidebar-preview[side='next'] {
 
 /* Room to drop at the end of a section. */
 .section {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   min-height: 32px;
   padding-bottom: 8px;
 }
@@ -506,7 +506,7 @@ compass-sidebar-preview[side='next'] {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   display: flex;
   height: 20px;
@@ -529,7 +529,7 @@ compass-sidebar-preview[side='next'] {
 #clearToday {
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   font: inherit;
   height: 20px;
@@ -549,7 +549,7 @@ compass-sidebar-preview[side='next'] {
 #tidyToday {
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   font: inherit;
   height: 20px;
@@ -614,7 +614,7 @@ compass-sidebar-preview[side='next'] {
   align-items: center;
   backdrop-filter: blur(12px);
   background: rgba(40, 40, 40, 0.92);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   bottom: 44px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   color: white;
@@ -635,7 +635,7 @@ compass-sidebar-preview[side='next'] {
 #toast button {
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   font: inherit;
   padding: 2px 6px;
@@ -658,7 +658,7 @@ compass-sidebar-preview[side='next'] {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   display: flex;
   height: 20px;
@@ -676,7 +676,7 @@ compass-sidebar-preview[side='next'] {
 
 .hint {
   border: 1px dashed rgba(128, 128, 128, 0.4);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   opacity: 0.8;
   padding: 8px 10px;
@@ -767,7 +767,7 @@ compass-sidebar-node {
 .folder-row,
 #newTab {
   align-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: default;
   display: flex;
   gap: 8px;
@@ -869,7 +869,7 @@ compass-sidebar-node {
 
 .live-unseen-count {
   background: color-mix(in srgb, currentColor 14%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-full);
   flex-shrink: 0;
   font-size: 11px;
   line-height: 16px;
@@ -882,7 +882,7 @@ compass-sidebar-node {
    when there's no number, a dot in a favorite tile's corner. */
 .tab-badge {
   background: var(--color-sys-primary, #0b57d0);
-  border-radius: 8px;
+  border-radius: var(--radius-full);
   box-sizing: border-box;
   color: var(--color-sys-on-primary, #fff);
   flex-shrink: 0;
@@ -932,7 +932,7 @@ compass-sidebar-node {
 .room-notice {
   align-items: flex-start;
   background: color-mix(in srgb, currentColor 8%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   display: flex;
   font-size: 12px;
   gap: 6px;
@@ -1104,7 +1104,7 @@ input.title-input {
 .title-input {
   background: rgba(128, 128, 128, 0.15);
   border: 1px solid rgba(128, 128, 128, 0.4);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   flex: 1;
   font: inherit;
@@ -1122,7 +1122,7 @@ input.title-input {
    back (double click), and hovering it shows that, as × does. */
 .tab .favicon[away]:hover {
   background: rgba(128, 128, 128, 0.2);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
 }
 
@@ -1137,7 +1137,7 @@ input.title-input {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   display: flex;
   flex-shrink: 0;
@@ -1179,7 +1179,7 @@ input.title-input {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: inherit;
   display: flex;
   flex-shrink: 0;

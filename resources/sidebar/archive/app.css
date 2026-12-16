@@ -11,8 +11,6 @@
  * white on the space's tint, pill buttons; the rows highlight as the live
  * folder editor's plugins do. The colors are the page's (archive.html). */
 :host {
-  --card-radius: 12px;
-  --control-radius: 7px;
   display: flex;
   flex-direction: column;
   /* The bubble sizes to the page. */
@@ -81,7 +79,7 @@ main {
 
 .card {
   background: var(--card);
-  border-radius: var(--card-radius);
+  border-radius: var(--radius-md);
 }
 
 .card.padded {
@@ -105,7 +103,7 @@ main {
 
 .row {
   align-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   display: flex;
   position: relative;
   transition: background-color 120ms ease-out;
@@ -202,7 +200,7 @@ main {
 .pill {
   background: var(--pill);
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
   padding: 3px 10px;
 }

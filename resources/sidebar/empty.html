@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <title>Compass</title>
     <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+    <link rel="stylesheet" href="/radius.css">
     <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
     <style>
       html,
@@ -62,7 +63,7 @@
       :root[has-image] p {
         backdrop-filter: blur(12px);
         background: rgba(0, 0, 0, 0.35);
-        border-radius: 999px;
+        border-radius: var(--radius-full);
         bottom: 24px;
         color: #fff;
         font-size: 12px;

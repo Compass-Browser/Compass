@@ -34,7 +34,7 @@ button:focus-visible {
 #search {
   background: rgba(128, 128, 128, 0.15);
   border: 1px solid rgba(128, 128, 128, 0.4);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   box-sizing: border-box;
   color: inherit;
   font: inherit;
@@ -52,7 +52,7 @@ button:focus-visible {
 
 .group {
   aspect-ratio: 1;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   line-height: 1;
   max-height: 26px;
@@ -80,7 +80,7 @@ button:focus-visible {
 
 .emoji {
   aspect-ratio: 1;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 18px;
   line-height: 1;
 }

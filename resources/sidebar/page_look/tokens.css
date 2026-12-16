@@ -50,8 +50,13 @@ html[compass-look] {
   --floating-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1),
       0 8px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
 
-  --radius-group: 12px;
-  --radius-control: 7px;
+  /* The corner radius scale, as /radius.css has it (upstream's pages don't
+   * load that). */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
   /* The column the groups are in, as the settings window's panes. */
   --column-width: 680px;
 
@@ -68,7 +73,7 @@ html[compass-look] {
   --cr-active-neutral-on-subtle-background-color: var(--press);
   --cr-card-background-color: var(--group);
   --cr-card-shadow: var(--group-shadow);
-  --cr-card-border-radius: var(--radius-group);
+  --cr-card-border-radius: var(--radius-md);
   --cr-separator-color: var(--line);
   --cr-separator-line: 1px solid var(--line);
   --cr-scrollable-border-color: var(--line-strong);

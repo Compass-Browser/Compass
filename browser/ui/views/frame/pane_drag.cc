@@ -15,6 +15,7 @@
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/sidebar/split_layout.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/tabs/public/tab_interface.h"
@@ -34,7 +35,7 @@ namespace {
 
 // How far the pointer goes before a press becomes a drag.
 constexpr int kDragThreshold = 6;
-constexpr float kHighlightRadius = 8;
+constexpr float kHighlightRadius = radius::kSm;
 
 }  // namespace
 

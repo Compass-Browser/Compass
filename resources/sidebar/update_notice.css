@@ -16,7 +16,7 @@
 
 .card {
   background: var(--color-tab-background-active-frame-active, #fff);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   color: var(--color-tab-foreground-active-frame-active, inherit);
   display: flex;
@@ -87,7 +87,7 @@ button:focus-visible {
   align-items: center;
   align-self: flex-start;
   background: none;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   display: flex;
   flex-shrink: 0;
   height: 24px;
@@ -113,7 +113,7 @@ button:focus-visible {
 
 .relaunch {
   background: var(--color-sys-primary, #1a73e8);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   color: var(--color-sys-on-primary, #fff);
   font-size: 12px;
   font-weight: 500;

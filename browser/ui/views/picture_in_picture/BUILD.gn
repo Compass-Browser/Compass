@@ -20,6 +20,7 @@ source_set("pip_windows") {
     public_deps = [ "//compass/browser/shortcuts" ]
     deps = [
       "//base",
+      "//compass/browser/ui:corner_radius",
       "//skia",
       "//ui/base",
       "//ui/base/accelerators/global_accelerator_listener",

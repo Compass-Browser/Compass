@@ -37,7 +37,7 @@ managed-footnote {
  * sheet rounds its bottom by this. */
 downloads-item:has(+ downloads-item[first-of-day]),
 downloads-item:last-of-type {
-  --group-end-radius: var(--radius-group);
+  --group-end-radius: var(--radius-md);
 }
 
 /* Nothing yet: upstream's illustration, quieter. */

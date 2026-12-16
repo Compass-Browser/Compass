@@ -26,7 +26,7 @@
 
 .page-content {
   background: var(--group);
-  border-radius: var(--radius-group);
+  border-radius: var(--radius-md);
   box-shadow: var(--group-shadow);
   margin: 0 auto;
   max-width: var(--column-width);
@@ -70,7 +70,7 @@
 
 .message-container {
   background: var(--tint);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-sm);
   margin: 6px 14px;
 }
 
@@ -86,6 +86,6 @@ a[is='action-link'] {
 
 .panel-background {
   background: var(--group);
-  border-radius: var(--radius-group);
+  border-radius: var(--radius-md);
   box-shadow: var(--group-shadow);
 }

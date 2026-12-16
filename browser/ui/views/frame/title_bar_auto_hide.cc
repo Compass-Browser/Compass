@@ -16,6 +16,7 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/view_ids.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "components/prefs/pref_service.h"
@@ -54,7 +55,7 @@ constexpr base::TimeDelta kFadeDuration = base::Milliseconds(150);
 // The buttons stay while the pointer is this near them.
 constexpr int kButtonsSlop = 6;
 // The panel's corner toward the page.
-constexpr float kPanelCornerRadius = 8.f;
+constexpr float kPanelCornerRadius = radius::kSm;
 
 // The panel under the buttons over the page: the frame's color, flush with
 // the window's top corner where they are, with its corner toward the page rounded

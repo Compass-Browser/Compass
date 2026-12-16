@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_UI_VIEWS_TOAST_LOOK_TOAST_LOOK_H_
 #define COMPASS_BROWSER_UI_VIEWS_TOAST_LOOK_TOAST_LOOK_H_
 
+#include "compass/browser/ui/views/corner_radius.h"
+
 namespace gfx {
 class Rect;
 class Size;
@@ -27,7 +29,7 @@ inline constexpr int kToastCardPadding = 12;
 
 // The pill's corners: the sidebar's cards' (the update notice, now
 // playing), not upstream's fully round ends.
-inline constexpr int kToastCornerRadius = 10;
+inline constexpr int kToastCornerRadius = radius::kMd;
 
 // How far above its place a toast starts as it comes in (and goes back as
 // it leaves), fading in: a short drop, not upstream's 50 DIP.

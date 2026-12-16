@@ -11,8 +11,6 @@
  * the share sheet's: captioned cards of translucent white on the space's
  * tint, pill buttons. The colors are the page's (space_editor.html). */
 :host {
-  --card-radius: 12px;
-  --control-radius: 7px;
   /* What the theme editor and the emoji picker take as their accent. */
   --color-sys-primary: var(--accent);
   display: flex;
@@ -62,7 +60,7 @@ h1 {
 #name {
   background: transparent;
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   flex: 1;
   font-size: 15px;
   font-weight: 600;
@@ -128,7 +126,7 @@ main {
 
 .card {
   background: var(--card);
-  border-radius: var(--card-radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -173,7 +171,7 @@ main {
 #themeChip {
   background: linear-gradient(135deg, var(--space-color),
                               var(--space-color-2), var(--space-color-3));
-  border-radius: 9px;
+  border-radius: var(--radius-full);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   flex: none;
   height: 18px;
@@ -183,7 +181,7 @@ main {
 select {
   background: var(--pill);
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 1.5px rgba(0, 0, 0, 0.08);
   max-width: 50%;
   padding: 3px 6px;
@@ -201,7 +199,7 @@ select {
   aspect-ratio: 1;
   background: none;
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   display: flex;
   font-size: 13px;
   font-weight: 600;
@@ -241,7 +239,7 @@ select {
 .switch {
   background: var(--track);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-full);
   box-shadow: inset 0 0 0 0.5px var(--hairline);
   flex: none;
   height: 20px;
@@ -276,7 +274,7 @@ select {
 .pill {
   background: var(--pill);
   border: none;
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
   padding: 4px 12px;
 }
@@ -308,7 +306,7 @@ select {
 /* A question in place of a dialog (a bubble has none). */
 .confirm {
   background: var(--track);
-  border-radius: var(--control-radius);
+  border-radius: var(--radius-sm);
   margin: 8px 0 0;
   padding: 8px 10px;
 }

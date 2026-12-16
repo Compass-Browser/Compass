@@ -1,5 +1,5 @@
 diff --git a/ui/views/controls/menu/menu_config.cc b/ui/views/controls/menu/menu_config.cc
-index a711c503287a7e58e4719a6c061bc7b70641f336..28762a146bec52d7c9548d9606767efd2e4e6907 100644
+index a711c503287a7e58e4719a6c061bc7b70641f336..f6d9c338b14f6d1d241b390be44ff5647713350d 100644
 --- a/ui/views/controls/menu/menu_config.cc
 +++ b/ui/views/controls/menu/menu_config.cc
 @@ -93,6 +93,20 @@ void MenuConfig::InitCommon() {
@@ -13,13 +13,13 @@ index a711c503287a7e58e4719a6c061bc7b70641f336..28762a146bec52d7c9548d9606767efd
 +  // the menu's corners match the bubbles'.
 +  menu_horizontal_border_size = 6;
 +  rounded_menu_vertical_border_size = 6;
-+  item_corner_radius = 7;
++  item_corner_radius = 8;
 +  item_horizontal_border_padding = 8;
 +  item_vertical_margin = 5;
 +  separator_height = 13;
 +  separator_horizontal_border_padding = 8;
 +  corner_radius = 12;
-+  auxiliary_corner_radius = 10;
++  auxiliary_corner_radius = 12;
  }
  
  // static

@@ -47,8 +47,8 @@
 }
 
 :host([first-of-day]) #content {
-  border-start-end-radius: var(--radius-group);
-  border-start-start-radius: var(--radius-group);
+  border-start-end-radius: var(--radius-md);
+  border-start-start-radius: var(--radius-md);
 }
 
 /* The hairline between rows, from where the names start. */
@@ -135,7 +135,7 @@
 :host-context([webui-refresh-2026]) #progress {
   --cr-progress-active-color: var(--accent);
   --cr-progress-container-color: var(--line-strong);
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   height: 4px;
   margin-top: 6px;
   overflow: hidden;

@@ -19,6 +19,7 @@
 #include "compass/browser/adblock/blocked_counter.h"
 #include "compass/browser/adblock/page_activation_throttle.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/frame/sidebar_side.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -63,7 +64,7 @@ namespace {
 constexpr int kBubbleWidth = 320;
 constexpr int kInset = 12;
 constexpr int kCardPadding = 12;
-constexpr int kCardRadius = 12;
+constexpr int kCardRadius = radius::kMd;
 constexpr int kCardGap = 8;
 constexpr int kRowGap = 6;
 // How far a level's description moves up, toward its name.

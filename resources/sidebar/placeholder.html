@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <title>$i18n{placeholderOpenElsewhere}</title>
     <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+    <link rel="stylesheet" href="/radius.css">
     <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
     <style>
       html,
@@ -58,7 +59,7 @@
       button {
         background: var(--color-sys-primary, #0b57d0);
         border: none;
-        border-radius: 18px;
+        border-radius: var(--radius-full);
         color: var(--color-sys-on-primary, #fff);
         cursor: pointer;
         font: inherit;
@@ -74,7 +75,7 @@
       body.has-snapshot main {
         align-items: center;
         background: var(--color-sys-base-container-elevated, #fff);
-        border-radius: 24px;
+        border-radius: var(--radius-lg);
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
         display: flex;
         gap: 12px;

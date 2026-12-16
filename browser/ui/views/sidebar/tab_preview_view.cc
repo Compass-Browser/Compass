@@ -11,6 +11,7 @@
 #include "base/functional/bind.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "compass/browser/ui/live_folders/tab_preview_service.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/l10n/time_format.h"
@@ -41,8 +42,8 @@ constexpr int kSideMargin = 6;
 constexpr int kChildInset = 6;
 // Half the space between rows: a row's highlight takes its share.
 constexpr int kHalfRowSpacing = 3;
-constexpr int kRowRadius = 6;
-constexpr int kBadgeRadius = 4;
+constexpr int kRowRadius = radius::kSm;
+constexpr int kBadgeRadius = radius::kXs;
 
 std::unique_ptr<views::Label> MakeLabel(const std::u16string& text,
                                         int style,

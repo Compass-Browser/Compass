@@ -32,6 +32,7 @@
 #include "chrome/browser/ui/views/controls/hover_button.h"
 #include "chrome/browser/ui/views/download/bubble/download_bubble_row_view.h"
 #include "compass/browser/ui/views/bubble_look.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/downloads_bubble/downloads_bubble_hooks.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/vector_icons/vector_icons.h"
@@ -105,18 +106,19 @@ namespace {
 // Taller than upstream's 450: the two lists share the bubble.
 constexpr int kMaxListHeight = 520;
 constexpr int kRowIconSize = 32;
-constexpr int kRowIconRadius = 6;
+constexpr int kRowIconRadius = radius::kSm;
 constexpr int kGridColumns = 3;
 constexpr int kGridGap = 8;
-constexpr int kTileRadius = 10;
+constexpr int kTileRadius = radius::kMd;
 // The look of Compass's settings window (settings-window.md, "Visual
 // design"): groups as rounded cards on the space's tint, a segmented
 // control with a white pill for the tabs.
 constexpr int kCardInset = 12;
-constexpr int kCardRadius = 12;
-constexpr int kTrackRadius = 9;
-constexpr int kPillRadius = 7;
+constexpr int kCardRadius = radius::kMd;
+constexpr int kTrackRadius = radius::kMd;
 constexpr int kTrackPadding = 2;
+// Nested in the track: its radius less the track's padding.
+constexpr int kPillRadius = kTrackRadius - kTrackPadding;
 constexpr int kTabIconSize = 16;
 // A row's preview, found again in its HoverButton.
 constexpr int kThumbnailViewId = 1;

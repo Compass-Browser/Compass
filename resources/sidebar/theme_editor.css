@@ -30,7 +30,7 @@ button {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   display: flex;
   height: 28px;
   justify-content: center;
@@ -69,7 +69,7 @@ button {
       linear-gradient(135deg,
                       color-mix(in srgb, var(--pad-color-1) 30%, transparent),
                       color-mix(in srgb, var(--pad-color-2) 30%, transparent));
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   cursor: crosshair;
   overflow: hidden;
   position: relative;
@@ -116,7 +116,7 @@ button {
 #count button {
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   cursor: pointer;
   font-size: 16px;
   height: 22px;
@@ -244,7 +244,7 @@ button {
 
 #waveThumb {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-full);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   height: 30px;
   pointer-events: none;
@@ -257,7 +257,7 @@ button {
 #wave:focus-visible,
 #dial:focus-visible,
 #translucency:focus-visible {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   outline: 2px solid var(--color-sys-primary, #8ab4f8);
   outline-offset: 2px;
 }
@@ -303,7 +303,7 @@ button {
 /* Where the knob points. */
 #knob::after {
   background: white;
-  border-radius: 2px;
+  border-radius: var(--radius-full);
   content: '';
   height: 10px;
   left: calc(50% - 2px);
@@ -329,7 +329,7 @@ button {
 
 #translucencyTrack {
   background: color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   flex: 1;
   height: 6px;
   position: relative;
@@ -339,13 +339,13 @@ button {
   background: linear-gradient(to right,
       color-mix(in srgb, currentColor 55%, transparent),
       color-mix(in srgb, currentColor 12%, transparent));
-  border-radius: 3px;
+  border-radius: var(--radius-full);
   height: 100%;
 }
 
 #translucencyThumb {
   background: white;
-  border-radius: 8px;
+  border-radius: var(--radius-full);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   height: 22px;
   pointer-events: none;

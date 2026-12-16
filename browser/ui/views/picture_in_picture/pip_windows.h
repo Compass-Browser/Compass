@@ -13,6 +13,7 @@
 #include "base/timer/timer.h"
 #include "build/build_config.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "ui/base/accelerators/accelerator.h"
 #include "ui/base/accelerators/global_accelerator_listener/global_accelerator_listener.h"
 #include "ui/gfx/geometry/rect.h"
@@ -51,7 +52,7 @@ class PipWindows : public views::WidgetObserver,
   // Its corners, as the page card's (docs/design/window-frame.md). On
   // Windows 11 the system's rounded corners instead (8 DIP); none on
   // Windows 10.
-  static constexpr double kCornerRadius = 12;
+  static constexpr double kCornerRadius = radius::kMd;
   // A window that ends a move this close to an edge of the screen's work
   // area snaps to it, kEdgeMargin from it.
   static constexpr int kSnapDistance = 32;

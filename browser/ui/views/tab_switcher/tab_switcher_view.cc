@@ -11,6 +11,7 @@
 #include "base/functional/bind.h"
 #include "base/memory/ptr_util.h"
 #include "chrome/browser/ui/thumbnails/thumbnail_image.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/color/color_id.h"
@@ -48,7 +49,7 @@ constexpr int kBubbleFrame = 24;
 gfx::Size ThumbnailSize(int width) {
   return gfx::Size(width, width * 10 / 16);
 }
-constexpr int kCardRadius = 10;
+constexpr int kCardRadius = radius::kMd;
 constexpr int kSelectedBorder = 2;
 constexpr int kFaviconSize = 16;
 constexpr int kPlaceholderFaviconSize = 32;

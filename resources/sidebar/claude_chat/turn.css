@@ -29,7 +29,7 @@ button {
 
 .bubble {
   background: var(--tint);
-  border-radius: 14px 14px 4px 14px;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-md);
   max-width: 88%;
   padding: 8px 12px;
   white-space: pre-wrap;
@@ -108,7 +108,7 @@ button {
 
 .markdown code {
   background: var(--tint);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
   padding: 1px 4px;
@@ -117,7 +117,7 @@ button {
 .markdown pre {
   background: var(--tint);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow-x: auto;
   padding: 10px 12px;
 }
@@ -181,7 +181,7 @@ button {
 
 .tool {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 12px;
   margin: 0 0 6px;
 }
@@ -277,7 +277,7 @@ button {
 
 .shot {
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   display: block;
   margin: 0 0 8px;
   max-width: 100%;

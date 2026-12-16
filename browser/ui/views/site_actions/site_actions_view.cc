@@ -27,6 +27,7 @@
 #include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/grit/generated_resources.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "components/prefs/pref_service.h"
@@ -90,7 +91,7 @@ constexpr int kColumns = 4;
 constexpr int kTileGap = 8;
 constexpr int kTileHeight = 44;
 constexpr int kTileMinWidth = 56;
-constexpr int kTileRadius = 10;
+constexpr int kTileRadius = radius::kMd;
 constexpr int kIconSize = 20;
 // Extension icons come with their badge, at the toolbar's size.
 constexpr int kExtensionIconSize = 28;

@@ -31,6 +31,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -129,8 +130,8 @@ namespace compass {
 namespace {
 
 // The window frame's card radius (docs/design/window-frame.md).
-constexpr float kContentCornerRadius = 12;
-constexpr float kCardCornerRadius = 10;
+constexpr float kContentCornerRadius = radius::kMd;
+constexpr float kCardCornerRadius = radius::kMd;
 // The buttons beside the card's top trailing corner, and the title pill
 // above its leading corner.
 constexpr int kButtonSize = 28;

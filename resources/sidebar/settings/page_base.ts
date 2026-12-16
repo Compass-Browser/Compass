@@ -33,7 +33,7 @@ const BASE_STYLE = `
 .compass-page > .compass-card {
   background: var(--cr-card-background-color,
       var(--color-sys-base-container-elevated, #fff));
-  border-radius: var(--cr-card-border-radius, 12px);
+  border-radius: var(--cr-card-border-radius, var(--radius-md, 12px));
   box-shadow: var(--cr-card-shadow, none);
   padding: 16px 20px 20px;
 }

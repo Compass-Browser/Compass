@@ -231,6 +231,7 @@ source_set("ui") {
     ":downloads_bubble_hooks",
     ":page_info_hooks",
     ":page_look_hooks",
+    ":corner_radius",
     ":toast_look_hooks",
     ":chrome_browser_public_deps",
     "//compass/browser/site_search",
@@ -657,6 +658,11 @@ source_set("text_from_image_hooks") {
   public = [ "text_from_image/text_from_image_menu.h" ]
 }
 
+# The corner radius scale (views/corner_radius.h), header only.
+source_set("corner_radius") {
+  public = [ "views/corner_radius.h" ]
+}
+
 # Where upstream's toasts go and how they come in (see
 # patches/chrome-browser-ui-toasts-toast_view.cc.patch); defined in :ui.
 source_set("toast_look_hooks") {
@@ -664,6 +670,7 @@ source_set("toast_look_hooks") {
     "views/toast_look/compass_toasts.h",
     "views/toast_look/toast_look.h",
   ]
+  public_deps = [ ":corner_radius" ]
 }
 
 source_set("unit_tests") {

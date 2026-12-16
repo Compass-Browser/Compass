@@ -43,6 +43,7 @@
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "compass/browser/ui/views/corner_radius.h"
 #include "third_party/skia/include/core/SkRRect.h"
 #include "ui/views/view_observer.h"
 #include "ui/gfx/geometry/skia_conversions.h"
@@ -162,8 +163,8 @@ constexpr int kButtonGap = 2;
 // the pill, and the hover of the toolbar buttons the header holds
 // (GetSidebarHeaderButtonCornerRadius()). The buttons inside the pill are
 // smaller, with smaller corners.
-constexpr int kHeaderCornerRadius = 8;
-constexpr int kPillButtonCornerRadius = 6;
+constexpr int kHeaderCornerRadius = radius::kSm;
+constexpr int kPillButtonCornerRadius = radius::kXs;
 constexpr int kPillHeight = 32;
 // The header's width under which the pill has no copy-link button
 // (a sidebar of about 186 DIP).
