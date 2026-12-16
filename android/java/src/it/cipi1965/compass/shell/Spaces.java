@@ -486,13 +486,41 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             names.put(key, space.profile);
             if (space.own) own = key;
         }
+        // The sync chain's other profiles (issue #47): by their directory here, else only on the
+        // other devices.
+        java.util.Map<String, String> uuidOfDir = new java.util.HashMap<>();
+        java.util.Map<String, String> elsewhere = new java.util.LinkedHashMap<>();
+        try {
+            org.json.JSONArray chain =
+                    new org.json.JSONArray(it.cipi1965.compass.sync.SyncBridge.chainProfiles());
+            for (int i = 0; i < chain.length(); i++) {
+                org.json.JSONObject profile = chain.getJSONObject(i);
+                String uuid = profile.optString("uuid");
+                String dir = profile.optString("dir");
+                if (!dir.isEmpty() && counts.containsKey(dir)) {
+                    uuidOfDir.put(dir, uuid);
+                } else {
+                    elsewhere.put(uuid, profile.optString("name"));
+                }
+            }
+        } catch (org.json.JSONException e) {
+            // No chain: no sync UUIDs.
+        }
         java.util.List<CompassSettingsUi.ProfileRow> rows = new java.util.ArrayList<>();
         for (java.util.Map.Entry<String, int[]> entry : counts.entrySet()) {
+            String uuid = uuidOfDir.get(entry.getKey());
             rows.add(
                     new CompassSettingsUi.ProfileRow(
                             names.get(entry.getKey()),
                             entry.getValue()[0],
-                            entry.getKey().equals(own)));
+                            entry.getKey().equals(own),
+                            uuid != null ? uuid : "",
+                            false));
+        }
+        for (java.util.Map.Entry<String, String> entry : elsewhere.entrySet()) {
+            rows.add(
+                    new CompassSettingsUi.ProfileRow(
+                            entry.getValue(), 0, false, entry.getKey(), true));
         }
         return rows;
     }
@@ -1107,7 +1135,27 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     @Override
     public void onRemoveSpace(String spaceId) {
+        // This profile's last space: the profile leaves the switcher (as on the desktop), and the
+        // window shows its neighbor in the switcher, another profile's (issue #47).
+        SidebarState.Space next = null;
+        if (mState.getSpaces().size() == 1) {
+            java.util.List<SidebarState.Space> all = mState.getAllSpaces();
+            for (int i = 0; i < all.size(); i++) {
+                if (!all.get(i).id.equals(spaceId)) continue;
+                for (int j : new int[] {i + 1, i - 1}) {
+                    if (j >= 0 && j < all.size() && !all.get(j).own
+                            && !all.get(j).profileDir.isEmpty()) {
+                        next = all.get(j);
+                        break;
+                    }
+                }
+            }
+        }
         mBridge.removeSpace(spaceId);
+        if (next != null) {
+            onDismiss();
+            it.cipi1965.compass.profiles.WindowProfiles.show(mActivity, next.profileDir, next.id);
+        }
     }
 
     @Override

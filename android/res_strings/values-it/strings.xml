@@ -372,6 +372,10 @@
     <item quantity="other">%d spazi</item>
   </plurals>
   <string name="compass_settings_profile_this_window">%1$s · Questa finestra</string>
+  <string name="compass_settings_profile_other_devices">Solo sugli altri dispositivi</string>
+  <string name="compass_settings_profile_remove_title">Rimuovere “%1$s” da tutti i tuoi dispositivi?</string>
+  <string name="compass_settings_profile_remove_text">I suoi spazi, le schede, la cronologia, le password e gli altri dati vengono eliminati da ciascuno. Sposta prima in un altro profilo gli spazi che vuoi tenere.</string>
+  <string name="compass_settings_profile_remove">Rimuovi da tutti i dispositivi</string>
   <string name="compass_settings_browsing">Navigazione</string>
   <string name="compass_settings_default_browser">Browser predefinito</string>
   <string name="compass_settings_default_browser_on">Compass apre i link delle altre app</string>

@@ -61,6 +61,8 @@
 #include "components/gcm_driver/gcm_profile_service.h"
 #include "components/gcm_driver/instance_id/instance_id_profile_service.h"
 #else
+#include "chrome/browser/profiles/delete_profile_helper.h"
+#include "chrome/browser/profiles/profile_metrics.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -282,6 +284,7 @@ ChainProfile ToChainProfile(const sync_pb::CompassProfile& entity) {
   profile.name = entity.name();
   profile.avatar_index = entity.avatar() > 0 ? entity.avatar() - 1 : -1;
   profile.home = entity.home();
+  profile.removed = entity.removed() && !entity.home();
   return profile;
 }
 
@@ -385,6 +388,7 @@ void CompassSyncService::RegisterProfilePrefs(
   registry->RegisterBooleanPref(prefs::kProfilesPending, false);
   registry->RegisterDictionaryPref(prefs::kProfileDirs);
   registry->RegisterListPref(prefs::kProfilesRemoved);
+  registry->RegisterListPref(prefs::kProfilesRetired);
   registry->RegisterBooleanPref(prefs::kResetPending, false);
   registry->RegisterBooleanPref(prefs::kDeviceRemoved, false);
   registry->RegisterListPref(prefs::kLoginLinksPending);
@@ -932,6 +936,7 @@ void CompassSyncService::LeaveProfile() {
   prefs_->ClearPref(prefs::kProfilesPending);
   prefs_->ClearPref(prefs::kProfileDirs);
   prefs_->ClearPref(prefs::kProfilesRemoved);
+  prefs_->ClearPref(prefs::kProfilesRetired);
   prefs_->ClearPref(prefs::kDeviceRemoved);
   prefs_->ClearPref(prefs::kAccountLinkedServer);
   // This device joins again as a new device, with a new cache GUID: the
@@ -947,6 +952,7 @@ void CompassSyncService::LeaveProfile() {
   missing_profiles_.reset();
   profile_creator_.reset();
   chain_profiles_.clear();
+  removed_profiles_.clear();
   chain_profiles_known_ = false;
   prefs_->SetBoolean(syncer::prefs::kEnableLocalSyncBackend, false);
   prefs_->CommitPendingWrite();
@@ -2109,16 +2115,152 @@ CompassSyncService::GetLocalChainProfiles() const {
     profiles.push_back(std::move(entity));
   };
   add(profile_, GetProfileUuid(), /*home=*/true);
+  const std::set<std::string> retired = GetRetiredProfiles();
   for (Profile* profile : GetListableProfiles()) {
     PrefService* profile_prefs = profile->GetPrefs();
+    const std::string& uuid = profile_prefs->GetString(prefs::kProfileUuid);
     if (profile != profile_.get() &&
         !profile_prefs->GetString(prefs::kSeed).empty() &&
-        profile_prefs->GetBoolean(prefs::kProfileAccount)) {
-      add(profile, profile_prefs->GetString(prefs::kProfileUuid),
-          /*home=*/false);
+        profile_prefs->GetBoolean(prefs::kProfileAccount) &&
+        !retired.contains(uuid)) {
+      add(profile, uuid, /*home=*/false);
     }
   }
+  // Those this device removed from every device: tombstones, which the
+  // bridge never clears (issue #47).
+  for (const std::string& uuid : retired) {
+    if (uuid == GetProfileUuid()) {
+      continue;
+    }
+    sync_pb::CompassProfile entity;
+    entity.set_uuid(uuid);
+    for (const ChainProfile& known : removed_profiles_) {
+      if (known.uuid == uuid) {
+        entity.set_name(known.name);
+      }
+    }
+    entity.set_removed(true);
+    profiles.push_back(std::move(entity));
+  }
   return profiles;
+}
+
+std::set<std::string> CompassSyncService::GetRetiredProfiles() const {
+  std::set<std::string> retired;
+  for (const base::Value& uuid : prefs_->GetList(prefs::kProfilesRetired)) {
+    if (uuid.is_string()) {
+      retired.insert(uuid.GetString());
+    }
+  }
+  return retired;
+}
+
+// static
+CompassSyncService* CompassSyncService::GetHome() {
+  return FindHome();
+}
+
+std::map<std::string, std::string> CompassSyncService::GetProfileDirs() const {
+  std::map<std::string, std::string> dirs;
+  for (const auto [uuid, dir] : prefs_->GetDict(prefs::kProfileDirs)) {
+    if (dir.is_string()) {
+      dirs[uuid] = dir.GetString();
+    }
+  }
+  return dirs;
+}
+
+std::vector<ChainProfile> CompassSyncService::GetChainProfiles() const {
+  return chain_profiles_known_ ? chain_profiles_ : std::vector<ChainProfile>();
+}
+
+bool CompassSyncService::RemoveProfileEverywhere(const std::string& uuid) {
+  if (!IsHome() || left_ || !seed_ || uuid == GetProfileUuid() ||
+      !base::Uuid::ParseLowercase(uuid).is_valid()) {
+    return false;
+  }
+  auto it = std::ranges::find(chain_profiles_, uuid, &ChainProfile::uuid);
+  if (it == chain_profiles_.end() || it->home) {
+    return false;
+  }
+  VLOG(1) << "[compass-sync] profile " << uuid << " is removed everywhere";
+  ChainProfile removed = *it;
+  removed.removed = true;
+  chain_profiles_.erase(it);
+  removed_profiles_.push_back(std::move(removed));
+  if (!GetRetiredProfiles().contains(uuid)) {
+    ScopedListPrefUpdate retired(prefs_, prefs::kProfilesRetired);
+    retired->Append(uuid);
+  }
+  ApplyRemovedProfiles();
+  NotifySpacesSyncOfLocalChange(profile_);
+  NotifyObservers();
+  return true;
+}
+
+void CompassSyncService::ApplyRemovedProfiles() {
+  ProfileManager* profile_manager = GetProfileManager();
+  for (const ChainProfile& removed : removed_profiles_) {
+    // Never created again here, as one deleted here.
+    bool known = false;
+    for (const base::Value& uuid : prefs_->GetList(prefs::kProfilesRemoved)) {
+      known = known || (uuid.is_string() && uuid.GetString() == removed.uuid);
+    }
+    if (!known) {
+      ScopedListPrefUpdate list(prefs_, prefs::kProfilesRemoved);
+      list->Append(removed.uuid);
+    }
+    if (!profile_manager) {
+      continue;
+    }
+    // Its copy here goes.
+    const std::string* dir =
+        prefs_->GetDict(prefs::kProfileDirs).FindString(removed.uuid);
+    for (Profile* profile : GetListableProfiles()) {
+      if (profile == profile_.get() ||
+          profile->GetPrefs()->GetString(prefs::kProfileUuid) !=
+              removed.uuid) {
+        continue;
+      }
+#if BUILDFLAG(IS_ANDROID)
+      // Android can't delete a profile: it leaves the switcher and the
+      // chain, and stays on disk.
+      if (CompassSyncService* other =
+              CompassSyncServiceFactory::GetForProfileIfExists(profile);
+          other && other != this && other->HasSeed()) {
+        other->LeaveProfile();
+      }
+      if (SpaceDirectory* directory = SpaceDirectory::GetIfExists()) {
+        directory->Unlist(profile);
+      }
+#else
+      dir = nullptr;
+      if (deleting_profiles_.insert(removed.uuid).second) {
+        profile_manager->GetDeleteProfileHelper()
+            .MaybeScheduleProfileForDeletion(
+                profile->GetPath(), base::DoNothing(),
+                ProfileMetrics::DELETE_PROFILE_SETTINGS);
+      }
+#endif
+    }
+#if !BUILDFLAG(IS_ANDROID)
+    // Not loaded: deleted from its directory.
+    if (dir) {
+      const base::FilePath path =
+          profile_manager->user_data_dir().AppendASCII(*dir);
+      if (profile_manager->GetProfileAttributesStorage()
+              .GetProfileAttributesWithPath(path) &&
+          deleting_profiles_.insert(removed.uuid).second) {
+        profile_manager->GetDeleteProfileHelper()
+            .MaybeScheduleProfileForDeletion(
+                path, base::DoNothing(),
+                ProfileMetrics::DELETE_PROFILE_SETTINGS);
+      }
+    }
+#else
+    (void)dir;
+#endif
+  }
 }
 
 void CompassSyncService::OnChainProfiles(
@@ -2127,9 +2269,19 @@ void CompassSyncService::OnChainProfiles(
     return;
   }
   std::vector<ChainProfile> chain;
+  std::vector<ChainProfile> removed;
+  const std::set<std::string> retired = GetRetiredProfiles();
   for (const sync_pb::CompassProfile& entity : profiles) {
-    chain.push_back(ToChainProfile(entity));
+    ChainProfile profile = ToChainProfile(entity);
+    // Removed from every device (issue #47), here or elsewhere.
+    if (profile.removed || (!profile.home && retired.contains(profile.uuid))) {
+      profile.removed = true;
+      removed.push_back(std::move(profile));
+    } else {
+      chain.push_back(std::move(profile));
+    }
   }
+  removed_profiles_ = std::move(removed);
   // One home UUID. A device that joined (by recovery code, or from a device
   // that sent no list) takes the chain's; two devices that each published
   // their own keep the smallest, so both end the same.
@@ -2155,6 +2307,7 @@ void CompassSyncService::OnChainProfiles(
   VLOG(1) << "[compass-sync] the chain has " << chain_profiles_.size()
           << " profile(s)";
   ApplyChainNames();
+  ApplyRemovedProfiles();
   if (prefs_->GetBoolean(prefs::kProfilesPending) &&
       GetOtherLocalProfiles().empty()) {
     prefs_->ClearPref(prefs::kProfilesPending);

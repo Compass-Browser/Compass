@@ -121,6 +121,7 @@ class SettingsWindowHandler
                       const std::string& name) override;
   void CreateProfile() override;
   void DeleteProfile(const std::string& profile_id) override;
+  void RemoveProfileEverywhere(const std::string& sync_uuid) override;
   void GetSpaces(GetSpacesCallback callback) override;
   void AddSpace(const std::string& profile_id) override;
   void RenameSpace(const std::string& id, const std::string& name) override;

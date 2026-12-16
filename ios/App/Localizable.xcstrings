@@ -4672,6 +4672,16 @@
         }
       }
     },
+    "Its spaces, tabs, history, passwords and other data go on each of them. Move spaces you want to keep to another profile first." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi spazi, le schede, la cronologia, le password e gli altri dati vengono eliminati da ciascuno. Sposta prima in un altro profilo gli spazi che vuoi tenere."
+          }
+        }
+      }
+    },
     "Its tabs will be signed out of sites, because each profile keeps its own cookies." : {
       "localizations" : {
         "it" : {
@@ -7288,6 +7298,17 @@
         }
       }
     },
+    "Remove from All Devices" : {
+      "comment" : "Settings › Profiles: removes a synced profile from every device.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi da tutti i dispositivi"
+          }
+        }
+      }
+    },
     "Remove from Favorites" : {
       "localizations" : {
         "it" : {
@@ -7304,6 +7325,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovere questa estensione e i suoi dati?"
+          }
+        }
+      }
+    },
+    "Remove “%@” from all your devices?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere “%@” da tutti i tuoi dispositivi?"
           }
         }
       }

@@ -4,6 +4,7 @@
 
 #include "compass/browser/android/sync_bridge.h"
 
+#include <map>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -523,6 +524,35 @@ void SyncBridge::OnStarted(bool ok,
   error_ = ok ? std::string() : std::move(error);
   new_words_ = std::move(words);
   OnSyncControllerChanged();
+}
+
+// The chain's other profiles (not the home, nor removed ones), for
+// Settings › Profiles: [{"uuid", "name", "dir"}], "dir" the directory here
+// that is it, empty if none (issue #47).
+static std::string JNI_SyncBridge_ChainProfiles(JNIEnv* env) {
+  base::ListValue list;
+  if (sync::CompassSyncService* home = sync::CompassSyncService::GetHome()) {
+    const std::map<std::string, std::string> dirs = home->GetProfileDirs();
+    for (const sync::ChainProfile& profile : home->GetChainProfiles()) {
+      if (profile.home) {
+        continue;
+      }
+      auto dir = dirs.find(profile.uuid);
+      base::DictValue entry;
+      entry.Set("uuid", profile.uuid);
+      entry.Set("name", profile.name);
+      entry.Set("dir", dir != dirs.end() ? dir->second : std::string());
+      list.Append(std::move(entry));
+    }
+  }
+  return base::WriteJson(list).value_or("[]");
+}
+
+// "Remove from All Devices" (CompassSyncService::RemoveProfileEverywhere()).
+static bool JNI_SyncBridge_RemoveProfileEverywhere(JNIEnv* env,
+                                                   const std::string& uuid) {
+  sync::CompassSyncService* home = sync::CompassSyncService::GetHome();
+  return home && home->RemoveProfileEverywhere(uuid);
 }
 
 static int64_t JNI_SyncBridge_Init(

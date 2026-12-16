@@ -148,6 +148,21 @@ class CompassSyncService : public KeyedService,
   // The home profile's bridge has the chain's list: |profiles|.
   void OnChainProfiles(const std::vector<sync_pb::CompassProfile>& profiles);
 
+  // The home profile's service on this device, if any (FindHome()).
+  static CompassSyncService* GetHome();
+  // Home profile: the chain's profiles as its list has them, the removed
+  // ones left out; empty until the list is known.
+  std::vector<ChainProfile> GetChainProfiles() const;
+  // Home profile: removes the chain's profile |uuid| (not the home) from
+  // every device ("Remove from All Devices", issue #47). Its list carries
+  // it as removed, and each device deletes its copy (Android, which can't
+  // delete a profile, unlists it and stops its sync) and never creates it
+  // again. False if it isn't one of the chain's other profiles.
+  bool RemoveProfileEverywhere(const std::string& uuid);
+  // Home profile: which directory here is each of the chain's other
+  // profiles, by sync UUID (compass.sync.profile_dirs).
+  std::map<std::string, std::string> GetProfileDirs() const;
+
   // KeyedService:
   void Shutdown() override;
 
@@ -289,6 +304,10 @@ class CompassSyncService : public KeyedService,
   void EnrollProfile(Profile* profile, const std::string& uuid);
   // Home profile: names and avatars as the chain has them.
   void ApplyChainNames();
+  // Home profile: the profiles removed from every device go here too.
+  void ApplyRemovedProfiles();
+  // Home profile: those this device removed from every device.
+  std::set<std::string> GetRetiredProfiles() const;
   // Home profile: this device's listed profiles join the chain; the chain's
   // profiles this device doesn't have are created.
   void ReconcileProfiles();
@@ -426,6 +445,10 @@ class CompassSyncService : public KeyedService,
   std::optional<PendingJoin> pending_join_;
   // Home profile: the chain's profiles as its bridge last had them.
   std::vector<ChainProfile> chain_profiles_;
+  // The chain's removed profiles (tombstones), as the list has them.
+  std::vector<ChainProfile> removed_profiles_;
+  // Removed profiles whose copy here is being deleted, this run.
+  std::set<std::string> deleting_profiles_;
   bool chain_profiles_known_ = false;
   std::unique_ptr<CompassProfileCreator> profile_creator_;
   // CreateProfileInChain(): a creator per new profile, by its UUID, with

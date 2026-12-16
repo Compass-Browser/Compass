@@ -63,6 +63,11 @@ inline constexpr char kProfileDirs[] = "compass.sync.profile_dirs";
 // which it doesn't create again.
 inline constexpr char kProfilesRemoved[] = "compass.sync.profiles_removed";
 
+// Home profile: sync UUIDs of the chain's profiles this device removed from
+// every device ("Remove from All Devices", issue #47). Its list of
+// profiles carries them as tombstones (CompassProfile.removed).
+inline constexpr char kProfilesRetired[] = "compass.sync.profiles_retired";
+
 // Profile account: the server (its URL) this account was linked on, from the
 // chain's own (POST /compass/account/link), so a private server lets it in
 // (docs/design/sync.md, "Profiles"). Empty: not linked yet.

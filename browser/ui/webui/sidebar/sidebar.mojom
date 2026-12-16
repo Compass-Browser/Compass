@@ -1126,6 +1126,13 @@ struct ProfileDetails {
   bool current;
   // How many spaces it has in the switcher.
   uint32 space_count;
+  // Its sync UUID when it's one of the sync chain's profiles that can be
+  // removed from every device (not the home): RemoveProfileEverywhere().
+  // Empty otherwise.
+  string sync_uuid;
+  // A profile of the chain that this device doesn't list (only on the
+  // other devices): |id| is empty, |space_count| 0.
+  bool elsewhere;
 };
 
 // A site permission's setting (ContentSetting): kDefault for a site that
@@ -1422,6 +1429,10 @@ interface SettingsWindowHandler {
   CreateProfile();
   // Deletes a profile, its spaces and data. Not the last one.
   DeleteProfile(string profile_id);
+  // Removes the sync chain's profile |sync_uuid| (ProfileDetails.sync_uuid)
+  // from every device, this one included (docs/design/sync.md, "Removing a
+  // profile from every device").
+  RemoveProfileEverywhere(string sync_uuid);
 
   // Spaces: every profile's, in the switcher's order. The edits are those of
   // the sidebar's space menu (PageHandler's), on any profile's space.

@@ -278,7 +278,7 @@ The phone syncs every profile of the chain, each in its own account, as the desk
 - **Limits.**
   - A remote adoption doesn't reload the adopted space's live tabs in the new data store. They change store the next time they load.
   - Devices in Settings come from the home account only.
-  - A chain profile the desktop deletes stays listed (sync never deletes profiles, as on the desktop).
+  - A chain profile the desktop deletes stays listed (deleting a profile stays on its device, as on the desktop). "Remove from All Devices" (a swipe or long press on a profile in Settings › Profiles, not the home; sync.md, "Removing a profile from every device") retires it everywhere: the home account's `CompassProfile` becomes a tombstone (`CompassSpacesBridge.removeProfileEverywhere`), and a profile removed on any device has its spaces and favorites deleted here, its account stopped, its passwords, history and files dropped (`SyncController.retire`). Tests: `SpaceDirectoryTests.aProfileRemovedFromEveryDeviceLeavesTheList`.
 
 ### Rooms: sharing with other people
 

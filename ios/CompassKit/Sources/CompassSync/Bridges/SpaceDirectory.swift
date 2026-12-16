@@ -17,17 +17,33 @@ public struct ChainProfile: Sendable, Equatable, Codable, Identifiable {
   /// Chromium's default avatar icon index + 1; nil if not set.
   public var avatar: Int32?
   public var home: Bool
+  /// Removed from every device (CompassProfile.removed, issue #47): a
+  /// tombstone, never synced or listed here.
+  public var removed: Bool
   public var id: String { uuid }
 
-  public init(uuid: String, name: String, avatar: Int32? = nil, home: Bool = false) {
+  public init(uuid: String, name: String, avatar: Int32? = nil, home: Bool = false, removed: Bool = false) {
     self.uuid = uuid
     self.name = name
     self.avatar = avatar
     self.home = home
+    self.removed = removed
   }
 
   init(_ p: SyncPb_CompassProfile) {
-    self.init(uuid: p.uuid, name: p.name, avatar: p.hasAvatar ? p.avatar : nil, home: p.home)
+    self.init(
+      uuid: p.uuid, name: p.name, avatar: p.hasAvatar ? p.avatar : nil, home: p.home, removed: p.removed && !p.home)
+  }
+
+  private enum CodingKeys: String, CodingKey { case uuid, name, avatar, home, removed }
+
+  public init(from decoder: any Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      uuid: try c.decode(String.self, forKey: .uuid), name: try c.decode(String.self, forKey: .name),
+      avatar: try c.decodeIfPresent(Int32.self, forKey: .avatar), home: try c.decode(Bool.self, forKey: .home),
+      // Saved before the field.
+      removed: try c.decodeIfPresent(Bool.self, forKey: .removed) ?? false)
   }
 
   /// Pairing's `"profiles": [{"uuid", "name", "avatar", "home"}]`. Like
@@ -53,7 +69,8 @@ public struct ChainProfile: Sendable, Equatable, Codable, Identifiable {
   /// The other way, as ChainProfilesToValue(): "avatar" (the index) only
   /// if set, "home" only on the home.
   public static func json(_ profiles: [ChainProfile]) -> [[String: Any]] {
-    profiles.map { p in
+    // A removed profile isn't handed to a new device.
+    profiles.filter { !$0.removed }.map { p in
       var entry: [String: Any] = ["uuid": p.uuid, "name": p.name]
       if let avatar = p.avatar, avatar > 0 { entry["avatar"] = Int(avatar) - 1 }
       if p.home { entry["home"] = true }
@@ -100,8 +117,11 @@ public struct ChainProfile: Sendable, Equatable, Codable, Identifiable {
 public final class SpaceDirectory {
   public let store: SpaceStore
   private var refs: [WeakBridge] = []
-  /// The chain's profiles, from the home account (home first).
+  /// The chain's profiles, from the home account (home first); not the
+  /// removed ones.
   public private(set) var profiles: [ChainProfile] = []
+  /// The chain's profiles removed from every device (issue #47), by UUID.
+  public private(set) var removedProfiles: Set<String> = []
   /// The chain's profile list changed (from the home account).
   public var onProfilesChanged: (([ChainProfile]) -> Void)?
   /// What's shared with other people (CompassRooms' RoomsManager): every
@@ -178,9 +198,12 @@ public final class SpaceDirectory {
   /// The home account's CompassProfile entities changed (or were loaded).
   func homeProfilesChanged() {
     guard let home else { return }
-    let list = ChainProfile.sorted(home.mirrorProfiles())
-    guard list != profiles else { return }
+    let all = ChainProfile.sorted(home.mirrorProfiles())
+    let list = all.filter { !$0.removed }
+    let removed = Set(all.filter(\.removed).map(\.uuid))
+    guard list != profiles || removed != removedProfiles else { return }
     profiles = list
+    removedProfiles = removed
     if let uuid = ChainProfile.homeUUID(list), uuid != store.homeProfileUUID {
       store.homeProfileUUID = uuid
       home.homeUUIDChanged()

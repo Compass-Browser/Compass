@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "compass/browser/sidebar/space_export.h"
 #include "compass/browser/sidebar/space_list.h"
+#include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/ui/webui/settings/settings_window_handler.h"
 #include "compass/browser/ui/webui/sidebar/space_mojo.h"
 #include "compass/browser/window_sync/space_directory.h"
@@ -129,6 +130,24 @@ SettingsWindowHandler::DescribeProfiles() {
     ++space_counts[entry.profile->GetOriginalProfile()->GetPath()];
   }
   const base::FilePath own_path = profile_->GetOriginalProfile()->GetPath();
+  // The sync chain's other profiles (issue #47): those listed here by their
+  // directory, the rest only on the other devices.
+  std::map<std::string, std::string> chain;  // Sync UUID to name.
+  std::map<std::string, std::string> uuid_of_dir;
+  if (sync::CompassSyncService* home =
+          sync::CompassSyncService::GetHome()) {
+    for (const sync::ChainProfile& profile :
+         home->GetChainProfiles()) {
+      if (!profile.home) {
+        chain[profile.uuid] = profile.name;
+      }
+    }
+    for (const auto& [uuid, dir] : home->GetProfileDirs()) {
+      if (chain.contains(uuid)) {
+        uuid_of_dir[dir] = uuid;
+      }
+    }
+  }
   std::vector<sidebar::mojom::ProfileDetailsPtr> profiles;
   for (ProfileAttributesEntry* entry : GetListedProfiles()) {
     auto details = sidebar::mojom::ProfileDetails::New();
@@ -136,6 +155,18 @@ SettingsWindowHandler::DescribeProfiles() {
     details->name = base::UTF16ToUTF8(entry->GetLocalProfileName());
     details->current = entry->GetPath() == own_path;
     details->space_count = space_counts[entry->GetPath()];
+    auto it = uuid_of_dir.find(details->id);
+    if (it != uuid_of_dir.end()) {
+      details->sync_uuid = it->second;
+      chain.erase(it->second);
+    }
+    profiles.push_back(std::move(details));
+  }
+  for (const auto& [uuid, name] : chain) {
+    auto details = sidebar::mojom::ProfileDetails::New();
+    details->name = name;
+    details->sync_uuid = uuid;
+    details->elsewhere = true;
     profiles.push_back(std::move(details));
   }
   return profiles;
@@ -187,6 +218,14 @@ void SettingsWindowHandler::DeleteProfile(const std::string& profile_id) {
       ->GetDeleteProfileHelper()
       .MaybeScheduleProfileForDeletion(entry->GetPath(), base::DoNothing(),
                                        ProfileMetrics::DELETE_PROFILE_SETTINGS);
+}
+
+void SettingsWindowHandler::RemoveProfileEverywhere(
+    const std::string& sync_uuid) {
+  sync::CompassSyncService* home = sync::CompassSyncService::GetHome();
+  if (home && home->RemoveProfileEverywhere(sync_uuid)) {
+    SendProfilesAndSpaces();
+  }
 }
 
 void SettingsWindowHandler::OnProfileAdded(const base::FilePath& profile_path) {

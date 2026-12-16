@@ -70,7 +70,8 @@ export class CompassSettingsProfileSectionElement extends CrLitElement {
       ...profiles.filter(profile => profile.current),
       ...profiles.filter(profile => !profile.current),
     ];
-    if (!profiles.some(profile => profile.id === this.confirmingDeleteId_)) {
+    if (!profiles.some(
+            profile => this.getKey_(profile) === this.confirmingDeleteId_)) {
       this.confirmingDeleteId_ = null;
     }
   }
@@ -82,19 +83,30 @@ export class CompassSettingsProfileSectionElement extends CrLitElement {
   }
 
   protected canDelete_(): boolean {
-    return this.profiles_.length > 1;
+    return this.profiles_.filter(profile => !profile.elsewhere).length > 1;
+  }
+
+  // A row's key: its directory, or the sync UUID of one only on the other
+  // devices.
+  protected getKey_(profile: ProfileDetails): string {
+    return profile.elsewhere ? `sync:${profile.syncUuid}` : profile.id;
   }
 
   protected isConfirmingDelete_(profile: ProfileDetails): boolean {
-    return this.confirmingDeleteId_ === profile.id;
+    return this.confirmingDeleteId_ === this.getKey_(profile);
   }
 
   protected getDeleteText_(profile: ProfileDetails): string {
-    const text = i18nPlural(
+    let text = i18nPlural(
         'profileSectionDeleteConfirm', profile.spaceCount, profile.name);
-    return profile.current ?
-        `${text} ${i18n('profileSectionDeleteClosesWindow')}` :
-        text;
+    if (profile.current) {
+      text += ` ${i18n('profileSectionDeleteClosesWindow')}`;
+    }
+    // A profile of the sync chain: Delete is this device's only.
+    if (profile.syncUuid) {
+      text += ` ${i18n('profileSectionDeleteHereOnly')}`;
+    }
+    return text;
   }
 
   private getProfileId_(e: Event): string {
@@ -128,7 +140,8 @@ export class CompassSettingsProfileSectionElement extends CrLitElement {
   }
 
   protected onDeleteClick_(e: Event) {
-    this.confirmingDeleteId_ = this.getProfileId_(e);
+    this.confirmingDeleteId_ =
+        (e.currentTarget as HTMLElement).dataset['key']!;
   }
 
   protected onDeleteCancelClick_() {
@@ -137,6 +150,12 @@ export class CompassSettingsProfileSectionElement extends CrLitElement {
 
   protected onDeleteConfirmClick_(e: Event) {
     this.handler_.deleteProfile(this.getProfileId_(e));
+    this.confirmingDeleteId_ = null;
+  }
+
+  protected onRemoveEverywhereClick_(e: Event) {
+    this.handler_.removeProfileEverywhere(
+        (e.currentTarget as HTMLElement).dataset['syncUuid']!);
     this.confirmingDeleteId_ = null;
   }
 }

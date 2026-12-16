@@ -375,6 +375,10 @@
     <item quantity="other">%d spaces</item>
   </plurals>
   <string name="compass_settings_profile_this_window">%1$s · This window</string>
+  <string name="compass_settings_profile_other_devices">Only on your other devices</string>
+  <string name="compass_settings_profile_remove_title">Remove “%1$s” from all your devices?</string>
+  <string name="compass_settings_profile_remove_text">Its spaces, tabs, history, passwords and other data go on each of them. Move spaces you want to keep to another profile first.</string>
+  <string name="compass_settings_profile_remove">Remove from All Devices</string>
   <string name="compass_settings_browsing">Browsing</string>
   <string name="compass_settings_default_browser">Default Browser</string>
   <string name="compass_settings_default_browser_on">Compass opens links from other apps</string>

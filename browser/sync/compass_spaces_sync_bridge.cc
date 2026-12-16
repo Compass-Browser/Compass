@@ -1365,6 +1365,18 @@ void CompassSpacesSyncBridge::AddLocalProfiles(
       specifics = it->second;
     }
     sync_pb::CompassProfile& entity = *specifics.mutable_profile();
+    // Removed from every device: a tombstone from now on, as it is (issue
+    // #47). A device that still had it doesn't bring it back.
+    if (entity.removed() || profile.removed()) {
+      entity.set_removed(true);
+      COMPASS_SET_STRING(entity, uuid, key);
+      if (entity.name().empty() && !profile.name().empty()) {
+        entity.set_name(profile.name());
+      }
+      entity.clear_home();
+      out[key] = std::move(specifics);
+      continue;
+    }
     COMPASS_SET_STRING(entity, uuid, key);
     COMPASS_SET_STRING(entity, name, profile.name());
     if (entity.avatar() != profile.avatar()) {

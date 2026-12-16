@@ -53,6 +53,7 @@
 <translation id="1213901923716093606">Gli elenchi vengono scaricati dai rispettivi autori e aggiornati una volta al giorno. Gli scriptlet e alcune regole di uBlock Origin non sono supportati.</translation>
 <translation id="1218019973480401406">Filtra le lingue</translation>
 <translation id="1224146699641109893">Disattivato per questo sito</translation>
+<translation id="1227843080523991673">Rimuovi…</translation>
 <translation id="1229409852304332503">ChatGPT non ha accettato il tuo accesso. Se hai scollegato Compass nelle impostazioni di ChatGPT, accedi di nuovo.</translation>
 <translation id="1232569758102978740">Senza titolo</translation>
 <translation id="1239905499208563226">Cookie e monitoraggio</translation>
@@ -707,6 +708,7 @@
 <translation id="4095061645383608234">Impossibile raggiungere il server. Controlla la connessione e l’URL dell’endpoint.</translation>
 <translation id="4095897394267117031">x-api-key (API di Claude)</translation>
 <translation id="4096037316497916025">Il server di sincronizzazione richiede prima un nuovo accesso.</translation>
+<translation id="4106944665528975818">Rimuovi da tutti i dispositivi</translation>
 <translation id="4107552462144089482">example.com (con www.), *.example.com (con tutti i sottodomini) o un percorso: github.com/settings</translation>
 <translation id="4108236103284306276">Questo Boost è troppo grande per essere aggiunto: i Boost condivisi possono essere al massimo di 512 KB.</translation>
 <translation id="4113227626642910119">“<ph name="TYPED"/>” non è un sito, come localhost o example.com.</translation>
@@ -1029,6 +1031,7 @@
 <translation id="5606956309514726608">Apri sempre <ph name="DOMAIN"/> in</translation>
 <translation id="5620462016633462080">Cosa protegge Compass, a colpo d’occhio.</translation>
 <translation id="5620623783375517304">Risposte nella barra dei comandi</translation>
+<translation id="5629776236239500293">Solo sugli altri dispositivi</translation>
 <translation id="5633029987065897167">Vuota</translation>
 <translation id="5638525293651134379">Niente da inviare.</translation>
 <translation id="5641097847554623613">Risposta in corso</translation>
@@ -1093,6 +1096,7 @@
 <translation id="5889041943227555923">Eliminare “<ph name="SPACE_NAME"/>”? Le sue schede verranno chiuse e le schede fissate e le cartelle verranno eliminate insieme allo spazio.</translation>
 <translation id="5890802501299494647">Le impostazioni non sono valide.</translation>
 <translation id="5891102145636437404">Importa…</translation>
+<translation id="5898994430207104986">Rimuovi <ph name="PROFILE_NAME"/></translation>
 <translation id="5901630391730855834">Giallo</translation>
 <translation id="5904362141162905806">Il server di sincronizzazione ha rifiutato la catena di questo dispositivo (potrebbe essere riservato alle persone invitate). Chiedi al proprietario del server di consentirla.</translation>
 <translation id="590843590008492769">La risposta è stata interrotta. Riprova.</translation>
@@ -1352,6 +1356,7 @@
 <translation id="6972629891077993081">Dispositivi HID</translation>
 <translation id="6976108581241006975">Console JavaScript</translation>
 <translation id="6979737339423435258">Dall’inizio</translation>
+<translation id="6980751979111227213">Gli altri dispositivi lo mantengono.</translation>
 <translation id="6981040484385365178">Nuova cartella in Oggi</translation>
 <translation id="6981982820502123353">Accessibilità</translation>
 <translation id="6985384152544344647">Installa il plug-in</translation>
@@ -1472,6 +1477,7 @@
 <translation id="7476624783493207333">Crea un’anteprima per <ph name="SITE"/>…</translation>
 <translation id="7479871205284689761">Il Picture in picture non è disponibile in questa pagina.</translation>
 <translation id="7480017530288157767">Inizia a condividere</translation>
+<translation id="7480409128665406104">Rimuove “<ph name="PROFILE_NAME"/>” da tutti i tuoi dispositivi, con i suoi spazi, le schede, la cronologia, le password e gli altri dati su ciascuno. Sposta prima in un altro profilo gli spazi che vuoi tenere.</translation>
 <translation id="7481312909269577407">Avanti</translation>
 <translation id="7483887492353119400"><ph name="BROWSER"/> è aperto. Chiudilo per importare i suoi dati.</translation>
 <translation id="7486154820050725584">Evidenzia l’oggetto attivo</translation>

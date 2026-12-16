@@ -33,12 +33,16 @@ struct ChainProfile {
   // The home profile: its account is the chain's own (no UUID in the
   // derivations), and it carries this list.
   bool home = false;
+  // Removed from every device (CompassProfile.removed): kept only as a
+  // tombstone, never paired, created or listed.
+  bool removed = false;
 
   bool operator==(const ChainProfile& other) const = default;
 };
 
 // Pairing's "profiles": [{"uuid": "...", "name": "...", "avatar": 26,
-// "home": true}, ...] ("avatar" left out when not set).
+// "home": true}, ...] ("avatar" left out when not set; removed profiles
+// left out).
 base::ListValue ChainProfilesToValue(const std::vector<ChainProfile>& profiles);
 // Skips entries without a valid lowercase UUID, and repeats of a UUID.
 std::vector<ChainProfile> ChainProfilesFromValue(const base::ListValue& list);
@@ -151,8 +155,8 @@ class MissingProfiles {
   ~MissingProfiles();
 
   // |chain| is the chain's list, |local_uuids| the sync UUIDs of this
-  // device's profiles. Creates each chain profile (not the home) no local
-  // one has, unless it's being created, or failed to be during this run.
+  // device's profiles. Creates each chain profile (not the home, nor a
+  // removed one) no local one has, unless it's being created, or failed to be during this run.
   void Update(const std::vector<ChainProfile>& chain,
               const std::set<std::string>& local_uuids);
 

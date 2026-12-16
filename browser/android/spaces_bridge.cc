@@ -188,11 +188,39 @@ void SpacesBridge::SetSpaceTheme(JNIEnv* env,
   }
 }
 
+namespace {
+
+// Whether |list|'s |space| may go: not the last space of all. A profile's
+// last space may, when another profile has spaces (issue #47).
+bool CanRemove(const SpaceList& list) {
+  if (list.spaces().size() > 1) {
+    return true;
+  }
+  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
+  return directory && directory->GetSpaces().size() > 1;
+}
+
+// Removes |space| from |profile|'s |list|, as the desktop's
+// RemoveSpaceFromProfile(): a profile's last space can't go from its list,
+// so the profile leaves the switcher instead, with a fresh space in place of
+// |space| for when a window of it opens again.
+void RemoveFromProfile(Profile* profile, SpaceList& list, SpaceModel& space) {
+  if (list.spaces().size() < 2) {
+    if (SpaceDirectory* directory = SpaceDirectory::GetIfExists()) {
+      directory->Unlist(profile);
+    }
+    list.AddSpace(list.spaces().size(), DefaultSpaceName());
+  }
+  list.RemoveSpace(space);
+}
+
+}  // namespace
+
 void SpacesBridge::RemoveSpace(JNIEnv* env, const std::string& space_id) {
   SpaceList& list = spaces_->list();
   SpaceModel* space = list.FindSpace(base::Uuid::ParseLowercase(space_id));
-  if (space && list.spaces().size() > 1) {
-    list.RemoveSpace(*space);
+  if (space && CanRemove(list)) {
+    RemoveFromProfile(spaces_->profile(), list, *space);
   }
 }
 
@@ -213,8 +241,8 @@ std::vector<int32_t> SpacesBridge::MoveSpaceToProfile(
   SpaceList& source_list = spaces_->list();
   SpaceModel* space =
       source_list.FindSpace(base::Uuid::ParseLowercase(space_id));
-  if (!to || !SpaceDirectory::IsListable(to) || !space ||
-      source_list.spaces().size() <= 1) {
+  // A profile's last space may go too: it lives on in |to| (issue #47).
+  if (!to || !SpaceDirectory::IsListable(to) || !space) {
     return {};
   }
   SpacesAndroid* target = SpacesAndroid::Get(to);
@@ -259,7 +287,7 @@ std::vector<int32_t> SpacesBridge::MoveSpaceToProfile(
                          to_root->children().size());
     }
   }
-  source_list.RemoveSpace(*space);
+  RemoveFromProfile(spaces_->profile(), source_list, *space);
   return std::vector<int32_t>(tabs.begin(), tabs.end());
 }
 

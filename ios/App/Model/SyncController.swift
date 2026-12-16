@@ -413,6 +413,10 @@ final class SyncController {
   /// account here (the phone doesn't create or delete chain profiles).
   private func profilesChanged(_ list: [ChainProfile]) {
     guard chain != nil else { return }
+    // Removed from every device (issue #47): gone from here too.
+    for profile in spaceDirectory?.removedProfiles ?? [] where !profile.isEmpty {
+      retire(profile)
+    }
     profiles = list
     let home = ChainProfile.homeUUID(list) ?? store.homeProfileUUID
     // For the AutoFill extension's group headers.
@@ -426,6 +430,34 @@ final class SyncController {
       started = true
     }
     if started { syncSoon(after: 0) }
+  }
+
+  /// "Remove from All Devices" on one of the chain's profiles (not the
+  /// home): the home account marks it removed, and every device, this one
+  /// first, drops it (docs/design/sync.md, "Removing a profile from every
+  /// device").
+  @discardableResult
+  func removeProfileEverywhere(_ profile: ChainProfile) -> Bool {
+    guard !profile.home, let home = accounts[""]?.spaces else { return false }
+    return home.removeProfileEverywhere(profile.uuid)
+  }
+
+  /// Drops a profile removed from every device: its spaces and favorites
+  /// (deleted from its own account while it's still here), then its
+  /// account, passwords, history and files.
+  private func retire(_ profile: String) {
+    let hadData = accounts[profile] != nil || store.spaces.contains { $0.profileUUID == profile }
+    guard hadData else { return }
+    for space in store.spaces where space.profileUUID == profile { store.deleteSpace(space) }
+    for favorite in store.favorites(forProfile: profile).children { store.remove(favorite) }
+    if let account = accounts.removeValue(forKey: profile) {
+      account.listening?.cancel()
+      spaceDirectory?.remove(account.spaces)
+    }
+    passwords.forget(profile)
+    history.deleteAll(profile: profile)
+    profileProblems[profile] = nil
+    try? FileManager.default.removeItem(at: directory.appendingPathComponent("Profiles/\(profile)", isDirectory: true))
   }
 
   // MARK: Linking profile accounts

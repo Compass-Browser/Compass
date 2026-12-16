@@ -462,6 +462,12 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     }
 
     @Override
+    public void onRemoveProfileEverywhere(String syncUuid) {
+        it.cipi1965.compass.sync.SyncBridge.removeProfileEverywhere(syncUuid);
+        mState.setProfiles(mBar.profileRows());
+    }
+
+    @Override
     public void onUpdateFilterLists() {
         AdBlockBridge.updateNow();
         loadAdBlock();

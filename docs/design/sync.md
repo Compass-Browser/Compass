@@ -1150,10 +1150,10 @@ entity after a remote change (`OnChainProfiles()`). Rules:
 
 - Names and avatars follow the chain: the local profile with a chain
   profile's UUID takes its name and avatar. A rename here commits.
-- Profiles are never deleted through sync: deleting one stays on its
-  device (the home remembers it in `compass.sync.profiles_removed` and
-  doesn't create it again), and a device without a profile doesn't drop it
-  from the list.
+- Deleting a profile stays on its device (the home remembers it in
+  `compass.sync.profiles_removed` and doesn't create it again), and a
+  device without a profile doesn't drop it from the list. Removing one from
+  every device is a separate action (below).
 - One home UUID: a home that never published its own takes the chain's (a
   device joining by recovery code); two published ones (two devices joining
   at once) keep the smallest, and the other's entity is deleted.
@@ -1170,6 +1170,35 @@ entity after a remote change (`OnChainProfiles()`). Rules:
   current chain's), and sync-made copies that are neither listed nor loaded
   are marked ephemeral and omitted, so Chromium deletes them, unloaded, as
   the next launch starts.
+
+**Removing a profile from every device** (issue #47). Deleting a profile
+leaves it on the other devices, so a profile emptied and deleted on the Mac
+kept coming back on the phones as a fresh "Home". "Remove from All Devices"
+retires it from the chain: its `CompassProfile` gets `removed = true` and
+stays as a tombstone (entities are never deleted through sync). The entity
+is set, never cleared: a bridge that sees `removed` in its mirror keeps it
+as it is, so a device that still has the profile and lists it again doesn't
+bring it back. Never the home profile's.
+
+- Where: the desktop's Settings › Profiles (each synced profile's
+  Delete confirmation also offers it, and the chain's profiles this device
+  doesn't list show as "Only on your other devices", with Remove…); Android
+  and iOS's Settings › Profiles (a tap on a profile on Android, not the
+  window's own; a swipe or long press on iOS). Each warns that the
+  profile's spaces, tabs, history, passwords and other data go on every
+  device.
+- The desktop's home (`CompassSyncService::RemoveProfileEverywhere()`)
+  keeps the UUID in `compass.sync.profiles_retired`, which its list
+  publishes as tombstones; iOS's home bridge commits the tombstone itself
+  (`CompassSpacesBridge.removeProfileEverywhere`).
+- Applying it (`ApplyRemovedProfiles()`): the UUID joins
+  `profiles_removed`, so it's never created again; the desktop deletes its
+  copy (`DeleteProfileHelper`, loaded or not); Android, which can't delete
+  a profile, unlists it and stops its sync (`LeaveProfile()`); iOS deletes
+  its spaces and favorites, stops its account, and drops its passwords,
+  history and files (`SyncController.retire`). Pairing never hands a
+  removed profile to a new device, and `MissingProfiles` skips it.
+- Clients that predate the field keep the profile, as before.
 
 **Restart behaviour.** As for one profile, a profile already loaded when it
 joins the chain syncs from the next launch, and a profile made locally
@@ -2397,6 +2426,8 @@ with role and status, removed ones too, and invites; never contents),
   it "Work" here.
 - Deleting a profile stays on its device: other devices keep theirs, and
   the chain keeps listing it. A device that never had it still creates it.
+  "Remove from All Devices" retires it everywhere (above); on Android its
+  data stays on disk, unlisted.
 - Two devices that both hold the home role for a moment (a race at join)
   converge on one home UUID; spaces get re-committed once with the new
   `profile_uuid`.
@@ -2416,8 +2447,6 @@ with role and status, removed ones too, and invites; never contents),
 
 ## Open questions
 
-- A "deleted" flag on `CompassProfile`, if profiles should be deletable
-  everywhere.
 - The home re-enrolling chain profiles whose seed differs from its own
   (the Leave/Reset limitation above).
 - Finishing a pending space move at shutdown, or keeping it in Local State

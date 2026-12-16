@@ -189,6 +189,11 @@ message CompassProfile {
   // The home profile: its account is the chain's own, and it carries this
   // list.
   optional bool home = 4;
+  // Removed from every device ("Remove from All Devices", issue #47): each
+  // device deletes its copy and never creates it again. Never the home's;
+  // once set, the entity stays as it is, a tombstone. Clients that predate
+  // it keep the profile.
+  optional bool removed = 5;
 }
 
 // A site's icon, so every device shows an entry's icon before it (or

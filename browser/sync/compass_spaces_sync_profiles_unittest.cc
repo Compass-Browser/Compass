@@ -517,6 +517,41 @@ TEST_F(CompassSpacesSyncProfilesTest, TheHomeAccountCarriesTheProfileList) {
   EXPECT_TRUE(personal_.entities.contains(kWork));
 }
 
+// "Remove from All Devices" (issue #47): A's list carries Work as removed,
+// and B, which still has Work, publishing it doesn't bring it back.
+TEST_F(CompassSpacesSyncProfilesTest, ARemovedProfileStaysRemoved) {
+  std::unique_ptr<Device> a = MakeDevice();
+  a->personal().SetLocalProfiles({MakeProfile(kPersonal, "Personal", 0, true),
+                                  MakeProfile(kWork, "Work", 0, false)});
+  a->personal().Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->personal().SetLocalProfiles({MakeProfile(kPersonal, "Personal", 0, true),
+                                  MakeProfile(kWork, "Work", 0, false)});
+  b->personal().Join();
+
+  sync_pb::CompassProfile removed;
+  removed.set_uuid(kWork);
+  removed.set_removed(true);
+  a->personal().SetLocalProfiles(
+      {MakeProfile(kPersonal, "Personal", 0, true), removed});
+  EXPECT_EQ(a->personal().Push(), 1u);
+  ASSERT_TRUE(personal_.entities.contains(kWork));
+  EXPECT_TRUE(personal_.entities[kWork].profile().removed());
+  // Its name stays, for the devices that show it going.
+  EXPECT_EQ(personal_.entities[kWork].profile().name(), "Work");
+
+  b->personal().Pull();
+  auto work = std::ranges::find_if(
+      b->personal().chain_profiles(),
+      [](const sync_pb::CompassProfile& p) { return p.uuid() == kWork; });
+  ASSERT_NE(work, b->personal().chain_profiles().end());
+  EXPECT_TRUE(work->removed());
+  b->personal().SetLocalProfiles({MakeProfile(kPersonal, "Personal", 0, true),
+                                  MakeProfile(kWork, "Job", 0, false)});
+  EXPECT_EQ(b->personal().Push(), 0u);
+  EXPECT_TRUE(personal_.entities[kWork].profile().removed());
+}
+
 TEST_F(CompassSpacesSyncProfilesTest, AJoiningHomeTakesTheChainsUuid) {
   std::unique_ptr<Device> a = MakeDevice();
   const std::string a_home = "00000000-0000-4000-8000-0000000000f0";

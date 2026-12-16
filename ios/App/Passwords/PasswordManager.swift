@@ -44,6 +44,17 @@ final class PasswordManager {
 
   func removeBridges() { bridges = [:] }
 
+  /// A profile removed from every device (issue #47): its passwords go
+  /// from this phone, and its bridge with them.
+  func forget(_ profile: String) {
+    guard !profile.isEmpty else { return }
+    bridges[profile] = nil
+    let store = store(profile)
+    for password in store.all() { store.delete(tag: password.tag) }
+    stores[profile] = nil
+    reload()
+  }
+
   /// A profile account's store.
   func store(_ profile: String) -> any PasswordStore {
     if let store = stores[profile] { return store }

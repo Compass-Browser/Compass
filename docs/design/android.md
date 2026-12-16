@@ -649,8 +649,8 @@ It costs:
     extension; saving asks which profile when there's more than one
     (`ProfilesBridge.listProfiles()`: the switcher's order).
 - **Profiles, phase 3.** A space's menu has "Move to <profile>" for each
-  other profile of the chain (not for the window's last space), after a
-  confirmation that its tabs leave their sites' sign-ins behind.
+  other profile of the chain, after a confirmation that its tabs leave
+  their sites' sign-ins behind.
   `SpacesBridge.moveSpaceToProfile()` is the desktop's
   `MoveSpaceToProfile()` (spaces.md, "Assigning a profile"): a space of
   the target profile takes its ID, name, icon, theme, archive delay,
@@ -662,6 +662,20 @@ It costs:
   window shows. Tried on the Pixel 8a: switching between profiles keeps
   two windows, a cold start with both restored works, and a space moved
   to another profile shows up there.
+- **A profile's last space** (issue #47), as on the desktop: it can be
+  moved to another profile or deleted (Delete only while another profile
+  has spaces: never the last space of all). The profile then leaves the
+  switcher with a fresh "Home" kept for later (`RemoveFromProfile()` in
+  `spaces_bridge.cc`, the desktop's `RemoveSpaceFromProfile()`), and a
+  deleted space's window shows its neighbor in the switcher, another
+  profile's. Before, both needed a second space in the window's profile.
+- **Remove from All Devices** (sync.md, "Removing a profile from every
+  device"): a tap on one of the chain's other profiles in Settings ›
+  Profiles (not the window's own), or on one only the other devices have
+  ("Only on your other devices"), asks first, then
+  `SyncBridge.removeProfileEverywhere()`. A profile removed elsewhere is
+  unlisted here and its sync stops; Android can't delete a profile, so its
+  data stays on disk.
 - **Claude (C8).** The desktop's Claude client, key storage and page
   reader (`//compass/browser/claude`, without Claude Code) build for
   Android. Other providers (OpenAI, Gemini, an OpenAI-compatible server;

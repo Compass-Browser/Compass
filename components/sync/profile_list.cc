@@ -33,6 +33,11 @@ base::ListValue ChainProfilesToValue(
     const std::vector<ChainProfile>& profiles) {
   base::ListValue list;
   for (const ChainProfile& profile : profiles) {
+    // A removed profile isn't the chain's any more: a new device never
+    // learns it.
+    if (profile.removed) {
+      continue;
+    }
     base::DictValue entry;
     entry.Set(kUuidKey, profile.uuid);
     entry.Set(kNameKey, profile.name);
@@ -198,7 +203,7 @@ MissingProfiles::~MissingProfiles() = default;
 void MissingProfiles::Update(const std::vector<ChainProfile>& chain,
                              const std::set<std::string>& local_uuids) {
   for (const ChainProfile& profile : chain) {
-    if (profile.home || local_uuids.contains(profile.uuid) ||
+    if (profile.home || profile.removed || local_uuids.contains(profile.uuid) ||
         creating_.contains(profile.uuid) || failed_.contains(profile.uuid)) {
       continue;
     }

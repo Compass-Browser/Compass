@@ -706,10 +706,11 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
                     archiveAfter = true
                 }
                 // Move to Profile (docs/design/android.md, "Profiles"): the chain's other
-                // profiles; not the window's last space.
+                // profiles. A profile's last space may go too (issue #47): the profile then
+                // leaves the switcher, as on the desktop.
                 val others = state.allSpaces.filter { !it.own && it.profileDir.isNotEmpty() }
                     .map { it.profile to it.profileDir }.distinct()
-                if (state.spaces.size > 1 && others.isNotEmpty()) {
+                if (others.isNotEmpty()) {
                     HorizontalDivider()
                     for ((name, dir) in others) {
                         MenuItem(if (name.isEmpty()) stringResource(R.string.compass_sidebar_move_to_profile) else stringResource(R.string.compass_sidebar_move_to, name), R.drawable.compass_sym_stacks) {
@@ -718,7 +719,8 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
                         }
                     }
                 }
-                if (state.spaces.size > 1) {
+                // Not the last space of all.
+                if (state.allSpaces.size > 1) {
                     HorizontalDivider()
                     MenuItem(stringResource(R.string.compass_sidebar_delete_space), R.drawable.compass_sym_delete, destructive = true) {
                         menu = false

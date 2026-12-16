@@ -228,6 +228,9 @@ object CompassSettingsUi {
 
         fun onRemoveFilterList(id: String)
 
+        /** "Remove from All Devices" on a profile of the sync chain (issue #47). */
+        fun onRemoveProfileEverywhere(syncUuid: String)
+
         /** Ad Blocker: asks every enabled list's server for a newer copy. */
         fun onUpdateFilterLists()
 
@@ -263,6 +266,10 @@ object CompassSettingsUi {
         @JvmField val spaces: Int,
         /** The profile this window shows. */
         @JvmField val current: Boolean,
+        /** Its sync UUID, if it can be removed from every device (not the home); else empty. */
+        @JvmField val syncUuid: String = "",
+        /** Only on the other devices: this one doesn't list it. */
+        @JvmField val elsewhere: Boolean = false,
     )
 
     class State {
@@ -434,6 +441,9 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                 }
                 // Each profile of the chain and its spaces, as iOS's Settings › Profiles.
                 if (state.profiles.size > 1) {
+                    // A tap on one of the chain's other profiles offers to remove it from every
+                    // device (issue #47).
+                    var removing by remember { mutableStateOf<CompassSettingsUi.ProfileRow?>(null) }
                     CardSection(stringResource(R.string.compass_settings_profiles)) {
                         val unnamed = stringResource(R.string.compass_settings_profile)
                         state.profiles.forEachIndexed { i, profile ->
@@ -441,14 +451,40 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                                 R.plurals.compass_settings_profile_spaces, profile.spaces, profile.spaces)
                             CardRow(
                                 profile.name.ifEmpty { unnamed },
-                                if (profile.current) stringResource(R.string.compass_settings_profile_this_window, spaces)
-                                else spaces,
+                                when {
+                                    profile.elsewhere -> stringResource(R.string.compass_settings_profile_other_devices)
+                                    profile.current -> stringResource(R.string.compass_settings_profile_this_window, spaces)
+                                    else -> spaces
+                                },
                                 first = i == 0,
-                                onClick = {},
+                                // Not this window's own: Android can't delete a profile, only unlist it.
+                                onClick = { if (profile.syncUuid.isNotEmpty() && !profile.current) removing = profile },
                             ) {
                                 MenuIcon(R.drawable.compass_sym_account_circle)
                             }
                         }
+                    }
+                    removing?.let { profile ->
+                        AlertDialog(
+                            onDismissRequest = { removing = null },
+                            title = {
+                                Text(stringResource(R.string.compass_settings_profile_remove_title,
+                                    profile.name.ifEmpty { stringResource(R.string.compass_settings_profile) }))
+                            },
+                            text = { Text(stringResource(R.string.compass_settings_profile_remove_text)) },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    listener.onRemoveProfileEverywhere(profile.syncUuid)
+                                    removing = null
+                                }) {
+                                    Text(stringResource(R.string.compass_settings_profile_remove),
+                                        color = MaterialTheme.colorScheme.error)
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { removing = null }) { Text(stringResource(R.string.compass_cancel)) }
+                            },
+                        )
                     }
                 }
                 CardSection(stringResource(R.string.compass_settings_browsing)) {

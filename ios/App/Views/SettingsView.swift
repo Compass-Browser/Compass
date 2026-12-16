@@ -21,6 +21,8 @@ struct SettingsView: View {
   @State private var confirmLeave = false
   /// The device "Remove" asks about.
   @State private var removing: SyncDevice?
+  /// "Remove from All Devices" asked on one of the chain's profiles.
+  @State private var removingProfile: ChainProfile?
   /// Why removing a device failed.
   @State private var removeError: String?
   /// The server "Start Sync" uses (the join form's default).
@@ -433,11 +435,38 @@ struct SettingsView: View {
               Text(problem).font(.caption).foregroundStyle(.secondary)
             }
           }
+          // Not the home: "Remove from All Devices" (issue #47).
+          .swipeActions {
+            if !profile.home {
+              Button(String(localized: "Remove", comment: "Settings › Profiles: swipe action that asks to remove a synced profile from every device."), role: .destructive) {
+                removingProfile = profile
+              }
+            }
+          }
+          .contextMenu {
+            if !profile.home {
+              Button(String(localized: "Remove from All Devices", comment: "Settings › Profiles: removes a synced profile from every device."), systemImage: "trash", role: .destructive) {
+                removingProfile = profile
+              }
+            }
+          }
         }
       } header: {
         Text("Profiles")
       } footer: {
         Text("Each profile of your Mac syncs in its own encrypted account, with its own spaces, passwords and history.")
+      }
+      .confirmationDialog(
+        "Remove “\(removingProfile?.name ?? "")” from all your devices?",
+        isPresented: Binding(get: { removingProfile != nil }, set: { if !$0 { removingProfile = nil } }),
+        titleVisibility: .visible, presenting: removingProfile
+      ) { profile in
+        Button("Remove from All Devices", role: .destructive) { app.sync.removeProfileEverywhere(profile) }
+        Button("Cancel", role: .cancel) {}
+      } message: { _ in
+        Text(
+          "Its spaces, tabs, history, passwords and other data go on each of them. Move spaces you want to keep to another profile first."
+        )
       }
     }
     Section("Devices") {

@@ -20,7 +20,36 @@ export function getHtml(this: CompassSettingsProfileSectionElement) {
     </button>
   </div>
   <div class="group">
-    ${this.profiles_.map(profile => html`
+    ${this.profiles_.map(profile => html`${profile.elsewhere ? html`
+      <div class="row control-row profile-row" data-elsewhere>
+        <span class="row-text">
+          <span class="row-label">${profile.name}</span>
+          <span class="row-detail">
+            ${i18n('profileSectionOnOtherDevices')}
+          </span>
+        </span>
+        <button class="pill danger" data-key="${this.getKey_(profile)}"
+            aria-label="${i18nF('profileSectionRemoveProfile', profile.name)}"
+            ?hidden="${this.isConfirmingDelete_(profile)}"
+            @click="${this.onDeleteClick_}">
+          ${i18n('profileSectionRemoveEllipsis')}
+        </button>
+      </div>
+      <div class="row control-row confirm-row"
+          ?hidden="${!this.isConfirmingDelete_(profile)}">
+        <span class="row-text">
+          <span class="row-detail">
+            ${i18nF('profileSectionRemoveEverywhereConfirm', profile.name)}
+          </span>
+        </span>
+        <button class="pill" @click="${this.onDeleteCancelClick_}">
+          ${i18n('cancel')}
+        </button>
+        <button class="pill danger" data-sync-uuid="${profile.syncUuid}"
+            @click="${this.onRemoveEverywhereClick_}">
+          ${i18n('profileSectionRemoveEverywhere')}
+        </button>
+      </div>` : html`
       <div class="row control-row profile-row"
           data-row="${profile.current ? 'profileName' : nothing}">
         <span class="row-text">
@@ -32,7 +61,8 @@ export function getHtml(this: CompassSettingsProfileSectionElement) {
               @keydown="${this.onNameKeydown_}">
           <span class="row-detail">${this.getSpaceCountText_(profile)}</span>
         </span>
-        <button class="pill danger" data-profile-id="${profile.id}"
+        <button class="pill danger" data-key="${this.getKey_(profile)}"
+            data-profile-id="${profile.id}"
             aria-label="${i18nF('profileSectionDeleteProfile', profile.name)}"
             ?hidden="${this.isConfirmingDelete_(profile)}"
             ?disabled="${!this.canDelete_()}"
@@ -48,11 +78,16 @@ export function getHtml(this: CompassSettingsProfileSectionElement) {
         <button class="pill" @click="${this.onDeleteCancelClick_}">
           ${i18n('cancel')}
         </button>
+        <button class="pill danger" data-sync-uuid="${profile.syncUuid}"
+            ?hidden="${!profile.syncUuid}"
+            @click="${this.onRemoveEverywhereClick_}">
+          ${i18n('profileSectionRemoveEverywhere')}
+        </button>
         <button class="pill danger" data-profile-id="${profile.id}"
             @click="${this.onDeleteConfirmClick_}">
           ${i18n('delete')}
         </button>
-      </div>`)}
+      </div>`}`)}
   </div>
 </section>
 <!--_html_template_end_-->`;

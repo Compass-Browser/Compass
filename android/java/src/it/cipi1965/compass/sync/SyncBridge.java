@@ -44,6 +44,19 @@ public class SyncBridge {
         mNativeSyncBridge = SyncBridgeJni.get().init(this, profile);
     }
 
+    /**
+     * The sync chain's other profiles, as JSON [{"uuid", "name", "dir"}]: "dir" the profile
+     * directory here that is it, empty if this device doesn't have it (issue #47).
+     */
+    public static String chainProfiles() {
+        return SyncBridgeJni.get().chainProfiles();
+    }
+
+    /** Removes the chain's profile |uuid| from every device, this one included (issue #47). */
+    public static boolean removeProfileEverywhere(String uuid) {
+        return SyncBridgeJni.get().removeProfileEverywhere(uuid);
+    }
+
     public void destroy() {
         if (mNativeSyncBridge == 0) return;
         SyncBridgeJni.get().destroy(mNativeSyncBridge);
@@ -180,6 +193,11 @@ public class SyncBridge {
     @NativeMethods
     interface Natives {
         long init(SyncBridge caller, @JniType("Profile*") Profile profile);
+
+        @JniType("std::string")
+        String chainProfiles();
+
+        boolean removeProfileEverywhere(@JniType("std::string") String uuid);
 
         void destroy(long nativeSyncBridge);
 

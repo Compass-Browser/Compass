@@ -167,6 +167,9 @@ public final class HistoryStore {
 
   public func deleteAll() { run("DELETE FROM visits", []) }
 
+  /// A profile account's visits (a profile removed from every device).
+  public func deleteAll(profile: String) { run("DELETE FROM visits WHERE profile = ?", [.text(profile)]) }
+
   public func expire(now: Date = Date()) {
     run("DELETE FROM visits WHERE time < ?", [.int(Visit.time(now.addingTimeInterval(-Self.retention)))])
   }

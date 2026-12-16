@@ -1156,6 +1156,24 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_DELETE_PROFILE" desc="Accessible name of the button deleting a profile.">
     Delete <ph name="PROFILE_NAME">$1<ex>Personal</ex></ph>
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_DELETE_HERE_ONLY" desc="Added to the confirmation when deleting a profile that syncs: deleting it here doesn't delete it on the other devices.">
+    Your other devices keep it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_ON_OTHER_DEVICES" desc="Under the name of a synced profile this device doesn't have.">
+    Only on your other devices
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_REMOVE_ELLIPSIS" desc="Button that asks to confirm removing a synced profile this device doesn't have from every device.">
+    Remove…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_REMOVE_EVERYWHERE" desc="Button that removes a synced profile from every device, this one included.">
+    Remove from All Devices
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_REMOVE_EVERYWHERE_CONFIRM" desc="Confirmation before removing a synced profile from every device.">
+    Removes “<ph name="PROFILE_NAME">$1<ex>Work</ex></ph>” from all your devices, with its spaces, tabs, history, passwords and other data on each of them. Move spaces you want to keep to another profile first.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_REMOVE_PROFILE" desc="Accessible name of the button removing a synced profile this device doesn't have.">
+    Remove <ph name="PROFILE_NAME">$1<ex>Work</ex></ph>
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_NAME_OF" desc="Accessible name of the field renaming a profile.">
     Name of <ph name="PROFILE_NAME">$1<ex>Personal</ex></ph>
   </message>

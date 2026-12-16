@@ -55,6 +55,17 @@ TEST(ChainProfilesTest, SkipsInvalidEntries) {
   EXPECT_EQ(profiles[0], (ChainProfile{kWork, "Work", -1, false}));
 }
 
+// A removed profile (issue #47) isn't handed to a new device.
+TEST(ChainProfilesTest, LeavesRemovedProfilesOut) {
+  std::vector<ChainProfile> chain = Chain();
+  chain[1].removed = true;
+  const std::vector<ChainProfile> paired =
+      ChainProfilesFromValue(ChainProfilesToValue(chain));
+  ASSERT_EQ(paired.size(), 2u);
+  EXPECT_EQ(paired[0].uuid, kHome);
+  EXPECT_EQ(paired[1].uuid, kPlay);
+}
+
 TEST(ProfileMappingTest, DefaultMatchesByNameElseNew) {
   const std::vector<LocalProfile> locals = {
       {"Profile 1", "local-1", " work ", 0},
@@ -152,6 +163,17 @@ TEST(MissingProfilesTest, AFailedCreationIsntRetriedInTheSameRun) {
   creator.Answer(1, true);
   missing.Update(Chain(), {kPlay});
   EXPECT_EQ(creator.requests().size(), 2u);
+}
+
+// A profile removed from every device is never created again (issue #47).
+TEST(MissingProfilesTest, NeverCreatesARemovedProfile) {
+  FakeCreator creator;
+  MissingProfiles missing(&creator);
+  std::vector<ChainProfile> chain = Chain();
+  chain[1].removed = true;
+  missing.Update(chain, {kHome});
+  ASSERT_EQ(creator.requests().size(), 1u);
+  EXPECT_EQ(creator.requests()[0].uuid, kPlay);
 }
 
 // The Windows device of 2026-11-07: Work and Play were created three times

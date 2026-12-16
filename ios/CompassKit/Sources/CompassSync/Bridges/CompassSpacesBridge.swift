@@ -170,6 +170,27 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     }
   }
 
+  /// "Remove from All Devices" (issue #47): the home account's entity of
+  /// the chain's profile `uuid` becomes a tombstone (`removed`), which every
+  /// device applies. Never the home's. False if this isn't the home account
+  /// or it doesn't list `uuid`.
+  @MainActor
+  @discardableResult
+  public func removeProfileEverywhere(_ uuid: String) -> Bool {
+    guard isHome, var specifics = mirror[uuid], case .profile(var profile) = specifics.entity, !profile.home else {
+      return false
+    }
+    if !profile.removed {
+      profile.removed = true
+      specifics.entity = .profile(profile)
+      commit(uuid, specifics)
+      onLocalCommit?()
+      drain()
+    }
+    directory.homeProfilesChanged()
+    return true
+  }
+
   /// The home UUID became known: the home's spaces carry it (as the
   /// desktop's do), and commit it.
   @MainActor

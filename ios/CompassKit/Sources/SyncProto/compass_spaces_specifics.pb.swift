@@ -687,6 +687,19 @@ public nonisolated struct SyncPb_CompassProfile: Sendable {
   /// Clears the value of `home`. Subsequent reads from it will return its default value.
   public mutating func clearHome() {self._home = nil}
 
+  /// Removed from every device ("Remove from All Devices", issue #47): each
+  /// device deletes its copy and never creates it again. Never the home's;
+  /// once set, the entity stays as it is, a tombstone. Clients that predate
+  /// it keep the profile.
+  public var removed: Bool {
+    get {_removed ?? false}
+    set {_removed = newValue}
+  }
+  /// Returns true if `removed` has been explicitly set.
+  public var hasRemoved: Bool {self._removed != nil}
+  /// Clears the value of `removed`. Subsequent reads from it will return its default value.
+  public mutating func clearRemoved() {self._removed = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -695,6 +708,7 @@ public nonisolated struct SyncPb_CompassProfile: Sendable {
   fileprivate var _name: String? = nil
   fileprivate var _avatar: Int32? = nil
   fileprivate var _home: Bool? = nil
+  fileprivate var _removed: Bool? = nil
 }
 
 /// A site's icon, so every device shows an entry's icon before it (or
@@ -2457,7 +2471,7 @@ nonisolated extension SyncPb_CompassLiveSource: SwiftProtobuf.Message, SwiftProt
 
 nonisolated extension SyncPb_CompassProfile: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassProfile"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{1}name\0\u{1}avatar\0\u{1}home\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{1}name\0\u{1}avatar\0\u{1}home\0\u{1}removed\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -2469,6 +2483,7 @@ nonisolated extension SyncPb_CompassProfile: SwiftProtobuf.Message, SwiftProtobu
       case 2: try { try decoder.decodeSingularStringField(value: &self._name) }()
       case 3: try { try decoder.decodeSingularInt32Field(value: &self._avatar) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self._home) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._removed) }()
       default: break
       }
     }
@@ -2491,6 +2506,9 @@ nonisolated extension SyncPb_CompassProfile: SwiftProtobuf.Message, SwiftProtobu
     try { if let v = self._home {
       try visitor.visitSingularBoolField(value: v, fieldNumber: 4)
     } }()
+    try { if let v = self._removed {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2499,6 +2517,7 @@ nonisolated extension SyncPb_CompassProfile: SwiftProtobuf.Message, SwiftProtobu
     if lhs._name != rhs._name {return false}
     if lhs._avatar != rhs._avatar {return false}
     if lhs._home != rhs._home {return false}
+    if lhs._removed != rhs._removed {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

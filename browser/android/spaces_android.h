@@ -70,6 +70,7 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   ~SpacesAndroid() override;
 
   SpaceList& list() { return list_; }
+  Profile* profile() const { return profile_; }
   // The name SpaceDirectory uses (the desktop's SpaceService's).
   SpaceList& space_list() { return list_; }
   // SpaceDirectory took the profile off the list. The desktop's SpaceService

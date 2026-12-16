@@ -5,6 +5,7 @@
 import CompassModel
 @testable import CompassSync
 import Foundation
+import SyncProto
 import Testing
 
 @MainActor
@@ -62,6 +63,43 @@ struct SpaceDirectoryTests {
     #expect(history.search("shared", profile: work).map(\.url) == ["https://j.example/a"])
     #expect(history.recent(profile: work).map(\.url) == ["https://j.example/a"])
     #expect(history.search("shared").count == 2)
+  }
+
+  /// "Remove from All Devices" (issue #47): the home account's entity
+  /// becomes a tombstone, which the list leaves out from then on.
+  @Test func aProfileRemovedFromEveryDeviceLeavesTheList() throws {
+    let store = SpaceStore()
+    let directory = SpaceDirectory(store: store)
+    let engine = SyncEngine(connection: NoConnection(), passphrase: "p", store: MemorySyncMetadataStore())
+    let home = CompassSpacesBridge(directory: directory, profile: "", engine: engine, mirrorURL: nil)
+    let homeUUID = "a0000000-0000-4000-8000-000000000000"
+    for (uuid, name, isHome) in [(homeUUID, "Personal", true), (work, "Work", false)] {
+      var specifics = SyncPb_CompassSpacesSpecifics()
+      var profile = SyncPb_CompassProfile()
+      profile.uuid = uuid
+      profile.name = name
+      profile.home = isHome
+      specifics.entity = .profile(profile)
+      home.mirror[uuid] = specifics
+    }
+    directory.homeProfilesChanged()
+    #expect(directory.profiles.map(\.name) == ["Personal", "Work"])
+
+    #expect(!home.removeProfileEverywhere(homeUUID))
+    #expect(home.removeProfileEverywhere(work))
+    guard case .profile(let removed)? = home.mirror[work]?.entity else {
+      Issue.record("no Work entity")
+      return
+    }
+    #expect(removed.removed && removed.name == "Work")
+    #expect(directory.profiles.map(\.name) == ["Personal"])
+    #expect(directory.removedProfiles == [work])
+    // Pairing never hands it on.
+    let all = home.mirrorProfiles()
+    #expect(ChainProfile.json(all).count == 1)
+    // A list saved before the field still reads.
+    let old = #"{"uuid": "\#(work)", "name": "Work", "home": false}"#
+    #expect(try JSONDecoder().decode(ChainProfile.self, from: Data(old.utf8)).removed == false)
   }
 
   @Test func spacesAndFavoritesGoToTheirProfilesBridge() {
