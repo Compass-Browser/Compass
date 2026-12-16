@@ -383,7 +383,7 @@ void SiteActionsView::AddToolbarActions() {
     downloads->SetVectorIcon(kDownloadIcon);
   }
 
-  // The other pinned actions that show (Compass pins none by default).
+  // The other pinned actions that show (none for a new profile).
   if (pinned) {
     for (views::View* child : pinned->children()) {
       auto* button = views::AsViewClass<PinnedActionToolbarButton>(child);

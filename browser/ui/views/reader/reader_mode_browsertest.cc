@@ -64,6 +64,9 @@ class ReaderModeBrowserTest : public InProcessBrowserTest {
         root.AppendASCII("compass").AppendASCII("common").AppendASCII(
             "reader"));
     ASSERT_TRUE(embedded_test_server()->Start());
+    // A new profile has no Reader button in the address.
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        compass::prefs::kShowReaderButton, true);
   }
 
  protected:

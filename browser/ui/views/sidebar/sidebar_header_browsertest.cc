@@ -1430,6 +1430,8 @@ views::BubbleDialogDelegateView* OpenPageInfo(BrowserWindowInterface* browser,
   }
   Click(site_info);
   content::WebContents* contents =
+  SetInAddress(*browser()->GetProfile()->GetPrefs(), AddressAction::kCopyLink,
+               true);
       browser->GetTabStripModel()->GetActiveWebContents();
   if (!base::test::RunUntil([&] {
         return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
@@ -1884,6 +1886,9 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     if (child->GetVisible() && views::IsViewClass<HoverButton>(child)) {
       EXPECT_EQ(child->GetInsets(), gfx::Insets(14));
     }
+  // A new profile has nothing pinned; as an older profile's defaults.
+  SetInAddress(*prefs, AddressAction::kCopyLink, true);
+  SetInAddress(*prefs, AddressAction::kShield, true);
   }
 }
 

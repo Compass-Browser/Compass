@@ -42,15 +42,10 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   // compass::kDefaultContentFrameInset, which this target can't include.
   registry->RegisterIntegerPref(prefs::kFrameWidth, 8);
   registry->RegisterBooleanPref(prefs::kToolbarActionsInSiteInfo, true);
-  registry->RegisterBooleanPref(prefs::kShowReaderButton, true);
-  {
-    base::ListValue address_actions;
-    address_actions.Append("translate");
-    address_actions.Append("shield");
-    address_actions.Append("copy_link");
-    registry->RegisterListPref(prefs::kAddressActions,
-                               std::move(address_actions));
-  }
+  // Nothing is pinned to the address for a new profile; older ones keep
+  // what they had (MigrateCompassProfilePrefs()).
+  registry->RegisterBooleanPref(prefs::kShowReaderButton, false);
+  registry->RegisterListPref(prefs::kAddressActions);
   registry->RegisterBooleanPref(prefs::kDownloadsInRow, false);
   registry->RegisterBooleanPref(prefs::kCompactFavorites, false);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
@@ -100,6 +95,25 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
         prefs::kToolbarActionsInSiteInfo,
         prefs->GetInitializationStatus() ==
             PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE);
+  }
+
+  // The actions pinned to the address: none for a profile made now; one
+  // made before keeps the old defaults (Translate, Shield, Copy Link and
+  // Reader) unless it changed them. Written either way, as above.
+  const bool new_profile =
+      prefs->GetInitializationStatus() ==
+      PrefService::INITIALIZATION_STATUS_CREATED_NEW_PREF_STORE;
+  if (!prefs->HasPrefPath(prefs::kShowReaderButton)) {
+    prefs->SetBoolean(prefs::kShowReaderButton, !new_profile);
+  }
+  if (!prefs->HasPrefPath(prefs::kAddressActions)) {
+    base::ListValue address_actions;
+    if (!new_profile) {
+      address_actions.Append("translate");
+      address_actions.Append("shield");
+      address_actions.Append("copy_link");
+    }
+    prefs->SetList(prefs::kAddressActions, std::move(address_actions));
   }
 }
 

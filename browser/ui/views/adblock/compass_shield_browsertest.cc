@@ -29,6 +29,7 @@
 #include "compass/browser/adblock/filter_lists.h"
 #include "compass/browser/adblock/page_activation_throttle.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
@@ -104,6 +105,9 @@ class CompassShieldBrowserTest : public InProcessBrowserTest {
     service->SetListTextForTesting(adblock::kEasyListId, kTestList,
                                    published.QuitClosure());
     published.Run();
+    // A new profile has nothing pinned to the address.
+    SetInAddress(*browser()->GetProfile()->GetPrefs(), AddressAction::kShield,
+                 true);
   }
 
   std::unique_ptr<net::test_server::HttpResponse> Serve(

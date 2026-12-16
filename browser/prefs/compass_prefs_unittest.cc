@@ -4,6 +4,9 @@
 
 #include "compass/browser/prefs/compass_prefs.h"
 
+#include <initializer_list>
+
+#include "base/values.h"
 #include "components/prefs/persistent_pref_store.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/prefs/testing_pref_store.h"
@@ -41,6 +44,42 @@ TEST(CompassPrefsTest, ExistingProfilesKeepTheRow) {
   prefs.SetBoolean(prefs::kToolbarActionsInSiteInfo, true);
   LoadProfile(prefs, /*new_profile=*/false);
   EXPECT_TRUE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
+}
+
+base::ListValue AddressActions(std::initializer_list<const char*> ids) {
+  base::ListValue list;
+  for (const char* id : ids) {
+    list.Append(id);
+  }
+  return list;
+}
+
+TEST(CompassPrefsTest, NothingPinnedToTheAddressForNewProfiles) {
+  TestingPrefServiceSimple prefs;
+  RegisterCompassProfilePrefs(prefs.registry());
+  LoadProfile(prefs, /*new_profile=*/true);
+  EXPECT_TRUE(prefs.GetList(prefs::kAddressActions).empty());
+  EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
+  // Still nothing at the next start.
+  LoadProfile(prefs, /*new_profile=*/false);
+  EXPECT_TRUE(prefs.GetList(prefs::kAddressActions).empty());
+  EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
+}
+
+TEST(CompassPrefsTest, ExistingProfilesKeepTheirAddressActions) {
+  TestingPrefServiceSimple prefs;
+  RegisterCompassProfilePrefs(prefs.registry());
+  LoadProfile(prefs, /*new_profile=*/false);
+  EXPECT_EQ(prefs.GetList(prefs::kAddressActions),
+            AddressActions({"translate", "shield", "copy_link"}));
+  EXPECT_TRUE(prefs.GetBoolean(prefs::kShowReaderButton));
+
+  // What the user chose stays.
+  prefs.SetList(prefs::kAddressActions, AddressActions({"share"}));
+  prefs.SetBoolean(prefs::kShowReaderButton, false);
+  LoadProfile(prefs, /*new_profile=*/false);
+  EXPECT_EQ(prefs.GetList(prefs::kAddressActions), AddressActions({"share"}));
+  EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
 }
 
 }  // namespace

@@ -193,8 +193,8 @@ puts each tab's view over the pane that shows it, and updates the header.
   has a Reader tile after Copy Link while the tab is an article or in
   Reader (`SiteActionsView`, `kReaderTileElementId`), whether or not the
   pill has the book. "Reader button in the address" (General ›
-  Appearance, `compass.sidebar.show_reader_button`, on by default) is
-  whether it does; a right click on the tile or the book pins or unpins it
+  Appearance, `compass.sidebar.show_reader_button`, off for a new
+  profile: command-bar.md) is whether it does; a right click on the tile or the book pins or unpins it
   too (command-bar.md, "Address actions"). Test:
   `ReaderModeBrowserTest.ButtonSetting`.
 - **The command bar**: "Reader Mode" while the active tab is an article,

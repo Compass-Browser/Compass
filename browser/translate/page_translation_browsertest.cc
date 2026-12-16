@@ -16,6 +16,7 @@
 #include "base/test/run_until.h"
 #include "base/threading/thread_restrictions.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/translate/chrome_translate_client.h"
 #include "chrome/browser/translate/translate_test_utils.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -24,6 +25,7 @@
 #include "compass/browser/translate/translation_pack_installer.h"
 #include "compass/browser/translate/translation_tab_state.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
+#include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "components/prefs/pref_service.h"
 #include "components/translate/content/browser/translate_waiter.h"
 #include "components/translate/core/browser/translate_download_manager.h"
@@ -88,6 +90,9 @@ class PageTranslationBrowserTest : public InProcessBrowserTest {
           return response;
         }));
     ASSERT_TRUE(embedded_https_test_server().Start());
+    // A new profile has nothing pinned to the address.
+    SetInAddress(*browser()->GetProfile()->GetPrefs(),
+                 AddressAction::kTranslate, true);
   }
 
   content::WebContents* contents() {

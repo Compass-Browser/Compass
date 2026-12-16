@@ -843,8 +843,11 @@ chooses which also have a button in the pill (2026-12-15):
   (`views/site_actions/address_actions.h`).
 - **Where it's kept:** `compass.sidebar.address_actions`, a list of ids
   (`pin_tab`, `screenshot`, `share`, `copy_link`, `translate`, `shield`),
-  by default Translate, Shield and Copy Link, as the pill had them; Reader
-  is `compass.sidebar.show_reader_button` (its setting in General). Not
+  empty for a new profile; Reader is `compass.sidebar.show_reader_button`
+  (its setting in General), off for a new profile. Profiles made before
+  that keep Translate, Shield, Copy Link and Reader unless they changed them:
+  `MigrateCompassProfilePrefs()` writes both prefs at the first start, as
+  the old defaults for an existing profile and empty for a new one. Not
   synced.
 - **The pill:** right to left, reload, Copy Link, Compass Shield, Reader,
   Translate, then Share, Screenshot and Pin Tab; each shows while pinned,
