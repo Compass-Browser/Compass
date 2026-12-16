@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_SIDEBAR_HOVER_REVEAL, PREF_TABS_FROM_PAGE, PREF_FRAME_WIDTH, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import type {RowTemplates} from './layout.js';
 import {IS_MAC, IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
@@ -391,6 +391,58 @@ export function getRows(this: CompassSettingsGeneralPaneElement): RowTemplates {
     <option value="right"
         ?selected="${this.getBool_(PREF_SIDEBAR_ON_RIGHT)}">
       ${i18n('generalPaneSidebarPositionRight')}
+    </option>
+  </select>
+</div>`,
+    'sidebarHoverReveal': () => html`
+<div class="row control-row" data-row="sidebarHoverReveal">
+  <span class="tile" data-color="slate">
+    <compass-settings-icon name="sidebar"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneSidebarHoverReveal')}</span>
+    <span class="row-detail">
+      ${i18n('generalPaneSidebarHoverRevealDetail')}
+    </span>
+  </span>
+  <select class="popup" aria-label="${i18n('generalPaneSidebarHoverReveal')}"
+      data-pref="${PREF_SIDEBAR_HOVER_REVEAL}"
+      ?disabled="${this.isEnforced_(PREF_SIDEBAR_HOVER_REVEAL)}"
+      @change="${this.onNumberSelectChange_}">
+    <option value="2" ?selected="${
+        this.getNumber_(PREF_SIDEBAR_HOVER_REVEAL) === 2}">
+      ${i18n('generalPaneSidebarHoverRevealInstant')}
+    </option>
+    <option value="1" ?selected="${
+        this.getNumber_(PREF_SIDEBAR_HOVER_REVEAL) === 1}">
+      ${i18n('generalPaneSidebarHoverRevealFast')}
+    </option>
+    <option value="0" ?selected="${
+        this.getNumber_(PREF_SIDEBAR_HOVER_REVEAL) === 0}">
+      ${i18n('generalPaneSidebarHoverRevealDefault')}
+    </option>
+  </select>
+</div>`,
+    'tabsFromPage': () => html`
+<div class="row control-row" data-row="tabsFromPage">
+  <span class="tile" data-color="purple">
+    <compass-settings-icon name="sidebar"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneTabsFromPage')}</span>
+    <span class="row-detail">${i18n('generalPaneTabsFromPageDetail')}</span>
+  </span>
+  <select class="popup" aria-label="${i18n('generalPaneTabsFromPage')}"
+      data-pref="${PREF_TABS_FROM_PAGE}"
+      ?disabled="${this.isEnforced_(PREF_TABS_FROM_PAGE)}"
+      @change="${this.onNumberSelectChange_}">
+    <option value="0" ?selected="${
+        this.getNumber_(PREF_TABS_FROM_PAGE) === 0}">
+      ${i18n('generalPaneTabsFromPageTree')}
+    </option>
+    <option value="1" ?selected="${
+        this.getNumber_(PREF_TABS_FROM_PAGE) === 1}">
+      ${i18n('generalPaneTabsFromPageFlat')}
     </option>
   </select>
 </div>`,

@@ -931,6 +931,35 @@ SidebarNode* SpaceModel::GetTabTreeHeadedBy(const SidebarNode* entry) {
   return parent;
 }
 
+bool SpaceModel::FlattenTabTree(SidebarNode* tree) {
+  if (!tree || tree->type() != Type::kFolder || !tree->tab_tree_ ||
+      !tree->parent()) {
+    return false;
+  }
+  // Depth first: a nested tree's entries in its place, its head first.
+  std::vector<SidebarNode*> entries;
+  const auto collect = [&entries](const auto& self, SidebarNode* folder) -> void {
+    for (const auto& child : folder->children()) {
+      if (child->type() == Type::kFolder && child->tab_tree_) {
+        self(self, child.get());
+      } else {
+        entries.push_back(child.get());
+      }
+    }
+  };
+  collect(collect, tree);
+  SidebarNode* parent = tree->parent();
+  {
+    // The trees aren't reshaped, nor removed, as their entries leave.
+    KeepEmptyFolders keep;
+    for (SidebarNode* entry : entries) {
+      Move(entry, parent, parent->GetIndexOf(tree));
+    }
+  }
+  Remove(tree);
+  return true;
+}
+
 void SpaceModel::SetCollapsed(SidebarNode* folder, bool collapsed) {
   CHECK_EQ(folder->type(), Type::kFolder);
   if (folder->collapsed_ == collapsed) {

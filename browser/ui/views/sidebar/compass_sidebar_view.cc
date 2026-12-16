@@ -24,6 +24,8 @@
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "content/public/browser/navigation_controller.h"
+#include "components/prefs/pref_service.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "ui/base/class_property.h"
 #include "ui/compositor/layer.h"
@@ -545,6 +547,30 @@ std::unique_ptr<views::ResizeArea> CreateSidebarResizeArea(
     views::ResizeAreaDelegate* delegate,
     base::RepeatingClosure reset) {
   return std::make_unique<SidebarResizeArea>(delegate, std::move(reset));
+}
+
+SidebarHoverTimings GetSidebarHoverTimings(BrowserWindowInterface* browser) {
+  SidebarHoverTimings timings;
+  Profile* profile = browser ? browser->GetProfile() : nullptr;
+  if (!profile) {
+    return timings;
+  }
+  switch (static_cast<prefs::SidebarHoverReveal>(
+      profile->GetPrefs()->GetInteger(prefs::kSidebarHoverReveal))) {
+    case prefs::SidebarHoverReveal::kInstant:
+      timings.instant = true;
+      break;
+    case prefs::SidebarHoverReveal::kFast:
+      // Still a moment, and a looser speed check, so passing over the strip
+      // on the way to the window's edge doesn't open it.
+      timings.min_delay = base::Milliseconds(20);
+      timings.edge_delay = base::Milliseconds(40);
+      timings.velocity_threshold = 0.6;
+      break;
+    case prefs::SidebarHoverReveal::kDefault:
+      break;
+  }
+  return timings;
 }
 
 int GetSidebarSlideOffset(int width, int expanded_width, bool animating) {

@@ -51,6 +51,11 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterBooleanPref(prefs::kSidebarOnRight, false);
   registry->RegisterIntegerPref(
+      prefs::kSidebarHoverReveal,
+      static_cast<int>(prefs::SidebarHoverReveal::kDefault));
+  registry->RegisterIntegerPref(
+      prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kTabTree));
+  registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
   registry->RegisterBooleanPref(prefs::kCommandBarCompact, false);

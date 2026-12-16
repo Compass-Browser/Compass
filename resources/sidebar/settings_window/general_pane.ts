@@ -46,6 +46,8 @@ export const PREF_SHOW_READER_BUTTON = 'compass.sidebar.show_reader_button';
 export const PREF_COMPACT_FAVORITES = 'compass.sidebar.compact_favorites';
 // compass::prefs::CommandBarCentering.
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
+export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
+export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
 // compass::prefs::kShowToolbar.
 export const PREF_SHOW_TOOLBAR = 'compass.toolbar.show';
 // compass::prefs::kSidebarOnRight.
@@ -76,8 +78,9 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     title: i18n('generalPaneAppearance'),
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
-      'commandBarCompact', 'newTabOpensTab', 'startPage', 'startPageImage',
-      'startPageWebsite', 'frameWidth', 'sidebarPosition', 'showToolbar',
+      'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'startPage',
+      'startPageImage', 'startPageWebsite', 'frameWidth', 'sidebarPosition',
+      'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'showReaderButton',
       'autoHideTitleBar',
     ],
@@ -136,6 +139,8 @@ const ALL_PREFS = [
   PREF_SHOW_READER_BUTTON,
   PREF_COMPACT_FAVORITES,
   PREF_COMMAND_BAR_CENTERING,
+  PREF_SIDEBAR_HOVER_REVEAL,
+  PREF_TABS_FROM_PAGE,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,
   PREF_SIDEBAR_ON_RIGHT,

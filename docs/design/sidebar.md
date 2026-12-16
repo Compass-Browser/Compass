@@ -1486,6 +1486,19 @@ entries' and favorites' links.
 `LinksFromPinnedEntriesGatherAtTheTopOfToday`,
 `ForegroundAndTypedTabsDontMakeFolders`; `LinkFoldersTest` (Android's).
 
+## Opening on hover
+
+A collapsed sidebar opens while the pointer is on its strip (upstream's
+expand on hover). Upstream waits for the pointer to slow down: at least
+50 ms on the strip, 200 ms when it rests at the strip's inner edge, and a
+horizontal speed under 0.25 DIP/ms. Settings › Design › Sidebar › "Open
+the sidebar on hover" (#41, `compass.sidebar.hover_reveal`,
+`SidebarHoverReveal`): Default keeps those; Fast waits 20 ms (40 ms at the
+edge) with a 0.6 DIP/ms check, so passing over the strip still doesn't
+open it; Instant opens it as soon as the pointer is on the strip.
+`GetSidebarHoverTimings()` (`compass_sidebar_view.h`) gives the numbers to
+the patched `VerticalTabStripRegionView`. Closing is unchanged.
+
 ## Tree-style tabs
 
 On the desktop, a page's background links go under it, and links from those
@@ -1524,6 +1537,21 @@ tree gets the link in that tree; one that doesn't gets a new tree in its
 place (`AddTabTree()`), wherever it is, under another tab included. The
 tree expands so the new tab shows. Links from pinned entries and favorites
 still gather in a folder at the top of Today.
+
+**Flat list** (#45). Settings › Tabs & Links › Tabs › "Tabs opened from a
+page" (`compass.tabs.from_page`, `TabsFromPage`): Tab tree (the default)
+or Flat list, where a Today page's links go beside it, after its earlier
+links, at its level, and make no tree, as in Chrome and Arc. Trees already
+there stay. Links from pinned entries and favorites gather in their folder
+either way. Desktop only. Test:
+`TabStripBridgeTest.FlatListPutsLinksBesideTheirOpener`.
+
+**Flatten Tabs** (#45). A tree's head's context menu (its own group, after
+the tab's items) moves every tab of the tree, at every depth, to the
+tree's level in its place, depth first, each head before the tabs under
+it, and the tree goes (`SpaceModel::FlattenTabTree()`, under
+`KeepEmptyFolders` so the tree isn't reshaped as it empties). Test:
+`SpaceModelTest.FlattenTabTree`.
 
 **Closing.** Closing a head (its ×, Cmd+W, a middle click) closes the tabs
 under it too, in every window (`TabStripBridge::CloseTabTree()`): the

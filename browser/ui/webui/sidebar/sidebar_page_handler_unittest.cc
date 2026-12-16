@@ -1284,6 +1284,29 @@ TEST_F(SidebarPageHandlerTest, TodayEntryMenu) {
   EXPECT_EQ(space_model().today_root()->children().size(), 1u);
 }
 
+// A page with tabs under it has Flatten Tabs, after its own items (#45).
+TEST_F(SidebarPageHandlerTest, FlattenTabs) {
+  SidebarNode* head = space_model().today_root()->children()[0].get();
+  const std::string head_id = head->id().AsLowercaseString();
+  SidebarNode* tree = space_model().AddTabTree(head, u"Head");
+  space_model().AddTab(tree, 1, GURL("https://under.test/"), u"Under");
+  EXPECT_THAT(MenuCommands(head_id),
+              ElementsAre(Command::kRename, Command::kCopyLink,
+                          Command::kDuplicate, Command::kReload, Command::kMute,
+                          Command::kFlattenTabs, Command::kPin,
+                          Command::kAddToFavorites, Command::kCloseTab));
+  // Not on a tab under it.
+  EXPECT_THAT(MenuCommands(tree->children()[1]->id().AsLowercaseString()),
+              Not(Contains(Command::kFlattenTabs)));
+
+  Choose(head_id, Command::kFlattenTabs);
+  ASSERT_EQ(space_model().today_root()->children().size(), 3u);
+  for (const auto& entry : space_model().today_root()->children()) {
+    EXPECT_EQ(entry->type(), SidebarNode::Type::kTab);
+  }
+  EXPECT_EQ(space_model().today_root()->children()[0].get(), head);
+}
+
 // An incognito window's space has no Pinned (docs/design/sidebar.md,
 // "Incognito"): its profile's SpaceService takes it away, as this does.
 TEST_F(SidebarPageHandlerTest, NothingPinsWithoutPinned) {

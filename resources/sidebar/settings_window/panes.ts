@@ -164,6 +164,7 @@ export const SECTIONS: SettingsSection[] = [
           layout: [{
             rows: [
               {id: 'sidebarPosition', pic: 'sidebar_position'},
+              {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               'autoHideTitleBar',
             ],
@@ -244,6 +245,7 @@ export const SECTIONS: SettingsSection[] = [
           layout: [{
             rows: [
               {id: 'newTabOpensTab', pic: 'new_tab'},
+              {id: 'tabsFromPage', pic: 'tab_tree'},
               'startPage',
               'startPageImage',
               'startPageWebsite',
@@ -682,6 +684,18 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('generalPaneSidebarPosition'),
     keywords: 'sidebar side left right position tabs vertical move flip ' +
         'mirror',
+  },
+  {
+    id: 'sidebarHoverReveal',
+    label: i18n('generalPaneSidebarHoverReveal'),
+    keywords: 'sidebar hover reveal open delay instant fast quick collapsed ' +
+        'hidden edge pointer',
+  },
+  {
+    id: 'tabsFromPage',
+    label: i18n('generalPaneTabsFromPage'),
+    keywords: 'tab tree tree style nested hierarchy flat list links opened ' +
+        'from page children',
   },
   {
     id: 'showToolbar',

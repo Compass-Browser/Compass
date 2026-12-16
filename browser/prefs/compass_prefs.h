@@ -153,6 +153,29 @@ inline constexpr char kCompactFavorites[] =
 // card, the side panel and the macOS caption buttons go with it. Default off.
 inline constexpr char kSidebarOnRight[] = "compass.sidebar.on_right";
 
+// How soon a collapsed sidebar opens when the pointer rests on it (#41;
+// docs/design/sidebar.md, "Opening on hover"): SidebarHoverReveal.
+inline constexpr char kSidebarHoverReveal[] = "compass.sidebar.hover_reveal";
+enum class SidebarHoverReveal {
+  // Upstream's heuristic: after the pointer slows down inside the strip,
+  // longer near its inner edge.
+  kDefault = 0,
+  // A shorter wait and a looser speed check.
+  kFast = 1,
+  // As soon as the pointer is on the strip.
+  kInstant = 2,
+};
+
+// Where a Today page's background links go (#45; docs/design/sidebar.md,
+// "Tree-style tabs"): TabsFromPage.
+inline constexpr char kTabsFromPage[] = "compass.tabs.from_page";
+enum class TabsFromPage {
+  // Under the page, in a tab tree.
+  kTabTree = 0,
+  // Beside it, at its level, as in Chrome and Arc.
+  kFlatList = 1,
+};
+
 // Whether the window keeps upstream's toolbar (back, forward, reload, the
 // address field, extensions, the app menu) across the top beside the
 // sidebar, instead of the sidebar header holding them under the pill

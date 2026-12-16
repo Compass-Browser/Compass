@@ -124,6 +124,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     // Discards a live tab in the background; it loads again when shown
     // (docs/design/sidebar.md, "Hibernating").
     kHibernate,
+    // A tab tree's head: its tabs, at every depth, go to its level (#45,
+    // docs/design/sidebar.md, "Tree-style tabs").
+    kFlattenTabs,
     // A split's Layout submenu and its items (docs/design/sidebar.md,
     // "Split layouts").
     kSplitLayout,

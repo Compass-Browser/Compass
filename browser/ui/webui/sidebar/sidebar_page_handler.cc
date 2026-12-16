@@ -1723,6 +1723,12 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
       }
     }
   }
+  // A page with tabs under it (#45).
+  if (entry && SpaceModel::GetTabTreeHeadedBy(node)) {
+    menu->AddSeparator(ui::NORMAL_SEPARATOR);
+    menu->AddItem(kFlattenTabs, l10n_util::GetStringUTF16(
+                                    IDS_COMPASS_SIDEBAR_MENU_FLATTEN_TABS));
+  }
   if (entry && !favorite) {
     menu->AddSeparator(ui::NORMAL_SEPARATOR);
     if (pin_item) {
@@ -1948,6 +1954,11 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
                     tab->GetContents())) {
           unit->DiscardTab(::mojom::LifecycleUnitDiscardReason::EXTERNAL);
         }
+      }
+      break;
+    case kFlattenTabs:
+      if (SidebarNode* tree = SpaceModel::GetTabTreeHeadedBy(node)) {
+        GetModelOf(node).FlattenTabTree(tree);
       }
       break;
     case kSetSavedUrl:

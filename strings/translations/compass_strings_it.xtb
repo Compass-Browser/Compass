@@ -21,6 +21,7 @@
 <translation id="1076176485976385390">Naviga nelle pagine con un cursore di testo</translation>
 <translation id="1079314764977154308">Il server di sincronizzazione ha rifiutato la chiave di questo dispositivo.</translation>
 <translation id="1089277726102450403">Annunci (EasyList)</translation>
+<translation id="1095721420449341168">Albero di schede</translation>
 <translation id="1097016918605049747">Impossibile tradurre questa pagina</translation>
 <translation id="1100341197968771382">una scorciatoia integrata</translation>
 <translation id="1102848279370483337">Freccia</translation>
@@ -245,6 +246,7 @@
 <translation id="1943994668912612445">Aspetto</translation>
 <translation id="1953116420101720357">Modalità sviluppatore</translation>
 <translation id="195346441909629810">Mostra Lettura</translation>
+<translation id="1954047297997165598">Quanto presto si apre la barra laterale nascosta quando il puntatore raggiunge il bordo della finestra.</translation>
 <translation id="1957361862474275259">{COUNT, plural, =1 {Non è stato possibile decriptare 1 cookie o password, che non è stato importato: potresti dover accedere di nuovo ad alcuni siti.} other {Non è stato possibile decriptare # cookie e password, che non sono stati importati: potresti dover accedere di nuovo ad alcuni siti.}}</translation>
 <translation id="1959105419009680088">Picture in picture quando esci dalla finestra</translation>
 <translation id="1963227389609234879">Rimuovi tutte</translation>
@@ -385,6 +387,7 @@
 <translation id="2549884287529051023">ChatGPT non ha completato la registrazione di Compass. Prova ad accedere di nuovo.</translation>
 <translation id="2552592766805140856">Avvio: lettura della chiave di sincronizzazione di questo dispositivo…</translation>
 <translation id="2554302215252557953">Nessuna icona</translation>
+<translation id="2570804293298219397">Schede aperte da una pagina</translation>
 <translation id="2571704540020619615">Dati cancellati</translation>
 <translation id="2572194382099341206">Aggiornato</translation>
 <translation id="257674075312929031">Gruppo</translation>
@@ -460,6 +463,7 @@
 <translation id="2908600999065392802">macOS chiede se Compass può usare la chiave “Safe Storage” di questo browser, per le sue password e per un profilo dedicato. Scegli <ph name="BEGIN_BOLD"/>Consenti<ph name="END_BOLD"/> per permettere a Compass di leggerle.</translation>
 <translation id="2910630698359570386">Cerca nei siti con Tab</translation>
 <translation id="2911448852837135910">Accedi nella scheda che si è aperta. Consenti solo se la pagina mostra questo codice.</translation>
+<translation id="2918611637128502909">Albero di schede le mette sotto quella pagina, e chiuderla chiude anche loro. Elenco semplice tiene tutte le schede allo stesso livello.</translation>
 <translation id="2928491359542256228">Elenco dei Boost</translation>
 <translation id="292931235831720341">Salva endpoint</translation>
 <translation id="2931071094677559383">Questo Mac non può eseguire Apple Intelligence: richiede macOS 26 o versioni successive su un Mac con chip Apple.</translation>
@@ -1141,6 +1145,7 @@
 <translation id="6081294991670879112">{COUNT, plural, =1 {1 account collegato} other {# account collegati}}</translation>
 <translation id="6085548537892887677">Accesso non riuscito</translation>
 <translation id="6086853883135572828">I plug-in riempiono le cartelle live nella barra laterale e mostrano le novità quando passi il puntatore su una scheda. Funzionano separati dalle tue pagine e raggiungono solo i siti indicati per ciascuno.</translation>
+<translation id="6089587093203430357">Subito</translation>
 <translation id="609894915230772710">Elimina dati del sito</translation>
 <translation id="6113162879572618737">Server di sincronizzazione</translation>
 <translation id="6126479553260797920">La sincronizzazione non è attiva su questo dispositivo.</translation>
@@ -1230,6 +1235,7 @@
 <translation id="6466938629278113267">Invia i tuoi cookie per <ph name="SITES"/>, così il plug-in può vedere ciò che vedi quando hai eseguito l’accesso</translation>
 <translation id="6468485451923838994">Caratteri</translation>
 <translation id="6469702164109431067">Password e passkey</translation>
+<translation id="6469886637421227216">Elenco semplice</translation>
 <translation id="647879097052899810">Cronologia, cookie, immagini e file memorizzati nella cache.</translation>
 <translation id="6479839126629137983">{COUNT, plural, =1 {1 sito} other {# siti}}</translation>
 <translation id="6484519881165088415">Titoli delle schede più brevi</translation>
@@ -1365,6 +1371,7 @@
 <translation id="6992183190326957015">Token API di Cloudflare</translation>
 <translation id="70108172336006022">Cloudflare non ha accettato il token. Controlla che sia completo e che possa modificare i Workers.</translation>
 <translation id="7016778492952015934">Copia testo dall’immagine</translation>
+<translation id="7019805045859631636">Veloce</translation>
 <translation id="7022476106034185850">Impossibile riordinare Oggi.</translation>
 <translation id="7029809446516969842">Password</translation>
 <translation id="7031228734827861886">Il token non può usare nessun account Cloudflare.</translation>
@@ -1386,6 +1393,7 @@
 <translation id="7133120214243425566">Memorizzazione di “<ph name="TEXT"/>”</translation>
 <translation id="7136654943174171154">Browser</translation>
 <translation id="7136694880210472378">Imposta come predefinito</translation>
+<translation id="7138898103154046134">Apri la barra laterale al passaggio</translation>
 <translation id="7139322307455307792">Scegli come sincronizzare gli altri profili di questo computer, poi fai clic su Continua.</translation>
 <translation id="713940318151707989">Accede a: <ph name="SITES"/></translation>
 <translation id="7142100139613878906">Ti hanno rimosso dalla condivisione. Chiedi un nuovo invito.</translation>
@@ -1875,6 +1883,7 @@
 <translation id="9184391345404614246">Pagine che hai visitato</translation>
 <translation id="9184717099298555218">Interrompere la condivisione di questa cartella e rimuoverla per tutti gli altri? Tu la conservi.</translation>
 <translation id="9188721853700323394">Porta in Compass preferiti, schede aperte, cronologia e password. Scegli un browser per vedere cosa puoi importare.</translation>
+<translation id="9190759836923321259">Appiattisci schede</translation>
 <translation id="9195969872938728258">Inserisci questo codice sull’altro dispositivo.</translation>
 <translation id="9201618910683146432">Questo Easel è pieno (1.000 oggetti). Prima eliminane qualcuno.</translation>
 <translation id="920304563499053307">Ultimo aggiornamento: <ph name="TIME"/></translation>

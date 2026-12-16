@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/testing_profile.h"
 #include "chrome/test/base/testing_profile_manager.h"
+#include "components/prefs/pref_service.h"
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "components/tabs/public/split_tab_data.h"
 #include "components/tab_groups/tab_group_color.h"
@@ -35,6 +36,7 @@
 #include "content/public/browser/restore_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/closed_entries.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/undo_close.h"
@@ -500,6 +502,28 @@ TEST_F(TabStripBridgeTest, LinksGoUnderTheirOpenerInATabTree) {
   EXPECT_TRUE(tree->children()[2]->tab_tree());
   EXPECT_THAT(StripHosts(), ElementsAre("a.test", "c.test", "d.test",
                                         "e.test", "b.test"));
+}
+
+// "Tabs opened from a page: Flat list" (#45): links go beside their opener,
+// in the order they were opened, and make no tree.
+TEST_F(TabStripBridgeTest, FlatListPutsLinksBesideTheirOpener) {
+  profile()->GetPrefs()->SetInteger(
+      prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kFlatList));
+  OpenTabs({"a.test", "b.test"});
+  tab_strip_model()->ActivateTabAt(0);
+
+  OpenLinkInBackground("c.test");
+  OpenLinkInBackground("d.test");
+  EXPECT_THAT(Hosts(space_model().today_root()),
+              ElementsAre("a.test", "c.test", "d.test", "b.test"));
+  EXPECT_THAT(StripHosts(), ElementsAre("a.test", "c.test", "d.test",
+                                        "b.test"));
+
+  // From one of those links, the same.
+  tab_strip_model()->ActivateTabAt(2);
+  OpenLinkInBackground("e.test");
+  EXPECT_THAT(Hosts(space_model().today_root()),
+              ElementsAre("a.test", "c.test", "d.test", "e.test", "b.test"));
 }
 
 TEST_F(TabStripBridgeTest, ClosingATabClosesTheTabsUnderIt) {

@@ -12,6 +12,7 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/time/time.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_observer.h"
 #include "components/tabs/public/tab_interface.h"
@@ -187,6 +188,22 @@ std::unique_ptr<views::ResizeArea> CreateSidebarResizeArea(
 // expanded width and slide. How far left they go at region |width|, or 0
 // when it isn't animating.
 int GetSidebarSlideOffset(int width, int expanded_width, bool animating);
+
+// Opening on hover (#41; docs/design/sidebar.md, "Opening on hover"): how
+// upstream's expand-on-hover heuristic times a collapsed sidebar, from the
+// "Open the sidebar on hover" setting of |browser|'s profile. Default keeps
+// upstream's numbers.
+struct SidebarHoverTimings {
+  // Opens as soon as the pointer is on the strip, without the heuristic.
+  bool instant = false;
+  // The least time on the strip before it opens.
+  base::TimeDelta min_delay = base::Milliseconds(50);
+  // How long a pointer at the strip's inner edge waits.
+  base::TimeDelta edge_delay = base::Milliseconds(200);
+  // The pointer's horizontal speed (DIP per ms) it opens below.
+  double velocity_threshold = 0.25;
+};
+SidebarHoverTimings GetSidebarHoverTimings(BrowserWindowInterface* browser);
 
 // Fades |views| with the region's |width| while the sidebar closes
 // (|closing|), and back to opaque otherwise. They get a layer only for that.

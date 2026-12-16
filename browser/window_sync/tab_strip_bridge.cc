@@ -33,6 +33,8 @@
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
+#include "chrome/browser/profiles/profile.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/closed_entries.h"
 #include "compass/browser/sidebar/link_folders.h"
 #include "compass/browser/sidebar/sidebar_serializer.h"
@@ -42,6 +44,7 @@
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "components/prefs/pref_service.h"
 #include "components/strings/grit/components_strings.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/sessions/core/tab_restore_service.h"
@@ -1133,6 +1136,16 @@ bool TabStripBridge::GetLinkFolderPlace(tabs::TabInterface* tab,
   };
 
   base::AutoReset<bool> updating(&updating_, true);
+  // "Tabs opened from a page: Flat list" (#45): beside the opener, after its
+  // earlier links, at its level.
+  if (today->Contains(opener_entry) &&
+      tab_strip_model_->profile()->GetPrefs()->GetInteger(
+          prefs::kTabsFromPage) ==
+          static_cast<int>(prefs::TabsFromPage::kFlatList)) {
+    SidebarNode* parent = opener_entry->parent();
+    place_after_previous(parent, parent->GetIndexOf(opener_entry) + 1);
+    return true;
+  }
   if (today->Contains(opener_entry)) {
     // Tree-style tabs (docs/design/sidebar.md): under the opener, in the tab
     // tree it heads, made in its place if it heads none. An opener that's

@@ -402,6 +402,11 @@ class SpaceModel {
   // The tab tree |entry| heads, or null: its parent, if that's a tab tree
   // and |entry| is its first entry.
   static SidebarNode* GetTabTreeHeadedBy(const SidebarNode* entry);
+  // Flatten Tabs (issue #45): every entry of the tab tree |tree|, at every
+  // depth, goes to the tree's own level, in its place, depth first (each
+  // head before the tabs under it), and the tree and those in it go.
+  // Returns whether |tree| was a tab tree.
+  bool FlattenTabTree(SidebarNode* tree);
 
   // Whether a live folder may be added to |parent|: the pinned root, or a
   // plain folder in Pinned. Never in Favorites.

@@ -226,6 +226,33 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FRAME_WIDTH_THICK" desc="Option of the 'Page frame' menu: a wider border around the page.">
     Thick
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_HOVER_REVEAL" desc="Setting in Design › Sidebar: a popup choosing how soon a collapsed (hidden) sidebar opens when the pointer rests at the window's edge.">
+    Open the sidebar on hover
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_HOVER_REVEAL_DETAIL" desc="Explains the 'Open the sidebar on hover' setting.">
+    How soon a hidden sidebar opens when the pointer reaches the edge of the window.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_HOVER_REVEAL_INSTANT" desc="Choice in the 'Open the sidebar on hover' popup: the sidebar opens as soon as the pointer reaches it.">
+    Instant
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_HOVER_REVEAL_FAST" desc="Choice in the 'Open the sidebar on hover' popup: a short wait.">
+    Fast
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_HOVER_REVEAL_DEFAULT" desc="Choice in the 'Open the sidebar on hover' popup: the usual wait.">
+    Default
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE" desc="Setting in Tabs &amp; Links › Tabs: a popup choosing where tabs opened from a page's links go in the sidebar.">
+    Tabs opened from a page
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE_DETAIL" desc="Explains the 'Tabs opened from a page' setting and its two choices.">
+    Tab tree puts them under that page, and closing it closes them too. Flat list keeps every tab on one level.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE_TREE" desc="Choice in the 'Tabs opened from a page' popup: tabs go under the page that opened them.">
+    Tab tree
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE_FLAT" desc="Choice in the 'Tabs opened from a page' popup: every tab at one level, as in Chrome.">
+    Flat list
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION" desc="Setting in General › Appearance: a popup choosing which side of the window the sidebar (the vertical list of tabs, with the address field and spaces) is on.">
     Sidebar position
   </message>

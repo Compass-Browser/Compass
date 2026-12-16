@@ -196,6 +196,27 @@ TEST_F(SpaceModelTest, TabTreesKeepAHead) {
   EXPECT_EQ(b->parent(), today);
 }
 
+// Flatten Tabs (issue #45): every tab of the tree, at every depth, at the
+// tree's level in its place, each head before the tabs under it.
+TEST_F(SpaceModelTest, FlattenTabTree) {
+  SidebarNode* today = model_.today_root();
+  Tab(today, "x");
+  SidebarNode* tree = model_.AddTabTree(Tab(today, "a"), u"A");
+  Tab(today, "z");
+  SidebarNode* b = Tab(tree, "b");
+  Tab(tree, "c");
+  SidebarNode* inner = model_.AddTabTree(b, u"B");
+  Tab(inner, "d");
+  EXPECT_THAT(Titles(tree), ElementsAre("a", "B", "c"));
+
+  EXPECT_FALSE(model_.FlattenTabTree(b));
+  EXPECT_TRUE(model_.FlattenTabTree(tree));
+  EXPECT_THAT(Titles(today), ElementsAre("x", "a", "b", "d", "c", "z"));
+  for (const auto& entry : today->children()) {
+    EXPECT_EQ(entry->type(), SidebarNode::Type::kTab);
+  }
+}
+
 TEST_F(SpaceModelTest, TabTreesAreTodays) {
   SidebarNode* today = model_.today_root();
   SidebarNode* tree = model_.AddTabTree(Tab(today, "a"), u"A");
