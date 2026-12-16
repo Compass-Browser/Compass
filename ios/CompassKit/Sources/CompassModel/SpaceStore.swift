@@ -365,7 +365,7 @@ public final class SpaceStore {
   // MARK: Nodes
 
   /// Adds a tab to a section root, folder or split, at `index` among its
-  /// siblings (default: the end; Today's newest-first order is the UI's).
+  /// siblings (default: the end, Today's bottom).
   @discardableResult
   public func addTab(
     url: String, title: String = "", to parent: SidebarNode, at index: Int? = nil,
@@ -428,15 +428,14 @@ public final class SpaceStore {
 
   /// The desktop's Cmd+D (shortcuts.md, issue #13): pins `node`'s entry
   /// (a split's pane pins its split) at the end of its space's Pinned, or
-  /// unpins it to the top of Today (the end of `today.children`: Today
-  /// shows newest first). Favorites, the archive and incognito (no Pinned)
-  /// stay. Returns whether it moved.
+  /// unpins it to the top of Today. Favorites, the archive and incognito
+  /// (no Pinned) stay. Returns whether it moved.
   @discardableResult
   public func togglePinned(_ node: SidebarNode) -> Bool {
     let entry = node.parent?.isSplit == true ? node.parent! : node
     guard let space = space(of: entry), !space.isIncognito else { return false }
     switch entry.section {
-    case .pinned: return move(entry, to: space.today, at: space.today.children.count)
+    case .pinned: return move(entry, to: space.today, at: 0)
     case .today: return move(entry, to: space.pinned, at: space.pinned.children.count)
     default: return false
     }

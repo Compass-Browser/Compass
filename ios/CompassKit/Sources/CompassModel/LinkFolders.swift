@@ -72,13 +72,13 @@ public struct LinkFolders {
         index = 1
       } else {
         // Pinned entries and favorites stay put; their links gather in a
-        // folder at the top of Today (the end: Today shows newest first).
+        // folder at the top of Today.
         if let id = folders[opener.id], let existing = store.node(id: id), existing.isFolder,
           existing.parent != nil, today.contains(existing)
         {
           folder = existing
         } else {
-          guard let made = store.addFolder(name: Self.title(of: entry), to: today, at: today.children.count)
+          guard let made = store.addFolder(name: Self.title(of: entry), to: today, at: 0)
           else { return }
           store.markLinkFolder(made)
           folders[opener.id] = made.id

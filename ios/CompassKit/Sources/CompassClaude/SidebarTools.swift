@@ -112,8 +112,7 @@ public struct SidebarTools {
   // MARK: list_tabs
 
   /// The sidebar as the desktop lists it: Favorites, then each space with
-  /// Pinned (folders and splits nested) and Today. Today is listed newest
-  /// first, as the phone's sidebar shows it.
+  /// Pinned (folders and splits nested) and Today, as the sidebar shows them.
   public func listTabs(state: (SidebarNode) -> TabState) -> String {
     var text = ""
     func list(_ nodes: [SidebarNode], _ depth: Int) {
@@ -163,7 +162,7 @@ public struct SidebarTools {
       text += ":\n  Pinned:\n"
       list(space.pinned.children, 2)
       text += "  Today:\n"
-      list(space.today.children.reversed(), 2)
+      list(space.today.children, 2)
     }
     return text.isEmpty ? "No tabs." : text
   }
@@ -171,9 +170,8 @@ public struct SidebarTools {
   // MARK: Organizing
 
   /// move_tab: reorder, pin, unpin, (un)favorite, into a folder, or to
-  /// another space. `index` counts as the sidebar shows the new siblings
-  /// (Today newest first); without it the entry goes last (Today: on top,
-  /// as a new tab does).
+  /// another space. `index` counts as the sidebar shows the new siblings;
+  /// without it the entry goes last, as on the desktop.
   public func move(_ input: JSONValue) -> Outcome {
     guard let id = input["tab_id"]?.string, let to = input["to"]?.string else { return .error("Give tab_id and to.") }
     guard let node = self.node(id), node.isTab || node.isSplit else {
@@ -211,8 +209,7 @@ public struct SidebarTools {
     let siblings = parent.children.filter { $0 !== node }.count
     var index = siblings
     if let wanted = input["index"]?.number, wanted >= 0 {
-      let shown = min(Int(wanted), siblings)
-      index = parent === store.space(of: parent)?.today ? siblings - shown : shown
+      index = min(Int(wanted), siblings)
     }
     guard store.move(node, to: parent, at: index), parent.contains(node) else {
       return .error("The sidebar refused that move.")

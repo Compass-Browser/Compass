@@ -77,10 +77,9 @@ public final class TodayTidier {
 
   public func isBusy(_ space: Space) -> Bool { busy.contains(space.id) }
 
-  /// `space`'s loose Today entries, from Today's top (the end of its
-  /// children: the sidebar shows Today newest first).
+  /// `space`'s loose Today entries, from Today's top.
   public func looseEntries(of space: Space) -> [SidebarNode] {
-    space.today.children.reversed().filter { ($0.isTab || $0.isSplit) && isShown($0) }
+    space.today.children.filter { ($0.isTab || $0.isSplit) && isShown($0) }
   }
 
   /// Whether Tidy may run in `space` now: available, not on its way, and

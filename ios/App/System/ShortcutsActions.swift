@@ -169,7 +169,7 @@ struct GetTodayTabsIntent: AppIntent {
 
   @MainActor func perform() async throws -> some IntentResult & ReturnsValue<[TabEntity]> {
     let (_, space) = try resolve(space)
-    // Today's top level is newest first, as the sidebar shows it.
+    // Today's top level newest first: new entries go at its end.
     let newestFirst = space.today.children.reversed().flatMap { $0.subtree }.filter { $0.isTab || $0.isFolder }
     return .result(value: newestFirst.map { TabEntity($0, in: space) })
   }

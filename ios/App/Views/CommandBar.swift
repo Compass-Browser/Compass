@@ -403,7 +403,7 @@ struct CommandBar: View {
                           symbol: pinned ? "icon.unpin" : "icon.pin", color: .orange) {
         withAnimation(SidebarStyle.motion) {
           if pinned {
-            _ = app.store.move(tab, to: space.today, at: space.today.children.count)
+            _ = app.store.move(tab, to: space.today, at: 0)
           } else {
             _ = app.store.move(tab, to: space.pinned, at: space.pinned.children.count)
           }

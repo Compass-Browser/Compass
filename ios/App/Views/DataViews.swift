@@ -185,7 +185,7 @@ extension AppModel {
   /// Settings → Export Open Tabs.
   var openTabsText: String {
     store.spaces.map { space in
-      let tabs = (space.pinned.children + space.today.children.reversed())
+      let tabs = (space.pinned.children + space.today.children)
         .flatMap(\.subtree).filter { $0.isTab && PhoneVisible.url($0.url) }
       let lines = tabs.map { "- \($0.displayTitle): \($0.url)" }
       return (["\(space.name)"] + lines).joined(separator: "\n")

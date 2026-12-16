@@ -117,7 +117,7 @@ struct TodayTidierTests {
   @Test func tidiesAndUndoes() async {
     let s = Setup()
     let t = s.tabs
-    // Listed from Today's top: t5 is 1, t0 is 6.
+    // Listed from Today's top: t0 is 1, t5 is 6.
     await s.harness.fake.set(
       reply: #"{"folders": [{"name": "Odd Ones", "entries": ["2", "4", "6"]}, {"name": "Pair", "entries": ["1", "3"]}]}"#)
     let before = s.today
@@ -134,12 +134,12 @@ struct TodayTidierTests {
     let user = body?["messages"]?.array?.first?["content"]?.array?.first?["text"]?.string ?? ""
     #expect(user == """
       Today's loose entries:
-      1. Tab 5 (site5.example)
-      2. Tab 4 (site4.example)
-      3. Tab 3 (site3.example)
-      4. Tab 2 (site2.example)
-      5. Tab 1 (site1.example)
-      6. Tab 0 (site0.example)
+      1. Tab 0 (site0.example)
+      2. Tab 1 (site1.example)
+      3. Tab 2 (site2.example)
+      4. Tab 3 (site3.example)
+      5. Tab 4 (site4.example)
+      6. Tab 5 (site5.example)
 
       """)
     #expect(body?["system"]?.array?.last?["text"]?.string == #"Sort the tabs (it-IT). Reply {"folders": [...]}."#)
@@ -147,12 +147,12 @@ struct TodayTidierTests {
 
     // Folders where their topmost entry was, entries topmost first,
     // named by Claude.
-    // t1, in no group, stays loose.
+    // t4, in no group, stays loose.
+    let pair = s.store.node(id: s.today[0])!
     let odd = s.store.node(id: s.today[1])!
-    let pair = s.store.node(id: s.today[2])!
-    #expect(s.today.count == 3 && s.today[0] == t[1].id)
-    #expect(odd.title == "Odd Ones" && odd.nameSource == .claude && odd.children.map(\.id) == [t[4].id, t[2].id, t[0].id])
-    #expect(pair.title == "Pair" && pair.nameSource == .claude && pair.children.map(\.id) == [t[5].id, t[3].id])
+    #expect(s.today.count == 3 && s.today[2] == t[4].id)
+    #expect(odd.title == "Odd Ones" && odd.nameSource == .claude && odd.children.map(\.id) == [t[1].id, t[3].id, t[5].id])
+    #expect(pair.title == "Pair" && pair.nameSource == .claude && pair.children.map(\.id) == [t[0].id, t[2].id])
 
     #expect(s.tidier.canUndo(undo))
     #expect(s.tidier.undo(undo))
@@ -166,19 +166,19 @@ struct TodayTidierTests {
     let split = s.store.split(t[1], with: t[2])!
     let mine = s.store.addFolder(name: "Mine", to: s.space.today)!
     let inside = s.store.addTab(url: "https://in.example/", title: "Inside", to: mine)!
-    // Loose: t5, t4, t3, the split, t0 (the folder isn't).
-    #expect(s.tidier.looseEntries(of: s.space).map(\.id) == [t[5].id, t[4].id, t[3].id, split.id, t[0].id])
+    // Loose: t0, the split, t3, t4, t5 (the folder isn't).
+    #expect(s.tidier.looseEntries(of: s.space).map(\.id) == [t[0].id, split.id, t[3].id, t[4].id, t[5].id])
     let user = TodayTidier.describe(s.tidier.looseEntries(of: s.space))
-    #expect(user.contains("4. Tab 1 + Tab 2 (site1.example, site2.example)\n"))
+    #expect(user.contains("2. Tab 1 + Tab 2 (site1.example, site2.example)\n"))
     #expect(!user.contains("Inside") && !user.contains("Mine"))
 
-    await s.harness.fake.set(reply: #"{"folders": [{"name": "Panes", "entries": ["4", "5"]}]}"#)
+    await s.harness.fake.set(reply: #"{"folders": [{"name": "Panes", "entries": ["1", "2"]}]}"#)
     guard case .tidied = await s.tidier.tidy(s.space) else {
       Issue.record("not tidied")
       return
     }
     let panes = split.parent!
-    #expect(panes.title == "Panes" && panes.children.map(\.id) == [split.id, t[0].id])
+    #expect(panes.title == "Panes" && panes.children.map(\.id) == [t[0].id, split.id])
     #expect(split.children.map(\.id) == [t[1].id, t[2].id])
     #expect(mine.children.map(\.id) == [inside.id] && mine.title == "Mine")
   }

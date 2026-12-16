@@ -71,10 +71,10 @@ struct SidebarToolsTests {
           - folder "Docs" (folder_id \(SidebarTools.nodeID(folder))):
             - \(SidebarTools.nodeID(inFolder)): My doc — https://doc.example/ [unloaded]
         Today:
-          - \(SidebarTools.nodeID(newer)): Newer live — https://newer.example/live [front] [you act on this] [muted] [playing] [you opened it]
           - split \(SidebarTools.nodeID(split)), side by side:
             - \(SidebarTools.nodeID(older)): Older — https://older.example/ [unloaded]
             - \(SidebarTools.nodeID(pane)): Pane — https://pane.example/ [unloaded]
+          - \(SidebarTools.nodeID(newer)): Newer live — https://newer.example/live [front] [you act on this] [muted] [playing] [you opened it]
 
       Space "Home" (\(SidebarTools.spaceID(other))) [shown in another window]:
         Pinned:
@@ -94,13 +94,13 @@ struct SidebarToolsTests {
     let b = store.addTab(url: "https://b.example/", to: space.today)!
     let c = store.addTab(url: "https://c.example/", to: space.today)!
 
-    // Pin, then unpin; Today's index counts newest first, as listed.
+    // Pin, then unpin; Today's index counts from its top, as listed.
     #expect(tools.move(["tab_id": id(a), "to": "pinned"]) == .text("Moved \(SidebarTools.nodeID(a))."))
     #expect(a.parent === space.pinned)
     #expect(!tools.move(["tab_id": id(a), "to": "today", "index": 0]).isError)
-    #expect(space.today.children.reversed().map(\.id) == [a.id, c.id, b.id])
+    #expect(space.today.children.map(\.id) == [a.id, b.id, c.id])
     #expect(!tools.move(["tab_id": id(a), "to": "today", "index": 2]).isError)
-    #expect(space.today.children.reversed().map(\.id) == [c.id, b.id, a.id])
+    #expect(space.today.children.map(\.id) == [b.id, c.id, a.id])
 
     // Reorder in Pinned.
     _ = tools.move(["tab_id": id(b), "to": "pinned"])

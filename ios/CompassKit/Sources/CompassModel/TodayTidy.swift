@@ -8,10 +8,10 @@ import Foundation
 /// desktop's SpaceModel::TidyToday() and UndoTidy()): Today's loose entries
 /// grouped into folders Claude named, and back, each in one change for sync.
 ///
-/// Today's top is the end of its children here: the sidebar shows Today
-/// newest first. So "the place of a group's topmost entry" is that of the
-/// entry with the highest index, and a folder's entries go in the order the
-/// sidebar showed them (topmost first).
+/// Today's top is the start of its children, as on the desktop: "the place
+/// of a group's topmost entry" is that of the entry with the lowest index,
+/// and a folder's entries go in the order the sidebar showed them (topmost
+/// first).
 extension SpaceStore {
   /// A folder to make, named `name`, of Today's loose entries `entries`
   /// (their IDs).
@@ -67,11 +67,11 @@ extension SpaceStore {
           entries.append(entry)
         }
         guard entries.count >= 2, !group.name.isEmpty else { continue }
-        // Topmost first: the highest index.
-        let index = { (node: SidebarNode) in today.children.firstIndex { $0 === node } ?? -1 }
-        entries.sort { index($0) > index($1) }
-        // Just above the topmost entry, which then leaves its place to it.
-        guard let folder = addFolder(name: Self.tidyFolderPlaceholder, to: today, at: index(entries[0]) + 1)
+        // Topmost first: the lowest index.
+        let index = { (node: SidebarNode) in today.children.firstIndex { $0 === node } ?? 0 }
+        entries.sort { index($0) < index($1) }
+        // In the topmost entry's place.
+        guard let folder = addFolder(name: Self.tidyFolderPlaceholder, to: today, at: index(entries[0]))
         else { continue }
         setFolderName(folder, group.name, source: .claude)
         for (i, entry) in entries.enumerated() { move(entry, to: folder, at: i) }
@@ -104,8 +104,8 @@ extension SpaceStore {
         if folder.parent != nil, folder.children.isEmpty { remove(folder) }
       }
       let before = Set(tidy.before)
-      var order = tidy.before.compactMap { id in node(id: id).flatMap { $0.parent === today ? $0 : nil } }
-      order += today.children.filter { !before.contains($0.id) }
+      var order = today.children.filter { !before.contains($0.id) }
+      order += tidy.before.compactMap { id in node(id: id).flatMap { $0.parent === today ? $0 : nil } }
       for (i, entry) in order.enumerated() where today.children.firstIndex(where: { $0 === entry }) != i {
         move(entry, to: today, at: i)
       }

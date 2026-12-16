@@ -263,9 +263,9 @@ struct SpacePage: View {
           .opacity(0.7)
         }
         .buttonStyle(SidebarPressStyle())
-        // Dropped here: Today's newest entry.
+        // Dropped here: Today's top entry.
         .dropDestination(for: String.self) { ids, _ in drop(ids, into: space.today) }
-        ForEach(space.today.children.phoneVisible.reversed()) { node in
+        ForEach(space.today.children.phoneVisible) { node in
           NodeTree(node: node, depth: 0)
         }
       }
@@ -442,7 +442,7 @@ struct SpacePage: View {
     guard let id = ids.first, let node = app.store.node(id: id), node.parent !== root || root.section == .today
     else { return false }
     withAnimation(SidebarStyle.motion) {
-      _ = app.store.move(node, to: root, at: root.children.filter { $0 !== node }.count)
+      _ = app.store.move(node, to: root, at: root.section == .today ? 0 : root.children.filter { $0 !== node }.count)
     }
     return true
   }
@@ -749,9 +749,7 @@ struct NodeRow: View {
       } else if let parent = node.parent {
         let siblings = parent.children.filter { $0 !== moved }
         let index = siblings.firstIndex { $0 === node } ?? siblings.count
-        // Today's top level is shown newest first: before on screen is after.
-        let reversed = parent === app.store.space(of: node)?.today
-        _ = app.store.move(moved, to: parent, at: reversed ? index + 1 : index)
+        _ = app.store.move(moved, to: parent, at: index)
       }
     }
     return true
@@ -902,7 +900,7 @@ struct NodeRow: View {
           icon: "icon.archive"
         ) { app.store.archive(node) }
       } else if node.section == .pinned && !node.isFolder {
-        Button("Unpin", icon: "icon.unpin") { app.store.move(node, to: space.today, at: space.today.children.count) }
+        Button("Unpin", icon: "icon.unpin") { app.store.move(node, to: space.today, at: 0) }
       }
       if node.isTab && node.parent?.isSplit != true {
         Button("Add to Favorites", icon: "icon.star") {

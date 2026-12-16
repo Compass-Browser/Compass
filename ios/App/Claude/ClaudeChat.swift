@@ -420,7 +420,7 @@ final class ClaudeChat {
   /// window's (data, not instructions; the prompt says so).
   private static func windowTabs(_ app: AppModel) -> String {
     guard let space = app.selectedSpace else { return "" }
-    let tabs = (space.pinned.children.flatMap(\.subtree) + space.today.children.reversed().flatMap(\.subtree))
+    let tabs = (space.pinned.children.flatMap(\.subtree) + space.today.children.flatMap(\.subtree))
       .filter { $0.isTab && $0.isPhoneVisible }
       .prefix(40)
     return tabs.map { "- \($0.displayTitle) — \($0.url)" }.joined(separator: "\n")

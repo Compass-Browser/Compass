@@ -84,10 +84,10 @@ struct LinkFolderTests {
     var links = LinkFolders()
     let first = links.addLink(url: "https://mail.example/1", from: pinned, in: space, store: store)!
     let folder = first.parent!
-    // The pinned entry stays put; its folder is the newest Today entry,
-    // named after its host (it has no title).
+    // The pinned entry stays put; its folder is Today's top entry, named
+    // after its host (it has no title).
     #expect(pinned.parent === space.pinned)
-    #expect(space.today.children.map(\.id) == [today.id, folder.id])
+    #expect(space.today.children.map(\.id) == [folder.id, today.id])
     #expect(folder.title == "mail.example" && folder.nameSource == .opener)
     let second = links.addLink(url: "https://mail.example/2", from: pinned, in: space, store: store)!
     #expect(folder.children.map(\.id) == [first.id, second.id])

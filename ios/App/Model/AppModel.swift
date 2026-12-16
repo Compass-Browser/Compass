@@ -902,11 +902,11 @@ final class AppModel {
     return store.node(id: order[index + delta])
   }
 
-  /// A space's entries in the sidebar's order (⌃Tab): pinned, then Today
-  /// (newest first); splits as one entry, desktop-only pages left out.
+  /// A space's entries in the sidebar's order (⌃Tab): pinned, then Today;
+  /// splits as one entry, desktop-only pages left out.
   func sidebarEntries(of space: Space) -> [SidebarNode] {
     // Today's folders and tab trees too, in the order they show.
-    (space.pinned.children.flatMap(\.subtree) + space.today.children.reversed().flatMap(\.subtree))
+    (space.pinned.children.flatMap(\.subtree) + space.today.children.flatMap(\.subtree))
       .filter { !$0.isFolder && $0.parent?.isSplit != true && $0.isPhoneVisible }
   }
 

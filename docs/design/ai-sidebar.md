@@ -380,8 +380,8 @@ then Tidy Today (A3), shorter tab titles (A4) and Ask in the command bar
   keys are the desktop's pref names.
 - **Link folders** (sidebar.md's rules, iOS's ways in): a link's
   long-press "Open in Background", or ⌘-click on iPad
-  (`LinkFolders` in CompassModel, per window). Today's "top" is the end of
-  its children there (the sidebar shows Today newest first).
+  (`LinkFolders` in CompassModel, per window). Today's "top" is the start
+  of its children, as on the desktop.
 - **Names:** `LinkFolderNamer` (CompassClaude), the desktop's triggers (3, 6
   and 12 entries, 5 s), `linkFolderHere` (not saved), Undo Name and Suggest a
   Name in the folder's long-press menu, sparkles on the folder's icon while
@@ -406,9 +406,9 @@ then Tidy Today (A3), shorter tab titles (A4) and Ask in the command bar
   iOS's command bar lists no commands, so there's no "Tidy Today" there.
 - **Applied** by `SpaceStore.tidyToday(in:groups:)` and undone by
   `undoTidy(_:)`, each one `batch`, so sync sends one change. Today's top
-  is the end of its children: a folder goes where its topmost (highest
-  index) entry was, its entries topmost first; Undo puts what came since
-  above the entries from before. Folders are `.claude` with "New Folder"
+  is the start of its children, as on the desktop: a folder goes where its
+  topmost (lowest index) entry was, its entries topmost first; Undo puts
+  what came since above the entries from before. Folders are `.claude` with "New Folder"
   as the name before, so Undo Name works. The last 10 tidies can be
   undone (not saved).
 - **Tests:** `ClaudeQuickTests`, `LinkFolderNamerTests` (fake endpoint),

@@ -11,9 +11,8 @@ import Testing
 /// the desktop's SpaceModelTest.TidyTodayAndUndo and UndoTidyAfterChanges.
 @MainActor
 struct TodayTidyTests {
-  /// A space whose Today holds, in `today.children`'s order (the sidebar
-  /// shows it the other way round): a, b, a folder holding f, a split of
-  /// c and d, e, g; and a pinned tab.
+  /// A space whose Today holds, from the top: a, b, a folder holding f, a
+  /// split of c and d, e, g; and a pinned tab.
   @MainActor final class Setup {
     let store = SpaceStore()
     let space: Space
@@ -53,11 +52,11 @@ struct TodayTidyTests {
     #expect(tidy.folders.count == 2 && tidy.before == before)
     let letters = s.store.node(id: tidy.folders[0])!
     let more = s.store.node(id: tidy.folders[1])!
-    // Each folder where its topmost entry was (the end is Today's top), its
-    // entries topmost first; the split whole; the user's folder untouched.
-    #expect(s.today == [s.folder.id, letters.id, more.id])
-    #expect(letters.children.map(\.id) == [s.e.id, s.split.id, s.a.id])
-    #expect(more.children.map(\.id) == [s.g.id, s.b.id])
+    // Each folder where its topmost entry was, its entries topmost first;
+    // the split whole; the user's folder untouched.
+    #expect(s.today == [letters.id, more.id, s.folder.id])
+    #expect(letters.children.map(\.id) == [s.a.id, s.split.id, s.e.id])
+    #expect(more.children.map(\.id) == [s.b.id, s.g.id])
     #expect(s.split.children.map(\.id) == [s.c.id, s.d.id])
     #expect(s.folder.children.map(\.id) == [s.f.id] && s.folder.title == "Mine")
     #expect(s.pinned.parent === s.space.pinned)
@@ -92,24 +91,24 @@ struct TodayTidyTests {
       ])
     #expect(tidy.folders.count == 1)
     let one = s.store.node(id: tidy.folders[0])!
-    #expect(one.title == "One" && one.children.map(\.id) == [s.e.id, s.a.id])
-    #expect(s.today == [s.b.id, s.folder.id, s.split.id, one.id, s.g.id])
+    #expect(one.title == "One" && one.children.map(\.id) == [s.a.id, s.e.id])
+    #expect(s.today == [one.id, s.b.id, s.folder.id, s.split.id, s.g.id])
   }
 
   @Test func undoAfterChanges() {
     let s = Setup()
     let tidy = s.store.tidyToday(in: s.space, groups: [.init(name: "Letters", entries: [s.a.id, s.e.id, s.b.id])])
     let letters = s.store.node(id: tidy.folders[0])!
-    // Since: a new tab on top, one closed, another dragged into the tidied
-    // folder.
+    // Since: a new tab, one closed, another dragged into the tidied folder.
     let new = s.store.addTab(url: "https://new.example/", title: "New", to: s.space.today)!
     s.store.remove(s.e)
     let dragged = s.store.addTab(url: "https://x.example/", title: "X", to: s.space.today)!
     s.store.move(dragged, to: letters, at: 0)
     #expect(s.store.undoTidy(tidy))
     #expect(s.store.node(id: letters.id) == nil)
-    // From before in their order, then what came since on top.
-    #expect(s.today == [s.a.id, s.b.id, s.folder.id, s.split.id, s.g.id, dragged.id, new.id])
+    // What came since on top, then those from before in their order (the
+    // desktop's UndoTidyAfterChanges).
+    #expect(s.today == [dragged.id, new.id, s.a.id, s.b.id, s.folder.id, s.split.id, s.g.id])
   }
 
   @Test func undoWithItsFoldersGoneDoesNothing() {

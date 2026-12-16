@@ -43,7 +43,7 @@ struct SpaceStoreTests {
     #expect(space.pinned.children.map(\.id) == [mail.id, news.id])
     #expect(store.togglePinned(news))
     #expect(news.section == .today)
-    #expect(space.today.children.last === news)
+    #expect(space.today.children.first === news)
 
     let split = store.split(docs, with: news)!
     #expect(store.togglePinned(docs))
