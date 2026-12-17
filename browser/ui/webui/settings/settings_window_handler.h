@@ -76,6 +76,8 @@ class SettingsWindowHandler
   ~SettingsWindowHandler() override;
 
   // sidebar::mojom::SettingsWindowHandler:
+  void GetAppIcons(GetAppIconsCallback callback) override;
+  void SetAppIcon(const std::string& id, SetAppIconCallback callback) override;
   void GetAccent(GetAccentCallback callback) override;
   void SetContentHeight(int32_t height) override;
   void OpenUrl(const GURL& url) override;

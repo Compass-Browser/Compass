@@ -96,6 +96,16 @@ SettingsWindowHandler::SettingsWindowHandler(
   }
   profile_prefs_.Init(profile_->GetPrefs());
   local_prefs_.Init(g_browser_process->local_state());
+#if BUILDFLAG(IS_MAC)
+  local_prefs_.Add(
+      prefs::kAppIcon,
+      base::BindRepeating(
+          [](SettingsWindowHandler* handler) {
+            handler->page_->AppIconChanged(
+                g_browser_process->local_state()->GetString(prefs::kAppIcon));
+          },
+          base::Unretained(this)));
+#endif
   language_prefs_.Init(profile_->GetPrefs());
   // The languages' prefs, for General › Languages.
   for (const char* name : {::language::prefs::kAcceptLanguages,
@@ -212,6 +222,17 @@ void SettingsWindowHandler::SendAccent() {
   }
   page_->SetAccent(GetAccentColor(), translucency);
 }
+
+#if !BUILDFLAG(IS_MAC)
+void SettingsWindowHandler::GetAppIcons(GetAppIconsCallback callback) {
+  std::move(callback).Run({}, {});
+}
+
+void SettingsWindowHandler::SetAppIcon(const std::string& id,
+                                       SetAppIconCallback callback) {
+  std::move(callback).Run(false);
+}
+#endif
 
 void SettingsWindowHandler::SetContentHeight(int32_t height) {
   if (SettingsWindow* window = SettingsWindow::FromWebContents(web_contents_)) {
