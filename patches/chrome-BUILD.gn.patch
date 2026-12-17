@@ -89,13 +89,14 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      extra_substitutions = [
        "CHROMIUM_BUNDLE_ID=$chrome_mac_bundle_id",
        "CHROMIUM_SHORT_NAME=$chrome_product_short_name",
-@@ -573,8 +593,22 @@ if (is_win) {
+@@ -573,8 +593,23 @@ if (is_win) {
        ":chrome_app_strings_bundle_data",
        ":chrome_resources",
        ":chrome_versioned_bundle_data",
 +
 +      # Compass: compass-mcp, next to the browser in Contents/MacOS.
 +      "//compass/tools/mcp:compass_mcp_bundle_data",
++      "//compass/assets/mac/dock-icons:app_icons",
      ]
  
 +    # Compass: Sparkle.framework, in builds with an update feed.
@@ -112,7 +113,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      if (enable_updater) {
        bundle_deps += [ ":chromium_updater_privileged_helper" ]
      }
-@@ -689,12 +723,12 @@ if (is_win) {
+@@ -689,12 +724,12 @@ if (is_win) {
    }
  
    bundle_data("chrome_app_icon") {
@@ -127,7 +128,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      outputs = [ "{{bundle_resources_dir}}/{{source_file_part}}" ]
    }
  
-@@ -1423,6 +1457,10 @@ if (is_win) {
+@@ -1423,6 +1458,10 @@ if (is_win) {
  
      bundle_deps += [ ":vulkan_loader_binaries" ]
  
@@ -138,7 +139,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      if (enable_separate_renderer_binary) {
        bundle_deps += [ ":chrome_renderer_library" ]
      }
-@@ -1723,9 +1761,11 @@ copy("visual_elements_resources") {
+@@ -1723,9 +1762,11 @@ copy("visual_elements_resources") {
    sources = [
      "//chrome/app/theme/$branding_path_component/win/tiles/Logo.png",
      "//chrome/app/theme/$branding_path_component/win/tiles/SmallLogo.png",
@@ -151,7 +152,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
    if (is_chrome_branded) {
      sources += [
        "//chrome/app/theme/$branding_path_component/win/tiles/LogoBeta.png",
-@@ -1740,6 +1780,12 @@ copy("visual_elements_resources") {
+@@ -1740,6 +1781,12 @@ copy("visual_elements_resources") {
    outputs = [ "$root_out_dir/{{source_file_part}}" ]
  }
  
@@ -164,7 +165,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
  group("resources") {
    public_deps = [
      "//chrome/browser:resources",
-@@ -1877,7 +1923,9 @@ if (is_win && enable_resource_allowlist_generation) {
+@@ -1877,7 +1924,9 @@ if (is_win && enable_resource_allowlist_generation) {
  }
  
  if (is_linux || is_chromeos) {
