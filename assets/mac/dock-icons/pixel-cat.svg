@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Pixel Cat</title>
+  <desc>A sleepy apricot tabby curled into a pixel-art letter C on a deep teal tile.</desc>
+  <defs>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="258" y1="102" x2="765" y2="921">
+      <stop offset="0" stop-color="#34807c"/>
+      <stop offset=".48" stop-color="#215b62"/>
+      <stop offset="1" stop-color="#153941"/>
+    </linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="449" cy="425" r="486">
+      <stop offset="0" stop-color="#65b7a9" stop-opacity=".48"/>
+      <stop offset=".5" stop-color="#51b1a3" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#51b1a3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="294" y1="103" x2="669" y2="921">
+      <stop offset="0" stop-color="#a8e7d2" stop-opacity=".67"/>
+      <stop offset=".47" stop-color="#73bfb9" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#a0d4c9" stop-opacity=".42"/>
+    </linearGradient>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#122b34" flood-opacity=".35"/>
+    </filter>
+    <filter id="sprite-shadow" x="160" y="180" width="704" height="680" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="17" stdDeviation="19" flood-color="#0d3338" flood-opacity=".48"/>
+    </filter>
+  </defs>
+
+  <use href="#tile" fill="#153941" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#teal)"/>
+  <use href="#tile" fill="url(#light)"/>
+  <rect x="102.5" y="102.5" width="819" height="819" rx="182.5" fill="none" stroke="url(#rim)" stroke-width="5"/>
+
+  <g transform="translate(149 166) scale(25)" shape-rendering="crispEdges">
+    <path d="M5 3h1v2h2v1H6v2H5V6H3V5h2Z" fill="#a3e6cf"/>
+    <path d="M10 1h1v1h-1Z" fill="#fff0b0"/>
+    <path d="M27 21h1v1h1v1h-1v1h-1v-1h-1v-1h1Z" fill="#ffdb9a"/>
+    <path d="M24 26h1v1h-1Z" fill="#83d8c6"/>
+  </g>
+  <g filter="url(#sprite-shadow)">
+    <g transform="translate(149 166) scale(25)" shape-rendering="crispEdges">
+      <path fill="#15383e" d="M13 3h1v1H13z M24 3h1v1H24z M12 4h1v1H12z M14 4h1v1H14z M23 4h1v1H23z M25 4h1v1H25z M12 5h1v1H12z M15 5h1v1H15z M22 5h1v1H22z M25 5h1v1H25z M12 6h1v1H12z M16 6h6v1H16z M25 6h1v1H25z M9 7h4v1H9z M25 7h1v1H25z M7 8h2v1H7z M26 8h1v1H26z M6 9h1v1H6z M27 9h1v1H27z M5 10h1v1H5z M27 10h1v1H27z M4 11h1v1H4z M27 11h1v1H27z M3 12h1v1H3z M27 12h1v1H27z M3 13h1v1H3z M27 13h1v1H27z M2 14h1v1H2z M26 14h1v1H26z M2 15h1v1H2z M12 15h2v1H12z M25 15h1v1H25z M2 16h1v1H2z M11 16h1v1H11z M14 16h2v1H14z M23 16h2v1H23z M2 17h1v1H2z M11 17h1v1H11z M16 17h7v1H16z M25 17h1v1H25z M2 18h1v1H2z M11 18h1v1H11z M22 18h1v1H22z M26 18h1v1H26z M3 19h1v1H3z M12 19h1v1H12z M21 19h1v1H21z M26 19h1v1H26z M3 20h1v1H3z M13 20h2v1H13z M19 20h2v1H19z M26 20h1v1H26z M4 21h1v1H4z M15 21h4v1H15z M25 21h1v1H25z M5 22h1v1H5z M25 22h1v1H25z M6 23h1v1H6z M24 23h1v1H24z M7 24h2v1H7z M22 24h2v1H22z M9 25h2v1H9z M19 25h3v1H19z M11 26h8v1H11z"/>
+      <path fill="#ec975f" d="M11 11h1v1H11z M9 12h3v1H9z M7 13h3v1H7z M7 14h2v1H7z M11 14h2v1H11z M6 15h3v1H6z M10 15h2v1H10z M6 16h5v1H6z M7 17h4v1H7z M7 18h4v1H7z M8 19h4v1H8z M22 19h1v1H22z M9 20h4v1H9z M21 20h1v1H21z M25 20h1v1H25z M10 21h5v1H10z M24 21h1v1H24z M6 22h1v1H6z M13 22h1v1H13z M16 22h3v1H16z M21 22h4v1H21z M7 23h1v1H7z M17 23h3v1H17z M9 24h7v1H9z"/>
+      <path fill="#ffc680" d="M13 4h1v1H13z M24 4h1v1H24z M14 5h1v1H14z M23 5h1v1H23z M15 6h1v1H15z M22 6h1v1H22z M13 7h1v1H13z M15 7h1v1H15z M22 7h1v1H22z M24 7h1v1H24z M9 8h6v1H9z M24 8h2v1H24z M7 9h7v1H7z M25 9h2v1H25z M6 10h4v1H6z M12 10h1v1H12z M26 10h1v1H26z M5 11h4v1H5z M12 11h1v1H12z M26 11h1v1H26z M4 12h4v1H4z M12 12h1v1H12z M26 12h1v1H26z M4 13h3v1H4z M12 13h2v1H12z M25 13h2v1H25z M3 14h4v1H3z M13 14h2v1H13z M24 14h2v1H24z M3 15h3v1H3z M14 15h3v1H14z M22 15h3v1H22z M3 16h3v1H3z M3 17h4v1H3z M3 18h4v1H3z M4 19h4v1H4z M4 20h5v1H4z M5 21h5v1H5z M7 22h6v1H7z M8 23h7v1H8z"/>
+      <path fill="#ffe3a7" d="M16 7h6v1H16z M15 8h9v1H15z M14 9h11v1H14z M13 10h3v1H13z M17 10h5v1H17z M23 10h3v1H23z M13 11h2v1H13z M16 11h1v1H16z M18 11h3v1H18z M22 11h1v1H22z M24 11h2v1H24z M13 12h1v1H13z M16 12h1v1H16z M22 12h1v1H22z M25 12h1v1H25z M15 14h1v1H15z M23 14h1v1H23z M17 15h1v1H17z M21 15h1v1H21z M23 17h2v1H23z M23 18h3v1H23z M23 19h3v1H23z M22 20h3v1H22z M21 21h3v1H21z"/>
+      <path fill="#c97455" d="M10 10h2v1H10z M9 11h2v1H9z M8 12h1v1H8z M10 13h2v1H10z M9 14h2v1H9z M9 15h1v1H9z M16 16h7v1H16z M19 21h2v1H19z M14 22h2v1H14z M19 22h2v1H19z M15 23h2v1H15z M20 23h4v1H20z M16 24h6v1H16z M11 25h8v1H11z"/>
+      <path fill="#fff0c8" d="M17 12h2v1H17z M20 12h2v1H20z M16 13h3v1H16z M20 13h3v1H20z M16 14h2v1H16z M19 14h1v1H19z M21 14h2v1H21z M18 15h3v1H18z"/>
+      <path fill="#ef8991" d="M14 12h2v1H14z M19 12h1v1H19z M23 12h2v1H23z M14 13h2v1H14z M23 13h2v1H23z"/>
+      <path fill="#d77881" d="M13 5h1v1H13z M24 5h1v1H24z M13 6h2v1H13z M23 6h2v1H23z M14 7h1v1H14z M23 7h1v1H23z"/>
+      <path fill="#263237" d="M16 10h1v1H16z M22 10h1v1H22z M15 11h1v1H15z M17 11h1v1H17z M21 11h1v1H21z M23 11h1v1H23z M19 13h1v1H19z M18 14h1v1H18z M20 14h1v1H20z"/>
+    </g>
+  </g>
+</svg>
