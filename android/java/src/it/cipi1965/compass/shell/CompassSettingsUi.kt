@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.SwitchRow
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
@@ -412,23 +413,7 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         Column(Modifier.fillMaxSize()) {
-            // Material's top app bar: back, and the title.
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f)
-                }
-                Text(
-                    stringResource(R.string.compass_settings),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
+            CompassPageHeader(stringResource(R.string.compass_settings), onBack = { listener.onDismiss() })
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
@@ -499,13 +484,14 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         open(CompassSettingsUi.Row.DEFAULT_BROWSER)
                     }
                     SwitchRow(
-                        stringResource(R.string.compass_settings_little_window),
-                        stringResource(R.string.compass_settings_little_window_summary),
+                        title = stringResource(R.string.compass_settings_little_window),
+                        subtitle = stringResource(R.string.compass_settings_little_window_summary),
                         checked = state.littleWindow,
                         enabled = true,
-                    ) {
-                        listener.onSetLittleWindow(it)
-                    }
+                        onCheckedChange = {
+                            listener.onSetLittleWindow(it)
+                        },
+                    )
                     SettingsRow(
                         stringResource(R.string.compass_settings_sites_in_spaces),
                         R.drawable.compass_sym_link,
@@ -549,13 +535,14 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         choosingOnLaunch = true
                     }
                     SwitchRow(
-                        stringResource(R.string.compass_settings_sidebar_button),
-                        stringResource(R.string.compass_settings_sidebar_button_summary),
+                        title = stringResource(R.string.compass_settings_sidebar_button),
+                        subtitle = stringResource(R.string.compass_settings_sidebar_button_summary),
                         checked = state.sidebarButton,
                         enabled = true,
-                    ) {
-                        listener.onSetSidebarButton(it)
-                    }
+                        onCheckedChange = {
+                            listener.onSetSidebarButton(it)
+                        },
+                    )
                     SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete) {
                         open(CompassSettingsUi.Row.CLEAR_DATA)
                     }
@@ -716,13 +703,14 @@ private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSetting
             )
             for ((which, title, subtitle) in switches) {
                 SwitchRow(
-                    title,
-                    subtitle,
+                    title = title,
+                    subtitle = subtitle,
                     checked = which in state.privacyOn,
                     enabled = which !in state.privacyManaged,
-                ) {
-                    listener.onSetPrivacySwitch(which, it)
-                }
+                    onCheckedChange = {
+                        listener.onSetPrivacySwitch(which, it)
+                    },
+                )
             }
         }
         CardSection(stringResource(R.string.compass_more)) {
@@ -755,13 +743,14 @@ private fun AdBlockerPage(state: CompassSettingsUi.State, listener: CompassSetti
     SubPage(stringResource(R.string.compass_settings_ad_blocker), listener) {
         CardSection("") {
             SwitchRow(
-                stringResource(R.string.compass_settings_block_ads),
-                stringResource(R.string.compass_settings_block_ads_summary),
+                title = stringResource(R.string.compass_settings_block_ads),
+                subtitle = stringResource(R.string.compass_settings_block_ads_summary),
                 checked = state.adBlock,
                 enabled = true,
-            ) {
-                listener.onSetAdBlock(it)
-            }
+                onCheckedChange = {
+                    listener.onSetAdBlock(it)
+                },
+            )
         }
         CardSection(stringResource(R.string.compass_settings_filter_lists)) {
             for (list in state.filterLists) {
@@ -874,13 +863,14 @@ private fun SiteSettingsPage(state: CompassSettingsUi.State, listener: CompassSe
         CardSection(stringResource(R.string.compass_settings_by_default)) {
             for (permission in state.sitePermissions) {
                 SwitchRow(
-                    permission.title,
-                    if (permission.on) permission.onLabel else stringResource(R.string.compass_settings_permission_blocked),
+                    title = permission.title,
+                    subtitle = if (permission.on) permission.onLabel else stringResource(R.string.compass_settings_permission_blocked),
                     checked = permission.on,
                     enabled = !permission.managed,
-                ) {
-                    listener.onSetSitePermission(permission.type, it)
-                }
+                    onCheckedChange = {
+                        listener.onSetSitePermission(permission.type, it)
+                    },
+                )
                 // "When You Leave Compass" (state.pipOnLeaving) comes with leaving the app, which
                 // Android doesn't let start yet (docs/design/android.md, "Auto picture-in-picture").
             }
@@ -1062,18 +1052,7 @@ private fun SubPage(
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onBack() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f)
-                }
-                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
-            }
+            CompassPageHeader(title, onBack = { listener.onBack() })
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
                 content = content,
@@ -1129,30 +1108,6 @@ private fun RadioRow(title: String, subtitle: String, selected: Boolean, enabled
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = checked, enabled = enabled, onCheckedChange = onChange)
     }
 }
 

@@ -105,6 +105,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.SwitchRow
 
 /**
  * The Claude chat: a Material sheet over the page, about the page (docs/design/claude.md;
@@ -498,16 +499,6 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun rowColors() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
-@Composable
-private fun SwitchRow(title: String, about: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    ListItem(
-        supportingContent = about?.let { { Text(it) } },
-        trailingContent = { Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) },
-        colors = rowColors(),
-        modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
-    ) { Text(title) }
-}
-
 // Claude in the sidebar's features, as the desktop's Claude settings list them
 // (claude_page.ts, SIDEBAR_FEATURES): key, title, what it does.
 private val SIDEBAR_FEATURES =
@@ -554,9 +545,15 @@ private fun ColumnScope.SidebarFeaturesPage(state: ClaudeChatState, listener: Cl
             val feature = state.features.firstOrNull { it.key == key }
             Group {
                 val model = feature?.model ?: ""
-                SwitchRow(stringResource(title), stringResource(about), state.setUp && feature?.on == true, state.setUp) {
-                    listener.onSetFeature(key, it)
-                }
+                SwitchRow(
+                    title = stringResource(title),
+                    subtitle = stringResource(about),
+                    checked = state.setUp && feature?.on == true,
+                    enabled = state.setUp,
+                    onCheckedChange = {
+                        listener.onSetFeature(key, it)
+                    },
+                )
                 // A compatible server's features can ask the chat's model (empty).
                 val choices =
                     modelChoices(
@@ -610,10 +607,21 @@ private fun ColumnScope.MemoryPage(state: ClaudeChatState, listener: ClaudeChatU
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Group {
-                SwitchRow(stringResource(R.string.compass_claude_use_memory), stringResource(R.string.compass_claude_use_memory_about), state.memoryEnabled) {
-                    listener.onMemoryEnabled(it)
-                }
-                SwitchRow(stringResource(R.string.compass_claude_save_memories), null, state.memorySave, state.memoryEnabled) { listener.onMemorySave(it) }
+                SwitchRow(
+                    title = stringResource(R.string.compass_claude_use_memory),
+                    subtitle = stringResource(R.string.compass_claude_use_memory_about),
+                    checked = state.memoryEnabled,
+                    onCheckedChange = {
+                        listener.onMemoryEnabled(it)
+                    },
+                )
+                SwitchRow(
+                    title = stringResource(R.string.compass_claude_save_memories),
+                    subtitle = null,
+                    checked = state.memorySave,
+                    enabled = state.memoryEnabled,
+                    onCheckedChange = { listener.onMemorySave(it) },
+                )
             }
         }
         item { SectionTitle(stringResource(R.string.compass_claude_what_claude_remembers)) }
@@ -1005,12 +1013,13 @@ private fun ColumnScope.SettingsPage(state: ClaudeChatState, listener: ClaudeCha
         item {
             Group {
                 SwitchRow(
-                    stringResource(R.string.compass_claude_devtools),
-                    stringResource(R.string.compass_claude_devtools_about),
-                    state.devtools,
-                ) {
-                    listener.onDevTools(it)
-                }
+                    title = stringResource(R.string.compass_claude_devtools),
+                    subtitle = stringResource(R.string.compass_claude_devtools_about),
+                    checked = state.devtools,
+                    onCheckedChange = {
+                        listener.onDevTools(it)
+                    },
+                )
                 if (anthropic) TokenRisksRow(state, listener)
             }
         }
@@ -1024,12 +1033,13 @@ private fun ColumnScope.SettingsPage(state: ClaudeChatState, listener: ClaudeCha
 @Composable
 private fun TokenRisksRow(state: ClaudeChatState, listener: ClaudeChatUi.Listener) {
     SwitchRow(
-        stringResource(R.string.compass_claude_token_risks),
-        stringResource(R.string.compass_claude_token_risks_about),
-        state.acceptTokenRisks,
-    ) {
-        listener.onAcceptTokenRisks(it)
-    }
+        title = stringResource(R.string.compass_claude_token_risks),
+        subtitle = stringResource(R.string.compass_claude_token_risks_about),
+        checked = state.acceptTokenRisks,
+        onCheckedChange = {
+            listener.onAcceptTokenRisks(it)
+        },
+    )
 }
 
 /**
@@ -1043,12 +1053,13 @@ private fun ColumnScope.BoostsPage(state: ClaudeChatState, listener: ClaudeChatU
         item {
             Group {
                 SwitchRow(
-                    stringResource(R.string.compass_claude_boosts_allow),
-                    stringResource(R.string.compass_claude_boosts_allow_about),
-                    state.boostsOn,
-                ) {
-                    listener.onBoostsAllowed(it)
-                }
+                    title = stringResource(R.string.compass_claude_boosts_allow),
+                    subtitle = stringResource(R.string.compass_claude_boosts_allow_about),
+                    checked = state.boostsOn,
+                    onCheckedChange = {
+                        listener.onBoostsAllowed(it)
+                    },
+                )
             }
         }
         item { SectionTitle(stringResource(R.string.compass_claude_your_boosts)) }

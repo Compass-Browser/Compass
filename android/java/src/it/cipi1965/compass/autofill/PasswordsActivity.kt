@@ -66,10 +66,12 @@ import it.cipi1965.compass.R
 import it.cipi1965.compass.profiles.ProfilesBridge
 import it.cipi1965.compass.shell.Card
 import it.cipi1965.compass.shell.CardSection
+import it.cipi1965.compass.shell.CompassPageHeader
 import it.cipi1965.compass.shell.CompassSheet
 import it.cipi1965.compass.shell.CompassTheme
 import it.cipi1965.compass.shell.SiteIcon
 import it.cipi1965.compass.shell.Sym
+import it.cipi1965.compass.ui.SwitchRow
 import org.chromium.chrome.browser.init.ChromeBrowserInitializer
 import org.chromium.chrome.browser.profiles.Profile
 import org.chromium.chrome.browser.profiles.ProfileManager
@@ -228,22 +230,7 @@ class PasswordsActivity : ComponentActivity() {
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).windowInsetsPadding(WindowInsets.safeDrawing)
         ) {
             Column(Modifier.fillMaxSize()) {
-                Row(
-                    Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).clickable { finish() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Sym(R.drawable.compass_sym_arrow_back, 20f)
-                    }
-                    Text(
-                        stringResource(R.string.compass_settings_passwords),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
+                CompassPageHeader(stringResource(R.string.compass_settings_passwords), onBack = { finish() })
                 if (error.isNotEmpty()) {
                     Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
                 } else {
@@ -261,21 +248,23 @@ class PasswordsActivity : ComponentActivity() {
             item {
                 Card {
                     SwitchRow(
-                        stringResource(R.string.compass_pwm_offer_to_save),
-                        stringResource(R.string.compass_pwm_offer_to_save_summary),
-                        offerToSave,
-                    ) {
-                        offerToSave = it
-                        bridge?.setOfferToSave(it)
-                    }
+                        title = stringResource(R.string.compass_pwm_offer_to_save),
+                        subtitle = stringResource(R.string.compass_pwm_offer_to_save_summary),
+                        checked = offerToSave,
+                        onCheckedChange = {
+                            offerToSave = it
+                            bridge?.setOfferToSave(it)
+                        },
+                    )
                     SwitchRow(
-                        stringResource(R.string.compass_pwm_auto_sign_in),
-                        stringResource(R.string.compass_pwm_auto_sign_in_summary),
-                        autoSignIn,
-                    ) {
-                        autoSignIn = it
-                        bridge?.setAutoSignIn(it)
-                    }
+                        title = stringResource(R.string.compass_pwm_auto_sign_in),
+                        subtitle = stringResource(R.string.compass_pwm_auto_sign_in_summary),
+                        checked = autoSignIn,
+                        onCheckedChange = {
+                            autoSignIn = it
+                            bridge?.setAutoSignIn(it)
+                        },
+                    )
                 }
             }
             if (all != null && all.isNotEmpty()) {
@@ -328,24 +317,6 @@ class PasswordsActivity : ComponentActivity() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(16.dp),
         )
-    }
-
-    @Composable
-    private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-        Row(
-            Modifier.fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .clickable { onChange(!checked) }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Switch(checked = checked, onCheckedChange = onChange)
-        }
     }
 
     @Composable

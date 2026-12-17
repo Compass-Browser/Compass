@@ -117,6 +117,10 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/CompassSettings.java",
     "java/src/it/cipi1965/compass/shell/CompassSettingsUi.kt",
     "java/src/it/cipi1965/compass/shell/CompassStyle.kt",
+
+    # Compass UI's Compose kit (third_party/compass_ui/android).
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/PageHeader.kt",
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/SwitchRow.kt",
     "java/src/it/cipi1965/compass/shell/DefaultBrowser.java",
     "java/src/it/cipi1965/compass/shell/DevicesWidget.java",
     "java/src/it/cipi1965/compass/shell/DownloadsScreen.java",

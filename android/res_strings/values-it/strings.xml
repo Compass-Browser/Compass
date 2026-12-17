@@ -7,6 +7,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <!-- Common -->
   <string name="compass_cancel">Annulla</string>
+  <!-- A page bar's back button, as TalkBack says it. -->
+  <string name="compass_back">Indietro</string>
   <string name="compass_done">Fine</string>
   <string name="compass_ok">OK</string>
   <string name="compass_delete">Elimina</string>

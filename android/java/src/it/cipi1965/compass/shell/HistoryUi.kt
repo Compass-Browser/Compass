@@ -199,21 +199,7 @@ private fun History(context: Context, state: HistoryUi.State, listener: HistoryU
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f)
-                }
-                Text(
-                    stringResource(R.string.compass_menu_history),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 4.dp).weight(1f),
-                )
+            CompassPageHeader(stringResource(R.string.compass_menu_history), onBack = { listener.onDismiss() }) {
                 TextButton(onClick = { listener.onClearData() }) { Text(stringResource(R.string.compass_history_clear)) }
             }
             // What's typed goes to the listener, which searches.

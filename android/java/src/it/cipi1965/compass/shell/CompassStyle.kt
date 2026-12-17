@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -59,12 +60,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.PageHeader
 
 /**
  * Compass's look on Android (docs/design/android.md, "Look"): the iOS app's layout, in Material
@@ -215,6 +218,18 @@ fun Modifier.spaceTint(theme: SpaceTheme?, background: (ColorScheme) -> Color): 
 @Composable
 fun Modifier.floatingGlass(shape: Shape): Modifier =
     this.shadow(3.dp, shape).clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
+
+/** A full-screen page's bar (Compass UI's PageHeader), with Compass's back arrow and its label. */
+@Composable
+fun CompassPageHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+    PageHeader(
+        title = title,
+        onBack = onBack,
+        backIcon = painterResource(R.drawable.compass_sym_arrow_back),
+        backLabel = stringResource(R.string.compass_back),
+        actions = actions,
+    )
+}
 
 /** A Material Symbol (res_symbols) as SF Symbols are drawn: |pt| is the iOS point size. */
 @Composable

@@ -1073,6 +1073,11 @@ It costs:
   `SiteIcon`). `CompassTheme` provides `onSurface` as the content color:
   the shell draws its own backgrounds rather than sitting in a `Surface`,
   where text without a color of its own would be black.
+  Components shared across Compass's apps come from Compass UI's Compose
+  kit (`third_party/compass_ui/android`, compiled into `:java` from its
+  sources): `SwitchRow` for every on/off setting, and `PageHeader` for
+  full-screen pages' bars (`CompassPageHeader` passes Compass's back arrow
+  and its spoken label, `compass_back`).
   - **Space themes** (spaces.md, "Gradients", "Intensity and grain",
     "Theme editor"; the iOS app's `SpaceTheme`, ported in `SpaceTheme.kt`):
     the snapshot carries each space's `colors` (the color, then the
