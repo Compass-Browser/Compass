@@ -222,7 +222,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AppIconPicker) {
       document.querySelector('[data-path="design/app-icon"]').click();
     })())"));
   const std::string selected =
-      "document.querySelector('compass-app-icon-pane [aria-pressed=true] "
+      "document.querySelector('compass-app-icon-pane [aria-checked=true] "
       ".row-label')?.textContent.trim()";
   ASSERT_EQ(WaitFor(selected), "Default");
   auto click = [&](int index) {

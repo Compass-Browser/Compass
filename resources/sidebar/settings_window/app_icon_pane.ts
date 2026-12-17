@@ -9,10 +9,27 @@ import type {AppIconChoice} from '../sidebar.mojom-webui.js';
 
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 
+// The bundled icons' names (assets/mac/dock-icons/), by their files' names.
+const ICON_NAMES: Record<string, string> = {
+  'aquarium': 'settingsWindowAppIconAquarium',
+  'brackets': 'settingsWindowAppIconBrackets',
+  'candy': 'settingsWindowAppIconCandy',
+  'colorful': 'settingsWindowAppIconColorful',
+  'fluted-glass': 'settingsWindowAppIconFlutedGlass',
+  'neon': 'settingsWindowAppIconNeon',
+  'pixel-cat': 'settingsWindowAppIconPixelCat',
+  'schoolbook': 'settingsWindowAppIconSchoolbook',
+};
+
 function iconLabel(id: string): string {
   if (!id) {
     return i18n('settingsWindowAppIconDefault');
   }
+  const name = ICON_NAMES[id];
+  if (name) {
+    return i18n(name);
+  }
+  // An icon without a string of its own: its file's name, in words.
   return id.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
 }
@@ -97,9 +114,11 @@ class CompassAppIconPane extends CrLitElement {
       </p>`;
     }
     return html`
-      <div class="group" role="group" aria-label="${i18n('settingsWindowAppIcon')}">
+      <div class="group" role="radiogroup"
+          aria-label="${i18n('settingsWindowAppIcon')}">
         ${this.choices_.map(choice => html`
-          <button class="row" aria-pressed="${this.selected_ === choice.id}"
+          <button class="row" role="radio"
+              aria-checked="${this.selected_ === choice.id}"
               ?disabled="${this.busy_}" @click="${() => this.select_(choice.id)}">
             <img class="app-icon" alt="" src="${choice.previewUrl}">
             <span class="row-text">
