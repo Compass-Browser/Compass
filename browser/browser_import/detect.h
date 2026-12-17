@@ -32,7 +32,8 @@ std::vector<BrowserRoot> CandidateRoots();
 void SetRootsForTesting(std::optional<std::vector<BrowserRoot>> roots);
 
 // The profiles of the browsers found, browser by browser in the page's
-// order, each browser's in its own order. Blocking.
+// order, each browser's in its own order; a browser whose files can't be
+// read is one blocked profile (SourceProfile::blocked). Blocking.
 std::vector<SourceProfile> DetectProfiles();
 
 // The major Chromium version that last opened the Chromium-based browser's
@@ -50,6 +51,9 @@ bool IsRunning(const SourceProfile& profile);
 #if BUILDFLAG(IS_MAC)
 // Whether an app with |bundle_id| is running.
 bool IsMacAppRunning(std::string_view bundle_id);
+
+// Opens System Settings at Privacy & Security, Full Disk Access.
+void OpenFullDiskAccessSettings();
 #endif
 
 }  // namespace compass::browser_import

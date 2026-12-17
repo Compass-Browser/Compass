@@ -97,6 +97,11 @@ struct SourceProfile {
   bool several = false;
   // Stable, for the page and for IDs: "<browser key>:<folder name>".
   std::string id;
+  // The browser is here but its files can't be read: on macOS, its data is
+  // protected and Compass lacks Full Disk Access. Then it stands for the
+  // whole browser (path and root are its folder, id "<browser key>:*"), so
+  // the page can say why there's nothing to import from it.
+  bool blocked = false;
 };
 
 // What follows "<browser key>:" in |profile|'s ID: its folder, or for Crest

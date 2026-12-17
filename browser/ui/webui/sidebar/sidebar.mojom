@@ -796,6 +796,10 @@ struct BrowserImportProfile {
   // Its browser's own app icon, read from the installed app, as a PNG
   // data: URL; empty if there's none (the page shows a letter).
   string icon_data_url;
+  // Its browser is here but its files can't be read (on macOS, Compass
+  // lacks Full Disk Access): the entry stands for the whole browser, with
+  // only |id|, |browser| and the icon.
+  bool blocked;
 };
 
 // What to bring from one profile.
@@ -865,6 +869,9 @@ interface ArcImportHandler {
   // after another, and answers with what each did.
   ImportBrowsers(array<BrowserImportChoice> choices)
       => (array<BrowserImportSummary> summaries);
+  // macOS: opens System Settings at Full Disk Access, which a blocked
+  // browser needs.
+  OpenFullDiskAccess();
 };
 
 // One shortcut on chrome://compass-settings (docs/design/shortcuts.md

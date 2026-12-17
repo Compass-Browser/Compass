@@ -27,6 +27,8 @@ struct ProfileOverview {
   ProfileOverview& operator=(const ProfileOverview&);
   ~ProfileOverview();
 
+  // Its source.blocked: its browser's files can't be read, and the rest is
+  // empty but for the icon.
   SourceProfile source;
   // The spaces it would bring, in order.
   std::vector<std::u16string> spaces;

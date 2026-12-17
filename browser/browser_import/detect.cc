@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/base_paths.h"
+#include "base/files/file.h"
 #include "base/files/file_util.h"
 #include "base/json/json_reader.h"
 #include "base/no_destructor.h"
@@ -53,12 +54,36 @@ std::optional<base::DictValue> ReadJsonDict(const base::FilePath& path) {
   return std::move(*value).TakeDict();
 }
 
+// Whether opening |path| is refused (rather than it missing): on macOS,
+// another app's protected data without Full Disk Access.
+bool AccessDenied(const base::FilePath& path) {
+  base::File file(path, base::File::FLAG_OPEN | base::File::FLAG_READ);
+  return !file.IsValid() &&
+         file.error_details() == base::File::FILE_ERROR_ACCESS_DENIED;
+}
+
+// |browser|, found at |root| but unreadable (SourceProfile::blocked).
+void AddBlocked(Browser browser,
+                const base::FilePath& root,
+                std::vector<SourceProfile>& out) {
+  SourceProfile profile;
+  profile.browser = browser;
+  profile.path = root;
+  profile.root = root;
+  profile.blocked = true;
+  profile.id = base::StrCat({BrowserKey(browser), ":*"});
+  out.push_back(std::move(profile));
+}
+
 void AddChromiumProfiles(Browser browser,
                          const base::FilePath& root,
                          std::vector<SourceProfile>& out) {
-  std::optional<base::DictValue> local_state =
-      ReadJsonDict(root.AppendASCII("Local State"));
+  const base::FilePath local_state_path = root.AppendASCII("Local State");
+  std::optional<base::DictValue> local_state = ReadJsonDict(local_state_path);
   if (!local_state) {
+    if (AccessDenied(local_state_path)) {
+      AddBlocked(browser, root, out);
+    }
     return;
   }
   std::vector<SourceProfile> found;
@@ -85,7 +110,11 @@ void AddFirefoxProfiles(Browser browser,
                         const base::FilePath& root,
                         std::vector<SourceProfile>& out) {
   std::string ini;
-  if (!base::ReadFileToString(root.AppendASCII("profiles.ini"), &ini)) {
+  const base::FilePath ini_path = root.AppendASCII("profiles.ini");
+  if (!base::ReadFileToString(ini_path, &ini)) {
+    if (AccessDenied(ini_path)) {
+      AddBlocked(browser, root, out);
+    }
     return;
   }
   std::vector<SourceProfile> found;

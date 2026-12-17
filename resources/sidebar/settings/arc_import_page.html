@@ -34,7 +34,8 @@
     width: 52px;
   }
 
-  .compass-page #browsersRunning {
+  .compass-page #browsersRunning,
+  .compass-page #browsersBlocked {
     align-items: center;
     display: flex;
     gap: 12px;
@@ -176,6 +177,10 @@
     <div id="browsersRunning" class="group-footer" hidden>
       <span>$i18n{arcImportPageBrowsersOpen}</span>
       <button id="browsersRefresh" class="pill small">$i18n{arcImportPageCheckAgain}</button>
+    </div>
+    <div id="browsersBlocked" class="group-footer" hidden>
+      <span>$i18n{arcImportPageBrowsersBlockedMac}</span>
+      <button id="openFullDiskAccess" class="pill small">$i18n{arcImportPageOpenFullDiskAccess}</button>
     </div>
   </section>
   <section id="arcGroup" class="row-group" hidden>

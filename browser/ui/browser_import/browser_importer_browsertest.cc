@@ -479,5 +479,51 @@ IN_PROC_BROWSER_TEST_F(BrowserImporterBrowserTest, ImportPageShowsAnIcon) {
                       "})()"));
 }
 
+#if BUILDFLAG(IS_POSIX)
+// A browser whose files Compass may not read (on macOS, protected without
+// Full Disk Access) shows up, says why, and can't be opened.
+IN_PROC_BROWSER_TEST_F(BrowserImporterBrowserTest, ImportPageShowsABlockedBrowser) {
+  {
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    const base::FilePath local_state = user_data_.AppendASCII("Local State");
+    ASSERT_TRUE(base::SetPosixFilePermissions(local_state, 0));
+    if (base::PathIsReadable(local_state)) {
+      GTEST_SKIP() << "Running as root: every file is readable.";
+    }
+  }
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("chrome://compass-import/")));
+  content::WebContents* page =
+      browser()->GetTabStripModel()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(page));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(page,
+                           "document.querySelectorAll('#browsers .browser')"
+                           ".length")
+               .ExtractInt() == 1;
+  }));
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('#browsers .row-label')"
+                            ".textContent"),
+            "Chrome");
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('#browsers .warning')"
+                            ".textContent"),
+#if BUILDFLAG(IS_MAC)
+            "macOS doesn't let Compass read Chrome's data.");
+#else
+            "Compass can't read Chrome's files.");
+#endif
+  EXPECT_EQ(0, content::EvalJs(page,
+                               "document.querySelectorAll("
+                               "    '#browsers button.browser').length"));
+  EXPECT_EQ(BUILDFLAG(IS_MAC),
+            !content::EvalJs(page,
+                             "document.getElementById('browsersBlocked')"
+                             ".hidden")
+                 .ExtractBool());
+}
+#endif  // BUILDFLAG(IS_POSIX)
+
 }  // namespace
 }  // namespace compass::browser_import

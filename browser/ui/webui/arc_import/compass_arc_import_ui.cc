@@ -17,11 +17,13 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "build/build_config.h"
 #include "chrome/browser/ui/webui/theme_source.h"
 #include "compass/browser/ui/webui/localized_strings/localized_strings.h"
 #include "components/tabs/public/tab_interface.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/browser_import/detect.h"
 #include "compass/browser/ui/arc_import/arc_importer.h"
 #include "compass/browser/ui/browser_import/app_icon.h"
 #include "compass/browser/ui/browser_import/browser_importer.h"
@@ -281,6 +283,7 @@ void ArcImportPageHandler::OnBrowsers(
     entry->imported_as_profile = base::UTF16ToUTF8(profile.imported_as_profile);
     entry->newer_version = profile.newer_version;
     entry->icon_data_url = profile.icon;
+    entry->blocked = profile.source.blocked;
     entries.push_back(std::move(entry));
   }
   std::move(callback).Run(std::move(entries));
@@ -298,6 +301,12 @@ void ArcImportPageHandler::ImportBrowsers(
       Profile::FromWebUI(web_ui_), std::move(chosen),
       base::BindOnce(&ArcImportPageHandler::OnBrowsersImported,
                      weak_factory_.GetWeakPtr(), std::move(callback)));
+}
+
+void ArcImportPageHandler::OpenFullDiskAccess() {
+#if BUILDFLAG(IS_MAC)
+  browser_import::OpenFullDiskAccessSettings();
+#endif
 }
 
 void ArcImportPageHandler::OnBrowsersImported(
