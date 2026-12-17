@@ -196,6 +196,54 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ToolbarSwitchesPanes) {
             "AI");
 }
 
+#if BUILDFLAG(IS_MAC)
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AppIconPicker) {
+  chrome::ShowSettingsSubPage(browser(), "design/sidebar");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  ASSERT_TRUE(
+      WaitFor("!!document.querySelector('[data-path=\"design/app-icon\"]')")
+          .ExtractBool());
+  // Exercise the real rejection path, then use a fake for valid choices
+  // so the test never changes the icon of the running browser.
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
+    (async () => {
+      const {SettingsWindowBrowserProxy} =
+          await import('/settings_window/browser_proxy.js');
+      const {handler} = SettingsWindowBrowserProxy.getInstance();
+      if ((await handler.setAppIcon('../app')).ok) {
+        throw new Error('Accepted an unbundled icon');
+      }
+      handler.getAppIcons = async () => ({
+        choices: ['', 'pixel-cat', 'neon'].map(id => ({id, previewUrl: ''})),
+        selected: '',
+      });
+      handler.setAppIcon = async id => ({ok: id !== 'neon'});
+      document.querySelector('[data-path="design/app-icon"]').click();
+    })())"));
+  const std::string selected =
+      "document.querySelector('compass-app-icon-pane [aria-pressed=true] "
+      ".row-label')?.textContent.trim()";
+  ASSERT_EQ(WaitFor(selected), "Default");
+  auto click = [&](int index) {
+    return content::ExecJs(
+        window()->web_contents(),
+        content::JsReplace("document.querySelectorAll('compass-app-icon-pane "
+                           "button')[$1].click()",
+                           index));
+  };
+  ASSERT_TRUE(click(1));
+  EXPECT_EQ(WaitFor(selected + " === 'Pixel Cat'"), true);
+  ASSERT_TRUE(click(2));
+  EXPECT_EQ(WaitFor("!!document.querySelector('compass-app-icon-pane "
+                    "[role=alert]')"),
+            true);
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), selected), "Pixel Cat");
+  ASSERT_TRUE(click(0));
+  EXPECT_EQ(WaitFor(selected + " === 'Default'"), true);
+}
+#endif
+
 // Search finds rows and sections across panes.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SearchFindsRows) {
   chrome::ShowSettings(browser());

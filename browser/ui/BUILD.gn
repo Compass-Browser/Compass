@@ -687,6 +687,10 @@ source_set("unit_tests") {
     "webui/sidebar/sidebar_page_handler_unittest.cc",
     "webui/sync/compass_sync_page_handler_unittest.cc",
   ]
+  if (is_mac) {
+    sources += [ "cocoa/app_icon_mac_unittest.mm" ]
+    data = [ "//compass/assets/mac/dock-icons/pixel-cat.icns" ]
+  }
   deps = [
     ":ui",
     "//base",
