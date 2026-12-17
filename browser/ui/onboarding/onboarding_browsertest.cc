@@ -158,6 +158,12 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
   content::WebContents* contents = Dialog();
   ASSERT_TRUE(content::WaitForLoadStop(contents));
 
+  // compassbrowser.org's look from Compass UI's web kit: the palette and
+  // fonts of /compass_ui/site.css.
+  EXPECT_EQ(true, content::EvalJs(contents,
+                                  "getComputedStyle(document.body).fontFamily"
+                                  ".includes('Geist')"));
+
   // The space: a name, the palette's blue (the second swatch) and the work
   // symbol.
   ASSERT_EQ(true, ContinueTo(contents, "#space-name"));
@@ -187,6 +193,12 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
 
   // The AI step opens the settings window's AI pane (its "claude" sub-page).
   ASSERT_EQ(true, ContinueTo(contents, "#ai"));
+  // Its button, site_pill.css.js's.
+  EXPECT_EQ("999px 13px",
+            content::EvalJs(contents, std::string(kDeepQuery) +
+                                          "(s => s.borderRadius + ' ' + "
+                                          "s.fontSize)(getComputedStyle("
+                                          "deepQuery('#ai')))"));
   ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) +
                                             "deepQuery('#ai').click();"));
   ASSERT_TRUE(base::test::RunUntil([&] {

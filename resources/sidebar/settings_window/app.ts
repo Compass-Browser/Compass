@@ -21,6 +21,8 @@ import './spaces_pane.js';
 
 import {ColorChangeUpdater} from '//resources/cr_components/color_change_listener/colors_css_updater.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
+import {adoptInDocument} from '/compass_ui/adopt.js';
+import {getCss as getSwitchCss} from '/compass_ui/switch.css.js';
 
 import {i18n} from '../i18n.js';
 import type {SpaceColor} from '../sidebar.mojom-webui.js';
@@ -201,6 +203,8 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    // The panes' on/off rows are `input.switch`: Compass UI's switch.
+    adoptInDocument(getSwitchCss());
     document.documentElement.classList.toggle('mac', this.isMac);
     const router = this.proxy_.callbackRouter;
     router.showPath.addListener((path: string) => this.showPath_(path));

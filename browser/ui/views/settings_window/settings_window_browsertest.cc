@@ -289,6 +289,14 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneWritesPrefs) {
   ASSERT_TRUE(WaitFor(prompt + " && " + prompt + ".checked").ExtractBool());
   prefs->SetBoolean(::prefs::kPromptForDownload, false);
   EXPECT_EQ(WaitFor(prompt + ".checked === false"), true);
+
+  // Drawn as Compass UI's switch (/compass_ui/switch.css.js, adopted by
+  // the window): a 34 × 20 track and a 16-pixel knob.
+  EXPECT_EQ("34px 20px 16px",
+            content::EvalJs(window()->web_contents(),
+                            "(s => s.width + ' ' + s.height)(getComputedStyle(" +
+                                prompt + ")) + ' ' + getComputedStyle(" +
+                                prompt + ", '::before').width"));
 }
 
 // General: the search engine menu lists the engines and sets the default.

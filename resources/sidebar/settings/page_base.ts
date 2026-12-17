@@ -4,6 +4,9 @@
 
 import '../settings_window/icon.js';
 
+import {adoptInDocument} from '/compass_ui/adopt.js';
+import {getCss as getSwitchCss} from '/compass_ui/switch.css.js';
+
 // Compass's settings sections, each an element shown in the settings window
 // (docs/design/settings-window.md, which re-skins them), and alone on its own
 // page (chrome://compass-sync, chrome://compass-settings/shortcuts.html,
@@ -20,6 +23,11 @@ const BASE_STYLE = `
   color: var(--cr-primary-text-color, var(--color-sys-on-surface, #1f1f1f));
   display: block;
   margin-bottom: 24px;
+  /* Switches (Compass UI's switch.css) in chrome://settings' colors. */
+  --switch-off: var(--color-sys-outline,
+      var(--cr-fallback-color-outline, #747775));
+  --switch-on: var(--color-sys-primary,
+      var(--cr-fallback-color-primary, #0b57d0));
 }
 
 .compass-page > .compass-title {
@@ -57,6 +65,8 @@ export abstract class CompassSettingsPage extends HTMLElement {
     if (this.content_) {
       return;
     }
+    // On/off settings are `input.switch`: Compass UI's switch.
+    adoptInDocument(getSwitchCss());
     const style = document.createElement('style');
     style.textContent = BASE_STYLE;
     this.content_ = document.createElement('div');

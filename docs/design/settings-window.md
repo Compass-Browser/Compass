@@ -545,7 +545,12 @@ look read as a plain copy of System Settings).
 - **Groups:** captioned inset lists with hairline separators inset from the
   start. A row has a label and secondary text, and a trailing glyph: ↗ for a
   row that opens a tab, › (nudging on hover) for a view in the pane.
-- **Controls:** 34 × 20 switches in the accent; popup buttons with the
+- **Controls:** 34 × 20 switches in the accent (Compass UI's
+  `switch.css`, `third_party/compass_ui/web`, which `app.ts` and the
+  sections' `page_base.ts` adopt into the document; the window sets
+  `--switch-off` and `--switch-on`, the sections' standalone pages give
+  them chrome://settings' colors, and the space editor's sync switch is the
+  same one); popup buttons with the
   system's up and down chevrons; raised pill buttons (the main action in the
   accent).
 - **Compass's sections, re-skinned** (window.css, under `#sections`, so its

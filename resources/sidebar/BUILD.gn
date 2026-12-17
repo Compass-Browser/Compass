@@ -238,9 +238,17 @@ build_webui("build") {
 
   # Compass UI's web kit (third_party/compass_ui/web), served under
   # /compass_ui/ by its grdp below.
-  ts_path_mappings = [ "/compass_ui/pill.css.js|" + rebase_path(
-                           "$root_gen_dir/compass/third_party/compass_ui/web/tsc/pill.css.d.ts",
-                           target_gen_dir) ]
+  _compass_ui_tsc = "$root_gen_dir/compass/third_party/compass_ui/web/tsc"
+  ts_path_mappings = [
+    "/compass_ui/adopt.js|" +
+        rebase_path("$_compass_ui_tsc/adopt.d.ts", target_gen_dir),
+    "/compass_ui/pill.css.js|" +
+        rebase_path("$_compass_ui_tsc/pill.css.d.ts", target_gen_dir),
+    "/compass_ui/site_pill.css.js|" +
+        rebase_path("$_compass_ui_tsc/site_pill.css.d.ts", target_gen_dir),
+    "/compass_ui/switch.css.js|" +
+        rebase_path("$_compass_ui_tsc/switch.css.d.ts", target_gen_dir),
+  ]
 
   ts_deps = [
     "//compass/third_party/compass_ui/web:build_ts",
