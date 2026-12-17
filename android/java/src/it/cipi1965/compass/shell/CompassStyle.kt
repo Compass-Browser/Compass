@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,14 +30,8 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
@@ -62,12 +55,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.cipi1965.compass.R
 import it.cipi1965.compass.ui.PageHeader
+import it.cipi1965.compass.ui.CardDefaults
+import it.cipi1965.compass.ui.ListIcon
 
 /**
  * Compass's look on Android (docs/design/android.md, "Look"): the iOS app's layout, in Material
@@ -91,7 +85,7 @@ object CompassStyle {
 
     /** Cards and tonal buttons on a sheet. */
     @Composable
-    fun cardFill(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    fun cardFill(): Color = CardDefaults.fill()
 
     /** A color's sidebar tint: desaturated toward its luma (as the desktop's and iOS's). */
     fun tint(color: Color): Color {
@@ -288,79 +282,10 @@ fun SiteTile(url: String) {
     }
 }
 
-/** A list item's leading icon, in Material's style: the glyph alone, in onSurfaceVariant. */
+/** A list item's leading icon (Compass UI's ListIcon), from Compass's symbols. */
 @Composable
 fun MenuIcon(@DrawableRes id: Int, @Suppress("UNUSED_PARAMETER") color: Color = Color.Unspecified) {
-    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-        Sym(id, 20f, MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** A rounded group of rows (Theme.swift, Card). */
-@Composable
-fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CompassStyle.cardFill()),
-        content = content,
-    )
-}
-
-/** A card under its section title, in Material's style (titleSmall, primary). */
-@Composable
-fun CardSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            modifier = Modifier.padding(start = 16.dp),
-        )
-        Card(content = content)
-    }
-}
-
-/** A card's row, as a Material list item: leading icon, headline, supporting text, trailing. */
-@Composable
-fun CardRow(
-    title: String,
-    subtitle: String = "",
-    @Suppress("UNUSED_PARAMETER") first: Boolean = false,
-    @DrawableRes trailing: Int? = null,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth()
-            .heightIn(min = if (subtitle.isEmpty()) 56.dp else 72.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        icon()
-        Column(Modifier.weight(1f)) {
-            // Its own color: outside a Surface (the command bar draws a plain background)
-            // LocalContentColor is black.
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (trailing != null) Sym(trailing, 16f, MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    ListIcon(painterResource(id))
 }
 
 /**

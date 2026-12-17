@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.cipi1965.compass.R
 import it.cipi1965.compass.ui.SwitchRow
+import it.cipi1965.compass.ui.CardSection
+import it.cipi1965.compass.ui.CardRow
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
@@ -418,7 +420,7 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 CardSection(stringResource(R.string.compass_settings_sync)) {
-                    CardRow(stringResource(R.string.compass_settings_sync), state.syncSummary, first = true, onClick = {
+                    CardRow(stringResource(R.string.compass_settings_sync), state.syncSummary, onClick = {
                         open(CompassSettingsUi.Row.SYNC)
                     }) {
                         MenuIcon(R.drawable.compass_sym_sync)
@@ -441,7 +443,6 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                                     profile.current -> stringResource(R.string.compass_settings_profile_this_window, spaces)
                                     else -> spaces
                                 },
-                                first = i == 0,
                                 // Not this window's own: Android can't delete a profile, only unlist it.
                                 onClick = { if (profile.syncUuid.isNotEmpty() && !profile.current) removing = profile },
                             ) {
@@ -479,7 +480,6 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         subtitle =
                             if (state.isDefaultBrowser) stringResource(R.string.compass_settings_default_browser_on)
                             else stringResource(R.string.compass_settings_default_browser_off),
-                        first = true,
                     ) {
                         open(CompassSettingsUi.Row.DEFAULT_BROWSER)
                     }
@@ -530,7 +530,6 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         subtitle = stringResource(
                             if (state.onLaunch == OnLaunch.LAST_TAB) R.string.compass_settings_on_launch_last_tab
                             else R.string.compass_settings_on_launch_sidebar),
-                        first = true,
                     ) {
                         choosingOnLaunch = true
                     }
@@ -551,7 +550,7 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                     }
                 }
                 CardSection(stringResource(R.string.compass_settings_privacy)) {
-                    SettingsRow(stringResource(R.string.compass_settings_site_settings), R.drawable.compass_sym_public, first = true) {
+                    SettingsRow(stringResource(R.string.compass_settings_site_settings), R.drawable.compass_sym_public) {
                         open(CompassSettingsUi.Row.SITE_SETTINGS)
                     }
                     SettingsRow(
@@ -570,7 +569,7 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                     }
                 }
                 CardSection(stringResource(R.string.compass_settings_general)) {
-                    SettingsRow(stringResource(R.string.compass_settings_accessibility), R.drawable.compass_sym_tune, first = true) {
+                    SettingsRow(stringResource(R.string.compass_settings_accessibility), R.drawable.compass_sym_tune) {
                         open(CompassSettingsUi.Row.ACCESSIBILITY)
                     }
                     SettingsRow(stringResource(R.string.compass_settings_languages), R.drawable.compass_sym_language) {
@@ -714,7 +713,7 @@ private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSetting
             }
         }
         CardSection(stringResource(R.string.compass_more)) {
-            SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete, first = true) {
+            SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete) {
                 listener.onRow(CompassSettingsUi.Row.CLEAR_DATA)
             }
             SettingsRow(stringResource(R.string.compass_settings_more_privacy), R.drawable.compass_sym_shield) {
@@ -790,7 +789,7 @@ private fun AdBlockerPage(state: CompassSettingsUi.State, listener: CompassSetti
             }
         }
         CardSection("") {
-            SettingsRow(stringResource(R.string.compass_settings_add_list), R.drawable.compass_sym_add, first = true) { adding = true }
+            SettingsRow(stringResource(R.string.compass_settings_add_list), R.drawable.compass_sym_add) { adding = true }
             SettingsRow(
                 stringResource(
                     if (state.filterListsUpdating) R.string.compass_settings_filter_lists_updating
@@ -880,7 +879,6 @@ private fun SiteSettingsPage(state: CompassSettingsUi.State, listener: CompassSe
                 stringResource(R.string.compass_settings_all_sites),
                 R.drawable.compass_sym_public,
                 subtitle = stringResource(R.string.compass_settings_all_sites_summary),
-                first = true,
             ) {
                 listener.onRow(CompassSettingsUi.Row.ALL_SITES)
             }
@@ -928,7 +926,7 @@ private fun SitesInSpacesPage(state: CompassSettingsUi.State, listener: CompassS
             }
         }
         CardSection("") {
-            SettingsRow(stringResource(R.string.compass_settings_add_site), R.drawable.compass_sym_add, first = true) { editing = "" }
+            SettingsRow(stringResource(R.string.compass_settings_add_site), R.drawable.compass_sym_add) { editing = "" }
         }
     }
     val domain = editing
@@ -1147,10 +1145,9 @@ private fun SettingsRow(
     title: String,
     icon: Int,
     subtitle: String = "",
-    first: Boolean = false,
     onClick: () -> Unit,
 ) {
-    CardRow(title, subtitle, first = first, onClick = onClick) {
+    CardRow(title, subtitle, onClick = onClick) {
         MenuIcon(icon)
     }
 }

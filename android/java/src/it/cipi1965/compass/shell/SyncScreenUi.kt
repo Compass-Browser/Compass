@@ -60,6 +60,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import it.cipi1965.compass.R
 import it.cipi1965.compass.ui.SwitchRow
+import it.cipi1965.compass.ui.CardGroup
 import java.util.Date
 
 /** The sync screen: join a chain, pair devices, see what syncs (docs/design/sync.md). */
@@ -641,7 +642,7 @@ private fun ServerUpdate(state: SyncScreenState, listener: SyncScreenUi.Listener
     val tokenField = rememberTextFieldState()
     val token = tokenField.text.toString().trim()
     val updating = state.serverSetup.isNotEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    CardGroup(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.compass_sync_server_update_ready), fontWeight = FontWeight.SemiBold)
             val resources = LocalContext.current.resources

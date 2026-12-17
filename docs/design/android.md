@@ -1075,8 +1075,9 @@ It costs:
   where text without a color of its own would be black.
   Components shared across Compass's apps come from Compass UI's Compose
   kit (`third_party/compass_ui/android`, compiled into `:java` from its
-  sources): `SwitchRow` for every on/off setting, and `PageHeader` for
-  full-screen pages' bars (`CompassPageHeader` passes Compass's back arrow
+  sources): `SwitchRow` for every on/off setting, the cards (`CardGroup`,
+  `CardSection`, `CardRow`, and `ListIcon` under `MenuIcon`), and
+  `PageHeader` for full-screen pages' bars (`CompassPageHeader` passes Compass's back arrow
   and its spoken label, `compass_back`).
   - **Space themes** (spaces.md, "Gradients", "Intensity and grain",
     "Theme editor"; the iOS app's `SpaceTheme`, ported in `SpaceTheme.kt`):

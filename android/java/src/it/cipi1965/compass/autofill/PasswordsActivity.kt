@@ -64,14 +64,14 @@ import androidx.core.view.WindowCompat
 import it.cipi1965.compass.CompassShellHook
 import it.cipi1965.compass.R
 import it.cipi1965.compass.profiles.ProfilesBridge
-import it.cipi1965.compass.shell.Card
-import it.cipi1965.compass.shell.CardSection
 import it.cipi1965.compass.shell.CompassPageHeader
 import it.cipi1965.compass.shell.CompassSheet
 import it.cipi1965.compass.shell.CompassTheme
 import it.cipi1965.compass.shell.SiteIcon
 import it.cipi1965.compass.shell.Sym
 import it.cipi1965.compass.ui.SwitchRow
+import it.cipi1965.compass.ui.CardGroup
+import it.cipi1965.compass.ui.CardSection
 import org.chromium.chrome.browser.init.ChromeBrowserInitializer
 import org.chromium.chrome.browser.profiles.Profile
 import org.chromium.chrome.browser.profiles.ProfileManager
@@ -246,7 +246,7 @@ class PasswordsActivity : ComponentActivity() {
         val all = logins
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item {
-                Card {
+                CardGroup {
                     SwitchRow(
                         title = stringResource(R.string.compass_pwm_offer_to_save),
                         subtitle = stringResource(R.string.compass_pwm_offer_to_save_summary),
@@ -289,7 +289,7 @@ class PasswordsActivity : ComponentActivity() {
                 }
             }
             item {
-                Card(Modifier.padding(top = 16.dp, bottom = 16.dp)) {
+                CardGroup(Modifier.padding(top = 16.dp, bottom = 16.dp)) {
                     Row(
                         Modifier.fillMaxWidth()
                             .heightIn(min = 56.dp)
@@ -410,7 +410,7 @@ class PasswordsActivity : ComponentActivity() {
 
     @Composable
     private fun Field(label: String, value: String, monospace: Boolean = false, actions: @Composable () -> Unit) {
-        Card {
+        CardGroup {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,

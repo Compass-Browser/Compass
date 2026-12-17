@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.SliderState
 import androidx.compose.ui.res.stringResource
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.CardSection
 import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.cos

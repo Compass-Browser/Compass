@@ -50,6 +50,8 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.CardRow
+import it.cipi1965.compass.ui.CardGroup
 import kotlinx.coroutines.delay
 
 /**
@@ -163,13 +165,12 @@ private fun PageMenuSheet(state: PageMenuState, listener: PageMenuUi.Listener) {
             WideButton(stringResource(R.string.compass_menu_history), R.drawable.compass_sym_history) { listener.onHistory() }
         }
         ExtensionsRow(state, listener)
-        Card {
+        CardGroup {
             // Easels (docs/design/android.md, "Easels"): the visible page, to a board.
             if (!state.incognito && state.url.startsWith("http")) {
                 CardRow(
                     stringResource(R.string.compass_menu_capture_to_easel),
                     subtitle = stringResource(R.string.compass_menu_capture_to_easel_subtitle),
-                    first = true,
                     onClick = { listener.onCaptureToEasel() },
                 ) {
                     MenuIcon(R.drawable.compass_sym_easel)
@@ -178,7 +179,6 @@ private fun PageMenuSheet(state: PageMenuState, listener: PageMenuUi.Listener) {
             CardRow(
                 stringResource(R.string.compass_menu_site_settings),
                 subtitle = state.host.removePrefix("www.").ifEmpty { stringResource(R.string.compass_menu_no_page) },
-                first = state.incognito || !state.url.startsWith("http"),
                 onClick = { listener.onSiteSettings() },
             ) {
                 MenuIcon(R.drawable.compass_sym_tune)

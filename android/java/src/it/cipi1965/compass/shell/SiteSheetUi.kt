@@ -34,6 +34,9 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.CardSection
+import it.cipi1965.compass.ui.CardRow
+import it.cipi1965.compass.ui.CardGroup
 
 /**
  * The page's site, Compass's: in place of Chrome's page info (docs/design/android.md, "The Site
@@ -94,7 +97,7 @@ private fun SiteSheet(state: SiteSheetState, listener: SiteSheetUi.Listener) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Card { ConnectionRow(state.connection) }
+        CardGroup { ConnectionRow(state.connection) }
         if (state.permissions.isNotEmpty()) {
             CardSection(stringResource(R.string.compass_site_permissions)) {
                 for (setting in state.permissions) SettingRow(setting, listener)
@@ -104,11 +107,11 @@ private fun SiteSheet(state: SiteSheetState, listener: SiteSheetUi.Listener) {
             }
         }
         CardSection(stringResource(R.string.compass_site_this_site)) { for (setting in state.options) SettingRow(setting, listener) }
-        Card {
+        CardGroup {
             CardRow(
                 stringResource(R.string.compass_site_all_settings),
                 subtitle = stringResource(R.string.compass_site_all_settings_subtitle),
-                trailing = R.drawable.compass_sym_chevron_right,
+                trailing = { Sym(R.drawable.compass_sym_chevron_right, 16f, MaterialTheme.colorScheme.onSurfaceVariant) },
                 onClick = { listener.onAllSettings() },
             ) {
                 MenuIcon(R.drawable.compass_sym_tune)
