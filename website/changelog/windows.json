@@ -2,6 +2,70 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261217.2244",
+   "channel": "canary",
+   "date": "2026-12-17",
+   "chromium": "159.0.8154.34",
+   "lead": "A redesigned Settings and a toolbar that holds your buttons.",
+   "items": [
+    {
+     "title": "Settings, redesigned",
+     "text": "Ten sections in the toolbar (You, Profiles, Design, Tabs & Links, AI, Shortcuts, Extensions, Privacy, Passwords, System), each with its pages on the left, a short explanation on every page and pictures of what a setting changes. Search finds settings and pages.",
+     "glyph": "settings"
+    },
+    {
+     "title": "A toolbar that holds your buttons",
+     "text": "With the toolbar shown, the buttons you pin to the address sit at the end of its address field, and site information has the same tool tiles as in the sidebar. New in Settings › Design: Favorites per row, Compact toolbar, and Toolbar color (the space’s or the page’s).",
+     "glyph": "settings"
+    },
+    {
+     "title": "Open the sidebar on hover",
+     "text": "Can be Instant, Fast or Default, and a sidebar opened on hover keeps the width you set.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Tabs opened from a page",
+     "text": "Can go under it, as a tab tree, or stay in a flat list (Settings › Tabs & Links). Flatten Tabs in a page’s right-click menu brings the tabs under it up to its level.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "No page frame in full screen",
+     "text": "A switch under Page frame lets the page meet the screen’s edges in full screen.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Remove from All Devices",
+     "text": "Takes a synced profile off every device, this one included.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Reload is back in the sidebar’s top row, after Forward, and the sidebar starts a little wider.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Site information: dark mode for the site is a tile, and the ad blocker’s switch moved into Compass Shield, whose levels now say what they block.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "A new profile starts with nothing pinned to the address.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "Sidebar menus have an icon beside each item.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "A download in progress is named after its file (report.pdf.crdownload), not Unconfirmed and a number.",
+     "glyph": "download"
+    }
+   ]
+  },
+  {
    "version": "20261215.1823",
    "channel": "canary",
    "date": "2026-12-15",
@@ -1164,25 +1228,6 @@
      "title": "Import from Arc on Windows.",
      "text": "Arc for Windows now shows up in Import from Another Browser and at first run: its spaces, pinned tabs, folders and favorites, plus its profile with history, cookies and passwords, as on the Mac. Arc needs to be closed while it copies; the page offers to quit it.",
      "glyph": "sidebar"
-    }
-   ]
-  },
-  {
-   "version": "20261115.0731",
-   "channel": "canary",
-   "date": "2026-11-15",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Links from other apps go to a space",
-     "text": "(Settings → Links from Other Apps): pick a space for a site, and links to it opened from other apps open there instead of in a little window. Make a rule from the little window's space menu (\"Always Open … in\") or with \"Route this site to space…\" in the command bar. Rules sync.",
-     "glyph": "share"
-    },
-    {
-     "title": "Fixed.",
-     "text": "In dark mode, the model menu in the Claude panel and the menus in the sidebar (archive delay, profile, live folders) opened white with unreadable light text. They're dark now.",
-     "glyph": "bug"
     }
    ]
   }
