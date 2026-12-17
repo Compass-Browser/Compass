@@ -289,6 +289,16 @@
       "CompassCrxDownloadTest.*"
     ]
   },
+  "patches/chrome-browser-download-download_target_determiner.cc.patch": {
+    "tests": [
+      "unit_tests:DownloadTargetDeterminerTest.*"
+    ]
+  },
+  "patches/chrome-browser-download-download_target_determiner_unittest.cc.patch": {
+    "tests": [
+      "unit_tests:DownloadTargetDeterminerTest.*"
+    ]
+  },
   "patches/chrome-browser-extensions-browser_extension_window_controller.cc.patch": {
     "tests": [
       "CompassProfileSwitchBrowserTest.ExtensionsSeeTheNewProfilesWindow"
@@ -452,6 +462,7 @@
   "patches/chrome-browser-sync-sync_service_factory.cc.patch": {
     "gap": "A browser test in browser/sync (e.g. CompassSyncServiceBrowserTest) checking the profile's SyncService registers COMPASS_SPACES and not WEBAUTHN_CREDENTIAL."
   },
+  "patches/chrome-browser-sync-sync_service_factory_unittest.cc.patch": "build",
   "patches/chrome-browser-sync-test-integration-sync_test.cc.patch": "build",
   "patches/chrome-browser-tab_ui-android-BUILD.gn.patch": "build",
   "patches/chrome-browser-tab_ui-android-java-src-org-chromium-chrome-browser-tab_ui-undo_tab_close_snackbar-UndoBarController.java.patch": {
