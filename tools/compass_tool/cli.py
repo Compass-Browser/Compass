@@ -352,6 +352,7 @@ def build(layout: Layout, config: str, targets, jobs: int | None = None,
           skip_patches: bool = False, cpu: str | None = None) -> Path:
   require_checkout(layout)
   require_buildable_layout(layout)
+  checkout.ensure_submodules(layout.root)
   out_dir = layout.out_dir(config, cpu)
   if not (out_dir / 'args.gn').exists():
     raise CommandError('%s is not set up; run `compass gen %s%s`' %

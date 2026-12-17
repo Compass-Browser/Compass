@@ -8,6 +8,8 @@ import type {TemplateResult} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nPlural} from '../i18n.js';
 import type {Item, Notes, Release} from '../whats_new.mojom-webui.js';
 
+import {getCss as getSitePillCss} from '/compass_ui/site_pill.css.js';
+
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {WhatsNewBrowserProxy} from './browser_proxy.js';
@@ -54,7 +56,7 @@ export class CompassWhatsNewAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getSitePillCss(), getCss()];
   }
 
   override render() {

@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/page_look/page_look.h"
 
+#include <algorithm>
 #include <optional>
 #include <string_view>
 #include <utility>
@@ -38,9 +39,14 @@ namespace compass {
 namespace {
 
 // What the pages load from the sidebar's pak (resources/sidebar/page_look/,
-// and the handler's bindings).
+// the handler's bindings, and Compass UI's tokens and window colors, which
+// page_look.ts links).
 constexpr std::string_view kPageLookFolder = "page_look/";
 constexpr std::string_view kPageLookBindings = "page_look.mojom-webui.js";
+constexpr std::string_view kPageLookSheets[] = {
+    "compass_tokens.css",
+    "compass_ui/window_colors.css",
+};
 
 // The page look's handler for one document. Tells the page the color of the
 // space its window shows, and again when the window switches space, the
@@ -163,7 +169,8 @@ DOCUMENT_USER_DATA_KEY_IMPL(PageLookHost);
 void AddPageLook(content::WebUIDataSource* source) {
   for (const webui::ResourcePath& resource : kCompassSidebarResources) {
     const std::string_view path(resource.path);
-    if (path.starts_with(kPageLookFolder) || path == kPageLookBindings) {
+    if (path.starts_with(kPageLookFolder) || path == kPageLookBindings ||
+        std::ranges::contains(kPageLookSheets, path)) {
       source->AddResourcePath(path, resource.id);
     }
   }

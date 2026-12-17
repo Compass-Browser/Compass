@@ -34,7 +34,8 @@ function describe(profile: ArcImportProfile): string {
       i18nPlural('arcImportPageTabCount', profile.tabCount)}`;
 }
 
-// A letter tile's color for a browser without an icon (window.css, .tile).
+// A letter tile's color for a browser without an icon (Compass UI's
+// list.css, .tile).
 const LETTER_COLORS = [
   'blue', 'orange', 'teal', 'purple', 'green', 'pink', 'indigo', 'red',
 ];
@@ -155,6 +156,8 @@ export class CompassArcImportPageElement extends CompassSettingsPage {
         .addEventListener('click', () => this.importBrowsers_());
     this.$('browsersRefresh')
         .addEventListener('click', () => this.refreshBrowsers_());
+    this.$('openFullDiskAccess')
+        .addEventListener('click', () => this.handler_.openFullDiskAccess());
     this.$('openBrowsers')
         .addEventListener('click', () => this.handler_.openImported());
     this.$('browsersAgain').addEventListener('click', () => {
@@ -244,12 +247,18 @@ export class CompassArcImportPageElement extends CompassSettingsPage {
   }
 
   private isAvailable_(profile: BrowserImportProfile): boolean {
+    if (profile.blocked) {
+      return false;
+    }
     const asSpace = !profile.imported;
     const asProfile = profile.asProfile && !profile.importedAsProfile;
     return !profile.running && (asSpace || asProfile);
   }
 
   private describeBrowser_(profile: BrowserImportProfile): string {
+    if (profile.blocked) {
+      return '';  // renderBrowser_() says why.
+    }
     const counts = [
       i18nPlural('arcImportPageBookmarkCount', profile.bookmarkCount),
       i18nPlural('arcImportPageOpenTabCount', profile.tabCount),
@@ -267,7 +276,12 @@ export class CompassArcImportPageElement extends CompassSettingsPage {
     const row = element(available ? 'button' : 'div', 'row browser');
     row.dataset['id'] = profile.id;
     row.classList.toggle('unavailable', !available);
-    const why = profile.running ?
+    const why = profile.blocked ?
+        i18nF(
+            isMac() ? 'arcImportPageBrowserBlockedMac' :
+                      'arcImportPageBrowserBlocked',
+            profile.browser) :
+        profile.running ?
         i18nF('arcImportPageBrowserOpen', profile.browser) :
         !available ? i18n('arcImportPageImportedAlready') :
                      '';
@@ -288,6 +302,9 @@ export class CompassArcImportPageElement extends CompassSettingsPage {
     this.show('browsersNone', this.browsers_.length === 0);
     this.show(
         'browsersRunning', this.browsers_.some(profile => profile.running));
+    this.show(
+        'browsersBlocked',
+        isMac() && this.browsers_.some(profile => profile.blocked));
     this.$('browsers').replaceChildren(
         ...this.browsers_.map(profile => this.renderBrowser_(profile)));
   }

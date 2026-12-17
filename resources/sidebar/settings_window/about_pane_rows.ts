@@ -6,7 +6,7 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 
-import type {RowTemplates} from './layout.js';
+import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsAboutPaneElement} from './about_pane.js';
 import {PREF_UPDATE_CHANNEL, PREF_UPDATE_SIDEBAR_NOTICE} from './about_pane.js';
 

@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import it.cipi1965.compass.R;
+import it.cipi1965.compass.autofill.PasswordsActivity;
 
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
@@ -114,7 +115,10 @@ public class CompassSettings implements CompassSettingsUi.Listener {
                 loadSearchEngines();
                 mState.setPage(CompassSettingsUi.Page.SEARCH_ENGINE);
             }
-            case PASSWORDS -> chromeSettings(SettingsFragment.AUTOFILL_AND_PASSWORDS);
+            case PASSWORDS -> {
+                Profile profile = profile();
+                if (profile != null) PasswordsActivity.start(mActivity, profile);
+            }
             case AUTOFILL_APPS -> openAutofillSettings();
             case CLAUDE -> {
                 onDismiss();

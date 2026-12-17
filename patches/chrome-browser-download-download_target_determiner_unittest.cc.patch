@@ -1,0 +1,55 @@
+diff --git a/chrome/browser/download/download_target_determiner_unittest.cc b/chrome/browser/download/download_target_determiner_unittest.cc
+index 05f7e2b7463c3ee52f88cba0d7029dbac4a980bc..c632259b60288acfb271f40988e63818af5d7240 100644
+--- a/chrome/browser/download/download_target_determiner_unittest.cc
++++ b/chrome/browser/download/download_target_determiner_unittest.cc
+@@ -161,6 +161,10 @@ enum TestCaseType {
+ enum TestCaseExpectIntermediate {
+   EXPECT_CRDOWNLOAD,   // Expect path/to/target.crdownload.
+   EXPECT_UNCONFIRMED,  // Expect path/to/Unconfirmed xxx.crdownload.
++#if 1  // Compass: EXPECT_UNCONFIRMED is target.crdownload too.
++  EXPECT_RESUMED,      // A resumed download keeps its own intermediate path:
++                       // the test checks it.
++#endif
+   EXPECT_LOCAL_PATH,   // Expect target path.
+   EXPECT_EMPTY,        // Expect empty path. Only for downloads which will be
+                        // marked interrupted or cancelled.
+@@ -593,6 +597,12 @@ void DownloadTargetDeterminerTest::VerifyDownloadTarget(
+       break;
+ 
+     case EXPECT_UNCONFIRMED:
++#if 1  // Compass: '<name>.crdownload', as a safe download's.
++      EXPECT_EQ(DownloadTargetDeterminer::GetCrDownloadPath(
++                    info.target_info.target_path)
++                    .value(),
++                info.target_info.intermediate_path.value());
++#else
+       // The paths (in English) look like: /path/Unconfirmed xxx.crdownload.
+       // Of this, we only check that the path is:
+       // 1. Not "/path/target.crdownload",
+@@ -608,8 +618,14 @@ void DownloadTargetDeterminerTest::VerifyDownloadTarget(
+           FILE_PATH_LITERAL(".crdownload")));
+       EXPECT_EQ(0u, info.target_info.intermediate_path.BaseName().value().find(
+                         FILE_PATH_LITERAL("Unconfirmed ")));
++#endif  // 1
+       break;
+ 
++#if 1  // Compass
++    case EXPECT_RESUMED:
++      break;
++#endif
++
+     case EXPECT_LOCAL_PATH:
+       EXPECT_EQ(expected_local_path.value(),
+                 info.target_info.intermediate_path.value());
+@@ -2654,7 +2670,11 @@ TEST_F(DownloadTargetDeterminerTest, IntermediateNameForResumed) {
+         FILE_PATH_LITERAL("foo.kindabad"),
+         DownloadItem::TARGET_DISPOSITION_OVERWRITE,
+ 
++#if 1  // Compass: an older download's name is kept (checked below).
++        EXPECT_RESUMED},
++#else
+         EXPECT_UNCONFIRMED},
++#endif
+        FILE_PATH_LITERAL("Unconfirmed abcd.crdownload"),
+        FILE_PATH_LITERAL("Unconfirmed abcd.crdownload")},
+ 

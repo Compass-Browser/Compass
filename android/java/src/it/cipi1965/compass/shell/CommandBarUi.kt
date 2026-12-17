@@ -94,6 +94,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.CardGroup
+import it.cipi1965.compass.ui.CardSection
+import it.cipi1965.compass.ui.CardRow
 
 /**
  * The command bar, as the iOS app's (CommandBar.swift): a sheet in the space's tint with the field
@@ -352,7 +355,7 @@ private fun Header(state: CommandBarState, listener: CommandBarUi.Listener, floa
  */
 @Composable
 private fun AnswerCard(state: CommandBarState, listener: CommandBarUi.Listener) {
-    Card(Modifier.padding(top = 4.dp)) {
+    CardGroup(Modifier.padding(top = 4.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Sym(R.drawable.compass_sym_auto_awesome, 16f, MaterialTheme.colorScheme.primary)
@@ -401,12 +404,11 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
         }
         if (state.askOffered && text.isNotEmpty()) {
             item(key = "ask") {
-                Card(Modifier.padding(bottom = 8.dp)) {
+                CardGroup(Modifier.padding(bottom = 8.dp)) {
                     CardRow(
                         state.askTitle,
                         subtitle = text,
-                        first = true,
-                        trailing = R.drawable.compass_sym_keyboard_return,
+                        trailing = { Sym(R.drawable.compass_sym_keyboard_return, 16f, MaterialTheme.colorScheme.onSurfaceVariant) },
                         onClick = { listener.onAsk() },
                     ) {
                         MenuIcon(R.drawable.compass_sym_auto_awesome)
@@ -432,12 +434,11 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
         }
         if (text.isNotEmpty()) {
             item(key = "typed") {
-                Card(Modifier.padding(bottom = 8.dp)) {
+                CardGroup(Modifier.padding(bottom = 8.dp)) {
                     CardRow(
                         text.removePrefix("https://").removePrefix("http://").removePrefix("www."),
                         subtitle = stringResource(if (state.typedIsAddress) R.string.compass_command_open_address else R.string.compass_command_search_web),
-                        first = true,
-                        trailing = R.drawable.compass_sym_keyboard_return,
+                        trailing = { Sym(R.drawable.compass_sym_keyboard_return, 16f, MaterialTheme.colorScheme.onSurfaceVariant) },
                         onClick = { listener.onSubmit(text) },
                     ) {
                         MenuIcon(if (state.typedIsAddress) R.drawable.compass_sym_public else R.drawable.compass_sym_search)
@@ -454,8 +455,7 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
                             subtitle =
                                 if (entry.where == "Favorites") whereLabel(entry.where)
                                 else stringResource(R.string.compass_command_entry_where, state.spaceName, whereLabel(entry.where)),
-                            first = i == 0,
-                            trailing = R.drawable.compass_sym_arrow_forward,
+                            trailing = { Sym(R.drawable.compass_sym_arrow_forward, 16f, MaterialTheme.colorScheme.onSurfaceVariant) },
                             onClick = { listener.onEntryClicked(entry.id, entry.url) },
                         ) {
                             SiteTile(entry.url)
@@ -468,7 +468,7 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
             item(key = "searches") {
                 CardSection(stringResource(R.string.compass_command_search_suggestions)) {
                     searches.forEachIndexed { i, (index, suggestion) ->
-                        CardRow(suggestion.title, first = i == 0, onClick = { listener.onSuggestionClicked(index) }) {
+                        CardRow(suggestion.title, onClick = { listener.onSuggestionClicked(index) }) {
                             MenuIcon(R.drawable.compass_sym_search)
                         }
                     }
@@ -482,7 +482,6 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
                         CardRow(
                             suggestion.title,
                             subtitle = suggestion.subtitle,
-                            first = i == 0,
                             onClick = { listener.onSuggestionClicked(index) },
                         ) {
                             SiteTile(suggestion.url)
@@ -498,7 +497,6 @@ private fun Results(state: CommandBarState, listener: CommandBarUi.Listener, mod
                         CardRow(
                             tab.title.ifEmpty { tab.url },
                             subtitle = stringResource(R.string.compass_command_on_device, tab.device, tab.url.removePrefix("https://").removePrefix("www.")),
-                            first = i == 0,
                             onClick = { listener.onDeviceTabClicked(tab.url) },
                         ) {
                             SiteTile(tab.url)

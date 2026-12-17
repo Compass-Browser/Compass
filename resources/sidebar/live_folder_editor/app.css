@@ -308,7 +308,7 @@ form {
   gap: 4px;
 }
 
-/* Raised pill buttons; the main one in the space's accent. */
+/* The buttons (Compass UI's pill.css); the main one in the space's accent. */
 .actions {
   align-items: center;
   display: flex;
@@ -320,19 +320,3 @@ form {
   flex: 1;
 }
 
-.pill {
-  background: var(--pill);
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
-  padding: 4px 12px;
-}
-
-:host-context([dark]) .pill {
-  box-shadow: inset 0 0.5px rgba(255, 255, 255, 0.12);
-}
-
-.pill.primary {
-  background: var(--accent);
-  color: #fff;
-}

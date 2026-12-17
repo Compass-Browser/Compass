@@ -303,6 +303,44 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ClosesAndOpensAgain) {
 
 // General (phase 2): a switch writes its pref, a menu its own, and the pane
 // follows a pref changed elsewhere.
+// The rows and groups are Compass UI's (/compass_ui/list.css), and a row's
+// illustration is the window's own picture, light or dark, not a path
+// relative to the kit's stylesheet.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, RowsAndPictures) {
+  chrome::ShowSettingsSubPage(browser(), "design/sidebar");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  const std::string tile =
+      "document.querySelector('.row[data-pic=\"sidebar_position\"] > "
+      ".tile')";
+  ASSERT_EQ(WaitFor("!!" + tile), true);
+  const std::string background =
+      "getComputedStyle(" + tile + ").backgroundImage";
+  EXPECT_EQ(
+      content::EvalJs(window()->web_contents(),
+                      background + ".includes("
+                                   "'/settings_window/pics/sidebar_position.svg')"),
+      true);
+  // The picture loads (a missing one would get the window's page).
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), R"(
+      new Promise(resolve => {
+        const image = new Image();
+        image.onload = () => resolve(image.naturalWidth > 0);
+        image.onerror = () => resolve(false);
+        image.src = '/settings_window/pics/sidebar_position.svg';
+      }))"),
+            true);
+  // The kit's row and group.
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), R"(
+      (() => {
+        const row = document.querySelector('.row[data-pic]');
+        const group = row.closest('.group');
+        return getComputedStyle(row).minHeight + ' ' +
+            getComputedStyle(group).borderTopLeftRadius;
+      })())"),
+            "48px 12px");
+}
+
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneWritesPrefs) {
   PrefService* prefs = profile()->GetPrefs();
   prefs->SetBoolean(::prefs::kPromptForDownload, false);
@@ -337,6 +375,14 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneWritesPrefs) {
   ASSERT_TRUE(WaitFor(prompt + " && " + prompt + ".checked").ExtractBool());
   prefs->SetBoolean(::prefs::kPromptForDownload, false);
   EXPECT_EQ(WaitFor(prompt + ".checked === false"), true);
+
+  // Drawn as Compass UI's switch (/compass_ui/switch.css.js, adopted by
+  // the window): a 34 × 20 track and a 16-pixel knob.
+  EXPECT_EQ("34px 20px 16px",
+            content::EvalJs(window()->web_contents(),
+                            "(s => s.width + ' ' + s.height)(getComputedStyle(" +
+                                prompt + ")) + ' ' + getComputedStyle(" +
+                                prompt + ", '::before').width"));
 }
 
 // General: the search engine menu lists the engines and sets the default.
@@ -541,6 +587,16 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneEditsAnyProfile) {
   const std::string picker =
       "document.querySelector('compass-emoji-picker')?.shadowRoot";
   ASSERT_TRUE(WaitFor(picker + "?.querySelector('.emoji')").is_ok());
+  // Compass UI's picker, in Compass's words: every group's name and the
+  // search field's.
+  EXPECT_EQ(content::EvalJs(page, R"((() => {
+      const picker = document.querySelector('compass-emoji-picker');
+      const tab = picker.shadowRoot.querySelector('.group[data-group=smileys]');
+      return Object.keys(picker.labels.groupNames).length + ' ' +
+          (tab.title === picker.labels.groupNames.smileys) + ' ' +
+          picker.shadowRoot.querySelector('#search').placeholder;
+    })())"),
+            "9 true Search emoji");
   ASSERT_TRUE(content::ExecJs(
       page, "const search = " + picker + ".querySelector('#search');" +
                 "search.value = 'laundry';" +

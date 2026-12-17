@@ -6,7 +6,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n, i18nF} from '../i18n.js';
 
-import type {RowTemplates} from './layout.js';
+import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsPasswordsPaneElement} from './passwords_pane.js';
 import {PREF_AUTO_SIGN_IN, PREF_OFFER_TO_SAVE, PREF_SAVE_ADDRESSES, PREF_SAVE_CARDS} from './passwords_pane.js';
 

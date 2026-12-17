@@ -7,6 +7,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <!-- Common -->
   <string name="compass_cancel">Annulla</string>
+  <!-- A page bar's back button, as TalkBack says it. -->
+  <string name="compass_back">Indietro</string>
   <string name="compass_done">Fine</string>
   <string name="compass_ok">OK</string>
   <string name="compass_delete">Elimina</string>
@@ -511,6 +513,27 @@
   <string name="compass_passwords_save_to_profile">Salva la password in</string>
   <string name="compass_passwords_saved">Salvata nelle password di Compass</string>
   <string name="compass_passwords_suggestion">Password di Compass…</string>
+  <!-- PasswordsActivity.kt: Impostazioni → Password -->
+  <string name="compass_pwm_offer_to_save">Proponi di salvare le password</string>
+  <string name="compass_pwm_offer_to_save_summary">Chiedi di salvare la password quando accedi a un sito</string>
+  <string name="compass_pwm_auto_sign_in">Accesso automatico</string>
+  <string name="compass_pwm_auto_sign_in_summary">Accedi ai siti con i dati salvati, senza chiedere</string>
+  <string name="compass_pwm_saved">Password salvate</string>
+  <string name="compass_pwm_none">Compass propone di salvare la password quando accedi a un sito. Le password salvate compaiono qui.</string>
+  <string name="compass_pwm_no_results">Nessuna password corrisponde</string>
+  <string name="compass_pwm_unlock_title">Mostra le tue password</string>
+  <string name="compass_pwm_username">Nome utente</string>
+  <string name="compass_pwm_password">Password</string>
+  <string name="compass_pwm_show">Mostra password</string>
+  <string name="compass_pwm_hide">Nascondi password</string>
+  <string name="compass_pwm_copy_username">Copia nome utente</string>
+  <string name="compass_pwm_copy_password">Copia password</string>
+  <string name="compass_pwm_copied">Copiato</string>
+  <string name="compass_pwm_edit">Modifica password</string>
+  <string name="compass_pwm_new_password">Nuova password</string>
+  <string name="compass_pwm_delete_title">Eliminare questa password?</string>
+  <string name="compass_pwm_delete_message">Non potrai più usarla per accedere a %1$s da Compass. Il tuo account sul sito resta com\'è.</string>
+  <string name="compass_pwm_payments_addresses">Metodi di pagamento e indirizzi</string>
 
   <!-- Sidebar, spaces, themes, easels -->
   <!-- SidebarUi.kt -->

@@ -79,6 +79,17 @@ public class CompassShellHookImpl implements CompassShellHook {
     }
 
     @Override
+    public boolean showPasswords(Context context, Profile profile) {
+        it.cipi1965.compass.autofill.PasswordsActivity.start(context, profile);
+        return true;
+    }
+
+    @Override
+    public @Nullable String passwordsTitle(Context context) {
+        return context.getString(R.string.compass_settings_passwords);
+    }
+
+    @Override
     public @Nullable String downloadAwaitingOkText(Context context) {
         return context.getString(R.string.compass_download_awaiting_ok);
     }

@@ -101,7 +101,32 @@ def ensure_clean(layout: Layout) -> None:
         '\nRun `compass patches export` to keep them, or discard them.')
 
 
+# The submodules Compass builds from, each with a file it always has.
+SUBMODULES = {
+    # Compass UI: design tokens and components (docs/design/corner-radius.md).
+    'third_party/compass_ui': 'tokens/tokens.json',
+}
+
+
+def ensure_submodules(root: Path) -> None:
+  """Checks out the submodules that are missing, as in a clone made without
+  --recurse-submodules, a CI runner or a farm tree. One that's there is left
+  as it is, at whatever commit (it may be being worked on); a warning says
+  when that isn't the commit Compass pins."""
+  for path, marker in SUBMODULES.items():
+    if (root / path / marker).exists():
+      status = git(['submodule', 'status', '--', path], root, check=False)
+      if status.returncode == 0 and status.stdout.startswith('+'):
+        print('warning: %s isn\'t at the commit Compass pins; '
+              '`git submodule update %s` checks that out' % (path, path))
+      continue
+    run(['git', 'submodule', 'update', '--init', '--', path], root)
+    if not (root / path / marker).exists():
+      raise CommandError('%s: no %s after checking it out' % (path, marker))
+
+
 def init(layout: Layout, target_os: List[str]) -> None:
+  ensure_submodules(layout.root)
   ensure_depot_tools(layout)
   write_gclient(layout, target_os)
   checkout_version(layout, layout.chromium_version())

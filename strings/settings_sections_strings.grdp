@@ -529,6 +529,18 @@
   <message name="IDS_COMPASS_SETTINGS_IMPORT_BROWSERS_OPEN" desc="Shown when some of the browsers found are running, so they can&#x27;t be imported from.">
     Some browsers are open. Quit them to import from them: their files are in use while they run.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_IMPORT_BROWSER_BLOCKED" desc="Shown on a browser found on this computer whose files Compass isn&#x27;t allowed to read (outside macOS).">
+    Compass can't read <ph name="BROWSER">$1<ex>Chrome</ex></ph>'s files.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_IMPORT_BROWSER_BLOCKED_MAC" desc="Shown on a browser found on this Mac whose data macOS doesn&#x27;t let Compass read without Full Disk Access.">
+    macOS doesn't let Compass read <ph name="BROWSER">$1<ex>Chrome</ex></ph>'s data.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_IMPORT_BROWSERS_BLOCKED_MAC" desc="Under the list of browsers when macOS keeps Compass from reading some of them. &quot;Full Disk Access&quot; is the name of the macOS setting (System Settings, Privacy &amp; Security).">
+    To import from them, give Compass Full Disk Access, then quit and reopen Compass.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_IMPORT_OPEN_FULL_DISK_ACCESS" desc="Button that opens System Settings at Privacy &amp; Security, Full Disk Access.">
+    Open Full Disk Access
+  </message>
   <message name="IDS_COMPASS_SETTINGS_IMPORT_BROWSER_OPEN" desc="Shown on a browser profile that can&#x27;t be imported because the browser is running.">
     <ph name="BROWSER">$1<ex>Chrome</ex></ph> is open. Quit it to import from it.
   </message>

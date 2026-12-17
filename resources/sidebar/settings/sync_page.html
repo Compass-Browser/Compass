@@ -214,47 +214,6 @@
     padding: 2px 8px;
   }
 
-  /* A checkbox drawn as a switch. */
-  .compass-page input.switch {
-    appearance: none;
-    background: var(--color-sys-outline,
-        var(--cr-fallback-color-outline, #747775));
-    border-radius: var(--radius-full);
-    cursor: pointer;
-    flex: none;
-    height: 20px;
-    margin: 0;
-    position: relative;
-    transition: background 120ms;
-    width: 34px;
-  }
-
-  .compass-page input.switch::after {
-    background: #fff;
-    border-radius: 50%;
-    content: '';
-    height: 16px;
-    left: 2px;
-    position: absolute;
-    top: 2px;
-    transition: left 120ms;
-    width: 16px;
-  }
-
-  .compass-page input.switch:checked {
-    background: var(--color-sys-primary,
-        var(--cr-fallback-color-primary, #0b57d0));
-  }
-
-  .compass-page input.switch:checked::after {
-    left: 16px;
-  }
-
-  .compass-page input.switch:disabled {
-    cursor: default;
-    opacity: 0.4;
-  }
-
   .compass-page #words {
     column-gap: 24px;
     columns: 3;

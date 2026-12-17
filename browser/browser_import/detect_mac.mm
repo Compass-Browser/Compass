@@ -18,4 +18,15 @@ bool IsMacAppRunning(std::string_view bundle_id) {
           .count > 0;
 }
 
+void OpenFullDiskAccessSettings() {
+  // base::mac::OpenSystemSettingsPane() has no Full Disk Access pane.
+  [NSWorkspace.sharedWorkspace
+                openURL:[NSURL URLWithString:
+                                   @"x-apple.systempreferences:com.apple."
+                                   @"settings.PrivacySecurity.extension?"
+                                   @"Privacy_AllFiles"]
+          configuration:[NSWorkspaceOpenConfiguration configuration]
+      completionHandler:nil];
+}
+
 }  // namespace compass::browser_import

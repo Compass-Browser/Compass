@@ -63,6 +63,14 @@ place that exists counts for each browser.
 | Zen | `%APPDATA%\zen` | `…/zen` | `~/.zen`, `~/.config/zen`, Flatpak `~/.var/app/app.zen_browser.zen/.zen` |
 | Safari | — | `~/Library/Safari` | — |
 
+A browser whose folder is there but whose `Local State` or `profiles.ini`
+can't be opened (access refused, not missing) is listed **blocked**: one
+row for the whole browser that says why and can't be opened. On macOS this
+is another app's data that macOS protects (Chrome's, since macOS refuses it
+to apps without Full Disk Access, without asking): the page says so, with a
+button that opens System Settings at Full Disk Access; Compass reads it
+once it has that and was reopened.
+
 Chromium-based browsers list their profiles in `Local State`
 (`profile.info_cache`: folder → name; order from `profile.profiles_order`).
 Firefox-based ones in `profiles.ini` (`[ProfileN]` sections with `Name`,
@@ -449,7 +457,8 @@ own in the settings window: Profiles › "Import from another browser", whose
 row says what was found, "Chrome, Firefox and Arc found"; chrome://compass-import
 alone), opened from the command bar, Settings, and the first run's
 onboarding (below). It's built of the settings window's rows
-(`settings_window/window.css`, which chrome://compass-import loads too), one
+(Compass UI's `window_colors.css`, `window.css`, `list.css` and
+`controls.css`, which chrome://compass-import loads too), one
 view at a time, one browser at a time:
 
 - **The list.** A row per browser profile found ("Chrome · Work"), with

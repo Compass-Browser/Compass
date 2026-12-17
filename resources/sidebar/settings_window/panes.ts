@@ -12,7 +12,7 @@ import {loadTimeData} from '//resources/js/load_time_data.js';
 
 import {i18n} from '../i18n.js';
 
-import type {LayoutGroup} from './layout.js';
+import type {LayoutGroup} from '/compass_ui/layout.js';
 
 // Rows only Windows has: the title bar's auto-hiding (macOS has its traffic
 // lights in the sidebar).
@@ -24,7 +24,7 @@ export const WEBKIT_PLAYER_AVAILABLE =
     loadTimeData.valueExists('webkitPlayerAvailable') &&
     loadTimeData.getBoolean('webkitPlayerAvailable');
 
-// The colors of the row tiles (window.css, .tile).
+// The colors of the row tiles (Compass UI's list.css, .tile).
 export type TileColor = 'blue'|'indigo'|'purple'|'pink'|'red'|'orange'|'yellow'|
     'green'|'teal'|'gray'|'slate';
 

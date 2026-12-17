@@ -13,6 +13,8 @@
 :host {
   /* What the theme editor and the emoji picker take as their accent. */
   --color-sys-primary: var(--accent);
+  /* The sync switch (Compass UI's switch.css). */
+  --switch-off: var(--track);
   display: flex;
   flex-direction: column;
   /* The bubble sizes to the page. */
@@ -233,63 +235,6 @@ select {
 #glyphButton compass-icon {
   --icon-size: 18px;
   --icon-stroke: 1.8;
-}
-
-/* On and off, in the space's color (the settings window's switches). */
-.switch {
-  background: var(--track);
-  border: none;
-  border-radius: var(--radius-full);
-  box-shadow: inset 0 0 0 0.5px var(--hairline);
-  flex: none;
-  height: 20px;
-  padding: 0;
-  position: relative;
-  transition: background 120ms ease-out;
-  width: 34px;
-}
-
-.switch::after {
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  content: '';
-  height: 16px;
-  inset-inline-start: 2px;
-  position: absolute;
-  top: 2px;
-  transition: inset-inline-start 120ms ease-out;
-  width: 16px;
-}
-
-.switch[checked] {
-  background: var(--accent);
-}
-
-.switch[checked]::after {
-  inset-inline-start: 16px;
-}
-
-/* Raised pill buttons. */
-.pill {
-  background: var(--pill);
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.12);
-  padding: 4px 12px;
-}
-
-:host-context([dark]) .pill {
-  box-shadow: inset 0 0.5px rgba(255, 255, 255, 0.12);
-}
-
-.pill.danger {
-  color: var(--danger);
-}
-
-.pill.danger-fill {
-  background: var(--danger);
-  color: #fff;
 }
 
 .actions {

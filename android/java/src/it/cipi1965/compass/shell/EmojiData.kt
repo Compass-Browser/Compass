@@ -12,8 +12,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * The space emoji picker's emoji (docs/design/spaces.md, "Space icons"): the desktop's
- * (emoji_data.ts), from res_emoji/raw/compass_emoji_data.txt, which tools/update_emoji_data.py
- * writes with them. Names and keywords are CLDR's English, which search matches.
+ * (Compass UI's web/emoji_data.ts), from Compass UI's raw compass_emoji_data.txt, which its
+ * tools/update_emoji_data.py writes with them. Names and keywords are CLDR's English, which search matches.
  */
 internal object EmojiData {
     class Emoji(val emoji: String, val name: String, val words: List<String>)

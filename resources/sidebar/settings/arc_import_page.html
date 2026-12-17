@@ -1,6 +1,6 @@
 <style>
   /* The page is built of the settings window's rows and groups
-   * (settings_window/window.css, which chrome://compass-import loads too):
+   * (Compass UI's list.css, which chrome://compass-import loads too):
    * the browsers, then one browser's choices, one view at a time. Arc's
    * view keeps its own lists, styled here. */
 
@@ -34,7 +34,8 @@
     width: 52px;
   }
 
-  .compass-page #browsersRunning {
+  .compass-page #browsersRunning,
+  .compass-page #browsersBlocked {
     align-items: center;
     display: flex;
     gap: 12px;
@@ -176,6 +177,10 @@
     <div id="browsersRunning" class="group-footer" hidden>
       <span>$i18n{arcImportPageBrowsersOpen}</span>
       <button id="browsersRefresh" class="pill small">$i18n{arcImportPageCheckAgain}</button>
+    </div>
+    <div id="browsersBlocked" class="group-footer" hidden>
+      <span>$i18n{arcImportPageBrowsersBlockedMac}</span>
+      <button id="openFullDiskAccess" class="pill small">$i18n{arcImportPageOpenFullDiskAccess}</button>
     </div>
   </section>
   <section id="arcGroup" class="row-group" hidden>

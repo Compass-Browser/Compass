@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..ab60d45a6bdb9f6de5c65d718650678647c86428 100644
+index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..772a6c631182fac17507b505b02b1b93ab336dbe 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
 @@ -113,6 +113,13 @@
@@ -56,3 +56,21 @@ index 4d70dcc51931db85172aa7c2d0f196eec5c1cec1..ab60d45a6bdb9f6de5c65d7186506786
    // Do not remove: `SigninPrefs::MigrateObsoleteSigninPrefs()` should remain
    // active; obsolete per-account prefs are cleaned up internally within it.
    SigninPrefs(*profile_prefs).MigrateObsoleteSigninPrefs();
+@@ -2865,6 +2884,9 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+   profile_prefs->ClearPref(kObsoletePasswordsUseUPMLocalAndSeparateStores);
+   profile_prefs->ClearPref(kObsoleteEmptyProfileStoreLoginDatabase);
+   profile_prefs->ClearPref(kObsoleteUpmAutoExportCsvNeedsDeletion);
++  // Compass: the login database is Android's password store again
++  // (compass/docs/design/android.md, "Passwords"), not an obsolete file.
++#if 0
+   // Blocking is disallowed on the UI thread after browser startup, and a
+   // profile can be loaded after that (e.g. a second profile), so delete the
+   // obsolete files in the background.
+@@ -2884,6 +2906,7 @@ void MigrateObsoleteProfilePrefs(PrefService* profile_prefs,
+                 FILE_PATH_LITERAL("Login Data For Account-journal")));
+           },
+           profile_path));
++#endif  // 0
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+   // Added 09/2025.

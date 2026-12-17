@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/sync/sync_service_factory_unittest.cc b/chrome/browser/sync/sync_service_factory_unittest.cc
+index ffda7e08e9b9f52ebc3e479f405d4ef27328a5b4..2074530d1bfd37115f4921ad48be715faa1eb6b3 100644
+--- a/chrome/browser/sync/sync_service_factory_unittest.cc
++++ b/chrome/browser/sync/sync_service_factory_unittest.cc
+@@ -118,7 +118,9 @@ class SyncServiceFactoryTest : public testing::Test {
+ 
+   // Returns the collection of default datatypes.
+   syncer::DataTypeSet DefaultDatatypes() {
+-    static_assert(64 == syncer::GetNumDataTypes(),
++    // Compass: 65 with COMPASS_SPACES, which sync turns on by itself
++    // (components/sync/base/data_type.h).
++    static_assert(65 == syncer::GetNumDataTypes(),
+                   "When adding a new type, you probably want to add it here as "
+                   "well (assuming it is already enabled). Check similar "
+                   "function in "

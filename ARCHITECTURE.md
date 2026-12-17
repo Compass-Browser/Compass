@@ -117,6 +117,14 @@ Chrome 159 has a vertical tab strip region (since 156)
 (`chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h`). We put our
 WebUI sidebar in that slot instead of building a new frame layout.
 
+**Compass UI** ([github.com/Compass-Browser/compass-ui](https://github.com/Compass-Browser/compass-ui),
+the `third_party/compass_ui` submodule) is the design system every
+platform shares: design tokens (corner radii, space colors) in one
+`tokens.json`, written out as CSS, C++, TypeScript, Kotlin and Swift, and a
+component kit per platform (Lit, Compose, SwiftUI) built on them. A token
+changes there, then Compass takes the new commit. `tools/compass build`
+checks the submodule out when it's missing.
+
 Performance rules for WebUI surfaces:
 - Never block on C++. Every Mojo call is async, and the UI renders optimistic
   state.
@@ -351,6 +359,7 @@ a feature.
 | D18 | A switch to another profile's space keeps the native window: the other profile's `Browser` is built hidden, then the two windows' `BrowserView`s exchange native windows (`compass::BrowserViewExchange`, `Widget::ExchangeContentsWith()` patch); the old view empties into its parking window and closes with the hidden one (supersedes D17's visible window swap) | Same NSWindow, macOS Space and fullscreen, no second window flashing. Re-profiling a live `Browser` was ruled out: ~15 window features and the views built on them cache the profile at construction (docs/design/profiles-in-place.md, "Spike findings"). Every `Browser` keeps its profile, so no upstream bookkeeping changes |
 | D19 | The user's shortcuts are a Local State pref (`compass.shortcuts`, `compass::ShortcutSettings`), not a Compass JSON file, and on macOS are applied over upstream's tables at run time (AcceleratorsCocoa's map, the main menu's items, a hook in `CommandForKeyEvent()`) | Shortcuts are browser-wide, small and needed synchronously while the main menu is built, which Local State is (it's loaded by then), with no file of our own to load and write. Rewriting upstream's tables keeps one source for menus, key handling and the shortcuts upstream's menus show (docs/design/shortcuts.md "Customizing") |
 | D20 | No bookmarks, no reading list and no horizontal tabs: pinned tabs are the bookmarks and the sidebar is the tab strip. `browser_defaults::bookmarks_enabled` is `false` (bar, star, Cmd+D, manager), `compass::IsRemovedCommand()` makes their commands, the reading list's and `IDC_TOGGLE_VERTICAL_TABS` unsupported in `BrowserCommandController`, the menus leave them out (the macOS Bookmarks menu is hidden, not removed, as `AppController` keeps a bridge on it), `chrome://bookmarks` isn't registered and the command bar has no bookmark provider. The `BookmarkModel`, the reading list model and their sync types stay, without switches on the sync page | One flag and one command filter cover every shortcut, menu and caller. Keeping the model avoids patching the many upstream services that assume it, and keeps bookmark sync (and the sync e2e tests that use it) working |
+| D21 | Design tokens and shared components live in their own repository, Compass UI, as a git submodule (`third_party/compass_ui`) pinned to a commit; its generated files are committed there, so builds never run its generator | One source of truth for values every platform repeated (the radius scale in CSS and C++, the space palette in C++, TypeScript, Kotlin and Swift). A submodule reads from disk in GN, Android's GN build and SwiftPM alike, where npm or Maven packages would still need vendoring into Chromium's build |
 
 ## 15. Open questions
 

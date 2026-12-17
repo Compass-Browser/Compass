@@ -139,7 +139,7 @@ noun's gender; the same English that needs two translations gets a
   for WebUI, the Italian through the tool. Without a translation grit falls
   back to English (`fallback_to_english`).
 - **Stays English:** what goes to the model (prompts, tool results),
-  logs, emoji names and keywords (`emoji_data.ts`, generated; search
+  logs, emoji names and keywords (Compass UI's `emoji_data.ts`; search
   matches them), settings search's extra `keywords:`, and Reader
   (`common/reader/`, which iOS loads as is: needs its own design).
 - **Stored in the user's language:** a new Easel's title, new folders'

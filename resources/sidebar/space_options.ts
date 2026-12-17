@@ -21,11 +21,3 @@ export const ARCHIVE_DELAYS: ArchiveDelay[] = [
   {hours: 0, label: i18n('spaceOptionsNever')},
 ];
 
-// The first character of |text|: a whole emoji sequence, for an emoji icon.
-export function firstGrapheme(text: string): string {
-  const segments = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
-  for (const {segment} of segments.segment(text)) {
-    return segment;
-  }
-  return '';
-}

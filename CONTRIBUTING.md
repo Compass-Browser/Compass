@@ -26,7 +26,10 @@ design, update its document in the same pull request.
 
 ## Setting up
 
-Follow [docs/building.md](docs/building.md). The short version:
+Follow [docs/building.md](docs/building.md). Design tokens and shared UI
+components are in a submodule, [Compass UI](https://github.com/Compass-Browser/compass-ui)
+(`third_party/compass_ui`): clone with `--recurse-submodules`, or let
+`tools/compass build` check it out. The short version:
 
 ```sh
 tools/compass init && tools/compass gen debug && tools/compass build

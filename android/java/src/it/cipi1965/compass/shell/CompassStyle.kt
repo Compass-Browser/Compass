@@ -21,25 +21,13 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -59,12 +47,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.PageHeader
+import it.cipi1965.compass.ui.CardDefaults
+import it.cipi1965.compass.ui.ListIcon
+import it.cipi1965.compass.ui.ModalSheet
 
 /**
  * Compass's look on Android (docs/design/android.md, "Look"): the iOS app's layout, in Material
@@ -88,7 +80,7 @@ object CompassStyle {
 
     /** Cards and tonal buttons on a sheet. */
     @Composable
-    fun cardFill(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    fun cardFill(): Color = CardDefaults.fill()
 
     /** A color's sidebar tint: desaturated toward its luma (as the desktop's and iOS's). */
     fun tint(color: Color): Color {
@@ -216,6 +208,18 @@ fun Modifier.spaceTint(theme: SpaceTheme?, background: (ColorScheme) -> Color): 
 fun Modifier.floatingGlass(shape: Shape): Modifier =
     this.shadow(3.dp, shape).clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
 
+/** A full-screen page's bar (Compass UI's PageHeader), with Compass's back arrow and its label. */
+@Composable
+fun CompassPageHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+    PageHeader(
+        title = title,
+        onBack = onBack,
+        backIcon = painterResource(R.drawable.compass_sym_arrow_back),
+        backLabel = stringResource(R.string.compass_back),
+        actions = actions,
+    )
+}
+
 /** A Material Symbol (res_symbols) as SF Symbols are drawn: |pt| is the iOS point size. */
 @Composable
 fun Sym(@DrawableRes id: Int, pt: Float, tint: Color = MaterialTheme.colorScheme.onSurface, modifier: Modifier = Modifier) {
@@ -273,85 +277,15 @@ fun SiteTile(url: String) {
     }
 }
 
-/** A list item's leading icon, in Material's style: the glyph alone, in onSurfaceVariant. */
+/** A list item's leading icon (Compass UI's ListIcon), from Compass's symbols. */
 @Composable
 fun MenuIcon(@DrawableRes id: Int, @Suppress("UNUSED_PARAMETER") color: Color = Color.Unspecified) {
-    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-        Sym(id, 20f, MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** A rounded group of rows (Theme.swift, Card). */
-@Composable
-fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(CompassStyle.cardFill()),
-        content = content,
-    )
-}
-
-/** A card under its section title, in Material's style (titleSmall, primary). */
-@Composable
-fun CardSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            modifier = Modifier.padding(start = 16.dp),
-        )
-        Card(content = content)
-    }
-}
-
-/** A card's row, as a Material list item: leading icon, headline, supporting text, trailing. */
-@Composable
-fun CardRow(
-    title: String,
-    subtitle: String = "",
-    @Suppress("UNUSED_PARAMETER") first: Boolean = false,
-    @DrawableRes trailing: Int? = null,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth()
-            .heightIn(min = if (subtitle.isEmpty()) 56.dp else 72.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        icon()
-        Column(Modifier.weight(1f)) {
-            // Its own color: outside a Surface (the command bar draws a plain background)
-            // LocalContentColor is black.
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (trailing != null) Sym(trailing, 16f, MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+    ListIcon(painterResource(id))
 }
 
 /**
- * A Material bottom sheet (ModalBottomSheet): scrim, drag handle, swipe down and back to close,
- * predictive back. It slides away when |open| turns false too, not only on the user's dismiss.
- * |edgeToEdge|: the content goes under the navigation bar (and pads itself), for a tinted sheet.
+ * Compass UI's ModalSheet, with Material's modal insets (or none, |edgeToEdge|: the content goes
+ * under the navigation bar and pads itself, for a tinted sheet).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -363,27 +297,12 @@ fun CompassSheet(
     edgeToEdge: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(open) {
-        if (open) {
-            // Opened again while it was sliding away.
-            if (shown) sheetState.show() else shown = true
-        } else if (shown) {
-            sheetState.hide()
-            shown = false
-        }
-    }
-    if (!shown) return
-    val handle: (@Composable () -> Unit)? = if (dragHandle) { { BottomSheetDefaults.DragHandle() } } else null
-    val insets: @Composable () -> WindowInsets =
-        if (edgeToEdge) { { WindowInsets(0, 0, 0, 0) } } else { { BottomSheetDefaults.modalWindowInsets } }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    ModalSheet(
+        open = open,
+        onDismiss = onDismiss,
         containerColor = containerColor,
-        dragHandle = handle,
-        contentWindowInsets = insets,
+        dragHandle = dragHandle,
+        windowInsets = if (edgeToEdge) { { WindowInsets(0, 0, 0, 0) } } else { { BottomSheetDefaults.modalWindowInsets } },
         content = content,
     )
 }

@@ -8,7 +8,7 @@ import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
 import {PREF_MINIMUM_FONT_SIZE} from './general_pane.js';
-import {renderLayout} from './layout.js';
+import {renderLayout} from '/compass_ui/layout.js';
 import {getRows} from './general_pane_rows.js';
 
 export function getHtml(this: CompassSettingsGeneralPaneElement) {

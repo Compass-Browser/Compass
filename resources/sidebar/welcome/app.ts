@@ -14,6 +14,8 @@ import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js'
 import type {SpaceGlyph} from '../space_glyphs.js';
 import type {State} from '../welcome.mojom-webui.js';
 
+import {getCss as getSitePillCss} from '/compass_ui/site_pill.css.js';
+
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {WelcomeBrowserProxy} from './browser_proxy.js';
@@ -34,7 +36,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getSitePillCss(), getCss()];
   }
 
   override render() {

@@ -11,8 +11,8 @@
 // their CSS files (which would conflict at every rebase), this wraps
 // customElements.define(): each element named in SHEETS gets Compass's
 // sheet for it after upstream's own, in its shadow root, and wins where
-// they disagree. The tokens (window.css's colors, sizes and upstream's
-// variables mapped onto them) are a document sheet, which custom
+// they disagree. The tokens (Compass UI's window colors and radii, and
+// upstream's variables mapped onto them) are document sheets, which custom
 // properties carry into every shadow root.
 
 import type {CSSResultGroup} from '//resources/lit/v3_0/lit.rollup.js';
@@ -127,11 +127,21 @@ customElements.define = function(
 
 const root = document.documentElement;
 root.toggleAttribute('compass-look', true);
+// Compass UI's tokens (the corner radii) and window colors, the settings
+// window's, which tokens.css maps upstream's variables onto. Linked before
+// the page's own sheets, and holding its first paint.
+for (const href of ['/compass_tokens.css', '/compass_ui/window_colors.css']) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  link.setAttribute('blocking', 'render');
+  document.head.prepend(link);
+}
 document.adoptedStyleSheets =
     [...document.adoptedStyleSheets, ...sheetsOf(getTokensCss())];
 
 // The window's space's color tints the page and is its accent, as the
-// settings window's (window.css): null for a grey space.
+// settings window's (window_colors.css): null for a grey space.
 const router = new PageLookPageCallbackRouter();
 router.setSpaceColor.addListener((color: PageLookColor|null) => {
   if (color) {

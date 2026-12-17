@@ -12,8 +12,8 @@ import type {AddressDraft, CardDraft, SavedAddress, SavedCard, SavedPassword} fr
 
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import {getHtml} from './passwords_pane.html.js';
-import type {LayoutGroup} from './layout.js';
-import {applyPics} from './layout.js';
+import type {LayoutGroup} from '/compass_ui/layout.js';
+import {applyPics} from '/compass_ui/layout.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
 
@@ -69,7 +69,8 @@ function defaultCountry(): string {
 export type PasswordsView = 'main'|'passwords'|'cards'|'addresses';
 const VIEWS: PasswordsView[] = ['main', 'passwords', 'cards', 'addresses'];
 
-// The colors of the sites' letter tiles (window.css, .tile), picked by site.
+// The colors of the sites' letter tiles (Compass UI's list.css, .tile),
+// picked by site.
 const SITE_COLORS =
     ['blue', 'green', 'orange', 'purple', 'pink', 'teal', 'indigo'];
 
@@ -204,7 +205,7 @@ export class CompassSettingsPasswordsPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
-    applyPics(this, this.getLayout_());
+    applyPics(this, this.getLayout_(), '/settings_window/pics/');
     if (this.focus_) {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});

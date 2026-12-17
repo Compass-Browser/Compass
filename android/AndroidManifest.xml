@@ -127,6 +127,10 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name="it.cipi1965.compass.autofill.PasswordsActivity"
+            android:exported="false"
+            android:label="@string/compass_settings_passwords"
+            android:theme="@style/Theme.Chromium.Activity" />
         <activity android:name="it.cipi1965.compass.autofill.PasswordPickerActivity"
             android:exported="false"
             android:excludeFromRecents="true"

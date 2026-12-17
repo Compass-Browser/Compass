@@ -7,7 +7,7 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nF} from '../i18n.js';
 import {BlockingLevel} from '../sidebar.mojom-webui.js';
 
-import type {RowTemplates} from './layout.js';
+import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsPrivacyPaneElement} from './privacy_pane.js';
 import {PREF_ADBLOCK, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_KEEP_HISTORY, PREF_SECURE_DNS} from './privacy_pane.js';
 

@@ -103,7 +103,10 @@ the page then offers Try again.
 
 The palette is compassbrowser.org's, light and dark; Geist and Instrument
 Serif come from `website/fonts/`, packed under `/fonts/` (SIL Open Font
-License, listed on the licenses page). With reduced motion nothing moves:
+License, listed on the licenses page). The palette, the fonts' faces and
+the page's base are Compass UI's `/compass_ui/site.css`, and the buttons
+its `site_pill.css`, which compass://welcome shares
+(`third_party/compass_ui/web`). With reduced motion nothing moves:
 no aurora, no rising cards; the compass jumps to where it's going.
 
 ## Trying it

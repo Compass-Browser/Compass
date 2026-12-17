@@ -23,6 +23,9 @@ settings:
 packages:
   CompassKit:
     path: CompassKit
+  # Compass UI's SwiftUI kit (third_party/compass_ui, a submodule).
+  CompassUI:
+    path: ../third_party/compass_ui
 targets:
   Compass:
     type: application
@@ -159,6 +162,8 @@ targets:
         product: CompassRooms
       - package: CompassKit
         product: CompassTranslate
+      - package: CompassUI
+        product: CompassUI
       # The translation engine (tools/translation/build_ios.py builds it;
       # not checked in), static.
       - framework: Frameworks/BergamotKit.xcframework

@@ -75,6 +75,21 @@ class PageLookBrowserTest : public InProcessBrowserTest {
         .ExtractBool();
   }
 
+  // The page's accent and medium corner radius, from Compass UI's window
+  // colors and tokens (linked by page_look.ts), once both are there.
+  std::string AccentAndRadius() {
+    return content::EvalJs(web_contents(), R"((async () => {
+      const style = () => getComputedStyle(document.documentElement);
+      for (let i = 0; i < 250 && !style().getPropertyValue('--radius-md');
+           ++i) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return style().getPropertyValue('--accent').trim() + ' ' +
+          style().getPropertyValue('--radius-md').trim();
+    })())")
+        .ExtractString();
+  }
+
   SpaceModel& space() { return WindowFeatures::From(browser())->space_model(); }
 };
 
@@ -88,9 +103,12 @@ IN_PROC_BROWSER_TEST_F(PageLookBrowserTest, Downloads) {
   EXPECT_TRUE(HasCompassSheet(
       "downloads-manager >>> downloads-toolbar >>> cr-toolbar"));
   EXPECT_EQ(WaitForSpace("rgb(59, 130, 246)"), "rgb(59, 130, 246)");
+  EXPECT_EQ(AccentAndRadius(), "rgb(59, 130, 246) 12px");
 
   space().SetColor(SpaceColor::kGrey);
   EXPECT_EQ(WaitForSpace(""), "");
+  // A grey space's accent is the window's blue.
+  EXPECT_EQ(AccentAndRadius(), "#0a6cdf 12px");
 }
 
 // chrome://extensions too, its rows and the cr-elements in them included.

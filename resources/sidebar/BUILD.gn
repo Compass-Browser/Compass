@@ -25,7 +25,6 @@ build_webui("build") {
     "live_folder_editor.html",
     "live_folders.html",
     "placeholder.html",
-    "radius.css",
     "compass_sidebar.html",
     "settings_window.html",
     "settings_window/compass_logo.svg",
@@ -102,9 +101,7 @@ build_webui("build") {
     "command_bar/app.ts",
     "command_bar/browser_proxy.ts",
     "command_bar/command_icons.ts",
-    "emoji_data.ts",
-    "emoji_picker.html.ts",
-    "emoji_picker.ts",
+    "emoji_picker_labels.ts",
     "empty.ts",
     "page_look/page_look.ts",
     "favicon.ts",
@@ -143,7 +140,6 @@ build_webui("build") {
     "settings_window/general_pane_rows.ts",
     "settings_window/languages.html.ts",
     "settings_window/languages.ts",
-    "settings_window/layout.ts",
     "settings_window/panes.ts",
     "settings_window/passwords_pane.html.ts",
     "settings_window/passwords_pane.ts",
@@ -206,7 +202,6 @@ build_webui("build") {
     "claude_chat/app.css",
     "claude_chat/turn.css",
     "command_bar/app.css",
-    "emoji_picker.css",
     "find_bar/app.css",
     "glyph_picker.css",
     "now_playing.css",
@@ -238,7 +233,26 @@ build_webui("build") {
 
   ts_composite = true
 
+  # Compass UI's web kit (third_party/compass_ui/web), served under
+  # /compass_ui/ by its grdp below.
+  _compass_ui_tsc = "$root_gen_dir/compass/third_party/compass_ui/web/tsc"
+  ts_path_mappings = [
+    "/compass_ui/adopt.js|" +
+        rebase_path("$_compass_ui_tsc/adopt.d.ts", target_gen_dir),
+    "/compass_ui/emoji_picker.js|" +
+        rebase_path("$_compass_ui_tsc/emoji_picker.d.ts", target_gen_dir),
+    "/compass_ui/layout.js|" +
+        rebase_path("$_compass_ui_tsc/layout.d.ts", target_gen_dir),
+    "/compass_ui/pill.css.js|" +
+        rebase_path("$_compass_ui_tsc/pill.css.d.ts", target_gen_dir),
+    "/compass_ui/site_pill.css.js|" +
+        rebase_path("$_compass_ui_tsc/site_pill.css.d.ts", target_gen_dir),
+    "/compass_ui/switch.css.js|" +
+        rebase_path("$_compass_ui_tsc/switch.css.d.ts", target_gen_dir),
+  ]
+
   ts_deps = [
+    "//compass/third_party/compass_ui/web:build_ts",
     "//third_party/lit/v3_0:build_ts",
     "//ui/webui/resources/cr_components/color_change_listener:build_ts",
     "//ui/webui/resources/js:build_ts",
@@ -282,13 +296,17 @@ build_webui("build") {
   # chrome-untrusted://live-folders/: the plugin SDK, runtime and built-in
   # plugins, and the Worker script, which are classic scripts (not built).
   extra_grdp_deps = [
+    ":build_compass_tokens_grdp",
     ":build_fonts_grdp",
     ":build_licenses_grdp",
     ":build_live_plugins_grdp",
     ":build_live_worker_grdp",
     ":build_sync_worker_grdp",
+    "//compass/third_party/compass_ui/web:build_grdp",
   ]
   extra_grdp_files = [
+    "$root_gen_dir/compass/third_party/compass_ui/web/resources.grdp",
+    "$target_gen_dir/compass_tokens.grdp",
     "$target_gen_dir/fonts.grdp",
     "$target_gen_dir/licenses.grdp",
     "$target_gen_dir/live_plugins.grdp",
@@ -305,7 +323,7 @@ action("licenses_page") {
   inputs = [
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
-    "//compass/third_party/unicode_emoji/LICENSE",
+    "//compass/third_party/compass_ui/emoji/LICENSE",
     "//compass/website/fonts/Geist-OFL.txt",
     "//compass/website/fonts/InstrumentSerif-OFL.txt",
     "//compass/third_party/solar/LICENSE",
@@ -334,6 +352,17 @@ action("licenses_page") {
             inputs[5],
             root_build_dir),
   ]
+}
+
+# Compass UI's tokens (third_party/compass_ui) as CSS custom properties:
+# /compass_tokens.css, which every page of this bundle links (the corner
+# radii, docs/design/corner-radius.md; the space colors).
+generate_grd("build_compass_tokens_grdp") {
+  grd_prefix = "compass_tokens"
+  out_grd = "$target_gen_dir/compass_tokens.grdp"
+  input_files_base_dir =
+      rebase_path("//compass/third_party/compass_ui/generated/css", "//")
+  input_files = [ "compass_tokens.css" ]
 }
 
 # compassbrowser.org's typefaces (SIL Open Font License), for

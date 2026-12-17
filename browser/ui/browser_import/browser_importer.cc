@@ -165,6 +165,12 @@ std::vector<Found> FindProfiles(const base::FilePath& user_data_dir) {
       icons[profile.browser] = BrowserAppIcon(profile);
     }
     entry.overview.icon = icons[profile.browser];
+    if (profile.blocked) {
+      // Nothing to read: the page says why (SourceProfile::blocked).
+      entry.overview.source = std::move(profile);
+      found.push_back(std::move(entry));
+      continue;
+    }
     entry.overview.running = IsRunning(profile);
     if (CanImportAsProfile(profile.browser)) {
       entry.overview.as_profile = true;
@@ -389,7 +395,7 @@ class Importer : public importer::ImporterProgressObserver {
     }
     for (const BrowserImportChoice& choice : choices_) {
       const auto it = by_id.find(choice.id);
-      if (it == by_id.end()) {
+      if (it == by_id.end() || it->second.blocked) {
         BrowserImportSummary summary;
         summary.name = base::UTF8ToUTF16(choice.id);
         summary.problems.push_back(

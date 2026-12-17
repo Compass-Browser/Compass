@@ -9,7 +9,7 @@
 // whether it syncs, Share and Delete. Edits go to the browser as they're
 // made; the space comes back from it (SpaceChanged()).
 
-import '../emoji_picker.js';
+import '/compass_ui/emoji_picker.js';
 import '../glyph_picker.js';
 import '../compass_icon.js';
 import '../theme_editor.js';
@@ -25,6 +25,9 @@ import type {SpaceGlyph} from '../space_glyphs.js';
 import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js';
 import type {ArchiveDelay} from '../space_options.js';
 import {ARCHIVE_DELAYS} from '../space_options.js';
+
+import {getCss as getPillCss} from '/compass_ui/pill.css.js';
+import {getCss as getSwitchCss} from '/compass_ui/switch.css.js';
 
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
@@ -43,7 +46,7 @@ export class CompassSpaceEditorAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getPillCss(), getSwitchCss(), getCss()];
   }
 
   override render() {

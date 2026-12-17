@@ -177,7 +177,8 @@ source_set("rooms_bridge") {
   ]
 }
 
-# The saved passwords for the autofill picker (other apps' forms).
+# The saved passwords for the autofill picker (other apps' forms) and the
+# Passwords screen.
 source_set("passwords_bridge") {
   sources = [
     "passwords_bridge.cc",
@@ -189,6 +190,8 @@ source_set("passwords_bridge") {
     "//compass/android:jni_headers",
     "//components/keyed_service/core",
     "//components/password_manager/core/browser/password_store:password_store_interface",
+    "//components/password_manager/core/common",
+    "//components/prefs",
   ]
 }
 

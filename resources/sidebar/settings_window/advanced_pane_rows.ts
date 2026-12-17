@@ -6,7 +6,7 @@ import {html} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 
-import type {RowTemplates} from './layout.js';
+import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsAdvancedPaneElement} from './advanced_pane.js';
 import {PREF_CARET_BROWSING, PREF_ENERGY_SAVER, PREF_FOCUS_HIGHLIGHT, PREF_LIVE_CAPTION, PREF_MEMORY_SAVER} from './advanced_pane.js';
 

@@ -72,6 +72,7 @@ class ArcImportPageHandler : public sidebar::mojom::ArcImportHandler {
   void ImportBrowsers(
       std::vector<sidebar::mojom::BrowserImportChoicePtr> choices,
       ImportBrowsersCallback callback) override;
+  void OpenFullDiskAccess() override;
 
  private:
   void OnOverview(GetStateCallback callback, arc::ArcOverview overview);

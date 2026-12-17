@@ -203,22 +203,7 @@ private fun WhatsNewScreenContent(state: WhatsNewUi.State, listener: WhatsNewUi.
     ) {
         Aurora(Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f)
-                }
-                Text(
-                    stringResource(R.string.compass_whats_new),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 4.dp).weight(1f),
-                )
-            }
+            CompassPageHeader(stringResource(R.string.compass_whats_new), onBack = { listener.onDismiss() })
             when (state.phase) {
                 WhatsNewUi.Phase.LOADING ->
                     Column(

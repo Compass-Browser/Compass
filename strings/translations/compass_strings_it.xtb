@@ -382,6 +382,7 @@
 <translation id="2515342739599806825">Persone e corpo</translation>
 <translation id="2527534273079849152">L’elenco dei download; i file restano.</translation>
 <translation id="2535256981849533703">Ricerca del tuo server su Cloudflare…</translation>
+<translation id="2535548392536789345">Compass non riesce a leggere i file di <ph name="BROWSER"/>.</translation>
 <translation id="2541809433776696819">Invita altre persone in questo spazio. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografato end-to-end: il tuo server di sincronizzazione non può leggerlo.</translation>
 <translation id="2542239467206868968">Una persona</translation>
 <translation id="25436473744628215">Aggiornamento in corso…</translation>
@@ -567,6 +568,7 @@
 <translation id="3415540129166659161">Impossibile leggere il tuo accesso a ChatGPT. Accedi di nuovo nelle impostazioni AI di Compass.</translation>
 <translation id="3415606451469505996">I metodi di pagamento che Compass compila per te.</translation>
 <translation id="3420952443422016139">Lettura dello spazio di archiviazione del sito</translation>
+<translation id="342149625673746005">macOS non consente a Compass di leggere i dati di <ph name="BROWSER"/>.</translation>
 <translation id="3425350316255462907">Esporta spazi</translation>
 <translation id="3435738964857648380">Sicurezza</translation>
 <translation id="3436730192282757783">Risultato precedente</translation>
@@ -656,6 +658,7 @@
 <translation id="3826050100957962900">Accesso di terze parti</translation>
 <translation id="3831731009133380864">Annunci e tracker</translation>
 <translation id="3835233591525155343">Utilizzo del dispositivo</translation>
+<translation id="3837164895930032064">Per importare da questi browser, concedi a Compass l'accesso completo al disco, poi esci e riapri Compass.</translation>
 <translation id="3841356782900714251">Lettori di smart card</translation>
 <translation id="38418030515519930">Incolla prima una chiave.</translation>
 <translation id="3842552989725514455">Carattere serif</translation>
@@ -759,6 +762,7 @@
 <translation id="4304713468139749426">Gestore delle password</translation>
 <translation id="4306414566928973863">Sposta <ph name="SPACE_NAME"/> su</translation>
 <translation id="4308718001970679543">L’AI nel tuo browser: chi risponde e cosa può fare per te.</translation>
+<translation id="4312025628699065312">Apri Accesso completo al disco</translation>
 <translation id="4330387663455830245">Non tradurre mai: <ph name="LANGUAGE"/></translation>
 <translation id="4334139056767785807">Uscire dalla sincronizzazione?</translation>
 <translation id="4349466300610158888">Elimina…</translation>

@@ -15,11 +15,14 @@ One scale for every corner of the desktop app's own UI, as the design file
 - **Nesting:** an inner radius is the outer one less the gap between them
   (the downloads bubble's segment pill: the track's 12 less its 2 px
   padding; the AI chat bubble's tail corner stays xs).
-- **Where:** the pages read `--radius-xs` … `--radius-full` from
-  `resources/sidebar/radius.css`, which every page of that bundle links
-  (custom properties reach the shadow roots). `page_look/tokens.css` sets
+- **Where:** the scale is Compass UI's (`third_party/compass_ui`, a
+  submodule of github.com/Compass-Browser/compass-ui: `tokens/tokens.json`,
+  written out for each platform). The pages read `--radius-xs` …
+  `--radius-full` from its `/compass_tokens.css`, which every page of that
+  bundle links (custom properties reach the shadow roots). `page_look/tokens.css` sets
   the same for upstream's pages, which don't load it. Views use
-  `compass::radius::kXs` … `kLg` (`browser/ui/views/corner_radius.h`).
+  `compass::radius::kXs` … `kLg` (`browser/ui/views/corner_radius.h`,
+  from the tokens' `compass_ui::radius`).
   Menus (`patches/ui-views-controls-menu-menu_config.cc.patch`): items sm,
   the menu and auxiliary menus md. Bubbles keep upstream's dialog radius,
   12 (md).

@@ -14,8 +14,8 @@ import {BlockingLevel, PermissionValue, UpdateState} from '../sidebar.mojom-webu
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
-import type {LayoutGroup} from './layout.js';
-import {applyPics, embeddedViews} from './layout.js';
+import type {LayoutGroup} from '/compass_ui/layout.js';
+import {applyPics, embeddedViews} from '/compass_ui/layout.js';
 import {getHtml} from './privacy_pane.html.js';
 
 export const PREF_COOKIE_CONTROLS = 'profile.cookie_controls_mode';
@@ -375,7 +375,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
-    applyPics(this, this.getLayout_());
+    applyPics(this, this.getLayout_(), '/settings_window/pics/');
     if (this.focus_ && this.view_ === 'main') {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});

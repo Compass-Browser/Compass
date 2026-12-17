@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
@@ -58,6 +59,8 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.SwitchRow
+import it.cipi1965.compass.ui.CardGroup
 import java.util.Date
 
 /** The sync screen: join a chain, pair devices, see what syncs (docs/design/sync.md). */
@@ -398,10 +401,11 @@ private fun Cloudflare(state: SyncScreenState, listener: SyncScreenUi.Listener) 
     Text(stringResource(R.string.compass_sync_cloudflare_intro))
     SwitchRow(
         title = stringResource(R.string.compass_sync_phone_notifications),
-        details = stringResource(R.string.compass_sync_setup_push_relay),
+        subtitle = stringResource(R.string.compass_sync_setup_push_relay),
         checked = pushRelay,
         enabled = !settingUp,
         onCheckedChange = { pushRelay = it },
+        contentPadding = PaddingValues(0.dp),
     )
     Button(onClick = { listener.onStartOnCloudflareSignIn(pushRelay) }, enabled = !settingUp) {
         Text(stringResource(R.string.compass_sync_sign_in_with_cloudflare))
@@ -436,27 +440,6 @@ private fun Cloudflare(state: SyncScreenState, listener: SyncScreenUi.Listener) 
 }
 
 private const val CLOUDFLARE_TOKENS_URL = "https://dash.cloudflare.com/profile/api-tokens"
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    details: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title)
-            Text(
-                details,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
-    }
-}
 
 @Composable
 private fun Chain(state: SyncScreenState, listener: SyncScreenUi.Listener) {
@@ -600,10 +583,11 @@ private fun People(state: SyncScreenState, listener: SyncScreenUi.Listener) {
     if (state.pushRelayAvailable) {
         SwitchRow(
             title = stringResource(R.string.compass_sync_phone_notifications),
-            details = SyncScreenState.pushRelayDetails(context.resources, state.pushRelayHost),
+            subtitle = SyncScreenState.pushRelayDetails(context.resources, state.pushRelayHost),
             checked = state.pushRelay,
             enabled = !state.peopleBusy,
             onCheckedChange = { listener.onSetServerPushRelay(it) },
+            contentPadding = PaddingValues(0.dp),
         )
     }
     val nameField = rememberTextFieldState()
@@ -658,7 +642,7 @@ private fun ServerUpdate(state: SyncScreenState, listener: SyncScreenUi.Listener
     val tokenField = rememberTextFieldState()
     val token = tokenField.text.toString().trim()
     val updating = state.serverSetup.isNotEmpty()
-    Card(Modifier.fillMaxWidth()) {
+    CardGroup(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.compass_sync_server_update_ready), fontWeight = FontWeight.SemiBold)
             val resources = LocalContext.current.resources

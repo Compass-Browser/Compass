@@ -4,6 +4,7 @@
 
 import CompassClaude
 import CompassModel
+import CompassUI
 import SwiftUI
 import WebKit
 
@@ -47,7 +48,7 @@ struct CommandBar: View {
           }
           let found = foundCommands
           if !found.named.isEmpty {
-            Card {
+            CardGroup {
               ForEach(Array(found.named.enumerated()), id: \.element.id) { index, command in
                 commandRow(command, returnRuns: index == 0 && !offersAsk)
               }
@@ -55,8 +56,8 @@ struct CommandBar: View {
             .padding(.bottom, 8)
           }
           if !text.isEmpty {
-            Card {
-              Row(title: Self.short(text), subtitle: looksLikeURL
+            CardGroup {
+              CardRow(title: Self.short(text), subtitle: looksLikeURL
                     ? String(localized: "Open address", comment: "Command bar row subtitle: go to the typed address.")
                     : String(localized: "Search \(SearchEngine.current.name)", comment: "Command bar row subtitle: search with the search engine, e.g. Search Google."),
                   trailing: found.named.isEmpty ? "icon.return" : "icon.arrow-right", action: { go(text) }) {
@@ -72,7 +73,7 @@ struct CommandBar: View {
           // As Safari: the typed text, found on the shown page.
           if replacing != nil, !text.isEmpty, text != replacing?.url {
             CardSection(String(localized: "On this page", comment: "Command bar section: find the typed text on the shown page.")) {
-              Row(title: String(localized: "Find “\(text)”", comment: "Command bar row: find the typed text on the page."), subtitle: Self.short(replacing?.url ?? ""), trailing: "icon.arrow-right",
+              CardRow(title: String(localized: "Find “\(text)”", comment: "Command bar row: find the typed text on the page."), subtitle: Self.short(replacing?.url ?? ""), trailing: "icon.arrow-right",
                   action: {
                     dismiss()
                     app.findOnPage(text)
@@ -88,7 +89,7 @@ struct CommandBar: View {
           if !matches.isEmpty {
             CardSection(text.isEmpty ? String(localized: "Today", comment: "Command bar section: the space's Today tabs.") : String(localized: "Switch to tab", comment: "Command bar section: open tabs matching the text.")) {
               ForEach(matches) { node in
-                Row(title: node.displayTitle, subtitle: spaceName(node), trailing: "icon.arrow-right",
+                CardRow(title: node.displayTitle, subtitle: spaceName(node), trailing: "icon.arrow-right",
                     action: { app.show(node); dismiss() }) { SiteTile(url: node.url) }
               }
             }
@@ -97,7 +98,7 @@ struct CommandBar: View {
           if !pages.isEmpty {
             CardSection(text.isEmpty ? String(localized: "Recently visited", comment: "Command bar section: recent history.") : String(localized: "History", comment: "Command bar section: history matching the text.")) {
               ForEach(pages) { page in
-                Row(title: page.title.isEmpty ? Self.short(page.url) : page.title,
+                CardRow(title: page.title.isEmpty ? Self.short(page.url) : page.title,
                     subtitle: Self.short(page.url), action: { go(page.url) }) { SiteTile(url: page.url) }
               }
             }
@@ -112,7 +113,7 @@ struct CommandBar: View {
             if !tabs.isEmpty {
               CardSection(String(localized: "On \(session.name)", comment: "Command bar section: tabs open on another device, e.g. On Mac.")) {
                 ForEach(tabs.prefix(text.isEmpty ? 5 : 20)) { tab in
-                  Row(title: tab.title.isEmpty ? Self.short(tab.url) : tab.title,
+                  CardRow(title: tab.title.isEmpty ? Self.short(tab.url) : tab.title,
                       subtitle: Self.short(tab.url), action: { app.open(tab.url); dismiss() }) {
                     SiteTile(url: tab.url)
                   }
@@ -242,8 +243,8 @@ struct CommandBar: View {
 
   /// "Ask Claude", and "About this page" when a page is shown.
   private var askCard: some View {
-    Card {
-      Row(title: ClaudeSettings.shared.provider.askTitle, subtitle: Self.short(text), trailing: "icon.return", action: ask) {
+    CardGroup {
+      CardRow(title: ClaudeSettings.shared.provider.askTitle, subtitle: Self.short(text), trailing: "icon.return", action: ask) {
         Icon("icon.ai")
           .font(.system(size: 15, weight: .semibold))
           .foregroundStyle(.white)
@@ -267,7 +268,7 @@ struct CommandBar: View {
 
   /// The answer as it streams, and what to do with it.
   private var answerCard: some View {
-    Card {
+    CardGroup {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 8) {
           Icon("icon.ai").foregroundStyle(.orange)
@@ -346,7 +347,7 @@ struct CommandBar: View {
   }
 
   private func commandRow(_ command: Command, returnRuns: Bool) -> some View {
-    Row(title: command.title, subtitle: command.subtitle, trailing: returnRuns ? "icon.return" : nil,
+    CardRow(title: command.title, subtitle: command.subtitle, trailing: returnRuns ? "icon.return" : nil,
         action: command.run) {
       Icon(command.symbol).menuIcon(command.color)
     }

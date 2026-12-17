@@ -217,21 +217,7 @@ private fun Downloads(context: Context, state: DownloadsUi.State, listener: Down
             .windowInsetsPadding(WindowInsets.safeDrawing)
     ) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(48.dp).clip(CircleShape).clickable { listener.onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Sym(R.drawable.compass_sym_arrow_back, 20f)
-                }
-                Text(
-                    stringResource(R.string.compass_menu_downloads),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 4.dp).weight(1f),
-                )
+            CompassPageHeader(stringResource(R.string.compass_menu_downloads), onBack = { listener.onDismiss() }) {
                 TextButton(onClick = { listener.onSettings() }) { Text(stringResource(R.string.compass_settings)) }
             }
             if (state.downloads.isEmpty()) {

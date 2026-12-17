@@ -93,7 +93,9 @@ android_library("java") {
     "java/src/it/cipi1965/compass/CompassShellHookImpl.java",
     "java/src/it/cipi1965/compass/autofill/PasswordPickerActivity.kt",
     "java/src/it/cipi1965/compass/autofill/PasswordSaveActivity.java",
+    "java/src/it/cipi1965/compass/autofill/PasswordsActivity.kt",
     "java/src/it/cipi1965/compass/autofill/PasswordsBridge.java",
+    "java/src/it/cipi1965/compass/autofill/ScreenLock.kt",
     "java/src/it/cipi1965/compass/claude/ClaudeBridge.java",
     "java/src/it/cipi1965/compass/claude/ClaudeSidebarBridge.java",
     "java/src/it/cipi1965/compass/extras/DevicesWidgetProvider.java",
@@ -115,6 +117,12 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/CompassSettings.java",
     "java/src/it/cipi1965/compass/shell/CompassSettingsUi.kt",
     "java/src/it/cipi1965/compass/shell/CompassStyle.kt",
+
+    # Compass UI's Compose kit (third_party/compass_ui/android).
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/Cards.kt",
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/ModalSheet.kt",
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/PageHeader.kt",
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/SwitchRow.kt",
     "java/src/it/cipi1965/compass/shell/DefaultBrowser.java",
     "java/src/it/cipi1965/compass/shell/DevicesWidget.java",
     "java/src/it/cipi1965/compass/shell/DownloadsScreen.java",
@@ -746,10 +754,11 @@ android_resources("symbols_resources") {
   ]
 }
 
-# The space emoji picker's emoji (EmojiData.kt), written with the desktop's
-# by tools/update_emoji_data.py.
+# The space emoji picker's emoji (EmojiData.kt): Compass UI's, written with
+# the web kit's by its tools/update_emoji_data.py.
 android_resources("emoji_resources") {
-  sources = [ "res_emoji/raw/compass_emoji_data.txt" ]
+  sources = [ "//compass/third_party/compass_ui/generated/android/raw/" +
+              "compass_emoji_data.txt" ]
 }
 
 # The extras' resources (the widgets, the autofill service).
@@ -781,7 +790,7 @@ android_assets("license_assets") {
   renaming_sources = [
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
-    "//compass/third_party/unicode_emoji/LICENSE",
+    "//compass/third_party/compass_ui/emoji/LICENSE",
     "//compass/third_party/solar/LICENSE",
   ]
   renaming_destinations = [
@@ -872,6 +881,7 @@ chrome_bundle("compass_bundle") {
 robolectric_binary("compass_junit_tests") {
   sources = [
     "junit/src/it/cipi1965/compass/autofill/PasswordRelevanceTest.java",
+    "junit/src/it/cipi1965/compass/autofill/PasswordsListTest.java",
     "junit/src/it/cipi1965/compass/shell/ClaudeChatStateTest.java",
     "junit/src/it/cipi1965/compass/shell/CommandBarStateTest.java",
     "junit/src/it/cipi1965/compass/shell/DownloadsUiTest.java",

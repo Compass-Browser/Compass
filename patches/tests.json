@@ -11,11 +11,17 @@
   "chromium_src/chrome/browser/on_device_translation/installer_impl.cc": {
     "gap": "PageTranslationBrowserTest: with model downloads allowed and a missing pack, translating goes through PackInstaller::Install (fake fetcher) via upstream's ComponentManager."
   },
+  "chromium_src/chrome/browser/password_manager/factories/password_store_backend_factory.cc": {
+    "manual": "On Android (docs/design/android.md, \"Passwords\"): signing in to a site offers \"Save password?\"; after Save, tapping the form's username offers the saved login; the password is still listed in Settings › Passwords after force-stopping the app."
+  },
   "chromium_src/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt.cc": {
     "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: without --no-default-browser-check and not default, startup shows no default-browser infobar/prompt."
   },
   "chromium_src/chrome/browser/ui/views/session_crashed_bubble_view.cc": {
     "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: after a PRE_ test that leaves the exit type crashed, no session-crashed bubble shows."
+  },
+  "chromium_src/components/password_manager/core/browser/split_stores_and_local_upm.cc": {
+    "manual": "On Android with sync on and Passwords selected, on a device without Google Play services (or an old one), sync shows no \"update Google Play services\" error."
   },
   "chromium_src/components/sync/base/data_type.cc": {
     "tests": [
@@ -283,6 +289,16 @@
       "CompassCrxDownloadTest.*"
     ]
   },
+  "patches/chrome-browser-download-download_target_determiner.cc.patch": {
+    "tests": [
+      "unit_tests:DownloadTargetDeterminerTest.*"
+    ]
+  },
+  "patches/chrome-browser-download-download_target_determiner_unittest.cc.patch": {
+    "tests": [
+      "unit_tests:DownloadTargetDeterminerTest.*"
+    ]
+  },
   "patches/chrome-browser-extensions-browser_extension_window_controller.cc.patch": {
     "tests": [
       "CompassProfileSwitchBrowserTest.ExtensionsSeeTheNewProfilesWindow"
@@ -325,6 +341,22 @@
     "tests": [
       "browser_tests:OnDeviceTranslationBrowserTest.*"
     ]
+  },
+  "patches/chrome-browser-password_manager-android-BUILD.gn.patch": "build",
+  "patches/chrome-browser-password_manager-android-java-src-org-chromium-chrome-browser-password_manager-PasswordManagerHelper.java.patch": {
+    "manual": "On Android, Settings › Passwords › Payment Methods and Addresses › Passwords, and the keyboard accessory's Manage Passwords, open Compass's Passwords screen, not a Google Password Manager dialog."
+  },
+  "patches/chrome-browser-password_manager-android-java-src-org-chromium-chrome-browser-password_manager-settings-PasswordsPreference.java.patch": {
+    "manual": "On Android, Chrome's Autofill and passwords page shows the row \"Passwords\", without \"Stopped working on this device\"."
+  },
+  "patches/chrome-browser-password_manager-factories-account_password_store_factory.cc.patch": {
+    "manual": "On Android, Compass starts and its password store works (the account store is created with the affiliation service, as the profile store): On Android (docs/design/android.md, \"Passwords\"): signing in to a site offers \"Save password?\"; after Save, tapping the form's username offers the saved login; the password is still listed in Settings › Passwords after force-stopping the app."
+  },
+  "patches/chrome-browser-password_manager-factories-password_manager_settings_service_factory.cc.patch": {
+    "manual": "On Android, turning off Settings › Passwords › Offer to Save Passwords stops \"Save password?\" after signing in to a site."
+  },
+  "patches/chrome-browser-password_manager-factories-profile_password_store_factory.cc.patch": {
+    "manual": "On Android (docs/design/android.md, \"Passwords\"): signing in to a site offers \"Save password?\"; after Save, tapping the form's username offers the saved login; the password is still listed in Settings › Passwords after force-stopping the app."
   },
   "patches/chrome-browser-picture_in_picture-BUILD.gn.patch": "build",
   "patches/chrome-browser-picture_in_picture-auto_picture_in_picture_tab_helper.cc.patch": {
@@ -430,6 +462,7 @@
   "patches/chrome-browser-sync-sync_service_factory.cc.patch": {
     "gap": "A browser test in browser/sync (e.g. CompassSyncServiceBrowserTest) checking the profile's SyncService registers COMPASS_SPACES and not WEBAUTHN_CREDENTIAL."
   },
+  "patches/chrome-browser-sync-sync_service_factory_unittest.cc.patch": "build",
   "patches/chrome-browser-sync-test-integration-sync_test.cc.patch": "build",
   "patches/chrome-browser-tab_ui-android-BUILD.gn.patch": "build",
   "patches/chrome-browser-tab_ui-android-java-src-org-chromium-chrome-browser-tab_ui-undo_tab_close_snackbar-UndoBarController.java.patch": {
@@ -1186,6 +1219,13 @@
       "CompassSafeStorageTest.*"
     ]
   },
+  "patches/components-password_manager-core-browser-password_manager.cc.patch": "build",
+  "patches/components-password_manager-core-browser-password_store-BUILD.gn.patch": "build",
+  "patches/components-password_manager-core-browser-password_store-password_store_built_in_backend.cc.patch": "build",
+  "patches/components-password_manager-core-browser-sync-password_data_type_controller.cc.patch": {
+    "manual": "On Android with sync on and Passwords selected, a password saved on the desktop appears in Settings › Passwords, and one saved on Android appears on the desktop."
+  },
+  "patches/components-password_manager-core-common-password_manager_pref_names.h.patch": "build",
   "patches/components-remote_cocoa-app_shim-browser_native_widget_window_mac.mm.patch": {
     "tests": [
       "SidebarHeaderBrowserTest.ToolbarSpansTheCard"

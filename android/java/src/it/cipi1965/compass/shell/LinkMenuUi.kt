@@ -41,6 +41,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import it.cipi1965.compass.R
+import it.cipi1965.compass.ui.CardGroup
 
 /**
  * A link's (or an image's, or the page's) long-press menu, Compass's: a sheet with the link at the
@@ -86,13 +87,13 @@ private fun LinkMenuSheet(state: LinkMenuState, listener: LinkMenuUi.Listener) {
     ) {
         Header(state)
         if (state.submenuTitle.isNotEmpty()) {
-            Card {
+            CardGroup {
                 ItemRow(state.submenuTitle, R.drawable.compass_sym_arrow_back, enabled = true) { listener.onSubmenuBack() }
             }
         }
         for (group in state.groups) {
             if (group.isEmpty()) continue
-            Card {
+            CardGroup {
                 for (item in group) {
                     ItemRow(
                         item.title,

@@ -4,7 +4,7 @@
 
 import {html} from '//resources/lit/v3_0/lit.rollup.js';
 
-import {renderLayout} from './layout.js';
+import {renderLayout} from '/compass_ui/layout.js';
 import type {CompassSettingsAdvancedPaneElement} from './advanced_pane.js';
 import {getRows} from './advanced_pane_rows.js';
 

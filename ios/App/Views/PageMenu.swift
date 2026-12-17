@@ -5,6 +5,7 @@
 import CompassBoosts
 import CompassClaude
 import CompassModel
+import CompassUI
 import SwiftUI
 import WebKit
 
@@ -75,8 +76,8 @@ struct PageMenu: View {
       if #available(iOS 18.4, *) {
         ExtensionBar(tab: tab?.id, page: view?.url ?? tab.flatMap { URL(string: $0.url) })
       }
-      Card {
-        Row(title: String(localized: "Site Settings", comment: "Page menu row."), subtitle: site ?? String(localized: "No page", comment: "Page menu: Site Settings subtitle when no page is shown."), trailing: "icon.chevron-right",
+      CardGroup {
+        CardRow(title: String(localized: "Site Settings", comment: "Page menu row."), subtitle: site ?? String(localized: "No page", comment: "Page menu: Site Settings subtitle when no page is shown."), trailing: "icon.chevron-right",
             action: { app.showingSiteSettings = true }) {
           Icon("icon.tune").menuIcon(.blue)
         }
@@ -84,7 +85,7 @@ struct PageMenu: View {
         let devPage = view?.url ?? tab.flatMap { URL(string: $0.url) }
         if DevMode.shared.canToggle(devPage) {
           let on = DevMode.shared.isOn(devPage)
-          Row(
+          CardRow(
             title: String(localized: "Development Mode", comment: "Page menu row."),
             subtitle: on
               ? String(localized: "On: reload skips the cache, the address shows", comment: "Page menu: Development Mode subtitle while it's on.")
@@ -97,7 +98,7 @@ struct PageMenu: View {
         }
         if let page = boostablePage(tab, view) {
           let active = BoostStore.shared.matching(page).count
-          Row(
+          CardRow(
             title: String(localized: "Boost This Site", comment: "Page menu row: Boosts for the site."),
             subtitle: active == 0
               ? String(localized: "Restyle it with CSS or JavaScript", comment: "Page menu: Boost This Site subtitle with no Boosts.")
@@ -109,7 +110,7 @@ struct PageMenu: View {
           .accessibilityIdentifier("MenuBoosts")
         }
         if let tab, capturable(tab, view) {
-          Row(
+          CardRow(
             title: String(localized: "Capture to Easel", comment: "Page menu row."),
             subtitle: String(localized: "Drag over part of the page, then pick a board", comment: "Page menu: Capture to Easel subtitle."),
             trailing: "icon.chevron-right",
@@ -126,7 +127,7 @@ struct PageMenu: View {
           }
           .accessibilityIdentifier("MenuCaptureToEasel")
         }
-        Row(title: String(localized: "Settings", comment: "Page menu row."),
+        CardRow(title: String(localized: "Settings", comment: "Page menu row."),
             subtitle: String(localized: "Sync, passwords, search engine", comment: "Page menu: Settings subtitle."), trailing: "icon.chevron-right",
             action: {
               dismiss()

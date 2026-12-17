@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import '../emoji_picker.js';
+import '/compass_ui/emoji_picker.js';
 import '../glyph_picker.js';
 import '../compass_icon.js';
 import '../theme_editor.js';

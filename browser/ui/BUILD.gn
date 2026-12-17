@@ -662,9 +662,11 @@ source_set("text_from_image_hooks") {
   public = [ "text_from_image/text_from_image_menu.h" ]
 }
 
-# The corner radius scale (views/corner_radius.h), header only.
+# The corner radius scale (views/corner_radius.h), header only: Compass UI's
+# tokens (third_party/compass_ui).
 source_set("corner_radius") {
   public = [ "views/corner_radius.h" ]
+  public_deps = [ "//compass/third_party/compass_ui:tokens" ]
 }
 
 # Where upstream's toasts go and how they come in (see
