@@ -120,6 +120,7 @@ android_library("java") {
 
     # Compass UI's Compose kit (third_party/compass_ui/android).
     "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/Cards.kt",
+    "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/ModalSheet.kt",
     "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/PageHeader.kt",
     "//compass/third_party/compass_ui/android/src/main/kotlin/it/cipi1965/compass/ui/SwitchRow.kt",
     "java/src/it/cipi1965/compass/shell/DefaultBrowser.java",

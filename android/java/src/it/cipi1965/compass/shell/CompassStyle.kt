@@ -24,12 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
@@ -62,6 +56,7 @@ import it.cipi1965.compass.R
 import it.cipi1965.compass.ui.PageHeader
 import it.cipi1965.compass.ui.CardDefaults
 import it.cipi1965.compass.ui.ListIcon
+import it.cipi1965.compass.ui.ModalSheet
 
 /**
  * Compass's look on Android (docs/design/android.md, "Look"): the iOS app's layout, in Material
@@ -289,9 +284,8 @@ fun MenuIcon(@DrawableRes id: Int, @Suppress("UNUSED_PARAMETER") color: Color = 
 }
 
 /**
- * A Material bottom sheet (ModalBottomSheet): scrim, drag handle, swipe down and back to close,
- * predictive back. It slides away when |open| turns false too, not only on the user's dismiss.
- * |edgeToEdge|: the content goes under the navigation bar (and pads itself), for a tinted sheet.
+ * Compass UI's ModalSheet, with Material's modal insets (or none, |edgeToEdge|: the content goes
+ * under the navigation bar and pads itself, for a tinted sheet).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -303,27 +297,12 @@ fun CompassSheet(
     edgeToEdge: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(open) {
-        if (open) {
-            // Opened again while it was sliding away.
-            if (shown) sheetState.show() else shown = true
-        } else if (shown) {
-            sheetState.hide()
-            shown = false
-        }
-    }
-    if (!shown) return
-    val handle: (@Composable () -> Unit)? = if (dragHandle) { { BottomSheetDefaults.DragHandle() } } else null
-    val insets: @Composable () -> WindowInsets =
-        if (edgeToEdge) { { WindowInsets(0, 0, 0, 0) } } else { { BottomSheetDefaults.modalWindowInsets } }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    ModalSheet(
+        open = open,
+        onDismiss = onDismiss,
         containerColor = containerColor,
-        dragHandle = handle,
-        contentWindowInsets = insets,
+        dragHandle = dragHandle,
+        windowInsets = if (edgeToEdge) { { WindowInsets(0, 0, 0, 0) } } else { { BottomSheetDefaults.modalWindowInsets } },
         content = content,
     )
 }

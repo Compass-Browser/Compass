@@ -4,6 +4,7 @@
 
 import CompassBoosts
 import CompassClaude
+import CompassUI
 import SwiftUI
 
 /// The Claude chat sheet (docs/design/claude.md, "iOS"): at the medium
@@ -359,20 +360,12 @@ private struct BoostRow: View {
   let undo: () -> Void
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 6) {
+    ChangeLine(
+      line, undone: undone,
+      undoLabel: String(localized: "Undo"), undoneLabel: String(localized: "Undone"), undo: undo
+    ) {
       Icon(change.kind == "deleted" ? "icon.delete" : "icon.boost")
-      Text(line)
-        .strikethrough(undone)
-        .lineLimit(2)
-      Spacer(minLength: 0)
-      if undone {
-        Text("Undone")
-      } else {
-        Button("Undo", action: undo).font(.caption.weight(.medium))
-      }
     }
-    .font(.caption)
-    .foregroundStyle(.secondary)
   }
 
   private var line: String {
@@ -402,20 +395,12 @@ private struct MemoryRow: View {
   let undo: () -> Void
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 6) {
+    ChangeLine(
+      line, undone: undone,
+      undoLabel: String(localized: "Undo"), undoneLabel: String(localized: "Undone"), undo: undo
+    ) {
       Icon(change.kind == "forgot" ? "icon.bookmark-off" : "icon.bookmark")
-      Text(line)
-        .strikethrough(undone)
-        .lineLimit(2)
-      Spacer(minLength: 0)
-      if undone {
-        Text("Undone")
-      } else {
-        Button("Undo", action: undo).font(.caption.weight(.medium))
-      }
     }
-    .font(.caption)
-    .foregroundStyle(.secondary)
   }
 
   private var line: String {
