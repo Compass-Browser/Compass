@@ -546,8 +546,8 @@ source_set("ui") {
     sources += [
       "arc_import/arc_importer_mac.mm",
       "browser_import/app_icon_mac.mm",
-      "cocoa/app_icon_mac.h",
-      "cocoa/app_icon_mac.mm",
+      "cocoa/app_icon_variants_mac.h",
+      "cocoa/app_icon_variants_mac.mm",
       "cocoa/spaces_menu_mac.mm",
       "text_from_image/text_recognizer_mac.mm",
       "views/frame/browser_view_exchange_mac.mm",
@@ -690,7 +690,7 @@ source_set("unit_tests") {
     "webui/sync/compass_sync_page_handler_unittest.cc",
   ]
   if (is_mac) {
-    sources += [ "cocoa/app_icon_mac_unittest.mm" ]
+    sources += [ "cocoa/app_icon_variants_mac_unittest.mm" ]
     data = [ "//compass/assets/mac/dock-icons/pixel-cat.icns" ]
   }
   deps = [

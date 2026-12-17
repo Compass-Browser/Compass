@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef COMPASS_BROWSER_UI_COCOA_APP_ICON_MAC_H_
-#define COMPASS_BROWSER_UI_COCOA_APP_ICON_MAC_H_
+#ifndef COMPASS_BROWSER_UI_COCOA_APP_ICON_VARIANTS_MAC_H_
+#define COMPASS_BROWSER_UI_COCOA_APP_ICON_VARIANTS_MAC_H_
 
 #import <AppKit/AppKit.h>
 
@@ -18,4 +18,4 @@ bool Apply(NSBundle* app, NSString* icon_id, bool restoring, NSImage** image);
 
 }  // namespace compass::app_icon
 
-#endif  // COMPASS_BROWSER_UI_COCOA_APP_ICON_MAC_H_
+#endif  // COMPASS_BROWSER_UI_COCOA_APP_ICON_VARIANTS_MAC_H_

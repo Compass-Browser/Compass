@@ -17,7 +17,7 @@
 #include "chrome/browser/browser_process.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/browser_import/app_icon.h"
-#import "compass/browser/ui/cocoa/app_icon_mac.h"
+#import "compass/browser/ui/cocoa/app_icon_variants_mac.h"
 #include "compass/browser/ui/cocoa/restore_app_icon.h"
 #include "components/prefs/pref_service.h"
 #include "skia/ext/skia_utils_mac.h"

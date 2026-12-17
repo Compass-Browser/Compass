@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#import "compass/browser/ui/cocoa/app_icon_mac.h"
+#import "compass/browser/ui/cocoa/app_icon_variants_mac.h"
 
 namespace compass::app_icon {
 

@@ -2,11 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import {CrLitElement, html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
+import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 import type {AppIconChoice} from '../sidebar.mojom-webui.js';
 
+import './icon.js';
+
+import {getHtml} from './app_icon_pane.html.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 
 // The bundled icons' names (assets/mac/dock-icons/), by their files' names.
@@ -34,9 +37,13 @@ function iconLabel(id: string): string {
       .join(' ');
 }
 
-class CompassAppIconPane extends CrLitElement {
+export class CompassAppIconPaneElement extends CrLitElement {
   static get is() {
     return 'compass-app-icon-pane';
+  }
+
+  override render() {
+    return getHtml.bind(this)();
   }
 
   static override get properties() {
@@ -49,11 +56,11 @@ class CompassAppIconPane extends CrLitElement {
     };
   }
 
-  private accessor choices_: AppIconChoice[] = [];
-  private accessor selected_: string = '';
-  private accessor busy_: boolean = false;
-  private accessor loadError_: boolean = false;
-  private accessor failedId_: string|null = null;
+  protected accessor choices_: AppIconChoice[] = [];
+  protected accessor selected_: string = '';
+  protected accessor busy_: boolean = false;
+  protected accessor loadError_: boolean = false;
+  protected accessor failedId_: string|null = null;
   private proxy_ = SettingsWindowBrowserProxy.getInstance();
   private listener_: number|null = null;
 
@@ -87,6 +94,10 @@ class CompassAppIconPane extends CrLitElement {
     }
   }
 
+  protected onChoiceClick_(e: Event) {
+    void this.select_((e.currentTarget as HTMLElement).dataset['id'] ?? '');
+  }
+
   private async select_(id: string) {
     if (this.busy_) {
       return;
@@ -107,33 +118,15 @@ class CompassAppIconPane extends CrLitElement {
     }
   }
 
-  override render() {
-    if (this.loadError_) {
-      return html`<p class="group-note" role="alert">
-        ${i18n('settingsWindowAppIconLoadError')}
-      </p>`;
-    }
-    return html`
-      <div class="group" role="radiogroup"
-          aria-label="${i18n('settingsWindowAppIcon')}">
-        ${this.choices_.map(choice => html`
-          <button class="row" role="radio"
-              aria-checked="${this.selected_ === choice.id}"
-              ?disabled="${this.busy_}" @click="${() => this.select_(choice.id)}">
-            <img class="app-icon" alt="" src="${choice.previewUrl}">
-            <span class="row-text">
-              <span class="row-label">${iconLabel(choice.id)}</span>
-              ${this.failedId_ === choice.id ? html`
-                <span class="row-detail" role="alert">
-                  ${i18n('settingsWindowAppIconError')}
-                </span>` : nothing}
-            </span>
-            ${this.selected_ === choice.id ?
-                html`<compass-settings-icon class="row-icon" name="check">
-                </compass-settings-icon>` : nothing}
-          </button>`)}
-      </div>`;
+  protected label_(id: string): string {
+    return iconLabel(id);
   }
 }
 
-customElements.define(CompassAppIconPane.is, CompassAppIconPane);
+declare global {
+  interface HTMLElementTagNameMap {
+    'compass-app-icon-pane': CompassAppIconPaneElement;
+  }
+}
+
+customElements.define(CompassAppIconPaneElement.is, CompassAppIconPaneElement);
