@@ -17,6 +17,8 @@ import {i18n, i18nF, i18nPlural} from '../i18n.js';
 import type {ArchivedEntry, ArchivedTab} from '../sidebar.mojom-webui.js';
 import {ARCHIVE_DELAYS} from '../space_options.js';
 
+import {getCss as getPillCss} from '/compass_ui/pill.css.js';
+
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {ArchiveBrowserProxy} from './browser_proxy.js';
@@ -29,7 +31,7 @@ export class CompassArchiveAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getPillCss(), getCss()];
   }
 
   override render() {

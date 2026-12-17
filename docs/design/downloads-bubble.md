@@ -57,6 +57,13 @@ bubble_look.h`, which the share bubble uses too: sync.md, "UI (desktop)"):
   tile 6 pixels in from the menu's edges, 12-pixel corners
   (`ui-views-controls-menu-menu_config.cc.patch`). Menus macOS draws
   itself (most context menus) keep the system's look.
+- WebUI bubbles in this look (the share sheet, the space editor, the live
+  folder editor, the archive) get the page's side from Compass UI's web kit
+  (`third_party/compass_ui/web`, served under `/compass_ui/`):
+  `bubble.css`, the default colors (`--background`, `--card`, `--pill`,
+  `--accent`…, which `bubble_look.ts` replaces with the frame's) and the
+  page's base, and `pill.css.js`, the raised pill buttons (`.pill`,
+  `.primary`, `.danger`, `.danger-fill`) for their Lit elements.
 
 ### Downloads
 

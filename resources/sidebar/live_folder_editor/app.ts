@@ -20,6 +20,8 @@ import '../compass_icon.js';
 import {i18n, i18nF} from '../i18n.js';
 import type {LiveConfigField, LivePlugin, LivePluginPreview} from '../sidebar.mojom-webui.js';
 
+import {getCss as getPillCss} from '/compass_ui/pill.css.js';
+
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {LiveFolderEditorBrowserProxy} from './browser_proxy.js';
@@ -40,7 +42,7 @@ export class CompassLiveFolderEditorAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getPillCss(), getCss()];
   }
 
   override render() {

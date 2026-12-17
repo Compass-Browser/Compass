@@ -236,7 +236,14 @@ build_webui("build") {
 
   ts_composite = true
 
+  # Compass UI's web kit (third_party/compass_ui/web), served under
+  # /compass_ui/ by its grdp below.
+  ts_path_mappings = [ "/compass_ui/pill.css.js|" + rebase_path(
+                           "$root_gen_dir/compass/third_party/compass_ui/web/tsc/pill.css.d.ts",
+                           target_gen_dir) ]
+
   ts_deps = [
+    "//compass/third_party/compass_ui/web:build_ts",
     "//third_party/lit/v3_0:build_ts",
     "//ui/webui/resources/cr_components/color_change_listener:build_ts",
     "//ui/webui/resources/js:build_ts",
@@ -281,6 +288,7 @@ build_webui("build") {
   # plugins, and the Worker script, which are classic scripts (not built).
   extra_grdp_deps = [
     ":build_compass_tokens_grdp",
+    "//compass/third_party/compass_ui/web:build_grdp",
     ":build_fonts_grdp",
     ":build_licenses_grdp",
     ":build_live_plugins_grdp",
@@ -288,6 +296,7 @@ build_webui("build") {
     ":build_sync_worker_grdp",
   ]
   extra_grdp_files = [
+    "$root_gen_dir/compass/third_party/compass_ui/web/resources.grdp",
     "$target_gen_dir/compass_tokens.grdp",
     "$target_gen_dir/fonts.grdp",
     "$target_gen_dir/licenses.grdp",

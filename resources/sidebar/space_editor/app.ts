@@ -26,6 +26,8 @@ import {findSpaceGlyph, glyphLabel, QUICK_SPACE_GLYPHS} from '../space_icons.js'
 import type {ArchiveDelay} from '../space_options.js';
 import {ARCHIVE_DELAYS} from '../space_options.js';
 
+import {getCss as getPillCss} from '/compass_ui/pill.css.js';
+
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {SpaceEditorBrowserProxy} from './browser_proxy.js';
@@ -43,7 +45,7 @@ export class CompassSpaceEditorAppElement extends CrLitElement {
   }
 
   static override get styles() {
-    return getCss();
+    return [getPillCss(), getCss()];
   }
 
   override render() {

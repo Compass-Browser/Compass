@@ -67,6 +67,17 @@ IN_PROC_BROWSER_TEST_F(SpaceEditorBubbleBrowserTest, ShowsTheSpace) {
                 page, std::string(kRoot) + ".querySelector('#delete').disabled"));
   EXPECT_EQ(true, content::EvalJs(
                       page, std::string(kRoot) + ".querySelector('#share') === null"));
+  // Compass UI's web kit: the page's base from /compass_ui/bubble.css, the
+  // pill buttons from /compass_ui/pill.css.js (radius-sm, raised).
+  EXPECT_EQ(true, content::EvalJs(
+                      page,
+                      "[...document.styleSheets].some(sheet => "
+                      "sheet.href?.endsWith('/compass_ui/bubble.css') && "
+                      "sheet.cssRules.length > 0)"));
+  const std::string pill =
+      "getComputedStyle(" + std::string(kRoot) + ".querySelector('#delete'))";
+  EXPECT_EQ("8px", content::EvalJs(page, pill + ".borderRadius"));
+  EXPECT_NE("none", content::EvalJs(page, pill + ".boxShadow"));
 
   ASSERT_TRUE(content::ExecJs(
       page, "document.dispatchEvent(new KeyboardEvent('keydown', "
