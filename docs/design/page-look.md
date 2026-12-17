@@ -32,8 +32,11 @@ never conflict.
   disagree. Shared cr-elements (`cr-toolbar`, its search field,
   `cr-button`, `cr-icon-button`, `cr-toggle`) get theirs on these pages
   only.
-- **Tokens** (`tokens.css`): a document sheet on `html[compass-look]` with
-  `window.css`'s tokens (keep them in step), light and dark, and upstream's
+- **Tokens**: the settings window's colors and Compass UI's corner radii,
+  the same sheets (`/compass_ui/window_colors.css`, `/compass_tokens.css`,
+  which `AddPageLook()` serves and `page_look.ts` links, holding the first
+  paint), then `tokens.css`: a document sheet on `html[compass-look]` with
+  what only these pages need (`--floating`, `--warning`) and upstream's
   variables (`--cr-*`, `--color-*`, `--google-blue-600`, …) set from them,
   so what no Compass sheet reaches (dialogs, menus, links, checkboxes)
   follows. Custom properties reach every shadow root from there.

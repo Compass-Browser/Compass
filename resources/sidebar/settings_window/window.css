@@ -5,119 +5,24 @@
 /* The settings window's look (docs/design/settings-window.md, "Visual
  * design"): a toolbar of tabs tinted with the space's color, and grouped
  * lists on a quiet window background, as the system's own settings windows
- * have them, rather than chrome://settings' Material cards. The whole page
- * is in the light DOM (app.ts), so this sheet also re-skins Compass's
- * sections (settings/*_page.html) where they're shown here. */
+ * have them, rather than chrome://settings' Material cards. The colors,
+ * groups, rows, tiles and controls are Compass UI's (/compass_ui/window.css,
+ * list.css, controls.css, linked before this sheet); this is the window's
+ * frame and its panes' own parts. The whole page is in the light DOM
+ * (app.ts), so this sheet also re-skins Compass's sections
+ * (settings/*_page.html) where they're shown here. */
 
 /* Tokens ------------------------------------------------------------------ */
 
+/* The space's color (--space) and translucency (--translucency) are set by
+ * app.ts; --chevrons, the popup buttons' Solar icon, by icon.ts. */
 :root {
-  /* The window's own colors, light and dark from the system (not the
-   * browser theme's on-surface color, which could disagree with the
-   * backgrounds below). */
-  --fg: #1d1d1f;
-  --fg-dim: color-mix(in srgb, var(--fg) 60%, transparent);
-  --fg-faint: color-mix(in srgb, var(--fg) 36%, transparent);
-  --line: color-mix(in srgb, var(--fg) 8%, transparent);
-  --line-strong: color-mix(in srgb, var(--fg) 15%, transparent);
-  --tint: color-mix(in srgb, var(--fg) 5%, transparent);
-  --press: color-mix(in srgb, var(--fg) 9%, transparent);
-  /* The profile's active space's color (app.ts sets --space; unset for a
-   * grey space). The accent is that color, or a saturated blue that takes
-   * white text in light and dark mode. */
-  --accent: var(--space, #0a6cdf);
-  /* Switches (Compass UI's switch.css, adopted by app.ts). */
-  --switch-off: var(--line-strong);
-  --switch-on: var(--accent);
-  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-  --accent-ring: color-mix(in srgb, var(--accent) 45%, transparent);
-  --accent-text: color-mix(in srgb, var(--accent) 80%, var(--fg));
-  --danger: #d93025;
-  /* As the sidebar: the window is tinted with the space's color, and what's
-   * on it is translucent white over the tint. */
-  --base: #f4f4f6;
-  /* The window's background: the base color at 1 - the space's
-   * translucency (app.ts sets --translucency; the window then has the
-   * system's backdrop behind the page: SettingsWindow::SetTranslucent()),
-   * and the space's color over it as strong whatever the translucency, as
-   * the browser window's tint (docs/design/spaces.md, "Translucency"). */
-  --translucency: 0;
-  --tint-start: 20%;
-  --tint-end: 9%;
-  --window-base: color-mix(in srgb, var(--base)
-      calc((1 - var(--translucency)) * 100%), transparent);
-  --window-background: linear-gradient(165deg,
-      color-mix(in srgb, var(--space, #8e8e93) var(--tint-start), transparent),
-      color-mix(in srgb, var(--space, #8e8e93) var(--tint-end), transparent))
-      fixed, var(--window-base);
-  --group: rgba(255, 255, 255, 0.72);
-  --group-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05),
-      0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.03);
-  --selected: rgba(255, 255, 255, 0.86);
-  --selected-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04),
-      0 1px 3px rgba(0, 0, 0, 0.1);
-  --hover: rgba(255, 255, 255, 0.45);
-  --field: rgba(255, 255, 255, 0.9);
-  --raised: #fff;
-  --control-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12),
-      0 1px 2px rgba(0, 0, 0, 0.07);
-  /* --chevrons, the popup buttons' Solar icon, is set by icon.ts. */
-
-  /* The corner radii: /compass_tokens.css (Compass UI's tokens). */
   --toolbar-height: 84px;
   --title-row-height: 32px;
-
-  color: var(--fg);
-  color-scheme: light dark;
-  cursor: default;
-  font-family: system-ui, sans-serif;
-  font-size: 13px;
-  -webkit-font-smoothing: antialiased;
-  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent)
-      transparent;
-  scrollbar-width: thin;
-  user-select: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fg: #f2f2f4;
-    --danger: #ff8a80;
-    --base: #19191c;
-    --tint-start: 16%;
-    --tint-end: 6%;
-    --group: rgba(255, 255, 255, 0.06);
-    --group-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.06);
-    --selected: rgba(255, 255, 255, 0.13);
-    --selected-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08),
-        0 1px 3px rgba(0, 0, 0, 0.3);
-    --hover: rgba(255, 255, 255, 0.06);
-    --field: rgba(0, 0, 0, 0.22);
-    --raised: rgba(255, 255, 255, 0.12);
-    --control-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1),
-        0 1px 2px rgba(0, 0, 0, 0.25);
-    /* A dark space color (a deep purple) stays readable as text. */
-    --accent-text: color-mix(in srgb, var(--accent) 60%, var(--fg));
-  }
-}
-
-body {
-  background: var(--window-background);
-  margin: 0;
-  min-height: 100vh;
 }
 
 compass-settings-icon {
   --icon-size: 20px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-:focus-visible {
-  box-shadow: 0 0 0 3px var(--accent-ring);
-  outline: none;
 }
 
 /* Toolbar ------------------------------------------------------------------ */
@@ -311,89 +216,10 @@ compass-settings-icon {
   top: 0;
 }
 
-.page-item {
-  --icon-size: 17px;
-  align-items: center;
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  display: flex;
-  font: inherit;
-  gap: 9px;
-  height: 30px;
-  padding: 0 10px;
-  text-align: start;
-}
-
-.page-item compass-settings-icon {
-  color: var(--fg-dim);
-  flex: none;
-}
-
-.page-item span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.page-item:hover {
-  background: var(--hover);
-}
-
-.page-item[aria-current='page'] {
-  background: var(--selected);
-  box-shadow: var(--selected-shadow);
-}
-
-.page-item[aria-current='page'] compass-settings-icon {
-  color: var(--accent-text);
-}
-
-.page-item:focus-visible {
-  outline: 2px solid var(--accent-ring);
-  outline-offset: -2px;
-}
-
-/* A page's name and what it's for. */
-.page-header {
-  margin: 4px 0 18px 14px;
-}
-
-.page-title {
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 26px;
-  margin: 0;
-}
-
-.page-blurb {
-  color: var(--fg-dim);
-  font-size: 13px;
-  line-height: 17px;
-  margin: 2px 0 0;
-}
-
 /* A page that is one of an element's views (app.ts, mountParts_()): the
  * window draws its title and way back. */
 [data-page-is-view] [data-page-view] > :is(.back[data-back], .subpage-title) {
   display: none;
-}
-
-/* A note under a group (layout.ts). */
-.group-note {
-  color: var(--fg-dim);
-  font-size: 12px;
-  line-height: 16px;
-  margin: 7px 14px 0;
-}
-
-.row-group {
-  margin-bottom: 24px;
-}
-
-.row-group:last-child {
-  margin-bottom: 0;
 }
 
 /* A rebuilt section's last group, with another section after it. */
@@ -401,116 +227,11 @@ compass-settings-icon {
   margin-bottom: 24px;
 }
 
-.group-title {
-  color: var(--fg-dim);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 15px;
-  margin: 0 0 7px 14px;
-}
-
-.group {
-  background: var(--group);
-  border-radius: var(--radius-md);
-  box-shadow: var(--group-shadow);
-  overflow: hidden;
-}
-
-.row {
-  align-items: center;
-  background: none;
-  border: none;
-  box-sizing: border-box;
-  color: inherit;
-  display: flex;
-  font: inherit;
-  gap: 12px;
-  min-height: 48px;
-  padding: 9px 14px;
-  position: relative;
-  text-align: start;
-  transition: background-color 100ms;
-  width: 100%;
-}
-
-/* A hairline between rows, inset from the start as the system's lists. */
-.row + .row::before {
-  border-top: 1px solid var(--line);
-  content: '';
-  inset-inline: 14px 0;
-  position: absolute;
-  top: 0;
-}
-
-.row:hover {
-  background: var(--tint);
-}
-
-.row:active {
-  background: var(--press);
-}
-
-.row:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--accent-ring);
-}
-
-.row-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.row-label {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-}
-
-.row-detail {
-  color: var(--fg-dim);
-  font-size: 12.5px;
-  line-height: 16px;
-}
-
-.row-icon {
-  color: var(--accent-text);
-}
-
-.row-trail {
-  --icon-size: 14px;
-  --icon-stroke: 1.8;
-  color: var(--fg-faint);
-  transition: transform 120ms, color 120ms;
-}
-
-.row:hover .row-trail {
-  color: var(--fg-dim);
-  transform: translateX(2px);
-}
-
 #results .empty {
   color: var(--fg-dim);
   margin: 0;
   padding: 18px;
   text-align: center;
-}
-
-/* A row or section search took you to. */
-.row.flash {
-  animation: flash 1.4s ease-out;
-}
-
-@keyframes flash {
-  0%,
-  30% {
-    background-color: var(--accent-soft);
-  }
-  100% {
-    background-color: transparent;
-  }
 }
 
 /* Compass's sections, re-skinned --------------------------------------------
@@ -719,255 +440,7 @@ compass-settings-icon {
   color: var(--fg-faint);
 }
 
-/* Rows with a control: the row isn't a button, the control is. */
-.control-row:hover,
-.control-row:active {
-  background: none;
-}
-
-label.control-row {
-  cursor: default;
-}
-
-.row-detail.path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Controls ------------------------------------------------------------------ */
-
-/* A popup menu button, with the system's up and down chevrons. */
-select.popup {
-  appearance: none;
-  background: var(--raised) var(--chevrons) no-repeat right 7px center;
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--control-shadow);
-  color: var(--fg);
-  flex: none;
-  font: inherit;
-  font-size: 13px;
-  max-width: 260px;
-  min-height: 26px;
-  padding: 3px 26px 3px 10px;
-}
-
-select.popup:hover {
-  filter: brightness(0.98);
-}
-
-select.popup:disabled {
-  opacity: 0.45;
-}
-
-/* Pill buttons: neutral, or in the accent for the main action. */
-button.pill {
-  background: var(--raised);
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--control-shadow);
-  color: var(--fg);
-  flex: none;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  min-height: 26px;
-  padding: 3px 13px;
-}
-
-button.pill.accent {
-  background: var(--accent);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 40%, transparent),
-      inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-
-button.pill:hover {
-  filter: brightness(1.04);
-}
-
-button.pill:active {
-  filter: brightness(0.92);
-}
-
-input.field {
-  background: var(--field);
-  border: none;
-  border-radius: var(--radius-sm);
-  box-shadow: 0 0 0 0.5px var(--line-strong), inset 0 1px 1px
-      rgba(0, 0, 0, 0.04);
-  box-sizing: border-box;
-  color: var(--fg);
-  font: inherit;
-  font-size: 13px;
-  min-height: 28px;
-  padding: 4px 9px;
-  width: 260px;
-}
-
-input.field::placeholder {
-  color: var(--fg-faint);
-}
-
-:is(select.popup, button.pill, input.field):focus-visible {
-  box-shadow: 0 0 0 3px var(--accent-ring);
-  outline: none;
-}
-
-/* A pane's view: the way back to the one it came from. */
-.back {
-  align-items: center;
-  background: none;
-  border: none;
-  border-radius: var(--radius-sm);
-  color: var(--accent-text);
-  display: inline-flex;
-  font: inherit;
-  font-size: 13px;
-  gap: 2px;
-  /* Its chevron lines up with the rows' tiles, 14px in from the groups. */
-  margin: -6px 0 12px 6px;
-  padding: 3px 8px 3px 2px;
-}
-
-.back compass-settings-icon {
-  --icon-size: 16px;
-  --icon-stroke: 2;
-}
-
-.back:hover {
-  background: var(--tint);
-}
-
-/* Tiles, pane headers and pages ------------------------------------------- */
-
-/* A row's tile: a glyph, white on a colored square, as the system's settings
- * rows. It's always a row's first item, so the tiles of a group line up;
- * the row's control goes at its end. The colors are per topic, not per row
- * (panes.ts, TileColor). */
-.tile {
-  --icon-size: 17px;
-  --icon-stroke: 1.9;
-  align-items: center;
-  background: var(--tile, #6b6f76);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08),
-      0 1px 1.5px rgba(0, 0, 0, 0.12);
-  color: #fff;
-  display: inline-flex;
-  flex: none;
-  height: 28px;
-  justify-content: center;
-  width: 28px;
-}
-
-.tile[data-color='blue'] {
-  --tile: #1c7ed6;
-}
-
-.tile[data-color='indigo'] {
-  --tile: #4263eb;
-}
-
-.tile[data-color='purple'] {
-  --tile: #7048e8;
-}
-
-.tile[data-color='pink'] {
-  --tile: #d6336c;
-}
-
-.tile[data-color='red'] {
-  --tile: #e03131;
-}
-
-.tile[data-color='orange'] {
-  --tile: #e8590c;
-}
-
-.tile[data-color='yellow'] {
-  --tile: #e67700;
-}
-
-.tile[data-color='green'] {
-  --tile: #2f9e44;
-}
-
-.tile[data-color='teal'] {
-  --tile: #0c8599;
-}
-
-.tile[data-color='gray'] {
-  --tile: #6b6f76;
-}
-
-.tile[data-color='slate'] {
-  --tile: #495057;
-}
-
-/* A letter for something with no icon of its own (a browser, a site). */
-.tile.letter {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Another app's own icon in a tile's place: its artwork has margins, so
- * it's drawn larger to line up with the tiles. */
-img.app-icon {
-  flex: none;
-  height: 34px;
-  margin: -3px;
-  width: 34px;
-}
-
-.tile.large {
-  --icon-size: 26px;
-  --icon-stroke: 1.7;
-  border-radius: var(--radius-md);
-  height: 44px;
-  width: 44px;
-}
-
-/* With a tile, the hairline between rows starts at the text. */
-.row:has(> .tile, > img.app-icon) + .row::before {
-  inset-inline-start: 54px;
-}
-
-/* A row with an illustration of what it changes (layout.ts, applyPics()):
- * the picture in the tile's place, light or dark with the window. */
-.row[data-pic] > .tile {
-  background: var(--pic) center / cover no-repeat;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  height: 40px;
-  width: 60px;
-}
-
-.row[data-pic] > .tile > * {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .row[data-pic] > .tile {
-    background-image: var(--pic-dark);
-    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
-  }
-}
-
-.row:has(> .tile) + .row[data-pic]::before,
-.row[data-pic] + .row::before {
-  inset-inline-start: 86px;
-}
-
-/* A section's page, or a pane's view: its name, under the way back. */
-.subpage-title {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 26px;
-  /* In line with the way back and the rows' tiles. */
-  margin: 0 0 16px 14px;
-}
+/* Pages -------------------------------------------------------------------- */
 
 /* The rows after a page's elements: other pages, browser pages. */
 #pageRows,
@@ -975,138 +448,12 @@ img.app-icon {
   margin-top: 24px;
 }
 
-/* Buttons under a group. */
-.actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-
-button.pill:disabled {
-  filter: none;
-  opacity: 0.45;
-}
-
-input.check {
-  accent-color: var(--accent);
-  flex: none;
-  height: 14px;
-  margin: 0;
-  width: 14px;
-}
-
-.group .empty {
-  color: var(--fg-dim);
-  margin: 0;
-  padding: 18px;
-  text-align: center;
-}
-
-/* A group's caption with a control beside it (the passwords' filter). */
-.group-header {
-  align-items: flex-end;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.group-header .group-title {
-  margin-bottom: 0;
-}
-
-/* A note under a group (Privacy › Ad blocker › Filter lists). */
-.group-footer {
-  color: var(--fg-dim);
-  font-size: 12px;
-  line-height: 16px;
-  margin: 6px 14px 0;
-}
-
-/* What went wrong with a row's item (a filter list that didn't download). */
-.row-detail.error {
-  color: var(--danger);
-}
-
-input.field.filter {
-  min-height: 22px;
-  padding: 2px 8px;
-  width: 180px;
-}
-
-button.pill.small {
-  font-size: 12px;
-  min-height: 20px;
-  padding: 1px 9px;
-}
-
 .password-row {
   gap: 6px;
 }
 
-.secret {
-  color: var(--fg-dim);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  margin-inline-end: 6px;
-  user-select: text;
-}
-
-.secret[revealed] {
-  color: var(--fg);
-}
-
-button.pill.danger {
-  color: var(--danger);
-}
-
-.confirm-row {
-  background: color-mix(in srgb, var(--danger) 6%, transparent);
-}
-
-.actions .error {
-  align-self: center;
-  color: var(--danger);
-  flex: 1;
-  font-size: 12px;
-}
-
-/* A long list in a group of its own height (the languages to add). */
-.scrolling-group {
-  max-height: 320px;
-  overflow-y: auto;
-}
-
-.inline-switch {
-  align-items: center;
-  color: var(--fg-dim);
-  display: inline-flex;
-  font-size: 12px;
-  gap: 6px;
-  margin-inline-end: 8px;
-}
-
 .draft-title {
   margin-top: 16px;
-}
-
-textarea.field {
-  font: inherit;
-  font-size: 13px;
-  resize: vertical;
-}
-
-/* Safety check's dots: green when there's nothing to do, amber else. */
-.status {
-  background: #e8a33a;
-  border-radius: 50%;
-  flex: none;
-  height: 8px;
-  width: 8px;
-}
-
-.status[ok] {
-  background: #34a853;
 }
 
 /* Profiles: each profile's name is edited in its row. */
@@ -1143,11 +490,6 @@ textarea.field {
 .space-swatch compass-icon {
   --icon-size: 17px;
   --icon-stroke: 1.9;
-}
-
-button.pill.move {
-  min-width: 28px;
-  padding-inline: 0;
 }
 
 /* The open space's details, set off from the list. */
@@ -1208,7 +550,6 @@ button.pill.move {
   font-weight: normal;
   line-height: 1;
 }
-
 
 .space-emoji-row {
   justify-content: center;
@@ -1313,13 +654,6 @@ button.pill.move {
 }
 
 /* AI, General and Passwords views ------------------------------------------ */
-
-/* A row's count, before its chevron (Passwords › Saved passwords). */
-.row-count {
-  color: var(--fg-dim);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
 
 /* AI is one of Compass's sections (settings/claude_page.html) laid out as
  * the window's own panes: its main view is the window's groups and rows, so

@@ -17,7 +17,8 @@ export class CompassSettingsIconElement extends CompassIconElement {
 
 customElements.define('compass-settings-icon', CompassSettingsIconElement);
 
-// The popup buttons' up and down chevrons (window.css, --chevrons), grey in
+// The popup buttons' up and down chevrons (Compass UI's controls.css,
+// --chevrons), grey in
 // both appearances.
 document.documentElement.style.setProperty(
     '--chevrons',

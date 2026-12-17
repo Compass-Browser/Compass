@@ -34,7 +34,8 @@ function describe(profile: ArcImportProfile): string {
       i18nPlural('arcImportPageTabCount', profile.tabCount)}`;
 }
 
-// A letter tile's color for a browser without an icon (window.css, .tile).
+// A letter tile's color for a browser without an icon (Compass UI's
+// list.css, .tile).
 const LETTER_COLORS = [
   'blue', 'orange', 'teal', 'purple', 'green', 'pink', 'indigo', 'red',
 ];

@@ -457,7 +457,8 @@ own in the settings window: Profiles › "Import from another browser", whose
 row says what was found, "Chrome, Firefox and Arc found"; chrome://compass-import
 alone), opened from the command bar, Settings, and the first run's
 onboarding (below). It's built of the settings window's rows
-(`settings_window/window.css`, which chrome://compass-import loads too), one
+(Compass UI's `window_colors.css`, `window.css`, `list.css` and
+`controls.css`, which chrome://compass-import loads too), one
 view at a time, one browser at a time:
 
 - **The list.** A row per browser profile found ("Chrome · Work"), with

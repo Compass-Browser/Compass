@@ -7,9 +7,9 @@
  * #scheme=relative
  * #css_wrapper_metadata_end */
 
-/* cr-button as the settings window's pill buttons (window.css,
- * button.pill): a raised neutral pill, or the accent for the main action
- * (upstream's .action-button). */
+/* cr-button as the settings window's pill buttons (Compass UI's
+ * controls.css, button.pill): a raised neutral pill, or the accent for the
+ * main action (upstream's .action-button). */
 
 :host {
   background: var(--raised);

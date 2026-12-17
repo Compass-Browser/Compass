@@ -14,8 +14,8 @@ import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 // [font name, display name].
 export type FontEntry = string[];
 import {getHtml} from './general_pane.html.js';
-import type {LayoutGroup} from './layout.js';
-import {applyPics} from './layout.js';
+import type {LayoutGroup} from '/compass_ui/layout.js';
+import {applyPics} from '/compass_ui/layout.js';
 import {i18n} from '../i18n.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
@@ -319,7 +319,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
 
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
-    applyPics(this, this.getLayout_());
+    applyPics(this, this.getLayout_(), '/settings_window/pics/');
     if (this.focus_ && this.view_ === 'main') {
       this.querySelector(`[data-row="${CSS.escape(this.focus_)}"]`)
           ?.scrollIntoView({block: 'start'});

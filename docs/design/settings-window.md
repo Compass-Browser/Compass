@@ -142,7 +142,11 @@ sections, and never shown.
   - `panes.ts`: the panes (with their header's color and blurb), their
     sections and rows.
   - `icons.ts`: the line icons, `<compass-settings-icon>`.
-  - `window.css`: a static stylesheet.
+  - `window.css`: a static stylesheet, the window's frame and its panes'
+    own parts. The colors, groups, rows, tiles and controls are Compass UI's
+    web kit (`/compass_ui/window_colors.css`, `window.css`, `list.css`,
+    `controls.css`, linked first), and so is the layout of a page's rows
+    (`/compass_ui/layout.js`: `renderLayout()`, `applyPics()`).
   - Compass's sections are the elements chrome://settings shows
     (`settings/*_page.ts`). Each is made the first time its pane shows and
     kept, so its state and its Mojo pipe survive switching panes. A path with
@@ -184,7 +188,8 @@ no setting is more than two clicks away and no page is long.
   General's graphics and proxy).
 - **Illustrations:** a layout row can name a picture (`{id, pic}`): the row's
   tile becomes it, 60 × 40, light or dark with the window (`applyPics()` sets
-  `--pic` and `--pic-dark` on the tile; window.css). The pictures are
+  `--pic` and `--pic-dark` on the tile, as absolute URLs: a relative one
+  would resolve against the kit's list.css). The pictures are
   `settings_window/pics/<name>.svg` and `<name>_dark.svg`, exported from the
   FigCraft file's "Illustration / … / Light|Dark" components.
 - **Paths:** `<section>/<page>` ("design/pages"), or the section alone for
@@ -343,7 +348,8 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
     (`PrefChangeRegistrar`).
   - The default zoom has methods of its own (`ChromeZoomLevelPrefs`, as
     `settingsPrivate` does).
-- **Controls** (`window.css`): switches (`input.switch`), popup menus
+- **Controls** (Compass UI's `controls.css` and `switch.css`): switches
+  (`input.switch`), popup menus
   (`select.popup`), pill buttons (`button.pill`, `.accent`) and fields
   (`input.field`) in rows that aren't buttons (`.control-row`).
 - **Search** finds the rebuilt panes' rows by the `searchRows` `panes.ts`
@@ -508,7 +514,8 @@ is tinted with the space's color, and what sits on it is translucent white,
 as the sidebar's tabs are over its tint (restyled 2026-11-22, after the first
 look read as a plain copy of System Settings).
 
-- **Tokens** (`window.css`, `:root`):
+- **Tokens** (Compass UI's `window_colors.css`, `:root`; Compass's look for
+  upstream's pages links the same sheet):
   - `--fg` is the window's own near-black (near-white in dark mode), with
     `--fg-dim`, `--fg-faint`, `--line`, `--tint` and `--press` mixed from it.
     Not the theme's on-surface color: that follows the browser theme while the

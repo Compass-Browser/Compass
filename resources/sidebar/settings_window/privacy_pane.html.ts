@@ -6,7 +6,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 
-import {renderLayout} from './layout.js';
+import {renderLayout} from '/compass_ui/layout.js';
 import type {CompassSettingsPrivacyPaneElement} from './privacy_pane.js';
 import {getRows, getViews} from './privacy_pane_rows.js';
 

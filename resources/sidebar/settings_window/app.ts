@@ -29,7 +29,7 @@ import type {SpaceColor} from '../sidebar.mojom-webui.js';
 
 import {getHtml} from './app.html.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
-import type {LayoutGroup} from './layout.js';
+import type {LayoutGroup} from '/compass_ui/layout.js';
 import type {PageRow, PagePart, SettingsPage, SettingsSection, UrlRow} from './panes.js';
 import {pagePath, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS} from './panes.js';
 
@@ -82,9 +82,9 @@ function writeLastPage(path: string) {
 
 // The settings window (docs/design/settings-window.md): a toolbar with the
 // sections as tabs (and search), the section's pages on the left, and the
-// shown page. Its elements are kept once made; window.css gives them the
-// window's look. Rendered in the light DOM, so that one stylesheet reaches
-// the elements' markup too.
+// shown page. Its elements are kept once made; Compass UI's window sheets
+// and window.css give them the window's look. Rendered in the light DOM, so
+// those stylesheets reach the elements' markup too.
 export class CompassSettingsWindowAppElement extends CrLitElement {
   static get is() {
     return 'compass-settings-window-app';
@@ -259,7 +259,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
 
   // The profile's active space's color tints the window and is the accent
   // (switches, focus rings, the elements' buttons); a grey space leaves the
-  // window grey and the accent a fixed blue (window.css). A translucent
+  // window grey and the accent a fixed blue (window_colors.css). A translucent
   // space lets what's behind the window show through its background, as in
   // the browser window.
   private setAccent_(color: SpaceColor|null, translucency: number) {

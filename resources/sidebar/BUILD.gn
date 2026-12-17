@@ -141,7 +141,6 @@ build_webui("build") {
     "settings_window/general_pane_rows.ts",
     "settings_window/languages.html.ts",
     "settings_window/languages.ts",
-    "settings_window/layout.ts",
     "settings_window/panes.ts",
     "settings_window/passwords_pane.html.ts",
     "settings_window/passwords_pane.ts",
@@ -242,6 +241,8 @@ build_webui("build") {
   ts_path_mappings = [
     "/compass_ui/adopt.js|" +
         rebase_path("$_compass_ui_tsc/adopt.d.ts", target_gen_dir),
+    "/compass_ui/layout.js|" +
+        rebase_path("$_compass_ui_tsc/layout.d.ts", target_gen_dir),
     "/compass_ui/pill.css.js|" +
         rebase_path("$_compass_ui_tsc/pill.css.d.ts", target_gen_dir),
     "/compass_ui/site_pill.css.js|" +

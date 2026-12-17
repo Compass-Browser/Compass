@@ -255,6 +255,44 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ClosesAndOpensAgain) {
 
 // General (phase 2): a switch writes its pref, a menu its own, and the pane
 // follows a pref changed elsewhere.
+// The rows and groups are Compass UI's (/compass_ui/list.css), and a row's
+// illustration is the window's own picture, light or dark, not a path
+// relative to the kit's stylesheet.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, RowsAndPictures) {
+  chrome::ShowSettingsSubPage(browser(), "design/sidebar");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  const std::string tile =
+      "document.querySelector('.row[data-pic=\"sidebar_position\"] > "
+      ".tile')";
+  ASSERT_EQ(WaitFor("!!" + tile), true);
+  const std::string background =
+      "getComputedStyle(" + tile + ").backgroundImage";
+  EXPECT_EQ(
+      content::EvalJs(window()->web_contents(),
+                      background + ".includes("
+                                   "'/settings_window/pics/sidebar_position.svg')"),
+      true);
+  // The picture loads (a missing one would get the window's page).
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), R"(
+      new Promise(resolve => {
+        const image = new Image();
+        image.onload = () => resolve(image.naturalWidth > 0);
+        image.onerror = () => resolve(false);
+        image.src = '/settings_window/pics/sidebar_position.svg';
+      }))"),
+            true);
+  // The kit's row and group.
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), R"(
+      (() => {
+        const row = document.querySelector('.row[data-pic]');
+        const group = row.closest('.group');
+        return getComputedStyle(row).minHeight + ' ' +
+            getComputedStyle(group).borderTopLeftRadius;
+      })())"),
+            "48px 12px");
+}
+
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneWritesPrefs) {
   PrefService* prefs = profile()->GetPrefs();
   prefs->SetBoolean(::prefs::kPromptForDownload, false);

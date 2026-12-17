@@ -18,7 +18,7 @@
   --row-inset: 58px;
 }
 
-/* The day: the group's caption (window.css, .group-title). */
+/* The day: the group's caption (Compass UI's list.css, .group-title). */
 #date,
 :host-context([webui-refresh-2026]) #date {
   box-sizing: border-box;
