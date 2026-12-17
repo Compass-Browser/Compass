@@ -69,11 +69,11 @@ Details: [docs/design/sync.md](docs/design/sync.md).
 
 ## Download
 
-| Platform | Status | Get it |
-|---|---|---|
-| macOS 13 or later | Stable and beta | [compassbrowser.org](https://compassbrowser.org/#download) |
-| Windows 10/11, 64-bit | Beta | [compassbrowser.org](https://compassbrowser.org/#download) |
-| iPhone | Beta | [TestFlight](https://testflight.apple.com/join/SE4bmbk1) |
+| Platform              | Status          | Get it                                                     |
+|-----------------------|-----------------|------------------------------------------------------------|
+| macOS 13 or later     | Stable and beta | [compassbrowser.org](https://compassbrowser.org/#download) |
+| Windows 10/11, 64-bit | Beta            | [compassbrowser.org](https://compassbrowser.org/#download) |
+| iPhone                | Beta            | [TestFlight](https://testflight.apple.com/join/SE4bmbk1)   |
 
 Or with a package manager:
 
@@ -106,27 +106,30 @@ build on their own and don't need Chromium.
 
 ## Repository layout
 
-| Path | What |
-|---|---|
-| `browser/`, `common/`, `components/` | Compass's C++ code (`//compass/...`) |
-| `resources/`, `strings/` | WebUI (sidebar, settings, command bar) and strings |
-| `chromium_src/` | Compile-time overrides of upstream files ([README](chromium_src/README.md)) |
-| `patches/` | Small patches to upstream files, one per file ([README](patches/README.md)) |
-| `config/`, `build/` | Pinned Chromium version, GN args, build integration |
-| `ios/` | Compass for iPhone |
-| `server/` | The sync server, a fork of brave/go-sync |
-| `tools/` | The `compass` CLI, release tooling and end-to-end helpers |
-| `website/` | compassbrowser.org |
-| `docs/` | Building, rebasing and the design documents |
+| Path                                 | What                                                                        |
+|--------------------------------------|-----------------------------------------------------------------------------|
+| `browser/`, `common/`, `components/` | Compass's C++ code (`//compass/...`)                                        |
+| `resources/`, `strings/`             | WebUI (sidebar, settings, command bar) and strings                          |
+| `chromium_src/`                      | Compile-time overrides of upstream files ([README](chromium_src/README.md)) |
+| `patches/`                           | Small patches to upstream files, one per file ([README](patches/README.md)) |
+| `config/`, `build/`                  | Pinned Chromium version, GN args, build integration                         |
+| `ios/`                               | Compass for iPhone                                                          |
+| `server/`                            | The sync server, a fork of brave/go-sync                                    |
+| `tools/`                             | The `compass` CLI, release tooling and end-to-end helpers                   |
+| `website/`                           | compassbrowser.org                                                          |
+| `docs/`                              | Building, rebasing and the design documents                                 |
 
 Start with [ARCHITECTURE.md](ARCHITECTURE.md); each feature has a design
 document in [docs/design/](docs/design).
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately,
-as described in [SECURITY.md](SECURITY.md).
+Use the [issue forms](CONTRIBUTING.md#opening-an-issue) to report a bug,
+request a feature or flag a problem in the docs. If you're contributing
+code, see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and the
+[pull request template](CONTRIBUTING.md#pull-requests).
+
+Please report security issues privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
