@@ -24,10 +24,12 @@ from __future__ import annotations
 
 import datetime
 import fnmatch
+import hashlib
 import plistlib
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Callable, List, Optional
 
@@ -140,10 +142,22 @@ def decode_profile(path: Path) -> dict:
   return plistlib.loads(result.stdout)
 
 
+def certificate_sha1s(profile: dict) -> List[str]:
+  """The SHA-1 of each certificate |profile| lets sign, as
+  `security find-identity` lists them (upper-case hex)."""
+  return [hashlib.sha1(der).hexdigest().upper()
+          for der in profile.get('DeveloperCertificates', [])]
+
+
 def check_profile(profile: dict, app_id: str,
-                  now: Optional[datetime.datetime] = None) -> None:
+                  now: Optional[datetime.datetime] = None,
+                  identity: Optional[str] = None) -> None:
   """Raises ProfileError unless |profile| is a Developer ID profile, valid
-  now, for |app_id| (<team>.<bundle id>)."""
+  now, for |app_id| (<team>.<bundle id>), and, with |identity| (the signing
+  certificate's SHA-1), one that lists that certificate. macOS kills at
+  launch an app whose profile doesn't list its signing certificate once its
+  signature claims an entitlement only a profile grants, as the webauthn
+  keychain group (20261217.2244, withdrawn: it didn't open)."""
   name = profile.get('Name', '?')
   found = profile.get('Entitlements', {}).get(ENT_APP_ID)
   if found != app_id:
@@ -160,6 +174,15 @@ def check_profile(profile: dict, app_id: str,
     if expires <= now:
       raise ProfileError('provisioning profile "%s" expired on %s' %
                          (name, expires.date()))
+  if identity and identity.upper() not in certificate_sha1s(profile):
+    raise ProfileError(
+        'provisioning profile "%s" doesn\'t list the signing certificate %s '
+        '(it lists %s), so macOS would refuse to open the app: make a '
+        'Developer ID profile with that certificate in the Apple Developer '
+        'account and put it in %s' %
+        (name, identity.upper(),
+         ', '.join(certificate_sha1s(profile)) or 'none',
+         PROVISIONING_PROFILE))
 
 
 def bundle_id(app: Path) -> str:
@@ -170,7 +193,8 @@ def bundle_id(app: Path) -> str:
 def prepare_app_identifier(
     app: Path, packaging: Path, team: Optional[str],
     profile_path: Optional[Path],
-    decode: Callable[[Path], dict] = decode_profile
+    decode: Callable[[Path], dict] = decode_profile,
+    identity: Optional[str] = None
 ) -> tuple[Optional[str], List[str]]:
   """Before the signing driver runs: with |profile_path|, embeds it in |app|
   and adds the application identifier, and each PROFILE_GRANTED entitlement
@@ -190,7 +214,7 @@ def prepare_app_identifier(
       raise ProfileError('no team ID in the signing identity\'s name')
     app_id = '%s.%s' % (team, bundle_id(app))
     decoded = decode(profile_path)
-    check_profile(decoded, app_id)
+    check_profile(decoded, app_id, identity=identity)
     shutil.copyfile(profile_path, embedded)
     entitlements[ENT_APP_ID] = app_id
     in_profile = decoded.get('Entitlements', {})
@@ -216,3 +240,48 @@ def prepare_app_identifier(
   with open(entitlements_path, 'wb') as f:
     plistlib.dump(entitlements, f)
   return app_id, granted
+
+
+class LaunchError(Exception):
+  pass
+
+
+Runner = Callable[..., subprocess.CompletedProcess]
+
+
+def check_launches(dmg: Path, product: str,
+                   run: Runner = subprocess.run) -> str:
+  """Mounts |dmg| read-only and runs its app with --version, as a user's
+  Mac would start it: macOS checks the signature, entitlements and
+  provisioning profile at launch and kills an app they don't allow
+  (SIGKILL, before any of its code runs). Returns what it printed; raises
+  LaunchError when it doesn't start."""
+  with tempfile.TemporaryDirectory(prefix='compass-launch-') as mount:
+    attached = run(['hdiutil', 'attach', '-nobrowse', '-readonly',
+                    '-noautoopen', '-mountpoint', mount, str(dmg)],
+                   capture_output=True, text=True, check=False)
+    if attached.returncode != 0:
+      raise LaunchError('could not mount %s: %s' %
+                        (dmg, (attached.stderr or '').strip()))
+    try:
+      binary = Path(mount) / (product + '.app') / 'Contents' / 'MacOS' / product
+      try:
+        result = run([str(binary), '--version'], capture_output=True,
+                     text=True, check=False, timeout=120)
+      except subprocess.TimeoutExpired:
+        raise LaunchError('%s --version didn\'t finish in 2 minutes' % binary)
+    finally:
+      run(['hdiutil', 'detach', '-quiet', '-force', mount],
+          capture_output=True, check=False)
+  output = (result.stdout or '').strip()
+  if result.returncode != 0 or not output.startswith(product + ' '):
+    killed = result.returncode in (-9, 137)
+    raise LaunchError(
+        'the signed %s doesn\'t start (%s%s)%s; nothing was uploaded' %
+        (product,
+         'killed by macOS' if killed else 'exit %d' % result.returncode,
+         ': ' + (result.stderr or output).strip()[:300]
+         if (result.stderr or output).strip() else '',
+         '. macOS refused its signature: check the entitlements against the '
+         'provisioning profile and its certificates' if killed else ''))
+  return output

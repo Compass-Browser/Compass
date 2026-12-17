@@ -3,7 +3,9 @@
 # found in the LICENSE file.
 
 import datetime
+import hashlib
 import plistlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -116,6 +118,83 @@ class ProfileTest(unittest.TestCase):
     with self.assertRaisesRegex(mac_sign.ProfileError, 'expired'):
       mac_sign.check_profile(
           profile(ExpirationDate=datetime.datetime(2026, 1, 1)), APP_ID, NOW)
+
+
+class ProfileCertificateTest(unittest.TestCase):
+  """20261217.2244 shipped with a profile made for another Developer ID
+  certificate and the webauthn keychain group, and macOS killed it at
+  launch."""
+
+  SIGNING = b'the certificate that signs'
+  OTHER = b'another Developer ID certificate'
+
+  def sha1(self, der):
+    return hashlib.sha1(der).hexdigest().upper()
+
+  def test_lists_the_signing_certificate(self):
+    good = profile(DeveloperCertificates=[self.OTHER, self.SIGNING])
+    mac_sign.check_profile(good, APP_ID, NOW, identity=self.sha1(self.SIGNING))
+    mac_sign.check_profile(good, APP_ID, NOW,
+                           identity=self.sha1(self.SIGNING).lower())
+
+  def test_refuses_a_profile_for_another_certificate(self):
+    other = profile(DeveloperCertificates=[self.OTHER])
+    with self.assertRaisesRegex(mac_sign.ProfileError,
+                                'doesn\'t list the signing certificate ' +
+                                self.sha1(self.SIGNING)):
+      mac_sign.check_profile(other, APP_ID, NOW,
+                             identity=self.sha1(self.SIGNING))
+    with self.assertRaisesRegex(mac_sign.ProfileError, 'lists none'):
+      mac_sign.check_profile(profile(), APP_ID, NOW,
+                             identity=self.sha1(self.SIGNING))
+
+  def test_without_an_identity_only_the_rest(self):
+    mac_sign.check_profile(profile(DeveloperCertificates=[self.OTHER]),
+                           APP_ID, NOW)
+
+
+class LaunchTest(unittest.TestCase):
+
+  def runner(self, version_result):
+    calls = []
+
+    def run(cmd, **kwargs):
+      calls.append(cmd)
+      if cmd[0] == 'hdiutil':
+        return subprocess.CompletedProcess(cmd, 0, '', '')
+      self.assertEqual(cmd[1:], ['--version'])
+      self.assertTrue(cmd[0].endswith('/Compass.app/Contents/MacOS/Compass'))
+      return version_result(cmd)
+    return run, calls
+
+  def test_starts(self):
+    run, calls = self.runner(lambda cmd: subprocess.CompletedProcess(
+        cmd, 0, 'Compass 159.0.8154.34 \n', ''))
+    self.assertEqual(
+        mac_sign.check_launches(Path('/x/Compass.dmg'), 'Compass', run),
+        'Compass 159.0.8154.34')
+    self.assertEqual([c[:2] for c in calls if c[0] == 'hdiutil'],
+                     [['hdiutil', 'attach'], ['hdiutil', 'detach']])
+
+  def test_killed_by_macos(self):
+    run, calls = self.runner(
+        lambda cmd: subprocess.CompletedProcess(cmd, -9, '', ''))
+    with self.assertRaisesRegex(mac_sign.LaunchError,
+                                'killed by macOS.*provisioning profile'):
+      mac_sign.check_launches(Path('/x/Compass.dmg'), 'Compass', run)
+    self.assertEqual(calls[-1][:2], ['hdiutil', 'detach'])
+
+  def test_prints_something_else(self):
+    run, _ = self.runner(
+        lambda cmd: subprocess.CompletedProcess(cmd, 0, '', 'dyld: missing'))
+    with self.assertRaisesRegex(mac_sign.LaunchError, 'exit 0: dyld: missing'):
+      mac_sign.check_launches(Path('/x/Compass.dmg'), 'Compass', run)
+
+  def test_not_mounted(self):
+    def run(cmd, **kwargs):
+      return subprocess.CompletedProcess(cmd, 1, '', 'no such file')
+    with self.assertRaisesRegex(mac_sign.LaunchError, 'could not mount'):
+      mac_sign.check_launches(Path('/x/Compass.dmg'), 'Compass', run)
 
 
 class PrepareAppIdentifierTest(unittest.TestCase):

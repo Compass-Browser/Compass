@@ -192,7 +192,10 @@ xcrun notarytool store-credentials compass --apple-id <APPLE_ID> --team-id <TEAM
 ```
 
 The driver submits the app and then the .dmg, waits for Apple, staples both
-tickets, and `compass sign` checks the .dmg with `spctl`.
+tickets, and `compass sign` checks the .dmg with `spctl`. Then it mounts the
+.dmg and runs the app in it with `--version`, which macOS checks as it
+would any launch, and stops if the app doesn't start; `release publish`
+signs before uploading anything, so a build macOS refuses never goes out.
 
 The app is signed with `com.apple.application-identifier`
 (`<TEAM_ID>.it.cipi1965.compass`). Without it macOS doesn't hand Compass
@@ -203,7 +206,13 @@ needs a Developer ID provisioning profile for the App ID inside the app, so
 `compass sign` embeds
 `~/Library/Application Support/Compass Release/Compass.provisionprofile`
 (`--provisioning-profile` for another file). It refuses a profile for
-another App ID, an expired one, or a development profile. Without one it
+another App ID, an expired one, a development profile, or one that doesn't
+list the certificate it signs with: macOS kills at launch an app whose
+profile doesn't cover its signing certificate once it claims an entitlement
+only a profile grants (20261217.2244 didn't open for that reason and was
+withdrawn). The App Store Connect API can make a new one (a
+`MAC_APP_DIRECT` profile for the App ID with the Developer ID
+certificates). Without one it
 signs without the entitlement and warns (`--no-provisioning-profile`
 silences the warning). The profile is never in the repository. Development
 and test builds never get the entitlement, since macOS won't launch an app
