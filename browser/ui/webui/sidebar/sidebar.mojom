@@ -669,6 +669,9 @@ interface Page {
   // prefs::kCompactFavorites). Sent when the page binds and whenever it
   // changes.
   SetCompactFavorites(bool compact);
+  // How many favorites share a row: 0 as many as fit, else 2 to 4 (#50,
+  // prefs::kFavoritesPerRow). Sent when the page binds and on changes.
+  SetFavoritesPerRow(int32 per_row);
   // A two-finger swipe across the sidebar (docs/design/spaces.md,
   // "Swiping"), told by the browser so vertical scrolls never wait on the
   // page: kBegin, then kUpdate with how far the fingers moved right since

@@ -58,10 +58,19 @@ input {
  * to a row (more as the sidebar widens); a shorter last row's tiles grow to
  * fill it too. */
 #favorites {
+  --favorites-gap: 6px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--favorites-gap);
   padding: 4px 0 2px;
+}
+
+/* Favorites per row (#50, prefs::kFavoritesPerRow): --per-row tiles to a
+ * row, each a column's width, the last row's too. */
+#favorites[per-row] .tile {
+  flex: 0 0 calc((100% - (var(--per-row) - 1) * var(--favorites-gap)) /
+      var(--per-row));
+  min-width: 0;
 }
 
 /* Only a drop zone, while an entry is dragged. */
@@ -163,7 +172,7 @@ input {
 /* Compact favorites (#35, prefs::kCompactFavorites): smaller tiles and
  * icons, more to a row. */
 #favorites[compact] {
-  gap: 4px;
+  --favorites-gap: 4px;
 }
 
 #favorites[compact] .tile {
@@ -171,6 +180,13 @@ input {
   flex-basis: 34px;
   height: 34px;
   min-width: 34px;
+}
+
+/* Compact keeps the column width per row, only shorter. */
+#favorites[per-row][compact] .tile {
+  flex-basis: calc((100% - (var(--per-row) - 1) * var(--favorites-gap)) /
+      var(--per-row));
+  min-width: 0;
 }
 
 #favorites[compact] .tile .favicon {

@@ -592,6 +592,10 @@ SidebarPageHandler::SidebarPageHandler(
       prefs::kCompactFavorites,
       base::BindRepeating(&SidebarPageHandler::SendCompactFavorites,
                           base::Unretained(this)));
+  look_prefs_.Add(
+      prefs::kFavoritesPerRow,
+      base::BindRepeating(&SidebarPageHandler::SendCompactFavorites,
+                          base::Unretained(this)));
   SendCompactFavorites();
   if (page_contents_) {
     now_playing_ = std::make_unique<NowPlayingTracker>(
@@ -2476,9 +2480,10 @@ void SidebarPageHandler::SendUpdateReady() {
 }
 
 void SidebarPageHandler::SendCompactFavorites() {
-  page_->SetCompactFavorites(
-      browser_->GetProfile()->GetPrefs()->GetBoolean(
-          prefs::kCompactFavorites));
+  const PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  page_->SetCompactFavorites(prefs->GetBoolean(prefs::kCompactFavorites));
+  const int per_row = prefs->GetInteger(prefs::kFavoritesPerRow);
+  page_->SetFavoritesPerRow(per_row >= 2 && per_row <= 4 ? per_row : 0);
 }
 
 void SidebarPageHandler::SendWhatsNew() {

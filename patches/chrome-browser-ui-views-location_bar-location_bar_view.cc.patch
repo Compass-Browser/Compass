@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c54a8aa8b6b0e693f06864a7ad02cfc55a2c661a 100644
+index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c6f5dddf3bc46ebc031958ba52954ab7f8f9eff4 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -4,6 +4,9 @@
@@ -12,7 +12,55 @@ index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c54a8aa8b6b0e693f06864a7ad02cfc5
  #include <algorithm>
  #include <memory>
  #include <ranges>
-@@ -1499,8 +1502,21 @@ void LocationBarView::RefreshBackground() {
+@@ -540,6 +543,11 @@ void LocationBarView::Init() {
+   clear_all_button->SetTooltipText(
+       l10n_util::GetStringUTF16(IDS_OMNIBOX_CLEAR_ALL));
+   clear_all_button_ = AddChildView(std::move(clear_all_button));
++
++  // Compass: the sidebar header's address buttons (Copy Link, Reader, Compass
++  // Shield, Translate and the other pinned site actions), in Compass's
++  // toolbar.
++  AddChildView(compass::CreateAddressButtonsSlot());
+   RefreshClearAllButtonIcon();
+ 
+   auto ai_mode_hint_label = std::make_unique<views::Label>(
+@@ -763,7 +771,9 @@ bool LocationBarView::HasFocus() const {
+ }
+ 
+ gfx::Size LocationBarView::GetMinimumSize() const {
+-  const int height = GetLayoutConstant(LayoutConstant::kLocationBarHeight);
++  // Compass: shorter in the compact toolbar.
++  const int height = compass::GetCompactLocationBarHeight(this).value_or(
++      GetLayoutConstant(LayoutConstant::kLocationBarHeight));
+   if (!IsInitialized()) {
+     return gfx::Size(0, height);
+   }
+@@ -790,7 +800,9 @@ gfx::Size LocationBarView::GetMinimumSize() const {
+ 
+ gfx::Size LocationBarView::CalculatePreferredSize(
+     const views::SizeBounds& available_size) const {
+-  const int height = GetLayoutConstant(LayoutConstant::kLocationBarHeight);
++  // Compass: shorter in the compact toolbar.
++  const int height = compass::GetCompactLocationBarHeight(this).value_or(
++      GetLayoutConstant(LayoutConstant::kLocationBarHeight));
+   if (!IsInitialized()) {
+     return gfx::Size(0, height);
+   }
+@@ -919,6 +931,13 @@ void LocationBarView::Layout(PassKey) {
+     }
+   };
+ 
++  // Compass: the address buttons at the trailing end, as in the sidebar's
++  // pill.
++  if (views::View* slot = compass::FindAddressButtonsSlot(this)) {
++    add_trailing_decoration(slot, /*intra_item_padding=*/0,
++                            /*edge_padding=*/trailing_decorations_edge_padding);
++  }
++
+   if (features::IsPageActionsElevatedToolbarEnabled()) {
+     if (page_action_container_ && page_action_container_->GetVisible()) {
+       const bool is_capsule_active = page_action_container_->IsCapsuleActive();
+@@ -1499,8 +1518,21 @@ void LocationBarView::RefreshBackground() {
      border_color = color_provider->GetColor(kColorLocationBarBorderOnMismatch);
    }
  
@@ -35,7 +83,7 @@ index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c54a8aa8b6b0e693f06864a7ad02cfc5
    } else {
      SetBackground(CreateRoundRectBackground(
          background_color_, border_color, size(),
-@@ -1529,6 +1545,9 @@ bool LocationBarView::RefreshContentSettingViews() {
+@@ -1529,6 +1561,9 @@ bool LocationBarView::RefreshContentSettingViews() {
      }
    }
  
@@ -45,7 +93,7 @@ index 4c8ba30f9b5d13582eaf51d5de90213480a1c4f0..c54a8aa8b6b0e693f06864a7ad02cfc5
    bool visibility_changed = false;
    bool dashboard_updated = false;
  
-@@ -1666,6 +1685,10 @@ void LocationBarView::FocusSearch() {
+@@ -1666,6 +1701,10 @@ void LocationBarView::FocusSearch() {
  }
  
  void LocationBarView::UpdateFocusBehavior(bool toolbar_visible) {

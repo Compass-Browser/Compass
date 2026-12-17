@@ -648,6 +648,29 @@ its tabs.
 - "Extensions and downloads in site info" is greyed out: the toolbar has
   them.
 
+### Compact toolbar and toolbar color
+
+Two settings under "Show the toolbar" in Design › Address bar, shown while
+it's on (#50):
+
+- **Compact toolbar** (`compass.toolbar.compact`, off): 36 DIP high instead
+  of 46 (on macOS with the sidebar collapsed, as tall as the traffic
+  lights' area, 38, since they're in it). Buttons are 28 DIP (their insets 3 less,
+  `GetCompactToolbarButtonInsetReduction()`, patch in
+  `ToolbarButton::GetTargetInsets()`), the address field 28
+  (`GetCompactLocationBarHeight()`, patch in `LocationBarView`'s sizes) and
+  the margins 4 above and below (`GetToolbarInteriorMargin()`, patch in
+  `ToolbarView::LayoutCommon()`). Only in Compass's toolbar; a change
+  re-themes the window, which sizes them again.
+- **Toolbar color** (`compass.toolbar.color`): Space (0, the default) or
+  Page (1). With Page, `ToolbarLook` paints the active page's theme color
+  (`<meta name="theme-color">`), else its background color, blended just
+  enough (`color_utils::BlendForMinContrast()`) that the toolbar's icons
+  and text, which follow the space's theme, stay readable. It repaints on
+  tab switches and when the page's colors change. The address field is then
+  a veil of the icons' color over it (`GetToolbarLocationBarColor()`), so
+  it suits any page without being made again.
+
 ### Its look
 
 The toolbar is the top of the page's card (window-frame.md), in Compass's
@@ -860,14 +883,28 @@ chooses which also have a button in the pill (2026-12-15):
   Pin Tab's button shows Pin or Unpin however the tab gets in or out of
   Pinned (a drag, the command bar): the header watches the window's space
   (`SidebarHeader::PinStateObserver`), and stops as the window closes.
-- **Test:** `SidebarHeaderSiteActionsBrowserTest.AddressActionsPinAndUnpin`.
+- **In the toolbar:** with "Show the toolbar" on (Compass's toolbar,
+  `SidebarHeader::StylesToolbar()`), the same buttons are in the toolbar's
+  address field, at its trailing end, pinned and unpinned the same way.
+  `LocationBarView::Init()` adds an empty slot (`CreateAddressButtonsSlot()`,
+  patch) that `LocationBarView::Layout()` places as its last trailing
+  decoration; `SidebarHeader::UpdateAddressButtonsPlace()` moves the
+  header's buttons into it while the toolbar shows and back into the pill
+  when it hides (and before the toolbar goes, `SetToolbar(nullptr)`), so
+  one set of buttons and one update path serve both. There they always
+  have room. The slot shows while one of them does.
+- **Test:** `SidebarHeaderSiteActionsBrowserTest.AddressActionsPinAndUnpin`,
+  `AddressActionsInTheToolbar`.
 
 ### The site information popup
 
 `compass::AddSiteActions()` (`browser/ui/views/site_actions/`), called by
 upstream's `PageInfoMainView` under its header (patch), adds a
 `SiteActionsView` for a tab of a window whose header holds the toolbar's
-controls, whatever the setting:
+controls, whatever the setting, or that shows Compass's toolbar (#50; there
+without the Extensions grid, which the toolbar has, and with the address
+field's site icon as the anchor of what a tile opens,
+`SidebarHeader::GetSiteInfoAnchorView()`):
 
 - A row of four tiles: **Pin tab** / **Unpin tab** (the command bar's
   move into or out of Pinned; disabled for a favorite and off the record),

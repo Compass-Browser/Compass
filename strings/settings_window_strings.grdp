@@ -331,6 +331,33 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_FAVORITES_DETAIL" desc="Explains the Compact favorites setting.">
     Smaller tiles and icons, so more fit in a row.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW" desc="Setting in Design › Sidebar: a menu choosing how many favorites tiles share a row at the top of the sidebar.">
+    Favorites per row
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW_DETAIL" desc="Explains the 'Favorites per row' setting.">
+    How many favorites share a row at the top of the sidebar.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW_AUTO" desc="Option of the 'Favorites per row' menu: as many tiles as the sidebar's width fits, more as it widens.">
+    As many as fit
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_TOOLBAR" desc="Setting in Design › Address bar, shown while 'Show the toolbar' is on: a switch that makes the toolbar across the top of the window shorter.">
+    Compact toolbar
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_TOOLBAR_DETAIL" desc="Explains the 'Compact toolbar' setting.">
+    A shorter toolbar, with smaller buttons and address field.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_COLOR" desc="Setting in Design › Address bar, shown while 'Show the toolbar' is on: a menu choosing the toolbar's color.">
+    Toolbar color
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_COLOR_DETAIL" desc="Explains the 'Toolbar color' setting: the toolbar takes the space's color, or the color of the web page shown.">
+    The space's color, or the color of the page you're on.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_COLOR_SPACE" meaning="Toolbar color" desc="Option of the 'Toolbar color' menu: the space's color.">
+    Space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_COLOR_PAGE" meaning="Toolbar color" desc="Option of the 'Toolbar color' menu: the web page's own color.">
+    Page
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SHOW_READER_BUTTON" desc="Setting in General › Appearance: show the Reader (reading mode) button in the sidebar's address pill when a page is an article.">
     Reader button in the address
   </message>

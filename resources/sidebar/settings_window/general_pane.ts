@@ -47,6 +47,12 @@ export const PREF_TOOLBAR_ACTIONS_IN_SITE_INFO =
 export const PREF_SHOW_READER_BUTTON = 'compass.sidebar.show_reader_button';
 // compass::prefs::kCompactFavorites.
 export const PREF_COMPACT_FAVORITES = 'compass.sidebar.compact_favorites';
+// compass::prefs::kFavoritesPerRow: 0 as many as fit, else 2 to 4.
+export const PREF_FAVORITES_PER_ROW = 'compass.sidebar.favorites_per_row';
+// compass::prefs::kCompactToolbar.
+export const PREF_COMPACT_TOOLBAR = 'compass.toolbar.compact';
+// compass::prefs::kToolbarColor: 0 the space's, 1 the page's.
+export const PREF_TOOLBAR_COLOR = 'compass.toolbar.color';
 // compass::prefs::CommandBarCentering.
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
@@ -85,7 +91,8 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
       'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
-      'toolbarActionsInSiteInfo', 'compactFavorites', 'showReaderButton',
+      'toolbarActionsInSiteInfo', 'compactFavorites', 'favoritesPerRow',
+      'compactToolbar', 'toolbarColor', 'showReaderButton',
       'autoHideTitleBar',
     ],
   },
@@ -143,6 +150,9 @@ const ALL_PREFS = [
   PREF_TOOLBAR_ACTIONS_IN_SITE_INFO,
   PREF_SHOW_READER_BUTTON,
   PREF_COMPACT_FAVORITES,
+  PREF_FAVORITES_PER_ROW,
+  PREF_COMPACT_TOOLBAR,
+  PREF_TOOLBAR_COLOR,
   PREF_COMMAND_BAR_CENTERING,
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,

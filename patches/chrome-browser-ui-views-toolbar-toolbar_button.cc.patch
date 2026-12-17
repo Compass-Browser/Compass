@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_button.cc b/chrome/browser/ui/views/toolbar/toolbar_button.cc
-index 5b68946051efeac5e7cf3747b6312281b1f6cfb5..523be05bdc9ae8fb408288befdb4ca8d7b02c1ee 100644
+index 5b68946051efeac5e7cf3747b6312281b1f6cfb5..98aa1fbc718c7e6be6344ddd3d3a49cc38fde432 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_button.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_button.cc
 @@ -26,6 +26,7 @@
@@ -23,3 +23,19 @@ index 5b68946051efeac5e7cf3747b6312281b1f6cfb5..523be05bdc9ae8fb408288befdb4ca8d
    return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
        views::Emphasis::kMaximum, GetTargetSize());
  }
+@@ -396,8 +403,13 @@ void ToolbarButton::SetLayoutInsets(const std::optional<gfx::Insets>& insets) {
+ }
+ 
+ const gfx::Insets ToolbarButton::GetTargetInsets() const {
+-  return layout_insets_.value_or(::GetLayoutInsets(TOOLBAR_BUTTON)) +
+-         layout_inset_delta_ + *GetProperty(views::kInternalPaddingKey);
++  gfx::Insets insets =
++      layout_insets_.value_or(::GetLayoutInsets(TOOLBAR_BUTTON)) +
++      layout_inset_delta_ + *GetProperty(views::kInternalPaddingKey);
++  // Compass: smaller in the compact toolbar.
++  insets -= compass::GetCompactToolbarButtonInsetReduction(this);
++  insets.SetToMax(gfx::Insets());
++  return insets;
+ }
+ 
+ const gfx::Size ToolbarButton::GetTargetSize() const {

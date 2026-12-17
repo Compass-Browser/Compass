@@ -631,7 +631,11 @@ void AddSiteActions(views::View* page, content::WebContents* contents) {
   BrowserWindowInterface* browser =
       tab ? tab->GetBrowserWindowInterface() : nullptr;
   SidebarHeader* header = browser ? SidebarHeader::From(browser) : nullptr;
-  if (!header || !header->HoldsToolbarControls() || !tab->IsActivated()) {
+  // In the sidebar's site info, or Compass's toolbar's (without the
+  // Extensions grid: the toolbar has them).
+  if (!header ||
+      !(header->HoldsToolbarControls() || header->StylesToolbar()) ||
+      !tab->IsActivated()) {
     return;
   }
   page->AddChildView(std::make_unique<SiteActionsView>(

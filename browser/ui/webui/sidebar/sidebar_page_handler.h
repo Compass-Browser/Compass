@@ -492,7 +492,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
       rooms_observation_{this};
   // Tidy Today's switch and the key: whether Today's header offers Tidy.
   PrefChangeRegistrar tidy_prefs_;
-  // prefs::kCompactFavorites, sent to the page.
+  // prefs::kCompactFavorites and kFavoritesPerRow, sent to the page.
   PrefChangeRegistrar look_prefs_;
   // What Page.TidyChanged() last said: available, busy.
   std::optional<std::pair<bool, bool>> tidy_state_;

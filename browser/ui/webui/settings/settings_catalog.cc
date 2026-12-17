@@ -121,6 +121,14 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kSidebarHoverReveal, Type::INTEGER, false,
      "How soon a collapsed sidebar opens when the pointer rests on it: 0 "
      "the default wait, 1 fast, 2 instant."},
+    {compass::prefs::kFavoritesPerRow, Type::INTEGER, false,
+     "How many favorites share a row in the sidebar: 0 as many as fit, or "
+     "2, 3 or 4."},
+    {compass::prefs::kCompactToolbar, Type::BOOLEAN, false,
+     "With the toolbar shown: a shorter toolbar, with smaller buttons and "
+     "address field."},
+    {compass::prefs::kToolbarColor, Type::INTEGER, false,
+     "With the toolbar shown, its color: 0 the space's, 1 the page's."},
     {compass::prefs::kTabsFromPage, Type::INTEGER, false,
      "Where a Today page's background links go: 0 under it in a tab tree, "
      "1 beside it in a flat list."},
@@ -270,7 +278,12 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
       name == compass::prefs::kSidebarHoverReveal) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
   }
-  if (name == compass::prefs::kTabsFromPage) {
+  if (name == compass::prefs::kFavoritesPerRow) {
+    return value.GetInt() == 0 ||
+           (value.GetInt() >= 2 && value.GetInt() <= 4);
+  }
+  if (name == compass::prefs::kTabsFromPage ||
+      name == compass::prefs::kToolbarColor) {
     return value.GetInt() == 0 || value.GetInt() == 1;
   }
   if (name == compass::prefs::kFrameWidth) {

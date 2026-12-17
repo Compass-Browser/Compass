@@ -125,6 +125,7 @@
 <translation id="150411034776756821">Rimuovi <ph name="SITE"/></translation>
 <translation id="1506061864768559482">Motore di ricerca</translation>
 <translation id="1509196491822347925">Questa pagina non appartiene all’accesso in corso in Compass. Torna a Compass e riprova.</translation>
+<translation id="151152932896227430">Barra degli strumenti compatta</translation>
 <translation id="1514675026146344880">{COUNT, plural, =1 {1 ora} other {# ore}}</translation>
 <translation id="1515763353219211754">Si è verificato un problema (<ph name="ERROR_CODE"/>).</translation>
 <translation id="1521442365706402292">Gestisci certificati</translation>
@@ -512,6 +513,7 @@
 <translation id="3156826526521556673">Salvato.</translation>
 <translation id="315904146450749926">Separato dagli script della pagina</translation>
 <translation id="3166038559744832897">Inchiostro</translation>
+<translation id="3170553311539067604">Una barra degli strumenti più bassa, con pulsanti e campo dell'indirizzo più piccoli.</translation>
 <translation id="3173397526570909331">Interrompi sincronizzazione</translation>
 <translation id="3175067642577044620">Corpo</translation>
 <translation id="3176760661765170031">Testo, zoom e la cornice intorno a ciò che leggi.</translation>
@@ -643,6 +645,7 @@
 <translation id="3786400164387471854">Indirizzo del plug-in</translation>
 <translation id="3789841737615482174">Installa</translation>
 <translation id="3794518523030491675">Scegli un ruolo.</translation>
+<translation id="3794749807716715996">Spazio</translation>
 <translation id="379656109030956411">Premi i tasti…</translation>
 <translation id="3802134404246391299">Condiviso con te, sola visualizzazione</translation>
 <translation id="3803547616898390212">Nome di <ph name="SPACE_NAME"/></translation>
@@ -770,6 +773,7 @@
 <translation id="438291413798373749">Nuova finestrella</translation>
 <translation id="4383890078828681853">Inserisci l’indirizzo di un sito, ad esempio example.com.</translation>
 <translation id="4393614136920675736">{COUNT, plural, =1 {Non è stato possibile decriptare 1 password, che non è stata importata.} other {Non è stato possibile decriptare # password, che non sono state importate.}}</translation>
+<translation id="4395426962337116693">Pagina</translation>
 <translation id="4403562382301916395">L’AI legge e agisce in questa scheda</translation>
 <translation id="44137400475654851">Indirizza questo sito a uno spazio…</translation>
 <translation id="4413957709561852762">Mostra la barra degli strumenti</translation>
@@ -1001,6 +1005,7 @@
 <translation id="5433865420958136693">Usa l’accelerazione grafica quando disponibile</translation>
 <translation id="5435349107599040905">Questa build non si aggiorna automaticamente.</translation>
 <translation id="5436373452490514128">La sincronizzazione è disattivata per questo profilo.</translation>
+<translation id="5437555704893767216">Quanti ne entrano</translation>
 <translation id="54386246527849903">Modalità sviluppatore per questo sito</translation>
 <translation id="5447216714599076021">Impossibile creare il nuovo profilo.</translation>
 <translation id="5456210549800385255">Riordino…</translation>
@@ -1249,6 +1254,7 @@
 <translation id="6527303717912515753">Condividi</translation>
 <translation id="6530747117994053057">Scegli un’immagine per la pagina iniziale</translation>
 <translation id="6535083575128637056">Questo elenco è già stato aggiunto</translation>
+<translation id="6539868137496275007">Quanti preferiti stanno su una riga in cima alla barra laterale.</translation>
 <translation id="6545637143212566454">Accedi a <ph name="PROVIDER"/> per sincronizzare.</translation>
 <translation id="6545864417968258051">Ricerca Bluetooth</translation>
 <translation id="6548209003687047079">Usa questa pagina come URL preferito</translation>
@@ -1401,6 +1407,7 @@
 <translation id="7144878232160441200">Riprova</translation>
 <translation id="7149893636342594995">Ultime 24 ore</translation>
 <translation id="7152727070612532704">Elenca i file di un’estensione</translation>
+<translation id="7153521695081937387">Preferiti per riga</translation>
 <translation id="7154045392515326550">L’altro dispositivo ha terminato l’associazione. Controlla il codice e chiedine uno nuovo.</translation>
 <translation id="7162984768817228027">Invia questo link alla persona che vuoi invitare. Funziona una sola volta, entro 7 giorni. In Compass, dovrà scegliere Sincronizzazione, poi Ho un invito.</translation>
 <translation id="7168109975831002660">Dimensione minima carattere</translation>
@@ -1511,6 +1518,7 @@
 <translation id="757941033127302446">Accesso eseguito</translation>
 <translation id="7579873081974322025">ChatGPT non riconosce più la registrazione di Compass. Accedi di nuovo.</translation>
 <translation id="7580882273601391802">Questo server non può essere aggiornato da qui.</translation>
+<translation id="758214770293999375">Colore della barra degli strumenti</translation>
 <translation id="7583436053078418709">Accedi con ChatGPT nelle impostazioni AI di Compass.</translation>
 <translation id="7585418164575067110">Il plug-in a quell’indirizzo è cambiato nel frattempo. Esaminalo di nuovo prima di installarlo.</translation>
 <translation id="7597622525967669386">Ancora nessun Easel. Creane uno per raccogliere testi, disegni, immagini e link su una lavagna.</translation>
@@ -1693,6 +1701,7 @@
 <translation id="830247782007612376">Invita altre persone in questo Easel. Tutti vedono le modifiche nel momento in cui vengono fatte. Resta crittografato end-to-end: il tuo server di sincronizzazione non può leggerlo.</translation>
 <translation id="8308024039615003152">Prato</translation>
 <translation id="830868413617744215">Beta</translation>
+<translation id="8316244843236921103">Il colore dello spazio, o quello della pagina in cui ti trovi.</translation>
 <translation id="8316618172731049784">Invia a <ph name="DEVICE_NAME"/></translation>
 <translation id="8317831860107453716">Qualsiasi numero di persone</translation>
 <translation id="8318708350188170959">Salva nuovi file</translation>

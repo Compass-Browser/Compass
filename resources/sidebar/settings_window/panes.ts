@@ -166,6 +166,7 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'sidebarPosition', pic: 'sidebar_position'},
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
+              {id: 'favoritesPerRow', pic: 'favorites_per_row'},
               'autoHideTitleBar',
             ],
           }],
@@ -181,6 +182,8 @@ export const SECTIONS: SettingsSection[] = [
           layout: [{
             rows: [
               {id: 'showToolbar', pic: 'toolbar'},
+              {id: 'compactToolbar', pic: 'compact_toolbar'},
+              {id: 'toolbarColor', pic: 'toolbar_color'},
               {id: 'toolbarActionsInSiteInfo', pic: 'site_info'},
               {id: 'showReaderButton', pic: 'reader_button'},
             ],
@@ -717,6 +720,21 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'toolbarActionsInSiteInfo',
     label: i18n('generalPaneToolbarActionsInSiteInfo'),
     keywords: 'extensions downloads toolbar compact site info',
+  },
+  {
+    id: 'favoritesPerRow',
+    label: i18n('generalPaneFavoritesPerRow'),
+    keywords: 'favorites tiles row columns grid count number pinned sites',
+  },
+  {
+    id: 'compactToolbar',
+    label: i18n('generalPaneCompactToolbar'),
+    keywords: 'toolbar compact small smaller short shorter height thin bar',
+  },
+  {
+    id: 'toolbarColor',
+    label: i18n('generalPaneToolbarColor'),
+    keywords: 'toolbar color colour page site theme tint match',
   },
   {
     id: 'compactFavorites',

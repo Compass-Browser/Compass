@@ -99,6 +99,7 @@
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/url_constants.h"
 #include "third_party/skia/include/core/SkRect.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -249,7 +250,38 @@ void InstallPillButtonHighlight(views::View* button) {
 // toolbar's first child, ignored by its layout, the size of the toolbar;
 // upstream's background is off meanwhile. A space switch reseeds the
 // window's theme, which repaints it.
-class ToolbarLook : public views::View, public views::ViewObserver {
+// With "Toolbar color" set to Page (prefs::kToolbarColor), the toolbar's
+// color: the active page's theme color, else its background, made to keep
+// the toolbar's icons and text readable (they follow the space's theme);
+// nullopt for the space's look.
+std::optional<SkColor> GetPageToolbarColor(BrowserWindowInterface* browser,
+                                           const ui::ColorProvider* provider) {
+  if (browser->GetProfile()->GetPrefs()->GetInteger(prefs::kToolbarColor) !=
+      1) {
+    return std::nullopt;
+  }
+  content::WebContents* contents =
+      browser->GetTabStripModel()->GetActiveWebContents();
+  if (!contents) {
+    return std::nullopt;
+  }
+  std::optional<SkColor> color = contents->GetThemeColor();
+  if (!color) {
+    color = contents->GetBackgroundColor();
+  }
+  if (!color) {
+    return std::nullopt;
+  }
+  return color_utils::BlendForMinContrast(
+             SkColorSetA(*color, SK_AlphaOPAQUE),
+             provider->GetColor(kColorToolbarButtonIcon))
+      .color;
+}
+
+class ToolbarLook : public views::View,
+                    public views::ViewObserver,
+                    public TabStripModelObserver,
+                    public content::WebContentsObserver {
   METADATA_HEADER(ToolbarLook, views::View)
 
  public:
@@ -259,7 +291,29 @@ class ToolbarLook : public views::View, public views::ViewObserver {
     SetCanProcessEventsWithinSubtree(false);
     observation_.Observe(toolbar);
     SetBoundsRect(toolbar->GetLocalBounds());
+    // The page's color, with "Toolbar color" set to Page: the active tab's.
+    browser_->GetTabStripModel()->AddObserver(this);
+    content::WebContentsObserver::Observe(
+        browser_->GetTabStripModel()->GetActiveWebContents());
   }
+  ~ToolbarLook() override {
+    browser_->GetTabStripModel()->RemoveObserver(this);
+  }
+
+  // TabStripModelObserver:
+  void OnTabStripModelChanged(
+      TabStripModel* tab_strip_model,
+      const TabStripModelChange& change,
+      const TabStripSelectionChange& selection) override {
+    if (selection.active_tab_changed()) {
+      content::WebContentsObserver::Observe(selection.new_contents);
+      SchedulePaint();
+    }
+  }
+
+  // content::WebContentsObserver:
+  void DidChangeThemeColor() override { SchedulePaint(); }
+  void OnBackgroundColorChanged() override { SchedulePaint(); }
 
   // views::View:
   void OnPaint(gfx::Canvas* canvas) override {
@@ -269,6 +323,8 @@ class ToolbarLook : public views::View, public views::ViewObserver {
     }
     const BubbleLook look =
         ComputeBubbleLook(provider, GetBubbleTint(browser_));
+    const SkColor background =
+        GetPageToolbarColor(browser_, provider).value_or(look.background);
     const gfx::RectF bounds(GetLocalBounds());
     const SkScalar r = GetContentCornerRadius(this);
     const SkVector radii[4] = {{r, r}, {r, r}, {0, 0}, {0, 0}};
@@ -276,7 +332,7 @@ class ToolbarLook : public views::View, public views::ViewObserver {
     rrect.setRectRadii(gfx::RectFToSkRect(bounds), radii);
     cc::PaintFlags flags;
     flags.setAntiAlias(true);
-    flags.setColor(look.background);
+    flags.setColor(background);
     canvas->sk_canvas()->drawRRect(rrect, flags);
     flags.setAntiAlias(false);
     flags.setColor(look.hairline);
@@ -308,6 +364,71 @@ class ToolbarLook : public views::View, public views::ViewObserver {
 };
 
 BEGIN_METADATA(ToolbarLook)
+END_METADATA
+
+// The address buttons' place in the toolbar's address field: a row, as the
+// pill has them, each as wide as the header says.
+class AddressButtonsSlot : public views::View {
+  METADATA_HEADER(AddressButtonsSlot, views::View)
+
+ public:
+  using WidthCallback = base::RepeatingCallback<int(const views::View*)>;
+
+  AddressButtonsSlot() { SetVisible(false); }
+  AddressButtonsSlot(const AddressButtonsSlot&) = delete;
+  AddressButtonsSlot& operator=(const AddressButtonsSlot&) = delete;
+  ~AddressButtonsSlot() override = default;
+
+  void SetWidthCallback(WidthCallback width) {
+    width_ = std::move(width);
+    Refresh();
+  }
+
+  // Shown while one of its buttons is; the location bar lays out again.
+  void Refresh() {
+    bool any = false;
+    for (const views::View* child : children()) {
+      any |= child->GetVisible();
+    }
+    SetVisible(any);
+    PreferredSizeChanged();
+    InvalidateLayout();
+  }
+
+  // views::View:
+  gfx::Size CalculatePreferredSize(
+      const views::SizeBounds& available_size) const override {
+    int width = 0;
+    for (const views::View* child : children()) {
+      if (child->GetVisible()) {
+        width += (width > 0 ? kButtonGap : 0) + WidthOf(child);
+      }
+    }
+    return gfx::Size(width, kSiteInfoSize);
+  }
+
+  void Layout(PassKey) override {
+    int x = 0;
+    const int y = (height() - kSiteInfoSize) / 2;
+    for (views::View* child : children()) {
+      if (!child->GetVisible()) {
+        continue;
+      }
+      const int width = WidthOf(child);
+      child->SetBounds(x, y, width, kSiteInfoSize);
+      x += width + kButtonGap;
+    }
+  }
+
+ private:
+  int WidthOf(const views::View* child) const {
+    return width_ ? width_.Run(child) : kSiteInfoSize;
+  }
+
+  WidthCallback width_;
+};
+
+BEGIN_METADATA(AddressButtonsSlot)
 END_METADATA
 
 std::unique_ptr<views::View> CreateSlot() {
@@ -848,6 +969,11 @@ SidebarHeader::SidebarHeader(
       prefs::kShowToolbar,
       base::BindRepeating(&SidebarHeader::OnShowToolbarChanged,
                           base::Unretained(this)));
+  for (const char* pref : {prefs::kCompactToolbar, prefs::kToolbarColor}) {
+    pref_change_registrar_.Add(
+        pref, base::BindRepeating(&SidebarHeader::OnToolbarLookPrefChanged,
+                                  base::Unretained(this)));
+  }
   show_toolbar_ =
       browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kShowToolbar);
 
@@ -864,6 +990,8 @@ SidebarHeader::~SidebarHeader() {
   // BrowserView gives the controls back first (DetachToolbar()): the toolbar
   // uses them until it is destroyed.
   CHECK(moved_views_.empty());
+  // The address buttons come back with the controls (SetToolbar(nullptr)).
+  CHECK(!address_buttons_slot_);
   site_actions_bubble_.reset();
   pref_change_registrar_.RemoveAll();
   download_progress_.reset();
@@ -1016,6 +1144,14 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
       layout.child_layouts.emplace_back(view, false, gfx::Rect());
     }
     layout.host_size.set_height(bottom);
+    // The address buttons may be in the toolbar's address field.
+    layout.child_layouts.erase(
+        std::remove_if(layout.child_layouts.begin(),
+                       layout.child_layouts.end(),
+                       [this](const views::ChildLayout& c) {
+                         return c.child_view->parent() != this;
+                       }),
+        layout.child_layouts.end());
     return layout;
   }
 
@@ -1250,6 +1386,12 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     layout.host_size.set_height(continue_animation_.CurrentValueBetween(
         continue_from_height_, layout.host_size.height()));
   }
+  layout.child_layouts.erase(
+      std::remove_if(layout.child_layouts.begin(), layout.child_layouts.end(),
+                     [this](const views::ChildLayout& c) {
+                       return c.child_view->parent() != this;
+                     }),
+      layout.child_layouts.end());
   return layout;
 }
 
@@ -1314,7 +1456,8 @@ bool SidebarHeader::IsPositionInWindowCaption(const gfx::Point& point) {
         static_cast<views::View*>(translate_),
         static_cast<views::View*>(content_settings_), extensions_slot_.get(),
         pinned_actions_slot_.get(), app_menu_slot_.get()}) {
-    if (view->GetVisible() && view->bounds().Contains(point)) {
+    if (view->parent() == this && view->GetVisible() &&
+        view->bounds().Contains(point)) {
       return false;
     }
   }
@@ -1422,6 +1565,10 @@ bool SidebarHeader::IsInHiddenToolbarActions(const views::View* view) const {
 }
 
 views::View* SidebarHeader::GetSiteInfoAnchorView() {
+  // In Compass's toolbar, the address field's site icon.
+  if (StylesToolbar() && toolbar_ && toolbar_->location_bar_view()) {
+    return toolbar_->location_bar_view()->location_icon_view();
+  }
   // As GetBubbleAnchorView(): collapsed, the bubble shows the sidebar.
   return show_site_info_ ? static_cast<views::View*>(site_info_.get())
                          : static_cast<views::View*>(pill_.get());
@@ -1682,6 +1829,7 @@ void SidebarHeader::UpdateToolbarControls() {
   if (StylesToolbar()) {
     UpdateToolbarStyle();
   }
+  UpdateAddressButtonsPlace();
 }
 
 bool SidebarHeader::StylesToolbar() const {
@@ -1927,6 +2075,22 @@ void SidebarHeader::OnToolbarExpandPressed() {
   }
 }
 
+void SidebarHeader::OnToolbarLookPrefChanged() {
+  if (!toolbar_ || !StylesToolbar()) {
+    return;
+  }
+  // The buttons' insets, the address field's height and color, and the
+  // toolbar's margins are read again as the theme changes.
+  if (views::Widget* widget = toolbar_->GetWidget()) {
+    widget->ThemeChanged();
+  }
+  // Up to the browser view, which sizes the toolbar again.
+  if (LocationBarView* location_bar = toolbar_->location_bar_view()) {
+    location_bar->InvalidateLayout();
+  }
+  toolbar_->InvalidateLayout();
+}
+
 void SidebarHeader::OnShowToolbarChanged() {
   show_toolbar_ =
       browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kShowToolbar);
@@ -2153,6 +2317,70 @@ void SidebarHeader::UpdatePillInsets() {
   if (!pill_->GetBorder() || pill_->GetInsets() != insets) {
     pill_->SetBorder(views::CreateEmptyBorder(insets));
   }
+  if (address_buttons_slot_) {
+    static_cast<AddressButtonsSlot*>(address_buttons_slot_.get())->Refresh();
+  }
+}
+
+bool SidebarHeader::HasAddressRoom() const {
+  return StylesToolbar() || width() >= kMinWidthForCopyLink;
+}
+
+std::vector<views::View*> SidebarHeader::GetAddressButtons() const {
+  std::vector<views::View*> buttons;
+  for (const ExtraAction& extra : extra_actions_) {
+    buttons.push_back(extra.button);
+  }
+  buttons.push_back(translate_);
+  buttons.push_back(reader_);
+  buttons.push_back(shield_);
+  buttons.push_back(copy_link_);
+  return buttons;
+}
+
+int SidebarHeader::AddressButtonWidth(const views::View* button) const {
+  if (button == shield_) {
+    return ShieldButtonWidth();
+  }
+  if (button == translate_) {
+    return TranslateButtonWidth();
+  }
+  return kSiteInfoSize;
+}
+
+void SidebarHeader::UpdateAddressButtonsPlace() {
+  views::View* slot =
+      StylesToolbar() && toolbar_
+          ? FindAddressButtonsSlot(toolbar_->location_bar_view())
+          : nullptr;
+  if (slot == address_buttons_slot_) {
+    return;
+  }
+  if (address_buttons_slot_) {
+    // Back into the header, before the slots, as the constructor put them.
+    auto* old = static_cast<AddressButtonsSlot*>(address_buttons_slot_.get());
+    for (views::View* button : GetAddressButtons()) {
+      AddChildViewAt(old->RemoveChildViewT(button),
+                     GetIndexOf(extensions_slot_).value());
+    }
+    old->SetWidthCallback({});
+    address_buttons_slot_ = nullptr;
+  }
+  if (slot) {
+    for (views::View* button : GetAddressButtons()) {
+      slot->AddChildView(RemoveChildViewT(button));
+    }
+    address_buttons_slot_ = slot;
+    static_cast<AddressButtonsSlot*>(slot)->SetWidthCallback(
+        base::BindRepeating(&SidebarHeader::AddressButtonWidth,
+                            base::Unretained(this)));
+  }
+  // The room for them changes with their place.
+  UpdateCopyLinkButton();
+  UpdateShieldButton();
+  UpdateExtraActionButtons();
+  UpdatePillInsets();
+  InvalidateLayout();
 }
 
 void SidebarHeader::UpdateReaderButton() {
@@ -2195,7 +2423,7 @@ void SidebarHeader::UpdateCopyLinkButton() {
   // Not in a narrow sidebar, where the address needs the room; site info
   // still has Copy Link.
   const bool show = (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile()) &&
-                    width() >= kMinWidthForCopyLink &&
+                    HasAddressRoom() &&
                     IsInAddress(*browser_->GetProfile()->GetPrefs(),
                                 AddressAction::kCopyLink);
   if (show == show_copy_link_ && copy_link_->GetVisible() == show) {
@@ -2211,7 +2439,7 @@ void SidebarHeader::UpdateShieldButton() {
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
   // Not in a narrow sidebar, as Copy Link: the address needs the room, and
   // page info still has the site's switch.
-  shield_->SetHasRoom(width() >= kMinWidthForCopyLink);
+  shield_->SetHasRoom(HasAddressRoom());
   shield_->SetInAddress(IsInAddress(*browser_->GetProfile()->GetPrefs(),
                                     AddressAction::kShield));
   shield_->SetWebContents(tab ? tab->GetContents() : nullptr);
@@ -2448,8 +2676,8 @@ void SidebarHeader::UpdateExtraActionButtons() {
   content::WebContents* contents = tab ? tab->GetContents() : nullptr;
   const GURL url = contents ? contents->GetVisibleURL() : GURL();
   // As Copy Link: on a web page or file, with room in the pill.
-  const bool room = (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile()) &&
-                    width() >= kMinWidthForCopyLink;
+  const bool room =
+      (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile()) && HasAddressRoom();
   bool changed = false;
   for (ExtraAction& extra : extra_actions_) {
     bool available = false;
@@ -2598,12 +2826,57 @@ SidebarHeader* GetHeaderStylingToolbarOf(const views::View* view) {
   return header && header->StylesToolbar() ? header : nullptr;
 }
 
+bool IsCompactToolbar(const views::View* view) {
+  SidebarHeader* header = GetHeaderStylingToolbarOf(view);
+  return header && header->browser()->GetProfile()->GetPrefs()->GetBoolean(
+                       prefs::kCompactToolbar);
+}
+
 // A toolbar button that hovers as the header's do.
 bool HasHeaderButtonLook(const views::View* button) {
   return IsInSidebarHeader(button) || GetHeaderStylingToolbarOf(button);
 }
 
 }  // namespace
+
+gfx::Insets GetCompactToolbarButtonInsetReduction(const views::View* button) {
+  // 34 DIP buttons down to 28.
+  return IsCompactToolbar(button) ? gfx::Insets(3) : gfx::Insets();
+}
+
+std::optional<int> GetCompactLocationBarHeight(
+    const views::View* location_bar) {
+  return IsCompactToolbar(location_bar) ? std::optional<int>(28)
+                                        : std::nullopt;
+}
+
+gfx::Insets GetToolbarInteriorMargin(const views::View* toolbar,
+                                     const gfx::Insets& margin) {
+  if (!IsCompactToolbar(toolbar)) {
+    return margin;
+  }
+  // 46 DIP high down to 36.
+  gfx::Insets compact = margin;
+  compact.set_top(4);
+  compact.set_bottom(4);
+  return compact;
+}
+
+std::unique_ptr<views::View> CreateAddressButtonsSlot() {
+  return std::make_unique<AddressButtonsSlot>();
+}
+
+views::View* FindAddressButtonsSlot(views::View* location_bar) {
+  if (!location_bar) {
+    return nullptr;
+  }
+  for (views::View* child : location_bar->children()) {
+    if (views::IsViewClass<AddressButtonsSlot>(child)) {
+      return child;
+    }
+  }
+  return nullptr;
+}
 
 std::optional<int> GetSidebarHeaderButtonCornerRadius(
     const views::View* button) {
@@ -2636,6 +2909,12 @@ std::optional<SkColor> GetToolbarLocationBarColor(
   const ui::ColorProvider* provider = location_bar->GetColorProvider();
   if (!header || !provider) {
     return std::nullopt;
+  }
+  // On the page's color, a veil of the text's color, which suits any page
+  // and needs no new background as pages change.
+  if (header->browser()->GetProfile()->GetPrefs()->GetInteger(
+          prefs::kToolbarColor) == 1) {
+    return SkColorSetA(provider->GetColor(kColorToolbarButtonIcon), 0x1F);
   }
   return ComputeBubbleLook(provider, GetBubbleTint(header->browser())).card;
 }

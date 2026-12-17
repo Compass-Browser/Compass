@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index e100adfcc856496dc0bc7769b3bc053ca0c96551..6d3c187e86352ab6db23cf87c48fb05c566e3a94 100644
+index e100adfcc856496dc0bc7769b3bc053ca0c96551..972bf72a3da0619f1f99e64b047bb38fb868cacb 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -4,6 +4,10 @@
@@ -35,17 +35,22 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6d3c187e86352ab6db23cf87c48fb05c
    AppMenuControl* app_menu_control = GetAppMenuControl();
    if (app_menu_control) {
      app_menu_control->Focus(GetAsAccessiblePaneView());
-@@ -1747,6 +1757,9 @@ void ToolbarView::LayoutCommon() {
+@@ -1745,8 +1755,12 @@ void ToolbarView::InitLayout() {
+ void ToolbarView::LayoutCommon() {
+   CHECK(display_mode_ == DisplayMode::kNormal, base::NotFatalUntil::M162);
  
-   gfx::Insets interior_margin =
-       GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN);
+-  gfx::Insets interior_margin =
+-      GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN);
++  // Compass: shorter in the compact toolbar.
++  gfx::Insets interior_margin = compass::GetToolbarInteriorMargin(
++      this, GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN));
 +  // Compass: room for the caption buttons, as the page card's top.
 +  interior_margin.set_left(interior_margin.left() +
 +                           compass::GetToolbarLeadingInset(this));
  
    const bool is_trailing_contextual_tasks_visible =
        IsTrailingContextualTasksButtonVisible();
-@@ -2038,6 +2051,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
+@@ -2038,6 +2052,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
  }
  
  void ToolbarView::FocusToolbar() {
@@ -56,7 +61,7 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6d3c187e86352ab6db23cf87c48fb05c
    SetPaneFocus(nullptr);
    if (toolbar_webview_) {
      toolbar_webview_->AdjustForToolbarFocus();
-@@ -2075,7 +2092,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
+@@ -2075,7 +2093,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
    if (anchor_not_drawn && browser_view_) {
      auto* top_container = browser_view_->top_container();
      CHECK(top_container);
@@ -65,7 +70,7 @@ index e100adfcc856496dc0bc7769b3bc053ca0c96551..6d3c187e86352ab6db23cf87c48fb05c
    }
    return anchor;
  }
-@@ -2085,7 +2102,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
+@@ -2085,7 +2103,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
    page_actions::PageActionViewInterface* view =
        GetPageActionViewInterface(action_id);
    if (view) {

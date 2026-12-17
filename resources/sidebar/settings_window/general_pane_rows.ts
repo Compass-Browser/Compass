@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_SIDEBAR_HOVER_REVEAL, PREF_TABS_FROM_PAGE, PREF_FRAME_WIDTH, PREF_NO_FRAME_IN_FULL_SCREEN, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_SIDEBAR_HOVER_REVEAL, PREF_TABS_FROM_PAGE, PREF_FRAME_WIDTH, PREF_NO_FRAME_IN_FULL_SCREEN, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_FAVORITES_PER_ROW, PREF_COMPACT_TOOLBAR, PREF_TOOLBAR_COLOR, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import type {RowTemplates} from './layout.js';
 import {IS_MAC, IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
@@ -411,6 +411,30 @@ export function getRows(this: CompassSettingsGeneralPaneElement): RowTemplates {
     </option>
   </select>
 </div>`,
+    'favoritesPerRow': () => html`
+<div class="row control-row" data-row="favoritesPerRow">
+  <span class="tile" data-color="slate">
+    <compass-settings-icon name="sidebar"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneFavoritesPerRow')}</span>
+    <span class="row-detail">${i18n('generalPaneFavoritesPerRowDetail')}</span>
+  </span>
+  <select class="popup" aria-label="${i18n('generalPaneFavoritesPerRow')}"
+      data-pref="${PREF_FAVORITES_PER_ROW}"
+      ?disabled="${this.isEnforced_(PREF_FAVORITES_PER_ROW)}"
+      @change="${this.onNumberSelectChange_}">
+    <option value="0"
+        ?selected="${this.getNumber_(PREF_FAVORITES_PER_ROW) === 0}">
+      ${i18n('generalPaneFavoritesPerRowAuto')}
+    </option>
+    ${[2, 3, 4].map(count => html`
+      <option value="${count}"
+          ?selected="${this.getNumber_(PREF_FAVORITES_PER_ROW) === count}">
+        ${count}
+      </option>`)}
+  </select>
+</div>`,
     'sidebarHoverReveal': () => html`
 <div class="row control-row" data-row="sidebarHoverReveal">
   <span class="tile" data-color="slate">
@@ -478,6 +502,43 @@ export function getRows(this: CompassSettingsGeneralPaneElement): RowTemplates {
       ?disabled="${this.isEnforced_(PREF_SHOW_TOOLBAR)}"
       @change="${this.onSwitchChange_}">
 </label>`,
+    // With the toolbar shown only: they're its look.
+    'compactToolbar': () => this.getBool_(PREF_SHOW_TOOLBAR) ? html`
+<label class="row control-row" data-row="compactToolbar">
+  <span class="tile" data-color="slate">
+    <compass-settings-icon name="titlebar"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneCompactToolbar')}</span>
+    <span class="row-detail">${i18n('generalPaneCompactToolbarDetail')}</span>
+  </span>
+  <input type="checkbox" class="switch"
+      data-pref="${PREF_COMPACT_TOOLBAR}"
+      .checked="${this.getBool_(PREF_COMPACT_TOOLBAR)}"
+      ?disabled="${this.isEnforced_(PREF_COMPACT_TOOLBAR)}"
+      @change="${this.onSwitchChange_}">
+</label>` : nothing,
+    'toolbarColor': () => this.getBool_(PREF_SHOW_TOOLBAR) ? html`
+<div class="row control-row" data-row="toolbarColor">
+  <span class="tile" data-color="slate">
+    <compass-settings-icon name="titlebar"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneToolbarColor')}</span>
+    <span class="row-detail">${i18n('generalPaneToolbarColorDetail')}</span>
+  </span>
+  <select class="popup" aria-label="${i18n('generalPaneToolbarColor')}"
+      data-pref="${PREF_TOOLBAR_COLOR}"
+      ?disabled="${this.isEnforced_(PREF_TOOLBAR_COLOR)}"
+      @change="${this.onNumberSelectChange_}">
+    <option value="0" ?selected="${this.getNumber_(PREF_TOOLBAR_COLOR) === 0}">
+      ${i18n('generalPaneToolbarColorSpace')}
+    </option>
+    <option value="1" ?selected="${this.getNumber_(PREF_TOOLBAR_COLOR) === 1}">
+      ${i18n('generalPaneToolbarColorPage')}
+    </option>
+  </select>
+</div>` : nothing,
     'toolbarActionsInSiteInfo': () => html`
 <label class="row control-row" data-row="toolbarActionsInSiteInfo">
   <span class="tile" data-color="orange">

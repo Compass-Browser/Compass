@@ -374,6 +374,18 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // Makes room in the pill for the site info button and the content setting
   // icons that show.
   void UpdatePillInsets();
+  // Whether the address has room for the buttons pinned to it: a wide
+  // enough sidebar, or Compass's toolbar.
+  bool HasAddressRoom() const;
+  // The buttons pinned to the address, left to right: Pin Tab, Screenshot,
+  // Share, Translate, Reader, Compass Shield, Copy Link.
+  std::vector<views::View*> GetAddressButtons() const;
+  int AddressButtonWidth(const views::View* button) const;
+  // Moves the address buttons into the toolbar's address field while
+  // Compass's toolbar shows (StylesToolbar()), and back into the pill.
+  void UpdateAddressButtonsPlace();
+  // prefs::kCompactToolbar or kToolbarColor changed.
+  void OnToolbarLookPrefChanged();
   void OnPillPressed();
   void OnSiteInfoPressed();
   void OnReaderPressed();
@@ -432,6 +444,9 @@ class SidebarHeader : public VerticalTabStripTopContainer,
     bool show = false;
   };
   std::vector<ExtraAction> extra_actions_;
+  // The toolbar's address field's slot (CreateAddressButtonsSlot()), while
+  // the address buttons are in it.
+  raw_ptr<views::View> address_buttons_slot_ = nullptr;
   // Follows the window's space, so Pin Tab's button shows Pin or Unpin
   // however the tab moves in or out of Pinned (a drag, the command bar).
   class PinStateObserver;
@@ -510,6 +525,26 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   ui::ScopedUnownedUserData<SidebarHeader> scoped_data_holder_;
   base::WeakPtrFactory<SidebarHeader> weak_factory_{this};
 };
+
+// For LocationBarView::Init() (see patches/): a slot at the address field's
+// trailing end that holds the sidebar header's address buttons (Copy Link,
+// Reader, Compass Shield, Translate and the other pinned site actions) while
+// Compass's toolbar shows; empty and hidden otherwise.
+std::unique_ptr<views::View> CreateAddressButtonsSlot();
+// The slot CreateAddressButtonsSlot() made among |location_bar|'s children,
+// or null.
+views::View* FindAddressButtonsSlot(views::View* location_bar);
+
+// The compact toolbar (prefs::kCompactToolbar), in Compass's toolbar: for
+// ToolbarButton::GetTargetInsets() (see patches/), how much less each inset
+// of |button| is (none elsewhere); for LocationBarView's sizes, the address
+// field's height (nullopt elsewhere); for ToolbarView::LayoutCommon(), the
+// toolbar's margins, from upstream's |margin|.
+gfx::Insets GetCompactToolbarButtonInsetReduction(const views::View* button);
+std::optional<int> GetCompactLocationBarHeight(
+    const views::View* location_bar);
+gfx::Insets GetToolbarInteriorMargin(const views::View* toolbar,
+                                     const gfx::Insets& margin);
 
 // Creates the region's top container: a SidebarHeader. Called from
 // VerticalTabStripRegionView (see patches/).

@@ -216,6 +216,9 @@ class FakePage : public sidebar::mojom::Page {
     events_.push_back(std::string("compact favorites ") +
                       (compact ? "on" : "off"));
   }
+  void SetFavoritesPerRow(int32_t per_row) override {
+    events_.push_back("favorites per row " + base::NumberToString(per_row));
+  }
   void Swipe(sidebar::mojom::SwipePhase phase, float delta_x) override {}
 
   sidebar::mojom::TreePtr TakeTree() { return std::move(tree_); }
@@ -1887,6 +1890,18 @@ TEST_F(SidebarPageHandlerTest, CompactFavorites) {
   profile()->GetPrefs()->SetBoolean(prefs::kCompactFavorites, false);
   Settle();
   EXPECT_THAT(page_.TakeEvents(), Contains("compact favorites off"));
+}
+
+// Favorites per row (#50) follows its setting; a value it doesn't take
+// reads as as many as fit.
+TEST_F(SidebarPageHandlerTest, FavoritesPerRow) {
+  page_.TakeEvents();
+  profile()->GetPrefs()->SetInteger(prefs::kFavoritesPerRow, 3);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("favorites per row 3"));
+  profile()->GetPrefs()->SetInteger(prefs::kFavoritesPerRow, 7);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("favorites per row 0"));
 }
 
 TEST_F(SidebarPageHandlerTest, RenamesTabs) {

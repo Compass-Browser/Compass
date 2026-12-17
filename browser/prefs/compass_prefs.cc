@@ -49,6 +49,9 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterListPref(prefs::kAddressActions);
   registry->RegisterBooleanPref(prefs::kDownloadsInRow, false);
   registry->RegisterBooleanPref(prefs::kCompactFavorites, false);
+  registry->RegisterIntegerPref(prefs::kFavoritesPerRow, 0);
+  registry->RegisterBooleanPref(prefs::kCompactToolbar, false);
+  registry->RegisterIntegerPref(prefs::kToolbarColor, 0);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterBooleanPref(prefs::kSidebarOnRight, false);
   registry->RegisterIntegerPref(

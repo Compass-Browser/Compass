@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 
 #include <algorithm>
@@ -547,6 +548,44 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
             app_menu);
 }
 
+// "Compact toolbar" (#50): 36 DIP instead of 46 (at least the window's
+// buttons' height when they're in it), its buttons and address field 28; and "Toolbar color" Page makes the address field a veil over the
+// page's color.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CompactToolbarAndColor) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  ToolbarView* toolbar =
+      BrowserView::GetBrowserViewForBrowser(browser())->toolbar();
+  ASSERT_TRUE(
+      RunUntilLaidOut(browser_view(), [&] { return toolbar->IsDrawn(); }));
+  const int normal = toolbar->height();
+  EXPECT_EQ(normal, 46);
+
+  prefs->SetBoolean(prefs::kCompactToolbar, true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return toolbar->height() < normal; }));
+  // 36, or as tall as the window's buttons when they're in it (macOS, the
+  // sidebar collapsed).
+  EXPECT_EQ(toolbar->GetPreferredSize().height(), 36);
+  EXPECT_LE(toolbar->height(), 38);
+  EXPECT_EQ(toolbar->location_bar_view()->height(), 28);
+  EXPECT_EQ(toolbar->reload_button()->height(), 28);
+
+  const std::optional<SkColor> space =
+      GetToolbarLocationBarColor(toolbar->location_bar_view());
+  ASSERT_TRUE(space);
+  EXPECT_EQ(SkColorGetA(*space), SK_AlphaOPAQUE);
+  prefs->SetInteger(prefs::kToolbarColor, 1);
+  const std::optional<SkColor> page =
+      GetToolbarLocationBarColor(toolbar->location_bar_view());
+  ASSERT_TRUE(page);
+  EXPECT_LT(SkColorGetA(*page), SK_AlphaOPAQUE);
+
+  prefs->SetBoolean(prefs::kCompactToolbar, false);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return toolbar->height() == normal; }));
+}
+
 // "Show the toolbar" (prefs::kShowToolbar): the toolbar keeps its controls
 // across the top beside the sidebar, the header only its top row, and
 // Ctrl+L focuses the address field instead of opening the command bar.
@@ -834,9 +873,9 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowToolbarAtStartup) {
       ui_test_utils::NavigateToURL(browser(), https.GetURL("/title1.html")));
   LocationBarView* location_bar = browser_view_impl()->GetLocationBarView();
   // A secure page's button is the icon alone: a rounded square, not a
-  // circle.
+  // circle (xs, as the buttons inside the pill).
   EXPECT_EQ(location_bar->location_icon_view()->GetCornerRadii().upper_left(),
-            6);
+            radius::kXs);
   EXPECT_FALSE(location_bar->omnibox_view()->IsFocusable());
 }
 
@@ -1876,6 +1915,71 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
       EXPECT_EQ(child->GetInsets(), gfx::Insets(14));
     }
   }
+}
+
+// With the toolbar shown (#50), the pinned address buttons are in its address
+// field, unpinned there as in the pill, and the toolbar's site info has the
+// actions' tiles; hidden again, the buttons are back in the pill.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       AddressActionsInTheToolbar) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  SetInAddress(*prefs, AddressAction::kCopyLink, true);
+  SetInAddress(*prefs, AddressAction::kShare, true);
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  ASSERT_TRUE(header()->StylesToolbar());
+  LocationBarView* location_bar =
+      BrowserView::GetBrowserViewForBrowser(browser())->toolbar()
+          ->location_bar_view();
+  ASSERT_TRUE(location_bar);
+
+  views::ImageButton* copy_link = header()->copy_link_button_for_testing();
+  views::ImageButton* share =
+      header()->address_action_button_for_testing(AddressAction::kShare);
+  ASSERT_TRUE(share);
+  EXPECT_TRUE(location_bar->Contains(copy_link));
+  EXPECT_TRUE(location_bar->Contains(share));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return copy_link->IsDrawn() && share->IsDrawn() &&
+           location_bar->GetBoundsInScreen().Contains(
+               copy_link->GetBoundsInScreen());
+  }));
+  // Share before Copy Link, as in the pill.
+  EXPECT_LT(share->GetBoundsInScreen().x(), copy_link->GetBoundsInScreen().x());
+
+  // Unpinned from its button there.
+  auto* menu =
+      static_cast<AddressActionMenu*>(share->context_menu_controller());
+  ASSERT_TRUE(menu);
+  menu->ExecuteCommand(AddressActionMenu::kToggleCommandId, 0);
+  EXPECT_FALSE(IsInAddress(*prefs, AddressAction::kShare));
+  EXPECT_FALSE(share->GetVisible());
+
+  // The address field's site icon opens site info, with the tiles.
+  LocationIconView* icon = location_bar->location_icon_view();
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] { return icon->IsDrawn(); }));
+  Click(icon);
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+  views::BubbleDialogDelegateView* bubble =
+      PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  EXPECT_TRUE(FindByElementId(bubble->GetContentsView(),
+                              SiteActionsView::kCopyLinkTileElementId));
+  EXPECT_TRUE(FindByElementId(bubble->GetContentsView(),
+                              SiteActionsView::kShareTileElementId));
+  EXPECT_EQ(header()->GetSiteInfoAnchorView(), icon);
+  bubble->GetWidget()->CloseNow();
+
+  // The toolbar hidden: back in the pill.
+  prefs->SetBoolean(prefs::kShowToolbar, false);
+  EXPECT_TRUE(header()->Contains(copy_link));
+  EXPECT_TRUE(header()->Contains(share));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return copy_link->IsDrawn(); }));
 }
 
 // Site info has every address action as a tile (Translate and Compass Shield

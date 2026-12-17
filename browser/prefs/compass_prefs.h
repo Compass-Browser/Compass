@@ -147,6 +147,11 @@ inline constexpr char kDownloadsInRow[] = "compass.sidebar.downloads_in_row";
 inline constexpr char kCompactFavorites[] =
     "compass.sidebar.compact_favorites";
 
+// How many favorites tiles share a row in the sidebar: 0 as many as fit
+// (the default), else 2, 3 or 4 (#50; docs/design/sidebar.md, "Favorites per
+// row").
+inline constexpr char kFavoritesPerRow[] = "compass.sidebar.favorites_per_row";
+
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from
 // the UI's leading edge, so the right in left-to-right languages. The page's
@@ -182,6 +187,16 @@ enum class TabsFromPage {
 // (docs/design/command-bar.md, "Toolbar on top"). The sidebar header then
 // keeps only its top row. Default off.
 inline constexpr char kShowToolbar[] = "compass.toolbar.show";
+
+// With the toolbar shown: a shorter toolbar, with smaller buttons and
+// address field (#50; docs/design/command-bar.md, "Compact toolbar"). Default
+// off.
+inline constexpr char kCompactToolbar[] = "compass.toolbar.compact";
+
+// With the toolbar shown, its color: 0 the space's (the default), 1 the
+// page's, from its theme color, else its background (#50;
+// docs/design/command-bar.md, "Toolbar color").
+inline constexpr char kToolbarColor[] = "compass.toolbar.color";
 
 // Whether New Tab opens a tab, a "New Tab" entry in Today showing the empty
 // page (and the start page set below), instead of the command bar with no tab

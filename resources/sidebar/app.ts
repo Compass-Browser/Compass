@@ -203,6 +203,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       nowPlaying_: {type: Array},
       updateReady_: {type: Boolean},
       compactFavorites_: {type: Boolean},
+      favoritesPerRow_: {type: Number},
       whatsNewLead_: {type: String},
       previews_: {type: Array},
       tidyAvailable_: {type: Boolean},
@@ -247,6 +248,9 @@ export class CompassSidebarAppElement extends CrLitElement {
   protected accessor updateReady_: boolean = false;
   // Smaller favorites (#35, prefs::kCompactFavorites).
   protected accessor compactFavorites_: boolean = false;
+  // How many favorites share a row; 0 as many as fit (#50,
+  // prefs::kFavoritesPerRow).
+  protected accessor favoritesPerRow_: number = 0;
   // The "Compass updated" card's line, or null when it doesn't show.
   protected accessor whatsNewLead_: string|null = null;
   // Tidy Today (docs/design/ai-sidebar.md): offered in Today's header, and
@@ -426,6 +430,8 @@ export class CompassSidebarAppElement extends CrLitElement {
           (lead: string|null) => this.whatsNewLead_ = lead),
       router.setCompactFavorites.addListener(
           (compact: boolean) => this.compactFavorites_ = compact),
+      router.setFavoritesPerRow.addListener(
+          (perRow: number) => this.favoritesPerRow_ = perRow),
       router.swipe.addListener(this.onSwipe_.bind(this)),
       router.startRename.addListener((id: string) => {
         this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);

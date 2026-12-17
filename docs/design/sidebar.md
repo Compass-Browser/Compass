@@ -1104,6 +1104,20 @@ muted Today entry after a relaunch, comes back muted.
   `SidebarPageHandlerTest.AMutedEntryReopensMuted`, and the Arc import's
   `SidebarImportTest.MutedTabsStayMuted`.
 
+## Favorites layout
+
+Favorites are tiles at the top of the sidebar, sharing each row's width
+(`#favorites`, `app.css`): at least 48 DIP wide, as many as fit.
+
+- **Compact favorites** (`compass.sidebar.compact_favorites`, #35): 34 DIP
+  tiles and 16 DIP icons, 4 DIP apart, so more fit.
+- **Favorites per row** (`compass.sidebar.favorites_per_row`, #50): 0, as
+  many as fit (the default), or 2, 3 or 4. The page gets it with
+  `Page.SetFavoritesPerRow()` and sets `per-row` and `--per-row` on
+  `#favorites`, whose tiles then take a column's width each, the last
+  row's too; with Compact favorites they're only shorter. Design › Sidebar.
+- **Test:** `SidebarPageHandlerTest.CompactFavorites`, `FavoritesPerRow`.
+
 ## Favicons
 
 Rows and tiles show a page's icon from the profile's favicon database,
