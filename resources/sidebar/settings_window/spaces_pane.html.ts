@@ -4,6 +4,7 @@
 
 import {html, nothing, repeat} from '//resources/lit/v3_0/lit.rollup.js';
 
+import {emojiPickerLabels} from '../emoji_picker_labels.js';
 import {i18n, i18nF} from '../i18n.js';
 
 import type {Space} from '../sidebar.mojom-webui.js';
@@ -133,6 +134,7 @@ ${repeat(this.getGroups_(), (group: SpaceGroup) => group.profileId,
               <div class="row space-emoji-row">
                 <compass-emoji-picker data-space-id="${space.id}"
                     .selected="${space.icon?.emoji ?? ''}"
+                    .labels="${emojiPickerLabels()}"
                     @emoji-pick="${this.onEmojiPick_}"
                     @keydown="${this.onPickerKeydown_}">
                 </compass-emoji-picker>

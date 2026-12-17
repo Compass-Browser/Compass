@@ -754,10 +754,11 @@ android_resources("symbols_resources") {
   ]
 }
 
-# The space emoji picker's emoji (EmojiData.kt), written with the desktop's
-# by tools/update_emoji_data.py.
+# The space emoji picker's emoji (EmojiData.kt): Compass UI's, written with
+# the web kit's by its tools/update_emoji_data.py.
 android_resources("emoji_resources") {
-  sources = [ "res_emoji/raw/compass_emoji_data.txt" ]
+  sources = [ "//compass/third_party/compass_ui/generated/android/raw/" +
+              "compass_emoji_data.txt" ]
 }
 
 # The extras' resources (the widgets, the autofill service).
@@ -789,7 +790,7 @@ android_assets("license_assets") {
   renaming_sources = [
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
-    "//compass/third_party/unicode_emoji/LICENSE",
+    "//compass/third_party/compass_ui/emoji/LICENSE",
     "//compass/third_party/solar/LICENSE",
   ]
   renaming_destinations = [

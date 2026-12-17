@@ -9,7 +9,7 @@
 // whether it syncs, Share and Delete. Edits go to the browser as they're
 // made; the space comes back from it (SpaceChanged()).
 
-import '../emoji_picker.js';
+import '/compass_ui/emoji_picker.js';
 import '../glyph_picker.js';
 import '../compass_icon.js';
 import '../theme_editor.js';

@@ -1130,9 +1130,9 @@ It costs:
     or Italian by the locale), both written by `tools/solar_icons.py
     generate --only android.json` from `ui/space_glyphs/space_glyphs.json`
     (icons.md); never edit them by hand. A name this version doesn't know
-    shows the initial. The emoji are `res_emoji/raw/compass_emoji_data.txt`,
-    which `tools/update_emoji_data.py` writes with the desktop's
-    `emoji_data.ts`. The sidebar's switcher, Peek's spaces and Sites in
+    shows the initial. The emoji are Compass UI's
+    `generated/android/raw/compass_emoji_data.txt`, which its
+    `tools/update_emoji_data.py` writes with the web kit's `emoji_data.ts`. The sidebar's switcher, Peek's spaces and Sites in
     Spaces' rules draw them (`SpaceGlyph`). Tests: `EmojiDataTest`,
     `SpaceGlyphSearchTest`.
   - Icons are Solar's (docs/design/icons.md): Linear, and Bold where an

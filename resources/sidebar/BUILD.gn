@@ -101,9 +101,7 @@ build_webui("build") {
     "command_bar/app.ts",
     "command_bar/browser_proxy.ts",
     "command_bar/command_icons.ts",
-    "emoji_data.ts",
-    "emoji_picker.html.ts",
-    "emoji_picker.ts",
+    "emoji_picker_labels.ts",
     "empty.ts",
     "page_look/page_look.ts",
     "favicon.ts",
@@ -203,7 +201,6 @@ build_webui("build") {
     "claude_chat/app.css",
     "claude_chat/turn.css",
     "command_bar/app.css",
-    "emoji_picker.css",
     "find_bar/app.css",
     "glyph_picker.css",
     "now_playing.css",
@@ -241,6 +238,8 @@ build_webui("build") {
   ts_path_mappings = [
     "/compass_ui/adopt.js|" +
         rebase_path("$_compass_ui_tsc/adopt.d.ts", target_gen_dir),
+    "/compass_ui/emoji_picker.js|" +
+        rebase_path("$_compass_ui_tsc/emoji_picker.d.ts", target_gen_dir),
     "/compass_ui/layout.js|" +
         rebase_path("$_compass_ui_tsc/layout.d.ts", target_gen_dir),
     "/compass_ui/pill.css.js|" +
@@ -297,12 +296,12 @@ build_webui("build") {
   # plugins, and the Worker script, which are classic scripts (not built).
   extra_grdp_deps = [
     ":build_compass_tokens_grdp",
-    "//compass/third_party/compass_ui/web:build_grdp",
     ":build_fonts_grdp",
     ":build_licenses_grdp",
     ":build_live_plugins_grdp",
     ":build_live_worker_grdp",
     ":build_sync_worker_grdp",
+    "//compass/third_party/compass_ui/web:build_grdp",
   ]
   extra_grdp_files = [
     "$root_gen_dir/compass/third_party/compass_ui/web/resources.grdp",
@@ -323,7 +322,7 @@ action("licenses_page") {
   inputs = [
     "//compass/third_party/strip_on_share/MPL2/LICENSE",
     "//compass/third_party/strip_on_share/LGPL/LICENSE",
-    "//compass/third_party/unicode_emoji/LICENSE",
+    "//compass/third_party/compass_ui/emoji/LICENSE",
     "//compass/website/fonts/Geist-OFL.txt",
     "//compass/website/fonts/InstrumentSerif-OFL.txt",
     "//compass/third_party/solar/LICENSE",

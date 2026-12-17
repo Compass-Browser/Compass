@@ -539,6 +539,16 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneEditsAnyProfile) {
   const std::string picker =
       "document.querySelector('compass-emoji-picker')?.shadowRoot";
   ASSERT_TRUE(WaitFor(picker + "?.querySelector('.emoji')").is_ok());
+  // Compass UI's picker, in Compass's words: every group's name and the
+  // search field's.
+  EXPECT_EQ(content::EvalJs(page, R"((() => {
+      const picker = document.querySelector('compass-emoji-picker');
+      const tab = picker.shadowRoot.querySelector('.group[data-group=smileys]');
+      return Object.keys(picker.labels.groupNames).length + ' ' +
+          (tab.title === picker.labels.groupNames.smileys) + ' ' +
+          picker.shadowRoot.querySelector('#search').placeholder;
+    })())"),
+            "9 true Search emoji");
   ASSERT_TRUE(content::ExecJs(
       page, "const search = " + picker + ".querySelector('#search');" +
                 "search.value = 'laundry';" +

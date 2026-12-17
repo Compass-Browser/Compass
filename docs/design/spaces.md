@@ -525,8 +525,9 @@ is Bold and scrolled into view. It fires `glyph-pick` with `{name}`; the
 hosts set the icon. Labels are the catalog's: Italian on an Italian page
 (`<html lang>`), English otherwise.
 
-The emoji picker (`<compass-emoji-picker>`, `resources/sidebar/
-emoji_picker.ts`) has a search field, the groups as tabs (smileys, people,
+The emoji picker (`<compass-emoji-picker>`, Compass UI's
+`web/emoji_picker.ts`, served as `/compass_ui/emoji_picker.js`) has a
+search field, the groups as tabs (smileys, people,
 nature, food, travel, activities, objects, symbols, flags) and the group's
 emoji, or the search's results across all of them: every word typed must
 start a word of the emoji's name or CLDR keywords, names that start with
@@ -536,17 +537,19 @@ typed or pasted in the field (macOS's Fn E / Ctrl Cmd Space picker types
 there) is the only result, its first grapheme (so ZWJ sequences and flags
 stay one). Esc clears the search, then goes back to the menu. Picking sets
 the icon and goes back. It fires `emoji-pick` with `{emoji}`; the hosts set
-the icon.
+the icon. Its words come from the host (`.labels`, which
+`resources/sidebar/emoji_picker_labels.ts` makes from Compass's strings),
+English in the kit until then.
 
-Its emoji are `resources/sidebar/emoji_data.ts`, which
+Its emoji are Compass UI's `web/emoji_data.ts`, which its
 `tools/update_emoji_data.py` generates from Unicode's emoji-test.txt (order
 and groups) and CLDR's English annotations (names and keywords): the
 fully-qualified emoji up to Emoji 15.0, without skin tone variants (1870).
 Pages draw emoji with the system's font, and later ones are missing from
 macOS 13's and Windows 11's. The file (95 KB) is imported when a picker
 first opens. Windows has no flag emoji, so the picker leaves the flags out
-there. Licensing: `third_party/unicode_emoji/` (Unicode License V3), listed
-on the licenses page.
+there. Licensing: Compass UI's `emoji/` (Unicode License V3), listed on
+the licenses page.
 
 `SpaceIcon` (space_model.h) is none, an emoji (non-empty UTF-8 of at most
 64 bytes, no whitespace or controls) or a symbol name (`[a-z0-9_-]`, at
@@ -578,8 +581,8 @@ window's "Open in space" picker ([little-window.md](little-window.md)).
 
 Android has the same icons, from the same files (android.md, "Space
 icons"): `tools/solar_icons.py` writes its glyphs from
-`ui/space_glyphs/space_glyphs.json`, and `tools/update_emoji_data.py` its
-emoji with the desktop's. iOS draws the glyphs with the same Solar icons (image sets from
+`ui/space_glyphs/space_glyphs.json`, and Compass UI's
+`tools/update_emoji_data.py` its emoji with the desktop's. iOS draws the glyphs with the same Solar icons (image sets from
 `space_glyphs.json`, ios.md, "Space icons"), and its onboarding picks
 one from the quick row or a searchable glyph picker; it has no emoji
 picker yet.
@@ -593,7 +596,7 @@ in the picker; names and keywords in other languages than English.
 `CommandBarPageHandlerTest.SpacesCarryTheirIcons`;
 `SpaceEditorRenamesSetsIconsDeletes` picks a symbol and an emoji (searched
 for, and typed in the search), `SpacesPaneEditsAnyProfile` one in the
-settings window; `tools/tests/test_update_emoji_data.py`.
+settings window; Compass UI's `tools/tests/test_update_emoji_data.py`.
 
 ### Window theme
 

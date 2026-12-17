@@ -8,6 +8,7 @@ import type {ProfileOption} from '../sidebar.mojom-webui.js';
 import type {SpaceGlyph} from '../space_glyphs.js';
 import type {ArchiveDelay} from '../space_options.js';
 
+import {emojiPickerLabels} from '../emoji_picker_labels.js';
 import {i18n, i18nF} from '../i18n.js';
 
 import type {CompassSpaceEditorAppElement} from './app.js';
@@ -41,6 +42,7 @@ ${this.space_ ? html`${this.view_ === 'theme' ? html`
 <main>
   <div class="card padded">
     <compass-emoji-picker .selected="${this.getEmoji_()}"
+        .labels="${emojiPickerLabels()}"
         @emoji-pick="${this.onEmojiPick_}">
     </compass-emoji-picker>
   </div>
