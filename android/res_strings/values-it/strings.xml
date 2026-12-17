@@ -575,6 +575,9 @@
   <string name="compass_sidebar_pin_to_this_space">Fissa in questo spazio</string>
   <string name="compass_sidebar_remove_from_favorites">Rimuovi dai preferiti</string>
   <string name="compass_spaces_default_name">Spazio %1$d</string>
+  <!-- TalkBack actions on a space's icon in the sidebar's row of spaces: it moves a place (issue #48). -->
+  <string name="compass_spaces_move_left">Sposta a sinistra</string>
+  <string name="compass_spaces_move_right">Sposta a destra</string>
   <!-- SidebarUi.kt, PinPickerUi.kt, ThemeEditorUi.kt, Spaces.java -->
   <string name="compass_spaces_space">Spazio</string>
   <!-- PinPickerUi.kt -->

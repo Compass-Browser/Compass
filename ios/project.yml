@@ -225,6 +225,11 @@ targets:
             LSHandlerRank: Owner
             LSItemContentTypes: [org.compassbrowser.boost]
         UTExportedTypeDeclarations:
+          # A space dragged in the sidebar's switcher (issue #48): only the
+          # app's own drops take it.
+          - UTTypeIdentifier: it.cipi1965.compass.space
+            UTTypeDescription: Compass Space
+            UTTypeConformsTo: [public.data]
           - UTTypeIdentifier: org.compassbrowser.boost
             UTTypeDescription: Compass Boost
             UTTypeConformsTo: [public.json]

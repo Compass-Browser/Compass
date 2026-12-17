@@ -582,6 +582,9 @@
   <string name="compass_sidebar_remove_from_favorites">Remove from Favorites</string>
   <string name="compass_spaces_space_in_profile" translatable="false">%1$s, %2$s</string>
   <string name="compass_spaces_default_name">Space %1$d</string>
+  <!-- TalkBack actions on a space's icon in the sidebar's row of spaces: it moves a place (issue #48). -->
+  <string name="compass_spaces_move_left">Move left</string>
+  <string name="compass_spaces_move_right">Move right</string>
   <!-- SidebarUi.kt, PinPickerUi.kt, ThemeEditorUi.kt, Spaces.java -->
   <string name="compass_spaces_space">Space</string>
   <!-- PinPickerUi.kt -->

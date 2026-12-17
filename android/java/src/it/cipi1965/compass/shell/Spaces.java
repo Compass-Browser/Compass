@@ -1124,6 +1124,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     }
 
     @Override
+    public void onMoveSpace(String spaceId, int index) {
+        mBridge.moveSpace(spaceId, index);
+    }
+
+    @Override
     public void onMoveSpaceToProfile(String spaceId, String profileDir) {
         // As the desktop's MoveSpaceToProfile(): the entries move, the tabs (which can't change
         // profile) close, and the space shows in a window of its new profile.

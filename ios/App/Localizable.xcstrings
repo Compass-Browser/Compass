@@ -5420,6 +5420,28 @@
         }
       }
     },
+    "Move Left" : {
+      "comment" : "VoiceOver action on a space in the sidebar's switcher: moves it a place to the left.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta a sinistra"
+          }
+        }
+      }
+    },
+    "Move Right" : {
+      "comment" : "VoiceOver action on a space in the sidebar's switcher: moves it a place to the right.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sposta a destra"
+          }
+        }
+      }
+    },
     "Move to Profile" : {
       "localizations" : {
         "it" : {

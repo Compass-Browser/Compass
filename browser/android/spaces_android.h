@@ -106,6 +106,14 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // last one a window switched to, which new windows start on.
   SpaceModel& SpaceOrActive(const base::Uuid& space_id) const;
 
+  // Drag and drop in the row of spaces (issue #48), as the desktop's
+  // MoveSpace(): moves |space_id| to the slot |index| among Snapshot()'s
+  // "spaces", counted with it still in place (clamped to the end). With the
+  // space directory, that row is its order: any listed profile's space moves
+  // there, and its profile's list follows, so sync sends the new order.
+  // Else this profile's space moves in its list.
+  void MoveSpace(const base::Uuid& space_id, size_t index);
+
   // Tabs, from the shell's TabModel observer. |restored| tabs come back from
   // the last session: they take the Today entry with their URL that has no
   // tab yet, if there is one, instead of adding one. A tab on the new tab
@@ -242,6 +250,15 @@ class SpacesAndroid : public base::SupportsUserData::Data,
 
  private:
   base::ListValue SnapshotSection(const SidebarNode& root) const;
+  // Whether Snapshot()'s row is the space directory's order: it's loaded
+  // and lists this profile's spaces.
+  bool RowIsDirectory() const;
+  // The list takes the order of this profile's spaces in the directory
+  // (the desktop's PullOrderFromDirectory(), compass_spaces_sync.cc).
+  void PullOrderFromDirectory();
+  // The list moved (sync, or a pull): the directory follows, so the row
+  // shows the order sync sent (the desktop's PushOrderToDirectory()).
+  void PushOrderToDirectory();
   void OnLoaded();
   // Whether |entry| shows a tab that a window shows.
   bool IsShown(const SidebarNode& entry);
@@ -265,6 +282,8 @@ class SpacesAndroid : public base::SupportsUserData::Data,
 
   SpaceList list_;
   std::unique_ptr<SidebarStore> store_;
+  // Set while the list and the directory's order are made to match.
+  bool syncing_order_ = false;
   bool loaded_ = false;
   // Tab ID -> node it shows.
   std::map<int, base::Uuid> tabs_;

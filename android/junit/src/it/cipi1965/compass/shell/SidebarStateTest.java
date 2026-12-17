@@ -309,4 +309,37 @@ public class SidebarStateTest {
         // The tree doesn't drop on its own row.
         assertNull(SidebarUi.dropTarget(state, rows, "t", 64f));
     }
+
+    // The row of spaces (issue #48): A, B, C with their middles at 20, 60, 100.
+    private static final List<Float> CENTERS = List.of(20f, 60f, 100f);
+
+    @Test
+    public void spaceDropSlot() {
+        // C dragged before A: slot 0, so C, A, B.
+        assertEquals(0, SidebarUi.spaceDropSlot(CENTERS, 2, 10f));
+        // C between A and B: slot 1.
+        assertEquals(1, SidebarUi.spaceDropSlot(CENTERS, 2, 40f));
+        // A past C: the end.
+        assertEquals(3, SidebarUi.spaceDropSlot(CENTERS, 0, 110f));
+        // A past B only: slot 2, so B, A, C.
+        assertEquals(2, SidebarUi.spaceDropSlot(CENTERS, 0, 70f));
+        // B moved a little either way stays: its own slot.
+        assertEquals(1, SidebarUi.spaceDropSlot(CENTERS, 1, 45f));
+        assertEquals(1, SidebarUi.spaceDropSlot(CENTERS, 1, 75f));
+    }
+
+    @Test
+    public void spaceShift() {
+        // C held before A: A and B make room towards the end.
+        assertEquals(1, SidebarUi.spaceShift(0, 2, 0));
+        assertEquals(1, SidebarUi.spaceShift(1, 2, 0));
+        assertEquals(0, SidebarUi.spaceShift(2, 2, 0));
+        // A held at the end: B and C move towards the start.
+        assertEquals(0, SidebarUi.spaceShift(0, 0, 3));
+        assertEquals(-1, SidebarUi.spaceShift(1, 0, 3));
+        assertEquals(-1, SidebarUi.spaceShift(2, 0, 3));
+        // B over its own slot: nothing moves.
+        assertEquals(0, SidebarUi.spaceShift(0, 1, 1));
+        assertEquals(0, SidebarUi.spaceShift(2, 1, 2));
+    }
 }

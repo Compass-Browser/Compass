@@ -7,6 +7,7 @@ import CompassEasels
 import CompassModel
 import CompassSync
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The sidebar, a bottom sheet over the browser, styled as the desktop's
 /// (resources/sidebar/app.css): the space's tint behind everything, the
@@ -14,6 +15,13 @@ import SwiftUI
 /// Pinned and Today, and the space switcher at the bottom.
 struct SidebarScreen: View {
   @Environment(AppModel.self) private var app
+  /// Drag and drop in the switcher (issue #48): the space being dragged,
+  /// the slot it's held over, and each space's middle along the row.
+  @State private var draggedSpace: String?
+  @State private var dropSlot: Int?
+  @State private var spaceCenters: [String: CGFloat] = [:]
+  /// The row's visible part along the bar.
+  @State private var rowFrame: ClosedRange<CGFloat> = 0...0
 
   var body: some View {
     @Bindable var app = app
@@ -52,6 +60,9 @@ struct SidebarScreen: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 2) {
           let spaces = app.visibleSpaces
+          // Incognito, last, stays there: the others move (issue #48).
+          let movable = spaces.filter { !$0.isIncognito }
+          let from = draggedSpace.flatMap { id in movable.firstIndex { $0.id == id } }
           ForEach(Array(spaces.enumerated()), id: \.element.id) { i, space in
             let shown = space.id == app.selectedSpace?.id
             Button { app.selectedSpaceID = space.id } label: {
@@ -68,6 +79,17 @@ struct SidebarScreen: View {
             .padding(
               .leading,
               i > 0 && !app.store.sameProfile(spaces[i - 1].profileUUID, space.profileUUID) ? 10 : 0)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.spacesRow)).midX } action: {
+              spaceCenters[space.id] = $0
+            }
+            // While one is held over the row, it's faint where it was, and
+            // the others make room where it would land.
+            .opacity(dropSlot != nil && space.id == draggedSpace ? 0.3 : 1)
+            .offset(x: dragShift(i, from: from, movable: movable))
+            .modifier(SpaceDragSource(space: space, movable: movable.count > 1, dragged: $draggedSpace))
+            .modifier(SpaceMoveActions(index: i, count: movable.count) { slot in
+              moveSpace(space, from: i, slot: slot, movable: movable)
+            })
           }
           Button {
             // In the profile of the space it was made from.
@@ -85,6 +107,10 @@ struct SidebarScreen: View {
         .padding(.horizontal, 4)
       }
       .scrollBounceBehavior(.basedOnSize)
+      .onGeometryChange(for: ClosedRange<CGFloat>.self) {
+        let frame = $0.frame(in: .named(Self.spacesRow))
+        return frame.minX...frame.maxX
+      } action: { rowFrame = $0 }
       .fixedSize(horizontal: app.store.spaces.count < 7, vertical: false)
       Spacer(minLength: 4)
       Button { app.openCommandBar(newTab: true) } label: {
@@ -97,6 +123,50 @@ struct SidebarScreen: View {
     .foregroundStyle(.primary)
     .padding(.horizontal, 10)
     .padding(.bottom, 2)
+    // The whole bar takes a dragged space, in its own coordinates, which
+    // the icons' middles follow as the row scrolls: let go past either end
+    // of the row, it goes first or last.
+    .coordinateSpace(.named(Self.spacesRow))
+    // Its gaps too (spacers aren't hit by touches or drops).
+    .contentShape(Rectangle())
+    .onDrop(of: [SpaceDragSource.type], delegate: SpaceDropDelegate(
+      dragged: $draggedSpace, slot: $dropSlot,
+      slotAt: { x in
+        let movable = app.visibleSpaces.filter { !$0.isIncognito }
+        guard let id = draggedSpace, let from = movable.firstIndex(where: { $0.id == id }) else { return nil }
+        // Past the row's visible part (it scrolls with many spaces): first
+        // or last, whatever is scrolled out of sight.
+        if x < rowFrame.lowerBound { return 0 }
+        if x > rowFrame.upperBound { return movable.count }
+        return SpaceReorder.slot(centers: movable.map { spaceCenters[$0.id] ?? 0 }, from: from, x: x)
+      },
+      drop: { slot in
+        let movable = app.visibleSpaces.filter { !$0.isIncognito }
+        guard let id = draggedSpace, let from = movable.firstIndex(where: { $0.id == id }) else { return }
+        moveSpace(movable[from], from: from, slot: slot, movable: movable)
+      }))
+  }
+
+  private static let spacesRow = "spaces-row"
+
+  /// How far the space at `i` slides over while another is held over the
+  /// row: to the middle of the place it would take.
+  private func dragShift(_ i: Int, from: Int?, movable: [Space]) -> CGFloat {
+    guard let from, let slot = dropSlot, i < movable.count else { return 0 }
+    let shift = SpaceReorder.shift(i, from: from, slot: slot)
+    guard shift != 0, movable.indices.contains(i + shift) else { return 0 }
+    let here = spaceCenters[movable[i].id] ?? 0
+    let there = spaceCenters[movable[i + shift].id] ?? here
+    return there - here
+  }
+
+  /// Moves `space` (at `from` among `movable`) to `slot`, counted with it
+  /// still in place; sync sends the new order (SpaceStore.moveSpace()).
+  private func moveSpace(_ space: Space, from: Int, slot: Int, movable: [Space]) {
+    draggedSpace = nil
+    dropSlot = nil
+    guard slot != from, slot != from + 1, (0...movable.count).contains(slot) else { return }
+    withAnimation(.snappy) { app.store.moveSpace(space, to: SpaceReorder.index(from: from, slot: slot)) }
   }
 
   static func syncIcon(_ app: AppModel) -> String {
@@ -108,6 +178,107 @@ struct SidebarScreen: View {
     // Removed on another device: nothing syncs until Leave Sync.
     case .removed: "icon.cloud-removed"
     case .loginRequired: "icon.sign-in"
+    }
+  }
+}
+
+/// A space in the switcher picked up with a long press (issue #48). Its
+/// drag carries a type of Compass's own, which only the switcher takes, so
+/// entries' drops ignore it and other drags don't move spaces.
+private struct SpaceDragSource: ViewModifier {
+  static let type = UTType(exportedAs: "it.cipi1965.compass.space")
+
+  let space: Space
+  let movable: Bool
+  @Binding var dragged: String?
+
+  func body(content: Content) -> some View {
+    if movable, !space.isIncognito {
+      content.onDrag {
+        dragged = space.id
+        let provider = NSItemProvider()
+        let id = space.id
+        provider.registerDataRepresentation(forTypeIdentifier: Self.type.identifier, visibility: .ownProcess) {
+          $0(Data(id.utf8), nil)
+          return nil
+        }
+        return provider
+      } preview: {
+        SpaceIcon(space: space)
+          .foregroundStyle(space.theme.accent)
+          .frame(width: 44, height: 44)
+          .background(.regularMaterial, in: Circle())
+      }
+    } else {
+      content
+    }
+  }
+}
+
+/// The switcher as a drop target: the slot under the finger, as it moves,
+/// and the drop there.
+private struct SpaceDropDelegate: DropDelegate {
+  @Binding var dragged: String?
+  @Binding var slot: Int?
+  let slotAt: (CGFloat) -> Int?
+  let drop: (Int) -> Void
+
+  func validateDrop(info: DropInfo) -> Bool {
+    dragged != nil && info.hasItemsConforming(to: [SpaceDragSource.type])
+  }
+
+  func dropEntered(info: DropInfo) { update(info) }
+
+  func dropUpdated(info: DropInfo) -> DropProposal? {
+    update(info)
+    return DropProposal(operation: .move)
+  }
+
+  func dropExited(info: DropInfo) {
+    withAnimation(.snappy) { slot = nil }
+  }
+
+  func performDrop(info: DropInfo) -> Bool {
+    guard let target = slotAt(info.location.x) else { return false }
+    drop(target)
+    return true
+  }
+
+  private func update(_ info: DropInfo) {
+    let target = slotAt(info.location.x)
+    if target != slot { withAnimation(.snappy) { slot = target } }
+  }
+}
+
+/// VoiceOver can't drag: Move Left and Move Right move a space a place.
+private struct SpaceMoveActions: ViewModifier {
+  let index: Int
+  let count: Int
+  let move: (Int) -> Void
+  @Environment(\.layoutDirection) private var direction
+
+  func body(content: Content) -> some View {
+    // Incognito (past the movable spaces) has neither.
+    let earlier = index > 0 && index < count
+    let later = index < count - 1
+    let rtl = direction == .rightToLeft
+    let left = rtl ? later : earlier
+    let right = rtl ? earlier : later
+    content.accessibilityActions {
+      if left {
+        Button {
+          move(rtl ? index + 2 : index - 1)
+        } label: {
+          Text("Move Left", comment: "VoiceOver action on a space in the sidebar's switcher: moves it a place to the left.")
+        }
+      }
+      if right {
+        Button {
+          move(rtl ? index - 1 : index + 2)
+        } label: {
+          Text("Move Right", comment: "VoiceOver action on a space in the sidebar's switcher: moves it a place to the right.")
+        }
+      }
     }
   }
 }

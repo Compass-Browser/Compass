@@ -123,4 +123,31 @@ final class SidebarPanelTests: XCTestCase {
     sleep(1)
     XCTAssertGreaterThan(headerY, 0.95, "closed")
   }
+
+  /// The spaces' icons in the switcher at the bottom, in order: the
+  /// buttons between the bar's "New tab" and Incognito.
+  private func switcherIcons() -> [XCUIElement] {
+    let bar = app.buttons.allElementsBoundByIndex.filter { $0.frame.minY > app.frame.height * 0.8 }
+    guard let end = bar.firstIndex(where: { $0.label == "Incognito" }) else { return [] }
+    let start = bar[..<end].lastIndex { $0.label == "New tab" }.map { $0 + 1 } ?? 0
+    return bar[start..<end].sorted { $0.frame.midX < $1.frame.midX }
+  }
+
+  /// Issue #48: a long press on a space's icon picks it up, and dropped
+  /// before the first one it goes first; the others keep their order.
+  func testDragSpaceReorders() {
+    openSidebar()
+    app.buttons["New space"].tap()
+    sleep(1)
+    let before = switcherIcons().map { $0.label }
+    XCTAssertGreaterThanOrEqual(before.count, 2, "spaces: \(before)")
+    // Let go past the start of the row (it scrolls with many spaces): first.
+    let icons = switcherIcons()
+    icons.last!.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+      forDuration: 1.2,
+      thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: icons.last!.frame.midY / app.frame.height)),
+      withVelocity: .slow, thenHoldForDuration: 1.5)
+    sleep(2)
+    XCTAssertEqual(switcherIcons().map { $0.label }, [before.last!] + before.dropLast(), "moved first")
+  }
 }

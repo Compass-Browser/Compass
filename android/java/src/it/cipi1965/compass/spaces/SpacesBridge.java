@@ -118,6 +118,14 @@ public class SpacesBridge {
         SpacesBridgeJni.get().removeSpace(mNativeSpacesBridge, spaceId);
     }
 
+    /**
+     * Drag and drop in the row of spaces (issue #48): moves a space to the slot |index| among the
+     * snapshot's spaces, counted with it still in place. Sync sends the new order.
+     */
+    public void moveSpace(String spaceId, int index) {
+        SpacesBridgeJni.get().moveSpace(mNativeSpacesBridge, spaceId, index);
+    }
+
     /** Pins a tab's page to the active space, or to the favorites. */
     public void pin(int tabId, boolean favorite) {
         SpacesBridgeJni.get().pin(mNativeSpacesBridge, tabId, favorite);
@@ -372,6 +380,8 @@ public class SpacesBridge {
                 int appearance);
 
         void removeSpace(long nativeSpacesBridge, @JniType("std::string") String spaceId);
+
+        void moveSpace(long nativeSpacesBridge, @JniType("std::string") String spaceId, int index);
 
         @JniType("std::vector<int32_t>")
         int[] moveSpaceToProfile(

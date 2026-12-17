@@ -12,6 +12,8 @@ import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.infiniteRepeatable
@@ -77,6 +79,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -201,6 +210,32 @@ object SidebarUi {
         return DropTarget(parentId, next?.id ?: "", key, Edge.BOTTOM)
     }
 
+    /**
+     * The row of spaces (issue #48): where the space at |from|, dragged with its middle at |x|,
+     * drops, given each space's middle in |centers| (along the row, in its order). The slot among
+     * the spaces counted with it still in place, as SpacesBridge.moveSpace() takes it: |from| and
+     * |from| + 1 leave it where it is.
+     */
+    @JvmStatic
+    fun spaceDropSlot(centers: List<Float>, from: Int, x: Float): Int {
+        var before = 0
+        for (i in centers.indices) if (i != from && centers[i] < x) before++
+        return if (before <= from) before else before + 1
+    }
+
+    /**
+     * How many places the space at |i| moves over (-1, 0 or 1) while the one at |from| is held over
+     * |slot| (spaceDropSlot()), to make room where it would land.
+     */
+    @JvmStatic
+    fun spaceShift(i: Int, from: Int, slot: Int): Int =
+        when {
+            i == from -> 0
+            slot < from && i >= slot && i < from -> 1
+            slot > from + 1 && i > from && i < slot -> -1
+            else -> 0
+        }
+
     /** A row's part in a drag: picking it up, moving, letting go. */
     internal interface RowDrag {
         fun start(nodeId: String)
@@ -277,6 +312,12 @@ object SidebarUi {
         fun onSetSpaceTheme(spaceId: String, theme: SpaceTheme)
 
         fun onRemoveSpace(spaceId: String)
+
+        /**
+         * Drag and drop in the row of spaces (issue #48): |spaceId| goes to the slot |index| among
+         * SidebarState.allSpaces, counted with it still in place (SpacesBridge.moveSpace()).
+         */
+        fun onMoveSpace(spaceId: String, index: Int)
 
         /** Moves a space to another profile (its directory's name) with its entries. */
         fun onMoveSpaceToProfile(spaceId: String, profileDir: String)
@@ -1505,6 +1546,42 @@ private fun EntryMenu(
 /** The spaces (the shown one larger, in its color), a new space; a new tab. Settings is in the header (#35). */
 @Composable
 private fun SpacesBar(state: SidebarState, listener: SidebarUi.Listener) {
+    val list = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // A drop shows the new order at once, until the snapshot brings it (or any other change).
+    var dropped by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(state.allSpaces) { dropped = null }
+    val spaces =
+        dropped?.let { ids -> ids.mapNotNull { id -> state.allSpaces.firstOrNull { it.id == id } } }
+            ?.takeIf { it.size == state.allSpaces.size }
+            ?: state.allSpaces
+    val current = rememberUpdatedState(spaces)
+    // The space being dragged (issue #48): picked up with a long press, it follows the finger
+    // along the row while the others make room where it would land.
+    var draggedId by remember { mutableStateOf<String?>(null) }
+    var dragFrom by remember { mutableStateOf(-1) }
+    // How far the finger moved along the row (towards its end), in pixels.
+    var dragAlong by remember { mutableFloatStateOf(0f) }
+    // Each space's middle along the row when it was picked up, and the dragged one's place.
+    var centers by remember { mutableStateOf(emptyList<Float>()) }
+    var room by remember { mutableFloatStateOf(0f) }
+    val slot =
+        if (draggedId != null && dragFrom in centers.indices) {
+            SidebarUi.spaceDropSlot(centers, dragFrom, centers[dragFrom] + dragAlong)
+        } else {
+            -1
+        }
+    fun move(id: String, from: Int, to: Int) {
+        if (to == from || to == from + 1) return
+        val ids = current.value.map { it.id }.toMutableList()
+        ids.removeAt(from)
+        ids.add(if (to > from) to - 1 else to, id)
+        dropped = ids
+        listener.onMoveSpace(id, to)
+    }
+    val moveLeft = stringResource(R.string.compass_spaces_move_left)
+    val moveRight = stringResource(R.string.compass_spaces_move_right)
     Row(
         Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1513,28 +1590,103 @@ private fun SpacesBar(state: SidebarState, listener: SidebarUi.Listener) {
         Spacer(Modifier.size(44.dp))
         LazyRow(
             Modifier.weight(1f),
+            state = list,
             horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
             contentPadding = PaddingValues(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Every profile's spaces, a wider gap where the profile changes (as iOS's page dots).
-            itemsIndexed(state.allSpaces, key = { _, it -> it.id }) { i, space ->
+            itemsIndexed(spaces, key = { _, it -> it.id }) { i, space ->
                 val selected = space.id == state.activeId
-                val newProfile = i > 0 && state.allSpaces[i - 1].profile != space.profile
+                val dragged = space.id == draggedId
+                val newProfile = i > 0 && spaces[i - 1].profile != space.profile
                 val description =
                     if (state.profileCount > 1) stringResource(R.string.compass_spaces_space_in_profile, space.name, space.profile)
                     else space.name
                 val scale = remember { Animatable(1f) }
                 LaunchedEffect(selected) { scale.animateTo(if (selected) 1.15f else 1f, spring(dampingRatio = 0.6f)) }
+                // The others slide over by the dragged space's place; back at once on the drop,
+                // as the new order lays them out there.
+                val shift by animateFloatAsState(
+                    if (draggedId != null && slot >= 0) SidebarUi.spaceShift(i, dragFrom, slot) * room else 0f,
+                    if (draggedId != null) spring(dampingRatio = 0.8f, stiffness = 600f) else snap(),
+                    label = "space-shift",
+                )
+                val along = if (dragged) dragAlong else shift
                 Box(
-                    Modifier.padding(start = if (newProfile) 10.dp else 0.dp)
-                        .size(34.dp).scale(scale.value).clip(CircleShape).clickable { listener.onSpaceClicked(space.id) }
-                        .semantics { contentDescription = description },
+                    Modifier.zIndex(if (dragged) 1f else 0f)
+                        .graphicsLayer {
+                            translationX = if (rtl) -along else along
+                            val lift = if (dragged) 1.25f else 1f
+                            scaleX = lift
+                            scaleY = lift
+                        }
+                        .padding(start = if (newProfile) 10.dp else 0.dp)
+                        .size(34.dp)
+                        .scale(scale.value)
+                        .clip(CircleShape)
+                        .background(if (dragged) CompassStyle.active() else Color.Transparent)
+                        // A long press without a move doesn't switch spaces: it picks the space up.
+                        .combinedClickable(onLongClick = {}, onClick = { listener.onSpaceClicked(space.id) })
+                        // Inside the click, as an entry's row: it sees the moves first.
+                        .pointerInput(space.id) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = {
+                                    val row = current.value
+                                    val from = row.indexOfFirst { it.id == space.id }
+                                    if (from < 0) return@detectDragGesturesAfterLongPress
+                                    val laidOut = list.layoutInfo.visibleItemsInfo.associateBy { it.key }
+                                    val first = list.layoutInfo.visibleItemsInfo.firstOrNull()?.index ?: 0
+                                    centers =
+                                        row.mapIndexed { index, it ->
+                                            laidOut[it.id]?.let { item -> item.offset + item.size / 2f }
+                                                ?: if (index < first) Float.NEGATIVE_INFINITY else Float.POSITIVE_INFINITY
+                                        }
+                                    room = (laidOut[space.id]?.size?.toFloat() ?: 34.dp.toPx()) + 2.dp.toPx()
+                                    dragFrom = from
+                                    dragAlong = 0f
+                                    draggedId = space.id
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                },
+                                onDragEnd = {
+                                    val id = draggedId
+                                    val from = dragFrom
+                                    val to =
+                                        if (from in centers.indices) SidebarUi.spaceDropSlot(centers, from, centers[from] + dragAlong)
+                                        else -1
+                                    draggedId = null
+                                    dragFrom = -1
+                                    dragAlong = 0f
+                                    if (id != null && to >= 0) move(id, from, to)
+                                },
+                                onDragCancel = {
+                                    draggedId = null
+                                    dragFrom = -1
+                                    dragAlong = 0f
+                                },
+                            ) { change, amount ->
+                                change.consume()
+                                dragAlong += if (rtl) -amount.x else amount.x
+                            }
+                        }
+                        .semantics {
+                            contentDescription = description
+                            // TalkBack can't drag: Move Left and Move Right do it a place at a time.
+                            val earlier =
+                                if (i > 0) ({ move(space.id, i, i - 1); true }) else null
+                            val later =
+                                if (i < spaces.size - 1) ({ move(space.id, i, i + 2); true }) else null
+                            customActions =
+                                listOfNotNull(
+                                    (if (rtl) later else earlier)?.let { CustomAccessibilityAction(moveLeft, it) },
+                                    (if (rtl) earlier else later)?.let { CustomAccessibilityAction(moveRight, it) },
+                                )
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
                     SpaceIcon(
                         space,
-                        if (selected) CompassStyle.accent(space.tint)
+                        if (selected || dragged) CompassStyle.accent(space.tint)
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                     )
                 }

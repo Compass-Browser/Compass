@@ -5,8 +5,11 @@
 #include "compass/browser/android/spaces_android.h"
 
 #include <algorithm>
+#include <set>
 #include <utility>
+#include <vector>
 
+#include "base/auto_reset.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/json/json_writer.h"
@@ -174,6 +177,92 @@ SpaceModel& SpacesAndroid::SpaceOrActive(const base::Uuid& space_id) const {
   return space ? *space : list_.active_space();
 }
 
+bool SpacesAndroid::RowIsDirectory() const {
+  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
+  if (!directory || !directory->IsLoaded()) {
+    return false;
+  }
+  return std::ranges::any_of(
+      directory->GetSpaces(), [this](const SpaceDirectory::Entry& entry) {
+        return entry.profile == profile_;
+      });
+}
+
+void SpacesAndroid::MoveSpace(const base::Uuid& space_id, size_t index) {
+  if (!RowIsDirectory()) {
+    if (SpaceModel* space = list_.FindSpace(space_id)) {
+      list_.MoveSpace(*space, index);
+    }
+    return;
+  }
+  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
+  const SpaceDirectory::Entry entry = directory->FindSpace(space_id);
+  if (!entry.space) {
+    return;
+  }
+  directory->MoveSpace(*entry.space, index);
+  // Its profile's list follows. Every listed profile's row shows the move,
+  // even when no list's order changed (a space went past another
+  // profile's).
+  std::set<Profile*> profiles;
+  for (const SpaceDirectory::Entry& listed : directory->GetSpaces()) {
+    profiles.insert(listed.profile.get());
+  }
+  for (Profile* profile : profiles) {
+    if (SpacesAndroid* spaces = GetIfExists(profile)) {
+      spaces->PullOrderFromDirectory();
+      spaces->Changed();
+    }
+  }
+}
+
+void SpacesAndroid::PullOrderFromDirectory() {
+  if (syncing_order_ || !RowIsDirectory()) {
+    return;
+  }
+  std::vector<SpaceModel*> order;
+  for (const SpaceDirectory::Entry& entry :
+       SpaceDirectory::GetIfExists()->GetSpaces()) {
+    if (entry.profile == profile_) {
+      order.push_back(entry.space);
+    }
+  }
+  if (order.size() != list_.spaces().size()) {
+    return;
+  }
+  base::AutoReset<bool> syncing(&syncing_order_, true);
+  for (size_t i = 0; i < order.size(); ++i) {
+    if (list_.spaces()[i].get() != order[i]) {
+      // It's further down: the slots before i hold order[0..i).
+      list_.MoveSpace(*order[i], i);
+    }
+  }
+}
+
+void SpacesAndroid::PushOrderToDirectory() {
+  if (syncing_order_ || !RowIsDirectory()) {
+    return;
+  }
+  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
+  std::vector<const SpaceModel*> order;
+  for (const SpaceDirectory::Entry& entry : directory->GetSpaces()) {
+    if (entry.profile == profile_) {
+      order.push_back(entry.space);
+    }
+  }
+  std::vector<const SpaceModel*> list;
+  for (const auto& space : list_.spaces()) {
+    list.push_back(space.get());
+  }
+  if (order.size() != list.size() || order == list) {
+    return;
+  }
+  base::AutoReset<bool> syncing(&syncing_order_, true);
+  for (size_t i = 1; i < list.size(); ++i) {
+    directory->PlaceAfter(*list[i], *list[i - 1]);
+  }
+}
+
 std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
   const SpaceModel& shown = SpaceOrActive(space_id);
   base::DictValue snapshot;
@@ -184,16 +273,12 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
   // each with its profile; this profile's alone while the directory isn't in
   // or has no other profile (docs/design/android.md, "Profiles").
   std::vector<std::pair<const SpaceModel*, Profile*>> listed;
-  SpaceDirectory* directory = SpaceDirectory::GetIfExists();
-  if (directory && directory->IsLoaded()) {
-    for (const SpaceDirectory::Entry& entry : directory->GetSpaces()) {
+  if (RowIsDirectory()) {
+    for (const SpaceDirectory::Entry& entry :
+         SpaceDirectory::GetIfExists()->GetSpaces()) {
       listed.emplace_back(entry.space.get(), entry.profile.get());
     }
-  }
-  const bool has_own = std::ranges::any_of(
-      listed, [this](const auto& item) { return item.second == profile_; });
-  if (!has_own) {
-    listed.clear();
+  } else {
     for (const auto& space : list_.spaces()) {
       listed.emplace_back(space.get(), profile_.get());
     }
@@ -1194,6 +1279,7 @@ void SpacesAndroid::OnSpaceUpdated(const SpaceModel& space) {
 }
 
 void SpacesAndroid::OnSpaceMoved(const SpaceModel& space) {
+  PushOrderToDirectory();
   Changed();
 }
 

@@ -540,6 +540,17 @@ It costs:
   wider gap where the profile changes, and the space header names the
   profile when there's more than one. `SidebarState.spaces` stays the
   window's profile's (moves, swipes, shortcuts), `allSpaces` is the row.
+  - **Reordering the row (issue #48).** A long press on a space's icon
+    picks it up (`SpacesBar`, `detectDragGesturesAfterLongPress`); it
+    follows the finger and the others make room
+    (`SidebarUi.spaceDropSlot()`, `spaceShift()`), and the row shows the
+    new order at once on the drop. `SpacesBridge.moveSpace()` →
+    `SpacesAndroid::MoveSpace()`: with the directory, as the desktop's
+    `MoveSpace()`, it moves there, and the space's profile's list follows
+    (`PullOrderFromDirectory()`), so sync sends it. A list moved by sync
+    puts the directory in its order (`PushOrderToDirectory()`, from
+    `OnSpaceMoved()`), so the row shows what another device sent. TalkBack
+    gets Move left and Move right.
   - **A second Chromium profile on Android.** Chrome on Android has one
     profile, made from `StartupData`. Three patches let the chain's other
     profiles load:

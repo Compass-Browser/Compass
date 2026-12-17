@@ -224,6 +224,15 @@ void SpacesBridge::RemoveSpace(JNIEnv* env, const std::string& space_id) {
   }
 }
 
+void SpacesBridge::MoveSpace(JNIEnv* env,
+                             const std::string& space_id,
+                             int32_t index) {
+  if (index >= 0) {
+    spaces_->MoveSpace(base::Uuid::ParseLowercase(space_id),
+                       static_cast<size_t>(index));
+  }
+}
+
 std::vector<int32_t> SpacesBridge::MoveSpaceToProfile(
     JNIEnv* env,
     const std::string& space_id,

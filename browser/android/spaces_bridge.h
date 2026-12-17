@@ -61,6 +61,8 @@ class SpacesBridge : public SpacesAndroid::Observer {
                      double grain,
                      int32_t appearance);
   void RemoveSpace(JNIEnv* env, const std::string& space_id);
+  // Drag and drop in the row of spaces: SpacesAndroid::MoveSpace().
+  void MoveSpace(JNIEnv* env, const std::string& space_id, int32_t index);
   // Moves |space_id| to the profile in |profile_dir|, as the desktop's
   // MoveSpaceToProfile() (docs/design/spaces.md, "Assigning a profile"): a
   // space of that profile takes its place with its ID, theme, entries and
