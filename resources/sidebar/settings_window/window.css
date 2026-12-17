@@ -60,7 +60,7 @@
       0 1px 2px rgba(0, 0, 0, 0.07);
   /* --chevrons, the popup buttons' Solar icon, is set by icon.ts. */
 
-  /* The corner radii: /radius.css. */
+  /* The corner radii: /compass_tokens.css (Compass UI's tokens). */
   --toolbar-height: 84px;
   --title-row-height: 32px;
 

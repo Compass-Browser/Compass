@@ -25,7 +25,6 @@ build_webui("build") {
     "live_folder_editor.html",
     "live_folders.html",
     "placeholder.html",
-    "radius.css",
     "compass_sidebar.html",
     "settings_window.html",
     "settings_window/compass_logo.svg",
@@ -281,6 +280,7 @@ build_webui("build") {
   # chrome-untrusted://live-folders/: the plugin SDK, runtime and built-in
   # plugins, and the Worker script, which are classic scripts (not built).
   extra_grdp_deps = [
+    ":build_compass_tokens_grdp",
     ":build_fonts_grdp",
     ":build_licenses_grdp",
     ":build_live_plugins_grdp",
@@ -288,6 +288,7 @@ build_webui("build") {
     ":build_sync_worker_grdp",
   ]
   extra_grdp_files = [
+    "$target_gen_dir/compass_tokens.grdp",
     "$target_gen_dir/fonts.grdp",
     "$target_gen_dir/licenses.grdp",
     "$target_gen_dir/live_plugins.grdp",
@@ -333,6 +334,17 @@ action("licenses_page") {
             inputs[5],
             root_build_dir),
   ]
+}
+
+# Compass UI's tokens (third_party/compass_ui) as CSS custom properties:
+# /compass_tokens.css, which every page of this bundle links (the corner
+# radii, docs/design/corner-radius.md; the space colors).
+generate_grd("build_compass_tokens_grdp") {
+  grd_prefix = "compass_tokens"
+  out_grd = "$target_gen_dir/compass_tokens.grdp"
+  input_files_base_dir =
+      rebase_path("//compass/third_party/compass_ui/generated/css", "//")
+  input_files = [ "compass_tokens.css" ]
 }
 
 # compassbrowser.org's typefaces (SIL Open Font License), for

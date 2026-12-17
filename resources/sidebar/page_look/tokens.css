@@ -50,8 +50,8 @@ html[compass-look] {
   --floating-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1),
       0 8px 28px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
 
-  /* The corner radius scale, as /radius.css has it (upstream's pages don't
-   * load that). */
+  /* The corner radius scale, as /compass_tokens.css has it (upstream's
+   * pages don't load that). */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;

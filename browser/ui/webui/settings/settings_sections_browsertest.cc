@@ -274,6 +274,18 @@ IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, ArcImportSection) {
             true);
 }
 
+// The pages have Compass UI's tokens (third_party/compass_ui), from
+// /compass_tokens.css: the corner radii and the space colors.
+IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, PagesHaveTheTokens) {
+  OpenSection("importArc");
+  EXPECT_EQ(WaitFor("getComputedStyle(document.documentElement)"
+                    ".getPropertyValue('--radius-md').trim()"),
+            "12px");
+  EXPECT_EQ(WaitFor("getComputedStyle(document.documentElement)"
+                    ".getPropertyValue('--space-color-blue').trim()"),
+            "rgb(59, 130, 246)");
+}
+
 // compass://settings/claude asks for a key in a new profile.
 IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, ClaudeSection) {
   OpenSection("claude");
