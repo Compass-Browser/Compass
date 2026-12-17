@@ -1,0 +1,31 @@
+name: Documentation issue
+description: Report missing, outdated or unclear information in the Compass docs or Help Center.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Found a security problem?** Please report it privately under
+        **Security → Report a vulnerability** as described in `SECURITY.md`.
+
+  - type: input
+    id: location
+    attributes:
+      label: Page or topic
+      description: Share a link or file path and section. For missing docs, name the topic you looked for.
+      placeholder: docs/building.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, unclear or missing?
+      description: If you followed instructions that didn't work, tell us what happened and include your platform and Compass version.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Share a correction, an example or a question the page should answer.

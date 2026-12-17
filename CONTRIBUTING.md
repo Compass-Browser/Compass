@@ -2,16 +2,27 @@
 
 Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
-## Reporting bugs and asking for features
+## Opening an issue
 
-Open an issue with:
+For security problems, follow [SECURITY.md](SECURITY.md) to report them
+privately. Keep vulnerability details out of public issues.
 
-- what you did, what you expected and what happened;
-- your platform and Compass version (Settings → About Compass);
-- screenshots or a screen recording for anything visual.
+On GitHub, go to **Issues → New issue** and choose one of the three forms.
 
-Security problems are the exception: report them privately, as described in
-[SECURITY.md](SECURITY.md).
+- [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml) — List the steps to
+  reproduce the problem, what you expected and what happened instead.
+  For sync problems, include each device involved.
+- [Feature request](.github/ISSUE_TEMPLATE/feature_request.yml) — Describe
+  what you're trying to do, where you get stuck and how you'd like Compass
+  to work. A concrete example helps.
+- [Documentation issue](.github/ISSUE_TEMPLATE/documentation_issue.yml) —
+  Link to the page or name the missing topic in the docs or Help Center.
+  Explain what's wrong, unclear or missing. A suggested fix is optional.
+
+For bugs and feature requests, include your platform, OS version and
+Compass version (**Settings → About Compass**). For anything visual,
+attach screenshots or a screen recording. Hide private data, pairing
+codes and recovery words before uploading.
 
 ## Before you write code
 
@@ -90,11 +101,18 @@ maintainers' machines, so mention what you built and tested.
 
 ## Pull requests
 
+GitHub fills in the [pull request template](.github/pull_request_template.md)
+when you open a PR. Explain what changed and why. For anything bigger than
+a small fix, link the issue where you discussed the approach.
+
 - One topic per pull request; keep unrelated refactors out.
 - Commit messages: a short summary line naming the area
   ("Sidebar: ...", "Sync: ...", "iOS: ..."), then a body saying what
   changed and why.
-- Describe how you tested it, with screenshots for UI changes.
+- List what you built, the platforms you tested on and the results of
+  automated tests or manual checks. Attach screenshots for UI changes.
+- Use the checklist to review tests, design docs and Chromium patches.
+  Remove sections and checklist items that don't apply.
 - By contributing, you agree that your contribution is licensed under the
   project's licenses: BSD 3-Clause ([LICENSE](LICENSE)), or MPL-2.0 for
   files in `server/`.

@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a problem you encountered in Compass.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Found a security problem?** Please report it privately under
+        **Security → Report a vulnerability** as described in `SECURITY.md`.
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do? Include any settings needed to reproduce the problem.
+      placeholder: |
+        1. Open two windows in the same space.
+        2. Pin a tab in the first window.
+        3. Switch to the second window.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include any error messages and how often the problem occurs.
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and OS version
+      description: For sync problems, list each device involved.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Compass version
+      description: See Settings → About Compass. For a local build, include the commit if known.
+    validations:
+      required: true
+
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots or screen recording
+      description: For visual bugs, attach an example. Hide private data, pairing codes and recovery words.
