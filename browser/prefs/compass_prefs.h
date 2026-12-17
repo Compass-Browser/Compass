@@ -12,6 +12,8 @@ namespace compass {
 
 namespace prefs {
 
+inline constexpr char kAppIcon[] = "compass.app_icon";
+
 // A profile imported from Arc: Arc's profile folder it came from ("Default",
 // "Profile 1", ...). Written with the copied preferences, before the profile
 // first loads (docs/design/arc-import.md).

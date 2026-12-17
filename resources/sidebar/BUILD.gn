@@ -132,6 +132,8 @@ build_webui("build") {
     "settings_window/advanced_pane_rows.ts",
     "settings_window/app.html.ts",
     "settings_window/app.ts",
+    "settings_window/app_icon_pane.html.ts",
+    "settings_window/app_icon_pane.ts",
     "settings_window/browser_proxy.ts",
     "settings_window/icon.ts",
     "settings_window/general_pane.html.ts",

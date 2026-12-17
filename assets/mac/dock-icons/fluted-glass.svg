@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Fluted Glass</title>
+  <desc>The Compass ribbons refracted through a warm, vertically ribbed glass tile.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <clipPath id="tile-clip"><use href="#tile"/></clipPath>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#08051d" flood-opacity=".28"/>
+    </filter>
+    <linearGradient id="tile-color" gradientUnits="userSpaceOnUse" x1="235" y1="140" x2="721" y2="900">
+      <stop offset="0" stop-color="#f5e1eb"/>
+      <stop offset="0.42" stop-color="#faf4e9"/>
+      <stop offset="1" stop-color="#e5bf9e"/>
+    </linearGradient>
+    <radialGradient id="cool-light" gradientUnits="userSpaceOnUse" cx="246" cy="553" r="505">
+      <stop offset="0" stop-color="#b0a7e5" stop-opacity="0.84"/>
+      <stop offset="0.62" stop-color="#d7c1ed" stop-opacity="0.41"/>
+      <stop offset="1" stop-color="#dfc9ed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm-light" gradientUnits="userSpaceOnUse" cx="773" cy="647" r="380">
+      <stop offset="0" stop-color="#f1ab79" stop-opacity="0.82"/>
+      <stop offset="0.52" stop-color="#ffb580" stop-opacity="0.57"/>
+      <stop offset="1" stop-color="#ffbd91" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lower-color" gradientUnits="userSpaceOnUse" x1="316" y1="435" x2="708" y2="700">
+      <stop offset="0" stop-color="#51429d"/>
+      <stop offset="0.5" stop-color="#4e3882"/>
+      <stop offset="1" stop-color="#211943"/>
+    </linearGradient>
+    <linearGradient id="upper-color" gradientUnits="userSpaceOnUse" x1="710" y1="340" x2="302" y2="626">
+      <stop offset="0" stop-color="#a7483d"/>
+      <stop offset="0.55" stop-color="#83384c"/>
+      <stop offset="1" stop-color="#50304d"/>
+    </linearGradient>
+    <linearGradient id="reflection" gradientUnits="userSpaceOnUse" x1="313" y1="96" x2="542" y2="388">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.84"/>
+      <stop offset="0.34" stop-color="#fff6eb" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="309" y1="104" x2="707" y2="921">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.94"/>
+      <stop offset="0.51" stop-color="#fffaf5" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#814226" stop-opacity="0.54"/>
+    </linearGradient>
+    <linearGradient id="rib-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="23" y2="0">
+      <stop offset="0" stop-color="#482335" stop-opacity="0.28"/>
+      <stop offset="0.13" stop-color="#573448" stop-opacity="0.19"/>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="0.49" stop-color="#ffffff" stop-opacity="0.29"/>
+      <stop offset="0.64" stop-color="#fff8f0" stop-opacity="0.46"/>
+      <stop offset="0.76" stop-color="#ffffff" stop-opacity="0.13"/>
+      <stop offset="0.92" stop-color="#633947" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#482335" stop-opacity="0.28"/>
+    </linearGradient>
+    <g id="mark" transform="translate(-55 -56) scale(1.11)">
+          <use href="#lower" fill="url(#lower-color)"/>
+          <use href="#upper" fill="url(#upper-color)" opacity=".94"/>
+        </g>
+        <filter id="glass-softness" x="175" y="195" width="674" height="634" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="4.4"/>
+        </filter>
+        <pattern id="ribs" width="23" height="1024" patternUnits="userSpaceOnUse">
+          <rect width="23" height="1024" fill="url(#rib-light)"/>
+          <path d="M14.4 0v1024" stroke="#fffaf5" stroke-opacity=".38" stroke-width="1.5"/>
+        </pattern>
+        <pattern id="left-slits" width="23" height="1024" patternUnits="userSpaceOnUse">
+          <rect width="7" height="1024" fill="#fff"/>
+        </pattern>
+        <pattern id="right-slits" width="23" height="1024" patternUnits="userSpaceOnUse">
+          <rect x="15" width="8" height="1024" fill="#fff"/>
+        </pattern>
+        <mask id="left-refraction" x="100" y="100" width="824" height="824" maskUnits="userSpaceOnUse" mask-type="alpha">
+          <rect x="100" y="100" width="824" height="824" fill="url(#left-slits)"/>
+        </mask>
+        <mask id="right-refraction" x="100" y="100" width="824" height="824" maskUnits="userSpaceOnUse" mask-type="alpha">
+          <rect x="100" y="100" width="824" height="824" fill="url(#right-slits)"/>
+        </mask>
+  </defs>
+  <use href="#tile" fill="url(#tile-color)" filter="url(#tile-shadow)"/>
+  <g clip-path="url(#tile-clip)">
+    <use href="#tile" fill="url(#cool-light)"/>
+    <use href="#tile" fill="url(#warm-light)"/>
+    <use href="#mark" filter="url(#glass-softness)" opacity=".46"/>
+    <g mask="url(#left-refraction)"><use href="#mark" transform="translate(-13 2)" opacity=".89"/></g>
+    <g mask="url(#right-refraction)"><use href="#mark" transform="translate(11 -2)" opacity=".78"/></g>
+    <use href="#tile" fill="url(#ribs)"/>
+    <use href="#tile" fill="url(#reflection)"/>
+  </g>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="url(#edge)" stroke-width="5"/>
+</svg>

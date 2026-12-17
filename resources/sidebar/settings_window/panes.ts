@@ -232,6 +232,14 @@ export const SECTIONS: SettingsSection[] = [
           ],
         }],
       },
+      ...(IS_MAC ? [{
+        id: 'app-icon',
+        label: i18n('settingsWindowAppIcon'),
+        blurb: i18n('settingsWindowAppIconBlurb'),
+        icon: 'design',
+        keywords: 'dock finder launchpad',
+        parts: [{tag: 'compass-app-icon-pane'}],
+      }] : []),
     ],
   },
   {

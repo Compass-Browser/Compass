@@ -163,6 +163,7 @@
 <translation id="1642803015383835462">{COUNT, plural, =1 {1 Easel è stato importato vuoto: Arc non l’ha scaricato su questo Mac. Aprilo in Arc, poi importa di nuovo.} other {# Easel sono stati importati vuoti: Arc non li ha scaricati su questo Mac. Aprili in Arc, poi importa di nuovo.}}</translation>
 <translation id="1644574205037202324">Cronologia</translation>
 <translation id="164527716186311604">{COUNT, plural, =1 {1 scheda} other {# schede}}</translation>
+<translation id="1648641850291577695">Parentesi</translation>
 <translation id="1652537482601978482">Esci dalla sincronizzazione</translation>
 <translation id="1653319726851146466">Dispositivo senza nome</translation>
 <translation id="1654375383803038263">Hai ricevuto un invito a un Easel condiviso su <ph name="SERVER"/>. La persona che l’ha condiviso decide se puoi modificarlo o solo visualizzarlo.</translation>
@@ -211,6 +212,7 @@
 <translation id="1823768272150895732">Carattere</translation>
 <translation id="182750013231624820">Sottotitoli, focus e tastiera.</translation>
 <translation id="1829244130665387512">Trova nella pagina</translation>
+<translation id="1832324841425095075">Impossibile caricare le icone dell’app.</translation>
 <translation id="1834398142751010799">Nuovo profilo</translation>
 <translation id="18413608313972614">Gli indirizzi non sono disponibili qui.</translation>
 <translation id="1847115619235213566">l’indirizzo che inserisci</translation>
@@ -496,6 +498,7 @@
 <translation id="3026988253795678603">L’aggiornamento non è ancora disponibile su Android.</translation>
 <translation id="3029756160734625876">Impossibile salvare lo screenshot.</translation>
 <translation id="3030219300101249097">Esci da Lettura</translation>
+<translation id="3032089861621376218">Impossibile cambiare l’icona dell’app. Verifica di poter modificare Compass in Applicazioni, poi riprova.</translation>
 <translation id="3039671569659952257">Elimina cartella</translation>
 <translation id="3043371441830173002">Annulla chiusura scheda (fuori dal testo)</translation>
 <translation id="3043542281656021374">Puntamento</translation>
@@ -725,6 +728,7 @@
 <translation id="4113227626642910119">“<ph name="TYPED"/>” non è un sito, come localhost o example.com.</translation>
 <translation id="4120518207670637044">Filtra le password salvate</translation>
 <translation id="4123904912871771673">Cosa possono usare i siti per impostazione predefinita: posizione, fotocamera, notifiche…</translation>
+<translation id="4135126572176937416">Vetro cannettato</translation>
 <translation id="4135276452402444123">Notifiche sul telefono</translation>
 <translation id="4136279290983964169">Questo è un token di `claude setup-token`, che usa il tuo abbonamento a Claude. Per usarlo, attiva “Accetta i rischi dei token di abbonamento” nelle impostazioni di Claude in Compass.</translation>
 <translation id="4144311891575528392">Prova connessione</translation>
@@ -992,6 +996,7 @@
 <translation id="5353781333882815543">1 anno</translation>
 <translation id="5354304169792802839">Estensioni e relative impostazioni</translation>
 <translation id="5354598773558450627">Nessuno</translation>
+<translation id="5355222809985105122">Predefinita</translation>
 <translation id="5362131260535812663">Uscita da Compass effettuata. OpenAI non ha confermato la revoca dell’accesso: puoi scollegare Compass nelle impostazioni di ChatGPT.</translation>
 <translation id="536402116569682202"><ph name="APP_NAME"/> chiede di farlo con la God mode attiva.</translation>
 <translation id="5364612966696267668">Categorie di emoji</translation>
@@ -1218,6 +1223,7 @@
 <translation id="6349678711452810642">Imposta come predefinito</translation>
 <translation id="6351165371353848232">Compass blocca annunci e tracker con liste di filtri. Puoi disattivarlo per qualsiasi sito.</translation>
 <translation id="6352136092526097708">Ruota a sinistra</translation>
+<translation id="6352625666200228145">Caramella</translation>
 <translation id="6356238260391764092"><ph name="KEYS"/> è la scorciatoia per “<ph name="COMMAND"/>”. Usarla qui?</translation>
 <translation id="6358996743953152932"><ph name="KEYWORD"/> · Predefinito</translation>
 <translation id="636707727606848255">Abbandonare questa cartella? Ne conservi una copia, ma non vedrai le nuove modifiche.</translation>
@@ -1249,6 +1255,7 @@
 <translation id="6469886637421227216">Elenco semplice</translation>
 <translation id="647879097052899810">Cronologia, cookie, immagini e file memorizzati nella cache.</translation>
 <translation id="6479839126629137983">{COUNT, plural, =1 {1 sito} other {# siti}}</translation>
+<translation id="6484517546106989276">Gatto pixel</translation>
 <translation id="6484519881165088415">Titoli delle schede più brevi</translation>
 <translation id="6487281692408661661">Unione in corso…</translation>
 <translation id="6508132612281512167">Inserisci prima l’URL di base del server.</translation>
@@ -1468,6 +1475,7 @@
 <translation id="7368834076925537932">L’aggiornamento è pronto per l’installazione.</translation>
 <translation id="7372509729467126439">I Boost cambiano l’aspetto e il funzionamento dei siti: sono CSS e JavaScript che Compass aggiunge a ogni pagina di un sito, su tutti i tuoi dispositivi. Creali qui o chiedi all’AI (attiva “Creare Boost” nelle impostazioni dell’AI). Il JavaScript di un Boost può leggere e modificare le pagine su cui viene eseguito, quindi tieni solo codice di cui ti fidi. Condividi un Boost come link o come file; i Boost che altri condividono con te sono contrassegnati come Condiviso.</translation>
 <translation id="7374157779560569797">Accesso a ChatGPT non riuscito</translation>
+<translation id="737462858050512521">Acquario</translation>
 <translation id="7381262540602648723">Lingua originale: <ph name="LANGUAGE"/></translation>
 <translation id="7385536216722631628">Un Easel condiviso non è più condiviso. La tua copia resta qui.</translation>
 <translation id="738840791756723657">AI</translation>
@@ -1647,6 +1655,7 @@
 <translation id="8061060515697549685">Gli Easel non sono disponibili nelle finestre di navigazione in incognito e Ospite.</translation>
 <translation id="8063788318014544742">Risparmio energetico</translation>
 <translation id="8066924012267618490">Digitazione di “<ph name="TEXT"/>”</translation>
+<translation id="8070439594494267500">Icona dell’app</translation>
 <translation id="8076492880354921740">Schede</translation>
 <translation id="8079104328114104305">Impossibile copiare l’immagine</translation>
 <translation id="8079918807287864209">Cerca o inserisci un URL…</translation>
@@ -1669,6 +1678,7 @@
 <translation id="8143660160623733249">Nome della cartella</translation>
 <translation id="8151185429379586178">Strumenti per sviluppatori</translation>
 <translation id="8165673703188275761">Ottimizzazione JavaScript</translation>
+<translation id="8166012928370654420">Quaderno</translation>
 <translation id="8166436916382378279">L’AI si è fermata dopo <ph name="COUNT"/> passaggi. Invia “continua” per farla proseguire.</translation>
 <translation id="8171495127005546367">Impossibile raggiungere Cloudflare. Controlla la connessione e riprova.</translation>
 <translation id="8171847249810167345">Incolla il link di invito completo, ad esempio <ph name="EXAMPLE_LINK"/>.</translation>
@@ -1712,6 +1722,7 @@
 <translation id="8317831860107453716">Qualsiasi numero di persone</translation>
 <translation id="8318708350188170959">Salva nuovi file</translation>
 <translation id="8329391358793414637">Importa un altro browser</translation>
+<translation id="8338539353319426688">Scegli l’icona di Compass per tutti i profili. Il Dock si aggiorna subito; Applicazioni può metterci un momento.</translation>
 <translation id="8341676022749656704">Il tuo server non è nell’account Cloudflare con cui hai eseguito l’accesso. Accedi con l’account in cui è stato configurato.</translation>
 <translation id="8350528915702776841">Sottotitoli per audio e video in inglese.</translation>
 <translation id="8351360009969548307">Le cartelle live vanno tra le Fissate.</translation>
@@ -1731,6 +1742,7 @@
 <translation id="8396800432334765796">L’AI può salvare in una cartella i nuovi file che crea per te, come note o una tabella. Non legge né sostituisce i tuoi file.</translation>
 <translation id="8399081361364049555">Salta la configurazione</translation>
 <translation id="8399216072420872376">La cartella Download è vuota.</translation>
+<translation id="8400810462515711810">Multicolore</translation>
 <translation id="8406956725893220738">Stile del testo</translation>
 <translation id="8407020161007589814">Limita l’attività in background e gli effetti visivi.</translation>
 <translation id="8410124232336907181">Fai passare i clic attraverso il Picture in picture</translation>
@@ -1812,6 +1824,7 @@
 <translation id="8810401171221482340">Caricamento della nuova versione…</translation>
 <translation id="8811014714276397257">Aggiunge <ph name="FEATURES"/>.</translation>
 <translation id="8815308813364929077">{COUNT, plural, =1 {Attiva · 1 ricordo} other {Attiva · # ricordi}}</translation>
+<translation id="8817661305367224590">Neon</translation>
 <translation id="8820817407110198400">Preferiti</translation>
 <translation id="8823213626364929502">Chiudi (Esc)</translation>
 <translation id="8830435042134294110">Lo spazio di sincronizzazione del proprietario è pieno.</translation>

@@ -1321,9 +1321,15 @@ enum UpdateState {
   kFailed,
 };
 
+struct AppIconChoice {
+  string id;  // Empty for the original Compass icon.
+  string preview_url;
+};
+
 // The settings window (chrome://compass-settings in a window of its own,
 // docs/design/settings-window.md): the page's side.
 interface SettingsWindowPage {
+  AppIconChanged(string id);
   // An update check moved on: |progress| 0-100 (or -1) while updating,
   // |message| why it failed.
   UpdateStatusChanged(UpdateState state, int32 progress, string message);
@@ -1357,6 +1363,8 @@ interface SettingsWindowPage {
 
 // The settings window's browser side.
 interface SettingsWindowHandler {
+  GetAppIcons() => (array<AppIconChoice> choices, string selected);
+  SetAppIcon(string id) => (bool ok);
   // The profile's active space's color, which the page uses as its accent
   // (null for grey), and its translucency, as SetAccent() gives them.
   GetAccent() => (SpaceColor? color, double translucency);

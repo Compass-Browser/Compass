@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Schoolbook</title>
+  <desc>A bright print-color Compass sticker on warm grid paper.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <clipPath id="tile-clip"><use href="#tile"/></clipPath>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#08051d" flood-opacity=".28"/>
+    </filter>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="274" y1="128" x2="762" y2="922">
+      <stop offset="0" stop-color="#fff3c9"/>
+      <stop offset="0.56" stop-color="#ffe8aa"/>
+      <stop offset="1" stop-color="#f6d990"/>
+    </linearGradient>
+    <linearGradient id="lower-color" gradientUnits="userSpaceOnUse" x1="271" y1="457" x2="734" y2="702">
+      <stop offset="0" stop-color="#ffa923"/>
+      <stop offset="0.33" stop-color="#ff7152"/>
+      <stop offset="0.6" stop-color="#ea478a"/>
+      <stop offset="0.79" stop-color="#854bea"/>
+      <stop offset="1" stop-color="#404ce1"/>
+    </linearGradient>
+    <linearGradient id="upper-color" gradientUnits="userSpaceOnUse" x1="341" y1="614" x2="701" y2="343">
+      <stop offset="0" stop-color="#4260f1"/>
+      <stop offset="0.34" stop-color="#5478ff"/>
+      <stop offset="0.63" stop-color="#38a9d8"/>
+      <stop offset="0.88" stop-color="#17bb83"/>
+      <stop offset="1" stop-color="#00a870"/>
+    </linearGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+          <path d="M0 46V0H46" fill="none" stroke="#b58c41" stroke-opacity=".22" stroke-width="1.6"/>
+        </pattern>
+        <filter id="sticker-shadow" x="170" y="200" width="684" height="650" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#8a5725" flood-opacity=".32"/>
+        </filter>
+  </defs>
+  <use href="#tile" fill="url(#paper)" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#grid)"/>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#fff7d9" stroke-width="5"/>
+  <g transform="translate(-55 -56) scale(1.11)">
+    <g fill="#fffaf0" stroke="#fffaf0" stroke-width="40" filter="url(#sticker-shadow)">
+      <use href="#lower"/>
+      <use href="#upper"/>
+    </g>
+    <use href="#lower" fill="url(#lower-color)"/>
+    <use href="#upper" fill="url(#upper-color)" opacity=".92"/>
+  </g>
+</svg>

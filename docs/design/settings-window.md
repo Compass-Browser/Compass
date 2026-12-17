@@ -27,7 +27,7 @@ the window's, Chrome's included, and nothing shows upstream's settings page.
   - You: the default browser, and rows for Sync and Import from Another
     Browser, each opening a page of its own
   - Profiles: Profiles, Spaces
-  - Design: Sidebar, Address bar, Command bar, Pages
+  - Design: Sidebar, Address bar, Command bar, Pages, App icon (macOS)
   - Tabs & Links: Tabs, Links (from other apps), Search, Video
   - AI: Chat, In the sidebar, Files, Memory
   - Shortcuts
@@ -173,6 +173,16 @@ no setting is more than two clicks away and no page is long.
   the section's hidden pages, with the status their element reports, as
   You's Sync and Import) and `urlRows` (rows opening a browser page in a
   tab, as Extensions' Manage extensions).
+- **App icon** (macOS, `design/app-icon`) lists the original icon and the
+  variants bundled in `Contents/Resources/CompassIcons`. A choice applies to
+  the installed app across profiles. After `NSWorkspace` sets the Finder
+  icon, Compass updates the running Dock tile and saves the variant ID in
+  Local State (`compass.app_icon`). Default clears both icons. Startup
+  restores a saved choice if an update replaced the app bundle.
+  macOS needs write access to the app and can cache its icon in Launchpad.
+  The signed resources stay unchanged. While a custom icon is set,
+  `codesign --verify --strict` can flag the Finder metadata on the outer
+  app directory. Selecting Default removes that metadata.
 - **Layouts** (`layout.ts`): the Lit panes (General, Privacy, Passwords,
   Advanced, About) render their main view from a map of row templates by
   `data-row` id (`getRows()` in their `.html.ts`) and a layout: groups of row

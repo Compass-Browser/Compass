@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Brackets</title>
+  <desc>A silver Compass on an almost-black tile with gray-white columns of square, curly and round brackets.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <clipPath id="tile-clip"><use href="#tile"/></clipPath>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#080809" flood-opacity=".32"/>
+    </filter>
+    <linearGradient id="screen" gradientUnits="userSpaceOnUse" x1="512" y1="100" x2="512" y2="924">
+      <stop offset="0" stop-color="#131416"/>
+      <stop offset=".45" stop-color="#080809"/>
+      <stop offset="1" stop-color="#030304"/>
+    </linearGradient>
+    <linearGradient id="frame" gradientUnits="userSpaceOnUse" x1="330" y1="100" x2="650" y2="924">
+      <stop offset="0" stop-color="#9a9da3" stop-opacity=".58"/>
+      <stop offset=".5" stop-color="#737780" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#72747a" stop-opacity=".38"/>
+    </linearGradient>
+    <radialGradient id="falloff" gradientUnits="userSpaceOnUse" cx="510" cy="505" r="340">
+      <stop offset=".28" stop-color="#050506" stop-opacity=".86"/>
+      <stop offset=".61" stop-color="#050506" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#050506" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="633" y1="270" x2="365" y2="664">
+      <stop offset="0" stop-color="#f8f8fa"/>
+      <stop offset=".47" stop-color="#e4e5e9"/>
+      <stop offset="1" stop-color="#bec1c8"/>
+    </linearGradient>
+    <linearGradient id="steel" gradientUnits="userSpaceOnUse" x1="328" y1="440" x2="719" y2="720">
+      <stop offset="0" stop-color="#7c818a"/>
+      <stop offset=".54" stop-color="#a6aab3"/>
+      <stop offset="1" stop-color="#d4d7de"/>
+    </linearGradient>
+    <filter id="mark-shadow" x="180" y="175" width="664" height="674" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity=".88"/>
+    </filter>
+    <path id="square-open" d="M14 2H4v20h10"/>
+    <path id="square-close" d="M2 2h10v20H2"/>
+    <path id="brace-open" d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2"/>
+    <path id="brace-close" d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2"/>
+    <path id="paren-open" d="M12 2Q3 12 12 22"/>
+    <path id="paren-close" d="M4 2q9 10 0 20"/>
+  </defs>
+  <use href="#tile" fill="#060607" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#screen)"/>
+  <g clip-path="url(#tile-clip)">
+    <g fill="none" stroke="#e1e2e4" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(190 0)">
+        <use href="#paren-close" y="297" opacity="0.31"/>
+        <use href="#paren-close" y="334" opacity="0.37"/>
+        <use href="#paren-open" y="371" opacity="0.42"/>
+        <use href="#paren-close" y="408" opacity="0.65"/>
+        <use href="#brace-open" transform="translate(-5 440) scale(1.47)" opacity=".84"/>
+        <use href="#paren-close" y="519" opacity="0.47"/>
+        <use href="#paren-open" y="556" opacity="0.55"/>
+        <use href="#square-close" y="593" opacity="0.55"/>
+        <use href="#square-open" y="630" opacity="0.27"/>
+        <use href="#square-open" y="667" opacity="0.42"/>
+        <use href="#square-close" y="704" opacity="0.65"/>
+        <use href="#paren-close" y="741" opacity="0.47"/>
+      </g>
+      <g transform="translate(242 0)">
+        <use href="#paren-open" y="186" opacity="0.47"/>
+        <use href="#paren-open" y="223" opacity="0.37"/>
+        <use href="#square-open" transform="translate(-5 255) scale(1.47)" opacity=".84"/>
+        <use href="#square-open" y="297" opacity="0.65"/>
+        <use href="#paren-close" y="371" opacity="0.65"/>
+        <use href="#square-open" y="408" opacity="0.23"/>
+        <use href="#brace-close" y="445" opacity="0.27"/>
+        <use href="#paren-close" y="482" opacity="0.65"/>
+        <use href="#square-open" y="519" opacity="0.55"/>
+        <use href="#paren-close" y="556" opacity="0.37"/>
+        <use href="#brace-close" y="593" opacity="0.27"/>
+        <use href="#brace-open" y="630" opacity="0.31"/>
+        <use href="#paren-open" transform="translate(-5 699) scale(1.47)" opacity=".84"/>
+        <use href="#brace-close" y="741" opacity="0.65"/>
+        <use href="#brace-close" y="778" opacity="0.27"/>
+      </g>
+      <g transform="translate(294 0)">
+        <use href="#paren-open" y="223" opacity="0.65"/>
+        <use href="#square-open" y="260" opacity="0.55"/>
+        <use href="#square-open" y="297" opacity="0.23"/>
+        <use href="#paren-open" y="334" opacity="0.27"/>
+        <use href="#paren-close" y="371" opacity="0.42"/>
+        <use href="#square-close" y="482" opacity="0.65"/>
+        <use href="#square-open" y="519" opacity="0.47"/>
+        <use href="#brace-close" y="556" opacity="0.27"/>
+        <use href="#brace-close" y="593" opacity="0.42"/>
+        <use href="#brace-close" y="630" opacity="0.65"/>
+        <use href="#square-open" y="667" opacity="0.37"/>
+        <use href="#brace-open" y="704" opacity="0.23"/>
+        <use href="#square-open" y="778" opacity="0.65"/>
+      </g>
+      <g transform="translate(346 0)">
+        <use href="#square-open" y="297" opacity="0.65"/>
+        <use href="#brace-close" y="334" opacity="0.47"/>
+        <use href="#square-close" y="371" opacity="0.42"/>
+        <use href="#brace-open" y="408" opacity="0.31"/>
+        <use href="#paren-open" y="445" opacity="0.55"/>
+        <use href="#paren-close" y="482" opacity="0.27"/>
+        <use href="#brace-open" y="519" opacity="0.65"/>
+        <use href="#square-open" y="556" opacity="0.31"/>
+        <use href="#square-close" y="667" opacity="0.27"/>
+        <use href="#paren-close" y="704" opacity="0.42"/>
+        <use href="#brace-close" y="741" opacity="0.65"/>
+        <use href="#paren-open" y="778" opacity="0.55"/>
+      </g>
+      <g transform="translate(398 0)">
+        <use href="#square-open" y="186" opacity="0.42"/>
+        <use href="#paren-open" y="223" opacity="0.55"/>
+        <use href="#brace-open" y="260" opacity="0.55"/>
+        <use href="#paren-close" y="297" opacity="0.47"/>
+        <use href="#brace-close" y="445" opacity="0.47"/>
+        <use href="#square-close" y="482" opacity="0.65"/>
+        <use href="#paren-open" y="519" opacity="0.47"/>
+        <use href="#square-open" y="556" opacity="0.27"/>
+        <use href="#square-open" y="667" opacity="0.31"/>
+        <use href="#paren-open" y="704" opacity="0.37"/>
+        <use href="#paren-close" y="741" opacity="0.42"/>
+        <use href="#square-close" y="778" opacity="0.55"/>
+      </g>
+      <g transform="translate(450 0)">
+        <use href="#paren-open" y="260" opacity="0.47"/>
+        <use href="#square-close" y="297" opacity="0.42"/>
+        <use href="#square-close" y="334" opacity="0.47"/>
+        <use href="#square-open" y="371" opacity="0.42"/>
+        <use href="#brace-open" y="408" opacity="0.27"/>
+        <use href="#brace-close" y="445" opacity="0.31"/>
+        <use href="#paren-close" y="556" opacity="0.42"/>
+        <use href="#brace-open" y="593" opacity="0.65"/>
+        <use href="#paren-close" y="630" opacity="0.23"/>
+        <use href="#square-close" y="667" opacity="0.55"/>
+        <use href="#paren-close" y="704" opacity="0.27"/>
+        <use href="#square-open" y="741" opacity="0.31"/>
+      </g>
+      <g transform="translate(502 0)">
+        <use href="#square-open" y="223" opacity="0.31"/>
+        <use href="#paren-open" y="260" opacity="0.55"/>
+        <use href="#paren-open" y="297" opacity="0.37"/>
+        <use href="#square-open" y="334" opacity="0.23"/>
+        <use href="#square-open" y="445" opacity="0.65"/>
+        <use href="#paren-open" y="482" opacity="0.27"/>
+        <use href="#brace-close" y="519" opacity="0.23"/>
+        <use href="#brace-close" y="556" opacity="0.42"/>
+        <use href="#brace-close" y="593" opacity="0.27"/>
+        <use href="#paren-open" y="630" opacity="0.31"/>
+        <use href="#brace-open" y="667" opacity="0.37"/>
+        <use href="#square-close" y="704" opacity="0.47"/>
+        <use href="#square-open" y="778" opacity="0.65"/>
+      </g>
+      <g transform="translate(554 0)">
+        <use href="#square-open" y="297" opacity="0.27"/>
+        <use href="#brace-open" y="334" opacity="0.65"/>
+        <use href="#square-open" y="371" opacity="0.37"/>
+        <use href="#paren-close" y="408" opacity="0.55"/>
+        <use href="#square-open" y="445" opacity="0.37"/>
+        <use href="#brace-close" y="482" opacity="0.31"/>
+        <use href="#square-close" y="593" opacity="0.27"/>
+        <use href="#paren-close" y="630" opacity="0.65"/>
+        <use href="#square-open" y="667" opacity="0.23"/>
+        <use href="#square-open" y="704" opacity="0.37"/>
+        <use href="#square-open" y="741" opacity="0.47"/>
+        <use href="#paren-close" y="778" opacity="0.42"/>
+      </g>
+      <g transform="translate(606 0)">
+        <use href="#brace-open" y="186" opacity="0.31"/>
+        <use href="#brace-open" y="223" opacity="0.42"/>
+        <use href="#brace-close" y="260" opacity="0.31"/>
+        <use href="#square-open" y="297" opacity="0.31"/>
+        <use href="#square-close" y="408" opacity="0.65"/>
+        <use href="#brace-open" y="445" opacity="0.27"/>
+        <use href="#brace-close" y="519" opacity="0.55"/>
+        <use href="#brace-open" y="556" opacity="0.23"/>
+        <use href="#paren-open" y="593" opacity="0.55"/>
+        <use href="#brace-close" y="630" opacity="0.23"/>
+        <use href="#brace-open" y="667" opacity="0.31"/>
+        <use href="#square-close" y="704" opacity="0.23"/>
+        <use href="#brace-close" y="741" opacity="0.65"/>
+      </g>
+      <g transform="translate(658 0)">
+        <use href="#paren-close" y="260" opacity="0.23"/>
+        <use href="#square-open" y="297" opacity="0.23"/>
+        <use href="#brace-close" y="334" opacity="0.47"/>
+        <use href="#square-close" y="371" opacity="0.47"/>
+        <use href="#square-open" y="408" opacity="0.27"/>
+        <use href="#paren-open" y="445" opacity="0.65"/>
+        <use href="#square-close" y="482" opacity="0.42"/>
+        <use href="#square-close" y="593" opacity="0.37"/>
+        <use href="#square-open" y="630" opacity="0.65"/>
+        <use href="#paren-open" y="667" opacity="0.31"/>
+        <use href="#paren-close" y="704" opacity="0.65"/>
+        <use href="#square-close" y="741" opacity="0.27"/>
+        <use href="#square-open" y="778" opacity="0.42"/>
+      </g>
+      <g transform="translate(710 0)">
+        <use href="#brace-close" y="223" opacity="0.27"/>
+        <use href="#square-open" y="260" opacity="0.31"/>
+        <use href="#square-open" y="297" opacity="0.42"/>
+        <use href="#brace-open" y="334" opacity="0.37"/>
+        <use href="#brace-close" y="408" opacity="0.42"/>
+        <use href="#brace-close" y="445" opacity="0.23"/>
+        <use href="#square-close" y="482" opacity="0.37"/>
+        <use href="#brace-close" y="519" opacity="0.55"/>
+        <use href="#paren-close" y="556" opacity="0.23"/>
+        <use href="#square-open" y="630" opacity="0.37"/>
+        <use href="#paren-close" y="667" opacity="0.42"/>
+        <use href="#square-open" y="704" opacity="0.37"/>
+        <use href="#square-close" y="741" opacity="0.55"/>
+        <use href="#brace-open" y="778" opacity="0.55"/>
+      </g>
+      <g transform="translate(762 0)">
+        <use href="#square-close" y="186" opacity="0.42"/>
+        <use href="#square-open" y="223" opacity="0.42"/>
+        <use href="#square-close" transform="translate(-5 255) scale(1.47)" opacity=".84"/>
+        <use href="#paren-open" y="297" opacity="0.23"/>
+        <use href="#paren-open" y="334" opacity="0.42"/>
+        <use href="#paren-close" y="371" opacity="0.47"/>
+        <use href="#brace-close" y="445" opacity="0.27"/>
+        <use href="#brace-open" y="482" opacity="0.42"/>
+        <use href="#square-open" y="519" opacity="0.65"/>
+        <use href="#square-open" y="556" opacity="0.31"/>
+        <use href="#brace-close" y="593" opacity="0.37"/>
+        <use href="#square-close" y="630" opacity="0.55"/>
+        <use href="#paren-close" transform="translate(-5 699) scale(1.47)" opacity=".84"/>
+        <use href="#brace-open" y="741" opacity="0.37"/>
+        <use href="#paren-open" y="778" opacity="0.37"/>
+      </g>
+      <g transform="translate(814 0)">
+        <use href="#square-open" y="260" opacity="0.65"/>
+        <use href="#square-open" y="297" opacity="0.23"/>
+        <use href="#square-close" y="334" opacity="0.42"/>
+        <use href="#brace-close" y="408" opacity="0.42"/>
+        <use href="#brace-close" transform="translate(-5 440) scale(1.47)" opacity=".84"/>
+        <use href="#paren-close" y="482" opacity="0.23"/>
+        <use href="#brace-open" y="519" opacity="0.37"/>
+        <use href="#paren-close" y="556" opacity="0.42"/>
+        <use href="#paren-close" y="630" opacity="0.42"/>
+        <use href="#paren-open" y="667" opacity="0.55"/>
+        <use href="#square-open" y="704" opacity="0.47"/>
+        <use href="#brace-close" y="741" opacity="0.65"/>
+      </g>
+    </g>
+    <use href="#tile" fill="url(#falloff)"/>
+  </g>
+  <rect x="102.5" y="102.5" width="819" height="819" rx="182.5" fill="none" stroke="url(#frame)" stroke-width="5"/>
+  <g transform="translate(61 60) scale(.88)" filter="url(#mark-shadow)">
+    <use href="#lower" fill="url(#steel)" stroke="#dadddf" stroke-opacity=".35" stroke-width="3"/>
+    <use href="#upper" fill="url(#silver)" stroke="#ffffff" stroke-opacity=".38" stroke-width="3"/>
+  </g>
+</svg>

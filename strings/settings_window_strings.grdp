@@ -1466,6 +1466,45 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_SYSTEM" desc="Settings window: the toolbar section with About, downloads, languages, performance, accessibility and developer settings.">
     System
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON" desc="Name of the settings page for choosing the macOS application icon.">
+    App icon
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_BLURB" desc="Explains where the selected macOS application icon appears.">
+    Choose the Compass icon for all profiles. The Dock updates immediately. Applications may take a moment to refresh.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_DEFAULT" meaning="Default app icon" desc="The original Compass application icon.">
+    Default
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_ERROR" desc="Shown when macOS cannot set a custom application icon.">
+    Could not change the app icon. Check that you can modify Compass in Applications, then try again.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_AQUARIUM" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Aquarium
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_BRACKETS" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Brackets
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_CANDY" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Candy
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_COLORFUL" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Colorful
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_FLUTED_GLASS" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Fluted Glass
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_NEON" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Neon
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_PIXEL_CAT" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Pixel Cat
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_SCHOOLBOOK" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
+    Schoolbook
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_LOAD_ERROR" desc="Shown when the list of application icons cannot be loaded.">
+    Could not load the app icons.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SIDEBAR" desc="Settings window: page about the sidebar (where the tabs are).">
     Sidebar
   </message>

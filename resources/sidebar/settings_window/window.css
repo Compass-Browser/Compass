@@ -456,6 +456,16 @@ compass-settings-icon {
   margin-top: 16px;
 }
 
+/* Design › App icon (macOS): the icons, larger than a row's tile. */
+compass-app-icon-pane img.app-icon {
+  height: 48px;
+  width: 48px;
+}
+
+compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
+  inset-inline-start: 68px;
+}
+
 /* Profiles: each profile's name is edited in its row. */
 .profile-row input.profile-name {
   font-size: 14px;

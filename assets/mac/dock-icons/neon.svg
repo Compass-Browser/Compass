@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Neon</title>
+  <desc>Pink and violet neon tubes glowing on a midnight tile.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <clipPath id="tile-clip"><use href="#tile"/></clipPath>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#08051d" flood-opacity=".28"/>
+    </filter>
+    <linearGradient id="tile-color" gradientUnits="userSpaceOnUse" x1="395" y1="180" x2="640" y2="918">
+      <stop offset="0" stop-color="#10123d"/>
+      <stop offset="0.55" stop-color="#1b1048"/>
+      <stop offset="1" stop-color="#360d46"/>
+    </linearGradient>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="490" cy="685" r="389">
+      <stop offset="0" stop-color="#812282" stop-opacity="0.9"/>
+      <stop offset="0.46" stop-color="#612378" stop-opacity="0.61"/>
+      <stop offset="1" stop-color="#602080" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spill" gradientUnits="userSpaceOnUse" cx="357" cy="854" r="390">
+      <stop offset="0" stop-color="#aa2a83" stop-opacity="0.52"/>
+      <stop offset="0.55" stop-color="#a72f9d" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#a72f9d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile-rim" gradientUnits="userSpaceOnUse" x1="390" y1="105" x2="663" y2="936">
+      <stop offset="0" stop-color="#a196fd" stop-opacity="0.47"/>
+      <stop offset="0.43" stop-color="#9b69f4" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ff7acd" stop-opacity="0.39"/>
+    </linearGradient>
+    <linearGradient id="upper-tube" gradientUnits="userSpaceOnUse" x1="673" y1="320" x2="335" y2="655">
+      <stop offset="0" stop-color="#ffe4ec"/>
+      <stop offset="0.39" stop-color="#ffd3e8"/>
+      <stop offset="0.72" stop-color="#ffafdd"/>
+      <stop offset="1" stop-color="#ffe0f4"/>
+    </linearGradient>
+    <linearGradient id="lower-tube" gradientUnits="userSpaceOnUse" x1="273" y1="455" x2="718" y2="697">
+      <stop offset="0" stop-color="#e2cbff"/>
+      <stop offset="0.38" stop-color="#f5c0ff"/>
+      <stop offset="0.72" stop-color="#f7baff"/>
+      <stop offset="1" stop-color="#ffd4f7"/>
+    </linearGradient>
+    <linearGradient id="upper-face" gradientUnits="userSpaceOnUse" x1="601" y1="315" x2="342" y2="651">
+      <stop offset="0" stop-color="#3b1a52"/>
+      <stop offset="1" stop-color="#351340"/>
+    </linearGradient>
+    <linearGradient id="lower-face" gradientUnits="userSpaceOnUse" x1="292" y1="443" x2="727" y2="697">
+      <stop offset="0" stop-color="#2a225b"/>
+      <stop offset="1" stop-color="#401048"/>
+    </linearGradient>
+    <filter id="bloom" x="160" y="180" width="704" height="660" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="21"/>
+        </filter>
+        <filter id="glow" x="180" y="200" width="664" height="620" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+  </defs>
+  <use href="#tile" fill="url(#tile-color)" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#halo)"/>
+  <use href="#tile" fill="url(#spill)"/>
+  <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#tile-rim)" stroke-width="4"/>
+  <g transform="translate(-62 -62) scale(1.12)">
+    <g fill="none" stroke-width="34" opacity=".96" filter="url(#bloom)">
+      <use href="#lower" stroke="#a64aff"/>
+      <use href="#upper" stroke="#ff3d99"/>
+    </g>
+    <use href="#lower" fill="url(#lower-face)"/>
+    <use href="#upper" fill="url(#upper-face)"/>
+    <g fill="none" stroke-linejoin="round">
+      <use href="#lower" stroke="#ca48ff" stroke-width="18" filter="url(#glow)"/>
+      <use href="#lower" stroke="url(#lower-tube)" stroke-width="13"/>
+      <use href="#upper" fill="url(#upper-face)" stroke="none"/>
+      <use href="#upper" stroke="#ff319a" stroke-width="20" filter="url(#glow)"/>
+      <use href="#upper" stroke="url(#upper-tube)" stroke-width="14"/>
+    </g>
+  </g>
+</svg>

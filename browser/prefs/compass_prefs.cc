@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/values.h"
+#include "build/build_config.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
@@ -77,6 +78,9 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
 }
 
 void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
+#if BUILDFLAG(IS_MAC)
+  registry->RegisterStringPref(prefs::kAppIcon, std::string());
+#endif
   // Sync's switches, for every profile of this device
   // (compass::sync::prefs::kDisabledTypes, components/sync/pref_names.h;
   // docs/design/sync.md, "Per profile or device-wide"). By name here: this
