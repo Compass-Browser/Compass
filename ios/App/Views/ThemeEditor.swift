@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassModel
+import CompassUI
 import SwiftUI
 
 /// A space's theme, edited as on the desktop (docs/design/spaces.md, "Theme

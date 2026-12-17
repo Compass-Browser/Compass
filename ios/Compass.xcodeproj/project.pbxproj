@@ -87,6 +87,7 @@
 		55CCFCFB356C9AEA4E95409B /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E455C53F4AADF06D3632F37 /* QRScannerView.swift */; };
 		56693BE136F75240E2345545 /* CompassOnDevice in Frameworks */ = {isa = PBXBuildFile; productRef = F5AE783A042F8FB5AF37BEEE /* CompassOnDevice */; };
 		57E092971E889A00ECDBDDFF /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B660A02532A9FB9A9CD50958 /* SafariWebExtensionHandler.swift */; };
+		58D04B5006B069B9D26CD7BC /* CompassUI in Frameworks */ = {isa = PBXBuildFile; productRef = BFA7A6742394E9FD2D30F35B /* CompassUI */; };
 		5AC1A706D95C031010B18D6F /* ExtensionTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C7C2CE759024ABE5EFDE30 /* ExtensionTabs.swift */; };
 		5C1A2684F17613EDAE0D2C03 /* ClaudeTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422BACAC56A4986C56AD585E /* ClaudeTools.swift */; };
 		5C6419DC7D700689132E42F4 /* TabPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F222E653F398E0E5BA8C9748 /* TabPicker.swift */; };
@@ -424,6 +425,7 @@
 		C93F45F6CF3D5B476056A454 /* Widgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		C98F12601AB2AF4C69845C13 /* CompassApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompassApp.swift; sourceTree = "<group>"; };
 		CEF087B09F1E59FE957A0DB0 /* StartScreenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenTests.swift; sourceTree = "<group>"; };
+		CF48B2A3CCE98EB5BC6EB911 /* compass_ui */ = {isa = PBXFileReference; lastKnownFileType = folder; name = compass_ui; path = ../third_party/compass_ui; sourceTree = SOURCE_ROOT; };
 		CF8F914BD392DD404C347B1D /* PageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageMenu.swift; sourceTree = "<group>"; };
 		CFBDBBEE8F8A1C01341937F3 /* ReaderModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderModeTests.swift; sourceTree = "<group>"; };
 		D0C1FC09E0D4CAFE243D278C /* ContentBlocking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentBlocking.swift; sourceTree = "<group>"; };
@@ -511,6 +513,7 @@
 				EA113997A31A4342A59BCA42 /* CompassEasels in Frameworks */,
 				22CD3DAD46948F787CE98EBC /* CompassRooms in Frameworks */,
 				63ABC9D8E9C68D2A5FC32B41 /* CompassTranslate in Frameworks */,
+				58D04B5006B069B9D26CD7BC /* CompassUI in Frameworks */,
 				D624BDF8E37998B8DD185D46 /* BergamotKit.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1034,6 +1037,7 @@
 		F402BF037897FEB15FFE5C17 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
+				CF48B2A3CCE98EB5BC6EB911 /* compass_ui */,
 				79AFBB3C9E75698CE02F2A10 /* CompassKit */,
 			);
 			name = Packages;
@@ -1126,6 +1130,7 @@
 				CF238BA3C44C00A2F24A8CED /* CompassEasels */,
 				258EBBC162B5B522E0E5917D /* CompassRooms */,
 				649CC13F13F3B0A4E8E5A0BF /* CompassTranslate */,
+				BFA7A6742394E9FD2D30F35B /* CompassUI */,
 			);
 			productName = Compass;
 			productReference = 1BF57BA01F2477CA55BC7407 /* Compass.app */;
@@ -1264,6 +1269,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				463409F40D717EC911A3CFBD /* XCLocalSwiftPackageReference "CompassKit" */,
+				26C02F890316F5BE11C7E075 /* XCLocalSwiftPackageReference "../third_party/compass_ui" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = FB16DD71CBDF85F8C3F2A524 /* Products */;
@@ -2050,6 +2056,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		26C02F890316F5BE11C7E075 /* XCLocalSwiftPackageReference "../third_party/compass_ui" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../third_party/compass_ui;
+		};
 		463409F40D717EC911A3CFBD /* XCLocalSwiftPackageReference "CompassKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = CompassKit;
@@ -2108,6 +2118,10 @@
 		97027B5518478021CC8B3BF5 /* CompassShared */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CompassShared;
+		};
+		BFA7A6742394E9FD2D30F35B /* CompassUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CompassUI;
 		};
 		BFFC17CFD30EF7F150C14E69 /* CompassShared */ = {
 			isa = XCSwiftPackageProductDependency;

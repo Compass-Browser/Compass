@@ -474,7 +474,7 @@ On the iPhone the sidebar is a system sheet over the browser (`.sheet` with `pre
 - Spaces sit side by side and are paged by swipe. From top to bottom: a favorites grid, the pinned tree (nested folders that collapse), Today (in the desktop's order: new tabs at the bottom; until 2026-12-16 the phone showed it upside down). The archive opens from the space menu.
 - The long-press menu has pin, unpin, archive, move to a space, split with (another tab), add to split (a tab into a split beside it, or on a split a tab beside it into the split, up to four panes), favorite, rename and delete, and for a pinned tab or favorite its pinned URL ("Use This Page as Pinned URL", "Back to Pinned URL"; closing goes back to it, see sidebar.md).
 
-**Styled as the desktop's.** The look follows the desktop sidebar (`resources/sidebar/app.css`). The tokens are `SidebarStyle` in `Theme.swift`.
+**Styled as the desktop's.** The look follows the desktop sidebar (`resources/sidebar/app.css`). The tokens are `SidebarStyle` in `Theme.swift`. The command bar's and the page menu's cards and rows (`CardGroup`, `CardSection`, `CardRow`, `RowPressStyle`) come from Compass UI's SwiftUI kit (`third_party/compass_ui`, the `CompassUI` package in project.yml); `Theme.swift` adds a `CardRow` that takes one of the app's icons as its trailing hint.
 
 - **Background.** The space's tint (`SpaceTint`) is the sheet's `presentationBackground`, like the desktop's SidebarTint.
 - **Favorites.** Tiles are 52 pt, four to a row, and a shorter last row's tiles grow to fill it. The shown favorite gets the light pill.
