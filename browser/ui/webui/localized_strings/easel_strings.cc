@@ -75,6 +75,8 @@ void AddEaselLocalizedStrings(content::WebUIDataSource *source) {
       {"easelTitleLabel", IDS_COMPASS_EASEL_TITLE_LABEL},
       {"easelToolArrow", IDS_COMPASS_EASEL_TOOL_ARROW},
       {"easelToolCircle", IDS_COMPASS_EASEL_TOOL_CIRCLE},
+      {"easelTakePhoto", IDS_COMPASS_EASEL_TAKE_PHOTO},
+      {"easelToolEraser", IDS_COMPASS_EASEL_TOOL_ERASER},
       {"easelToolImage", IDS_COMPASS_EASEL_TOOL_IMAGE},
       {"easelToolPen", IDS_COMPASS_EASEL_TOOL_PEN},
       {"easelToolRectangle", IDS_COMPASS_EASEL_TOOL_RECTANGLE},

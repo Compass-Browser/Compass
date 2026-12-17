@@ -70,9 +70,18 @@ WebUI page; on iOS a native view in place of the web view). The same page is
 the editor on the desktop and on Android.
 
 - Tools: select (move, resize, multi-select with a drag or Shift), text,
-  rectangle, circle, arrow, pen (freehand), image (file picker), and paste:
+  rectangle, circle, arrow, pen (freehand), eraser, image (file picker),
+  Take Photo on phones and tablets (`userAgentData.mobile`: a file input with
+  `capture="environment"`, issue #44), and paste:
   an image pastes an image, a URL pastes a link card, other text a text
   object. Dropping files, images or links from a page works the same way.
+- The eraser (issue #44) deletes the shapes it's dragged over (strokes,
+  arrows, rectangles and ellipses: their line, by `shapeNear()`, within
+  10 screen points); not text, images, links or captures. They fade as it
+  passes and go when it lifts, one undo step.
+- The page is `viewport-fit=cover`: on Android the bottom safe area takes in
+  the floating bar (android.md, "The bar"), so the toolbar sits above it
+  instead of under it (issue #44).
 - Arrange: bring to front / send to back, duplicate, delete, undo and redo
   (the page's own history, not synced).
 - Rotate (images, issue #20, and captures, issue #31): any angle. Every

@@ -172,3 +172,64 @@ export function boxAround(
     points: points.map((v, i) => i % 2 === 0 ? v - left : v - top),
   };
 }
+
+// How far |p| is from the segment |a|-|b|.
+export function distanceToSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length2 = dx * dx + dy * dy;
+  const t = length2 === 0 ?
+      0 :
+      Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2));
+  return distance(p, {x: a.x + t * dx, y: a.y + t * dy});
+}
+
+// The eraser (issue #44): whether |p| (a board point) is within |reach| of a
+// shape's line: a stroke's or an arrow's path, a rectangle's or an ellipse's
+// outline (|kind| 1 rectangle, 2 circle, 3 arrow, 4 freehand, as ShapeKind),
+// in a box at |rect| turned by |rotation| degrees around its center, with
+// |points| relative to the box.
+export function shapeNear(
+    kind: number, rect: Rect, rotation: number, points: number[],
+    strokeWidth: number, p: Point, reach: number): boolean {
+  const center = centerOf(rect);
+  const turned = rotatePoint({x: p.x - center.x, y: p.y - center.y}, -rotation);
+  const local = {x: turned.x + rect.width / 2, y: turned.y + rect.height / 2};
+  const near = reach + strokeWidth / 2;
+  switch (kind) {
+    case 1: {
+      const corners = [
+        {x: 0, y: 0},
+        {x: rect.width, y: 0},
+        {x: rect.width, y: rect.height},
+        {x: 0, y: rect.height},
+      ];
+      return corners.some(
+          (a, i) => distanceToSegment(local, a, corners[(i + 1) % 4]!) <= near);
+    }
+    case 2: {
+      const rx = Math.max(rect.width / 2, 0.5);
+      const ry = Math.max(rect.height / 2, 0.5);
+      const dx = (local.x - rect.width / 2) / rx;
+      const dy = (local.y - rect.height / 2) / ry;
+      // How far from the outline, roughly, along the ellipse's radius.
+      return Math.abs(Math.hypot(dx, dy) - 1) * Math.min(rx, ry) <= near;
+    }
+    case 3:
+    case 4: {
+      if (points.length === 2) {
+        return distance(local, {x: points[0]!, y: points[1]!}) <= near;
+      }
+      for (let i = 0; i + 3 < points.length; i += 2) {
+        const a = {x: points[i]!, y: points[i + 1]!};
+        const b = {x: points[i + 2]!, y: points[i + 3]!};
+        if (distanceToSegment(local, a, b) <= near) {
+          return true;
+        }
+      }
+      return false;
+    }
+    default:
+      return false;
+  }
+}

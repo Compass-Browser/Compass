@@ -191,6 +191,12 @@
   <message name="IDS_COMPASS_EASEL_TOOL_CIRCLE" desc="Name of the board tool that draws circles and ellipses.">
     Circle
   </message>
+  <message name="IDS_COMPASS_EASEL_TOOL_ERASER" desc="Name of the board tool that erases drawn lines and shapes it is dragged over.">
+    Eraser
+  </message>
+  <message name="IDS_COMPASS_EASEL_TAKE_PHOTO" desc="Toolbar button on phones and tablets that opens the camera to add a photo to a board.">
+    Take Photo
+  </message>
   <message name="IDS_COMPASS_EASEL_TOOL_IMAGE" desc="Name of the toolbar button that picks image files to add to a board.">
     Image
   </message>

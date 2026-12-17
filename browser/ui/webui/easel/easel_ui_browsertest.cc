@@ -87,6 +87,15 @@ IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ShowsABoard) {
             WaitFor("document.querySelector('[data-uuid=\"" + saved->uuid() +
                     "\"]')?.textContent"));
   EXPECT_EQ("Trip ideas", WaitFor("document.title"));
+  // The header is over the board, not under it (issue #44): a click on the
+  // title reaches it.
+  EXPECT_EQ(true, content::EvalJs(contents(), R"(
+    (() => {
+      const title = document.querySelector('.title');
+      const r = title.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2,
+                                       r.top + r.height / 2) === title;
+    })())"));
 
   // An edit from elsewhere (another window, sync) shows at once.
   object = *saved;
@@ -312,6 +321,91 @@ IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, CapturesTurnAndCopy) {
     return png;
   }));
   ui::Clipboard::DestroyClipboardForCurrentThread();
+}
+
+// The eraser (issue #44) deletes the drawings it's dragged over, in one
+// step that undo brings back; text it crosses and lines it misses stay.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, EraserErasesDrawings) {
+  ASSERT_TRUE(store());
+  base::expected<sync_pb::CompassEasel, std::string> easel =
+      store()->CreateEasel("Sketch");
+  ASSERT_TRUE(easel.has_value()) << easel.error();
+  // A horizontal stroke at |y|, 200 points long.
+  auto stroke = [&](double y) {
+    sync_pb::CompassEaselObject object;
+    object.set_easel_uuid(easel->uuid());
+    object.set_x(40);
+    object.set_y(y);
+    object.set_width(200);
+    object.set_height(20);
+    object.mutable_shape()->set_kind(4);
+    for (double v : {0.0, 10.0, 100.0, 10.0, 200.0, 10.0}) {
+      object.mutable_shape()->add_points(v);
+    }
+    base::expected<sync_pb::CompassEaselObject, std::string> saved =
+        store()->SaveObject(object);
+    EXPECT_TRUE(saved.has_value()) << saved.error();
+    return saved.has_value() ? saved->uuid() : std::string();
+  };
+  const std::string erased = stroke(60);
+  const std::string missed = stroke(400);
+  sync_pb::CompassEaselObject text;
+  text.set_easel_uuid(easel->uuid());
+  text.set_x(40);
+  text.set_y(120);
+  text.set_width(240);
+  text.set_height(40);
+  text.mutable_text()->set_text("Stays");
+  base::expected<sync_pb::CompassEaselObject, std::string> saved_text =
+      store()->SaveObject(text);
+  ASSERT_TRUE(saved_text.has_value()) << saved_text.error();
+  const std::string text_uuid = saved_text->uuid();
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("chrome://easel/" + easel->uuid())));
+  ASSERT_EQ(true, WaitFor("!!document.querySelector('[data-uuid=\"" + text_uuid +
+                          "\"]') && /scale/.test(document.querySelector("
+                          "'.world').style.transform)"));
+
+  // The eraser, then a drag down through the first stroke and the text.
+  constexpr char kErase[] = R"(
+    (() => {
+      const eraser = [...document.querySelectorAll('.toolbar button')].find(
+          b => b.title === 'Eraser (E)');
+      if (!eraser) {
+        return 'no eraser';
+      }
+      eraser.click();
+      const line = document.querySelector('[data-uuid="' + $1 + '"]');
+      const text = document.querySelector('[data-uuid="' + $2 + '"]');
+      const l = line.getBoundingClientRect();
+      const t = text.getBoundingClientRect();
+      const x = l.left + l.width / 2;
+      const viewport = document.querySelector('.world').parentElement;
+      const event = (type, y) => viewport.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true, cancelable: true, pointerId: 1,
+            pointerType: 'mouse', isPrimary: true, button: 0,
+            buttons: type === 'pointerup' ? 0 : 1,
+            clientX: x, clientY: y}));
+      event('pointerdown', l.top - 30);
+      event('pointermove', t.top + t.height / 2);
+      event('pointermove', t.bottom + 10);
+      event('pointerup', t.bottom + 10);
+      return 'ok';
+    })())";
+  ASSERT_EQ("ok", content::EvalJs(contents(),
+                                  content::JsReplace(kErase, erased, text_uuid)));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !store()->FindObject(erased); }));
+  EXPECT_TRUE(store()->FindObject(missed));
+  EXPECT_TRUE(store()->FindObject(text_uuid));
+
+  // Undo brings it back.
+  ASSERT_TRUE(content::ExecJs(contents(), R"(
+    document.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'z', ctrlKey: true, metaKey: true, bubbles: true,
+      cancelable: true}));)"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !!store()->FindObject(erased); }));
 }
 
 // chrome://easel/ lists the boards.

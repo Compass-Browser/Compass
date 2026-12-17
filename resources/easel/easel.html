@@ -2,9 +2,11 @@
 <html dir="$i18n{textdirection}" lang="$i18n{language}">
   <head>
     <meta charset="utf-8">
-    <!-- Pinch zooms the board, not the page. -->
+    <!-- Pinch zooms the board, not the page. viewport-fit=cover: on
+         Android the bottom safe area takes in the browser's floating bar,
+         so the toolbar sits above it, not under it (issue #44). -->
     <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>$i18n{easelName}</title>
     <link rel="icon" href="/easel_icon.svg">
     <style>
@@ -119,7 +121,8 @@
       .viewport[data-tool='rectangle'],
       .viewport[data-tool='circle'],
       .viewport[data-tool='arrow'],
-      .viewport[data-tool='pen'] {
+      .viewport[data-tool='pen'],
+      .viewport[data-tool='eraser'] {
         cursor: crosshair;
       }
 
@@ -133,6 +136,11 @@
         position: absolute;
         top: 0;
         transform-origin: 0 0;
+      }
+
+      /* Gone over by the eraser: deleted when it lifts. */
+      .obj.erasing {
+        opacity: 0.25;
       }
 
       .obj {
@@ -416,6 +424,8 @@
         position: absolute;
         right: 8px;
         top: 8px;
+        /* Over the board, which comes after it (issue #44: it was hidden). */
+        z-index: 1;
       }
 
       .topbar > * {
@@ -596,7 +606,7 @@
       .toast {
         background: var(--panel);
         border-radius: 10px;
-        bottom: 72px;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
         box-shadow: var(--shadow);
         left: 50%;
         max-width: calc(100% - 32px);

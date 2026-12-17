@@ -13,14 +13,14 @@ import {button, el, readStorage, toast, writeStorage} from './dom.js';
 import {EaselState, ObjectKind} from './easel.mojom-webui.js';
 import type {EaselObject, LinkContent} from './easel.mojom-webui.js';
 import type {Point, Rect} from './geometry.js';
-import {boundsOf, boxAround, centerOf, distance, intersects, rectFromPoints, rectOf, rotatePoint, scalePoints, unionRects} from './geometry.js';
+import {boundsOf, boxAround, centerOf, distance, intersects, rectFromPoints, rectOf, rotatePoint, scalePoints, shapeNear, unionRects} from './geometry.js';
 import type {Change} from './history.js';
 import {History} from './history.js';
 import {i18n, i18nF} from './i18n.js';
 import {icon} from './icons.js';
 import {assetUrl, asWebUrl, blankObject, byZ, canRotate, cloneObject, colorOf, COLORS, DEFAULT_STROKE_WIDTH, FONTS, hasColor, MAX_OBJECTS, MAX_TEXT_CHARS, maxZ, minZ, newUuid, normalizeRotation, PALETTES, paletteOf, pictureOf, ShapeKind, TEXT_STYLES, urlOf} from './model.js';
 
-type Tool = 'select'|'text'|'rectangle'|'circle'|'arrow'|'pen';
+type Tool = 'select'|'text'|'rectangle'|'circle'|'arrow'|'pen'|'eraser';
 
 const TOOLS: Array<{tool: Tool, name: string, key: string}> = [
   {tool: 'select', name: i18n('easelToolSelect'), key: 'v'},
@@ -29,6 +29,7 @@ const TOOLS: Array<{tool: Tool, name: string, key: string}> = [
   {tool: 'circle', name: i18n('easelToolCircle'), key: 'o'},
   {tool: 'arrow', name: i18n('easelToolArrow'), key: 'a'},
   {tool: 'pen', name: i18n('easelToolPen'), key: 'p'},
+  {tool: 'eraser', name: i18n('easelToolEraser'), key: 'e'},
 ];
 
 // A button's label with its shortcut: "Pen (P)".
@@ -52,6 +53,14 @@ const CLICK_SLOP = 4;
 // Shift it goes in steps of ROTATE_STEP.
 const ROTATE_SNAP = 4;
 const ROTATE_STEP = 15;
+
+// How far from the finger or pointer the eraser reaches, in screen points.
+const ERASER_REACH = 10;
+
+// A phone or tablet (Android): the toolbar has Take Photo, which opens the
+// camera (issue #44).
+const MOBILE = (navigator as Navigator & {userAgentData?: {mobile: boolean}})
+                   .userAgentData?.mobile ?? false;
 
 // The longest side of an added image, in board points.
 const IMAGE_SIZE = 480;
@@ -102,6 +111,12 @@ type Gesture = {
 }|{
   type: 'pen',
   points: number[],
+}|{
+  // The eraser (issue #44): drawings it went over, faded until it lifts,
+  // then deleted in one step.
+  type: 'erase',
+  last: Point,
+  erased: Map<string, EaselObject>,
 };
 
 interface Pinch {
@@ -163,6 +178,7 @@ export class Editor {
   private fontSelect_: HTMLSelectElement|null = null;
   private fillButton_: HTMLButtonElement|null = null;
   private fileInput_: HTMLInputElement|null = null;
+  private cameraInput_: HTMLInputElement|null = null;
   private menu_: HTMLElement|null = null;
 
   constructor(root: HTMLElement, uuid: string) {
@@ -337,9 +353,25 @@ export class Editor {
       this.fileInput_!.value = '';
     });
 
-    this.root_.replaceChildren(
-        el('div', {className: 'editor'},
-           [header, viewport, toolbar, this.menu_, this.fileInput_]));
+    // Take Photo: the camera, straight onto the board.
+    this.cameraInput_ = el('input', {
+      className: 'file-input',
+      attrs: {'type': 'file', 'accept': 'image/*', 'capture': 'environment'},
+    });
+    this.cameraInput_.addEventListener('change', () => {
+      const files = [...(this.cameraInput_?.files || [])];
+      void this.addFiles_(files, this.view_!.center());
+      this.cameraInput_!.value = '';
+    });
+
+    this.root_.replaceChildren(el('div', {className: 'editor'}, [
+      header,
+      viewport,
+      toolbar,
+      this.menu_,
+      this.fileInput_,
+      this.cameraInput_,
+    ]));
 
     this.restoreView_();
     this.listen_(viewport);
@@ -422,6 +454,10 @@ export class Editor {
     }
     tools.appendChild(button(withKey(i18n('easelToolImage'), 'I'), 'icon-button',
                              () => this.fileInput_?.click(), icon('image')));
+    if (MOBILE) {
+      tools.appendChild(button(i18n('easelTakePhoto'), 'icon-button',
+                               () => this.cameraInput_?.click(), icon('camera')));
+    }
 
     const colors = el('div', {className: 'group colors'});
     for (const color of COLORS) {
@@ -751,6 +787,12 @@ export class Editor {
         this.gesture_ = {type: 'pen', points: [point.x, point.y]};
         this.drawPenDraft_();
         break;
+      case 'eraser': {
+        const gesture: Gesture = {type: 'erase', last: point, erased: new Map()};
+        this.gesture_ = gesture;
+        this.eraseAlong_(gesture, point);
+        break;
+      }
     }
   }
 
@@ -941,6 +983,13 @@ export class Editor {
           color: this.color_,
         });
         break;
+      case 'erase': {
+        const events = e.getCoalescedEvents();
+        for (const sample of events.length ? events : [e]) {
+          this.eraseAlong_(gesture, view.toBoard(sample.clientX, sample.clientY));
+        }
+        break;
+      }
       case 'pen': {
         // Every sample the pointer had since the last frame, for a smooth
         // line.
@@ -1115,6 +1164,10 @@ export class Editor {
         view.drawDraft(null);
         this.addStroke_(gesture.points);
         break;
+      case 'erase':
+        this.commit_([...gesture.erased.values()].map(
+            before => ({before, after: null})));
+        break;
     }
   }
 
@@ -1151,8 +1204,49 @@ export class Editor {
         }
       }
     }
+    if (gesture.type === 'erase') {
+      for (const uuid of gesture.erased.keys()) {
+        view.element(uuid)?.classList.remove('erasing');
+      }
+    }
     view.drawDraft(null);
     this.updateSelection_();
+  }
+
+  // The eraser went from |gesture.last| to |to|: the drawings (shapes and
+  // strokes; not text, images or cards) it touched fade, to go when it
+  // lifts. Steps along the way, so a quick swipe doesn't skip a line.
+  private eraseAlong_(gesture: Extract<Gesture, {type: 'erase'}>, to: Point) {
+    const view = this.view_!;
+    const reach = ERASER_REACH / view.zoom;
+    const from = gesture.last;
+    const steps = Math.max(1, Math.ceil(distance(from, to) / reach));
+    for (let i = 0; i <= steps; i++) {
+      const p = {
+        x: from.x + (to.x - from.x) * i / steps,
+        y: from.y + (to.y - from.y) * i / steps,
+      };
+      for (const object of this.objects_.values()) {
+        if (object.kind !== ObjectKind.kShape || !object.shape ||
+            gesture.erased.has(object.uuid)) {
+          continue;
+        }
+        // Not near its box, however it's turned: no need to look closer.
+        const rect = rectOf(object);
+        if (distance(p, centerOf(rect)) >
+            Math.hypot(rect.width, rect.height) / 2 + reach * 2) {
+          continue;
+        }
+        const width = object.shape.strokeWidth > 0 ? object.shape.strokeWidth :
+                                                     DEFAULT_STROKE_WIDTH;
+        if (shapeNear(object.shape.kind, rect, object.rotation,
+                      object.shape.points, width, p, reach)) {
+          gesture.erased.set(object.uuid, cloneObject(object));
+          view.element(object.uuid)?.classList.add('erasing');
+        }
+      }
+    }
+    gesture.last = to;
   }
 
   private cancelGesture_() {
