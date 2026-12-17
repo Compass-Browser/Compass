@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Candy</title>
+  <desc>Glossy cherry and blueberry ribbons on a soft pink tile.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <clipPath id="tile-clip"><use href="#tile"/></clipPath>
+    <filter id="tile-shadow" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#08051d" flood-opacity=".28"/>
+    </filter>
+    <linearGradient id="tile-color" gradientUnits="userSpaceOnUse" x1="290" y1="150" x2="735" y2="905">
+      <stop offset="0" stop-color="#ffe7ed"/>
+      <stop offset="0.45" stop-color="#f5c9d9"/>
+      <stop offset="1" stop-color="#e7b5cf"/>
+    </linearGradient>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="320" cy="668" r="457">
+      <stop offset="0" stop-color="#b098f8" stop-opacity="0.74"/>
+      <stop offset="0.5" stop-color="#c7a6fd" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#c7a6fd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lower-color" gradientUnits="userSpaceOnUse" x1="315" y1="421" x2="715" y2="688">
+      <stop offset="0" stop-color="#9490ff"/>
+      <stop offset="0.28" stop-color="#6950fb"/>
+      <stop offset="0.7" stop-color="#8650e8"/>
+      <stop offset="1" stop-color="#5529b9"/>
+    </linearGradient>
+    <linearGradient id="upper-color" gradientUnits="userSpaceOnUse" x1="682" y1="315" x2="344" y2="658">
+      <stop offset="0" stop-color="#ffb197"/>
+      <stop offset="0.28" stop-color="#ff8b89"/>
+      <stop offset="0.6" stop-color="#ff5393"/>
+      <stop offset="1" stop-color="#e54fa2"/>
+    </linearGradient>
+    <linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="472" y1="300" x2="610" y2="722">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.84"/>
+      <stop offset="0.38" stop-color="#fff6fb" stop-opacity="0.32"/>
+      <stop offset="0.68" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffe3ff" stop-opacity="0.46"/>
+    </linearGradient>
+    <linearGradient id="icing" gradientUnits="userSpaceOnUse" x1="475" y1="307" x2="540" y2="746">
+      <stop offset="0" stop-color="#fff8f8"/>
+      <stop offset="0.48" stop-color="#ffeff9"/>
+      <stop offset="1" stop-color="#dec7ff"/>
+    </linearGradient>
+    <filter id="sticker-shadow" x="170" y="200" width="684" height="650" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+          <feDropShadow dx="0" dy="22" stdDeviation="21" flood-color="#8f429c" flood-opacity=".40"/>
+        </filter>
+  </defs>
+  <use href="#tile" fill="url(#tile-color)" filter="url(#tile-shadow)"/>
+  <use href="#tile" fill="url(#halo)"/>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#fff4fa" stroke-width="5" opacity=".70"/>
+  <g transform="translate(-56 -56) scale(1.11)">
+    <g fill="url(#icing)" stroke="url(#icing)" stroke-width="36" filter="url(#sticker-shadow)">
+      <use href="#lower"/>
+      <use href="#upper"/>
+    </g>
+    <use href="#lower" fill="url(#lower-color)" stroke="#ad94ff" stroke-width="3"/>
+    <use href="#upper" fill="url(#upper-color)" opacity=".92" stroke="#ffafc4" stroke-width="3"/>
+    <g fill="none" stroke="url(#gloss)" stroke-width="6" stroke-linecap="round">
+      <path d="M486 761 A253 253 0 0 0 703 697"/>
+      <path d="M315 378 A253 253 0 0 1 706 330"/>
+    </g>
+  </g>
+</svg>
