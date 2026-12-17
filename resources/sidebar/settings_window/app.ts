@@ -12,6 +12,7 @@ import '../settings/shortcuts_page.js';
 import '../settings/sync_page.js';
 import './about_pane.js';
 import './advanced_pane.js';
+import './app_icon_pane.js';
 import './general_pane.js';
 import './icon.js';
 import './passwords_pane.js';

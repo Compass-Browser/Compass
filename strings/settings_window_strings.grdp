@@ -1466,6 +1466,21 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SECTION_SYSTEM" desc="Settings window: the toolbar section with About, downloads, languages, performance, accessibility and developer settings.">
     System
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON" desc="Name of the settings page for choosing the macOS application icon.">
+    App icon
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_BLURB" desc="Explains where the selected macOS application icon appears.">
+    Choose the Compass icon for all profiles. The Dock updates immediately. Applications may take a moment to refresh.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_DEFAULT" desc="The original Compass application icon.">
+    Default
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_ERROR" desc="Shown when macOS cannot set a custom application icon.">
+    Could not change the app icon. Check that you can modify Compass in Applications, then try again.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_LOAD_ERROR" desc="Shown when the list of application icons cannot be loaded.">
+    Could not load the app icons.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SIDEBAR" desc="Settings window: page about the sidebar (where the tabs are).">
     Sidebar
   </message>

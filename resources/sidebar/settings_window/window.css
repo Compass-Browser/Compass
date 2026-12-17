@@ -1013,6 +1013,15 @@ img.app-icon {
   inset-inline-start: 54px;
 }
 
+compass-app-icon-pane img.app-icon {
+  height: 48px;
+  width: 48px;
+}
+
+compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
+  inset-inline-start: 68px;
+}
+
 /* A row with an illustration of what it changes (layout.ts, applyPics()):
  * the picture in the tile's place, light or dark with the window. */
 .row[data-pic] > .tile {
