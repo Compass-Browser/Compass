@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new feature or an improvement to Compass.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Found a security problem?** Please report it privately under
+        **Security → Report a vulnerability** as described in `SECURITY.md`.
+
+        Planning to contribute the change? For anything bigger than a small
+        fix, use this issue to agree on the approach before writing code.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe what you do in Compass today and where you get stuck.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should Compass work?
+      description: Walk through an example and explain how the change would help.
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and OS version
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Compass version
+      description: See Settings → About Compass.
+    validations:
+      required: true
+
+  - type: textarea
+    id: visuals
+    attributes:
+      label: Screenshots or screen recording
+      description: For visual changes, show the current behavior or attach a mockup. Hide private data.
