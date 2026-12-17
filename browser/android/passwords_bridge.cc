@@ -14,9 +14,12 @@
 #include "chrome/browser/password_manager/factories/profile_password_store_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/keyed_service/core/service_access_type.h"
+#include "components/password_manager/core/browser/password_store/password_form_converters.h"
 #include "components/password_manager/core/browser/password_store/password_store_interface.h"
 #include "components/password_manager/core/browser/password_store/stored_credential.h"
 #include "components/password_manager/core/browser/password_string.h"
+#include "components/password_manager/core/common/password_manager_pref_names.h"
+#include "components/prefs/pref_service.h"
 #include "url/gurl.h"
 
 // Must come after the class declaration.
@@ -80,6 +83,58 @@ void PasswordsBridge::Save(JNIEnv* env,
   credential.date_last_used = now;
   // The store replaces a login with the same primary key (site and username).
   store->AddLogin(std::move(credential));
+}
+
+void PasswordsBridge::Remove(JNIEnv* env, int32_t index) {
+  scoped_refptr<password_manager::PasswordStoreInterface> store =
+      ProfilePasswordStoreFactory::GetForProfile(
+          profile_, ServiceAccessType::EXPLICIT_ACCESS);
+  if (!store || index < 0 || static_cast<size_t>(index) >= credentials_.size()) {
+    return;
+  }
+  store->RemoveLogin(FROM_HERE, credentials_[index]);
+  // After the removal, on the store's sequence.
+  Load(env);
+}
+
+void PasswordsBridge::UpdatePassword(JNIEnv* env,
+                                     int32_t index,
+                                     const std::u16string& password) {
+  scoped_refptr<password_manager::PasswordStoreInterface> store =
+      ProfilePasswordStoreFactory::GetForProfile(
+          profile_, ServiceAccessType::EXPLICIT_ACCESS);
+  if (!store || password.empty() || index < 0 ||
+      static_cast<size_t>(index) >= credentials_.size()) {
+    return;
+  }
+  password_manager::StoredCredential credential =
+      password_manager::CloneStoredCredential(credentials_[index]);
+  credential.password_value =
+      password_manager::PasswordString(std::u16string(password));
+  credential.date_password_modified = base::Time::Now();
+  // Same site and username: the store updates that login.
+  store->UpdateLogin(std::move(credential));
+  Load(env);
+}
+
+bool PasswordsBridge::GetOfferToSave(JNIEnv* env) {
+  return profile_->GetPrefs()->GetBoolean(
+      password_manager::prefs::kCredentialsEnableService);
+}
+
+void PasswordsBridge::SetOfferToSave(JNIEnv* env, bool enabled) {
+  profile_->GetPrefs()->SetBoolean(
+      password_manager::prefs::kCredentialsEnableService, enabled);
+}
+
+bool PasswordsBridge::GetAutoSignIn(JNIEnv* env) {
+  return profile_->GetPrefs()->GetBoolean(
+      password_manager::prefs::kCredentialsEnableAutosignin);
+}
+
+void PasswordsBridge::SetAutoSignIn(JNIEnv* env, bool enabled) {
+  profile_->GetPrefs()->SetBoolean(
+      password_manager::prefs::kCredentialsEnableAutosignin, enabled);
 }
 
 void PasswordsBridge::OnGetPasswordStoreResultsOrErrorFrom(

@@ -142,4 +142,22 @@ public interface CompassShellHook {
     default boolean showDownloads(Context context) {
         return false;
     }
+
+    /**
+     * Chrome's code wants its password manager for |profile| (Settings' Passwords row, the
+     * keyboard's accessory, the "Password saved" message; PasswordManagerHelper patch): true if
+     * the shell showed Compass's passwords screen instead (docs/design/android.md, "Passwords").
+     * Called on an instance of its own.
+     */
+    default boolean showPasswords(Context context, Profile profile) {
+        return false;
+    }
+
+    /**
+     * The title of Chrome's settings row that opens it (PasswordsPreference patch), in place of
+     * "Google Password Manager"; null for Chrome's.
+     */
+    default @Nullable String passwordsTitle(Context context) {
+        return null;
+    }
 }

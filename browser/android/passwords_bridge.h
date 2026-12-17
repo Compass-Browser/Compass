@@ -21,8 +21,9 @@ namespace compass {
 
 // The native half of it.cipi1965.compass.autofill.PasswordsBridge: the
 // profile's saved passwords for the autofill picker (docs/design/android.md,
-// "Passwords in other apps"). Java gets each one's site and username; a
-// password crosses only for the one the user picks.
+// "Passwords in other apps") and the Passwords screen ("Passwords"). Java gets
+// each one's site and username; a password crosses only for the one the user
+// picks, or shows.
 class PasswordsBridge : public password_manager::PasswordStoreConsumer {
  public:
   PasswordsBridge(JNIEnv* env,
@@ -45,6 +46,18 @@ class PasswordsBridge : public password_manager::PasswordStoreConsumer {
             const std::string& signon_realm,
             const std::u16string& username,
             const std::u16string& password);
+  // The Passwords screen's: delete the login at |index|, or change its
+  // password. onLoaded() follows, with the list as it is then.
+  void Remove(JNIEnv* env, int32_t index);
+  void UpdatePassword(JNIEnv* env,
+                      int32_t index,
+                      const std::u16string& password);
+  // The screen's switches: "Offer to save passwords" and "Sign in
+  // automatically", the profile's prefs.
+  bool GetOfferToSave(JNIEnv* env);
+  void SetOfferToSave(JNIEnv* env, bool enabled);
+  bool GetAutoSignIn(JNIEnv* env);
+  void SetAutoSignIn(JNIEnv* env, bool enabled);
 
   // password_manager::PasswordStoreConsumer:
   void OnGetPasswordStoreResultsOrErrorFrom(

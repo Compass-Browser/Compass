@@ -93,7 +93,9 @@ android_library("java") {
     "java/src/it/cipi1965/compass/CompassShellHookImpl.java",
     "java/src/it/cipi1965/compass/autofill/PasswordPickerActivity.kt",
     "java/src/it/cipi1965/compass/autofill/PasswordSaveActivity.java",
+    "java/src/it/cipi1965/compass/autofill/PasswordsActivity.kt",
     "java/src/it/cipi1965/compass/autofill/PasswordsBridge.java",
+    "java/src/it/cipi1965/compass/autofill/ScreenLock.kt",
     "java/src/it/cipi1965/compass/claude/ClaudeBridge.java",
     "java/src/it/cipi1965/compass/claude/ClaudeSidebarBridge.java",
     "java/src/it/cipi1965/compass/extras/DevicesWidgetProvider.java",
@@ -872,6 +874,7 @@ chrome_bundle("compass_bundle") {
 robolectric_binary("compass_junit_tests") {
   sources = [
     "junit/src/it/cipi1965/compass/autofill/PasswordRelevanceTest.java",
+    "junit/src/it/cipi1965/compass/autofill/PasswordsListTest.java",
     "junit/src/it/cipi1965/compass/shell/ClaudeChatStateTest.java",
     "junit/src/it/cipi1965/compass/shell/CommandBarStateTest.java",
     "junit/src/it/cipi1965/compass/shell/DownloadsUiTest.java",

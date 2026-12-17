@@ -889,6 +889,40 @@ It costs:
   prompt, `PasswordSaveActivity` starts the browser if needed and
   `PasswordsBridge::Save()` adds the login (replacing one with the same
   site and username). The picker lists an app's own saved logins first.
+- **Passwords** (#36). Chromium 159 keeps Android's passwords only in
+  Google Play services, through a part of it (the "internal backend") that
+  only Google's Chrome has: every other build gets
+  `PasswordStoreEmptyBackend`, which saves and fills nothing, and Settings
+  says "Google Password Manager: Stopped working on this device". Compass
+  keeps them in the login database, as on the desktop:
+  - the database and `PasswordStoreBuiltInBackend` build on Android again
+    (the password_store/BUILD.gn patch), and the store factories make it
+    (`chromium_src/.../password_store_backend_factory.cc`), with the
+    affiliation service and its source adapter as the desktop's (the
+    profile and account store factory patches). Passwords are encrypted
+    with OSCryptAsync's POSIX key, as on Linux without a keyring: the
+    app's private storage is what protects them;
+  - the browser_prefs.cc patch stops deleting "Login Data" at each profile
+    load (Chromium's cleanup of the old database);
+  - "Offer to save passwords" and "Sign in automatically" are the
+    profile's prefs (`PasswordManagerSettingsServiceImpl`, the settings
+    service factory patch), not Play services';
+  - sync: the PASSWORDS type runs in full-sync mode with the profile's
+    store, as on the desktop (the password_data_type_controller.cc patch:
+    Chromium made Android's transport-only, into an account store that
+    sync wipes), and needs no Play services version
+    (`chromium_src/.../split_stores_and_local_upm.cc`);
+  - Settings › Passwords is Compass's (`PasswordsActivity`): the two
+    switches, the saved passwords with search, and a login's sheet to copy
+    the username, show, copy or change the password (after the screen
+    lock, `ScreenLock`, once per visit) or delete it, plus a row to
+    Chrome's payment methods and addresses. Chrome's code opens it wherever
+    it would open Google Password Manager (`CompassShellHook.showPasswords()`,
+    the PasswordManagerHelper patch: the keyboard accessory's "Manage
+    passwords", the "Password saved" message), and its Autofill settings
+    row is "Passwords", without the warning (the PasswordsPreference
+    patch). Passwords from before Chromium 159 are gone: its cleanup
+    deleted the database.
 - **Extras (C9),** in `it.cipi1965.compass.extras` and the manifest's
   `extra_application_definitions`: a Quick Settings tile (new tab with the
   command bar), widgets (search; Quick Actions: search, Incognito, Claude,
@@ -1198,7 +1232,7 @@ It costs:
 | Sidebar: spaces, favorites, pinned tree, Today, archive | A Compose drawer on phones and a permanent pane on tablets (window size classes), fed by the SpaceModel bridge |
 | Space themes and editor | A Compose editor (`ThemeEditorUi.kt`) with the mode, pad, palette, gradients, intensity and grain; the theme tints the sidebar, the picker and the start page and picks their light or dark mode |
 | Undo closing, incognito lock | Chromium's TabModel undo, shown as a snackbar; the incognito profile behind a BiometricPrompt lock |
-| Passwords and the AutoFill extension | Chromium's password manager on the PASSWORDS sync type, plus its Android Autofill and Credential Manager integration for other apps |
+| Passwords and the AutoFill extension | Chromium's password manager over the login database ("Passwords" above) on the PASSWORDS sync type, plus its Android Autofill and Credential Manager integration for other apps |
 | History, sessions, devices, sent tabs | Chromium's own sync types against `server/`; sent tabs arrive by FCM |
 | Web extensions | Chromium's desktop-Android extensions, with installs from the Chrome Web Store |
 | Content blocking | The desktop's ad blocker (docs/design/ad-blocker.md): Settings › Ad Blocker and the Site sheet's switch; extensions too |

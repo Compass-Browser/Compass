@@ -58,4 +58,6 @@ Tap the gear in the sidebar, or open the page menu and tap **Settings**. The scr
 - **Privacy**: **Site Settings**, **Privacy and Security** and **Privacy Policy**.
 - **General**: **Accessibility**, **Languages**, **More Settings** (the rest of the browser's settings) and **Third-Party Licenses**.
 
+**Passwords** lists the passwords Compass has saved on this device, which sync with your other devices when Passwords is on in Sync. Search them, or tap one to copy its username, or to show, copy or change its password (Compass asks for your screen lock first), or to delete it. The two switches at the top turn off **Offer to Save Passwords** and **Sign In Automatically**, and **Payment Methods and Addresses** at the bottom opens your saved cards and addresses. Compass keeps passwords itself, so they work without Google Play services.
+
 Your Compass version is shown at the bottom.

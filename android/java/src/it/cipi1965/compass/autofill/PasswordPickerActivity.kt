@@ -4,13 +4,9 @@
 
 package it.cipi1965.compass.autofill
 
-import android.app.KeyguardManager
 import android.content.Intent
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.Bundle
-import android.os.CancellationSignal
 import android.service.autofill.Dataset
 import android.service.autofill.Field
 import android.service.autofill.Presentations
@@ -139,36 +135,7 @@ class PasswordPickerActivity : ComponentActivity() {
 
     /** The screen lock first, as Chrome asks for it before showing passwords. */
     private fun unlock() {
-        val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard == null || !keyguard.isDeviceSecure) {
-            load()
-            return
-        }
-        val builder = BiometricPrompt.Builder(this).setTitle(getString(R.string.compass_passwords_unlock_title))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            builder.setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
-            )
-        } else {
-            // Android 10 only (minSdk 29): setAllowedAuthenticators() comes in 11.
-            @Suppress("DEPRECATION") builder.setDeviceCredentialAllowed(true)
-        }
-        builder
-            .build()
-            .authenticate(
-                CancellationSignal(),
-                mainExecutor,
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        load()
-                    }
-
-                    override fun onAuthenticationError(code: Int, message: CharSequence) {
-                        cancel()
-                    }
-                },
-            )
+        ScreenLock.unlock(this, getString(R.string.compass_passwords_unlock_title), ::load, ::cancel)
     }
 
     private fun load() {

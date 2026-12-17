@@ -13,9 +13,10 @@ import org.chromium.base.Callback;
 import org.chromium.chrome.browser.profiles.Profile;
 
 /**
- * Java side of the saved passwords for the autofill picker (//compass/browser/android:
- * PasswordsBridge): each one's site and username as JSON; a password only for the one picked.
- * Also saves the logins other apps' forms submit (PasswordSaveActivity).
+ * Java side of the saved passwords for the autofill picker and the Passwords screen
+ * (//compass/browser/android: PasswordsBridge): each one's site and username as JSON; a password
+ * only for the one picked, or shown. Also saves the logins other apps' forms submit
+ * (PasswordSaveActivity), and deletes and changes them for the Passwords screen.
  */
 @JNINamespace("compass")
 public class PasswordsBridge {
@@ -50,6 +51,34 @@ public class PasswordsBridge {
         PasswordsBridgeJni.get().save(mNativePasswordsBridge, signonRealm, username, password);
     }
 
+    /** Deletes the login at |index| (passwordAt()'s); onLoaded follows with the list after. */
+    public void remove(int index) {
+        PasswordsBridgeJni.get().remove(mNativePasswordsBridge, index);
+    }
+
+    /** Changes the password of the login at |index|; onLoaded follows. */
+    public void updatePassword(int index, String password) {
+        PasswordsBridgeJni.get().updatePassword(mNativePasswordsBridge, index, password);
+    }
+
+    /** "Offer to save passwords": the profile's pref. */
+    public boolean offerToSave() {
+        return PasswordsBridgeJni.get().getOfferToSave(mNativePasswordsBridge);
+    }
+
+    public void setOfferToSave(boolean enabled) {
+        PasswordsBridgeJni.get().setOfferToSave(mNativePasswordsBridge, enabled);
+    }
+
+    /** "Sign in automatically": the profile's pref. */
+    public boolean autoSignIn() {
+        return PasswordsBridgeJni.get().getAutoSignIn(mNativePasswordsBridge);
+    }
+
+    public void setAutoSignIn(boolean enabled) {
+        PasswordsBridgeJni.get().setAutoSignIn(mNativePasswordsBridge, enabled);
+    }
+
     @CalledByNative
     private void onLoaded(@JniType("std::string") String json) {
         mOnLoaded.onResult(json);
@@ -71,5 +100,20 @@ public class PasswordsBridge {
                 @JniType("std::string") String signonRealm,
                 @JniType("std::u16string") String username,
                 @JniType("std::u16string") String password);
+
+        void remove(long nativePasswordsBridge, int index);
+
+        void updatePassword(
+                long nativePasswordsBridge,
+                int index,
+                @JniType("std::u16string") String password);
+
+        boolean getOfferToSave(long nativePasswordsBridge);
+
+        void setOfferToSave(long nativePasswordsBridge, boolean enabled);
+
+        boolean getAutoSignIn(long nativePasswordsBridge);
+
+        void setAutoSignIn(long nativePasswordsBridge, boolean enabled);
     }
 }

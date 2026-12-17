@@ -515,6 +515,27 @@
   <string name="compass_passwords_save_to_profile">Save the password to</string>
   <string name="compass_passwords_saved">Saved to Compass passwords</string>
   <string name="compass_passwords_suggestion">Compass passwords…</string>
+  <!-- PasswordsActivity.kt: Settings → Passwords -->
+  <string name="compass_pwm_offer_to_save">Offer to Save Passwords</string>
+  <string name="compass_pwm_offer_to_save_summary">Ask to save the password when you sign in to a site</string>
+  <string name="compass_pwm_auto_sign_in">Sign In Automatically</string>
+  <string name="compass_pwm_auto_sign_in_summary">Sign in to sites with your saved details, without asking</string>
+  <string name="compass_pwm_saved">Saved Passwords</string>
+  <string name="compass_pwm_none">Compass offers to save a password when you sign in to a site. Saved passwords appear here.</string>
+  <string name="compass_pwm_no_results">No passwords match</string>
+  <string name="compass_pwm_unlock_title">Show your passwords</string>
+  <string name="compass_pwm_username">Username</string>
+  <string name="compass_pwm_password">Password</string>
+  <string name="compass_pwm_show">Show Password</string>
+  <string name="compass_pwm_hide">Hide Password</string>
+  <string name="compass_pwm_copy_username">Copy Username</string>
+  <string name="compass_pwm_copy_password">Copy Password</string>
+  <string name="compass_pwm_copied">Copied</string>
+  <string name="compass_pwm_edit">Edit Password</string>
+  <string name="compass_pwm_new_password">New password</string>
+  <string name="compass_pwm_delete_title">Delete this password?</string>
+  <string name="compass_pwm_delete_message">You won\'t be able to sign in to %1$s with it from Compass. Your account on the site stays as it is.</string>
+  <string name="compass_pwm_payments_addresses">Payment Methods and Addresses</string>
 
   <!-- Sidebar, spaces, themes, easels -->
   <!-- SidebarUi.kt -->
