@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_icon_container_view.cc b/chrome/browser/ui/views/toolbar/toolbar_icon_container_view.cc
+index 226bad58b3a067803f489bb933d1a7da2d01715d..8a8bd8a1de58f646552014164c073f8527f829b2 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_icon_container_view.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_icon_container_view.cc
+@@ -16,6 +16,7 @@
+ #include "chrome/browser/ui/views/chrome_layout_provider.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
++#include "compass/browser/ui/views/toolbar/icon_container_layout.h"
+ #include "extensions/common/extension_features.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/color/color_provider.h"
+@@ -124,8 +125,10 @@ ToolbarIconContainerView::ToolbarIconContainerView(
+   animating_layout->SetDefaultFadeMode(
+       views::AnimatingLayoutManager::FadeInOutMode::kSlideFromTrailingEdge);
+   if (use_default_target_layout) {
++    // Compass: upstream's FlexLayout, which can wrap the icons
++    // (compass/browser/ui/views/toolbar/icon_container_layout.h).
+     auto* flex_layout = animating_layout->SetTargetLayoutManager(
+-        std::make_unique<views::FlexLayout>());
++        std::make_unique<compass::IconContainerLayout>());
+     flex_layout->SetCollapseMargins(true)
+         .SetIgnoreDefaultMainAxisMargins(true)
+         .SetDefault(

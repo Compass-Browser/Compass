@@ -8,6 +8,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -71,6 +72,7 @@
 #include "base/functional/callback_helpers.h"
 #include "ui/actions/actions.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_icon_container_view.h"
 #include "chrome/browser/ui/views/web_apps/frame_toolbar/web_app_content_settings_container.h"
 #include "chrome/common/webui_url_constants.h"
 #include "compass/browser/prefs/compass_prefs.h"
@@ -81,6 +83,7 @@
 #include "compass/browser/translate/translation_tab_state.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
+#include "compass/browser/ui/views/toolbar/icon_container_layout.h"
 #include "compass/browser/ui/views/translate/translate_pill_menu.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -130,6 +133,7 @@
 #include "ui/views/controls/button/image_button_factory.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/layout/proposed_layout.h"
@@ -444,6 +448,26 @@ gfx::Size GetSlotSize(const views::View* slot) {
     return gfx::Size();
   }
   return slot->GetPreferredSize();
+}
+
+// The size of |slot|'s icon container in a row |width| wide: with
+// kWrapsIconsKey, its wrapped size, which its target layout gives for that
+// width (IconContainerLayout). Its own preferred size is the last one it
+// laid out at, and it lays out at the slot's size: without this, it would
+// never learn that it doesn't fit.
+gfx::Size GetRowSlotSize(const views::View* slot, int width) {
+  const gfx::Size size = GetSlotSize(slot);
+  if (size.IsEmpty()) {
+    return size;
+  }
+  const auto* container =
+      views::AsViewClass<ToolbarIconContainerView>(slot->children().front());
+  if (!container || !container->GetProperty(kWrapsIconsKey)) {
+    return size;
+  }
+  return container->GetAnimatingLayoutManager()
+      ->target_layout_manager()
+      ->GetPreferredSize(container, views::SizeBounds(width, {}));
 }
 
 void CollectButtons(views::View* view, std::vector<views::Button*>& buttons) {
@@ -1243,7 +1267,8 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   const int pill_center_y = pill_y + kPillHeight / 2;
   // The extensions and pinned actions size themselves to the space their
   // parent says is available (FillLayout: the slot's own size), and drop
-  // icons that don't fit. Tell them how much they could have, or they could
+  // icons that don't fit (the pinned extensions' row under the pill wraps
+  // them instead). Tell them how much they could have, or they could
   // never grow: the header's width, the extensions sharing it with the
   // pinned actions.
   const gfx::Size pinned_size = GetSlotSize(pinned_actions_slot_);
@@ -1252,8 +1277,9 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
       pinned_size.IsEmpty() ? width
                             : width - pinned_size.width() - kButtonGap;
   auto place = [&](views::View* slot, int right_edge, int row_center_y,
-                   int available_width) {
-    const gfx::Size size = GetSlotSize(slot);
+                   int available_width,
+                   std::optional<gfx::Size> slot_size = std::nullopt) {
+    const gfx::Size size = slot_size.value_or(GetSlotSize(slot));
     const bool visible = !size.IsEmpty();
     layout.child_layouts.emplace_back(
         slot, visible,
@@ -1273,18 +1299,22 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     // exception: a row of their own under the pill, Downloads at its end.
     const bool extensions_row = ShowsPinnedExtensionsRow();
     const bool downloads_row = ShowsDownloadsInRow();
-    int row_height = 0;
-    if (extensions_row) {
-      row_height = GetSlotSize(extensions_slot_).height();
-    }
-    if (downloads_row) {
-      row_height =
-          std::max(row_height, GetSlotSize(pinned_actions_slot_).height());
-    }
-    const int row_center_y = content_bottom + kPillMargin + row_height / 2;
+    // The extensions may wrap onto more lines (IconContainerLayout), at the
+    // width they share with Downloads.
+    const int extensions_width = downloads_row ? extensions_available : width;
+    const gfx::Size extensions_size =
+        extensions_row ? GetRowSlotSize(extensions_slot_, extensions_width)
+                       : gfx::Size();
+    const gfx::Size downloads_size =
+        downloads_row ? GetSlotSize(pinned_actions_slot_) : gfx::Size();
+    const int row_height =
+        std::max(extensions_size.height(), downloads_size.height());
+    // Top-aligned: Downloads beside the extensions' first line.
+    const int row_top = content_bottom + kPillMargin;
     int row_right = column_end;
     if (downloads_row) {
-      row_right = place(pinned_actions_slot_, row_right, row_center_y,
+      row_right = place(pinned_actions_slot_, row_right,
+                        row_top + downloads_size.height() / 2,
                         pinned_available);
     } else {
       layout.child_layouts.emplace_back(
@@ -1292,8 +1322,9 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
           views::SizeBounds(pinned_available, {}));
     }
     if (extensions_row) {
-      place(extensions_slot_, row_right, row_center_y,
-            downloads_row ? extensions_available : width);
+      place(extensions_slot_, row_right,
+            row_top + extensions_size.height() / 2, extensions_width,
+            extensions_size);
     } else {
       layout.child_layouts.emplace_back(extensions_slot_.get(), false,
                                         gfx::Rect(),
@@ -1522,6 +1553,10 @@ void SidebarHeader::UpdateExtensionsLook() {
   if (views::View* button = extensions->GetExtensionsButton()) {
     button->SetVisible(!ShowsToolbarActionsInSiteInfo());
   }
+  // The row under the pill wraps its pinned extensions onto more lines
+  // rather than dropping the ones that don't fit (IconContainerLayout); in
+  // the toolbar they still drop into the extensions menu.
+  extensions->SetProperty(kWrapsIconsKey, ShowsPinnedExtensionsRow());
   extensions->InvalidateLayout();
 }
 

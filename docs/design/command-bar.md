@@ -873,9 +873,17 @@ back in the toolbar), and the hover outline around them is transparent
 can join them at the row's end: a right click on its tile in the popup
 pins it there (Pin), one on its button there unpins it (Unpin;
 `DownloadsRowMenu`, `compass.sidebar.downloads_in_row`, off by default;
-upstream's menu again in the toolbar); its tile stays in the popup. Tests:
-`SidebarHeaderSiteActionsBrowserTest.DownloadsPinsToTheRow` and
-`SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`.
+upstream's menu again in the toolbar); its tile stays in the popup.
+More pinned extensions than fit the header's width wrap onto more lines,
+each aligned right, Downloads beside the first, rather than dropping the
+ones that don't fit as the toolbar does (`compass::IconContainerLayout`,
+upstream's `FlexLayout` that upstream's toolbar icon containers get
+through a patch; it wraps only when the container has `kWrapsIconsKey`,
+which `UpdateExtensionsLook()` sets for the row). Tests:
+`SidebarHeaderSiteActionsBrowserTest.DownloadsPinsToTheRow`,
+`SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsHaveARow`,
+`SidebarHeaderSiteActionsBrowserTest.PinnedExtensionsWrap` and
+`IconContainerLayoutTest.*`.
 
 ### Address actions
 

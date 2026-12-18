@@ -35,6 +35,7 @@ test("compass_unittests") {
     "//compass/browser/sync:unit_tests",
     "//compass/browser/ui:unit_tests",
     "//compass/browser/ui/color:unit_tests",
+    "//compass/browser/ui/views/toolbar:unit_tests",
     "//compass/browser/ui/easels:unit_tests",
     "//compass/browser/ui/webui/easel:unit_tests",
     "//compass/browser/picture_in_picture:unit_tests",

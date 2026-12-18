@@ -272,6 +272,7 @@ source_set("ui") {
     "//chrome/browser/importer",
     "//compass/browser/arc_import",
     "//compass/browser/reader:assets",
+    "//compass/browser/ui/views/toolbar:icon_container_layout",
     "//compass/browser/ui/webui:localized_strings",
     "//compass/media/webkit:common",
     "//compass/media/webkit:pref",

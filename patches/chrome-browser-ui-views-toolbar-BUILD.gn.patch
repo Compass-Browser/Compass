@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/toolbar/BUILD.gn b/chrome/browser/ui/views/toolbar/BUILD.gn
+index 211453abc0698ca68de9105b653eb773de6955f2..1fcb293782e2109a87d4ac1c6ac98c3f497e7020 100644
+--- a/chrome/browser/ui/views/toolbar/BUILD.gn
++++ b/chrome/browser/ui/views/toolbar/BUILD.gn
+@@ -230,6 +230,8 @@ source_set("impl") {
+   deps = [
+     ":toolbar",
+     "//base:i18n",
++    # Compass: the icon containers' layout, which can wrap.
++    "//compass/browser/ui/views/toolbar:icon_container_layout",
+     "//build:branding_buildflags",
+     "//cc/paint",
+     "//chrome/app:branded_strings",
