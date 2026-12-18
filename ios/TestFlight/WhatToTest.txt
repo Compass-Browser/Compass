@@ -1,8 +1,7 @@
-New icons, split layouts on iPad, and folder colors.
+Paste and Go, Liquid Glass, and spaces you can reorder.
 
-- New icons throughout, from the Solar set: a lighter line, filled for what's on.
-- iPad: a split can be stacked or a grid of three or four tabs; drag between panes to resize them, and drop a pane in its place when stacked. Layouts sync with your other devices.
-- Folder colors: pick one in a folder's menu; it syncs.
-- Spaces: over 300 symbols to choose from for your first space in the welcome, with search.
-- Settings is at the top of the sidebar, and Settings › Sync has What Syncs, with an Easels switch.
-- Please tell us if an icon looks wrong or too thin, or if a split's layout doesn't match your Mac's.
+- Paste and Go: with a link copied, long-press the address and pick Paste and Go.
+- Liquid Glass on iOS 26: cards and controls over a sheet are glass, and the collapsed bar is the same glass shrunk to a pill. The command bar opened from the address zooms out of it.
+- Spaces: long-press a space's icon in the sidebar's bottom bar and drag it to reorder your spaces. The order syncs.
+- Today is in the same order as on your Mac: new tabs at the bottom.
+- Please tell us if Paste and Go doesn't show with a link copied, or if a space lands in the wrong place.

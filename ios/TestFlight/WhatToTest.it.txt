@@ -1,8 +1,7 @@
-Nuove icone, layout delle suddivisioni su iPad e colori delle cartelle.
+Incolla e naviga, Liquid Glass e spazi da riordinare.
 
-- Nuove icone ovunque, dal set Solar: un tratto più leggero, piene per ciò che è attivo.
-- iPad: una suddivisione può essere impilata o una griglia di tre o quattro schede; trascina tra i riquadri per ridimensionarli, e rilascia un riquadro al suo posto quando sono impilati. I layout si sincronizzano con gli altri dispositivi.
-- Colori delle cartelle: scegline uno nel menu di una cartella; si sincronizza.
-- Spazi: oltre 300 simboli tra cui scegliere per il tuo primo spazio nel benvenuto, con la ricerca.
-- Le impostazioni sono in cima alla barra laterale, e Impostazioni › Sincronizzazione ha Cosa sincronizzare, con un interruttore per gli Easel.
-- Segnalaci se un’icona sembra sbagliata o troppo sottile, o se il layout di una suddivisione non corrisponde a quello del Mac.
+- Incolla e naviga: con un link copiato, tieni premuto l’indirizzo e scegli Incolla e naviga.
+- Liquid Glass su iOS 26: le schede e i controlli sopra un foglio sono in vetro, e la barra compressa è lo stesso vetro ridotto a pillola. La barra dei comandi aperta dall’indirizzo si apre zoomando da esso.
+- Spazi: tieni premuta l’icona di uno spazio nella barra in basso della barra laterale e trascinala per riordinare i tuoi spazi. L’ordine si sincronizza.
+- Oggi è nello stesso ordine del Mac: le nuove schede in fondo.
+- Segnalaci se Incolla e naviga non compare con un link copiato, o se uno spazio finisce nel posto sbagliato.
