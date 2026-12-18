@@ -163,7 +163,8 @@ class LaunchTest(unittest.TestCase):
       if cmd[0] == 'hdiutil':
         return subprocess.CompletedProcess(cmd, 0, '', '')
       self.assertEqual(cmd[1:], ['--version'])
-      self.assertTrue(cmd[0].endswith('/Compass.app/Contents/MacOS/Compass'))
+      self.assertTrue(
+          Path(cmd[0]).as_posix().endswith('/Compass.app/Contents/MacOS/Compass'))
       return version_result(cmd)
     return run, calls
 
