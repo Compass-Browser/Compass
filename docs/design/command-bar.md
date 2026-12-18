@@ -958,7 +958,9 @@ field's site icon as the anchor of what a tile opens,
   extensions menu (each extension's site access, pinning, Manage). A tile
   runs the extension's action (`ExecuteUserAction()`, as the menu's
   entries), the pinned action's `ActionItem`, or toggles the menu, then
-  closes the popup.
+  closes the popup. A right click on an extension's tile opens its menu,
+  the toolbar button's (upstream's `ExtensionContextMenuController`, as a
+  toolbar action: Pin or Unpin, site access, Manage, Remove).
 - The tiles are cards of the popup's look (`BubbleLook`), four a row;
   `PageInfoLook` leaves the section uncarded.
 
@@ -969,16 +971,14 @@ ones off unless turned on). `SidebarHeaderBrowserTest.SiteInfoHasActions`
 (the row of tiles without the setting); `SidebarHeaderSiteActionsBrowserTest`:
 `NoRowUnderThePill` (held, not drawn, and back when turned off),
 `HiddenActionsBubblesAnchorToSiteInfo` (site info, on the new tab page
-too), `NewTabPageOpensTheExtensions`, `DownloadsTileOpensTheDownloads`, `SiteInfoListsTheExtensions` (an extension's tile opens its popup on
-site info and closes the popup), `ExtensionsMenuTileOpensTheMenu`,
+too), `NewTabPageOpensTheExtensions`, `DownloadsTileOpensTheDownloads`, `SiteInfoListsTheExtensions` (an extension's tile has its right-click
+menu, opens its popup on site info and closes the popup), `ExtensionsMenuTileOpensTheMenu`,
 `PinTilePinsTheTab`. The other header tests run with the setting off.
 
 ### Not yet
 
 - The tiles don't follow changes while the popup is open (a badge, a new
   download).
-- No right-click menu on an extension's tile (the extensions menu has
-  pinning and the rest).
 
 ## Slice 4: Favorites
 

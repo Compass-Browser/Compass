@@ -34,6 +34,7 @@
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
+#include "chrome/browser/ui/views/extensions/extension_context_menu_controller.h"
 #include "chrome/browser/ui/views/extensions/extension_popup.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -1644,6 +1645,11 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     return tile->GetTooltipText().find(u"Popup") != std::u16string::npos;
   });
   ASSERT_NE(it, tiles.end());
+  // A right click: the extension's menu, as on its toolbar button.
+  auto* menu =
+      static_cast<ExtensionContextMenuController*>((*it)->context_menu_controller());
+  ASSERT_TRUE(menu);
+  EXPECT_FALSE(menu->IsMenuRunning());
 
   // The extension's popup opens, pointing at site info, and the popup closes.
   Click(*it);

@@ -450,6 +450,12 @@ void SiteActionsView::AddToolbarActions() {
           action->GetAccessibleName(contents_.get()));
       tile->SetImage(action->GetIcon(
           contents_.get(), gfx::Size(kExtensionIconSize, kExtensionIconSize)));
+      // A right click: the extension's menu, as on its toolbar button.
+      extension_menus_.push_back(std::make_unique<ExtensionContextMenuController>(
+          action, this,
+          extensions::ExtensionContextMenuModel::ContextMenuSource::
+              kToolbarAction));
+      tile->set_context_menu_controller(extension_menus_.back().get());
     }
   }
 
