@@ -191,6 +191,11 @@ class WindowFeatures : public SpaceList::Observer {
   // Another normal window of the profile that shows |space|, or null.
   BrowserWindowInterface* FindOtherWindowShowing(const SpaceModel& space);
 
+  // As the window goes, the spaces that were its own (an incognito window
+  // with prefs::IncognitoWindows::kSeparate) go too, once it's gone and if
+  // no other window shows them: their tabs with them.
+  void RemoveOwnSpaces();
+
   const raw_ptr<BrowserWindowInterface> browser_;
   // Outlives the window: it belongs to the profile.
   const raw_ptr<SpaceService> service_;

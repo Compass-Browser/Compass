@@ -204,6 +204,31 @@ BrowserWindowInterface* SpaceService::parking_window() const {
              : nullptr;
 }
 
+void SpaceService::SetWindowOwner(const base::Uuid& space_id,
+                                  const BrowserWindowInterface* window) {
+  window_owners_[space_id] = window;
+}
+
+const BrowserWindowInterface* SpaceService::GetWindowOwner(
+    const base::Uuid& space_id) const {
+  auto it = window_owners_.find(space_id);
+  return it == window_owners_.end() ? nullptr : it->second.get();
+}
+
+std::vector<base::Uuid> SpaceService::ReleaseWindowSpaces(
+    const BrowserWindowInterface* window) {
+  std::vector<base::Uuid> released;
+  for (const auto& [id, owner] : window_owners_) {
+    if (owner == window) {
+      released.push_back(id);
+    }
+  }
+  for (const base::Uuid& id : released) {
+    window_owners_.erase(id);
+  }
+  return released;
+}
+
 bool SpaceService::IsParkingWindow(const BrowserWindowInterface* browser) const {
   return browser && browser == parking_window_;
 }
@@ -303,6 +328,7 @@ void SpaceService::OnSpaceWillBeRemoved(SpaceModel& space) {
   }
   matchers_.erase(&space);
   last_active_nodes_.erase(&space);
+  window_owners_.erase(space.id());
 }
 
 void SpaceService::OnNodeWillBeRemoved(const SidebarNode& node) {

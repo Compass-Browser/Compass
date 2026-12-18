@@ -34,6 +34,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/common/webui_url_constants.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_serializer.h"
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/window_sync/empty_tab.h"
@@ -41,6 +42,7 @@
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/startup_space.h"
 #include "compass/strings/grit/compass_strings.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/base_window.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -311,10 +313,61 @@ base::AutoReset<bool> CreatingWindowOutsideSidebar() {
 
 DEFINE_USER_DATA(WindowFeatures);
 
+namespace {
+
+// Whether |profile|'s incognito windows each have tabs of their own
+// (prefs::IncognitoWindows::kSeparate).
+bool HasSeparateIncognitoWindows(Profile* profile) {
+  return profile->IsOffTheRecord() &&
+         profile->GetPrefs()->GetInteger(prefs::kIncognitoWindows) ==
+             static_cast<int>(prefs::IncognitoWindows::kSeparate);
+}
+
+// The space a new window shows: the profile's active one, except for an
+// incognito window with separate windows (#52), which takes one no other
+// window has or shows, the active one if it can, else a new one; it's
+// then that window's own (SpaceService::SetWindowOwner()).
+SpaceModel* PickWindowSpace(BrowserWindowInterface* browser,
+                            SpaceService* service) {
+  SpaceList& list = service->space_list();
+  Profile* profile = browser->GetProfile();
+  if (browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
+      service->creating_parking_window() || g_creating_standby_window ||
+      g_creating_window_outside_sidebar ||
+      !HasSeparateIncognitoWindows(profile)) {
+    return &list.active_space();
+  }
+  auto is_free = [&](const SpaceModel& space) {
+    return !service->GetWindowOwner(space.id()) &&
+           !FindWindowShowing(profile, space, browser);
+  };
+  SpaceModel* space = nullptr;
+  if (is_free(list.active_space())) {
+    space = &list.active_space();
+  } else {
+    for (const auto& other : list.spaces()) {
+      if (is_free(*other)) {
+        space = other.get();
+        break;
+      }
+    }
+  }
+  if (space) {
+    service->SetWindowOwner(space->id(), browser);
+    return space;
+  }
+  // Owned before it's added, so no other window lists it.
+  const base::Uuid id = base::Uuid::GenerateRandomV4();
+  service->SetWindowOwner(id, browser);
+  return list.AddSpace(list.spaces().size(), DefaultSpaceName(), id);
+}
+
+}  // namespace
+
 WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
     : browser_(browser),
       service_(SpaceService::Get(browser->GetProfile())),
-      space_(&service_->space_list().active_space()),
+      space_(PickWindowSpace(browser, service_)),
       is_parking_window_(service_->creating_parking_window()),
       // DevTools in its own window is a window only, not a tab.
       outside_sidebar_(g_creating_window_outside_sidebar ||
@@ -364,6 +417,7 @@ WindowFeatures::~WindowFeatures() {
   }
   service_->OnStandbyWindowGone(browser_);
   OnWindowShownOrHidden();
+  RemoveOwnSpaces();
   // Quitting closes every window but may never destroy the profile, so don't
   // leave pending changes to the store's destructor.
   if (SidebarStore* store = service_->store()) {
@@ -406,6 +460,37 @@ WindowFeatures::~WindowFeatures() {
                                     service->GetWeakPtr()));
     }
   }
+}
+
+void WindowFeatures::RemoveOwnSpaces() {
+  std::vector<base::Uuid> own = service_->ReleaseWindowSpaces(browser_);
+  if (own.empty()) {
+    return;
+  }
+  // After the window, its sidebar and its tabs are gone.
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(
+          [](base::WeakPtr<SpaceService> service,
+             std::vector<base::Uuid> own) {
+            // Gone with the profile, its last incognito window closed.
+            if (!service) {
+              return;
+            }
+            Profile* profile = service->profile();
+            SpaceList& list = service->space_list();
+            for (const base::Uuid& id : own) {
+              SpaceModel* space = list.FindSpace(id);
+              // The list keeps one, for the next window.
+              if (!space || list.spaces().size() < 2 ||
+                  service->GetWindowOwner(id) ||
+                  FindWindowShowing(profile, *space, nullptr)) {
+                continue;
+              }
+              list.RemoveSpace(*space);
+            }
+          },
+          service_->GetWeakPtr(), std::move(own)));
 }
 
 // static
@@ -1212,7 +1297,14 @@ std::vector<SpaceDirectory::Entry> GetSwitchableSpaces(
     return directory->GetSpaces();
   }
   std::vector<SpaceDirectory::Entry> spaces;
-  for (const auto& space : SpaceService::Get(profile)->space_list().spaces()) {
+  SpaceService* service = SpaceService::Get(profile);
+  for (const auto& space : service->space_list().spaces()) {
+    // Not another incognito window's own space (#52).
+    const BrowserWindowInterface* owner =
+        service->GetWindowOwner(space->id());
+    if (owner && owner != browser) {
+      continue;
+    }
     spaces.push_back({profile, space.get()});
   }
   return spaces;

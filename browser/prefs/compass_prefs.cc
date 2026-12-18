@@ -60,6 +60,9 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
       prefs::kSidebarHoverReveal,
       static_cast<int>(prefs::SidebarHoverReveal::kDefault));
   registry->RegisterIntegerPref(
+      prefs::kIncognitoWindows,
+      static_cast<int>(prefs::IncognitoWindows::kFocusOpen));
+  registry->RegisterIntegerPref(
       prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kTabTree));
   registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,

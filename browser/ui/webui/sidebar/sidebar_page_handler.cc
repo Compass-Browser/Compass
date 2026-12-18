@@ -2476,9 +2476,8 @@ void SidebarPageHandler::SendSpaces() {
   if (SpaceDirectory* directory = this->directory()) {
     entries = directory->GetSpaces();
   } else {
-    for (const auto& space : features_->service().space_list().spaces()) {
-      entries.push_back({own_profile, space.get()});
-    }
+    // Not another incognito window's own space (#52).
+    entries = GetSwitchableSpaces(browser_);
   }
   std::vector<sidebar::mojom::SpacePtr> spaces;
   for (const SpaceDirectory::Entry& entry : entries) {

@@ -101,6 +101,18 @@ class SpaceService : public base::SupportsUserData::Data,
   // Set while the parking window is being created, so its WindowFeatures
   // know what they're for.
   bool creating_parking_window() const { return creating_parking_window_; }
+  Profile* profile() const { return profile_; }
+
+  // Spaces that belong to one incognito window (prefs::IncognitoWindows::
+  // kSeparate): no other window lists them, and they go with it.
+  void SetWindowOwner(const base::Uuid& space_id,
+                      const BrowserWindowInterface* window);
+  // The window |space_id| belongs to, or null.
+  const BrowserWindowInterface* GetWindowOwner(
+      const base::Uuid& space_id) const;
+  // Forgets the spaces of |window|, and returns them.
+  std::vector<base::Uuid> ReleaseWindowSpaces(
+      const BrowserWindowInterface* window);
   bool IsParkingWindow(const BrowserWindowInterface* browser) const;
   // Called by a parking window's WindowFeatures as it goes away.
   void OnParkingWindowDestroyed(const BrowserWindowInterface* browser);
@@ -189,6 +201,8 @@ class SpaceService : public base::SupportsUserData::Data,
 
   raw_ptr<BrowserWindowInterface> parking_window_ = nullptr;
   bool creating_parking_window_ = false;
+  base::flat_map<base::Uuid, raw_ptr<const BrowserWindowInterface>>
+      window_owners_;
   ParkingWindowFactory parking_window_factory_;
   raw_ptr<BrowserWindowInterface> standby_window_ = nullptr;
 

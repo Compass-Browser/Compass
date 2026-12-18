@@ -7,7 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n} from '../i18n.js';
 
 import type {CompassSettingsGeneralPaneElement} from './general_pane.js';
-import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_SIDEBAR_HOVER_REVEAL, PREF_TABS_FROM_PAGE, PREF_FRAME_WIDTH, PREF_NO_FRAME_IN_FULL_SCREEN, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_FAVORITES_PER_ROW, PREF_COMPACT_TOOLBAR, PREF_TOOLBAR_COLOR, PREF_WEBKIT_PLAYER} from './general_pane.js';
+import {PREF_AUTO_HIDE_TITLE_BAR, PREF_DARK_MODE_ALL_SITES, PREF_BANGS, PREF_SITE_SEARCH, PREF_DOWNLOADS_ON_HOVER, PREF_COMMAND_BAR_CENTERING, PREF_COMMAND_BAR_COMPACT, PREF_SIDEBAR_HOVER_REVEAL, PREF_TABS_FROM_PAGE, PREF_INCOGNITO_WINDOWS, PREF_FRAME_WIDTH, PREF_NO_FRAME_IN_FULL_SCREEN, PREF_HARDWARE_ACCELERATION, PREF_NEW_TAB_OPENS_TAB, PREF_NEW_TAB_PAGE, PREF_NEW_TAB_URL, PREF_SHOW_TOOLBAR, PREF_SIDEBAR_ON_RIGHT, PREF_PIP_ON_LEAVING_WINDOW, PREF_OFFER_TRANSLATE, PREF_PROMPT_FOR_DOWNLOAD, PREF_SPELLCHECK, PREF_FONT_SIZE, PREF_TOOLBAR_ACTIONS_IN_SITE_INFO, PREF_SHOW_READER_BUTTON, PREF_COMPACT_FAVORITES, PREF_FAVORITES_PER_ROW, PREF_COMPACT_TOOLBAR, PREF_TOOLBAR_COLOR, PREF_WEBKIT_PLAYER} from './general_pane.js';
 import type {RowTemplates} from '/compass_ui/layout.js';
 import {IS_MAC, IS_WINDOWS, WEBKIT_PLAYER_AVAILABLE} from './panes.js';
 
@@ -484,6 +484,31 @@ export function getRows(this: CompassSettingsGeneralPaneElement): RowTemplates {
     <option value="1" ?selected="${
         this.getNumber_(PREF_TABS_FROM_PAGE) === 1}">
       ${i18n('generalPaneTabsFromPageFlat')}
+    </option>
+  </select>
+</div>`,
+    'incognitoWindows': () => html`
+<div class="row control-row" data-row="incognitoWindows">
+  <span class="tile" data-color="slate">
+    <compass-settings-icon name="eyeoff"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('generalPaneIncognitoWindows')}</span>
+    <span class="row-detail">
+      ${i18n('generalPaneIncognitoWindowsDetail')}
+    </span>
+  </span>
+  <select class="popup" aria-label="${i18n('generalPaneIncognitoWindows')}"
+      data-pref="${PREF_INCOGNITO_WINDOWS}"
+      ?disabled="${this.isEnforced_(PREF_INCOGNITO_WINDOWS)}"
+      @change="${this.onNumberSelectChange_}">
+    <option value="0" ?selected="${
+        this.getNumber_(PREF_INCOGNITO_WINDOWS) === 0}">
+      ${i18n('generalPaneIncognitoWindowsFocus')}
+    </option>
+    <option value="1" ?selected="${
+        this.getNumber_(PREF_INCOGNITO_WINDOWS) === 1}">
+      ${i18n('generalPaneIncognitoWindowsSeparate')}
     </option>
   </select>
 </div>`,

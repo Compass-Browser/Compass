@@ -258,6 +258,7 @@ export const SECTIONS: SettingsSection[] = [
             rows: [
               {id: 'newTabOpensTab', pic: 'new_tab'},
               {id: 'tabsFromPage', pic: 'tab_tree'},
+              'incognitoWindows',
               'startPage',
               'startPageImage',
               'startPageWebsite',
@@ -713,6 +714,12 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('generalPaneTabsFromPage'),
     keywords: 'tab tree tree style nested hierarchy flat list links opened ' +
         'from page children',
+  },
+  {
+    id: 'incognitoWindows',
+    label: i18n('generalPaneIncognitoWindows'),
+    keywords: 'incognito private window new separate focus existing ' +
+        'mirror same tabs shortcut',
   },
   {
     id: 'showToolbar',

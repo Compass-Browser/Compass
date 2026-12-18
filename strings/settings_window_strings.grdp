@@ -259,6 +259,18 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE_FLAT" desc="Choice in the 'Tabs opened from a page' popup: every tab at one level, as in Chrome.">
     Flat list
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS" desc="Setting in Tabs &amp; Links › Tabs: a popup choosing what New Incognito Window does when an Incognito window is already open.">
+    New Incognito window
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS_DETAIL" desc="Explains the 'New Incognito window' setting and its two choices.">
+    With an Incognito window already open, bring it forward with a new tab, or open another window with tabs of its own.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS_FOCUS" desc="Choice in the 'New Incognito window' popup: the Incognito window already open comes forward, with a new tab.">
+    Use the open window
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS_SEPARATE" desc="Choice in the 'New Incognito window' popup: each Incognito window is separate, with its own tabs, as in Chrome.">
+    Open a separate window
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_SIDEBAR_POSITION" desc="Setting in General › Appearance: a popup choosing which side of the window the sidebar (the vertical list of tabs, with the address field and spaces) is on.">
     Sidebar position
   </message>

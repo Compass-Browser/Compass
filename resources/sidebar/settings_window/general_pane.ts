@@ -57,6 +57,7 @@ export const PREF_TOOLBAR_COLOR = 'compass.toolbar.color';
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
 export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
+export const PREF_INCOGNITO_WINDOWS = 'compass.incognito.windows';
 // compass::prefs::kShowToolbar.
 export const PREF_SHOW_TOOLBAR = 'compass.toolbar.show';
 // compass::prefs::kSidebarOnRight.
@@ -87,7 +88,8 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     title: i18n('generalPaneAppearance'),
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
-      'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'startPage',
+      'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'incognitoWindows',
+      'startPage',
       'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
@@ -156,6 +158,7 @@ const ALL_PREFS = [
   PREF_COMMAND_BAR_CENTERING,
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,
+  PREF_INCOGNITO_WINDOWS,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,
   PREF_SIDEBAR_ON_RIGHT,

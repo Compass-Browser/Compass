@@ -129,6 +129,10 @@ constexpr CatalogPref kCatalog[] = {
      "address field."},
     {compass::prefs::kToolbarColor, Type::INTEGER, false,
      "With the toolbar shown, its color: 0 the space's, 1 the page's."},
+    {compass::prefs::kIncognitoWindows, Type::INTEGER, false,
+     "What New Incognito Window does with an incognito window open: 0 "
+     "brings that window forward with a new tab, 1 opens a separate one "
+     "with its own tabs."},
     {compass::prefs::kTabsFromPage, Type::INTEGER, false,
      "Where a Today page's background links go: 0 under it in a tab tree, "
      "1 beside it in a flat list."},
@@ -283,6 +287,7 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
            (value.GetInt() >= 2 && value.GetInt() <= 4);
   }
   if (name == compass::prefs::kTabsFromPage ||
+      name == compass::prefs::kIncognitoWindows ||
       name == compass::prefs::kToolbarColor) {
     return value.GetInt() == 0 || value.GetInt() == 1;
   }

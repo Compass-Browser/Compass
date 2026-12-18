@@ -173,6 +173,18 @@ enum class SidebarHoverReveal {
   kInstant = 2,
 };
 
+// What Cmd+Shift+N (New Incognito Window) does while an incognito window
+// of the profile is open (#52; docs/design/sidebar.md, "Incognito"):
+// IncognitoWindows.
+inline constexpr char kIncognitoWindows[] = "compass.incognito.windows";
+enum class IncognitoWindows {
+  // Brings the open incognito window forward, with a new tab.
+  kFocusOpen = 0,
+  // Opens another one, with tabs of its own: each incognito window shows a
+  // space no other window shows, and the space goes with it.
+  kSeparate = 1,
+};
+
 // Where a Today page's background links go (#45; docs/design/sidebar.md,
 // "Tree-style tabs"): TabsFromPage.
 inline constexpr char kTabsFromPage[] = "compass.tabs.from_page";

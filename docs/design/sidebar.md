@@ -1719,6 +1719,29 @@ They're not part of any space's Pinned, so they're left as they are: Add to
 Favorites, dragging to the tiles and the command bar's command work in
 incognito as elsewhere.
 
+**More than one window (#52).** Every incognito window is of the same
+off-the-record profile, whose `SpaceList` starts with one space, and a new
+window shows the list's active space: a second incognito window showed the
+first one's, its tabs mirrored in both. A setting, Tabs & Links › Tabs ›
+"New Incognito window" (`compass.incognito.windows`,
+`prefs::IncognitoWindows`), chooses instead:
+
+- **Use the open window** (the default): New Incognito Window (⌘⇧N, the
+  File menu) with one of the profile's incognito windows open brings that
+  window forward with a new tab (`FocusOpenIncognitoWindow()`,
+  `command_bar.cc`, ahead of upstream's command).
+- **Open a separate window:** each incognito window shows a space no other
+  window has or shows (`PickWindowSpace()`, `window_features.cc`): the
+  active one if it's free, else another free one, else a new one. It's that
+  window's own (`SpaceService::SetWindowOwner()`, set before the space is
+  added): other windows don't list it in their spaces or switch to it
+  (`GetSwitchableSpaces()`, `SidebarPageHandler::SendSpaces()`). Once the
+  window is gone, its space goes too, with its tabs, unless it's the list's
+  last (`WindowFeatures::RemoveOwnSpaces()`).
+
+Tests: `CompassSidebarBrowserTest.NewIncognitoWindowUsesTheOpenOne` and
+`CompassSidebarBrowserTest.SeparateIncognitoWindowsHaveTheirOwnTabs`.
+
 **Tests:** `SpaceModelTest.WithoutPinnedEntriesMoveToToday` and
 `WithoutPinnedNothingGoesThere`, `SpaceListTest.RemovesPinnedSections`,
 `SidebarPageHandlerTest.NothingPinsWithoutPinned`,

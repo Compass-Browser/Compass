@@ -320,6 +320,7 @@
 <translation id="2245007488813216650">Traduzione in corso…</translation>
 <translation id="224931607895663886">Disattiva l’estensione <ph name="EXTENSION"/></translation>
 <translation id="2249734006322577433">Rimuovi l’estensione <ph name="EXTENSION"/></translation>
+<translation id="2251809247798634662">Nuova finestra in incognito</translation>
 <translation id="2252402250586745771">Cornice della pagina</translation>
 <translation id="2277348798695860037">Accesso a ChatGPT effettuato</translation>
 <translation id="2283340219607151381">Salva e compila gli indirizzi</translation>
@@ -621,6 +622,7 @@
 <translation id="3643544124638012815">Consenti per questa chat</translation>
 <translation id="3647129295493498876">Cookie, monitoraggio, blocco annunci, sicurezza e cosa possono usare i siti.</translation>
 <translation id="3656339403326615069"><ph name="PROVIDER"/> · Non ancora configurato</translation>
+<translation id="3660749726799456173">Con una finestra in incognito già aperta, portala in primo piano con una nuova scheda, oppure apri un'altra finestra con le sue schede.</translation>
 <translation id="3661737824501592748">Salvato: lascia vuoto per mantenerlo</translation>
 <translation id="3664120499169308137">Spazi di Compass</translation>
 <translation id="36655836851659014">Aggiungi una chiave API</translation>
@@ -800,6 +802,7 @@
 <translation id="4439431255788160657">Queste funzioni richiedono una chiave API (o quella di un gateway) qui sopra, oppure Apple Intelligence. La modalità Claude Code non le supporta ancora.</translation>
 <translation id="4444362419379869915">Compilazione di <ph name="ELEMENT"/></translation>
 <translation id="4453538714053624546">Condividi Easel…</translation>
+<translation id="4456939934543170385">Apri una finestra separata</translation>
 <translation id="4457425958553625672">Apri cartella dei plug-in</translation>
 <translation id="4469939456130480974">Accesso eseguito come <ph name="USER"/>.</translation>
 <translation id="4472575034687746823">Inizia</translation>
@@ -1157,6 +1160,7 @@
 <translation id="6061202470694320643">Widevine non ha funzionato qui, quindi il sito vede Compass come Edge, con PlayReady</translation>
 <translation id="6062405040252994646">Strumento</translation>
 <translation id="6067014455220527258">Blocca gli annunci</translation>
+<translation id="6069648630812306765">Usa la finestra aperta</translation>
 <translation id="6080598575721736485"><ph name="COUNT"/> bloccati in questa pagina</translation>
 <translation id="6081294991670879112">{COUNT, plural, =1 {1 account collegato} other {# account collegati}}</translation>
 <translation id="6085548537892887677">Accesso non riuscito</translation>

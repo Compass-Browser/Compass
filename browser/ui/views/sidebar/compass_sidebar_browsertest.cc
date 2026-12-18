@@ -34,6 +34,7 @@
 #include "chrome/browser/profiles/profile_test_util.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -1969,6 +1970,96 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DragToPinnedPinsATab) {
 // Incognito has no Pinned: no section in its sidebar, and its space takes
 // nothing there (docs/design/sidebar.md, "Incognito"). Normal windows keep
 // theirs.
+// The profile's normal incognito windows.
+int CountIncognitoWindows(Profile* profile) {
+  if (!profile->HasPrimaryOTRProfile()) {
+    return 0;
+  }
+  int count = 0;
+  ProfileBrowserCollection::GetForProfile(
+      profile->GetPrimaryOTRProfile(/*create_if_needed=*/false))
+      ->ForEach(
+          [&](BrowserWindowInterface* browser) {
+            WindowFeatures* features = WindowFeatures::From(browser);
+            if (browser->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                features && !features->is_parking_window()) {
+              ++count;
+            }
+            return true;
+          },
+          BrowserCollection::Order::kActivation);
+  return count;
+}
+
+// New Incognito Window with one open brings that one forward (#52, the
+// default): another would show the same space, the same tabs.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       NewIncognitoWindowUsesTheOpenOne) {
+  Profile* profile = browser()->GetProfile();
+  ASSERT_EQ(profile->GetPrefs()->GetInteger(prefs::kIncognitoWindows),
+            static_cast<int>(prefs::IncognitoWindows::kFocusOpen));
+  BrowserWindowInterface* incognito = CreateIncognitoBrowser();
+  ASSERT_EQ(CountIncognitoWindows(profile), 1);
+  // From a normal window and from the incognito one.
+  chrome::ExecuteCommand(browser(), IDC_NEW_INCOGNITO_WINDOW);
+  chrome::ExecuteCommand(incognito, IDC_NEW_INCOGNITO_WINDOW);
+  EXPECT_EQ(CountIncognitoWindows(profile), 1);
+}
+
+// With separate incognito windows (#52), each shows a space of its own,
+// which other windows don't list, and which goes with it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       SeparateIncognitoWindowsHaveTheirOwnTabs) {
+  Profile* profile = browser()->GetProfile();
+  profile->GetPrefs()->SetInteger(
+      prefs::kIncognitoWindows,
+      static_cast<int>(prefs::IncognitoWindows::kSeparate));
+  BrowserWindowInterface* first = CreateIncognitoBrowser();
+  chrome::ExecuteCommand(browser(), IDC_NEW_INCOGNITO_WINDOW);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return CountIncognitoWindows(profile) == 2; }));
+  BrowserWindowInterface* second = nullptr;
+  ProfileBrowserCollection::GetForProfile(first->GetProfile())
+      ->ForEach(
+          [&](BrowserWindowInterface* browser) {
+            WindowFeatures* features = WindowFeatures::From(browser);
+            if (browser != first &&
+                browser->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                features && !features->is_parking_window()) {
+              second = browser;
+            }
+            return !second;
+          },
+          BrowserCollection::Order::kActivation);
+  ASSERT_TRUE(second);
+  SpaceModel& first_space = WindowFeatures::From(first)->space_model();
+  SpaceModel& second_space = WindowFeatures::From(second)->space_model();
+  ASSERT_NE(&first_space, &second_space);
+  const base::Uuid second_id = second_space.id();
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      first, GURL("data:text/html,<title>First</title>")));
+  EXPECT_TRUE(first_space.today_root()->children().size() >= 1u);
+  for (const auto& child : second_space.today_root()->children()) {
+    EXPECT_NE(child->title(), u"First");
+  }
+  auto lists = [](BrowserWindowInterface* browser, const SpaceModel& space) {
+    return std::ranges::any_of(
+        GetSwitchableSpaces(browser),
+        [&](const SpaceDirectory::Entry& entry) {
+          return entry.space == &space;
+        });
+  };
+  EXPECT_TRUE(lists(first, first_space));
+  EXPECT_FALSE(lists(first, second_space));
+  EXPECT_FALSE(lists(second, first_space));
+
+  SpaceList& list = SpaceService::Get(first->GetProfile())->space_list();
+  CloseBrowserSynchronously(second);
+  ASSERT_TRUE(base::test::RunUntil([&] { return !list.FindSpace(second_id); }));
+  EXPECT_EQ(&WindowFeatures::From(first)->space_model(), &first_space);
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, IncognitoHasNoPinned) {
   BrowserWindowInterface* incognito = CreateIncognitoBrowser();
   ASSERT_TRUE(ui_test_utils::NavigateToURL(

@@ -21,9 +21,15 @@
 #include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/ui/views/tab_switcher/tab_switcher.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "chrome/browser/platform_util.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window.h"
+#include "chrome/browser/ui/browser_window/public/browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
+#include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -473,7 +479,49 @@ bool IsBrowserCommandReserved(BrowserWindowInterface* browser, int id) {
 #endif
 }
 
+namespace {
+
+// New Incognito Window with one of the profile's incognito windows open:
+// unless the user wants separate ones (prefs::IncognitoWindows; #52), that
+// window comes forward with a new tab. Another would show the same space,
+// the same tabs. False when there's none to bring forward.
+bool FocusOpenIncognitoWindow(BrowserWindowInterface* browser) {
+  Profile* profile = browser->GetProfile()->GetOriginalProfile();
+  if (profile->GetPrefs()->GetInteger(prefs::kIncognitoWindows) !=
+          static_cast<int>(prefs::IncognitoWindows::kFocusOpen) ||
+      !profile->HasPrimaryOTRProfile()) {
+    return false;
+  }
+  BrowserWindowInterface* open = nullptr;
+  ProfileBrowserCollection::GetForProfile(
+      profile->GetPrimaryOTRProfile(/*create_if_needed=*/false))
+      ->ForEach(
+          [&](BrowserWindowInterface* other) {
+            WindowFeatures* features = WindowFeatures::From(other);
+            if (other->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+                !other->capabilities()->IsAttemptingToCloseBrowser() &&
+                features && !features->is_parking_window() &&
+                !features->swapped_away()) {
+              open = other;
+            }
+            return !open;
+          },
+          BrowserCollection::Order::kActivation);
+  if (!open) {
+    return false;
+  }
+  open->GetWindow()->Show();
+  open->GetWindow()->Activate();
+  chrome::ExecuteCommand(open, IDC_NEW_TAB);
+  return true;
+}
+
+}  // namespace
+
 bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
+  if (id == IDC_NEW_INCOGNITO_WINDOW && FocusOpenIncognitoWindow(browser)) {
+    return true;
+  }
   // Ctrl+Tab in recently used order (docs/design/sidebar.md, "Recent tabs").
   if (HandleTabSwitcherCommand(browser, id)) {
     return true;
