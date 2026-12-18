@@ -298,6 +298,9 @@ class SidebarPageHandlerTest : public CompassBrowserWindowTest {
         browser());
     // Like the page, start with the tree, so later events can name nodes.
     GetTree();
+    // The settings it sends at the start (compact favorites, favorites per
+    // row) aren't what the tests look at: they check their own changes.
+    page_.TakeEvents();
   }
 
   void TearDown() override {
@@ -575,7 +578,9 @@ TEST_F(SidebarPageHandlerTest, CollapsesFolders) {
   handler_remote_->SetFolderCollapsed(id, true);
   Settle();
   EXPECT_TRUE(folder->collapsed());
-  EXPECT_THAT(page_.TakeEvents(), ElementsAre("changed Work collapsed"));
+  // A folder's change brings its color too (none here).
+  EXPECT_THAT(page_.TakeEvents(),
+              ElementsAre("changed Work collapsed", "folder color "));
 
   // The tree carries it, for a page that loads later.
   handler_remote_->RequestTree();
@@ -594,7 +599,8 @@ TEST_F(SidebarPageHandlerTest, CollapsesFolders) {
   handler_remote_->SetFolderCollapsed(id, false);
   Settle();
   EXPECT_FALSE(folder->collapsed());
-  EXPECT_THAT(page_.TakeEvents(), ElementsAre("changed Work"));
+  EXPECT_THAT(page_.TakeEvents(),
+              ElementsAre("changed Work", "folder color "));
 }
 
 TEST_F(SidebarPageHandlerTest, ActivatingAnUnloadedPinnedNodeOpensIt) {
@@ -757,7 +763,8 @@ TEST_F(SidebarPageHandlerTest, TabTreeChangesReachThePage) {
   Settle();
 
   EXPECT_THAT(page_.TakeEvents(),
-              ElementsAre("changed Tree", "changed Tree tree"));
+              ElementsAre("changed Tree", "folder color ", "changed Tree tree",
+                          "folder color "));
 }
 
 TEST_F(SidebarPageHandlerTest, FoldersInToday) {
