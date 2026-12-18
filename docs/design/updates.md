@@ -199,7 +199,9 @@ and `bin/` the tools.
   normally installs the update as well, without reopening the app.
 - **About Compass** (the settings window's Advanced pane,
   docs/design/settings-window.md): Compass's version, Check for Updates or
-  Relaunch to Update through the `Updater`, and the channel
+  Relaunch to Update, which restarts as the sidebar's card does
+  (`chrome::AttemptRestart()`: Sparkle on macOS through the hook above,
+  the swap to `new_compass.exe` on Windows), and the channel
   (`compass.update_channel`, on the window's prefs allowlist, which takes
   only the three names). `version_updater_mac.mm` (patch) still maps
   Sparkle's checks to upstream's `VersionUpdater`. Changing the channel

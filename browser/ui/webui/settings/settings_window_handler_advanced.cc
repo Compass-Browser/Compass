@@ -13,6 +13,7 @@
 
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
+#include "chrome/browser/lifetime/application_lifetime.h"
 #include "chrome/browser/profile_resetter/brandcoded_default_settings.h"
 #include "chrome/browser/profile_resetter/profile_resetter.h"
 #include "chrome/browser/profiles/profile.h"
@@ -75,9 +76,12 @@ void SettingsWindowHandler::CheckForUpdates() {
 }
 
 void SettingsWindowHandler::InstallUpdate() {
-  if (updates::Updater* updater = updates::GetUpdater()) {
-    updater->InstallAndRelaunch();
-  }
+  // As the sidebar's "update ready" card (UpdateNotice::Relaunch()): the
+  // restart asks the updater first (application_lifetime_desktop.cc patch),
+  // so on macOS Sparkle installs the update and reopens Compass; on Windows,
+  // where the installer already ran, Chromium's relaunch swaps in
+  // new_compass.exe. Calling the updater directly did nothing there.
+  chrome::AttemptRestart();
 }
 
 void SettingsWindowHandler::ResetSettings(ResetSettingsCallback callback) {
