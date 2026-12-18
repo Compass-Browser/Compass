@@ -39,25 +39,22 @@ base::SequencedTaskRunner& IconFileSequence() {
 
 IconChoices ReadChoices() {
   IconChoices choices;
-  NSBundle* app = base::apple::OuterBundle();
-  auto add = [&](NSString* icon_id, NSURL* url) {
-    if (!url) {
-      return;
-    }
+  // The fallback app.icns has an opaque white canvas around the rounded
+  // icon. Use the original SVG for a transparent preview in both themes.
+  choices.push_back(
+      sidebar::mojom::AppIconChoice::New("", "/settings_window/compass.svg"));
+  for (NSURL* url in app_icon::Variants(base::apple::OuterBundle())) {
     NSImage* image = [[NSImage alloc] initWithContentsOfURL:url];
     if (!image.valid) {
-      return;
+      continue;
     }
     // Two pixels per CSS pixel for the 48px preview on Retina displays.
     image.size = NSMakeSize(96, 96);
+    NSString* icon_id = url.lastPathComponent.stringByDeletingPathExtension;
     choices.push_back(sidebar::mojom::AppIconChoice::New(
         base::SysNSStringToUTF8(icon_id),
         browser_import::PngDataUrl(
             skia::NSImageToSkBitmap(image, /*is_opaque=*/false))));
-  };
-  add(@"", [app URLForResource:@"app" withExtension:@"icns"]);
-  for (NSURL* url in app_icon::Variants(app)) {
-    add(url.lastPathComponent.stringByDeletingPathExtension, url);
   }
   return choices;
 }
