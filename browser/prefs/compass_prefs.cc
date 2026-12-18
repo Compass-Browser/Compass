@@ -9,6 +9,7 @@
 
 #include "base/values.h"
 #include "build/build_config.h"
+#include "chrome/common/pref_names.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
@@ -127,6 +128,19 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
       address_actions.Append("copy_link");
     }
     prefs->SetList(prefs::kAddressActions, std::move(address_actions));
+  }
+
+  // Tab search and the tab groups menu are removed (IsRemovedCommand(),
+  // browser/ui/compass_command_ids.h: the command bar finds tabs, folders
+  // are the groups), but a profile can still have them pinned to the
+  // sidebar's top row from before, or from Chrome: the combo button showed
+  // there, clipped at the sidebar's edge (GitHub #57). Unpinned, upstream
+  // hides it. Only where upstream registers them (not on Android).
+  for (const char* name : {::prefs::kTabSearchPinnedToTabstrip,
+                           ::prefs::kEverythingMenuPinnedToTabstrip}) {
+    if (prefs->FindPreference(name)) {
+      prefs->ClearPref(name);
+    }
   }
 }
 

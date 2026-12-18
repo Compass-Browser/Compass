@@ -436,8 +436,11 @@ sidebar (window-frame.md). Expanded:
 
 The combo button's two parts (Everything menu, tab search) are user prefs.
 Compass defaults both to unpinned (tab_strip_prefs patch): the command bar
-covers tab search. Pinning one again from its context menu brings it back
-next to the nav buttons.
+covers tab search, folders are the groups, and both commands are removed
+(`IsRemovedCommand()`). A profile that had one pinned from before, or from
+Chrome, has it unpinned again as it loads (`MigrateCompassProfilePrefs()`;
+it showed clipped at the sidebar's edge, GitHub #57). Test:
+`CompassPrefsTest.UnpinsTabSearchAndTheGroupsMenu`.
 
 The toolbar is still shown in this slice; slice 3 hides it.
 

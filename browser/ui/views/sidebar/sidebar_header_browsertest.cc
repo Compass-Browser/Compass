@@ -64,6 +64,7 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
+#include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_action_view.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
@@ -298,6 +299,32 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowsNavButtonsAndPill) {
   // Upstream's combo button is unpinned by default.
   EXPECT_TRUE(header()->GetComboButton()->bounds().IsEmpty() ||
               !header()->GetComboButton()->GetVisible());
+}
+
+// Tab search and the tab groups menu, pinned before the profile loads (from
+// an older Compass, or Chrome), are unpinned as it loads: the combo button
+// doesn't show at the sidebar's edge (GitHub #57).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, PRE_NoComboButton) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(::prefs::kTabSearchPinnedToTabstrip, true);
+  prefs->SetBoolean(::prefs::kEverythingMenuPinnedToTabstrip, true);
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, NoComboButton) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  EXPECT_FALSE(prefs->GetBoolean(::prefs::kTabSearchPinnedToTabstrip));
+  EXPECT_FALSE(prefs->GetBoolean(::prefs::kEverythingMenuPinnedToTabstrip));
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return header()->GetComboButton()->bounds().IsEmpty() ||
+           !header()->GetComboButton()->IsDrawn();
+  }));
+  auto* combo = views::AsViewClass<TabStripComboButton>(
+      header()->GetComboButton());
+  ASSERT_TRUE(combo);
+  for (views::View* part : {static_cast<views::View*>(combo->start_button()),
+                            static_cast<views::View*>(combo->end_button())}) {
+    EXPECT_TRUE(!part || !part->GetVisible());
+  }
 }
 
 // At the narrowest width (#35), the header's controls stay inside it, apart:

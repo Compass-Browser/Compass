@@ -7,7 +7,9 @@
 #include <initializer_list>
 
 #include "base/values.h"
+#include "chrome/common/pref_names.h"
 #include "components/prefs/persistent_pref_store.h"
+#include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/prefs/testing_pref_store.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -44,6 +46,22 @@ TEST(CompassPrefsTest, ExistingProfilesKeepTheRow) {
   prefs.SetBoolean(prefs::kToolbarActionsInSiteInfo, true);
   LoadProfile(prefs, /*new_profile=*/false);
   EXPECT_TRUE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
+}
+
+// Tab search and the tab groups menu are removed: pinned from before, they
+// come unpinned (GitHub #57).
+TEST(CompassPrefsTest, UnpinsTabSearchAndTheGroupsMenu) {
+  TestingPrefServiceSimple prefs;
+  RegisterCompassProfilePrefs(prefs.registry());
+  prefs.registry()->RegisterBooleanPref(::prefs::kTabSearchPinnedToTabstrip,
+                                        false);
+  prefs.registry()->RegisterBooleanPref(
+      ::prefs::kEverythingMenuPinnedToTabstrip, false);
+  prefs.SetBoolean(::prefs::kTabSearchPinnedToTabstrip, true);
+  prefs.SetBoolean(::prefs::kEverythingMenuPinnedToTabstrip, true);
+  LoadProfile(prefs, /*new_profile=*/false);
+  EXPECT_FALSE(prefs.GetBoolean(::prefs::kTabSearchPinnedToTabstrip));
+  EXPECT_FALSE(prefs.GetBoolean(::prefs::kEverythingMenuPinnedToTabstrip));
 }
 
 base::ListValue AddressActions(std::initializer_list<const char*> ids) {
