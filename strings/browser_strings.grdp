@@ -588,6 +588,9 @@
   <message name="IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER" desc="Name of a folder the user just created in the sidebar, and the context menu item that creates one.">
     New Folder
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_NEW_SPACE" desc="Sidebar's + menu: create a space.">
+    New Space
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_NEW_LIVE_FOLDER" desc="Sidebar context menu: create a live folder (a folder a plugin fills with links).">
     New Live Folder…
   </message>

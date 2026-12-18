@@ -139,6 +139,10 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     // A folder's Color submenu (#35, docs/design/sidebar.md, "Folder
     // colors").
     kFolderColor,
+    // The + menu's own items (docs/design/sidebar.md, "The + menu"); it also
+    // has kNewFolder, kNewLiveFolder and kDescribeLiveFolder, for Pinned.
+    kNewSpace,
+    kNewEasel,
     // Then one per space in the "Move to Space" submenu, in their order.
     kMoveToSpaceFirst = 100,
     // Then one per device in "Send to Your Devices", in their order.
@@ -221,6 +225,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void DeleteNode(const std::string& id) override;
   void SwitchSpace(const std::string& id) override;
   void AddSpace() override;
+  void ShowNewMenu(int32_t x, int32_t y) override;
+  void SetPinnedCollapsed(bool collapsed) override;
   void RenameSpace(const std::string& id, const std::string& name) override;
   void SetSpaceColor(const std::string& id,
                      sidebar::mojom::SpaceColorPtr color) override;
@@ -302,6 +308,11 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // Node |id|'s context menu, or null if it has none. Its commands act on the
   // node, if it's still there, while this handler lives.
   std::unique_ptr<ui::SimpleMenuModel> CreateContextMenu(const std::string& id);
+  // The + menu (docs/design/sidebar.md, "The + menu"). Its commands act
+  // while this handler lives.
+  std::unique_ptr<ui::SimpleMenuModel> CreateNewMenu();
+  // Carries out the + menu's |command|.
+  void ExecuteNewMenuCommand(int command);
   // Whether folder menus offer "Suggest a Name": "Name Link Folders" is on
   // and Claude set up (docs/design/ai-sidebar.md), and the window isn't
   // incognito.
@@ -339,6 +350,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void OnNodeShortTitleChanged(const SidebarNode& node) override;
   void OnNodeWillBeRemoved(const SidebarNode& node) override;
   void OnNodeWillMoveToSpace(const SidebarNode& node) override;
+  void OnPinnedCollapsedChanged(const SpaceModel& space) override;
 
   // SpaceList::Observer:
   void OnSpaceAdded(SpaceModel& space) override;

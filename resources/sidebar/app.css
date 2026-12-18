@@ -241,14 +241,59 @@ input {
   /* Its full height in every space: shrunk to fit beside a long list, the
    * gap above Pinned changed from space to space (and jumped on switches).
    * The list gives way instead. */
+  align-items: center;
+  display: flex;
   flex-shrink: 0;
   font-size: 13px;
   font-weight: 600;
+  gap: 4px;
   min-height: 16px;
-  overflow: hidden;
   padding: 6px 10px 2px;
+}
+
+.space-name-text {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* A click on the name folds Pinned away (docs/design/sidebar.md, "Folding
+ * Pinned away"): a chevron after it while the pointer is on it, and always
+ * while Pinned is folded, so its tabs aren't lost from sight. */
+#spaceName:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 2px solid var(--color-sys-primary, #8ab4f8);
+  outline-offset: -2px;
+}
+
+.pinned-fold {
+  --icon-size: 12px;
+  --icon-stroke: 2.8;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: rotate(90deg);
+  transition: opacity 120ms, transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+#spaceName:hover .pinned-fold,
+#spaceName:focus-visible .pinned-fold {
+  opacity: 0.6;
+}
+
+.pinned-fold[collapsed] {
+  opacity: 0.6;
+  transform: none;
+}
+
+.pinned-fold[collapsed]:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-fold {
+    transition: none;
+  }
 }
 
 /* The window's space: its name and entries, which slide sideways when it
@@ -494,6 +539,14 @@ compass-sidebar-preview[side='next'] {
 /* An empty Today takes no room, so New Tab sits right under its header, as
  * in Arc; while a tab or a link is dragged it's a drop zone again. */
 #today[empty]:not([dragging]) {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+/* Pinned with nothing to show (empty, or folded away without the window's
+ * tab) takes no room either: no header, no hint (Discord #ideas). A drag
+ * makes it a drop zone again, folded or not. */
+#pinned[bare]:not([dragging]) {
   min-height: 0;
   padding-bottom: 0;
 }

@@ -12,25 +12,17 @@ import type {Node} from './sidebar.mojom-webui.js';
 export function getHtml(this: CompassSidebarPreviewElement) {
   // clang-format off
   return html`<!--_html_template_start_-->
-<div id="spaceName">${this.getName_()}</div>
+<div id="spaceName" ?foldable="${this.canFoldPinned_()}">
+  <span class="space-name-text">${this.getName_()}</span>
+  ${this.canFoldPinned_() ? html`
+    <compass-icon class="pinned-fold" name="chevron"
+        ?collapsed="${this.isPinnedCollapsed_()}"></compass-icon>` : nothing}
+</div>
 ${this.tree ? html`
   <div id="sections">
     ${this.hasPinned_() ? html`
-      <div class="section-header">
-        <span>${i18n('sidebarPinned')}</span>
-        <span id="newLiveFolder" class="new-folder">
-          <compass-icon name="live-folder-add"></compass-icon>
-        </span>
-        <span id="newEasel" class="new-folder">
-          <compass-icon name="easel"></compass-icon>
-        </span>
-        <span id="newFolder" class="new-folder">
-          <compass-icon name="add"></compass-icon>
-        </span>
-      </div>
-      <div class="section">
-        ${this.isPinnedEmpty_() ? html`
-          <div class="hint">${i18n('sidebarPinnedHint')}</div>` : nothing}
+      <div id="pinned" class="section"
+          ?bare="${this.getPinned_().length === 0}">
         ${repeat(this.getPinned_(), (node: Node) => node.id, (node: Node) => html`
           <compass-sidebar-node .node="${node}" .activeId="${this.getActiveId_()}"
               .profileId="${this.space?.profileId ?? null}">

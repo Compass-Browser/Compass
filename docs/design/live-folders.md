@@ -438,7 +438,8 @@ conformance case, `github/preview-*`, `gmail/preview-*`, `LiveResultTest.Preview
 - Sidebar: the plugin's icon in place of the folder glyph, a spinner while
   refreshing, an error dot with the message, unseen dots on entries and a
   count on a collapsed folder.
-- New Live Folder… beside New Folder: plugin picker, then a form built from
+- New Live Folder…, in the + menu under the spaces (docs/design/sidebar.md,
+  "The + menu") and in a folder's menu: plugin picker, then a form built from
   `manifest.config` and `secrets`, and the cookie grant when the plugin asks.
   The editor (New Live Folder…, Edit Source…, installing a plugin from its
   manifest's URL, removing one, opening the plugins folder) is a WebUI bubble

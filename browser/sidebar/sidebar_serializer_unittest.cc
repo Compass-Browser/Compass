@@ -154,6 +154,19 @@ TEST(SidebarSerializerTest, RoundTripsMutedTabs) {
   EXPECT_TRUE(restored.today_root()->children()[0]->muted());
 }
 
+// A folded Pinned stays folded (docs/design/sidebar.md, "Folding Pinned
+// away").
+TEST(SidebarSerializerTest, RoundTripsAFoldedPinned) {
+  SpaceList list;
+  list.AddSpace(1, u"Two");
+  list.spaces()[1]->SetPinnedCollapsed(true);
+  SpaceList restored;
+  DeserializeSpaceList(SerializeSpaceList(list), restored);
+  ASSERT_EQ(restored.spaces().size(), 2u);
+  EXPECT_FALSE(restored.spaces()[0]->pinned_collapsed());
+  EXPECT_TRUE(restored.spaces()[1]->pinned_collapsed());
+}
+
 // "Keep Tab Active" is saved (docs/design/sidebar.md, "Hibernating").
 TEST(SidebarSerializerTest, RoundTripsTabsKeptActive) {
   SpaceModel model;

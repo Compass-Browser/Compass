@@ -296,8 +296,9 @@ before. Upstream's own pinned-tab flag isn't used. After every strip-driven
 insert or move, the bridge schedules a re-sync, so a tab dropped before the
 pinned block is put back after it.
 
-**Folders.** Only in Pinned (the model already enforces this). A "New
-folder" button sits in the Pinned header. Double-click renames. Clicking a
+**Folders.** Only in Pinned (the model already enforces this). The + menu's
+New Folder adds one (see "The + menu"; Pinned has no header since
+2026-12-18). Double-click renames. Clicking a
 folder collapses or expands it (see "Folder collapse state"). Deleting a folder removes
 its subtree and closes its live tabs.
 
@@ -309,8 +310,9 @@ its subtree and closes its live tabs.
   under the pointer (`startsDrag_()`).
 - On a tab row, the top half drops before it and the bottom half after it.
   On a folder row, the middle third drops into it.
-- Section bodies take drops at the end, and the empty Pinned section shows a
-  drop hint.
+- Section bodies take drops at the end. An empty Pinned takes no room and
+  shows no hint (since 2026-12-18, Discord #ideas); while something is
+  dragged it opens as a drop zone, as an empty Today does.
 - The page sends `MoveNode(id, new_parent_id, index)`. `index` is the slot
   among `new_parent`'s *current* children, so the page doesn't need to know
   how `SpaceModel::Move()` counts. The handler converts it, checks
@@ -1291,6 +1293,54 @@ ready", and a Relaunch button (docs/design/updates.md).
 - After the relaunch, the "Compass updated" card takes over, under it:
   docs/design/whats-new.md.
 
+## Folding Pinned away
+
+Goal (Discord #ideas, "Features to make Compass more efficient", after Cra):
+Pinned without its header and hint, which take room and say what the
+sidebar already shows, and folded out of the way when it's long.
+
+- **No header, no hint.** `#pinned` starts right under the space's name
+  (its accessible name is still "Pinned"). Empty, or folded with nothing to
+  show, it takes no room (`[bare]`) until a drag. The divider stays. What
+  the header's buttons did is in the + menu.
+- **Folding.** A click on the space's name folds Pinned away, another brings
+  it back. A double click on the name still edits the space: the click
+  waits 250 ms (`FOLD_CLICK_DELAY_MS`) and the double click cancels it.
+  Enter or Space on the focused name fold at once. Only a space with
+  something in Pinned, or folded already, folds: then the name is a button
+  (`aria-expanded`), its tooltip says what a click does, and a chevron after
+  it shows on hover, and always while folded. The swipe preview draws the
+  same.
+- **What stays.** Folded, Pinned shows the window's tab if it's pinned, at
+  any depth (a pane's split, the tab alone from a folder:
+  `getShownPinned()` in `node.ts`), so the tab in view never vanishes.
+  Rows glide out and in (the page's FLIP).
+- **What unfolds it.** A drop into Pinned, and the + menu's New Folder and
+  New Live Folder, so what was added shows. New Easel needn't: its tab is
+  pinned and shown.
+- **Model.** `SpaceModel::pinned_collapsed()`, set with
+  `SetPinnedCollapsed()` (the page's `SetPinnedCollapsed()`), per space,
+  the same in every window showing it (`Page.PinnedCollapsedChanged()`,
+  `Tree.pinned_collapsed`). Saved in the space's entry
+  (`"pinned_collapsed": true`), on this device only: it isn't a space change
+  (`OnPinnedCollapsedChanged()`, not `OnSpaceChanged()`), so sync and shared
+  rooms don't see it.
+- **Not yet:** Android and iOS.
+- **Tests:** `CompassSidebarBrowserTest.FoldsPinnedAndPlusMenu` (no header
+  or hint, folding by a click, the window's tab shown folded, a double click
+  not folding, New Folder unfolding), `SidebarPageHandlerTest.NewMenu`,
+  `SidebarSerializerTest.RoundTripsAFoldedPinned`.
+
+## The + menu
+
+The + under the spaces opened a new space. It opens a menu now (Discord
+#ideas, after Cra's): New Space, then New Folder, New Live Folder… (and
+Describe a Live Folder to the AI… with plugins on) and New Easel, what
+Pinned's header had, each at the end of Pinned. Native, as the entries'
+menus (`ShowNewMenu()`, `SidebarPageHandler::CreateNewMenu()`), with icons.
+New Live Folder's editor points at the +. Incognito, or a viewer's shared
+space, has only New Space (Today's header keeps its own New Folder).
+
 ## Folder collapse state
 
 Whether a folder is collapsed is part of the model, as in Arc: a
@@ -1740,8 +1790,9 @@ space's Pinned today (no store, no sync, no import), so that's a safety net.
 
 **Nowhere to pin.**
 
-- The page: `Tree.has_pinned` is false, so the Pinned header (its live folder
-  and "+" buttons), its section, drop target and divider are left out, and
+- The page: `Tree.has_pinned` is false, so the Pinned section, its drop
+  target and divider are left out, the space's name doesn't fold it, the +
+  menu has only New Space, and
   Today starts at the top. The swipe preview does the same. Drops on Pinned
   are refused (`canDrop_()`), as `MoveNode()`, `OpenLink()` and `AddFolder()`
   are in the handler.

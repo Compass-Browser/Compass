@@ -829,6 +829,12 @@
   <message name="IDS_COMPASS_SIDEBAR_SPACE_NAME_TOOLTIP" desc="Tooltip of the space's name at the top of the sidebar.">
     Double-click to edit the space
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_SPACE_NAME_TOOLTIP_FOLD" desc="Tooltip of the space's name at the top of the sidebar, when a click hides the space's pinned tabs.">
+    Click to hide pinned tabs, double-click to edit the space
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_SPACE_NAME_TOOLTIP_UNFOLD" desc="Tooltip of the space's name at the top of the sidebar, when its pinned tabs are hidden and a click shows them again.">
+    Click to show pinned tabs, double-click to edit the space
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_TABS" desc="Accessible name of the sidebar's list of tabs.">
     Tabs
   </message>
@@ -852,9 +858,6 @@
   </message>
   <message name="IDS_COMPASS_SIDEBAR_NEW_TODAY_FOLDER" desc="Accessible name of the button that creates a folder in the Today section.">
     New folder in Today
-  </message>
-  <message name="IDS_COMPASS_SIDEBAR_PINNED_HINT" desc="Shown in the empty Pinned section.">
-    Drag tabs here to pin them
   </message>
   <message name="IDS_COMPASS_SIDEBAR_TODAY" desc="Heading of the sidebar section of open tabs, which are archived after a while.">
     Today
@@ -901,8 +904,8 @@
   <message name="IDS_COMPASS_SIDEBAR_SPACES" desc="Accessible name of the row of spaces at the bottom of the sidebar.">
     Spaces
   </message>
-  <message name="IDS_COMPASS_SIDEBAR_NEW_SPACE" desc="Button that creates a space.">
-    New space
+  <message name="IDS_COMPASS_SIDEBAR_NEW_MENU" desc="Tooltip and accessible name of the + button under the spaces, which opens a menu to create a space, a folder or an Easel (a board of notes, images and links; a feature name).">
+    New space, folder or Easel
   </message>
   <message name="IDS_COMPASS_SIDEBAR_SPACE_LOCAL_ONLY" desc="Tooltip of a space that isn't synced to the user's other devices.">
     <ph name="SPACE_NAME">$1<ex>Work</ex></ph> · On this device only

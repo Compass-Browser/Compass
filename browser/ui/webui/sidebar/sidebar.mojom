@@ -258,6 +258,9 @@ struct Tree {
   // False for an incognito space, which has no Pinned section: the page
   // leaves it out, and |pinned| stays empty.
   bool has_pinned = true;
+  // Whether Pinned is folded away (compass::SpaceModel::pinned_collapsed()):
+  // only the window's tab shows, if it's pinned.
+  bool pinned_collapsed;
   // The node of the window's active tab, if it has one.
   string? active_id;
 };
@@ -498,6 +501,13 @@ interface PageHandler {
   SwitchSpace(string id);
   // Adds a space at the end and switches to it.
   AddSpace();
+  // The + under the spaces: shows its menu at |x|, |y| in the page (its
+  // button's corner), with New Space, New Folder, New Live Folder and New
+  // Easel (docs/design/sidebar.md, "The + menu").
+  ShowNewMenu(int32 x, int32 y);
+  // Folds the window's space's Pinned away, or brings it back (a click on
+  // the space's name). Saved; every window showing the space follows.
+  SetPinnedCollapsed(bool collapsed);
   // Empty names are ignored.
   RenameSpace(string id, string name);
   // Null makes it grey.
@@ -639,6 +649,9 @@ interface Page {
   // EditLiveFolder() with the row it's for.
   ShowLiveFolderEditor(string? parent_id, string? folder_id);
   ActiveNodeChanged(string? id);
+  // The window's space's Pinned was folded away or brought back (in this
+  // window or another one showing the space, or as the + menu added to it).
+  PinnedCollapsedChanged(bool collapsed);
   // Rename was chosen in folder |id|'s context menu: shows its name for
   // editing, as a double-click does.
   StartRename(string id);

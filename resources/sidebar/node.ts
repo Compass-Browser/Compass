@@ -29,6 +29,36 @@ export function isTabTree(node: Node|null|undefined): boolean {
       (head.type === NodeType.kTab || head.type === NodeType.kSplit);
 }
 
+// The entries Pinned shows (docs/design/sidebar.md, "Folding Pinned
+// away"): all of them, or, folded away, only the entry of the window's tab
+// (its split, for a pane) if that's in Pinned, at any depth.
+export function getShownPinned(
+    pinned: Node|null, collapsed: boolean, activeId: string|null): Node[] {
+  if (!pinned) {
+    return [];
+  }
+  if (!collapsed) {
+    return pinned.children;
+  }
+  if (!activeId) {
+    return [];
+  }
+  const find = (parent: Node): Node|null => {
+    for (const child of parent.children) {
+      if (child.id === activeId) {
+        return parent.type === NodeType.kSplit ? parent : child;
+      }
+      const found = find(child);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
+  };
+  const entry = find(pinned);
+  return entry ? [entry] : [];
+}
+
 // One sidebar entry: a tab, a split (its panes in a row) or a folder (its
 // children, indented). Renders into the light DOM, so the app's styles and
 // drag and drop handling apply to the rows of the whole tree.

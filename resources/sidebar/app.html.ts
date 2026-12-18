@@ -61,9 +61,19 @@ export function getHtml(this: CompassSidebarAppElement) {
 </div>
 <div id="stage">
   <div id="spacePane">
-    <div id="spaceName" title="${i18n('sidebarSpaceNameTooltip')}"
+    <div id="spaceName" title="${this.getSpaceNameTitle_()}"
+        role="${this.canFoldPinned_() ? 'button' : nothing}"
+        tabindex="${this.canFoldPinned_() ? 0 : nothing}"
+        aria-expanded="${this.canFoldPinned_() ?
+            String(!this.pinnedCollapsed_) : nothing}"
+        ?foldable="${this.canFoldPinned_()}"
+        @click="${this.onSpaceNameClick_}"
+        @keydown="${this.onSpaceNameKeydown_}"
         @dblclick="${this.onSpaceNameDblclick_}">
-      ${this.getActiveSpaceName_()}
+      <span class="space-name-text">${this.getActiveSpaceName_()}</span>
+      ${this.canFoldPinned_() ? html`
+        <compass-icon class="pinned-fold" name="chevron" aria-hidden="true"
+            ?collapsed="${this.pinnedCollapsed_}"></compass-icon>` : nothing}
     </div>
     <div id="sections" tabindex="0" aria-label="${i18n('sidebarTabs')}"
         @focusin="${this.onSectionsFocusin_}"
@@ -86,33 +96,11 @@ export function getHtml(this: CompassSidebarAppElement) {
               @click="${this.onDismissRoomNoticeClick_}"><compass-icon name="close"></compass-icon></button>
         </div>`)}
       ${this.hasPinned_ ? html`
-        <div class="section-header" data-flip="pinned-header">
-          <span>${i18n('sidebarPinned')}</span>
-          <button id="newLiveFolder" class="new-folder"
-              aria-label="${i18n('sidebarNewLiveFolder')}"
-              title="${i18n('sidebarNewLiveFolder')}"
-              @click="${this.onNewLiveFolderClick_}">
-            <compass-icon name="live-folder-add"></compass-icon>
-          </button>
-          <button id="newEasel" class="new-folder"
-              aria-label="${i18n('sidebarNewEasel')}"
-              title="${i18n('sidebarNewEasel')}"
-              @click="${this.onNewEaselClick_}">
-            <compass-icon name="easel"></compass-icon>
-          </button>
-          <button id="newFolder" class="new-folder" data-section="pinned"
-              aria-label="${i18n('sidebarNewFolder')}"
-              title="${i18n('sidebarNewFolder')}"
-              @click="${this.onNewFolderClick_}">
-            <compass-icon name="add"></compass-icon>
-          </button>
-        </div>
-        <div id="pinned" class="section" role="tree">
-          ${this.isPinnedEmpty_() ? html`
-            <div class="hint" data-flip="pinned-hint">
-              ${i18n('sidebarPinnedHint')}
-            </div>` : nothing}
-          ${repeat(this.getPinned_(), (node: Node) => node.id,
+        <div id="pinned" class="section" role="tree"
+            aria-label="${i18n('sidebarPinned')}"
+            ?bare="${this.getShownPinned_().length === 0}"
+            ?dragging="${this.dragActive_ || this.linkDragging_}">
+          ${repeat(this.getShownPinned_(), (node: Node) => node.id,
                    (node: Node) => html`
             <compass-sidebar-node .node="${node}" .activeId="${this.activeId_}" .selectedIds="${this.selectedIds_}"
                 .profileId="${this.getProfileId_()}" pinned>
@@ -134,10 +122,10 @@ export function getHtml(this: CompassSidebarAppElement) {
           <button id="clearToday" title="${i18n('sidebarClearTodayTooltip')}"
               @click="${this.onClearTodayClick_}">${i18n('sidebarClear')}</button>` :
           nothing}
-        <button id="newTodayFolder" class="new-folder" data-section="today"
+        <button id="newTodayFolder" class="new-folder"
             aria-label="${i18n('sidebarNewTodayFolder')}"
             title="${i18n('sidebarNewFolder')}"
-            @click="${this.onNewFolderClick_}">
+            @click="${this.onNewTodayFolderClick_}">
           <compass-icon name="add"></compass-icon>
         </button>
         <button id="archiveButton" aria-label="${i18n('sidebarArchivedTabs')}"
@@ -206,8 +194,8 @@ export function getHtml(this: CompassSidebarAppElement) {
         html`<span class="${this.getSpaceIconClass_(space)}">${
             this.getSpaceIconText_(space)}</span>`}
     </button>`)}
-  <button id="addSpace" aria-label="${i18n('sidebarNewSpace')}"
-      title="${i18n('sidebarNewSpace')}"
+  <button id="addSpace" aria-label="${i18n('sidebarNewMenu')}"
+      title="${i18n('sidebarNewMenu')}" aria-haspopup="menu"
       @click="${this.onAddSpaceClick_}">
     <compass-icon name="add"></compass-icon>
   </button>

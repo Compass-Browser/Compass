@@ -607,6 +607,7 @@
 <translation id="3571243914541450120">Questa build non include un server di sincronizzazione da configurare.</translation>
 <translation id="3572688773957069115">Non scade mai</translation>
 <translation id="3579138071061395915">Passa allo spazio</translation>
+<translation id="3581071471852228488">Nuovo spazio, cartella o Easel</translation>
 <translation id="3590289291900222766">Attiva la sincronizzazione per unirti. Gli elementi condivisi si sincronizzano tramite il tuo account di sincronizzazione.</translation>
 <translation id="3597526190481106535">Fissa la scheda o rimuovila dalle fissate</translation>
 <translation id="3601003877805684971">Installa un plug-in</translation>
@@ -811,7 +812,6 @@
 <translation id="4469939456130480974">Accesso eseguito come <ph name="USER"/>.</translation>
 <translation id="4472575034687746823">Inizia</translation>
 <translation id="4480238441269352698">Fermati con il puntatore sul pulsante dei download per aprire l’elenco e trascinare fuori un file.</translation>
-<translation id="4480997117535368737">Trascina qui le schede per fissarle</translation>
 <translation id="4487757107934827083">nessun sito</translation>
 <translation id="4491109536499578614">Immagine</translation>
 <translation id="4493420365225734352">{COUNT, plural, =1 {1 giorno} other {# giorni}}</translation>
@@ -1609,6 +1609,7 @@
 <translation id="7796805306130231371">Accedi per sincronizzare.</translation>
 <translation id="7809881903870848034">Questo Mac ha altri profili. Scegli con quale profilo degli altri tuoi dispositivi si sincronizza ciascuno.</translation>
 <translation id="7817365913807418989">Copiata</translation>
+<translation id="7817715832587516921">Fai clic per mostrare le schede fissate, doppio clic per modificare lo spazio</translation>
 <translation id="7820623889708833244">Mantieni attive le schede fissate e i preferiti</translation>
 <translation id="7822645360236629076">Rigoroso</translation>
 <translation id="7823847462678318479">Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai. Per usare il tuo abbonamento a Claude, connettiti con Claude Code oppure, accettando i rischi indicati sotto, usa un token di <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/>.</translation>
@@ -1789,6 +1790,7 @@
 <translation id="855081842937141170">Fissa scheda</translation>
 <translation id="8571213806525832805">Ultime 4 settimane</translation>
 <translation id="8572145142076760732">Consenti sempre a <ph name="APP_NAME"/></translation>
+<translation id="8573136103127082416">Fai clic per nascondere le schede fissate, doppio clic per modificare lo spazio</translation>
 <translation id="8586353611925512169">Nome del profilo</translation>
 <translation id="8590646061339311678">Le chat e le richieste della barra laterale vengono inviate ad Anthropic o all’endpoint indicato in Avanzate.</translation>
 <translation id="8598627376160226608">Nuova cartella live</translation>

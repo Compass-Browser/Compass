@@ -78,6 +78,7 @@ constexpr char kSavedTitleKey[] = "saved_title";
 constexpr char kArchiveAfterKey[] = "archive_after_hours";
 // Present (true) only for a space that stays on this device.
 constexpr char kLocalOnlyKey[] = "local_only";
+constexpr char kPinnedCollapsedKey[] = "pinned_collapsed";
 constexpr char kArchiveKey[] = "archive";
 constexpr char kArchivedAtKey[] = "archived";
 constexpr char kTabsKey[] = "tabs";
@@ -617,6 +618,9 @@ base::DictValue SerializeSpace(const SpaceModel& model) {
   if (!model.synced()) {
     data.Set(kLocalOnlyKey, true);
   }
+  if (model.pinned_collapsed()) {
+    data.Set(kPinnedCollapsedKey, true);
+  }
   data.Set(kPinnedKey, SerializeSection(*model.pinned_root(), false));
   data.Set(kTodayKey, SerializeSection(*model.today_root(), true));
   data.Set(kArchiveKey, SerializeArchive(model));
@@ -769,6 +773,9 @@ size_t DeserializeSpaceList(const base::DictValue& data, SpaceList& list) {
     if (std::optional<int> hours = saved[i]->FindInt(kArchiveAfterKey);
         hours && *hours >= 0) {
       space->SetArchiveAfter(base::Hours(*hours));
+    }
+    if (saved[i]->FindBool(kPinnedCollapsedKey).value_or(false)) {
+      space->SetPinnedCollapsed(true);
     }
     if (saved[i]->FindBool(kLocalOnlyKey).value_or(false)) {
       space->SetSynced(false);

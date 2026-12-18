@@ -7,6 +7,7 @@ import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {getCss} from './app.css.js';
 import './node.js';
+import {getShownPinned} from './node.js';
 import './compass_icon.js';
 import {getCss as getPreviewCss} from './preview.css.js';
 import {getHtml} from './preview.html.js';
@@ -72,8 +73,22 @@ export class CompassSidebarPreviewElement extends CrLitElement {
     return this.space?.name ?? '';
   }
 
+  // As the live pane shows them: folded away, only the entry the switch
+  // would show.
   protected getPinned_(): Node[] {
-    return this.tree?.pinned.children ?? [];
+    return getShownPinned(
+        this.tree?.pinned ?? null, this.isPinnedCollapsed_(),
+        this.getActiveId_());
+  }
+
+  protected isPinnedCollapsed_(): boolean {
+    return !!this.tree?.pinnedCollapsed;
+  }
+
+  // As the live pane's canFoldPinned_().
+  protected canFoldPinned_(): boolean {
+    return !!this.tree && this.hasPinned_() &&
+        (this.isPinnedCollapsed_() || this.tree.pinned.children.length > 0);
   }
 
   protected getToday_(): Node[] {
@@ -91,9 +106,6 @@ export class CompassSidebarPreviewElement extends CrLitElement {
     return this.tree?.hasPinned ?? true;
   }
 
-  protected isPinnedEmpty_(): boolean {
-    return !!this.tree && this.getPinned_().length === 0;
-  }
 }
 
 declare global {

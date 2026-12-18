@@ -244,6 +244,10 @@ ui::ImageModel GetMenuIcon(int command_id) {
     case SidebarPageHandler::kNewLiveFolder:
     case SidebarPageHandler::kConvertToPlainFolder:
       return glyph("folder");
+    case SidebarPageHandler::kNewSpace:
+      return glyph("widget");
+    case SidebarPageHandler::kNewEasel:
+      return glyph("pen_tool");
     case SidebarPageHandler::kRename:
     case SidebarPageHandler::kEditLiveSource:
       return vector(vector_icons::kEditIcon);
@@ -588,6 +592,27 @@ void CloseEntries(WindowFeatures& features,
   }
 }
 
+// The + menu (docs/design/sidebar.md, "The + menu").
+class NewMenu : public ui::SimpleMenuModel,
+                public ui::SimpleMenuModel::Delegate {
+ public:
+  explicit NewMenu(base::WeakPtr<SidebarPageHandler> handler)
+      : ui::SimpleMenuModel(this), handler_(std::move(handler)) {}
+  NewMenu(const NewMenu&) = delete;
+  NewMenu& operator=(const NewMenu&) = delete;
+  ~NewMenu() override = default;
+
+  // ui::SimpleMenuModel::Delegate:
+  void ExecuteCommand(int command_id, int event_flags) override {
+    if (handler_) {
+      handler_->ExecuteNewMenuCommand(command_id);
+    }
+  }
+
+ private:
+  base::WeakPtr<SidebarPageHandler> handler_;
+};
+
 }  // namespace
 
 bool CloseSidebarSelection(BrowserWindowInterface* browser) {
@@ -726,6 +751,7 @@ void SidebarPageHandler::RequestTree() {
   tree->pinned = ToMojo(*space_model().pinned_root());
   tree->today = ToMojo(*space_model().today_root());
   tree->has_pinned = space_model().has_pinned();
+  tree->pinned_collapsed = space_model().pinned_collapsed();
   tree->active_id = GetActiveNodeId();
   page_->SetTree(std::move(tree));
   // Live folders' refreshing and errors.
@@ -966,6 +992,85 @@ void SidebarPageHandler::MoveNodes(const std::vector<std::string>& ids,
              anchor ? new_parent->GetIndexOf(anchor)
                     : new_parent->children().size());
   }
+}
+
+std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateNewMenu() {
+  auto menu = std::make_unique<NewMenu>(weak_factory_.GetWeakPtr());
+  menu->AddItem(kNewSpace,
+                l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_NEW_SPACE));
+  // What the Pinned header had: new entries at the end of Pinned. Incognito
+  // has no Pinned (Today's header keeps its New Folder), and a viewer's
+  // shared space takes none.
+  SpaceModel& space = space_model();
+  SidebarNode* pinned = space.pinned_root();
+  if (space.has_pinned() && !IsViewOnly(pinned)) {
+    menu->AddSeparator(ui::NORMAL_SEPARATOR);
+    menu->AddItem(kNewFolder, l10n_util::GetStringUTF16(
+                                  IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER));
+    if (space.CanAddLiveFolder(pinned) &&
+        LiveFolderService::Get(browser_->GetProfile())) {
+      menu->AddItem(kNewLiveFolder,
+                    l10n_util::GetStringUTF16(
+                        IDS_COMPASS_SIDEBAR_MENU_NEW_LIVE_FOLDER));
+      if (browser_->GetProfile()->GetPrefs()->GetBoolean(
+              claude::prefs::kPlugins)) {
+        menu->AddItem(kDescribeLiveFolder,
+                      l10n_util::GetStringUTF16(
+                          IDS_COMPASS_SIDEBAR_MENU_DESCRIBE_LIVE_FOLDER));
+      }
+    }
+    menu->AddItem(kNewEasel,
+                  l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_NEW_EASEL));
+  }
+  return WithIcons(std::move(menu));
+}
+
+void SidebarPageHandler::ExecuteNewMenuCommand(int command) {
+  if (command == kNewSpace) {
+    AddSpace();
+    return;
+  }
+  SpaceModel& space = space_model();
+  SidebarNode* pinned = space.pinned_root();
+  if (!space.has_pinned() || IsViewOnly(pinned)) {
+    return;
+  }
+  switch (command) {
+    case kNewFolder:
+      // What's added shows: a folded Pinned unfolds.
+      space.SetPinnedCollapsed(false);
+      space.AddFolder(
+          pinned, pinned->children().size(),
+          l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER));
+      break;
+    case kNewLiveFolder:
+      if (space.CanAddLiveFolder(pinned)) {
+        space.SetPinnedCollapsed(false);
+        page_->ShowLiveFolderEditor(pinned->id().AsLowercaseString(),
+                                    std::nullopt);
+      }
+      break;
+    case kDescribeLiveFolder:
+      ExecuteMenuCommand(pinned->id().AsLowercaseString(), command);
+      break;
+    case kNewEasel:
+      // Its tab is pinned and shown, so it shows in a folded Pinned too.
+      NewEasel();
+      break;
+  }
+}
+
+void SidebarPageHandler::ShowNewMenu(int32_t x, int32_t y) {
+  SidebarContextMenu* menu = context_menu();
+  if (!menu) {
+    return;
+  }
+  HideHoverCard();
+  menu->Show(CreateNewMenu(), gfx::Point(x, y));
+}
+
+void SidebarPageHandler::SetPinnedCollapsed(bool collapsed) {
+  space_model().SetPinnedCollapsed(collapsed);
 }
 
 std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateSelectionMenu(
@@ -1379,6 +1484,7 @@ void SidebarPageHandler::GetSpaceTree(const std::string& id,
   tree->pinned = ToMojo(*entry.space->pinned_root(), registry);
   tree->today = ToMojo(*entry.space->today_root(), registry);
   tree->has_pinned = entry.space->has_pinned();
+  tree->pinned_collapsed = entry.space->pinned_collapsed();
   // What the switch would show, for the preview to highlight.
   if (SidebarNode* shown = PredictShownEntry(service, *entry.space)) {
     tree->active_id = shown->id().AsLowercaseString();
@@ -2314,6 +2420,10 @@ void SidebarPageHandler::OnNodeWillBeRemoved(const SidebarNode& node) {
 
 void SidebarPageHandler::OnNodeWillMoveToSpace(const SidebarNode& node) {
   page_->NodeRemoved(node.id().AsLowercaseString());
+}
+
+void SidebarPageHandler::OnPinnedCollapsedChanged(const SpaceModel& space) {
+  page_->PinnedCollapsedChanged(space.pinned_collapsed());
 }
 
 void SidebarPageHandler::OnSpaceAdded(SpaceModel& space) {

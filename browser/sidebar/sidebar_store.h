@@ -66,6 +66,7 @@ class SidebarStore : public SpaceList::Observer,
   void OnNodeWillMoveToSpace(const SidebarNode& node) override;
   void OnNodeLastActiveChanged(const SidebarNode& node) override;
   void OnSpaceChanged(const SpaceModel& space) override;
+  void OnPinnedCollapsedChanged(const SpaceModel& space) override;
   void OnArchiveChanged(const SpaceModel& space) override;
 
   // base::ImportantFileWriter::DataSerializer:

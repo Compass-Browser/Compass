@@ -187,7 +187,12 @@ class FakePage : public sidebar::mojom::Page {
       sidebar::mojom::LiveFolderStatePtr state) override {}
   void ShowLiveFolderEditor(const std::optional<std::string>& parent_id,
                             const std::optional<std::string>& folder_id)
-      override {}
+      override {
+    events_.push_back("live folder editor");
+  }
+  void PinnedCollapsedChanged(bool collapsed) override {
+    events_.push_back(collapsed ? "pinned folded" : "pinned unfolded");
+  }
   void ActiveNodeChanged(const std::optional<std::string>& id) override {
     events_.push_back("active " + (id ? hosts_[*id] : "none"));
   }
@@ -1760,6 +1765,46 @@ TEST_F(SidebarPageHandlerTest, MutesSilentTabsFromTheMenu) {
   EXPECT_FALSE(contents->IsAudioMuted());
   EXPECT_THAT(page_.TakeEvents(),
               ElementsAre("a.test silent", "changed a.test"));
+}
+
+// The + menu (docs/design/sidebar.md, "The + menu") has what Pinned's header
+// had; New Folder unfolds a folded Pinned.
+TEST_F(SidebarPageHandlerTest, NewMenu) {
+  auto commands = [&] {
+    std::vector<int> out;
+    std::unique_ptr<ui::SimpleMenuModel> menu = handler_->CreateNewMenu();
+    for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+      if (menu->GetTypeAt(i) != ui::MenuModel::TYPE_SEPARATOR) {
+        out.push_back(menu->GetCommandIdAt(i));
+        EXPECT_FALSE(menu->GetIconAt(i).IsEmpty()) << "item " << i;
+      }
+    }
+    return out;
+  };
+  EXPECT_THAT(commands(), AllOf(Contains(Command::kNewSpace),
+                                Contains(Command::kNewFolder),
+                                Contains(Command::kNewEasel)));
+  EXPECT_EQ(commands().front(), Command::kNewSpace);
+
+  handler_remote_->SetPinnedCollapsed(true);
+  Settle();
+  EXPECT_TRUE(space_model().pinned_collapsed());
+  EXPECT_TRUE(GetTree()->pinned_collapsed);
+  page_.TakeEvents();
+
+  handler_->ExecuteNewMenuCommand(Command::kNewFolder);
+  Settle();
+  EXPECT_FALSE(space_model().pinned_collapsed());
+  ASSERT_EQ(space_model().pinned_root()->children().size(), 1u);
+  EXPECT_EQ(space_model().pinned_root()->children()[0]->type(),
+            SidebarNode::Type::kFolder);
+  EXPECT_THAT(page_.TakeEvents(), Contains("pinned unfolded"));
+
+  // Without Pinned (incognito), only New Space.
+  space_model().RemovePinnedSection();
+  EXPECT_THAT(commands(), ElementsAre(Command::kNewSpace));
+  handler_->ExecuteNewMenuCommand(Command::kNewFolder);
+  EXPECT_TRUE(space_model().pinned_root()->children().empty());
 }
 
 // Keep Tab Active is a check item on every tab, loaded or not, kept on the

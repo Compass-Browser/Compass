@@ -137,6 +137,10 @@ void SidebarStore::OnSpaceChanged(const SpaceModel& space) {
   ScheduleSave();
 }
 
+void SidebarStore::OnPinnedCollapsedChanged(const SpaceModel& space) {
+  ScheduleSave();
+}
+
 void SidebarStore::OnArchiveChanged(const SpaceModel& space) {
   ScheduleSave();
 }

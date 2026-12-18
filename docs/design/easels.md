@@ -49,9 +49,9 @@ it. Closing or deleting the tab doesn't delete the board: boards are listed,
 and deleted, in the Easels page (`compass://easel/`), and a board that no tab
 points at is still there.
 
-New Easel: the Pinned header's easel button (desktop), the space header's
-⋯ menu (Android), the sidebar's + menu (iOS), the command bar ("New Easel")
-and the Easels page. It makes a board and pins a tab for it in the current
+New Easel: the + menu under the spaces (desktop; docs/design/sidebar.md,
+"The + menu"), the space header's ⋯ menu (Android), the sidebar's + menu
+(iOS), the command bar ("New Easel") and the Easels page. It makes a board and pins a tab for it in the current
 space. Easel tabs get an easel icon (`resources/sidebar/favicon.ts`,
 Android `SiteIcon()`, iOS `SiteIcon`). `EaselTitleFollower`
 (`browser/ui/easels/easel_titles.h`, run by `SpaceService` and

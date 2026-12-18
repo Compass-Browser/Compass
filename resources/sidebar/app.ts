@@ -19,7 +19,7 @@ import type {CompassSidebarPreviewElement} from './preview.js';
 import './preview.js';
 import './compass_icon.js';
 import type {SpaceGlyph} from './space_glyphs.js';
-import {isTabTree} from './node.js';
+import {getShownPinned, isTabTree} from './node.js';
 import type {LiveNode} from './node.js';
 import {findSpaceGlyph} from './space_icons.js';
 import type {LiveFolder, LiveFolderState, Node, NowPlaying, RoomNotice, Space, Tree} from './sidebar.mojom-webui.js';
@@ -73,6 +73,9 @@ const SCROLL_DRAG_GUARD_MS = 350;
 // (docs/design/sidebar.md, "Motion").
 const FLIP_MS = 220;
 const FADE_MS = 160;
+// How long a click on the space's name waits for a second one (a double
+// click renames the space) before it folds Pinned.
+const FOLD_CLICK_DELAY_MS = 250;
 const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)';
 
 // Switching spaces slides the old space's entries out and the new one's in,
@@ -195,6 +198,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       linkDragging_: {type: Boolean},
       pinned_: {type: Object},
       hasPinned_: {type: Boolean},
+      pinnedCollapsed_: {type: Boolean},
       today_: {type: Object},
       activeId_: {type: String},
       selectedIds_: {type: Object},
@@ -226,6 +230,9 @@ export class CompassSidebarAppElement extends CrLitElement {
   protected accessor pinned_: Node|null = null;
   // False in incognito, which has no Pinned section: Today takes its place.
   protected accessor hasPinned_: boolean = true;
+  // Pinned is folded away (docs/design/sidebar.md, "Folding Pinned away"):
+  // only the window's tab shows, if it's pinned.
+  protected accessor pinnedCollapsed_: boolean = false;
   protected accessor today_: Node|null = null;
   protected accessor activeId_: string|null = null;
   // Entries selected together (docs/design/sidebar.md, "Selecting several
@@ -321,6 +328,9 @@ export class CompassSidebarAppElement extends CrLitElement {
   private refreshQueued_: {neighborsOnly: boolean}|null = null;
   // A switch the browser was asked for, or told the page about.
   private slide_: Slide|null = null;
+  // A click on the space's name, waiting to see if it's a double click's
+  // first (onSpaceNameClick_()).
+  private pendingFold_: ReturnType<typeof setTimeout>|null = null;
   private slideTimer_: number|null = null;
   // The old space's entries, as they slide out.
   private slideGhost_: HTMLElement|null = null;
@@ -420,6 +430,8 @@ export class CompassSidebarAppElement extends CrLitElement {
           (parentId: string|null, folderId: string|null) =>
               this.editLiveFolder_(
                   parentId, folderId, this.getRow_((folderId ?? parentId)!))),
+      router.pinnedCollapsedChanged.addListener(
+          (collapsed: boolean) => this.setPinnedCollapsed_(collapsed, false)),
       router.activeNodeChanged.addListener(
           (id: string|null) => this.onActiveNodeChanged_(id)),
       router.setNowPlaying.addListener(
@@ -508,7 +520,64 @@ export class CompassSidebarAppElement extends CrLitElement {
   }
 
   protected onSpaceNameDblclick_(e: MouseEvent) {
+    this.cancelPendingFold_();
     this.editSpace_(this.activeSpaceId_, e.currentTarget as HTMLElement);
+  }
+
+  // A click on the space's name folds Pinned away or brings it back (Cra's
+  // way, docs/design/sidebar.md, "Folding Pinned away"). It waits out a
+  // double click's time first: a double click renames the space instead.
+  protected onSpaceNameClick_(e: MouseEvent) {
+    if (!this.canFoldPinned_() || e.detail !== 1) {
+      return;
+    }
+    this.cancelPendingFold_();
+    this.pendingFold_ = setTimeout(() => {
+      this.pendingFold_ = null;
+      this.setPinnedCollapsed_(!this.pinnedCollapsed_, true);
+    }, FOLD_CLICK_DELAY_MS);
+  }
+
+  protected onSpaceNameKeydown_(e: KeyboardEvent) {
+    if (this.canFoldPinned_() && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      this.setPinnedCollapsed_(!this.pinnedCollapsed_, true);
+    }
+  }
+
+  private cancelPendingFold_() {
+    if (this.pendingFold_ !== null) {
+      clearTimeout(this.pendingFold_);
+      this.pendingFold_ = null;
+    }
+  }
+
+  // Whether the space's name folds Pinned: it has Pinned (not incognito)
+  // with something in it, or it's folded already.
+  protected canFoldPinned_(): boolean {
+    return this.hasPinned_ &&
+        (this.pinnedCollapsed_ || this.getPinned_().length > 0);
+  }
+
+  protected getSpaceNameTitle_(): string {
+    if (!this.canFoldPinned_()) {
+      return i18n('sidebarSpaceNameTooltip');
+    }
+    return i18n(this.pinnedCollapsed_ ? 'sidebarSpaceNameTooltipUnfold' :
+                                        'sidebarSpaceNameTooltipFold');
+  }
+
+  // Folds Pinned away or brings it back, gliding; |save| when it's this
+  // window's doing, not the browser telling it.
+  private setPinnedCollapsed_(collapsed: boolean, save: boolean) {
+    if (collapsed === this.pinnedCollapsed_) {
+      return;
+    }
+    this.prepareFlip_();
+    this.pinnedCollapsed_ = collapsed;
+    if (save) {
+      this.browserProxy_.handler.setPinnedCollapsed(collapsed);
+    }
   }
 
   private editSpace_(id: string, anchor: HTMLElement) {
@@ -636,8 +705,12 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.slideTo_(target, direction, preview, 0);
   }
 
-  protected onAddSpaceClick_() {
-    this.browserProxy_.handler.addSpace();
+  // The + menu (docs/design/sidebar.md, "The + menu"): New Space, and what
+  // Pinned's header had. It opens from the button's corner.
+  protected onAddSpaceClick_(e: Event) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    this.browserProxy_.handler.showNewMenu(
+        Math.round(rect.left), Math.round(rect.top));
   }
 
   // Entries dragged onto another space's button move there, but not to
@@ -945,8 +1018,9 @@ export class CompassSidebarAppElement extends CrLitElement {
     return this.today_?.children ?? [];
   }
 
-  protected isPinnedEmpty_(): boolean {
-    return this.getPinned_().length === 0;
+  // What Pinned shows: everything, or folded away, the window's tab.
+  protected getShownPinned_(): Node[] {
+    return getShownPinned(this.pinned_, this.pinnedCollapsed_, this.activeId_);
   }
 
   protected isTodayEmpty_(): boolean {
@@ -1003,21 +1077,13 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.browserProxy_.handler.newTab();
   }
 
-  // At the end of Pinned.
-  protected onNewLiveFolderClick_(e: Event) {
-    if (this.pinned_) {
-      this.editLiveFolder_(
-          this.pinned_.id, null, e.currentTarget as HTMLElement);
-    }
-  }
-
   // The live folder editor opens in a bubble beside the sidebar, pointing
   // at the row (or button) it's for (docs/design/live-folders.md, "UI").
   private editLiveFolder_(
       parentId: string|null, folderId: string|null, anchor: HTMLElement|null) {
-    // A root (Pinned) has no row: the section's header stands for it.
+    // A root (Pinned) has no row: the + its menu came from stands for it.
     const target = anchor ??
-        this.shadowRoot.querySelector<HTMLElement>('#newLiveFolder') ??
+        this.shadowRoot.querySelector<HTMLElement>('#addSpace') ??
         this.shadowRoot.querySelector<HTMLElement>('#sections');
     const rect = target?.getBoundingClientRect() ?? new DOMRect();
     this.browserProxy_.handler.editLiveFolder(
@@ -1025,21 +1091,11 @@ export class CompassSidebarAppElement extends CrLitElement {
         Math.round(rect.width), Math.round(rect.height));
   }
 
-  // A board, with its tab pinned at the end of Pinned and shown
-  // (docs/design/easels.md, "In the sidebar").
-  protected onNewEaselClick_() {
-    this.browserProxy_.handler.newEasel();
-  }
-
-  // At the end of Pinned, or the top of Today, where new entries go.
-  protected onNewFolderClick_(e: Event) {
-    const today = (e.currentTarget as HTMLElement).dataset['section'] ===
-        'today';
-    const root = today ? this.today_ : this.pinned_;
-    if (root) {
+  // At the top of Today, where new entries go. Pinned's is in the + menu.
+  protected onNewTodayFolderClick_() {
+    if (this.today_) {
       this.browserProxy_.handler.addFolder(
-          root.id, today ? 0 : root.children.length,
-          i18n('sidebarNewFolderName'));
+          this.today_.id, 0, i18n('sidebarNewFolderName'));
     }
   }
 
@@ -2152,6 +2208,7 @@ export class CompassSidebarAppElement extends CrLitElement {
         pinned: this.pinned_,
         today: this.today_,
         hasPinned: this.hasPinned_,
+        pinnedCollapsed: this.pinnedCollapsed_,
         // What it shows when the window comes back to it.
         activeId: this.activeId_,
       });
@@ -2375,7 +2432,20 @@ export class CompassSidebarAppElement extends CrLitElement {
         this.browserProxy_.handler.openLink(url, drop.parent.id, drop.index);
       }
     }
+    // What's dropped into a folded Pinned shows: it unfolds.
+    if (drop && this.pinnedCollapsed_ && this.isInPinned_(drop.parent)) {
+      this.setPinnedCollapsed_(false, true);
+    }
     this.endDrag_();
+  }
+
+  private isInPinned_(node: Node): boolean {
+    for (let n: Node|undefined = node; n; n = this.parents_.get(n.id)) {
+      if (n === this.pinned_) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // An entry that nothing took (a drop in the sidebar ends the drag first)
@@ -2659,6 +2729,7 @@ export class CompassSidebarAppElement extends CrLitElement {
     this.favorites_ = tree.favorites;
     this.pinned_ = tree.pinned;
     this.hasPinned_ = tree.hasPinned;
+    this.pinnedCollapsed_ = tree.pinnedCollapsed;
     this.today_ = tree.today;
     this.activeId_ = tree.activeId;
     if (stageTop !== null) {

@@ -271,6 +271,16 @@ void SpaceModel::SetSynced(bool synced) {
   }
 }
 
+void SpaceModel::SetPinnedCollapsed(bool collapsed) {
+  if (pinned_collapsed_ == collapsed) {
+    return;
+  }
+  pinned_collapsed_ = collapsed;
+  for (Observer& observer : observers_) {
+    observer.OnPinnedCollapsedChanged(*this);
+  }
+}
+
 void SpaceModel::AddObserver(Observer* observer) {
   observers_.AddObserver(observer);
 }

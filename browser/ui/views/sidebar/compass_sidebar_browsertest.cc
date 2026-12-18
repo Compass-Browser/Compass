@@ -297,10 +297,11 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LongPinnedScrollsWithToday) {
     (() => {
       const r = document.querySelector('compass-sidebar-app').shadowRoot;
       const sections = r.querySelector('#sections');
-      // The list's own Pinned, then Today's header, where layout puts them
-      // (entries glide there: their boxes may still be on their way).
+      // The list's own Pinned, then Today's header (the only one), where
+      // layout puts them (entries glide there: their boxes may still be on
+      // their way).
       const pinned = sections.querySelector(':scope > #pinned');
-      const header = sections.querySelectorAll(':scope > .section-header')[1];
+      const header = sections.querySelector(':scope > .section-header');
       const style = getComputedStyle(sections);
       // All of Pinned's entries, not just its box (they spilled out of it).
       // The space's name keeps its height beside a long list.
@@ -478,7 +479,7 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AnEmptyTodayTakesNoRoom) {
       await Promise.all(
           r.getAnimations().map(a => a.finished.catch(() => {})));
       const today = r.querySelector('#today').getBoundingClientRect();
-      const header = r.querySelectorAll('#sections > .section-header')[1]
+      const header = r.querySelector('#sections > .section-header')
           .getBoundingClientRect();
       const newTab = r.querySelector('#newTab').getBoundingClientRect();
       return [Math.round(newTab.top - header.bottom), Math.round(today.height)];
@@ -525,8 +526,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PreviewsLineUpWithTheSidebar) 
   base::ListValue result =
       content::EvalJs(contents, kHeaderHeights).ExtractList().Clone();
   ASSERT_EQ(result.size(), 2u);
-  // Pinned's and Today's, the same height in both.
-  EXPECT_EQ(result[0].GetList().size(), 2u);
+  // Today's (Pinned has none), the same height in both.
+  EXPECT_EQ(result[0].GetList().size(), 1u);
   EXPECT_EQ(result[0], result[1]);
 }
 
@@ -2087,8 +2088,7 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, IncognitoHasNoPinned) {
             !!root.querySelector('#pinned');
       })())";
   EXPECT_EQ(content::EvalJs(contents, kSections), "Today|false");
-  EXPECT_EQ(content::EvalJs(sidebar_contents(), kSections),
-            "Pinned,Today|true");
+  EXPECT_EQ(content::EvalJs(sidebar_contents(), kSections), "Today|true");
 
   SpaceModel& space = WindowFeatures::From(incognito)->space_model();
   EXPECT_FALSE(space.has_pinned());
@@ -2243,8 +2243,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SwitchesSpaces) {
   content::WebContents* contents = sidebar_contents();
 
   ASSERT_TRUE(content::ExecJs(contents, R"(
-    document.querySelector('compass-sidebar-app').shadowRoot
-        .querySelector('#addSpace').click();
+    document.querySelector('compass-sidebar-app').browserProxy_.handler
+        .addSpace();
   )"));
 
   ASSERT_TRUE(base::test::RunUntil(
@@ -2984,8 +2984,8 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   SpaceModel* home = &features->space_model();
   content::WebContents* contents = sidebar_contents();
   ASSERT_TRUE(content::ExecJs(contents, R"(
-    document.querySelector('compass-sidebar-app').shadowRoot
-        .querySelector('#addSpace').click();
+    document.querySelector('compass-sidebar-app').browserProxy_.handler
+        .addSpace();
   )"));
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return &features->space_model() != home; }));
@@ -3283,8 +3283,11 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DragIntoAFolder) {
                 contents, content::JsReplace(kWaitForTitles,
                                              base::ListValue().Append("One"))));
   ASSERT_TRUE(content::ExecJs(contents, R"(
-    document.querySelector('compass-sidebar-app').shadowRoot
-        .querySelector('#newFolder').click();)"));
+    (() => {
+      const app = document.querySelector('compass-sidebar-app');
+      app.browserProxy_.handler.addFolder(
+          app.pinned_.id, app.pinned_.children.length, 'New Folder');
+    })())"));
 
   ASSERT_EQ(true,
             content::EvalJs(contents, content::JsReplace(kDrag, "One",
@@ -3449,8 +3452,11 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ContextMenus) {
 
   // Rename in a folder's menu edits its name in place.
   ASSERT_TRUE(content::ExecJs(contents, R"(
-    document.querySelector('compass-sidebar-app').shadowRoot
-        .querySelector('#newFolder').click();)"));
+    (() => {
+      const app = document.querySelector('compass-sidebar-app');
+      app.browserProxy_.handler.addFolder(
+          app.pinned_.id, app.pinned_.children.length, 'New Folder');
+    })())"));
   ASSERT_TRUE(content::ExecJs(contents, R"(
     (async () => {
       const root = document.querySelector('compass-sidebar-app').shadowRoot;
@@ -3642,6 +3648,144 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, HibernatesAfterTheDelay) {
   EXPECT_GE(policy->GetTimeBeforeDiscardForTesting(), base::Hours(2));
   local_state->SetInteger(
       performance_manager::user_tuning::prefs::kMemorySaverModeState, 0);
+}
+
+// Pinned has no header and no hint; a click on the space's name folds it
+// away, leaving the window's tab if it's pinned, and a double click still
+// renames instead; the + menu has what the header had (Discord #ideas;
+// docs/design/sidebar.md, "Folding Pinned away" and "The + menu").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FoldsPinnedAndPlusMenu) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>One</title>")));
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("data:text/html,<title>Two</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_EQ(true, content::EvalJs(
+                      contents, content::JsReplace(
+                                    kWaitForTitles,
+                                    base::ListValue().Append("One").Append(
+                                        "Two"))));
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+
+  // Empty, Pinned takes no room: no header, no hint.
+  EXPECT_EQ(content::EvalJs(contents, R"(
+    (() => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      return [r.querySelectorAll('#sections > .section-header').length,
+              !!r.querySelector('#sections .hint'),
+              r.querySelector('#pinned').getBoundingClientRect().height,
+              r.querySelector('#spaceName').getAttribute('role')];
+    })())"),
+            base::ListValue().Append(1).Append(false).Append(0).Append(
+                base::Value()));
+
+  // The + menu.
+  ui::MenuModel* menu = nullptr;
+  SidebarContextMenu::SetShowCallbackForTesting(base::BindLambdaForTesting(
+      [&](ui::MenuModel* model, const gfx::Point& at) { menu = model; }));
+  auto open_plus_menu = [&]() -> std::vector<std::u16string> {
+    menu = nullptr;
+    EXPECT_TRUE(content::ExecJs(contents, R"(
+      document.querySelector('compass-sidebar-app').shadowRoot
+          .querySelector('#addSpace').click();)"));
+    EXPECT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+    std::vector<std::u16string> labels;
+    for (size_t i = 0; menu && i < menu->GetItemCount(); ++i) {
+      if (menu->GetTypeAt(i) != ui::MenuModel::TYPE_SEPARATOR) {
+        labels.push_back(menu->GetLabelAt(i));
+      }
+    }
+    return labels;
+  };
+  auto choose = [&](std::u16string_view label) {
+    for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+      if (menu->GetLabelAt(i) == label) {
+        menu->ActivatedAt(i);
+        return;
+      }
+    }
+    ADD_FAILURE() << "No " << label;
+  };
+  std::vector<std::u16string> labels = open_plus_menu();
+  ASSERT_FALSE(labels.empty());
+  EXPECT_EQ(labels.front(), u"New Space");
+  EXPECT_THAT(labels, testing::IsSupersetOf({u"New Folder", u"New Easel"}));
+
+  // One pinned, Two shown: a click on the name folds One away.
+  TabStripModel* tabs = browser()->tab_strip_model();
+  SidebarNode* one = SpaceService::Get(browser()->GetProfile())
+                         ->registry()
+                         .GetNode(tabs->GetTabAtIndex(0));
+  ASSERT_TRUE(one);
+  model.Move(one, model.pinned_root(), 0);
+  constexpr char kPinnedTitles[] = R"(
+    (async () => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      const titles = () => [...r.querySelectorAll('#pinned .tab .title')]
+          .map(t => t.textContent.trim()).join();
+      for (let i = 0; i < 100 && titles() !== $1; ++i) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      return titles();
+    })())";
+  EXPECT_EQ("One", content::EvalJs(contents,
+                                   content::JsReplace(kPinnedTitles, "One")));
+  constexpr char kClickName[] = R"(
+    (() => {
+      const name = document.querySelector('compass-sidebar-app').shadowRoot
+          .querySelector('#spaceName');
+      for (let detail = 1; detail <= $1; ++detail) {
+        name.dispatchEvent(new MouseEvent(
+            'click', {bubbles: true, composed: true, detail}));
+      }
+      if ($1 === 2) {
+        name.dispatchEvent(new MouseEvent(
+            'dblclick', {bubbles: true, composed: true, detail: 2}));
+      }
+      return name.getAttribute('aria-expanded');
+    })())";
+  EXPECT_EQ("true", content::EvalJs(contents, content::JsReplace(kClickName, 1)));
+  ASSERT_TRUE(base::test::RunUntil([&] { return model.pinned_collapsed(); }));
+  EXPECT_EQ("", content::EvalJs(contents, content::JsReplace(kPinnedTitles, "")));
+
+  // Showing One shows it in the folded Pinned; Two again hides it.
+  tabs->ActivateTabAt(0);
+  EXPECT_EQ("One", content::EvalJs(contents,
+                                   content::JsReplace(kPinnedTitles, "One")));
+  tabs->ActivateTabAt(1);
+  EXPECT_EQ("", content::EvalJs(contents, content::JsReplace(kPinnedTitles, "")));
+
+  // A double click renames the space: Pinned stays folded.
+  EXPECT_EQ("false",
+            content::EvalJs(contents, content::JsReplace(kClickName, 2)));
+  base::RunLoop wait;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, wait.QuitClosure(), base::Milliseconds(500));
+  wait.Run();
+  EXPECT_TRUE(model.pinned_collapsed());
+
+  // New Folder unfolds it, with the folder at its end.
+  open_plus_menu();
+  choose(u"New Folder");
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !model.pinned_collapsed() &&
+           model.pinned_root()->children().size() == 2u;
+  }));
+  EXPECT_EQ(model.pinned_root()->children()[1]->type(),
+            SidebarNode::Type::kFolder);
+  EXPECT_EQ("One", content::EvalJs(contents,
+                                   content::JsReplace(kPinnedTitles, "One")));
+
+  // New Space.
+  SpaceModel* home = &model;
+  open_plus_menu();
+  choose(u"New Space");
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return &WindowFeatures::From(browser())->space_model() != home;
+  }));
+  SidebarContextMenu::SetShowCallbackForTesting({});
 }
 
 // Ctrl+Tab in recently used order (docs/design/sidebar.md "Recent tabs").

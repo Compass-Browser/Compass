@@ -280,6 +280,8 @@ class SpaceModel {
     virtual void OnSpaceChanged(const SpaceModel& space) {}
     // Entries were archived, restored or dropped from the archive.
     virtual void OnArchiveChanged(const SpaceModel& space) {}
+    // SetPinnedCollapsed() changed pinned_collapsed().
+    virtual void OnPinnedCollapsedChanged(const SpaceModel& space) {}
   };
 
   enum class Kind {
@@ -365,6 +367,12 @@ class SpaceModel {
   // is added to or moved into pinned_root(), which stays empty. Favorites
   // always have theirs.
   bool has_pinned() const { return has_pinned_; }
+  // Whether the sidebar folds Pinned away, showing only the window's tab if
+  // it's pinned (docs/design/sidebar.md, "Folding Pinned away"). Saved with
+  // the space, on this device only: not synced, and not a space change
+  // (observers see OnPinnedCollapsedChanged(), not OnSpaceChanged()).
+  bool pinned_collapsed() const { return pinned_collapsed_; }
+  void SetPinnedCollapsed(bool collapsed);
   // Takes the space's Pinned section away for good. Its entries move to the
   // top of Today, in order; live folders become plain folders first, since
   // only Pinned holds those.
@@ -686,6 +694,7 @@ class SpaceModel {
   base::TimeDelta archive_after_ = kDefaultArchiveAfter;
   bool synced_ = true;
   bool has_pinned_ = true;
+  bool pinned_collapsed_ = false;
   std::vector<ArchivedEntry> archive_;
   std::unique_ptr<SidebarNode> pinned_root_;
   std::unique_ptr<SidebarNode> today_root_;
