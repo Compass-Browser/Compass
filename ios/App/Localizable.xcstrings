@@ -2439,6 +2439,17 @@
         }
       }
     },
+    "Compass can't read the clipboard. Allow Paste from Other Apps in Settings." : {
+      "comment" : "Paste and Go: iOS gave the app nothing from the clipboard. “Paste from Other Apps” is the iOS setting under Settings › Apps › Compass.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass non riesce a leggere gli appunti. Consenti Incolla da altre app in Impostazioni."
+          }
+        }
+      }
+    },
     "Compass can't stop extensions from recording what you do in Incognito." : {
       "localizations" : {
         "it" : {
@@ -6914,6 +6925,17 @@
         }
       }
     },
+    "Paste and Go" : {
+      "comment" : "Address bar long-press menu: open the link in the clipboard.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla e naviga"
+          }
+        }
+      }
+    },
     "Paste the whole invite link, like https://compass-sync.example.workers.dev/invite#…." : {
       "comment" : "Cloudflare server setup or invite: error",
       "localizations" : {
@@ -9889,6 +9911,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il suo nome (lo vedi solo tu)"
+          }
+        }
+      }
+    },
+    "There's no link to paste." : {
+      "comment" : "Paste and Go: the clipboard no longer holds a link.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è nessun link da incollare."
           }
         }
       }

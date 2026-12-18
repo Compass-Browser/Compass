@@ -8,6 +8,7 @@ import CompassCrypto
 import CompassEasels
 import CompassShared
 import CompassSync
+import CompassUI
 import CoreSpotlight
 import SwiftUI
 
@@ -375,8 +376,7 @@ struct ClosedToastView: View {
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 10)
-    .background(.regularMaterial, in: Capsule())
-    .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
+    .floatingGlass(in: Capsule(), interactive: true)
     .padding(.horizontal, 24)
     // A flick down puts it away.
     .gesture(DragGesture(minimumDistance: 8).onEnded { value in
@@ -399,6 +399,8 @@ struct RootView: View {
   @AppStorage("SidebarColumnWidth") private var storedColumnWidth = Double(RootView.columnWidth)
   @Environment(\.layoutDirection) private var layoutDirection
   @State private var windowWidth: CGFloat = 0
+  /// The address pill's zoom into the command bar.
+  @Namespace private var addressZoom
   /// The column's width when the edge's drag started.
   @State private var resizeStart: CGFloat?
 
@@ -461,6 +463,7 @@ struct RootView: View {
         // Incognito, locked or covered: its page and bar don't show.
         .overlay { if app.incognitoPageHidden { IncognitoLockView() } }
     }
+    .environment(\.addressZoom, addressZoom)
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { windowWidth = $0 }
     .animation(.snappy(duration: 0.3), value: app.showingSidebarColumn)
     // iPad only: a Max iPhone in landscape is regular width too, and keeps
@@ -474,6 +477,8 @@ struct RootView: View {
       .sheet(isPresented: $app.showingCommandBar) {
         // A new tab, or the shown tab's address.
         CommandBar(replacing: app.commandBarNewTab ? nil : app.shownTab)
+          // From the address pill: out of it, and back into it.
+          .zoomTransition("address", in: app.commandBarFromAddress ? addressZoom : nil)
       }
       .sheet(isPresented: $app.showingSettings) { SettingsView() }
       // Claude working with its sheet closed: a pill to open it or stop.
@@ -487,7 +492,7 @@ struct RootView: View {
           }
           .padding(.horizontal, 14)
           .padding(.vertical, 8)
-          .background(.regularMaterial, in: Capsule())
+          .floatingGlass(in: Capsule(), interactive: true)
           .padding(.bottom, 76)
           .transition(.move(edge: .bottom).combined(with: .opacity))
         }

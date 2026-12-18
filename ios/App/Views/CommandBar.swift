@@ -206,7 +206,7 @@ struct CommandBar: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 46)
-        .background(cardFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .cardGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
           RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(tint.opacity(focused ? 0.55 : 0), lineWidth: 1.5)
@@ -565,7 +565,8 @@ struct CommandBarPull: View {
           }
           .padding(.horizontal, 12)
           .frame(height: 46)
-          .background(cardFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+          // As the command bar's field (header).
+          .cardGlass(in: RoundedRectangle(cornerRadius: 14, style: .continuous))
           .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tint.opacity(0.55), lineWidth: 1.5))
           Text("Cancel").font(.body.weight(.medium))
         }

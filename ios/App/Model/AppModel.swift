@@ -108,6 +108,8 @@ final class AppModel {
   /// The command bar opens a new tab (the "+" buttons), not the shown tab's
   /// address (the address pill).
   var commandBarNewTab = true
+  /// The command bar opened from the address pill (it zooms out of it).
+  var commandBarFromAddress = false
   var showingSettings = false
   /// The downloads list, from the Lock Screen's download activity.
   var showingDownloads = false
@@ -655,8 +657,10 @@ final class AppModel {
   }
 
   /// The command bar: for a new tab, or to edit the shown tab's address.
-  func openCommandBar(newTab: Bool) {
+  /// `fromAddress`: a tap on the address pill, the bar zooming out of it.
+  func openCommandBar(newTab: Bool, fromAddress: Bool = false) {
     commandBarNewTab = newTab
+    commandBarFromAddress = fromAddress
     showingCommandBar = true
   }
 

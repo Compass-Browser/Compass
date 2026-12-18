@@ -53,4 +53,51 @@ final class PageMenuTests: XCTestCase {
     sleep(2)
     XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 3) || app.textFields.firstMatch.exists)
   }
+
+  /// Paste and Go in the address's long-press menu: there with a link in
+  /// the clipboard, and it opens that link in the shown tab.
+  func testPasteAndGo() throws {
+    UIPasteboard.general.string = "Look at https://example.com/ please"
+    sleep(2)  // the app notices another app's copy within a second
+    openAddressMenu()
+    let item = app.buttons["Paste and Go"]
+    XCTAssertTrue(item.waitForExistence(timeout: 3))
+    item.tap()
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let refused = app.staticTexts["Compass can't read the clipboard. Allow Paste from Other Apps in Settings."]
+    var host = ""
+    for _ in 0..<50 {
+      // iOS's Allow Paste prompt, when it shows.
+      for button in [springboard.buttons["Allow Paste"], app.buttons["Allow Paste"]] where button.exists {
+        button.tap()
+      }
+      // The simulator under XCUITest may refuse the read without a prompt
+      // (Paste from Other Apps stays Ask): the app then says so.
+      if refused.exists { throw XCTSkip("iOS refused the clipboard read without showing Allow Paste") }
+      host = app.buttons["Address"].value as? String ?? ""
+      if host == "example.com" { break }
+      usleep(100_000)
+    }
+    XCTAssertEqual(host, "example.com")
+  }
+
+  /// Without a link in the clipboard the menu has no Paste and Go.
+  func testNoPasteAndGoWithoutLink() {
+    UIPasteboard.general.string = "just some words"
+    sleep(2)
+    openAddressMenu()
+    XCTAssertFalse(app.buttons["Paste and Go"].exists)
+  }
+
+  /// Long-presses the address once the page is in (a cold simulator's
+  /// first launch is slow), again if the menu didn't open.
+  private func openAddressMenu() {
+    let address = app.buttons["Address"]
+    for _ in 0..<100 where address.value as? String != "example.org" { usleep(100_000) }
+    for _ in 0..<2 {
+      address.press(forDuration: 1.2)
+      if app.buttons["Copy URL"].waitForExistence(timeout: 4) { return }
+    }
+    XCTFail("the address menu didn't open")
+  }
 }

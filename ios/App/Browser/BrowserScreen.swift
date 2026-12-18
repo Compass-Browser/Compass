@@ -4,6 +4,7 @@
 
 import CompassEasels
 import CompassModel
+import CompassUI
 import SwiftUI
 import WebKit
 
@@ -25,6 +26,9 @@ struct BrowserScreen: View {
   @AppStorage(SidebarButton.key) private var showSidebarButton = true
   let node: SidebarNode?
   /// The bar's drag: nil until it picks an axis.
+  @Environment(\.addressZoom) private var addressZoom
+  /// The collapsed bar's pill: as wide as the host it shows.
+  @State private var collapsedWidth: CGFloat = 120
   @State private var dragAxis: Axis?
   /// Where a swipe up on the bar started: what it opens.
   @State private var dragZone: Zone = .center
@@ -157,23 +161,17 @@ struct BrowserScreen: View {
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {
           if let pending = app.passwords.pendingSave { saveBanner(pending) }
-          if app.barCollapsed {
-            collapsedBar
-              .transition(.scale(scale: 0.6, anchor: .bottom).combined(with: .opacity))
-          } else {
-            bar
-              .overlay {
-                if swiping {
-                  ZStack {
-                    if let next = neighbor(1) { ghostBar(next).offset(x: width) }
-                    if let previous = neighbor(-1) { ghostBar(previous).offset(x: -width) }
-                  }
-                  .allowsHitTesting(false)
+          bar
+            .overlay {
+              if swiping {
+                ZStack {
+                  if let next = neighbor(1) { ghostBar(next).offset(x: width) }
+                  if let previous = neighbor(-1) { ghostBar(previous).offset(x: -width) }
                 }
+                .allowsHitTesting(false)
               }
-              .offset(x: swipeX)
-              .transition(.scale(scale: 0.9, anchor: .bottom).combined(with: .opacity))
-          }
+            }
+            .offset(x: swipeX)
         }
         .animation(.snappy(duration: 0.25), value: app.passwords.pendingSave == nil)
         // The tab picker opening over it: the bar is gone by a quarter of
@@ -493,70 +491,88 @@ struct BrowserScreen: View {
     let view = app.shownTab.flatMap { app.tabs.live[$0.id] }
     let canBack = view?.canGoBack ?? false
     let canForward = view?.canGoForward ?? false
-    return HStack(spacing: 2) {
-      // A wide window: the sidebar column's button, as on the desktop. A
-      // phone: one that opens the sidebar (tabs, favorites, Easels), which
-      // a swipe up on the address opens too, unseen (issue #30); Settings
-      // can take it away (SidebarButton).
-      if app.isWide {
-        Button { app.showingSidebarColumn.toggle() } label: { BarIcon(symbol: "icon.sidebar") }
-          .accessibilityLabel(app.showingSidebarColumn ? "Hide sidebar" : "Show sidebar")
-          .accessibilityIdentifier("BarSidebar")
-      } else if showSidebarButton {
-        Button { app.showSidebar() } label: { BarIcon(symbol: "icon.sidebar") }
-          .accessibilityLabel("Show sidebar")
-          .accessibilityIdentifier("BarSidebar")
-      }
-      // Back and forward together on the left; both always there (dimmed
-      // when there's nowhere to go), so nothing shifts.
-      Button { view?.goBack() } label: { BarIcon(symbol: "icon.chevron-left") }
-        .disabled(!canBack)
-        .opacity(canBack ? 1 : 0.3)
-        .accessibilityLabel("Back")
-      Button { view?.goForward() } label: { BarIcon(symbol: "icon.chevron-right") }
-        .disabled(!canForward)
-        .opacity(canForward ? 1 : 0.3)
-        .accessibilityLabel("Forward")
-      addressPill
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pillFrame = $0 }
-      keyButton
-      Button { app.openCommandBar(newTab: true) } label: { BarIcon(symbol: "icon.add") }
-        .accessibilityLabel("New tab")
-        .accessibilityIdentifier("BarNewTab")
-        .contextMenu { NewTabMenu() }
-      // A tap: the menu. A long press: the share sheet, straight away.
-      BarIcon(symbol: "icon.more")
-        .scaleEffect(menuBounce ? 1.35 : 1)
-        .onGeometryChange(for: CGPoint.self, of: { geo in
-          let frame = geo.frame(in: .global)
-          return CGPoint(x: frame.midX, y: frame.midY)
-        }) { menuCenter = $0 }
-        .overlay {
-          // A download running: its progress around the menu button.
-          if let progress = app.downloads.overallProgress {
-            Circle().stroke(Color.primary.opacity(0.12), lineWidth: 2.5).frame(width: 30, height: 30)
-            Circle().trim(from: 0, to: max(progress, 0.03))
-              .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-              .rotationEffect(.degrees(-90))
-              .frame(width: 30, height: 30)
-              .animation(.easeOut(duration: 0.2), value: progress)
+    // Collapsed (the page scrolled down), the same glass shrinks to a small
+    // pill with the site's host, and grows back: what leaves fades out at
+    // once, what comes fades in as the glass moves. One piece of glass
+    // changing shape, as Safari's bar.
+    return ZStack {
+      // Never empty: an empty stack would drop the glass and the pill.
+      Color.clear.frame(width: 0, height: 0)
+      if !app.barCollapsed {
+        HStack(spacing: 2) {
+          // A wide window: the sidebar column's button, as on the desktop. A
+          // phone: one that opens the sidebar (tabs, favorites, Easels), which
+          // a swipe up on the address opens too, unseen (issue #30); Settings
+          // can take it away (SidebarButton).
+          if app.isWide {
+            Button { app.showingSidebarColumn.toggle() } label: { BarIcon(symbol: "icon.sidebar") }
+              .accessibilityLabel(app.showingSidebarColumn ? "Hide sidebar" : "Show sidebar")
+              .accessibilityIdentifier("BarSidebar")
+          } else if showSidebarButton {
+            Button { app.showSidebar() } label: { BarIcon(symbol: "icon.sidebar") }
+              .accessibilityLabel("Show sidebar")
+              .accessibilityIdentifier("BarSidebar")
           }
+          // Back and forward together on the left; both always there (dimmed
+          // when there's nowhere to go), so nothing shifts.
+          Button { view?.goBack() } label: { BarIcon(symbol: "icon.chevron-left") }
+            .disabled(!canBack)
+            .opacity(canBack ? 1 : 0.3)
+            .accessibilityLabel("Back")
+          Button { view?.goForward() } label: { BarIcon(symbol: "icon.chevron-right") }
+            .disabled(!canForward)
+            .opacity(canForward ? 1 : 0.3)
+            .accessibilityLabel("Forward")
+          addressPill
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pillFrame = $0 }
+          keyButton
+          Button { app.openCommandBar(newTab: true) } label: { BarIcon(symbol: "icon.add") }
+            .accessibilityLabel("New tab")
+            .accessibilityIdentifier("BarNewTab")
+            .contextMenu { NewTabMenu() }
+          // A tap: the menu. A long press: the share sheet, straight away.
+          BarIcon(symbol: "icon.more")
+            .scaleEffect(menuBounce ? 1.35 : 1)
+            .onGeometryChange(for: CGPoint.self, of: { geo in
+              let frame = geo.frame(in: .global)
+              return CGPoint(x: frame.midX, y: frame.midY)
+            }) { menuCenter = $0 }
+            .overlay {
+              // A download running: its progress around the menu button.
+              if let progress = app.downloads.overallProgress {
+                Circle().stroke(Color.primary.opacity(0.12), lineWidth: 2.5).frame(width: 30, height: 30)
+                Circle().trim(from: 0, to: max(progress, 0.03))
+                  .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                  .rotationEffect(.degrees(-90))
+                  .frame(width: 30, height: 30)
+                  .animation(.easeOut(duration: 0.2), value: progress)
+              }
+            }
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 0.4) { sharePage() }
+            .onTapGesture { app.showingMenu = true }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("Menu")
+            .accessibilityAction { app.showingMenu = true }
+            .accessibilityAction(named: "Share") { sharePage() }
         }
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 0.4) { sharePage() }
-        .onTapGesture { app.showingMenu = true }
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Menu")
-        .accessibilityAction { app.showingMenu = true }
-        .accessibilityAction(named: "Share") { sharePage() }
+        .transition(.asymmetric(
+          insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.05)),
+          removal: .opacity.animation(.easeOut(duration: 0.08))))
+      }
     }
     // The sidebar's neutral look, not the system tint.
     .buttonStyle(.plain)
     .foregroundStyle(.primary)
     .padding(5)
+    .frame(
+      width: app.barCollapsed ? collapsedWidth : nil,
+      height: app.barCollapsed ? Self.collapsedHeight - 2 : nil)
+    .overlay { collapsedBar }
     // Clear glass: the page shows through, refracted, as in Safari.
     .floatingGlass(in: Capsule(), interactive: true)
+    .clipShape(Capsule())
     .padding(.horizontal, 12)
     .padding(.bottom, 2)
     // Over the buttons' own gestures (the address pill covers most of the
@@ -622,7 +638,9 @@ struct BrowserScreen: View {
               app.openCommandBar(newTab: true)
             }
           }
-        })
+        },
+      // Collapsed, the pill only takes taps.
+      including: app.barCollapsed ? .subviews : .all)
   }
 
   /// The sidebar's 0...1 position with its top edge under the finger (at
@@ -632,29 +650,47 @@ struct BrowserScreen: View {
   }
 
   /// The bar while the page scrolls down: the site's icon and host, small,
-  /// on a narrow pill. A tap brings the whole bar back.
+  /// on the bar's glass shrunk to a narrow pill (`bar`). A tap brings the
+  /// whole bar back.
   private var collapsedBar: some View {
-    Button { app.setBarCollapsed(false) } label: {
-      HStack(spacing: 5) {
-        if let tab = app.shownTab { SiteIcon(url: tab.url, size: 12) }
-        Text(host).font(.system(size: 13, weight: .medium)).lineLimit(1)
+    ZStack {
+      Color.clear
+      if app.barCollapsed {
+        Button { app.setBarCollapsed(false) } label: {
+          collapsedLabel
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Capsule())
+        }
+        // An overlay doesn't get the bar's plain style: the host in the
+        // system tint otherwise.
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .accessibilityLabel("Show toolbar")
+        .accessibilityValue(host)
+        .transition(.asymmetric(
+          insertion: .opacity.animation(.easeIn(duration: 0.15).delay(0.08)),
+          removal: .opacity.animation(.easeOut(duration: 0.06))))
       }
-      .padding(.horizontal, 14)
-      .frame(height: 30)
-      .floatingGlass(in: Capsule(), interactive: true)
-      .contentShape(Capsule())
     }
-    .buttonStyle(.plain)
-    .foregroundStyle(.primary)
-    .padding(.bottom, 2)
-    .accessibilityLabel("Show toolbar")
-    .accessibilityValue(host)
+    // The pill's width, ready before it collapses: the glass shrinks to it.
+    .background {
+      collapsedLabel.fixedSize().hidden()
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { collapsedWidth = $0 }
+    }
+  }
+
+  private var collapsedLabel: some View {
+    HStack(spacing: 5) {
+      if let tab = app.shownTab { SiteIcon(url: tab.url, size: 12) }
+      Text(host).font(.system(size: 13, weight: .medium)).lineLimit(1)
+    }
+    .padding(.horizontal, 14)
   }
 
   /// The site's icon and host, centered.
   private var addressPill: some View {
     // Edits the shown tab's address (a new tab when there's none).
-    Button { app.openCommandBar(newTab: app.shownTab == nil) } label: {
+    Button { app.openCommandBar(newTab: app.shownTab == nil, fromAddress: true) } label: {
       HStack(spacing: 7) {
         if let tab = app.shownTab {
           SiteIcon(url: tab.url, size: 16)
@@ -675,9 +711,11 @@ struct BrowserScreen: View {
       .contentShape(Capsule())
       .contentShape(.contextMenuPreview, Capsule())
     }
+    // The command bar zooms out of the pill (and back into it).
+    .zoomSource("address", in: addressZoom, cornerRadius: 22)
     .accessibilityLabel("Address")
     .accessibilityValue(host)
-    .contextMenu { if app.shownTab != nil { addressMenu } }
+    .contextMenu { if app.shownTab != nil || PasteAndGo.shared.available { addressMenu } }
     .overlay(alignment: .trailing) {
       if showsReaderButton { readerButton.transition(.scale.combined(with: .opacity)) }
     }
@@ -721,10 +759,30 @@ struct BrowserScreen: View {
     Presenter.present(sheet, from: anchor)
   }
 
-  /// A long press on the address: reload, copy the address, share, find on
-  /// page, and the site's Desktop Site setting (Site Settings; the page
-  /// reloads).
+  /// A long press on the address: Paste and Go when the clipboard holds a
+  /// link (also with no tab shown); then, for the shown tab, reload, copy
+  /// the address, share, find on page, and the site's Desktop Site setting
+  /// (Site Settings; the page reloads).
   @ViewBuilder private var addressMenu: some View {
+    if PasteAndGo.shared.available {
+      Button(
+        String(localized: "Paste and Go", comment: "Address bar long-press menu: open the link in the clipboard."),
+        icon: "icon.paste"
+      ) {
+        switch PasteAndGo.read() {
+        case .link(let address):
+          app.open(address, replacing: app.shownTab)
+        case .noLink:
+          app.showMessage(String(localized: "There's no link to paste.", comment: "Paste and Go: the clipboard no longer holds a link."))
+        case .refused:
+          app.showMessage(String(localized: "Compass can't read the clipboard. Allow Paste from Other Apps in Settings.", comment: "Paste and Go: iOS gave the app nothing from the clipboard. “Paste from Other Apps” is the iOS setting under Settings › Apps › Compass."))
+        }
+      }
+    }
+    if app.shownTab != nil { tabAddressMenu }
+  }
+
+  @ViewBuilder private var tabAddressMenu: some View {
     let view = app.shownTab.flatMap { app.tabs.live[$0.id] }
     let url = view?.url ?? app.shownTab.flatMap { URL(string: $0.url) }
     let site = SiteSettings.site(url)
@@ -941,7 +999,7 @@ struct ElsewherePage: View {
             .accessibilityIdentifier("BringHere")
         }
         .padding(24)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+        .floatingGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
       }
   }
 }

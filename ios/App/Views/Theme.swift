@@ -101,6 +101,9 @@ extension EnvironmentValues {
   /// The scheme outside every spaceAppearance(), so the tint's backdrop
   /// follows the system even under chrome whose text flipped.
   @Entry var outerColorScheme: ColorScheme? = nil
+  /// The address pill's zoom into the command bar (RootView's namespace):
+  /// the sheet grows out of the pill, and goes back into it.
+  @Entry var addressZoom: Namespace.ID? = nil
 }
 
 extension View {

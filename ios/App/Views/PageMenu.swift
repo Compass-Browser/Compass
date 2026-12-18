@@ -227,7 +227,7 @@ struct PageMenu: View {
     }
     .padding(.horizontal, 6)
     .frame(height: 56)
-    .background(cardFill, in: Capsule())
+    .cardGlass(in: Capsule())
   }
 
   @ViewBuilder private func pinTile(_ tab: SidebarNode?) -> some View {
@@ -282,7 +282,7 @@ private struct TileLabel: View {
     .opacity(enabled ? 1 : 0.35)
     .frame(maxWidth: .infinity)
     .frame(height: 84)
-    .background(cardFill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    .cardGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous), interactive: true)
   }
 }
 
@@ -352,7 +352,7 @@ private struct WideButton: View {
       .foregroundStyle(.primary)
       .frame(maxWidth: .infinity)
       .frame(height: 50)
-      .background(cardFill, in: Capsule())
+      .cardGlass(in: Capsule(), interactive: true)
     }
     .buttonStyle(TileStyle())
     .accessibilityLabel(title)
@@ -468,7 +468,7 @@ struct ExtensionBar: View {
             ExtensionIcon(image: action.icon(for: CGSize(width: 28, height: 28)), size: 28)
               .opacity(action.isEnabled ? 1 : 0.4)
               .frame(width: 50, height: 50)
-              .background(cardFill, in: Circle())
+              .cardGlass(in: Circle(), interactive: true)
               .overlay(alignment: .topTrailing) {
                 if !action.badgeText.isEmpty {
                   Text(action.badgeText)
