@@ -358,6 +358,32 @@
   "patches/chrome-browser-password_manager-factories-profile_password_store_factory.cc.patch": {
     "manual": "On Android (docs/design/android.md, \"Passwords\"): signing in to a site offers \"Save password?\"; after Save, tapping the form's username offers the saved login; the password is still listed in Settings › Passwords after force-stopping the app."
   },
+  "patches/chrome-browser-performance_manager-BUILD.gn.patch": "build",
+  "patches/chrome-browser-performance_manager-policies-discard_eligibility_policy.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HibernatesAfterTheDelay"
+    ]
+  },
+  "patches/chrome-browser-performance_manager-policies-memory_saver_mode_policy.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HibernatesAfterTheDelay"
+    ]
+  },
+  "patches/chrome-browser-performance_manager-policies-memory_saver_mode_policy.h.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HibernatesAfterTheDelay"
+    ]
+  },
+  "patches/chrome-browser-performance_manager-public-user_tuning-user_performance_tuning_manager.h.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HibernatesAfterTheDelay"
+    ]
+  },
+  "patches/chrome-browser-performance_manager-user_tuning-user_performance_tuning_manager.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.HibernatesAfterTheDelay"
+    ]
+  },
   "patches/chrome-browser-picture_in_picture-BUILD.gn.patch": "build",
   "patches/chrome-browser-picture_in_picture-auto_picture_in_picture_tab_helper.cc.patch": {
     "tests": [

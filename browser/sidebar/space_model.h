@@ -585,6 +585,9 @@ class SpaceModel {
   // Observers see OnNodeChanged(). Doesn't touch a live tab: LiveTabRegistry
   // and SpaceService keep the two in step.
   void SetMuted(SidebarNode* tab, bool muted);
+  // Observers see OnNodeChanged(). Memory Saver asks at its next discard
+  // (compass::ShouldKeepTabActive()), so nothing else changes now.
+  void SetKeepActive(SidebarNode* tab, bool keep_active);
 
   // Archived Today entries, most recent first.
   const std::vector<ArchivedEntry>& archive() const { return archive_; }

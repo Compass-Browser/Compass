@@ -7,7 +7,7 @@ import './icon.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
-import {i18n} from '../i18n.js';
+import {i18n, i18nPlural} from '../i18n.js';
 
 import {getHtml} from './advanced_pane.html.js';
 import type {LayoutGroup} from '/compass_ui/layout.js';
@@ -19,6 +19,10 @@ import {prefs} from './prefs.js';
 export const PREF_MEMORY_SAVER =
     'performance_tuning.high_efficiency_mode.state';
 export const PREF_ENERGY_SAVER = 'performance_tuning.battery_saver_mode.state';
+// compass::kHibernateAfterMinutes and kKeepPinnedTabsActive
+// (browser/window_sync/tab_hibernation_hooks.h), in Local State.
+export const PREF_HIBERNATE_AFTER = 'compass.tabs.hibernate_after_minutes';
+export const PREF_KEEP_PINNED_ACTIVE = 'compass.tabs.keep_pinned_active';
 export const PREF_LIVE_CAPTION = 'accessibility.captions.live_caption_enabled';
 export const PREF_FOCUS_HIGHLIGHT = 'settings.a11y.focus_highlight';
 export const PREF_CARET_BROWSING = 'settings.a11y.caretbrowsing.enabled';
@@ -36,13 +40,28 @@ export const ENERGY_SAVER_MODES: Array<Choice<number>> = [
   {value: 3, label: i18n('advancedPaneEnergySaverAlways')},
 ];
 
+// "Hibernate inactive tabs": Memory Saver off, on with upstream's timing, or
+// on after a number of minutes. The menu's values.
+export const HIBERNATE_NEVER = 'never';
+export const HIBERNATE_AUTO = 'auto';
+export const HIBERNATE_CUSTOM = 'custom';
+// The delays the menu offers, in minutes; others show as Custom.
+export const HIBERNATE_PRESETS = [3, 5, 10, 15, 30, 60, 120];
+// compass::kMaxHibernateAfterMinutes.
+export const HIBERNATE_MAX_MINUTES = 24 * 60;
+
+export function hibernateLabel(minutes: number): string {
+  return minutes % 60 === 0 ?
+      i18nPlural('advancedPaneHibernateAfterHours', minutes / 60) :
+      i18nPlural('advancedPaneHibernateAfterMinutes', minutes);
+}
 
 // The pane's rows as it grouped them before the window had pages: shown
 // where no page says otherwise.
 const DEFAULT_LAYOUT: LayoutGroup[] = [
   {
     title: i18n('advancedPanePerformance'),
-    rows: ['memorySaver', 'energySaver'],
+    rows: ['memorySaver', 'keepPinnedActive', 'energySaver'],
   },
   {
     title: i18n('advancedPaneAccessibility'),
@@ -71,6 +90,7 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
       resetting_: {type: Boolean},
       resetDone_: {type: Boolean},
       layout: {type: Array},
+      customHibernate_: {type: Boolean},
     };
   }
 
@@ -78,8 +98,12 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
   protected accessor confirmingReset_: boolean = false;
   protected accessor resetting_: boolean = false;
   protected accessor resetDone_: boolean = false;
+  // Custom… was chosen: the minutes field shows, whatever the pref holds.
+  protected accessor customHibernate_: boolean = false;
 
   protected readonly energySaverModes = ENERGY_SAVER_MODES;
+  protected readonly hibernatePresets = HIBERNATE_PRESETS;
+  protected readonly hibernateMaxMinutes = HIBERNATE_MAX_MINUTES;
 
   private handler_ = SettingsWindowBrowserProxy.getInstance().handler;
   private prefListener_ = (_name: string, _pref: PrefValue) =>
@@ -107,6 +131,8 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
     prefs
         .load([
           PREF_MEMORY_SAVER,
+          PREF_HIBERNATE_AFTER,
+          PREF_KEEP_PINNED_ACTIVE,
           PREF_ENERGY_SAVER,
           PREF_LIVE_CAPTION,
           PREF_FOCUS_HIGHLIGHT,
@@ -149,6 +175,30 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
     return this.getNumber_(PREF_MEMORY_SAVER) === 2;
   }
 
+  protected getHibernateMinutes_(): number {
+    return this.getNumber_(PREF_HIBERNATE_AFTER);
+  }
+
+  // The menu's value for the prefs, or Custom while it's chosen.
+  protected getHibernateChoice_(): string {
+    if (!this.isMemorySaverOn_()) {
+      return HIBERNATE_NEVER;
+    }
+    const minutes = this.getHibernateMinutes_();
+    if (minutes <= 0) {
+      return HIBERNATE_AUTO;
+    }
+    if (this.customHibernate_ || !HIBERNATE_PRESETS.includes(minutes)) {
+      return HIBERNATE_CUSTOM;
+    }
+    return String(minutes);
+  }
+
+  protected isHibernateEnforced_(): boolean {
+    return this.isEnforced_(PREF_MEMORY_SAVER) ||
+        this.isEnforced_(PREF_HIBERNATE_AFTER);
+  }
+
   protected getResetText_(): string {
     if (this.resetting_) {
       return i18n('advancedPaneResetting');
@@ -159,9 +209,34 @@ export class CompassSettingsAdvancedPaneElement extends CrLitElement {
 
   // Events.
 
-  protected onMemorySaverChange_(e: Event) {
-    prefs.set(
-        PREF_MEMORY_SAVER, (e.target as HTMLInputElement).checked ? 2 : 0);
+  protected onHibernateChange_(e: Event) {
+    const value = (e.target as HTMLSelectElement).value;
+    this.customHibernate_ = value === HIBERNATE_CUSTOM;
+    if (value === HIBERNATE_NEVER) {
+      prefs.set(PREF_MEMORY_SAVER, 0);
+      return;
+    }
+    if (value === HIBERNATE_CUSTOM) {
+      // The field starts from the delay in use, else from 20 minutes.
+      const minutes = this.getHibernateMinutes_();
+      prefs.set(PREF_HIBERNATE_AFTER, minutes > 0 ? minutes : 20);
+    } else {
+      prefs.set(
+          PREF_HIBERNATE_AFTER, value === HIBERNATE_AUTO ? 0 : Number(value));
+    }
+    prefs.set(PREF_MEMORY_SAVER, 2);
+  }
+
+  protected onHibernateMinutesChange_(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const minutes = Math.round(Number(input.value));
+    if (!Number.isFinite(minutes) || minutes < 1 ||
+        minutes > HIBERNATE_MAX_MINUTES) {
+      // Back to the delay in use.
+      input.value = String(this.getHibernateMinutes_());
+      return;
+    }
+    prefs.set(PREF_HIBERNATE_AFTER, minutes);
   }
 
   protected onEnergySaverChange_(e: Event) {

@@ -18,6 +18,7 @@ source_set("prefs") {
     "//base",
     "//chrome/common:constants",
     "//compass/browser/claude:prefs",
+    "//compass/browser/window_sync:hibernation_hooks",
     "//compass/common:url",
     "//components/embedder_support",
     "//components/password_manager/core/common",

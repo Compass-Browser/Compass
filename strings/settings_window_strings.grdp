@@ -124,11 +124,38 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_LIVE_CAPTION_DETAIL" desc="Explains live caption, which only supports English speech.">
     Captions for audio and video in English.
   </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_MEMORY_SAVER" desc="Setting that frees memory from inactive tabs.">
-    Memory saver
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE" desc="Setting, with a menu of delays, that unloads tabs the user hasn't looked at for a while to free memory (Memory Saver).">
+    Hibernate inactive tabs
   </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_MEMORY_SAVER_DETAIL" desc="Explains the memory saver setting.">
-    Frees memory from tabs you haven't used in a while.
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_DETAIL" desc="Explains the setting that hibernates inactive tabs.">
+    Frees memory from tabs you haven't used in a while. They stay in the sidebar and load again when you open them.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_NEVER" desc="Choice of the setting that hibernates inactive tabs: tabs never hibernate on their own.">
+    Never
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_AUTO" desc="Choice of the setting that hibernates inactive tabs: the browser decides when, after a few hours.">
+    Automatically
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_AFTER_MINUTES" desc="Choice of the setting that hibernates inactive tabs: a tab hibernates once it has been out of sight for this many minutes.">
+    {COUNT, plural, =1 {After 1 minute} other {After # minutes}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_AFTER_HOURS" desc="Choice of the setting that hibernates inactive tabs: a tab hibernates once it has been out of sight for this many hours.">
+    {COUNT, plural, =1 {After 1 hour} other {After # hours}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_CUSTOM" desc="Choice of the setting that hibernates inactive tabs: the user types the number of minutes.">
+    Custom…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_CUSTOM_MINUTES" desc="Label of the field, shown under the setting that hibernates inactive tabs with Custom chosen, where the user types after how many minutes out of sight a tab hibernates.">
+    Minutes before a tab hibernates
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_HIBERNATE_CUSTOM_DETAIL" desc="The range the minutes field of the setting that hibernates inactive tabs takes.">
+    From 1 to 1440 (a day).
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_KEEP_PINNED_ACTIVE" desc="Setting: pinned tabs and favorites (sections of the sidebar) never hibernate on their own.">
+    Keep pinned tabs and favorites active
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_KEEP_PINNED_ACTIVE_DETAIL" desc="Explains the setting that keeps pinned tabs and favorites from hibernating.">
+    They don't hibernate on their own. You can still hibernate one from its menu.
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_ADVANCED_PERFORMANCE" desc="Title of the Advanced pane's group of performance settings.">
     Performance

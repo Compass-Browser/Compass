@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/performance_manager/BUILD.gn b/chrome/browser/performance_manager/BUILD.gn
+index df597cf76fc86b0c729f9bb1a81fbf5b1a80657b..07a27fe9aef8b366f8836cd1def2d1d57a6ebd80 100644
+--- a/chrome/browser/performance_manager/BUILD.gn
++++ b/chrome/browser/performance_manager/BUILD.gn
+@@ -160,6 +160,8 @@ source_set("impl") {
+   public_deps = [ ":performance_manager" ]
+ 
+   deps = [
++    # Compass: what Memory Saver asks the sidebar.
++    "//compass/browser/window_sync:hibernation_hooks",
+     "//chrome/browser:browser_process",
+     "//chrome/browser/devtools",
+     "//chrome/browser/glic",

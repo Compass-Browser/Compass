@@ -14,6 +14,7 @@
 #include "compass/browser/ui/new_tab/new_tab_page.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/updates/update_hooks.h"
+#include "compass/browser/window_sync/tab_hibernation_hooks.h"
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
 #include "components/content_settings/core/common/pref_names.h"
@@ -188,7 +189,14 @@ constexpr CatalogPref kCatalog[] = {
      "Block ads and trackers (every profile)."},
     // Advanced.
     {::performance_manager::user_tuning::prefs::kMemorySaverModeState,
-     Type::INTEGER, true, "Memory Saver: 0 off, 2 on."},
+     Type::INTEGER, true,
+     "Hibernate inactive tabs (Memory Saver): 0 never, 2 on (when: "
+     "compass.tabs.hibernate_after_minutes)."},
+    {compass::kHibernateAfterMinutes, Type::INTEGER, true,
+     "With Memory Saver on, minutes a tab stays out of sight before it "
+     "hibernates (1–1440), or 0 for automatically (after a few hours)."},
+    {compass::kKeepPinnedTabsActive, Type::BOOLEAN, true,
+     "Pinned tabs and favorites never hibernate on their own."},
     {::performance_manager::user_tuning::prefs::kBatterySaverModeState,
      Type::INTEGER, true,
      "Energy Saver: 0 off, 1 when unplugged and low, 2 when unplugged, 3 "
@@ -262,6 +270,10 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
       ::performance_manager::user_tuning::prefs::kMemorySaverModeState) {
     // Off or on (the middle value is deprecated).
     return value.GetInt() == 0 || value.GetInt() == 2;
+  }
+  if (name == compass::kHibernateAfterMinutes) {
+    return value.GetInt() >= 0 &&
+           value.GetInt() <= compass::kMaxHibernateAfterMinutes;
   }
   if (name ==
       ::performance_manager::user_tuning::prefs::kBatterySaverModeState) {

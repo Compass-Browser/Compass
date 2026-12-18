@@ -487,9 +487,17 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
 ## Advanced
 
 - **The pane** (`<compass-settings-advanced-pane>`, `advanced_pane.ts`):
-  - Performance: memory saver (`performance_tuning.high_efficiency_mode.
-    state`, off or on) and energy saver (`…battery_saver_mode.state`: off,
-    when the battery is low, when unplugged, always). Both are Local State's.
+  - Performance: "Hibernate inactive tabs", a menu: Never (memory saver,
+    `performance_tuning.high_efficiency_mode.state`, off), Automatically
+    (on, with upstream's own timing) or a delay (on, and
+    `compass.tabs.hibernate_after_minutes`): 3, 5, 10, 15 or 30 minutes,
+    1 or 2 hours, or Custom…, which shows a minutes field (1 to 1440; a
+    value out of range goes back to the one in use). A delay that isn't one
+    of the menu's shows as Custom. "Keep pinned tabs and favorites active"
+    (`compass.tabs.keep_pinned_active`, off; disabled with Never). See
+    docs/design/sidebar.md, "Hibernating". Energy saver
+    (`…battery_saver_mode.state`: off, when the battery is low, when
+    unplugged, always). All are Local State's.
   - Accessibility: live caption, highlighting the focused object, caret
     browsing.
   - Reset settings, confirmed in the row: upstream's `ProfileResetter` with
@@ -514,7 +522,8 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
   `compass::updates::GetUpdater()` (Sparkle on macOS; none in builds that
   don't update), whose `CheckNow()` progress goes to the page
   (`Page.UpdateStatusChanged()`). The prefs are on the allowlist, which also
-  checks values: the channel's three names, memory saver's two states,
+  checks values: the channel's three names, memory saver's two states, the
+  hibernation delay (0 to 1440 minutes),
   energy saver's four, the cookie modes, and secure DNS's off and automatic.
 
 ## Visual design

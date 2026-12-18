@@ -994,12 +994,12 @@ an entry's menu under its row.
 
 | Entry | Menu |
 |---|---|
-| Today tab | Copy Link, Duplicate, Reload, Mute Tab, Hibernate Tab · Pin, Add to Favorites, Move to Space ▸ · Close Tab |
-| Pinned tab | Copy Link, Duplicate, Use This Page as Pinned URL, Back to Pinned URL, Reload, Mute Tab, Hibernate Tab · Unpin, Add to Favorites, Move to Space ▸ · Close Tab, Remove from Pinned |
-| Favorite | Copy Link, Duplicate, Use This Page as Favorite URL, Back to Favorite URL, Reload, Mute Tab, Hibernate Tab · Close Tab, Remove from Favorites |
+| Today tab | Copy Link, Duplicate, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Pin, Add to Favorites, Move to Space ▸ · Close Tab |
+| Pinned tab | Copy Link, Duplicate, Use This Page as Pinned URL, Back to Pinned URL, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Unpin, Add to Favorites, Move to Space ▸ · Close Tab, Remove from Pinned |
+| Favorite | Copy Link, Duplicate, Use This Page as Favorite URL, Back to Favorite URL, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Close Tab, Remove from Favorites |
 | Folder | New Folder, Rename, Color ▸ ("Folder colors"), Undo Name or Suggest a Name (Claude, docs/design/ai-sidebar.md), Move to Space ▸ · Delete Folder |
 | Split | Pin or Unpin, Move to Space ▸ · Close Split |
-| Pane | Copy Link, Reload, Mute Tab, Hibernate Tab · Close Tab |
+| Pane | Copy Link, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Close Tab |
 
 The two pinned URL items show only while the entry is on another page than
 its pinned URL (see "Pinned URL"); a pinned pane gets them too.
@@ -1012,6 +1012,8 @@ In incognito, which has no Pinned, Pin and Unpin are left out (see
 - **Hibernate Tab** only for a live tab that's loaded and off screen (not
   the one its window shows, nor a pane of the split it shows); see
   "Hibernating".
+- **Keep Tab Active**, a check item on every tab (loaded or not, panes and
+  favorites too); see "Hibernating".
 - **Pin** adds to the end of Pinned; **Unpin** puts the entry at the top of
   Today, which keeps its tab where it was in the strip.
 - **Move to Space** lists the other spaces and is left out with only one. It
@@ -1052,6 +1054,49 @@ keeps it in the sidebar.
 observers (`OnNodeHibernatedChanged()`); the page gets `Node.hibernated` and
 `Page.NodeHibernatedChanged()`, and dims a hibernated row's icon and title
 as it does an unloaded entry's. Tabs Memory Saver discards look the same.
+
+### On their own
+
+Goal (Discord #ideas, "Browser Menu, Sidebar Customisation & Automatic Tab
+Hibernation"): tabs hibernate by themselves after a time the user picks,
+except the ones they want kept.
+
+- **When.** Upstream's Memory Saver does it: a hidden tab's timer starts as
+  it leaves the screen, and a tab shown again stops it. Settings' "Hibernate
+  inactive tabs" (docs/design/settings-window.md, "Advanced") turns it off,
+  leaves upstream's timing ("Automatically": 2 to 6 hours by its
+  aggressiveness, and not for tabs revisited often), or sets a delay in
+  Local State's `compass.tabs.hibernate_after_minutes` (1 to 1440). The
+  tuning manager passes the delay to `MemorySaverModePolicy::
+  SetCustomTimeBeforeDiscard()` (patches), which restarts the timers; with a
+  delay, the revisit limit goes, and a tab that can't be discarded when its
+  timer ends is tried again after the same delay.
+- **What stays.** Upstream already keeps tabs that play or played sound in
+  the last minute, are in picture-in-picture, capture the camera, the
+  microphone, a window or the screen (calls), are mirrored, use Bluetooth or
+  USB, have unsaved form edits or DevTools open, or changed their title or
+  favicon in the background (chats). Downloads go on without their tab.
+  Compass adds `compass::ShouldKeepTabActive()`
+  (`browser/window_sync/tab_hibernation.cc`), which upstream's
+  `DiscardEligibilityPolicy` asks for every discard but the user's own
+  (patch, through the header-only `:hibernation_hooks`): it's asked at the
+  moment of the discard, so nothing has to follow moves or pref changes.
+  - **Keep Tab Active**, the tab's menu: `SidebarNode::keep_active()`,
+    saved with the entry like `muted()`, not synced (a sync recreation
+    keeps it). Memory pressure's discards leave it too.
+  - **Keep pinned tabs and favorites active**, settings
+    (`compass.tabs.keep_pinned_active`, off): an entry in Favorites or under
+    a space's Pinned (a split's panes too).
+  - Hibernate Tab still hibernates either.
+- **Not yet:** a list of sites that always stay active (upstream's
+  `tab_discarding.exceptions` exists, with no settings for it); Android and
+  iOS.
+- **Tests:** `CompassSidebarBrowserTest.HibernatesAfterTheDelay` (the pref
+  sets the delay; a pinned tab with the switch on and a tab kept active stay
+  loaded, then hibernate once let go; a tab shown and hidden again hibernates
+  again), `SidebarSerializerTest.RoundTripsTabsKeptActive`,
+  `SettingsWindowBrowserTest.AdvancedPane` (the menu, Custom's field, the
+  switch).
 
 ## Sound
 

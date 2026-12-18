@@ -2955,6 +2955,7 @@ SidebarNode* CompassSpacesSyncBridge::CopyNode(SpaceModel& model,
         model.SetSavedUrl(copy, node.saved_url(), node.saved_title());
       }
       model.SetMuted(copy, node.muted());
+      model.SetKeepActive(copy, node.keep_active());
       if (!node.last_active().is_null()) {
         model.SetLastActive(copy, node.last_active());
       }

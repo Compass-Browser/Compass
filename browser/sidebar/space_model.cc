@@ -996,6 +996,17 @@ void SpaceModel::SetMuted(SidebarNode* tab, bool muted) {
   }
 }
 
+void SpaceModel::SetKeepActive(SidebarNode* tab, bool keep_active) {
+  CHECK_EQ(tab->type(), Type::kTab);
+  if (tab->keep_active_ == keep_active) {
+    return;
+  }
+  tab->keep_active_ = keep_active;
+  for (auto& observer : observers_) {
+    observer.OnNodeChanged(*tab);
+  }
+}
+
 void SpaceModel::SetLastActive(SidebarNode* tab, base::Time time) {
   CHECK_EQ(tab->type(), Type::kTab);
   if (tab->last_active_ == time) {

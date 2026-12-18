@@ -1284,8 +1284,8 @@ TEST_F(SidebarPageHandlerTest, TodayEntryMenu) {
   EXPECT_THAT(MenuCommands(TodayId(0)),
               ElementsAre(Command::kRename, Command::kCopyLink,
                           Command::kDuplicate, Command::kReload, Command::kMute,
-                          Command::kPin, Command::kAddToFavorites,
-                          Command::kCloseTab));
+                          Command::kKeepActive, Command::kPin,
+                          Command::kAddToFavorites, Command::kCloseTab));
   EXPECT_THAT(MenuCommands(TodayRootId()), IsEmpty());
   EXPECT_THAT(MenuCommands("not-a-uuid"), IsEmpty());
 
@@ -1320,7 +1320,8 @@ TEST_F(SidebarPageHandlerTest, FlattenTabs) {
   EXPECT_THAT(MenuCommands(head_id),
               ElementsAre(Command::kRename, Command::kCopyLink,
                           Command::kDuplicate, Command::kReload, Command::kMute,
-                          Command::kFlattenTabs, Command::kPin,
+                          Command::kKeepActive, Command::kFlattenTabs,
+                          Command::kPin,
                           Command::kAddToFavorites, Command::kCloseTab));
   // Not on a tab under it.
   EXPECT_THAT(MenuCommands(tree->children()[1]->id().AsLowercaseString()),
@@ -1343,7 +1344,8 @@ TEST_F(SidebarPageHandlerTest, NothingPinsWithoutPinned) {
   EXPECT_THAT(MenuCommands(a),
               ElementsAre(Command::kRename, Command::kCopyLink,
                           Command::kDuplicate, Command::kReload, Command::kMute,
-                          Command::kAddToFavorites, Command::kCloseTab));
+                          Command::kKeepActive, Command::kAddToFavorites,
+                          Command::kCloseTab));
 
   // Dragging, dropping a link, a new folder: Pinned refuses them all.
   handler_remote_->MoveNode(a, PinnedId(), 0);
@@ -1374,7 +1376,8 @@ TEST_F(SidebarPageHandlerTest, PinsAndUnpinsFromTheMenu) {
   EXPECT_THAT(MenuCommands(b),
               ElementsAre(Command::kOpenInSplit, Command::kRename,
                           Command::kCopyLink, Command::kDuplicate,
-                          Command::kReload, Command::kMute, Command::kUnpin,
+                          Command::kReload, Command::kMute,
+                          Command::kKeepActive, Command::kUnpin,
                           Command::kAddToFavorites, Command::kCloseTab,
                           Command::kRemove));
 
@@ -1610,7 +1613,8 @@ TEST_F(SidebarPageHandlerTest, AddsToAndRemovesFromFavoritesFromTheMenu) {
   // Favorites aren't pinned or moved between spaces.
   EXPECT_THAT(MenuCommands(b),
               ElementsAre(Command::kCopyLink, Command::kDuplicate,
-                          Command::kReload, Command::kMute, Command::kCloseTab,
+                          Command::kReload, Command::kMute,
+                          Command::kKeepActive, Command::kCloseTab,
                           Command::kRemove));
 
   Choose(b, Command::kRemove);
@@ -1756,6 +1760,38 @@ TEST_F(SidebarPageHandlerTest, MutesSilentTabsFromTheMenu) {
   EXPECT_FALSE(contents->IsAudioMuted());
   EXPECT_THAT(page_.TakeEvents(),
               ElementsAre("a.test silent", "changed a.test"));
+}
+
+// Keep Tab Active is a check item on every tab, loaded or not, kept on the
+// entry (docs/design/sidebar.md, "Hibernating").
+TEST_F(SidebarPageHandlerTest, KeepsTabsActiveFromTheMenu) {
+  SidebarNode* node = space_model().today_root()->children()[0].get();
+  const std::string id = node->id().AsLowercaseString();
+  auto checked = [&] {
+    std::unique_ptr<ui::SimpleMenuModel> menu =
+        handler_->CreateContextMenu(id);
+    std::optional<size_t> index =
+        menu->GetIndexOfCommandId(Command::kKeepActive);
+    EXPECT_TRUE(index);
+    EXPECT_EQ(menu->GetTypeAt(*index), ui::MenuModel::TYPE_CHECK);
+    return menu->IsItemCheckedAt(*index);
+  };
+  EXPECT_FALSE(checked());
+
+  Choose(id, Command::kKeepActive);
+  EXPECT_TRUE(node->keep_active());
+  EXPECT_TRUE(checked());
+
+  // Closed, the entry keeps it.
+  handler_remote_->MoveNode(id, PinnedId(), 0);
+  Settle();
+  handler_remote_->CloseNode(id);
+  Settle();
+  EXPECT_TRUE(node->keep_active());
+  EXPECT_TRUE(checked());
+
+  Choose(id, Command::kKeepActive);
+  EXPECT_FALSE(node->keep_active());
 }
 
 // An entry stays muted while its tab is closed (docs/design/sidebar.md,

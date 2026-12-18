@@ -23,6 +23,7 @@ source_set("window_sync") {
     "space_service.h",
     "startup_space.cc",
     "startup_space.h",
+    "tab_hibernation.cc",
     "tab_strip_bridge.cc",
     "tab_strip_bridge.h",
     "undo_close.cc",
@@ -31,6 +32,7 @@ source_set("window_sync") {
     "window_features.h",
   ]
   public_deps = [
+    ":hibernation_hooks",
     "//chrome/browser/ui/tabs:tab_strip",
     "//compass/browser/sidebar",
     "//components/sessions",
@@ -73,6 +75,12 @@ source_set("window_sync") {
     "//ui/gfx",
     "//ui/gfx/codec",
   ]
+}
+
+# What upstream's Memory Saver calls (tab_hibernation_hooks.h); defined in
+# :window_sync.
+source_set("hibernation_hooks") {
+  public = [ "tab_hibernation_hooks.h" ]
 }
 
 source_set("unit_tests") {

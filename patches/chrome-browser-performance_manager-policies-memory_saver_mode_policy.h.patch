@@ -1,0 +1,26 @@
+diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.h b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.h
+index 008225628d04a808fd1e150a8ec1374ae9214dca..44d33bda9f4a39cacbd56d7b1ecb75d8cdab48e6 100644
+--- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.h
++++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.h
+@@ -45,6 +45,11 @@ class MemorySaverModePolicy : public GraphOwned,
+   void OnMemorySaverModeChanged(bool enabled);
+   base::TimeDelta GetTimeBeforeDiscardForTesting() const;
+   void SetMode(user_tuning::prefs::MemorySaverModeAggressiveness mode);
++  // Compass: hidden tabs are discarded after |time| instead of the mode's
++  // delay, however often they were revisited, and checked again after as
++  // long when they can't be yet; nullopt goes back to the mode's
++  // (compass/browser/window_sync/tab_hibernation_hooks.h).
++  void SetCustomTimeBeforeDiscard(std::optional<base::TimeDelta> time);
+ 
+   // Returns true if Memory Saver mode is enabled, false otherwise. Useful to
+   // get the state of the mode from the Performance Manager sequence.
+@@ -70,6 +75,9 @@ class MemorySaverModePolicy : public GraphOwned,
+       user_tuning::prefs::MemorySaverModeAggressiveness::kMedium;
+ 
+   std::optional<MemorySaverMemoryCoordinatorPolicy> memory_coordinator_policy_;
++
++  // Compass: see SetCustomTimeBeforeDiscard().
++  std::optional<base::TimeDelta> custom_time_before_discard_;
+ };
+ 
+ }  // namespace performance_manager::policies

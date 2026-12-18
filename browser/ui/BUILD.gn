@@ -789,6 +789,8 @@ source_set("browser_tests") {
   ]
   deps = [
     ":ui",
+    "//chrome/browser/performance_manager",
+    "//components/performance_manager",
     "//base",
     "//base/test:test_support",
     "//chrome/app:command_ids",

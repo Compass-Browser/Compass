@@ -72,6 +72,7 @@ constexpr char kSplitLayoutGrid[] = "grid";
 constexpr char kSplitSharesKey[] = "shares";
 constexpr char kCustomTitleKey[] = "custom_title";
 constexpr char kMutedKey[] = "muted";
+constexpr char kKeepActiveKey[] = "keep_active";
 constexpr char kSavedUrlKey[] = "saved_url";
 constexpr char kSavedTitleKey[] = "saved_title";
 constexpr char kArchiveAfterKey[] = "archive_after_hours";
@@ -199,6 +200,9 @@ std::optional<base::DictValue> SerializeNode(const SidebarNode& node,
       if (node.muted()) {
         dict.Set(kMutedKey, true);
       }
+      if (node.keep_active()) {
+        dict.Set(kKeepActiveKey, true);
+      }
       if (node.saved_url().is_valid()) {
         dict.Set(kSavedUrlKey, node.saved_url().spec());
         dict.Set(kSavedTitleKey, base::UTF16ToUTF8(node.saved_title()));
@@ -302,6 +306,7 @@ void SetTabState(const base::DictValue& dict,
     model.SetCustomTitle(tab, base::UTF8ToUTF16(*custom_title));
   }
   model.SetMuted(tab, dict.FindBool(kMutedKey).value_or(false));
+  model.SetKeepActive(tab, dict.FindBool(kKeepActiveKey).value_or(false));
   // A file from before saved URLs gave the tab its page as it closed (set
   // by AddTab()).
   const std::string* saved_url = dict.FindString(kSavedUrlKey);

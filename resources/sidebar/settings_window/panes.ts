@@ -564,7 +564,10 @@ export const SECTIONS: SettingsSection[] = [
         icon: 'pulse',
         blurb: i18n('settingsWindowPagePerformanceBlurb'),
         parts: [
-          {tag: ADVANCED, layout: [{rows: ['memorySaver', 'energySaver']}]},
+          {
+            tag: ADVANCED,
+            layout: [{rows: ['memorySaver', 'keepPinnedActive', 'energySaver']}],
+          },
           {
             tag: GENERAL,
             layout: [{rows: ['hardwareAcceleration', 'proxy']}],
@@ -923,8 +926,13 @@ export const SEARCH_ROWS: SearchRow[] = [
   },
   {
     id: 'memorySaver',
-    label: i18n('advancedPaneMemorySaver'),
-    keywords: 'performance',
+    label: i18n('advancedPaneHibernate'),
+    keywords: 'performance memory saver sleep discard unload',
+  },
+  {
+    id: 'keepPinnedActive',
+    label: i18n('advancedPaneKeepPinnedActive'),
+    keywords: 'performance memory saver hibernate favorites',
   },
   {
     id: 'energySaver',

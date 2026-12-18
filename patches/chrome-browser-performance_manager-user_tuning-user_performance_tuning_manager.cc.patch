@@ -1,0 +1,60 @@
+diff --git a/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc b/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
+index bb913b0f4df74ec390afd3bafdf26e5425ca34aa..86375b1d4751368e38b05d202ff3e7fb5bb1753f 100644
+--- a/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
++++ b/chrome/browser/performance_manager/user_tuning/user_performance_tuning_manager.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h"
+ 
++#include <algorithm>
+ #include <optional>
+ #include <utility>
+ 
+@@ -16,6 +17,7 @@
+ #include "base/time/time.h"
+ #include "base/values.h"
+ #include "build/build_config.h"
++#include "compass/browser/window_sync/tab_hibernation_hooks.h"
+ #include "chrome/browser/performance_manager/policies/memory_saver_mode_policy.h"
+ #include "chrome/browser/performance_manager/policies/page_discarding_helper.h"
+ #include "chrome/browser/performance_manager/user_tuning/user_performance_tuning_notifier.h"
+@@ -251,6 +253,19 @@ void UserPerformanceTuningManager::Start() {
+   // Make sure the initial state of the pref is passed on to the policy.
+   OnMemorySaverAggressivenessPrefChanged();
+ 
++  // Compass: "Hibernate inactive tabs" after a set time
++  // (compass/browser/window_sync/tab_hibernation_hooks.h). Not registered in
++  // upstream's own unit tests.
++  if (pref_change_registrar_.prefs()->FindPreference(
++          compass::kHibernateAfterMinutes)) {
++    pref_change_registrar_.Add(
++        compass::kHibernateAfterMinutes,
++        base::BindRepeating(
++            &UserPerformanceTuningManager::OnHibernateAfterPrefChanged,
++            base::Unretained(this)));
++    OnHibernateAfterPrefChanged();
++  }
++
+   pref_change_registrar_.Add(
+       kTabFreezingEnabled,
+       base::BindRepeating(
+@@ -285,6 +300,19 @@ void UserPerformanceTuningManager::OnMemorySaverAggressivenessPrefChanged() {
+   memory_saver_mode_delegate_->SetMode(mode);
+ }
+ 
++void UserPerformanceTuningManager::OnHibernateAfterPrefChanged() {
++  auto* policy = policies::MemorySaverModePolicy::GetInstance();
++  if (!policy) {
++    return;
++  }
++  const int minutes = pref_change_registrar_.prefs()->GetInteger(
++      compass::kHibernateAfterMinutes);
++  policy->SetCustomTimeBeforeDiscard(
++      minutes > 0 ? std::make_optional(base::Minutes(
++                        std::min(minutes, compass::kMaxHibernateAfterMinutes)))
++                  : std::nullopt);
++}
++
+ void UserPerformanceTuningManager::UpdateTabFreezingState() {
+   bool enabled =
+       pref_change_registrar_.prefs()->GetBoolean(kTabFreezingEnabled);

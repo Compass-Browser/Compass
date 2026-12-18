@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h b/chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h
+index 2f9aac063ef89cd73ec15a56932a92d2398c3881..e1d48c5ffb29aa23fa8c20bb432179d35a9e9281 100644
+--- a/chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h
++++ b/chrome/browser/performance_manager/public/user_tuning/user_performance_tuning_manager.h
+@@ -177,6 +177,8 @@ class UserPerformanceTuningManager {
+   void UpdateMemorySaverModeState();
+   void OnMemorySaverModePrefChanged();
+   void OnMemorySaverAggressivenessPrefChanged();
++  // Compass: compass::kHibernateAfterMinutes changed.
++  void OnHibernateAfterPrefChanged();
+ 
+   void UpdateTabFreezingState();
+   void OnTabFreezingPrefChanged();

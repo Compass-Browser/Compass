@@ -1,0 +1,65 @@
+diff --git a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
+index b2fe1aa664027fd0ad5cf5221fd2fd090099fec1..9a60957887cfb95e815555a774c5404225df7a2d 100644
+--- a/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
++++ b/chrome/browser/performance_manager/policies/memory_saver_mode_policy.cc
+@@ -132,6 +132,18 @@ void MemorySaverModePolicy::SetMode(MemorySaverModeAggressiveness mode) {
+   }
+ }
+ 
++void MemorySaverModePolicy::SetCustomTimeBeforeDiscard(
++    std::optional<base::TimeDelta> time) {
++  if (custom_time_before_discard_ == time) {
++    return;
++  }
++  custom_time_before_discard_ = time;
++  if (memory_saver_mode_enabled_) {
++    active_discard_timers_.clear();
++    StartAllDiscardTimers();
++  }
++}
++
+ bool MemorySaverModePolicy::IsMemorySaverDiscardingEnabled() const {
+   return memory_saver_mode_enabled_;
+ }
+@@ -158,7 +170,8 @@ void MemorySaverModePolicy::StartDiscardTimerIfEnabled(
+     TabRevisitTracker::StateBundle state =
+         revisit_tracker->GetStateForTabHandle(tab_handle);
+ 
+-    if (state.num_revisits > GetMaxNumRevisitsForCurrentMode()) {
++    if (!custom_time_before_discard_ &&
++        state.num_revisits > GetMaxNumRevisitsForCurrentMode()) {
+       // Don't start the discard timer if the tab has been revisited more times
+       // than the max allowable for the current mode. It's impossible for
+       // `num_revisits` to decrease. This condition is only checked here (not in
+@@ -209,16 +222,26 @@ void MemorySaverModePolicy::DiscardPageTimerCallback(
+     StartDiscardTimerIfEnabled(
+         tab_handle, requested_time_before_discard - elapsed_not_suspended);
+   } else {
+-    GetOwningGraph()
+-        ->GetRegisteredObjectAs<PageDiscardingHelper>()
+-        ->ImmediatelyDiscardMultiplePages(
+-            {tab_handle->page_node()},
+-            DiscardEligibilityPolicy::DiscardReason::PROACTIVE);
++    const bool discarded =
++        GetOwningGraph()
++            ->GetRegisteredObjectAs<PageDiscardingHelper>()
++            ->ImmediatelyDiscardMultiplePages(
++                {tab_handle->page_node()},
++                DiscardEligibilityPolicy::DiscardReason::PROACTIVE);
++    // Compass: a page that can't be discarded yet (it plays, or it's kept
++    // active) is tried again after as long.
++    if (!discarded && custom_time_before_discard_ &&
++        !tab_handle->page_node()->IsVisible()) {
++      StartDiscardTimerIfEnabled(tab_handle, *custom_time_before_discard_);
++    }
+   }
+ }
+ 
+ base::TimeDelta MemorySaverModePolicy::GetTimeBeforeDiscardForCurrentMode()
+     const {
++  if (custom_time_before_discard_) {
++    return *custom_time_before_discard_;
++  }
+   switch (mode_) {
+     case MemorySaverModeAggressiveness::kConservative:
+       return base::Hours(6);

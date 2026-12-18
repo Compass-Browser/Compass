@@ -168,6 +168,11 @@ class SidebarNode {
   // opens. Follows the live tab's mute state, and saved. False for other
   // nodes (docs/design/sidebar.md, "Sound").
   bool muted() const { return muted_; }
+  // Whether a tab never hibernates on its own ("Keep Tab Active"): Memory
+  // Saver and memory pressure leave its live tab loaded; Hibernate Tab
+  // still can. Saved, not synced. False for other nodes
+  // (docs/design/sidebar.md, "Hibernating").
+  bool keep_active() const { return keep_active_; }
   // A live folder's source; nullopt for other nodes. Saved.
   const std::optional<LiveSource>& live_source() const { return live_source_; }
   bool is_live_folder() const { return live_source_.has_value(); }
@@ -214,6 +219,7 @@ class SidebarNode {
   SplitLayout split_layout_ = SplitLayout::kSideBySide;
   std::vector<double> split_shares_;
   bool muted_ = false;
+  bool keep_active_ = false;
   std::optional<LiveSource> live_source_;
   base::Time live_refreshed_;
   std::string live_item_key_;

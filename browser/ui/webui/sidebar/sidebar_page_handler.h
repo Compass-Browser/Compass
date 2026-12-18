@@ -124,6 +124,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     // Discards a live tab in the background; it loads again when shown
     // (docs/design/sidebar.md, "Hibernating").
     kHibernate,
+    // A tab never hibernates on its own, or may again: a check item
+    // (SidebarNode::keep_active(), docs/design/sidebar.md, "Hibernating").
+    kKeepActive,
     // A tab tree's head: its tabs, at every depth, go to its level (#45,
     // docs/design/sidebar.md, "Tree-style tabs").
     kFlattenTabs,

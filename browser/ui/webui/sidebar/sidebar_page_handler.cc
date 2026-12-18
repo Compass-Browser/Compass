@@ -278,6 +278,8 @@ ui::ImageModel GetMenuIcon(int command_id) {
       return vector(omnibox::kShareIcon);
     case SidebarPageHandler::kHibernate:
       return glyph("moon");
+    case SidebarPageHandler::kKeepActive:
+      return glyph("sun");
     case SidebarPageHandler::kFlattenTabs:
       return glyph("layers");
     case SidebarPageHandler::kFolderColor:
@@ -428,9 +430,19 @@ class NodeMenu : public ui::SimpleMenuModel,
         &color_menu_);
   }
 
+  // "Keep Tab Active", checked while the tab is.
+  void AddKeepActive(bool checked) {
+    AddCheckItem(SidebarPageHandler::kKeepActive,
+                 l10n_util::GetStringUTF16(
+                     IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE));
+    keep_active_checked_ = checked;
+  }
+
   // ui::SimpleMenuModel::Delegate:
   bool IsCommandIdChecked(int command_id) const override {
-    return command_id == checked_layout_ || command_id == checked_color_;
+    return command_id == checked_layout_ || command_id == checked_color_ ||
+           (command_id == SidebarPageHandler::kKeepActive &&
+            keep_active_checked_);
   }
 
   void ExecuteCommand(int command_id, int event_flags) override {
@@ -468,6 +480,7 @@ class NodeMenu : public ui::SimpleMenuModel,
   int checked_layout_ = -1;
   ui::SimpleMenuModel color_menu_;
   int checked_color_ = -1;
+  bool keep_active_checked_ = false;
 };
 
 // The menu of several selected entries (docs/design/sidebar.md, "Selecting
@@ -1863,6 +1876,8 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
                                       IDS_COMPASS_SIDEBAR_MENU_HIBERNATE_TAB));
       }
     }
+    // Loaded or not: it holds when the tab next opens.
+    menu->AddKeepActive(node->keep_active());
   }
   // A page with tabs under it (#45).
   if (entry && SpaceModel::GetTabTreeHeadedBy(node)) {
@@ -1938,6 +1953,7 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
     case kMute:
     case kUnmute:
     case kHibernate:
+    case kKeepActive:
     case kCloseTab:
     case kOpenInSplit:
     case kSeparate:
@@ -2086,6 +2102,11 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
     case kMute:
     case kUnmute:
       SetNodeMuted(id, command == kMute);
+      break;
+    case kKeepActive:
+      if (node->type() == SidebarNode::Type::kTab) {
+        GetModelOf(node).SetKeepActive(node, !node->keep_active());
+      }
       break;
     case kHibernate:
       if (CanHibernate(node)) {

@@ -2,13 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-import {html} from '//resources/lit/v3_0/lit.rollup.js';
+import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {i18n} from '../i18n.js';
 
 import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsAdvancedPaneElement} from './advanced_pane.js';
-import {PREF_CARET_BROWSING, PREF_ENERGY_SAVER, PREF_FOCUS_HIGHLIGHT, PREF_LIVE_CAPTION, PREF_MEMORY_SAVER} from './advanced_pane.js';
+import {HIBERNATE_AUTO, HIBERNATE_CUSTOM, HIBERNATE_NEVER, hibernateLabel, PREF_CARET_BROWSING, PREF_ENERGY_SAVER, PREF_FOCUS_HIGHLIGHT, PREF_KEEP_PINNED_ACTIVE, PREF_LIVE_CAPTION} from './advanced_pane.js';
 
 // The pane's rows, by id; the page the pane is on says which show
 // (layout.ts).
@@ -41,20 +41,69 @@ export function getRows(this: CompassSettingsAdvancedPaneElement): RowTemplates 
   <button class="pill danger" @click="${this.onResetConfirmClick_}">
     ${i18n('advancedPaneReset')}`,
     'memorySaver': () => html`
-<label class="row control-row" data-row="memorySaver">
+<div class="row control-row" data-row="memorySaver">
   <span class="tile" data-color="green">
     <compass-settings-icon name="leaf"></compass-settings-icon>
   </span>
   <span class="row-text">
-    <span class="row-label">${i18n('advancedPaneMemorySaver')}</span>
+    <span class="row-label">${i18n('advancedPaneHibernate')}</span>
+    <span class="row-detail">${i18n('advancedPaneHibernateDetail')}</span>
+  </span>
+  <select class="popup" aria-label="${i18n('advancedPaneHibernate')}"
+      ?disabled="${this.isHibernateEnforced_()}"
+      @change="${this.onHibernateChange_}">
+    <option value="${HIBERNATE_NEVER}"
+        ?selected="${this.getHibernateChoice_() === HIBERNATE_NEVER}">
+      ${i18n('advancedPaneHibernateNever')}
+    </option>
+    <option value="${HIBERNATE_AUTO}"
+        ?selected="${this.getHibernateChoice_() === HIBERNATE_AUTO}">
+      ${i18n('advancedPaneHibernateAuto')}
+    </option>
+    ${this.hibernatePresets.map(minutes => html`
+      <option value="${minutes}"
+          ?selected="${this.getHibernateChoice_() === String(minutes)}">
+        ${hibernateLabel(minutes)}
+      </option>`)}
+    <option value="${HIBERNATE_CUSTOM}"
+        ?selected="${this.getHibernateChoice_() === HIBERNATE_CUSTOM}">
+      ${i18n('advancedPaneHibernateCustom')}
+    </option>
+  </select>
+</div>
+${this.getHibernateChoice_() === HIBERNATE_CUSTOM ? html`
+<div class="row control-row" data-row="hibernateMinutes">
+  <span class="row-text">
+    <span class="row-label">
+      ${i18n('advancedPaneHibernateCustomMinutes')}
+    </span>
     <span class="row-detail">
-      ${i18n('advancedPaneMemorySaverDetail')}
+      ${i18n('advancedPaneHibernateCustomDetail')}
     </span>
   </span>
-  <input type="checkbox" class="switch"
-      .checked="${this.isMemorySaverOn_()}"
-      ?disabled="${this.isEnforced_(PREF_MEMORY_SAVER)}"
-      @change="${this.onMemorySaverChange_}">
+  <input class="field number" type="number" min="1"
+      max="${this.hibernateMaxMinutes}" step="1"
+      aria-label="${i18n('advancedPaneHibernateCustomMinutes')}"
+      .value="${String(this.getHibernateMinutes_())}"
+      ?disabled="${this.isHibernateEnforced_()}"
+      @change="${this.onHibernateMinutesChange_}">
+</div>` : nothing}`,
+    'keepPinnedActive': () => html`
+<label class="row control-row" data-row="keepPinnedActive">
+  <span class="tile" data-color="orange">
+    <compass-settings-icon name="pin"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('advancedPaneKeepPinnedActive')}</span>
+    <span class="row-detail">
+      ${i18n('advancedPaneKeepPinnedActiveDetail')}
+    </span>
+  </span>
+  <input type="checkbox" class="switch" data-pref="${PREF_KEEP_PINNED_ACTIVE}"
+      .checked="${this.getBool_(PREF_KEEP_PINNED_ACTIVE)}"
+      ?disabled="${!this.isMemorySaverOn_() ||
+                   this.isEnforced_(PREF_KEEP_PINNED_ACTIVE)}"
+      @change="${this.onSwitchChange_}">
 </label>`,
     'energySaver': () => html`
 <div class="row control-row" data-row="energySaver">

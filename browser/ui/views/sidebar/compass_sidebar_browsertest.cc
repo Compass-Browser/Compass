@@ -14,6 +14,7 @@
 #include "base/numerics/safe_conversions.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/stringprintf.h"
@@ -27,6 +28,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/devtools/devtools_window_testing.h"
+#include "chrome/browser/performance_manager/policies/memory_saver_mode_policy.h"
 #include "chrome/browser/infobars/confirm_infobar_creation_allowlist.h"
 #include "chrome/browser/infobars/simple_alert_infobar_creator.h"
 #include "chrome/browser/profiles/profile.h"
@@ -58,6 +60,7 @@
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "components/performance_manager/public/user_tuning/prefs.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/host_zoom_map.h"
 #include "content/public/browser/web_contents_delegate.h"
@@ -119,6 +122,7 @@
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/tab_hibernation_hooks.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -3564,6 +3568,80 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, HibernateTab) {
                                   content::JsReplace(kRowHibernated, false)));
   EXPECT_TRUE(content::WaitForLoadStop(tabs->GetWebContentsAt(0)));
   EXPECT_EQ(u"One", tabs->GetWebContentsAt(0)->GetTitle());
+}
+
+// Memory Saver hibernates background tabs after the delay settings chose,
+// leaves those kept active (Keep Tab Active, and pinned tabs with their
+// switch on) and tries them again later, and hibernates a tab again after
+// it was shown (docs/design/sidebar.md, "Hibernating").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, HibernatesAfterTheDelay) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  for (const char* path : {"/title2.html", "/title3.html"}) {
+    ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(), embedded_test_server()->GetURL(path),
+        WindowOpenDisposition::kNewForegroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  }
+  TabStripModel* tabs = browser()->tab_strip_model();
+  ASSERT_EQ(3, tabs->count());
+  LiveTabRegistry& registry =
+      SpaceService::Get(browser()->GetProfile())->registry();
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  SidebarNode* first = registry.GetNode(tabs->GetTabAtIndex(0));
+  SidebarNode* second = registry.GetNode(tabs->GetTabAtIndex(1));
+  ASSERT_TRUE(first);
+  ASSERT_TRUE(second);
+  model.Move(first, model.pinned_root(), 0);
+  model.SetKeepActive(second, true);
+  PrefService* local_state = g_browser_process->local_state();
+  local_state->SetBoolean(compass::kKeepPinnedTabsActive, true);
+
+  // The pref sets the policy's delay.
+  local_state->SetInteger(
+      performance_manager::user_tuning::prefs::kMemorySaverModeState, 2);
+  local_state->SetInteger(compass::kHibernateAfterMinutes, 7);
+  auto* policy =
+      performance_manager::policies::MemorySaverModePolicy::GetInstance();
+  ASSERT_TRUE(policy);
+  EXPECT_EQ(base::Minutes(7), policy->GetTimeBeforeDiscardForTesting());
+  // A test can't wait minutes.
+  policy->SetCustomTimeBeforeDiscard(base::Milliseconds(200));
+
+  // Both kept: still loaded after several tries.
+  base::RunLoop wait;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, wait.QuitClosure(), base::Seconds(1));
+  wait.Run();
+  EXPECT_FALSE(tabs->GetWebContentsAt(0)->WasDiscarded());
+  EXPECT_FALSE(tabs->GetWebContentsAt(1)->WasDiscarded());
+  EXPECT_FALSE(tabs->GetWebContentsAt(2)->WasDiscarded());
+
+  // Let go, each hibernates at its next try; the shown one never does.
+  local_state->SetBoolean(compass::kKeepPinnedTabsActive, false);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tabs->GetWebContentsAt(0)->WasDiscarded(); }));
+  EXPECT_FALSE(tabs->GetWebContentsAt(1)->WasDiscarded());
+  model.SetKeepActive(second, false);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tabs->GetWebContentsAt(1)->WasDiscarded(); }));
+  EXPECT_FALSE(tabs->GetWebContentsAt(2)->WasDiscarded());
+  EXPECT_EQ(3, tabs->count());
+
+  // Shown, it loads again; hidden again, it hibernates again.
+  tabs->ActivateTabAt(0);
+  EXPECT_TRUE(content::WaitForLoadStop(tabs->GetWebContentsAt(0)));
+  EXPECT_FALSE(tabs->GetWebContentsAt(0)->WasDiscarded());
+  tabs->ActivateTabAt(2);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tabs->GetWebContentsAt(0)->WasDiscarded(); }));
+
+  // Automatically: upstream's hours again.
+  local_state->SetInteger(compass::kHibernateAfterMinutes, 0);
+  EXPECT_GE(policy->GetTimeBeforeDiscardForTesting(), base::Hours(2));
+  local_state->SetInteger(
+      performance_manager::user_tuning::prefs::kMemorySaverModeState, 0);
 }
 
 // Ctrl+Tab in recently used order (docs/design/sidebar.md "Recent tabs").

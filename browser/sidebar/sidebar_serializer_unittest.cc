@@ -154,6 +154,23 @@ TEST(SidebarSerializerTest, RoundTripsMutedTabs) {
   EXPECT_TRUE(restored.today_root()->children()[0]->muted());
 }
 
+// "Keep Tab Active" is saved (docs/design/sidebar.md, "Hibernating").
+TEST(SidebarSerializerTest, RoundTripsTabsKeptActive) {
+  SpaceModel model;
+  SidebarNode* a =
+      model.AddTab(model.pinned_root(), 0, GURL("https://a.test/"), u"A");
+  model.AddTab(model.today_root(), 0, GURL("https://b.test/"), u"B");
+  model.SetKeepActive(a, true);
+
+  SpaceModel restored;
+  DeserializeSpace(SerializeSpace(model), restored);
+
+  ASSERT_EQ(restored.pinned_root()->children().size(), 1u);
+  EXPECT_TRUE(restored.pinned_root()->children()[0]->keep_active());
+  ASSERT_EQ(restored.today_root()->children().size(), 1u);
+  EXPECT_FALSE(restored.today_root()->children()[0]->keep_active());
+}
+
 TEST(SidebarSerializerTest, RoundTripsSplitLayouts) {
   SpaceModel model;
   auto tab = [&model](const char* host) {

@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/performance_manager/policies/discard_eligibility_policy.cc b/chrome/browser/performance_manager/policies/discard_eligibility_policy.cc
+index 7d1974430be3bcb379d8e76f90b12702eb715f53..77ab5cc6bceb2a0688d594c02519078618d72196 100644
+--- a/chrome/browser/performance_manager/policies/discard_eligibility_policy.cc
++++ b/chrome/browser/performance_manager/policies/discard_eligibility_policy.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/performance_manager/policies/discard_eligibility_policy.h"
+ 
++#include "compass/browser/window_sync/tab_hibernation_hooks.h"
++
+ #include "base/metrics/histogram_functions.h"
+ #include "base/strings/strcat.h"
+ #include "chrome/browser/glic/public/glic_keyed_service.h"
+@@ -357,6 +359,16 @@ DiscardEligibilityPolicy::CanDiscardWithCustomRecentVisibilityWindow(
+     add_reason_and_update_result(CannotDiscardReason::kOptedOut,
+                                  CanDiscardResult::kProtected);
+   }
++#if !BUILDFLAG(IS_ANDROID)
++  // Compass: a sidebar entry kept active, or a pinned tab with "Keep pinned
++  // tabs and favorites active" (compass::ShouldKeepTabActive()).
++  if (base::WeakPtr<content::WebContents> contents =
++          page_node->GetWebContents();
++      contents && compass::ShouldKeepTabActive(contents.get())) {
++    add_reason_and_update_result(CannotDiscardReason::kOptedOut,
++                                 CanDiscardResult::kProtected);
++  }
++#endif
+ 
+   if (is_proactive_or_suggested &&
+       page_node->GetNotificationPermissionStatus() ==

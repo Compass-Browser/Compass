@@ -38,6 +38,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/translate/translation_pack_installer.h"
+#include "compass/browser/window_sync/tab_hibernation_hooks.h"
 #include "components/on_device_translation/public/language_pack.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/sync/compass_sync_service.h"
@@ -902,7 +903,9 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PasswordsPane) {
   }));
 }
 
-// Advanced (phase 5): memory saver writes Local State's pref, a channel that
+// Advanced (phase 5): Hibernate inactive tabs writes Local State's prefs
+// (Never, a delay, Custom, Automatically, the pinned tabs' switch), a
+// channel that
 // isn't one is refused, and Reset puts upstream's settings back. The version
 // is About's now.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AdvancedPane) {
@@ -931,12 +934,62 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AdvancedPane) {
                             "[data-row=\"updates\"]')"),
             false);
 
-  ASSERT_TRUE(content::ExecJs(
-      window()->web_contents(),
-      "document.querySelector('[data-row=\"memorySaver\"] input').click();"));
+  // "Hibernate inactive tabs": a delay turns Memory Saver on with it.
+  constexpr char kChoose[] = R"(
+      (() => {
+        const select =
+            document.querySelector('[data-row="memorySaver"] select');
+        select.value = $1;
+        select.dispatchEvent(new Event('change'));
+      })())";
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              content::JsReplace(kChoose, "5")));
   ASSERT_TRUE(base::test::RunUntil([&] {
     return local_state->GetInteger(performance_manager::user_tuning::prefs::
-                                       kMemorySaverModeState) == 2;
+                                       kMemorySaverModeState) == 2 &&
+           local_state->GetInteger(compass::kHibernateAfterMinutes) == 5;
+  }));
+  // Custom: the minutes field takes 1 to 1440, and refuses the rest.
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              content::JsReplace(kChoose, "custom")));
+  ASSERT_TRUE(WaitFor("!!document.querySelector("
+                      "'[data-row=\"hibernateMinutes\"] input')")
+                  .ExtractBool());
+  constexpr char kType[] = R"(
+      (() => {
+        const input =
+            document.querySelector('[data-row="hibernateMinutes"] input');
+        input.value = $1;
+        input.dispatchEvent(new Event('change'));
+        return input.value;
+      })())";
+  EXPECT_EQ(content::EvalJs(window()->web_contents(),
+                            content::JsReplace(kType, "5000")),
+            "5");
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              content::JsReplace(kType, "42")));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return local_state->GetInteger(compass::kHibernateAfterMinutes) == 42;
+  }));
+  // The pinned tabs' switch, then Never and Automatically.
+  ASSERT_TRUE(content::ExecJs(
+      window()->web_contents(),
+      "document.querySelector('[data-row=\"keepPinnedActive\"] input')"
+      ".click();"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return local_state->GetBoolean(compass::kKeepPinnedTabsActive); }));
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              content::JsReplace(kChoose, "never")));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return local_state->GetInteger(performance_manager::user_tuning::prefs::
+                                       kMemorySaverModeState) == 0;
+  }));
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              content::JsReplace(kChoose, "auto")));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return local_state->GetInteger(performance_manager::user_tuning::prefs::
+                                       kMemorySaverModeState) == 2 &&
+           local_state->GetInteger(compass::kHibernateAfterMinutes) == 0;
   }));
 
   // Not a channel: refused.
