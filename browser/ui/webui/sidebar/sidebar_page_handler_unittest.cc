@@ -1566,6 +1566,27 @@ TEST_F(SidebarPageHandlerTest, PinShortcutTakesTheSelection) {
   EXPECT_EQ(PinnedIds().size(), 1u);
 }
 
+// Cmd+W closes the selection, as Delete does, as one step for Cmd+Z
+// (issue #53); with one entry selected, it's left to upstream's Close Tab.
+TEST_F(SidebarPageHandlerTest, CloseShortcutTakesTheSelection) {
+  AddTab(browser(), GURL("https://c.test/"));
+  Settle();
+  const std::vector<std::string> today = TodayIds();
+  ASSERT_EQ(today.size(), 3u);
+  handler_remote_->SetSelection({today[2]});
+  Settle();
+  EXPECT_FALSE(CloseSidebarSelection(browser()));
+  EXPECT_EQ(TodayIds().size(), 3u);
+  handler_remote_->SetSelection({today[0], today[2]});
+  Settle();
+  EXPECT_TRUE(HandleBrowserCommand(browser(), IDC_CLOSE_TAB));
+  Settle();
+  EXPECT_THAT(TodayIds(), ElementsAre(today[1]));
+  ASSERT_TRUE(UndoClose(browser()));
+  Settle();
+  EXPECT_EQ(space_model().today_root()->children().size(), 3u);
+}
+
 TEST_F(SidebarPageHandlerTest, RemovesPinnedEntriesFromTheMenu) {
   const std::string a = TodayId(0);
   Choose(a, Command::kPin);

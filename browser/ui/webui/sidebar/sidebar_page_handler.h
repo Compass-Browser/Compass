@@ -510,6 +510,12 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   base::WeakPtrFactory<SidebarPageHandler> weak_factory_{this};
 };
 
+// Cmd+W (Ctrl+W) with two or more entries selected in |browser|'s sidebar
+// (docs/design/sidebar.md, "Selecting several entries", issue #53): closes
+// them all, as Delete does (CloseNodes()), as one step for Cmd+Z. Returns
+// false, closing nothing, without such a selection.
+bool CloseSidebarSelection(BrowserWindowInterface* browser);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_WEBUI_SIDEBAR_SIDEBAR_PAGE_HANDLER_H_

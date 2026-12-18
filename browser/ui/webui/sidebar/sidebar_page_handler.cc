@@ -526,7 +526,71 @@ class SelectionMenu : public ui::SimpleMenuModel,
   std::vector<std::string> space_ids_;
 };
 
+// Whether |node| is shared with |profile| as a viewer's, whose edits the
+// handler refuses (docs/design/sync.md, "Rooms: clients").
+bool IsViewOnlyNode(Profile* profile, const SidebarNode* node) {
+  rooms::RoomService* rooms = rooms::RoomService::GetIfExists(profile);
+  return node && rooms && rooms->GetNodeState(*node).read_only;
+}
+
+// The entries of |ids| a selection acts on: tabs and splits of |features|'
+// space (a pane counts as its split), once each, in order, and none a
+// viewer can't change.
+std::vector<SidebarNode*> SelectedEntries(Profile* profile,
+                                          WindowFeatures& features,
+                                          const std::vector<base::Uuid>& ids) {
+  std::vector<SidebarNode*> entries;
+  SpaceModel& space = features.space_model();
+  for (const base::Uuid& id : ids) {
+    SidebarNode* node = id.is_valid() ? space.FindById(id) : nullptr;
+    if (!node || IsViewOnlyNode(profile, node)) {
+      continue;
+    }
+    if (node->parent() &&
+        node->parent()->type() == SidebarNode::Type::kSplit) {
+      node = node->parent();
+    }
+    if ((node->type() == SidebarNode::Type::kTab ||
+         node->type() == SidebarNode::Type::kSplit) &&
+        !std::ranges::contains(entries, node)) {
+      entries.push_back(node);
+    }
+  }
+  return entries;
+}
+
+// Closes |entries| as one step for Cmd+Z, which brings them all back.
+void CloseEntries(WindowFeatures& features,
+                  const std::vector<SidebarNode*>& entries) {
+  // By ID: closing one can dissolve a split or a folder.
+  std::vector<base::Uuid> ids;
+  for (const SidebarNode* entry : entries) {
+    ids.push_back(entry->id());
+  }
+  ClosedEntries::ScopedStep step(features.service().closed_entries());
+  for (const base::Uuid& id : ids) {
+    if (SidebarNode* node = features.space_model().FindById(id)) {
+      CloseSidebarEntry(features, node);
+    }
+  }
+}
+
 }  // namespace
+
+bool CloseSidebarSelection(BrowserWindowInterface* browser) {
+  WindowFeatures* features = browser ? WindowFeatures::From(browser) : nullptr;
+  if (!features || features->is_parking_window() || features->is_switching() ||
+      !features->has_tab_strip_bridge()) {
+    return false;
+  }
+  const std::vector<SidebarNode*> entries = SelectedEntries(
+      browser->GetProfile(), *features, features->sidebar_selection());
+  if (entries.size() < 2) {
+    return false;
+  }
+  CloseEntries(*features, entries);
+  return true;
+}
 
 SidebarPageHandler::SidebarPageHandler(
     mojo::PendingReceiver<sidebar::mojom::PageHandler> receiver,
@@ -811,24 +875,11 @@ void SidebarPageHandler::BackToSavedUrl(const std::string& id) {
 
 std::vector<SidebarNode*> SidebarPageHandler::FindSelectedEntries(
     const std::vector<std::string>& ids) {
-  std::vector<SidebarNode*> entries;
-  SpaceModel& space = space_model();
+  std::vector<base::Uuid> uuids;
   for (const std::string& id : ids) {
-    SidebarNode* node = FindNode(id);
-    if (!node || !space.Contains(node) || IsViewOnly(node)) {
-      continue;
-    }
-    if (node->parent() &&
-        node->parent()->type() == SidebarNode::Type::kSplit) {
-      node = node->parent();
-    }
-    if ((node->type() == SidebarNode::Type::kTab ||
-         node->type() == SidebarNode::Type::kSplit) &&
-        !std::ranges::contains(entries, node)) {
-      entries.push_back(node);
-    }
+    uuids.push_back(base::Uuid::ParseLowercase(id));
   }
-  return entries;
+  return SelectedEntries(browser_->GetProfile(), *features_, uuids);
 }
 
 void SidebarPageHandler::SetSelection(const std::vector<std::string>& ids) {
@@ -856,18 +907,7 @@ void SidebarPageHandler::ShowSelectionMenu(const std::vector<std::string>& ids,
 }
 
 void SidebarPageHandler::CloseNodes(const std::vector<std::string>& ids) {
-  // By ID: closing one can dissolve a split or a folder.
-  std::vector<base::Uuid> entries;
-  for (SidebarNode* entry : FindSelectedEntries(ids)) {
-    entries.push_back(entry->id());
-  }
-  // One step for Cmd+Z, which brings them all back.
-  ClosedEntries::ScopedStep step(closed_entries());
-  for (const base::Uuid& id : entries) {
-    if (SidebarNode* node = space_model().FindById(id)) {
-      CloseSidebarEntry(*features_, node);
-    }
-  }
+  CloseEntries(*features_, FindSelectedEntries(ids));
 }
 
 void SidebarPageHandler::MoveNodes(const std::vector<std::string>& ids,
@@ -2752,9 +2792,7 @@ bool SidebarPageHandler::IsShared(const SidebarNode* node) {
 }
 
 bool SidebarPageHandler::IsViewOnly(const SidebarNode* node) {
-  rooms::RoomService* rooms =
-      rooms::RoomService::GetIfExists(browser_->GetProfile());
-  return node && rooms && rooms->GetNodeState(*node).read_only;
+  return IsViewOnlyNode(browser_->GetProfile(), node);
 }
 
 SpaceModel* SidebarPageHandler::FindEditableSpace(const std::string& id) {

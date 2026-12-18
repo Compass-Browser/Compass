@@ -46,6 +46,7 @@
 #include "compass/browser/ui/views/reader/reader_mode.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/command_bar/command_bar_ui.h"
+#include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/pin_tab.h"
 #include "compass/browser/window_sync/undo_close.h"
@@ -522,6 +523,12 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
       easels::HandleRegionPipCommand(browser, id) ||
       HandleLittleWindowCommand(browser, id) ||
       HandleAppMenuSyncCommand(browser, id)) {
+    return true;
+  }
+  // Cmd+W with several entries selected in the sidebar closes them all, as
+  // Delete does (issue #53); with one or none, the active tab, as upstream.
+  // After Peek's: Cmd+W closes an open Peek first.
+  if (id == IDC_CLOSE_TAB && CloseSidebarSelection(browser)) {
     return true;
   }
   if (id != IDC_NEW_TAB && id != IDC_FOCUS_LOCATION) {

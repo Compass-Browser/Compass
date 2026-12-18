@@ -816,7 +816,9 @@ Goal: act on several tabs at once (issue #14), as in Finder and Arc.
     with # Tabs (where the first is; its name then shows to be typed),
     Move to Space ▸, and Close # Tabs.
   - **Delete or Backspace** on a selected row closes them all
-    (`CloseNodes()`).
+    (`CloseNodes()`); so does **Cmd+W** (Ctrl+W), wherever the focus is:
+    Close Tab takes the selection over the active tab
+    (`CloseSidebarSelection()`, from `HandleBrowserCommand()`; issue #53).
   - **Dragging** a selected row moves them all, in order, to where it's
     dropped (`MoveNodes()`: each goes before the first entry at the drop
     slot that isn't moving), into Pinned, Today, a folder or the favorites;
@@ -831,6 +833,7 @@ Goal: act on several tabs at once (issue #14), as in Finder and Arc.
 - Desktop only for now.
 - Tests: `SidebarPageHandlerTest.SelectionMenu`, `ClosesSeveralAsOneStep`,
   `MovesSeveralInOrder`, `PinShortcutTakesTheSelection`,
+  `CloseShortcutTakesTheSelection`,
   `PinToggleTest.SeveralEntries`, `CompassSidebarBrowserTest.SelectsSeveralEntries`.
 
 ## Recent tabs
