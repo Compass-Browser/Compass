@@ -1,0 +1,37 @@
+diff --git a/chrome/browser/picture_in_picture/picture_in_picture_window_manager.cc b/chrome/browser/picture_in_picture/picture_in_picture_window_manager.cc
+index a5740b8a73abd6861b8677dd1411e6c9f700fb77..9ec9dfe35c8b3baf4a41c9813c59758e2f48922b 100644
+--- a/chrome/browser/picture_in_picture/picture_in_picture_window_manager.cc
++++ b/chrome/browser/picture_in_picture/picture_in_picture_window_manager.cc
+@@ -8,6 +8,7 @@
+ #include "base/numerics/safe_conversions.h"
+ #include "chrome/browser/picture_in_picture/picture_in_picture_bounds_cache.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "compass/browser/picture_in_picture/pip_placement.h"
+ #include "content/public/browser/document_picture_in_picture_window_controller.h"
+ #include "content/public/browser/navigation_handle.h"
+ #include "content/public/browser/picture_in_picture_window_controller.h"
+@@ -528,17 +529,13 @@ gfx::Rect PictureInPictureWindowManager::CalculateOuterWindowBounds(
+     return window_bounds;
+   }
+ #endif
+-  // Position the window.
+-  int window_diff_width = work_area.right() - window_bounds.width();
+-  int window_diff_height = work_area.bottom() - window_bounds.height();
+-
+-  // Keep a margin distance of 2% the average of the two window size
+-  // differences, keeping the margins consistent.
+-  int buffer = (window_diff_width + window_diff_height) / 2 * 0.02;
+-
+-  gfx::Point default_origin =
+-      gfx::Point(window_diff_width - buffer, window_diff_height - buffer);
+-  window_bounds.set_origin(default_origin);
++  // Position the window. Compass: in the bottom corner away from the
++  // sidebar (compass/browser/picture_in_picture/pip_placement.h).
++  window_bounds.set_origin(compass::PipDefaultOrigin(
++      work_area, window_bounds.size(),
++      compass::PipStartsOnLeft(pip_window_controller_
++                                   ? pip_window_controller_->GetWebContents()
++                                   : nullptr)));
+ 
+   return window_bounds;
+ }

@@ -39,6 +39,36 @@ source_set("call_pip") {
   ]
 }
 
+# Where a new picture-in-picture window opens: the bottom corner away from
+# the sidebar (pip_placement.h). Upstream's //chrome/browser/picture_in_picture
+# (Document PiP) and //chrome/browser/ui/views/overlay:impl (video) depend on
+# it (see patches/).
+source_set("pip_placement") {
+  sources = [
+    "pip_placement.cc",
+    "pip_placement.h",
+  ]
+  public_deps = [ "//ui/gfx/geometry" ]
+  deps = [
+    "//base",
+    "//base:i18n",
+    "//chrome/browser/profiles:profile",
+    "//compass/browser/prefs",
+    "//components/prefs",
+    "//content/public/browser",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "pip_placement_unittest.cc" ]
+  deps = [
+    ":pip_placement",
+    "//base",
+    "//testing/gtest",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]

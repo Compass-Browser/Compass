@@ -19,6 +19,8 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/picture_in_picture/call_pip.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/media_session.h"
 #include "content/public/browser/web_contents.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
@@ -38,6 +40,7 @@
 
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 #include "compass/browser/ui/views/picture_in_picture/pip_windows.h"
+#include "ui/display/screen.h"
 #include "ui/views/widget/widget.h"
 #endif
 
@@ -406,5 +409,32 @@ IN_PROC_BROWSER_TEST_F(CompassCallPipBrowserTest, SitesOwnWindow) {
   EXPECT_TRUE(PipWindows::Get().windows_for_testing().empty());
 #endif
 }
+
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+// The site's own window opens in the bottom corner away from the sidebar, as
+// a video's does: the left one with the sidebar on the right
+// (pip_placement.h).
+IN_PROC_BROWSER_TEST_F(CompassCallPipBrowserTest, SitesOwnWindowAwayFromTheSidebar) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kSidebarOnRight,
+                                                  true);
+  content::WebContents* meeting =
+      OpenCall(https_.GetURL("meet.example.test", "/own"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return AutoPictureInPictureTabHelper::FromWebContents(meeting)
+        ->HasAutoPictureInPictureBeenRegistered();
+  }));
+  OpenBlankTab();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return PipWindows::Get().windows_for_testing().size() == 1u; }));
+  const gfx::Rect bounds =
+      PipWindows::Get().windows_for_testing()[0]->GetWindowBoundsInScreen();
+  const gfx::Rect work_area =
+      display::Screen::Get()->GetDisplayMatching(bounds).work_area();
+  SCOPED_TRACE(testing::Message() << "window " << bounds.ToString()
+                                  << ", work area " << work_area.ToString());
+  EXPECT_LT(bounds.CenterPoint().x(), work_area.CenterPoint().x());
+  EXPECT_GT(bounds.CenterPoint().y(), work_area.CenterPoint().y());
+}
+#endif
 
 }  // namespace compass

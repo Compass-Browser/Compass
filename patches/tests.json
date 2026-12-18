@@ -372,6 +372,11 @@
       "CompassAutoPipBrowserTest.SwappingProfiles"
     ]
   },
+  "patches/chrome-browser-picture_in_picture-picture_in_picture_window_manager.cc.patch": {
+    "tests": [
+      "CompassCallPipBrowserTest.SitesOwnWindowAwayFromTheSidebar"
+    ]
+  },
   "patches/chrome-browser-policy-configuration_policy_handler_list_factory.cc.patch": "build",
   "patches/chrome-browser-prefs-BUILD.gn.patch": "build",
   "patches/chrome-browser-prefs-browser_prefs.cc.patch": {
@@ -869,7 +874,8 @@
     "tests": [
       "CompassAutoPipBrowserTest.PipStyle",
       "CompassAutoPipBrowserTest.ClickThroughShortcut",
-      "CompassAutoPipBrowserTest.PipGestures"
+      "CompassAutoPipBrowserTest.PipGestures",
+      "CompassAutoPipBrowserTest.OpensAwayFromTheSidebar"
     ]
   },
   "patches/chrome-browser-ui-views-overlay-video_overlay_window_views.h.patch": {

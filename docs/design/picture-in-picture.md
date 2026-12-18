@@ -197,6 +197,25 @@ Test: `CompassAutoPipBrowserTest.PipWheelGestures` (wheel messages sent to
 the window). The real touchpad, and the direction's registry value, are
 checked by hand.
 
+## Where it opens
+
+A new window, video or a site's document, opens in a bottom corner of the
+screen's work area, away from the sidebar: upstream always takes the bottom
+right, which with the sidebar on the right ("Sidebar position: Right",
+window-frame.md) puts it over the sidebar of a full-screen-wide window, so
+Compass takes the bottom left there. The side is the opener's profile's
+(`prefs::kSidebarOnRight`, mirrored in a right-to-left language, where the
+sidebar's default side is the right). The margin is upstream's, 2% of the
+average room around the window.
+
+`compass/browser/picture_in_picture/pip_placement.h` (`PipStartsOnLeft()`,
+`PipDefaultOrigin()`), called where upstream places a new window:
+`VideoOverlayWindowViews::CalculateAndUpdateWindowBounds()` before its first
+show, and `PictureInPictureWindowManager::CalculateOuterWindowBounds()` for
+document windows (whose bounds cache, when it has the site's last bounds,
+wins). A window already shown keeps where it was moved to. Tests:
+`PipPlacementTest.*`, `CompassAutoPipBrowserTest.OpensAwayFromTheSidebar`.
+
 ## Window shape and behavior
 
 macOS:

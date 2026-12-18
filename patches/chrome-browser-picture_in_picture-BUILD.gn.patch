@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/picture_in_picture/BUILD.gn b/chrome/browser/picture_in_picture/BUILD.gn
-index b91867f489696701b08683156f173e03604e0c56..0e3106b162b396c00c722fba8169dac475981689 100644
+index b91867f489696701b08683156f173e03604e0c56..e6e84e83ee26d4d29c7cac4408f78c91cad66672 100644
 --- a/chrome/browser/picture_in_picture/BUILD.gn
 +++ b/chrome/browser/picture_in_picture/BUILD.gn
-@@ -108,9 +108,11 @@ source_set("impl") {
+@@ -108,9 +108,12 @@ source_set("impl") {
      "//chrome/browser/safe_browsing",
      "//chrome/browser/ui:recently_audible_helper",
      "//chrome/browser/ui/navigator",
++    "//compass/browser/picture_in_picture:pip_placement",
 +    "//compass/browser/prefs",
      "//components/content_settings/browser",
      "//components/content_settings/core/browser",
@@ -14,7 +15,7 @@ index b91867f489696701b08683156f173e03604e0c56..0e3106b162b396c00c722fba8169dac4
      "//components/safe_browsing/core/browser/db:v5_get_hash_protocol_manager",
      "//components/tabs:public",
      "//content/public/browser",
-@@ -169,6 +171,9 @@ source_set("impl") {
+@@ -169,6 +172,9 @@ source_set("impl") {
        "//third_party/blink/public/common:headers",
        "//ui/views",
      ]

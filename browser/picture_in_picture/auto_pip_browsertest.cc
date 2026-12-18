@@ -553,6 +553,27 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, PipGestures) {
             work_area.x() + PipWindows::kEdgeMargin);
 }
 
+// The window opens in the bottom corner away from the sidebar: the left one
+// with the sidebar on the right (pip_placement.h).
+IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, OpensAwayFromTheSidebar) {
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kSidebarOnRight,
+                                                  true);
+  PipWindows& pip_windows = PipWindows::Get();
+  content::WebContents* video = OpenPlayingVideo(browser());
+  OpenBlankTab(browser());
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return IsInAutoPip(video) && !pip_windows.windows_for_testing().empty();
+  }));
+  const gfx::Rect bounds =
+      pip_windows.windows_for_testing()[0]->GetWindowBoundsInScreen();
+  const gfx::Rect work_area =
+      display::Screen::Get()->GetDisplayMatching(bounds).work_area();
+  SCOPED_TRACE(testing::Message() << "window " << bounds.ToString()
+                                  << ", work area " << work_area.ToString());
+  EXPECT_LT(bounds.CenterPoint().x(), work_area.CenterPoint().x());
+  EXPECT_GT(bounds.CenterPoint().y(), work_area.CenterPoint().y());
+}
+
 #if BUILDFLAG(IS_WIN)
 // Windows sends a touchpad's pinch as Ctrl+wheel and its two-finger scrolls
 // as wheel steps finer than a notch: they resize and move the window. A
