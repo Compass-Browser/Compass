@@ -204,8 +204,8 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AppIconPicker) {
   ASSERT_TRUE(
       WaitFor("!!document.querySelector('[data-path=\"design/app-icon\"]')")
           .ExtractBool());
-  // Exercise the real rejection path, then use a fake for valid choices
-  // so the test never changes the icon of the running browser.
+  // Keep the real Default preview. Fake the variants and valid changes so
+  // the test never changes the icon of the running browser.
   ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
     (async () => {
       const {SettingsWindowBrowserProxy} =
@@ -214,8 +214,17 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AppIconPicker) {
       if ((await handler.setAppIcon('../app')).ok) {
         throw new Error('Accepted an unbundled icon');
       }
+      const {choices} = await handler.getAppIcons();
+      const original = choices.find(choice => choice.id === '');
+      if (!original) {
+        throw new Error('Missing default app icon');
+      }
       handler.getAppIcons = async () => ({
-        choices: ['', 'pixel-cat', 'neon'].map(id => ({id, previewUrl: ''})),
+        choices: [
+          original,
+          {id: 'pixel-cat', previewUrl: ''},
+          {id: 'neon', previewUrl: ''},
+        ],
         selected: '',
       });
       handler.setAppIcon = async id => ({ok: id !== 'neon'});
@@ -225,6 +234,19 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AppIconPicker) {
       "document.querySelector('compass-app-icon-pane [aria-checked=true] "
       ".row-label')?.textContent.trim()";
   ASSERT_EQ(WaitFor(selected), "Default");
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
+    (async () => {
+      const icon = document.querySelector(
+          'compass-app-icon-pane [aria-checked=true] img');
+      await icon.decode();
+      const ctx = new OffscreenCanvas(48, 48).getContext('2d');
+      ctx.drawImage(icon, 0, 0, 48, 48);
+      const alpha = (x, y) => ctx.getImageData(x, y, 1, 1).data[3];
+      if (alpha(0, 0) || alpha(47, 0) || alpha(0, 47) || alpha(47, 47) ||
+          alpha(24, 24) !== 255) {
+        throw new Error('Expected transparent corners and an opaque center');
+      }
+    })())"));
   auto click = [&](int index) {
     return content::ExecJs(
         window()->web_contents(),
