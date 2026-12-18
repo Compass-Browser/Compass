@@ -314,6 +314,20 @@ build_webui("build") {
     "$target_gen_dir/live_worker.grdp",
     "$target_gen_dir/sync_worker.grdp",
   ]
+  if (is_mac) {
+    extra_grdp_deps += [ ":build_app_icon_grdp" ]
+    extra_grdp_files += [ "$target_gen_dir/app_icon.grdp" ]
+  }
+}
+
+if (is_mac) {
+  generate_grd("build_app_icon_grdp") {
+    grd_prefix = "compass_app_icon"
+    out_grd = "$target_gen_dir/app_icon.grdp"
+    input_files_base_dir = rebase_path("//compass/assets", "//")
+    resource_path_prefix = "settings_window"
+    input_files = [ "compass.svg" ]
+  }
 }
 
 # chrome://compass-settings/licenses.html: the licenses of the third-party
