@@ -2,20 +2,37 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-bundle_data("app_icons") {
-  sources = [
-    "aquarium.icns",
-    "brackets.icns",
-    "candy.icns",
-    "chalk.icns",
-    "colorful.icns",
-    "fluted-glass.icns",
-    "ink.icns",
-    "midnight.icns",
-    "monochrome.icns",
-    "neon.icns",
-    "pixel-cat.icns",
-    "schoolbook.icns",
+icon_files = [
+  "aquarium.icns",
+  "brackets.icns",
+  "candy.icns",
+  "chalk.icns",
+  "colorful.icns",
+  "fluted-glass.icns",
+  "ink.icns",
+  "midnight.icns",
+  "monochrome.icns",
+  "neon.icns",
+  "pixel-cat.icns",
+  "schoolbook.icns",
+]
+
+group("app_icons") {
+  public_deps = [
+    ":classic_icons",
+    ":glass_icons",
   ]
+}
+
+bundle_data("classic_icons") {
+  sources = icon_files
   outputs = [ "{{bundle_resources_dir}}/CompassIcons/{{source_file_part}}" ]
+}
+
+bundle_data("glass_icons") {
+  sources = []
+  foreach(icon, icon_files) {
+    sources += [ "liquid-glass/$icon" ]
+  }
+  outputs = [ "{{bundle_resources_dir}}/CompassGlassIcons/{{source_file_part}}" ]
 }

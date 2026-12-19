@@ -85,6 +85,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
 void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
 #if BUILDFLAG(IS_MAC)
   registry->RegisterStringPref(prefs::kAppIcon, std::string());
+  registry->RegisterBooleanPref(prefs::kAppIconPreferGlass, false);
 #endif
   // Sync's switches, for every profile of this device
   // (compass::sync::prefs::kDisabledTypes, components/sync/pref_names.h;
