@@ -881,13 +881,13 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'profileName',
     label: i18n('settingsWindowSearchProfileName'),
     keywords: 'people',
-    path: 'profiles/profiles',
+    path: 'profiles',
   },
   {
     id: 'addProfile',
     label: i18n('profileSectionNewProfile'),
     keywords: 'add create people',
-    path: 'profiles/profiles',
+    path: 'profiles',
   },
   {
     id: 'connectionRow',
@@ -1152,8 +1152,6 @@ export function searchRowPath(row: SearchRow): string|null {
 // Sidebar). A query's `view` may pick another page.
 const OLD_PATHS: Record<string, string> = {
   general: 'design/sidebar',
-  profiles: 'profiles/profiles',
-  spaces: 'profiles/spaces',
   sync: 'you/sync',
   importArc: 'you/import',
   links: 'tabs/links',
@@ -1216,7 +1214,10 @@ export function migratePath(path: string): string {
   if (name === 'ai') {
     return `ai/chat${query ? `?${query}` : ''}`;
   }
-  const mapped = OLD_PATHS[name];
+  // The old Spaces pane: the window's profile's first space ("profiles" is
+  // the section's own id, its first page).
+  const mapped =
+      name === 'spaces' ? ownPaths.space || PROFILES_SECTION : OLD_PATHS[name];
   return mapped ? mapped + (query ? `?${query}` : '') : path;
 }
 
@@ -1226,6 +1227,10 @@ export function migratePath(path: string): string {
 // profile of this computer, then each profile's spaces, as the switcher
 // orders them. Their ids: "p-<profile directory>", "s-<space id>".
 export const PROFILES_SECTION = 'profiles';
+
+// The paths of the window's profile's page and of its first space's, once
+// setProfilePages() has them.
+const ownPaths: {profile?: string, space?: string} = {};
 
 export function profilePages(
     profiles: ProfileDetails[], spaces: Space[]): SettingsPage[] {
@@ -1267,10 +1272,25 @@ export function profilePages(
   return pages;
 }
 
-// Puts Profiles' pages first, in place of the last ones.
-export function setProfilePages(pages: SettingsPage[]) {
+// Puts Profiles' pages (profilePages()) first, in place of the last ones,
+// and keeps the paths of the window's profile and its first space, which
+// old paths and search open.
+export function setProfilePages(profiles: ProfileDetails[], spaces: Space[]) {
   const section = SECTIONS.find(s => s.id === PROFILES_SECTION)!;
+  const pages = profilePages(profiles, spaces);
   section.pages = [...pages, ...section.pages.filter(p => p.hidden)];
+  const own = profiles.find(profile => profile.current);
+  const ownPage = own && pages.find(p => p.id === `p-${own.id}`);
+  const spacePage = own && pages.find(
+      p => spaces.some(
+          space => space.profileId === own.id && p.id === `s-${space.id}`));
+  ownPaths.profile = ownPage ? pagePath(section, ownPage) : undefined;
+  ownPaths.space = spacePage ? pagePath(section, spacePage) : undefined;
+  for (const row of SEARCH_ROWS) {
+    if (row.id === 'profileName' || row.id === 'addProfile') {
+      row.path = ownPaths.profile || PROFILES_SECTION;
+    }
+  }
 }
 
 export function resolvePath(path: string): ResolvedPath|null {

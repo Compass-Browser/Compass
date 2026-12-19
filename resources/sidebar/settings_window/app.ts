@@ -36,7 +36,7 @@ import {getHtml} from './app.html.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {LayoutGroup} from '/compass_ui/layout.js';
 import type {PageRow, PagePart, SettingsPage, SettingsSection, UrlRow} from './panes.js';
-import {pagePath, PROFILES_SECTION, profilePages, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS, setProfilePages} from './panes.js';
+import {pagePath, PROFILES_SECTION, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS, setProfilePages} from './panes.js';
 
 // The toolbar's height (window.css, #toolbar), which the window adds to the
 // page's to take the height it needs (SettingsWindow::SetContentHeight()).
@@ -267,7 +267,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
                    [{profiles: ProfileDetails[]}, {spaces: Space[]}]) => {
           this.profiles_ = profiles;
           this.spaces_ = spaces;
-          setProfilePages(profilePages(profiles, spaces));
+          setProfilePages(profiles, spaces);
         })
         .finally(
             () => this.showPath_(
@@ -278,7 +278,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
   // A profile or space added, renamed or gone: the list follows, and a
   // page that's gone gives way to the section's first.
   private updateProfilePages_() {
-    setProfilePages(profilePages(this.profiles_, this.spaces_));
+    setProfilePages(this.profiles_, this.spaces_);
     if (this.section_.id !== PROFILES_SECTION) {
       return;
     }

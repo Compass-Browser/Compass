@@ -234,8 +234,11 @@ no setting is more than two clicks away and no page is long.
   `space_page.ts`: look, behavior, Export, Delete), built by
   `profilePages()` from `getProfiles()` and `getSpaces()` and rebuilt on
   `profilesChanged`/`spacesChanged`. New Space and New Profile are under
-  the list. The old pages (`profiles/profiles`, `profiles/spaces`) stay,
-  hidden, for old paths and search.
+  the list. "profiles" (the section, and upstream's "people") opens its
+  first page; the old "spaces" opens the window's profile's first space;
+  search opens the window's profile (`setProfilePages()`). The full lists
+  (`profiles/profiles`, `profiles/spaces`) stay, hidden, only for their
+  own paths.
 - **Shortcuts** has a page per category (Compass, Tabs, Pages, Windows,
   Browser, Developer, then Spaces; the element's `category`;
   docs/design/shortcuts.md).

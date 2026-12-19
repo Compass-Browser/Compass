@@ -439,7 +439,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneSearchEngine) {
 
 // Profiles: the profile's name is saved when the field is left.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ProfileName) {
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string field =
@@ -462,7 +462,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, RenamesAnotherProfile) {
   ProfileManager* profile_manager = g_browser_process->profile_manager();
   Profile& other = profiles::testing::CreateProfileSync(
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string field = content::JsReplace(
@@ -491,7 +491,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, CreatesProfile) {
   ProfileAttributesStorage& storage =
       g_browser_process->profile_manager()->GetProfileAttributesStorage();
   const size_t before = storage.GetNumberOfProfiles();
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   ASSERT_TRUE(
@@ -513,7 +513,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, DeletesProfile) {
   Profile& other = profiles::testing::CreateProfileSync(
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
   const base::FilePath path = other.GetPath();
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string id = other.GetBaseName().AsUTF8Unsafe();
@@ -555,7 +555,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneEditsAnyProfile) {
   SpaceModel& home = *list.spaces()[0];
   const std::string home_id = home.id().AsLowercaseString();
 
-  chrome::ShowSettingsSubPage(browser(), "spaces");
+  chrome::ShowSettingsSubPage(browser(), "profiles/spaces");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
@@ -712,7 +712,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneExports) {
       ui::FakeSelectFileDialog::RegisterFactory();
   base::RunLoop opened;
   factory->SetOpenCallback(opened.QuitClosure());
-  chrome::ShowSettingsSubPage(browser(), "spaces");
+  chrome::ShowSettingsSubPage(browser(), "profiles/spaces");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string button = "document.querySelector('#exportAll')";
@@ -1668,11 +1668,33 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ProfilesAndSpacesList) {
   const std::string profile_page =
       "profiles/p-" + profile()->GetBaseName().AsUTF8Unsafe();
 
-  chrome::ShowSettingsSubPage(browser(), profile_page);
+  // The section (its tab, upstream's "people") opens at its first page,
+  // the window's own profile here, selected in the list, without a way
+  // back.
+  chrome::ShowSettingsSubPage(browser(), "profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
-  // The window's own profile is the first page: the section's path.
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles' && "
+                    "document.querySelector('[data-row=\"profileName\"] "
+                    "input')?.value.length > 0"),
+            true);
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('#pageList "
+                            "[aria-current=\"page\"]')?.dataset.path"),
+            "profiles");
+  EXPECT_FALSE(
+      content::EvalJs(page, "!!document.querySelector('#pageBack')")
+          .ExtractBool());
+  // Its own path opens it too.
+  chrome::ShowSettingsSubPage(browser(), profile_page);
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles'"), true);
+  // The old Spaces pane is the window's profile's first space.
+  chrome::ShowSettingsSubPage(browser(), "spaces");
+  EXPECT_EQ(WaitFor("location.pathname === '/" + space_page + "' && "
+                    "!document.querySelector('#pageBack')"),
+            true);
+  chrome::ShowSettingsSubPage(browser(), profile_page);
   ASSERT_EQ(WaitFor("location.pathname === '/profiles' && "
                     "document.querySelector('[data-row=\"profileName\"] "
                     "input')?.value.length > 0"),
