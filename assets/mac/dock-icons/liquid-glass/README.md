@@ -1,7 +1,17 @@
 # Liquid Glass icons for macOS
 
-Each alternate icon has an editable `.icon` package and a matching `.icns`
-snapshot. Use the same basename as the original in the parent directory.
+Each variant has its own folder in both `classic/` and `liquid-glass/`.
+Keep the same ID for the folder, source and snapshot in each set.
+
+```text
+classic/candy/
+  candy.svg
+  candy.icns
+liquid-glass/candy/
+  candy.icon/
+  candy.icns
+```
+
 The browser bundles only the snapshots. The settings preview, Finder custom
 icon and running Dock tile all use static images. The default Compass icon
 has its own asset catalog and build script.
@@ -33,5 +43,5 @@ Sharp version and platform for reproducible comparisons. To inspect the
 sizes with macOS tools, run the following command.
 
 ```sh
-iconutil -c iconset assets/mac/dock-icons/liquid-glass/candy.icns -o "$deps/candy.iconset"
+iconutil -c iconset assets/mac/dock-icons/liquid-glass/candy/candy.icns -o "$deps/candy.iconset"
 ```

@@ -25,8 +25,9 @@ TEST(AppIconTest, GlassOverridesExistingChoicesOnly) {
   base::FilePath root;
   ASSERT_TRUE(base::PathService::Get(base::DIR_SRC_TEST_DATA_ROOT, &root));
   const auto assets = root.AppendASCII("compass/assets/mac/dock-icons");
-  const auto original = assets.AppendASCII("pixel-cat.icns");
-  const auto replacement = assets.AppendASCII("liquid-glass/pixel-cat.icns");
+  const auto original = assets.AppendASCII("classic/pixel-cat/pixel-cat.icns");
+  const auto replacement =
+      assets.AppendASCII("liquid-glass/pixel-cat/pixel-cat.icns");
   ASSERT_TRUE(base::CopyFile(original, classic.AppendASCII("pixel-cat.icns")));
   ASSERT_TRUE(base::CopyFile(original, classic.AppendASCII("missing.icns")));
   ASSERT_TRUE(base::CopyFile(original, classic.AppendASCII("broken.icns")));
@@ -68,8 +69,8 @@ TEST(AppIconTest, OnlyBundledVariantsCanBeAppliedAndRestored) {
   ASSERT_TRUE(base::CreateDirectory(icons));
   base::FilePath root;
   ASSERT_TRUE(base::PathService::Get(base::DIR_SRC_TEST_DATA_ROOT, &root));
-  const auto source =
-      root.AppendASCII("compass/assets/mac/dock-icons/pixel-cat.icns");
+  const auto source = root.AppendASCII(
+      "compass/assets/mac/dock-icons/classic/pixel-cat/pixel-cat.icns");
   ASSERT_TRUE(base::CopyFile(source, icons.AppendASCII("pixel-cat.icns")));
   ASSERT_TRUE(base::CopyFile(source, icons.DirName().AppendASCII("app.icns")));
   NSBundle* app =

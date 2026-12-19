@@ -2,19 +2,19 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-icon_files = [
-  "aquarium.icns",
-  "brackets.icns",
-  "candy.icns",
-  "chalk.icns",
-  "colorful.icns",
-  "fluted-glass.icns",
-  "ink.icns",
-  "midnight.icns",
-  "monochrome.icns",
-  "neon.icns",
-  "pixel-cat.icns",
-  "schoolbook.icns",
+icon_ids = [
+  "aquarium",
+  "brackets",
+  "candy",
+  "chalk",
+  "colorful",
+  "fluted-glass",
+  "ink",
+  "midnight",
+  "monochrome",
+  "neon",
+  "pixel-cat",
+  "schoolbook",
 ]
 
 group("app_icons") {
@@ -25,14 +25,17 @@ group("app_icons") {
 }
 
 bundle_data("classic_icons") {
-  sources = icon_files
+  sources = []
+  foreach(icon, icon_ids) {
+    sources += [ "classic/$icon/$icon.icns" ]
+  }
   outputs = [ "{{bundle_resources_dir}}/CompassIcons/{{source_file_part}}" ]
 }
 
 bundle_data("glass_icons") {
   sources = []
-  foreach(icon, icon_files) {
-    sources += [ "liquid-glass/$icon" ]
+  foreach(icon, icon_ids) {
+    sources += [ "liquid-glass/$icon/$icon.icns" ]
   }
   outputs = [ "{{bundle_resources_dir}}/CompassGlassIcons/{{source_file_part}}" ]
 }

@@ -10,7 +10,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const root = path.join(__dirname, '../assets/mac/dock-icons/liquid-glass');
+const root = path.join(__dirname, '../assets/mac/dock-icons');
 const size = 1024;
 const inset = 100;
 const side = size - 2 * inset;
@@ -192,15 +192,16 @@ async function encode(canvas) {
 async function main(args) {
   const check = args.includes('--check');
   const ids = args.filter(arg => arg !== '--check');
-  const variants = (await fs.readdir(path.dirname(root)))
-      .filter(name => name.endsWith('.icns'))
-      .map(name => path.basename(name, '.icns')).sort();
+  const variants = (await fs.readdir(path.join(root, 'classic'), {withFileTypes: true}))
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name).sort();
   for (const id of ids) {
     assert(variants.includes(id), 'Unknown icon: ' + id);
   }
   for (const id of ids.length ? ids : variants) {
-    const canvas = await render(path.join(root, id + '.icon'));
-    const output = path.join(root, id + '.icns');
+    const folder = path.join(root, 'liquid-glass', id);
+    const canvas = await render(path.join(folder, id + '.icon'));
+    const output = path.join(folder, id + '.icns');
     const data = await encode(canvas);
     if (check) {
       assert(data.equals(await fs.readFile(output)), 'Stale icon: ' + id);
