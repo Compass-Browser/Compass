@@ -111,7 +111,10 @@ read; the browsers that write them also write version 3 (Dia does).
   of the browser's Keychain item ("Chrome Safe Storage", "Microsoft Edge
   Safe Storage", "Brave Safe Storage", "Vivaldi Safe Storage", "Dia Safe
   Storage", and Helium's "Helium Storage Key"); `arc::ChromiumMacCipher`, as for Arc. macOS asks whether
-  Compass may use the item; the page says so first.
+  Compass may use the item; the page says so first. With
+  `--use-mock-keychain` (browser tests) the items aren't read
+  (`ReadKeychainPassword()`), so tests never make macOS ask for the login
+  password.
 - Windows: `v10` + 12-byte nonce + AES-256-GCM (`arc::ChromiumWindowsCipher`,
   as for Arc on Windows); the key is Local State's
   `os_crypt.encrypted_key` ("DPAPI" + a blob `CryptUnprotectData` opens

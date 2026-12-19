@@ -37,6 +37,7 @@ source_set("browser_import") {
   ]
   deps = [
     "//compass/strings:compass_strings",
+    "//components/os_crypt/common:switches",
     "//components/sessions",
     "//components/tab_groups",
     "//crypto",
