@@ -36,7 +36,6 @@
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
-#include "chrome/browser/ui/views/extensions/extension_context_menu_controller.h"
 #include "chrome/browser/ui/views/extensions/extension_popup.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -55,7 +54,9 @@
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/compositor/layer.h"
+#include "ui/views/controls/menu/menu_controller.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/separator.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_view_base.h"
@@ -1730,11 +1731,17 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
     return tile->GetTooltipText().find(u"Popup") != std::u16string::npos;
   });
   ASSERT_NE(it, tiles.end());
-  // A right click: the extension's menu, as on its toolbar button.
-  auto* menu =
-      static_cast<ExtensionContextMenuController*>((*it)->context_menu_controller());
+  // A right click: the extension's menu, as on its toolbar button. A tile
+  // isn't a MenuButton, which upstream's controller took it for (a crash in
+  // 20261219.0031), so really open it.
+  ASSERT_TRUE((*it)->context_menu_controller());
+  (*it)->ShowContextMenu((*it)->GetBoundsInScreen().CenterPoint(),
+                         ui::mojom::MenuSourceType::kMouse);
+  views::MenuController* menu = views::MenuController::GetActiveInstance();
   ASSERT_TRUE(menu);
-  EXPECT_FALSE(menu->IsMenuRunning());
+  menu->Cancel(views::MenuController::ExitType::kAll);
+  ASSERT_TRUE(base::test::RunUntil(
+      [] { return !views::MenuController::GetActiveInstance(); }));
 
   // The extension's popup opens, pointing at site info, and the popup closes.
   Click(*it);
