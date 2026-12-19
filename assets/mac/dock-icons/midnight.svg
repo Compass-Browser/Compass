@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img">
+  <title>Compass — Midnight</title>
+  <desc>Coral and blue Compass ribbons with a white sticker edge on graphite.</desc>
+  <!-- Ribbon contours from assets/compass_glyph.svg. -->
+  <defs>
+    <path id="lower" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"/>
+    <path id="upper" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"/>
+    <rect id="tile" x="100" y="100" width="824" height="824" rx="185"/>
+    <filter id="shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="13" stdDeviation="17" flood-color="#080810" flood-opacity=".28"/>
+    </filter>
+    <linearGradient id="graphite" gradientUnits="userSpaceOnUse" x1="512" y1="100" x2="512" y2="924">
+      <stop stop-color="#343434"/>
+      <stop offset=".55" stop-color="#242424"/>
+      <stop offset="1" stop-color="#161616"/>
+    </linearGradient>
+    <clipPath id="overlap">
+      <use href="#lower"/>
+    </clipPath>
+    <linearGradient id="violet" gradientUnits="userSpaceOnUse" x1="315" y1="358" x2="337" y2="636">
+      <stop stop-color="#6b3ae5"/>
+      <stop offset="1" stop-color="#3212ad"/>
+    </linearGradient>
+    <linearGradient id="coral" gradientUnits="userSpaceOnUse" x1="727" y1="361" x2="292" y2="579">
+      <stop stop-color="#ff929a"/>
+      <stop offset=".47" stop-color="#ff526d"/>
+      <stop offset="1" stop-color="#fa385e"/>
+    </linearGradient>
+    <linearGradient id="cobalt" gradientUnits="userSpaceOnUse" x1="286" y1="455" x2="726" y2="697">
+      <stop stop-color="#003cff"/>
+      <stop offset=".55" stop-color="#1531dc"/>
+      <stop offset="1" stop-color="#21028e"/>
+    </linearGradient>
+    <filter id="lift" filterUnits="userSpaceOnUse" x="140" y="140" width="744" height="744" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-opacity=".42"/>
+    </filter>
+  </defs>
+  <use href="#tile" fill="#191919" filter="url(#shadow)"/>
+  <use href="#tile" fill="url(#graphite)"/>
+  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
+  <g transform="translate(524 512) scale(1.02) translate(-512 -512)">
+    <g fill="#fff" stroke="#fff" stroke-width="50" filter="url(#lift)">
+      <use href="#lower"/>
+      <use href="#upper"/>
+    </g>
+    <use href="#lower" fill="url(#cobalt)"/>
+    <use href="#upper" fill="url(#coral)"/>
+    <use href="#upper" fill="url(#violet)" clip-path="url(#overlap)"/>
+  </g>
+</svg>

@@ -1526,11 +1526,23 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_CANDY" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
     Candy
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_CHALK" desc="Settings window, Design › App icon (macOS): the icon with a white outline on black.">
+    Chalk
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_COLORFUL" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
     Colorful
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_FLUTED_GLASS" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
     Fluted Glass
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_INK" desc="Settings window, Design › App icon (macOS): the icon with a black outline on white.">
+    Ink
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_MIDNIGHT" desc="Settings window, Design › App icon (macOS): the colorful icon on a dark gray background.">
+    Midnight
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_MONOCHROME" desc="Settings window, Design › App icon (macOS): the white icon with a double outline on black.">
+    Monochrome
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_APP_ICON_NEON" desc="Settings window, Design › App icon (macOS): the name of one of the alternative application icons.">
     Neon
