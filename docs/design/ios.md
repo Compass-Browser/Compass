@@ -425,7 +425,20 @@ The phone sets up a free server in the user's own Cloudflare account, joins a fr
 - `AppServices` (one per app; below, "Multiple windows") holds the store, live tabs, sync, passwords, extensions, downloads and system bridges. `AppModel` (one per window) holds what the window shows.
 - `TabManager`: one WKWebView per live entry, at most 6 (LRU), and a `WKWebsiteDataStore(forIdentifier:)` per profile UUID, so cookies are separated as on desktop. Links that open a new window (`target=_blank`, `window.open()` on a tap) become Today tabs of the opener's space, made from WebKit's own configuration so they keep `window.opener` (`TabManager.onOpenedPage`, `AppModel.adoptOpened`): Google's sign-in popup posts its credential back through it, then calls `window.close()`, which closes that tab and shows its opener again (`onTabClosedByPage`, `AppModel.closeOpened`). They used to open by URL with no opener, and sign-in popups never got back to the page. From a page that isn't a tab (a peeked one, a little window) they still open by URL.
 - `SyncController`: Keychain seed and server; joining by pairing code (typed, or from the Mac's QR, `compass-pair:` URL scheme) or by recovery code.
-- The app icon is the desktop's Icon Composer file (`assets/Compass.icon`), used as is.
+
+### App icon
+
+- Settings → App Icon (`AppIconPicker.swift`) appears when UIKit supports alternate icons. The choice applies to every window and profile on this device. UIKit stores the choice and reports it through `alternateIconName`. Default passes `nil` to `setAlternateIconName` to restore the shared `assets/Compass.icon`.
+- The alternates use the same IDs and artwork as the Mac Dock icons. `ios/scripts/build_app_icons.cjs` exports the SVGs in `assets/mac/dock-icons` as square, opaque 1024 px app icons for the system to mask. It also exports smaller previews for the picker, using `assets/compass.svg` for Default.
+- After changing the artwork, run the following from the repository root and commit the updated `ios/App/Assets.xcassets/AppIcons`. Building the app uses the checked-in assets.
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" sharp@0.35.6
+NODE_PATH="$deps/node_modules" node ios/scripts/build_app_icons.cjs
+```
+
+- For a new variant, add its `Compass-<id>` name to the alternate app icon sets in `ios/project.yml`, add the choice and translation, then run `tools/compass ios gen`.
 
 ### Icons
 
