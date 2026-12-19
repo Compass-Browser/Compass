@@ -970,8 +970,11 @@ field's site icon as the anchor of what a tile opens,
   runs the extension's action (`ExecuteUserAction()`, as the menu's
   entries), the pinned action's `ActionItem`, or toggles the menu, then
   closes the popup. A right click on an extension's tile opens its menu,
-  the toolbar button's (upstream's `ExtensionContextMenuController`, as a
-  toolbar action: Pin or Unpin, site access, Manage, Remove).
+  the toolbar button's model as a toolbar action (Pin or Unpin, site
+  access, Manage, Remove), run as a views menu by `ExtensionTileMenu`.
+  Upstream's `ExtensionContextMenuController` isn't used: it takes the
+  source for a `MenuButton` and locks its `MenuButtonController`, which a
+  tile doesn't have (a crash on right click in 20261219.0031).
 - The tiles are cards of the popup's look (`BubbleLook`), four a row;
   `PageInfoLook` leaves the section uncarded.
 
