@@ -15,6 +15,7 @@
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
+#include "chrome/browser/extensions/extension_context_menu_model.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -66,10 +67,13 @@
 #include "ui/gfx/vector_icon_types.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/context_menu_controller.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/label.h"
+#include "ui/views/controls/menu/menu_item_view.h"
+#include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/view_class_properties.h"
@@ -183,6 +187,48 @@ class SiteActionsView::Tile : public views::Button {
 
 BEGIN_METADATA(SiteActionsView, Tile)
 END_METADATA
+
+// An extension tile's right-click menu: the toolbar button's (Pin, site
+// access, Manage, Remove). Upstream's ExtensionContextMenuController can't be
+// used: it takes the source for a MenuButton and locks its
+// MenuButtonController, and a tile is a plain button (a crash on right click
+// in 20261219.0031).
+class SiteActionsView::ExtensionTileMenu : public views::ContextMenuController {
+ public:
+  explicit ExtensionTileMenu(ToolbarActionViewModel* action)
+      : action_(action) {}
+  ExtensionTileMenu(const ExtensionTileMenu&) = delete;
+  ExtensionTileMenu& operator=(const ExtensionTileMenu&) = delete;
+  ~ExtensionTileMenu() override = default;
+
+ private:
+  // views::ContextMenuController:
+  void ShowContextMenuForViewImpl(
+      views::View* source,
+      const gfx::Point& point,
+      ui::mojom::MenuSourceType source_type) override {
+    ui::MenuModel* model = action_->GetContextMenu(
+        extensions::ExtensionContextMenuModel::ContextMenuSource::
+            kToolbarAction);
+    if (!model) {
+      return;
+    }
+    // A views menu, as upstream's (not the native one a MenuModel alone
+    // would run on Mac). The runner goes first: its menu uses the adapter.
+    runner_.reset();
+    adapter_ = std::make_unique<views::MenuModelAdapter>(model);
+    runner_ = std::make_unique<views::MenuRunner>(
+        adapter_->CreateMenu(),
+        views::MenuRunner::HAS_MNEMONICS | views::MenuRunner::CONTEXT_MENU);
+    runner_->RunMenuAt(source->GetWidget(), nullptr,
+                       gfx::Rect(point, gfx::Size()),
+                       views::MenuAnchorPosition::kTopLeft, source_type);
+  }
+
+  raw_ptr<ToolbarActionViewModel> action_;
+  std::unique_ptr<views::MenuModelAdapter> adapter_;
+  std::unique_ptr<views::MenuRunner> runner_;
+};
 
 // Tiles in rows of kColumns, each a quarter of the width.
 class SiteActionsView::TileGrid : public views::View {
@@ -451,10 +497,7 @@ void SiteActionsView::AddToolbarActions() {
       tile->SetImage(action->GetIcon(
           contents_.get(), gfx::Size(kExtensionIconSize, kExtensionIconSize)));
       // A right click: the extension's menu, as on its toolbar button.
-      extension_menus_.push_back(std::make_unique<ExtensionContextMenuController>(
-          action, this,
-          extensions::ExtensionContextMenuModel::ContextMenuSource::
-              kToolbarAction));
+      extension_menus_.push_back(std::make_unique<ExtensionTileMenu>(action));
       tile->set_context_menu_controller(extension_menus_.back().get());
     }
   }

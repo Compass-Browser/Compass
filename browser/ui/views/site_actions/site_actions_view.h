@@ -12,7 +12,6 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
-#include "chrome/browser/ui/views/extensions/extension_context_menu_controller.h"
 #include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "components/sync_device_info/remote_device_info.h"
 #include "ui/base/interaction/element_identifier.h"
@@ -51,8 +50,7 @@ class SidebarHeader;
 // button would and closes the popup. Bubbles a tile opens anchor to the site
 // info button (SidebarHeader::GetSiteInfoAnchorView()).
 // PageInfoLook leaves it uncarded: its tiles are cards of their own.
-class SiteActionsView : public views::View,
-                        public ExtensionContextMenuController::Observer {
+class SiteActionsView : public views::View {
   METADATA_HEADER(SiteActionsView, views::View)
 
  public:
@@ -86,6 +84,7 @@ class SiteActionsView : public views::View,
   void OnThemeChanged() override;
 
  private:
+  class ExtensionTileMenu;
   class Tile;
   class TileGrid;
 
@@ -112,11 +111,6 @@ class SiteActionsView : public views::View,
   void OnDarkModePressed();
   void OnExtensionPressed(const std::string& action_id);
 
-  // ExtensionContextMenuController::Observer: an extension tile's right-click
-  // menu, the toolbar button's (Pin, site access, Manage, Remove). Nothing
-  // to do while it shows.
-  void OnContextMenuShown() override {}
-  void OnContextMenuClosed() override {}
   void OnDownloadsPressed();
   void OnPinnedActionPressed(int action_id);
   void OnExtensionsMenuPressed();
@@ -134,8 +128,7 @@ class SiteActionsView : public views::View,
   std::unique_ptr<SharePopup> share_popup_;
   std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
   std::unique_ptr<DownloadsRowMenu> downloads_row_menu_;
-  std::vector<std::unique_ptr<ExtensionContextMenuController>>
-      extension_menus_;
+  std::vector<std::unique_ptr<ExtensionTileMenu>> extension_menus_;
   base::WeakPtrFactory<SiteActionsView> weak_factory_{this};
 };
 
