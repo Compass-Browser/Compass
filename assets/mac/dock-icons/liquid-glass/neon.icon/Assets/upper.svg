@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="upper-face" gradientUnits="userSpaceOnUse" x1="601" y1="315" x2="342" y2="651">
+      <stop offset="0" stop-color="#3b1a52"/>
+      <stop offset="1" stop-color="#351340"/>
+    </linearGradient>
+    <linearGradient id="upper-tube" gradientUnits="userSpaceOnUse" x1="673" y1="320" x2="335" y2="655">
+      <stop offset="0" stop-color="#ffe4ec"/>
+      <stop offset="0.39" stop-color="#ffd3e8"/>
+      <stop offset="0.72" stop-color="#ffafdd"/>
+      <stop offset="1" stop-color="#ffe0f4"/>
+    </linearGradient>
+  </defs>
+  <path transform="translate(-62 -62) scale(1.12)" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"
+        fill="url(#upper-face)" stroke="url(#upper-tube)" stroke-width="17"/>
+</svg>

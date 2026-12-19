@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="coral" gradientUnits="userSpaceOnUse" x1="727" y1="361" x2="292" y2="579">
+      <stop stop-color="#ff929a"/>
+      <stop offset=".47" stop-color="#ff526d"/>
+      <stop offset="1" stop-color="#fa385e"/>
+    </linearGradient>
+  </defs>
+  <path transform="translate(524 512) scale(1.02) translate(-512 -512)" d="M734.36 327.99 A275.0 275.0 0 0 0 280.77 628.22 A70.0 70.0 0 0 0 407.65 569.05 A135.0 135.0 0 0 1 630.32 421.67 A70.0 70.0 0 0 0 734.36 327.99 Z"
+        fill="url(#coral)"/>
+</svg>

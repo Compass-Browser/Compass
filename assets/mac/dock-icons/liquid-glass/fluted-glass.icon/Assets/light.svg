@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="tile-color" gradientUnits="userSpaceOnUse" x1="235" y1="140" x2="721" y2="900">
+      <stop offset="0" stop-color="#f5e1eb"/>
+      <stop offset="0.42" stop-color="#faf4e9"/>
+      <stop offset="1" stop-color="#e5bf9e"/>
+    </linearGradient>
+    <radialGradient id="cool-light" gradientUnits="userSpaceOnUse" cx="246" cy="553" r="505">
+      <stop offset="0" stop-color="#b0a7e5" stop-opacity="0.84"/>
+      <stop offset="0.62" stop-color="#d7c1ed" stop-opacity="0.41"/>
+      <stop offset="1" stop-color="#dfc9ed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warm-light" gradientUnits="userSpaceOnUse" cx="773" cy="647" r="380">
+      <stop offset="0" stop-color="#f1ab79" stop-opacity="0.82"/>
+      <stop offset="0.52" stop-color="#ffb580" stop-opacity="0.57"/>
+      <stop offset="1" stop-color="#ffbd91" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" fill="url(#tile-color)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#cool-light)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#warm-light)"/>
+</svg>

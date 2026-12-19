@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="sea-glass" gradientUnits="userSpaceOnUse" x1="332" y1="467" x2="713" y2="738">
+      <stop offset="0" stop-color="#82dfca"/>
+      <stop offset="0.52" stop-color="#46cbbe"/>
+      <stop offset="1" stop-color="#abf7d8"/>
+    </linearGradient>
+  </defs>
+  <path transform="translate(77 66) scale(.86)" d="M271.58 417.94 A275.0 275.0 0 0 0 734.36 696.01 A70.0 70.0 0 0 0 630.32 602.33 A135.0 135.0 0 0 1 403.14 465.83 A70.0 70.0 0 0 0 271.58 417.94 Z"
+        fill="url(#sea-glass)"/>
+</svg>
