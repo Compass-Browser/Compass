@@ -143,13 +143,16 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
   // are the groups), but a profile can still have them pinned to the
   // sidebar's top row from before, or from Chrome: the combo button showed
   // there, clipped at the sidebar's edge (GitHub #57). Unpinned, upstream
-  // hides it. Only where upstream registers them (not on Android).
+  // hides it. Only where upstream registers them (not on Android, where
+  // pref_names.h doesn't declare them either).
+#if !BUILDFLAG(IS_ANDROID)
   for (const char* name : {::prefs::kTabSearchPinnedToTabstrip,
                            ::prefs::kEverythingMenuPinnedToTabstrip}) {
     if (prefs->FindPreference(name)) {
       prefs->ClearPref(name);
     }
   }
+#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 }  // namespace compass
