@@ -1,5 +1,4 @@
-- Nuove icone ovunque, dal set Solar.
-- Tablet: una suddivisione può essere impilata o una griglia di tre o quattro schede, con riquadri ridimensionabili. I layout si sincronizzano.
-- Colori delle cartelle: scegline uno nel menu di una cartella; si sincronizza.
-- Spazi: oltre 300 simboli tra cui scegliere, con la ricerca, nell’editor del tema.
-- Le impostazioni sono in cima alla barra laterale, e Sincronizzazione ha un interruttore per gli Easel.
+- Le password vengono di nuovo salvate e compilate, con una schermata Password nelle impostazioni.
+- Spazi: tieni premuta l’icona di uno spazio in fondo alla barra laterale e trascinala per riordinarli. L’ordine si sincronizza.
+- Rimuovi da tutti i dispositivi toglie un profilo sincronizzato da ogni dispositivo.
+- Easel: una gomma, Scatta foto, e la barra degli strumenti non è più sotto la barra.

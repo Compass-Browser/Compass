@@ -2,6 +2,35 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261219.0031",
+   "channel": "beta",
+   "date": "2026-12-19",
+   "chromium": "159.0.8154.34",
+   "lead": "Passwords are back, and spaces you can reorder.",
+   "items": [
+    {
+     "title": "Passwords",
+     "text": "Are saved and filled again, with a Passwords screen in Settings: search your saved logins and copy a username or password.",
+     "glyph": "shield"
+    },
+    {
+     "title": "Reorder spaces",
+     "text": "Long-press a space’s icon at the bottom of the sidebar and drag it. The order syncs.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Remove from All Devices",
+     "text": "Takes a synced profile off every device, this one included.",
+     "glyph": "sync"
+    },
+    {
+     "title": "Easels",
+     "text": "An eraser (E) for lines and shapes, Take Photo straight onto the board, and the toolbar is no longer under the bar.",
+     "glyph": "sparkle"
+    }
+   ]
+  },
+  {
    "version": "20261215.1853",
    "channel": "beta",
    "date": "2026-12-15",

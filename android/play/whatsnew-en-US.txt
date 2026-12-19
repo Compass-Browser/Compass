@@ -1,5 +1,4 @@
-- New icons throughout, from the Solar set.
-- Tablets: a split can be stacked or a grid of three or four tabs, with panes you resize. Layouts sync.
-- Folder colors: pick one in a folder's menu; it syncs.
-- Spaces: over 300 symbols to choose from, with search, in the theme editor.
-- Settings is at the top of the sidebar, and Sync has an Easels switch.
+- Passwords are saved and filled again, with a Passwords screen in Settings.
+- Spaces: long-press a space's icon at the bottom of the sidebar and drag it to reorder. The order syncs.
+- Remove from All Devices takes a synced profile off every device.
+- Easels: an eraser, Take Photo, and the toolbar no longer under the bar.

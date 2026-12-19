@@ -2,6 +2,70 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261219.0031",
+   "channel": "canary",
+   "date": "2026-12-19",
+   "chromium": "159.0.8154.34",
+   "lead": "Tabs that hibernate on their own, and pinned tabs that fold away.",
+   "items": [
+    {
+     "title": "Tabs hibernate on their own",
+     "text": "In Settings › System › Performance, choose when inactive tabs hibernate to free memory, from 3 minutes to 2 hours or a time of your own, and whether pinned tabs and favorites stay active. Keep Tab Active in a tab’s right-click menu keeps that one awake.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Pinned tabs fold away",
+     "text": "Click the space’s name to hide them, and again to bring them back; the tab you’re on stays shown. Double-click the name to edit the space. Pinned no longer has a header or a “Drag tabs here” placeholder, and takes no room while empty.",
+     "glyph": "folder"
+    },
+    {
+     "title": "One + for everything new",
+     "text": "The + under the spaces opens a menu with New Space, New Folder, New Live Folder and New Easel.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Ctrl+W closes the selection",
+     "text": "With several entries selected in the sidebar, it closes them all, in one step you can undo.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "Incognito windows",
+     "text": "Settings › Tabs & Links › Tabs chooses whether New Incognito Window brings the open one forward or opens a separate window with tabs of its own.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Picture in picture opens in the bottom left when the sidebar is on the right, so it doesn’t cover it.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "A right click on an extension’s tile in site information opens its menu.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "",
+     "text": "Pinned extensions that don’t fit the sidebar’s top row wrap onto another line.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "",
+     "text": "The Tab Search button no longer shows in the sidebar for profiles that had it pinned.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "Typing with an input method, such as Vietnamese Telex, no longer garbles the command bar.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "Restart to Update in Settings restarts again.",
+     "glyph": "settings"
+    }
+   ]
+  },
+  {
    "version": "20261217.2244",
    "channel": "canary",
    "date": "2026-12-17",
@@ -1214,20 +1278,6 @@
      "title": "Fixed.",
      "text": "Switching to a space could crash Compass after its idle tabs had been archived, or after sync or Claude removed one of its tabs, while that space wasn't on screen.",
      "glyph": "bug"
-    }
-   ]
-  },
-  {
-   "version": "20261115.1718",
-   "channel": "canary",
-   "date": "2026-11-15",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Import from Arc on Windows.",
-     "text": "Arc for Windows now shows up in Import from Another Browser and at first run: its spaces, pinned tabs, folders and favorites, plus its profile with history, cookies and passwords, as on the Mac. Arc needs to be closed while it copies; the page offers to quit it.",
-     "glyph": "sidebar"
     }
    ]
   }

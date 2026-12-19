@@ -2,6 +2,35 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261219.0031",
+   "channel": "beta",
+   "date": "2026-12-19",
+   "chromium": "",
+   "lead": "Paste and Go, Liquid Glass, and spaces you can reorder.",
+   "items": [
+    {
+     "title": "Paste and Go",
+     "text": "With a link copied, long-press the address and pick Paste and Go.",
+     "glyph": "share"
+    },
+    {
+     "title": "Liquid Glass",
+     "text": "On iOS 26: cards and controls over a sheet are glass, and the collapsed bar is the same glass shrunk to a pill. The command bar opened from the address zooms out of it.",
+     "glyph": "search"
+    },
+    {
+     "title": "Reorder spaces",
+     "text": "Long-press a space’s icon at the bottom of the sidebar and drag it. The order syncs.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Today is in the same order as on your computer: new tabs at the bottom.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261215.1836",
    "channel": "beta",
    "date": "2026-12-15",
