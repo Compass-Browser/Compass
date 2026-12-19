@@ -22,6 +22,7 @@
 #include "base/test/test_future.h"
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
+#include "build/build_config.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/recently_audible_helper.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -1807,8 +1808,10 @@ TEST_F(SidebarPageHandlerTest, NewMenu) {
   EXPECT_TRUE(space_model().pinned_root()->children().empty());
 }
 
-// Keep Tab Active is a check item on every tab, loaded or not, kept on the
-// entry (docs/design/sidebar.md, "Hibernating").
+// Keep Tab Active is on every tab, loaded or not, kept on the entry
+// (docs/design/sidebar.md, "Hibernating"). A check item on macOS; elsewhere
+// a plain item that keeps its icon, with the check at the end of the row
+// and its state in the accessible name.
 TEST_F(SidebarPageHandlerTest, KeepsTabsActiveFromTheMenu) {
   SidebarNode* node = space_model().today_root()->children()[0].get();
   const std::string id = node->id().AsLowercaseString();
@@ -1818,8 +1821,17 @@ TEST_F(SidebarPageHandlerTest, KeepsTabsActiveFromTheMenu) {
     std::optional<size_t> index =
         menu->GetIndexOfCommandId(Command::kKeepActive);
     EXPECT_TRUE(index);
+    EXPECT_FALSE(menu->GetIconAt(*index).IsEmpty());
+#if BUILDFLAG(IS_MAC)
     EXPECT_EQ(menu->GetTypeAt(*index), ui::MenuModel::TYPE_CHECK);
     return menu->IsItemCheckedAt(*index);
+#else
+    EXPECT_EQ(menu->GetTypeAt(*index), ui::MenuModel::TYPE_COMMAND);
+    const bool on = !menu->GetMinorIconAt(*index).IsEmpty();
+    EXPECT_EQ(menu->GetAccessibleNameAt(*index),
+              on ? u"Keep Tab Active, on" : u"");
+    return on;
+#endif
   };
   EXPECT_FALSE(checked());
 

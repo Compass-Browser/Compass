@@ -1014,8 +1014,15 @@ In incognito, which has no Pinned, Pin and Unpin are left out (see
 - **Hibernate Tab** only for a live tab that's loaded and off screen (not
   the one its window shows, nor a pane of the split it shows); see
   "Hibernating".
-- **Keep Tab Active**, a check item on every tab (loaded or not, panes and
-  favorites too); see "Hibernating".
+- **Keep Tab Active**, on every tab (loaded or not, panes and favorites
+  too); see "Hibernating". A check item on macOS, whose menu has a column of
+  its own for the check. On Windows and Linux a views menu would draw the
+  check in the icon column and push the item's icon over by one, out of line
+  with the rest, so there it's a plain item that keeps its icon, with the
+  check at the end of the row (its minor icon, the Solar "check" glyph) and
+  "Keep Tab Active, on" for screen readers: the design file's menu item
+  (FigCraft, Compass Desktop, Components › Menu item) has a Checked property
+  that shows the check there.
 - **Pin** adds to the end of Pinned; **Unpin** puts the entry at the top of
   Today, which keeps its tab where it was in the strip.
 - **Move to Space** lists the other spaces and is left out with only one. It

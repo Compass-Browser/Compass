@@ -181,6 +181,7 @@
 <translation id="1684235875663330787">Rimozione di “<ph name="NAME"/>” da <ph name="STORE"/></translation>
 <translation id="1689333818294560261">Nickname</translation>
 <translation id="1689416751939340710">L’indirizzo di un elenco di Adblock Plus o uBlock Origin.</translation>
+<translation id="1693623753180896472">Mantieni scheda attiva, selezionato</translation>
 <translation id="169515659049020177">Maiusc</translation>
 <translation id="169534815854560169">Schede archiviate</translation>
 <translation id="1695958615818795655">{COUNT, plural, =1 {L’estensione installata non è dannosa.} other {Nessuna estensione dannosa tra le # installate.}}</translation>
