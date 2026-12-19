@@ -257,6 +257,72 @@ export function getRows(this: CompassSettingsPrivacyPaneElement): RowTemplates {
   <compass-settings-icon class="row-trail" name="chevron">
   </compass-settings-icon>
 </button>`,
+    'glanceBrowsingData': () => html`
+<button class="row" data-row="glanceBrowsingData" data-page="privacy/browsingData"
+    @click="${this.onGlanceClick_}">
+  <span class="tile" data-color="red">
+    <compass-settings-icon name="history"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneBrowsingData')}</span>
+    <span class="row-detail">${this.getGlanceHistory_()}</span>
+  </span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
+    'glanceTracking': () => html`
+<button class="row" data-row="glanceTracking" data-page="privacy/tracking"
+    @click="${this.onGlanceClick_}">
+  <span class="tile" data-color="purple">
+    <compass-settings-icon name="eyeoff"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('settingsWindowPageTracking')}</span>
+    <span class="row-detail">${this.getGlanceCookies_()}</span>
+  </span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
+    'glanceAdBlocker': () => html`
+<button class="row" data-row="glanceAdBlocker" data-page="privacy/adBlocker"
+    @click="${this.onGlanceClick_}">
+  <span class="tile" data-color="orange">
+    <compass-settings-icon name="filter"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneAdBlocker')}</span>
+    <span class="row-detail">${this.getGlanceAdBlocker_()}</span>
+  </span>
+  <span class="row-value">${this.getGlanceAdBlockerStatus_()}</span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
+    'glanceSecurity': () => html`
+<button class="row" data-row="glanceSecurity" data-page="privacy/security"
+    @click="${this.onGlanceClick_}">
+  <span class="tile" data-color="blue">
+    <compass-settings-icon name="lock"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneSecurity')}</span>
+    <span class="row-detail">${this.getGlanceSecurity_()}</span>
+  </span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
+    'glanceSiteSettings': () => html`
+<button class="row" data-row="glanceSiteSettings" data-page="privacy/siteSettings"
+    @click="${this.onGlanceClick_}">
+  <span class="tile" data-color="teal">
+    <compass-settings-icon name="globe"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneSiteSettings')}</span>
+    <span class="row-detail">${this.getSitesWithOwnText_()}</span>
+  </span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
     '@safety': views.safety,
     '@adblock': views.adblock,
     '@clear': views.clear,

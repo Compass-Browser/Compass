@@ -56,6 +56,9 @@ struct ListedShortcut {
 
   std::string id;
   std::string section;
+  // The section's id: "compass", "tabs", "pages", "windows", "browser",
+  // "developer" or "spaces".
+  std::string category;
   std::string label;
   std::vector<ui::Accelerator> keys;
   std::vector<ui::Accelerator> default_keys;

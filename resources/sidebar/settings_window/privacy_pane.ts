@@ -669,6 +669,66 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     return i18nPlural('privacyPaneSiteCount', this.sites_.length);
   }
 
+  // The Overview's "At a glance" rows: each sums up a page of the section
+  // and opens it.
+
+  protected getGlanceHistory_(): string {
+    switch (this.getNumber_(PREF_KEEP_HISTORY)) {
+      case 90:
+        return i18n('settingsWindowGlanceHistory3Months');
+      case 365:
+        return i18n('settingsWindowGlanceHistory1Year');
+      default:
+        return i18n('settingsWindowGlanceHistoryForever');
+    }
+  }
+
+  protected getGlanceCookies_(): string {
+    switch (this.getNumber_(PREF_COOKIE_CONTROLS)) {
+      case 0:
+        return i18n('settingsWindowGlanceCookiesAllowed');
+      case 1:
+        return i18n('settingsWindowGlanceCookiesBlocked');
+      default:
+        return i18n('settingsWindowGlanceCookiesBlockedIncognito');
+    }
+  }
+
+  // "Strict · 3 lists, updated 1 hour ago".
+  protected getGlanceAdBlocker_(): string {
+    const level = this.getBlockingLevels_().find(
+        l => l.value === this.blockingLevel_);
+    return [level?.label, this.getFilterListsDetail_()]
+        .filter(part => part)
+        .join(' · ');
+  }
+
+  protected getGlanceAdBlockerStatus_(): string {
+    return this.getBool_(PREF_ADBLOCK) ? i18n('settingsWindowOn') :
+                                         i18n('settingsWindowOff');
+  }
+
+  // "Standard Safe Browsing · secure DNS".
+  protected getGlanceSecurity_(): string {
+    const safeBrowsing = [
+      'settingsWindowGlanceSafeBrowsingOff',
+      'settingsWindowGlanceSafeBrowsingStandard',
+      'settingsWindowGlanceSafeBrowsingEnhanced',
+    ][this.getSafeBrowsingLevel_()]!;
+    const parts = [i18n(safeBrowsing)];
+    if (this.getSecureDnsMode_() !== 'off') {
+      parts.push(i18n('settingsWindowGlanceSecureDns'));
+    }
+    return parts.join(' · ');
+  }
+
+  protected onGlanceClick_(e: Event) {
+    this.dispatchEvent(new CustomEvent('settings-navigate', {
+      bubbles: true,
+      detail: (e.currentTarget as HTMLElement).dataset['page'],
+    }));
+  }
+
   // Safety check's row: how many sites have permissions of their own.
   protected getSitesWithOwnText_(): string {
     return i18nPlural('privacyPaneSitesWithOwnCount', this.sites_.length);

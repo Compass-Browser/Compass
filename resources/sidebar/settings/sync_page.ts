@@ -598,6 +598,15 @@ export class CompassSyncPageElement extends CompassSettingsPage {
     }
   }
 
+  // Settings › You's "Join…": the code to join another device's sync, when
+  // sync is off (it's the page's first step then).
+  openJoin() {
+    if (!this.$('off').hidden) {
+      this.show('joinPanel', true);
+      this.$('code').focus();
+    }
+  }
+
   private render_(status: Status, pairing: Pairing, details: Details) {
     this.latest_ = {status, pairing, details};
     // For the end-to-end steps: the app menu's row for this state.
@@ -605,6 +614,8 @@ export class CompassSyncPageElement extends CompassSettingsPage {
     this.$('statusDot').dataset['state'] = stateName(status.state);
     this.$('status').textContent = status.message ||
         (status.state === State.kOff ? i18n('syncPageIsOff') : '');
+    // Settings › You offers "I have another device" while it's off.
+    this.toggleAttribute('sync-off', status.state === State.kOff);
     this.setSubpageDetail(rowDetail(status, details));
     if (this.showingWords_) {
       return;

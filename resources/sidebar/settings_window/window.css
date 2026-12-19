@@ -216,6 +216,20 @@ compass-settings-icon {
   top: 0;
 }
 
+/* Profiles' New space and New profile, under its list. */
+.page-actions {
+  border-top: 1px solid var(--separator, rgba(127, 127, 127, 0.2));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.page-actions .page-item {
+  color: var(--fg-dim);
+}
+
 /* A page that is one of an element's views (app.ts, mountParts_()): the
  * window draws its title and way back. */
 [data-page-is-view] [data-page-view] > :is(.back[data-back], .subpage-title) {
@@ -715,8 +729,15 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   box-shadow: inset 0 0 0 2px var(--accent-ring);
 }
 
-#sections compass-claude-page .window-rows :is(#mcpSetup, #mcpUnsupported) {
+#sections compass-claude-page .window-rows :is(#mcpUnsupported,
+    #mcpAppsError) {
   margin: 10px 14px 0;
+}
+
+/* Agents is a page of the window, whose blurb says what the view's lead
+ * does on the standalone page. */
+#sections compass-claude-page[data-page-is-view] .agents-lead {
+  display: none;
 }
 
 /* The views' choices (Connect with, Answer with, Files) put the radio at
@@ -809,4 +830,164 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
 #sections compass-arc-import-page .window-rows button.back:hover {
   background: var(--tint);
   filter: none;
+}
+
+/* A page's banner (panes.ts, `banner`): the design's art, the page's icon
+ * and name over it, and a scalloped bottom edge (the window's background
+ * showing through: a mask, so it fits both themes). */
+.page-header:has(.page-banner) {
+  margin-inline-start: 0;
+}
+
+.page-banner {
+  align-items: center;
+  background: var(--banner) center / cover no-repeat;
+  border-radius: 12px 12px 0 0;
+  color: white;
+  display: flex;
+  gap: 12px;
+  height: 136px;
+  justify-content: center;
+  margin-bottom: 12px;
+  mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+      radial-gradient(8px 6px at 50% 100%, transparent 98%, #000) 0 100% /
+          16px 6px repeat-x;
+}
+
+.page-banner compass-settings-icon {
+  --icon-size: 40px;
+  height: 40px;
+  width: 40px;
+}
+
+.page-banner .page-title {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 46px;
+}
+
+.page-header:has(.page-banner) .page-blurb {
+  margin-inline-start: 14px;
+}
+
+/* A page in two columns (panes.ts, `columns`): its first part on the left,
+ * the rest stacked on the right (You's card, then its rows). */
+#sections[data-columns] {
+  align-items: start;
+  column-gap: 18px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+#sections[data-columns] > :first-child {
+  grid-row: 1 / span 10;
+  position: sticky;
+  top: 14px;
+}
+
+#sections[data-columns] > :not(:first-child) {
+  grid-column: 2;
+}
+
+#sections[data-columns] > :not(:first-child, :last-child) .row-group:last-child {
+  margin-bottom: 18px;
+}
+
+/* You's card (you_pane.ts): the profile, its counts and its spaces. */
+.you-card {
+  background: linear-gradient(135deg, rgb(91, 155, 250), rgb(47, 95, 208));
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  overflow: hidden;
+  padding: 18px;
+  position: relative;
+}
+
+.you-card-art {
+  --icon-size: 200px;
+  opacity: 0.14;
+  pointer-events: none;
+  position: absolute;
+  right: -56px;
+  top: -40px;
+}
+
+.you-avatar {
+  align-items: center;
+  background: white;
+  border-radius: 50%;
+  color: rgb(47, 95, 208);
+  display: flex;
+  font-size: 22px;
+  font-weight: 650;
+  height: 48px;
+  justify-content: center;
+  margin-top: auto;
+  width: 48px;
+}
+
+.you-name {
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 30px;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.you-about {
+  font-size: 13px;
+  margin: 2px 0 0;
+  opacity: 0.8;
+}
+
+.you-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.you-space {
+  background: var(--space);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: 14px;
+  width: 14px;
+}
+
+.you-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.you-actions .icon-button {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--fg-dim);
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+.you-actions .icon-button:hover {
+  background: var(--hover, rgba(127, 127, 127, 0.14));
+  color: var(--fg);
+}
+
+.you-actions .icon-button:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+  outline: none;
 }

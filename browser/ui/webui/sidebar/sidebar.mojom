@@ -892,7 +892,11 @@ interface ArcImportHandler {
 struct Shortcut {
   // Its key in the "compass.shortcuts" pref ("copy-url", "space-1").
   string id;
+  // Its group's heading, and the group's id: "compass", "tabs", "pages",
+  // "windows", "browser", "developer" or "spaces" (the settings window's
+  // pages under Shortcuts).
   string section;
+  string category;
   string label;
   // Its keys in force, as menus show them (with the modifier symbols on
   // macOS); empty: none.

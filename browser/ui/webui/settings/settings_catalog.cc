@@ -173,13 +173,12 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kHistoryKeepDays, Type::INTEGER, false,
      "How many days history keeps visits: 90 (the default), 365, or 0 to "
      "keep them all."},
+    // Tabs & Links › Tabs has them too (docs/design/settings-window.md).
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,
-     "Sidebar hover cards show plugins' tab previews.", false,
-     /*ai_only=*/true},
+     "Sidebar hover cards show plugins' tab previews."},
     {compass::prefs::kCtrlTabRecent, Type::BOOLEAN, false,
      "Ctrl+Tab goes through tabs in recently used order (off: sidebar "
-     "order).",
-     false, /*ai_only=*/true},
+     "order)."},
     {compass::prefs::kBrowserShortcutsFirst, Type::BOOLEAN, false,
      "The browser's listed shortcuts (sidebar, copy link, find, ...) run "
      "before sites that use the same keys (off: sites have them first).",

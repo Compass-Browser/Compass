@@ -141,24 +141,6 @@
     font-weight: 500;
   }
 
-  .compass-page .mcp-command {
-    align-items: center;
-    display: flex;
-    gap: 8px;
-    margin: 4px 0 8px;
-  }
-
-  .compass-page .mcp-command code {
-    background: var(--compass-field-bg, rgba(127, 127, 127, 0.12));
-    border-radius: var(--radius-xs);
-    flex: 1;
-    font-size: 12px;
-    overflow-x: auto;
-    padding: 6px 8px;
-    user-select: all;
-    white-space: nowrap;
-  }
-
   .compass-page .mcp-clients {
     margin: 4px 0;
     padding: 0;
@@ -360,50 +342,88 @@
         <compass-settings-icon name="folder"></compass-settings-icon>
       </span>
       <span class="row-text">
-        <span class="row-label">$i18n{claudePageFiles}</span>
+        <span class="row-label">$i18n{claudePageFilesAndMemory}</span>
         <span class="row-detail" id="filesRowDetail"></span>
       </span>
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
-    <button class="row" id="memoryRow" data-row="memoryRow"
-        data-open-view="memory" hidden>
-      <span class="tile" data-color="yellow">
-        <compass-settings-icon name="bookmark"></compass-settings-icon>
+    <button class="row" id="agentsRow" data-row="agentsRow"
+        data-open-view="agents">
+      <span class="tile" data-color="indigo">
+        <compass-settings-icon name="plug"></compass-settings-icon>
       </span>
       <span class="row-text">
-        <span class="row-label">$i18n{claudePageMemory}</span>
-        <span class="row-detail" id="memoryRowDetail"></span>
+        <span class="row-label">$i18n{claudePageAgents}</span>
+        <span class="row-detail" id="agentsRowDetail"></span>
       </span>
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
+  </div>
+</section>
+</div>
+
+<!-- Agents (docs/design/claude.md, "MCP server"): the AI apps on this
+     computer that may use Compass, added in one click. -->
+<div class="window-rows" data-page-view="agents" data-title="$i18n{claudePageAgents}" hidden>
+<p class="hint agents-lead">$i18n{claudePageAgentsLead}</p>
+<section class="row-group">
+  <div class="group">
     <label class="row control-row" id="mcp" data-row="mcpEnabled">
-      <span class="tile" data-color="gray">
+      <span class="tile" data-color="indigo">
         <compass-settings-icon name="plug"></compass-settings-icon>
       </span>
       <span class="row-text">
         <span class="row-label">$i18n{claudePageAllowMcp}</span>
-        <span class="row-detail">
-          $i18n{claudePageAllowMcpDetail}
-        </span>
+        <span class="row-detail">$i18n{claudePageAllowMcpShortDetail}</span>
       </span>
       <input type="checkbox" class="switch" id="mcpEnabled">
     </label>
   </div>
-  <div id="mcpSetup" hidden>
-    <p class="hint">$i18n{claudePageMcpAddToClaudeCode}</p>
-    <div class="mcp-command">
-      <code id="mcpCommand"></code>
-      <button id="copyMcpCommand" class="secondary">$i18n{copy}</button>
+  <p class="hint" id="mcpUnsupported" hidden>$i18n{claudePageMcpUnsupported}</p>
+</section>
+<section class="row-group" id="mcpApps">
+  <h2 class="group-title">$i18n{claudePageConnectAnApp}</h2>
+  <div class="group">
+    <div class="row control-row" data-row="addClaudeCode">
+      <span class="tile" data-color="orange">
+        <compass-settings-icon name="code"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">Claude Code</span>
+        <span class="row-detail" id="claudeCodeAppDetail">$i18n{claudePageAgentsClaudeCodeDetail}</span>
+      </span>
+      <span class="row-value" id="claudeCodeAdded" hidden>$i18n{claudePageAdded}</span>
+      <button class="secondary" id="addClaudeCode" data-app="claudeCode">$i18n{add}</button>
     </div>
-    <p class="hint">$i18nRaw{claudePageMcpOtherClients}</p>
-    <div id="mcpClients" hidden>
-      <p class="hint">$i18n{claudePageMcpAlwaysAllowed}</p>
-      <ul id="mcpClientList" class="mcp-clients"></ul>
+    <div class="row control-row" data-row="addClaudeDesktop">
+      <span class="tile" data-color="orange">
+        <compass-settings-icon name="chat"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">Claude Desktop</span>
+        <span class="row-detail" id="claudeDesktopAppDetail">$i18n{claudePageClaudeDesktopDetail}</span>
+      </span>
+      <span class="row-value" id="claudeDesktopAdded" hidden>$i18n{claudePageAdded}</span>
+      <button class="secondary" id="addClaudeDesktop" data-app="claudeDesktop">$i18n{add}</button>
+    </div>
+    <div class="row control-row" data-row="mcpConfig">
+      <span class="tile" data-color="gray">
+        <compass-settings-icon name="doc"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">$i18n{claudePageAnotherApp}</span>
+        <span class="row-detail">$i18n{claudePageAnotherAppDetail}</span>
+      </span>
+      <button class="secondary" id="copyMcpConfig">$i18n{claudePageCopyConfiguration}</button>
     </div>
   </div>
-  <p class="hint" id="mcpUnsupported" hidden>$i18n{claudePageMcpUnsupported}</p>
+  <p class="note" id="mcpAppsError" role="alert" hidden></p>
+</section>
+<section class="row-group" id="mcpClients" hidden>
+  <h2 class="group-title">$i18n{claudePageMcpAlwaysAllowed}</h2>
+  <ul id="mcpClientList" class="mcp-clients"></ul>
 </section>
 </div>
 
@@ -565,7 +585,8 @@
 </div>
 </div>
 
-<div data-page-view="files" data-title="$i18n{claudePageFiles}" hidden>
+<div data-page-view="files" data-title="$i18n{claudePageFilesAndMemory}" hidden>
+<h2 class="group-title">$i18n{claudePageFiles}</h2>
 <div class="legacy-group">
 <section id="files">
   <div class="claude-backend" role="radiogroup" aria-label="$i18n{claudePageFiles}">
@@ -606,9 +627,8 @@
   </label>
 </section>
 </div>
-</div>
-
-<div data-page-view="memory" data-title="$i18n{claudePageMemory}" hidden>
+<div id="memoryGroup">
+<h2 class="group-title">$i18n{claudePageMemory}</h2>
 <div class="legacy-group">
 <section id="memory" hidden>
   <label class="claude-scope">
@@ -639,5 +659,6 @@
     </div>
   </div>
 </section>
+</div>
 </div>
 </div>

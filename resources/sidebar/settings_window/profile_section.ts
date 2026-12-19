@@ -24,7 +24,7 @@ export class CompassSettingsProfileSectionElement extends CrLitElement {
     return getHtml.bind(this)();
   }
 
-  static override get properties() {
+  static override get properties(): typeof CrLitElement.properties {
     return {
       profiles_: {type: Array},
       confirmingDeleteId_: {type: String},

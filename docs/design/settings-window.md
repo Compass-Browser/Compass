@@ -169,10 +169,15 @@ no setting is more than two clicks away and no page is long.
   `pages`; a page has a label, an icon, a blurb and `parts`, the elements it
   shows. A part is one of the window's elements (`tag`), with the `layout`
   of its rows that page shows, or a `view` it opens it at (the AI pages open
-  the AI element's own views). A page can also have `pageRows` (rows opening
-  the section's hidden pages, with the status their element reports, as
-  You's Sync and Import) and `urlRows` (rows opening a browser page in a
-  tab, as Extensions' Manage extensions).
+  the AI element's own views). A part's `props` are set on its element
+  (a profile page's `profileId`). A page can also have `pageRows` (rows
+  opening the section's hidden pages, with the status their element
+  reports), `urlRows` (rows opening a browser page in a tab, as Extensions'
+  Manage extensions), `mounts` (elements kept in the page, hidden, for the
+  status they report: You mounts Sync and Import), `columns` (its parts
+  side by side when the window is wide: You), `banner` (a picture header
+  instead of the title: AI › Chat and Agents, `pics/banner_<name>.svg`) and
+  `group` (a caption above it in the page list).
 - **App icon** (macOS, `design/app-icon`) lists the original icon and the
   variants bundled in `Contents/Resources/CompassIcons`. On macOS 26 and
   later, the preview, Dock and Finder use the matching static Liquid Glass
@@ -218,12 +223,34 @@ no setting is more than two clicks away and no page is long.
 - **Search** lists the `SEARCH_ROWS` (their page is the one whose layout has
   them, or the one showing their element) and the pages, by their label,
   blurb, keywords and the text of the elements they show whole.
-- **Not yet** (in the design, not built): the You page's profile card and
-  Share Compass; profiles and spaces in one list; Shortcuts split by
-  category; the AI Agents page with one-click Add for Claude Code and Claude
-  Desktop; the sidebar's hover delay (#41) and flat tabs (#45); the Privacy
-  overview's "at a glance" rows; Ctrl+Tab and hover cards on the Tabs page
-  (still in Shortcuts and Plugins).
+- **You** (`you_card.ts`, `you_rows.ts`): the profile card (initial,
+  name, "N profiles · N spaces", its spaces' colors; Share, Export spaces,
+  Help), then Default Browser, Sync (with "Join with a code", which opens
+  Sync at its join panel: `sync_page.ts` `openJoin()`), Import, Export and
+  Share Compass (Copy Link).
+- **Profiles** is one list (2026-12-19): a page per profile ("p-<dir>",
+  `profile_page.ts`: name, sync, its passwords, privacy and data, Delete),
+  then under "Spaces in <profile>" a page per space ("s-<id>",
+  `space_page.ts`: look, behavior, Export, Delete), built by
+  `profilePages()` from `getProfiles()` and `getSpaces()` and rebuilt on
+  `profilesChanged`/`spacesChanged`. New Space and New Profile are under
+  the list. The old pages (`profiles/profiles`, `profiles/spaces`) stay,
+  hidden, for old paths and search.
+- **Shortcuts** has a page per category (Compass, Tabs, Pages, Windows,
+  Browser, Developer, then Spaces; the element's `category`;
+  docs/design/shortcuts.md).
+- **Tabs & Links › Tabs** has Ctrl+Tab in recent order and the hover cards'
+  tab previews (catalog prefs the window may set; Shortcuts and Plugins
+  keep them too).
+- **Privacy** starts with "At a glance": browsing data, tracking, the ad
+  blocker, site settings and security, each a row with its state that
+  opens its page (`glance*` rows).
+- **AI › Agents**: Allow MCP clients, then one-click Add for Claude Code
+  (`claude mcp add`) and Claude Desktop (its config file), or Copy
+  Configuration for any other client (`browser/claude/mcp_apps.{h,cc}`);
+  Memory joined Files ("Files and memory").
+- Everything in the design is built (2026-12-19), the sidebar's hover
+  delay (#41) and tabs opened from a page (#45) included.
 
 ## Pages and views
 

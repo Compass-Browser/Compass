@@ -43,6 +43,26 @@ export class CompassShortcutsPageElement extends CompassSettingsPage {
   // The shortcut whose keys the page is recording.
   private recordingId_: string|null = null;
   private messages_ = new Map<string, Message>();
+  // The group the settings window shows ("tabs", Shortcut.category), one
+  // page a group; empty: all of them, under their headings.
+  private category_ = '';
+
+  get category(): string {
+    return this.category_;
+  }
+
+  set category(category: string) {
+    if (category === this.category_) {
+      return;
+    }
+    this.category_ = category;
+    if (this.isConnected && this.querySelector('#sections')) {
+      this.stopRecording_();
+      this.messages_.clear();
+      this.updateRows_();
+      this.render_();
+    }
+  }
 
   protected get pageTitle() {
     return i18n('shortcutsPageTitle');
@@ -86,7 +106,19 @@ export class CompassShortcutsPageElement extends CompassSettingsPage {
     this.handler_.getBrowserShortcutsFirst().then(
         ({enabled}) => browserFirst.checked = enabled);
 
+    this.updateRows_();
     this.refresh_();
+  }
+
+  // In the settings window, Ctrl+Tab is a Tabs & Links setting, and "Browser
+  // shortcuts come first" and Reset all are on the Compass page, whose blurb
+  // says how to change one.
+  private updateRows_() {
+    const category = this.category_;
+    this.show('ctrlTabRow', !category);
+    this.show('browserFirstRow', !category || category === 'compass');
+    this.show('shortcutsHeading', !category || category === 'compass');
+    this.show('shortcutsLead', !category);
   }
 
   disconnectedCallback() {
@@ -194,12 +226,18 @@ export class CompassShortcutsPageElement extends CompassSettingsPage {
     // Sections in the order their first shortcut comes.
     const sections = new Map<string, Shortcut[]>();
     for (const shortcut of this.shortcuts_) {
+      if (this.category_ && shortcut.category !== this.category_) {
+        continue;
+      }
       const list = sections.get(shortcut.section) ?? [];
       list.push(shortcut);
       sections.set(shortcut.section, list);
     }
     for (const [name, list] of sections) {
-      container.append(element('h3', '', name));
+      // One group a page: the page's title names it.
+      if (!this.category_) {
+        container.append(element('h3', '', name));
+      }
       const items = element('ul', '');
       items.append(...list.map(shortcut => this.renderRow_(shortcut)));
       container.append(items);

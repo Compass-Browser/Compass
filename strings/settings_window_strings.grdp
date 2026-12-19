@@ -1670,4 +1670,157 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_DEVELOPERS_BLURB" desc="Settings window: under the Developers page&#x27;s title.">
     For people who make sites.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_COMPASS" desc="Settings window, Shortcuts: the page of Compass&#x27;s own commands. Compass is the product name.">
+    Compass
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_TABS_BLURB" desc="Settings window, Shortcuts: under the Tabs page&#x27;s title (shortcuts for tabs).">
+    Move between tabs, and bring them back.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_PAGES_BLURB" desc="Settings window, Shortcuts: under the Pages page&#x27;s title (shortcuts for reloading, finding, zooming and printing a page).">
+    What you do in a page.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_WINDOWS" desc="Settings window, Shortcuts: the page of shortcuts for browser windows.">
+    Windows
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_WINDOWS_BLURB" desc="Settings window, Shortcuts: under the Windows page&#x27;s title.">
+    Open windows and fill the screen.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_BROWSER" desc="Settings window, Shortcuts: the page of shortcuts that open the browser&#x27;s own pages (history, downloads, settings).">
+    Browser
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_BROWSER_BLURB" desc="Settings window, Shortcuts: under the Browser page&#x27;s title. Compass is the product name.">
+    Compass's own pages.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_DEVELOPER" desc="Settings window, Shortcuts: the page of web developer shortcuts.">
+    Developer
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_DEVELOPER_BLURB" desc="Settings window, Shortcuts: under the Developer page&#x27;s title.">
+    Tools for people who make sites.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHORTCUTS_SPACES_BLURB" desc="Settings window, Shortcuts: under the Spaces page&#x27;s title (shortcuts that switch to the 1st, 2nd... space).">
+    Jump to a space by its place in the sidebar.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_TAB_PREVIEWS_DETAIL" desc="Settings window, Tabs &amp; Links › Tabs: under the switch that shows plugins&#x27; previews in the cards that appear over a tab while the pointer rests on it.">
+    Plugins show what's new when you rest the pointer on a tab.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_AT_A_GLANCE" desc="Settings window, Privacy › Overview: caption over rows that sum up each privacy page (browsing data, tracking, ad blocker, security, site settings).">
+    At a glance
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_HISTORY_3_MONTHS" desc="Settings window, Privacy › Overview: under Browsing data, how long the browser keeps history.">
+    History is kept for 3 months.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_HISTORY_1_YEAR" desc="Settings window, Privacy › Overview: under Browsing data, how long the browser keeps history.">
+    History is kept for a year.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_HISTORY_FOREVER" desc="Settings window, Privacy › Overview: under Browsing data, when history is never deleted on its own.">
+    History is kept until you delete it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_COOKIES_ALLOWED" desc="Settings window, Privacy › Overview: under Tracking, what happens to third-party cookies.">
+    Third-party cookies allowed.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_COOKIES_BLOCKED_INCOGNITO" desc="Settings window, Privacy › Overview: under Tracking, what happens to third-party cookies.">
+    Third-party cookies blocked in Incognito.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_COOKIES_BLOCKED" desc="Settings window, Privacy › Overview: under Tracking, what happens to third-party cookies.">
+    Third-party cookies blocked.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SAFE_BROWSING_OFF" desc="Settings window, Privacy › Overview: under Security, the Safe Browsing protection in use (none).">
+    Safe Browsing off
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SAFE_BROWSING_STANDARD" desc="Settings window, Privacy › Overview: under Security, the Safe Browsing protection in use.">
+    Standard Safe Browsing
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SAFE_BROWSING_ENHANCED" desc="Settings window, Privacy › Overview: under Security, the Safe Browsing protection in use.">
+    Enhanced Safe Browsing
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SECURE_DNS" desc="Settings window, Privacy › Overview: under Security, after the Safe Browsing level and a dot, when secure DNS (DNS over HTTPS) is on. Lowercase in English as it follows another phrase.">
+    secure DNS
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_ON" meaning="Status at the end of a settings row: on" desc="Settings window: at the end of a row, the feature it opens is on (the ad blocker).">
+    On
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_OFF" meaning="Status at the end of a settings row: off" desc="Settings window: at the end of a row, the feature it opens is off (the ad blocker).">
+    Off
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_PROFILE_COUNT" desc="Settings, You: on the profile card, how many profiles this computer has.">
+    {COUNT, plural, =1 {1 profile} other {# profiles}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_SPACE_COUNT" desc="Settings, You: on the profile card, how many spaces this profile has.">
+    {COUNT, plural, =1 {1 space} other {# spaces}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_SYNC_DETAIL" desc="Settings, You: under Sync, what it does.">
+    Your spaces, passwords, history and more on all your devices, encrypted on each device: the server can't read them.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_JOIN_DETAIL" desc="Settings, You: under &#x27;I have another device&#x27;; &#x27;its&#x27; is the other device&#x27;s.">
+    Join its sync with a code.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_JOIN" desc="Settings, You: button that opens Sync to join another device&#x27;s sync with a code.">
+    Join…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOUR_DATA" desc="Settings, You: caption over Import and Export.">
+    Your data
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_IMPORT" desc="Settings, You: button that opens the page to import from another browser.">
+    Import…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHARE_COMPASS" desc="Settings, You: a row whose button copies the link to Compass&#x27;s website.">
+    Share Compass with a friend
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_COPY_LINK" desc="Settings, You: button that copies the link to Compass&#x27;s website.">
+    Copy Link
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_LINK_COPIED" desc="Settings, You: the Copy Link button once the link is copied.">
+    Copied
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SPACES_IN" desc="Settings, Profiles: caption in the left list over the spaces of a profile; $1 is the profile&#x27;s name, such as Work.">
+    Spaces in <ph name="PROFILE">$1<ex>Work</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_BLURB" desc="Settings, Profiles: under a profile&#x27;s name, what a profile is.">
+    Its own logins, history, sync and passwords.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SPACE_BLURB" desc="Settings, Profiles: under a space&#x27;s name; $1 is its profile&#x27;s name.">
+    A space in the <ph name="PROFILE">$1<ex>Personal</ex></ph> profile.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_GROUP" desc="Settings, Profiles: caption over a profile&#x27;s name and sync.">
+    Profile
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_NAME" desc="Settings, Profiles: the row with a profile&#x27;s or space&#x27;s name.">
+    Name
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_DATA_GROUP" desc="Settings, Profiles: caption over rows to a profile&#x27;s passwords, privacy and browsing data.">
+    Data
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_PASSWORDS_DETAIL" desc="Settings, Profiles: under Passwords.">
+    Passwords, cards and addresses.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_PRIVACY_DETAIL" desc="Settings, Profiles: under Privacy.">
+    Cookies, tracking, ad blocking and security.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_CLEAR_DETAIL" desc="Settings, Profiles: under Clear browsing data.">
+    History, cookies, cached images and files.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_DELETE_PROFILE" desc="Settings, Profiles: a row whose button deletes the profile shown.">
+    Delete this profile
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_DELETE_PROFILE_DETAIL" desc="Settings, Profiles: under Delete this profile.">
+    Its spaces, tabs and saved data go with it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_LOOK_GROUP" desc="Settings, Profiles: caption over a space&#x27;s name, icon and theme.">
+    Look
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_BEHAVIOR_GROUP" desc="Settings, Profiles: caption over a space&#x27;s profile, archiving and sync.">
+    Behavior
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_EXPORT_SPACE" desc="Settings, Profiles: a row whose button exports the space shown.">
+    Export this space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_EXPORT_SPACE_DETAIL" desc="Settings, Profiles: under Export this space. Pinned and Today are names of the sidebar&#x27;s parts.">
+    Pinned and Today tabs as a bookmarks file other browsers can import.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_DELETE_SPACE" desc="Settings, Profiles: a row whose button deletes the space shown.">
+    Delete this space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_THEME_DETAIL" desc="Settings, Profiles: under a space&#x27;s Theme.">
+    The color of the sidebar and the frame around pages.
+  </message>
 </grit-part>

@@ -40,7 +40,7 @@ export class CompassSettingsSpacesPaneElement extends CrLitElement {
     return getHtml.bind(this)();
   }
 
-  static override get properties() {
+  static override get properties(): typeof CrLitElement.properties {
     return {
       spaces_: {type: Array},
       profiles_: {type: Array},

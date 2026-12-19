@@ -286,14 +286,8 @@
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MAKE_PLUGINS_DETAIL" desc="Explains the &quot;Make plugins&quot; switch.">
     Write plugins for live folders and tab previews, and save them on this computer.
   </message>
-  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_ADD_TO_CLAUDE_CODE" desc="Above the command to run to add Compass to Claude Code.">
-    To add Compass to Claude Code, run:
-  </message>
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_ALWAYS_ALLOWED" desc="Heading of the MCP apps the user always allowed.">
     Always allowed:
-  </message>
-  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_OTHER_CLIENTS" desc="How other MCP apps add Compass: the placeholder is the path of a program, &quot;stdio MCP server&quot; is technical.">
-    Other clients: run <ph name="BEGIN_CODE">&lt;code id="mcpBinary"&gt;</ph><ph name="END_CODE">&lt;/code&gt;</ph> as a stdio MCP server.
   </message>
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_UNSUPPORTED" desc="Shown on systems where MCP apps can&#x27;t use Compass.">
     MCP clients aren't supported on this system yet.
@@ -1281,5 +1275,56 @@
   </message>
   <message name="IDS_COMPASS_SETTINGS_SYNC_YOUR_RECOVERY_CODE" desc="Heading above the recovery code&#x27;s words.">
     Your recovery code
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_AGENTS" desc="Settings, AI: the page where AI apps on this computer (Claude Code, Claude Desktop) are let to use Compass.">
+    Agents
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_AGENTS_LEAD" desc="Settings, AI › Agents: under the page&#x27;s title. Claude Code and Claude Desktop are product names.">
+    Let the AI apps you already use, such as Claude Code and Claude Desktop, work in Compass: they open tabs, read pages and act in them, signed in as you.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_ALLOW_MCP_SHORT_DETAIL" desc="Settings, AI › Agents: under the switch Allow MCP clients.">
+    Compass asks before each new app on this computer.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_CONNECT_AN_APP" desc="Settings, AI › Agents: caption over rows that add Compass to an AI app.">
+    Connect an app
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_CLAUDE_DESKTOP_DETAIL" desc="Settings, AI › Agents: under Claude Desktop, what its Add button does.">
+    Adds Compass to its connectors.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_ANOTHER_APP" desc="Settings, AI › Agents: a row for any other AI app that takes MCP servers.">
+    Another app
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_ANOTHER_APP_DETAIL" desc="Settings, AI › Agents: under Another app; &#x27;this&#x27; is the configuration its button copies.">
+    Paste this into its MCP settings.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_COPY_CONFIGURATION" desc="Settings, AI › Agents: button that copies the MCP configuration (JSON) for another app.">
+    Copy Configuration
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_ADDED" desc="Settings, AI › Agents: in place of the Add button, Compass is already in that app&#x27;s MCP servers.">
+    Added
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_NOT_INSTALLED" desc="Settings, AI › Agents: under Claude Code or Claude Desktop when it isn&#x27;t installed.">
+    Not on this computer.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_FILES_AND_MEMORY" desc="Settings, AI: the page with the AI&#x27;s access to files on this computer and the facts it remembers about the user.">
+    Files and memory
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_FILES_AND_MEMORY_LEAD" desc="Settings, AI › Files and memory: under the page&#x27;s title.">
+    What the AI may keep, and where.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_NO_CLAUDE_CODE" desc="Settings, AI › Agents: Add for Claude Code failed because Claude Code isn't installed. Claude Code is a product name.">
+    Claude Code isn't on this computer. Install it, then try again.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_CLAUDE_CODE_FAILED" desc="Settings, AI › Agents: Add for Claude Code failed; the placeholder is what Claude Code said (English, from the program).">
+    Claude Code couldn't add Compass: <ph name="ERROR">$1<ex>Invalid scope</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_DESKTOP_NOT_JSON" desc="Settings, AI › Agents: Add for Claude Desktop failed because its settings file is damaged. Another app is the name of a row on the same page.">
+    Claude Desktop's settings file isn't valid JSON, so Compass left it as it is. Fix it, or paste the configuration from Another app.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_DESKTOP_CANT_WRITE" desc="Settings, AI › Agents: Add for Claude Desktop failed: the file couldn't be saved.">
+    Compass couldn't save Claude Desktop's settings file.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_AGENTS_CLAUDE_CODE_DETAIL" desc="Settings, AI › Agents: under Claude Code, what its Add button does.">
+    Adds Compass to its MCP servers.
   </message>
 </grit-part>

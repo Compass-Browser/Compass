@@ -13,6 +13,8 @@
 #include "base/run_loop.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
+#include "base/strings/stringprintf.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/threading/thread_restrictions.h"
 #include "build/build_config.h"
@@ -1505,33 +1507,47 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AboutPane) {
   }));
 }
 
-// You: rows open the section's pages that aren't in its list (Sync, Import),
-// with their status; those pages have a way back to You.
+// You (docs/design/settings-window.md, "You"): the card, then rows that
+// open the section's pages that aren't in its list (Sync, Import), with
+// their status; those pages have a way back to You.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
   chrome::ShowSettingsSubPage(browser(), "you");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
-  ASSERT_TRUE(
-      WaitFor("!!document.querySelector('#pageRows [data-page=\"import\"]')")
-          .ExtractBool());
-  // The pages' elements are there, hidden, to tell their status: Sync's.
+  // The card names the profile and counts its spaces.
+  EXPECT_EQ(WaitFor("document.querySelector('.you-name')?.textContent"),
+            base::UTF16ToUTF8(
+                g_browser_process->profile_manager()
+                    ->GetProfileAttributesStorage()
+                    .GetProfileAttributesWithPath(profile()->GetPath())
+                    ->GetLocalProfileName()));
+  EXPECT_EQ(WaitFor("document.querySelector('.you-space') && "
+                    "document.querySelector('.you-about').textContent"),
+            "1 profile · 1 space");
+  // The pages' elements are there, hidden, to tell their status: Sync's
+  // and Import's.
   EXPECT_EQ(WaitFor("document.querySelector('compass-sync-page').hidden && "
                     "document.querySelector('compass-arc-import-page')"
-                    ".hidden && document.querySelector('#pageRows "
-                    "[data-page=\"sync\"] .row-detail').textContent.trim()"
-                    ".length > 0"),
+                    ".hidden && document.querySelector('[data-row=\"youSync\"]"
+                    " .row-value').textContent.trim().length > 0 && "
+                    "document.querySelector('[data-row=\"youImport\"] "
+                    ".row-detail').textContent.trim().length > 0"),
+            true);
+  // With sync off, "I have another device" is offered.
+  EXPECT_EQ(WaitFor("!!document.querySelector('[data-row=\"youJoin\"]')"),
             true);
   // A section of one listed page has no list.
   EXPECT_EQ(content::EvalJs(page, "!!document.querySelector('#pageList')"),
             false);
 
   ASSERT_TRUE(content::ExecJs(page,
-                              "document.querySelector('#pageRows "
-                              "[data-page=\"import\"]').click();"));
+                              "document.querySelector('[data-row=\"youImport\"]"
+                              " button').click();"));
   EXPECT_EQ(WaitFor("location.pathname === '/you/import' && "
                     "!document.querySelector('compass-arc-import-page')"
-                    ".hidden && !document.querySelector('#pageRows') && "
+                    ".hidden && !document.querySelector("
+                    "'compass-settings-you-rows:not([hidden])') && "
                     "document.querySelector('.page-title').textContent"),
             "Import from another browser");
 
@@ -1539,6 +1555,26 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
                               "document.querySelector('#pageBack').click();"));
   EXPECT_EQ(WaitFor("location.pathname === '/you' && "
                     "document.querySelector('compass-arc-import-page').hidden"),
+            true);
+
+  // Join… opens Sync at its code.
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('[data-row=\"youJoin\"]"
+                              " button').click();"));
+  EXPECT_EQ(WaitFor("location.pathname === '/you/sync' && "
+                    "!document.querySelector('#joinPanel').hidden"),
+            true);
+
+  // Copy Link copies the website.
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('#pageBack').click();"));
+  ASSERT_TRUE(WaitFor("location.pathname === '/you' && "
+                      "document.querySelector('#copyLink')")
+                  .is_ok());
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('#copyLink').click();"));
+  EXPECT_EQ(WaitFor("document.querySelector('#copyLink').textContent.trim() "
+                    "=== 'Copied'"),
             true);
 
   // An old path names the page: Development mode is System › Developers,
@@ -1613,6 +1649,211 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SyncSwitchesAreTheDevices) {
 
   there->SetDataTypeEnabled(sync::SyncDataType::kHistory, true);
   EXPECT_TRUE(history_on(here));
+}
+
+// Profiles (docs/design/settings-window.md, "Profiles"): one list of the
+// profiles, then each profile's spaces under "Spaces in <profile>"; a
+// profile's page names it and opens its data, a space's page edits and
+// exports it, and New space adds one that joins the list.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ProfilesAndSpacesList) {
+  SpaceService* service = SpaceService::Get(browser()->GetProfile());
+  {
+    base::RunLoop loaded;
+    service->RunWhenLoaded(loaded.QuitClosure());
+    loaded.Run();
+  }
+  SpaceModel& space = service->space_list().active_space();
+  space.SetName(u"Errands");
+  const std::string space_page = "profiles/s-" + space.id().AsLowercaseString();
+  const std::string profile_page =
+      "profiles/p-" + profile()->GetBaseName().AsUTF8Unsafe();
+
+  chrome::ShowSettingsSubPage(browser(), profile_page);
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  content::WebContents* page = window()->web_contents();
+  // The window's own profile is the first page: the section's path.
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles' && "
+                    "document.querySelector('[data-row=\"profileName\"] "
+                    "input')?.value.length > 0"),
+            true);
+  EXPECT_EQ(WaitFor("[...document.querySelectorAll('#pageList .page-group')]"
+                    ".map(g => g.textContent.trim()).join('|')"),
+            "Profiles|Spaces in " +
+                content::EvalJs(page,
+                                "document.querySelector('[data-row="
+                                "\"profileName\"] input').value")
+                    .ExtractString());
+  EXPECT_EQ(content::EvalJs(page, "document.querySelector('.page-item[data-"
+                                  "path=\"" +
+                                      space_page + "\"]').textContent.trim()"),
+            "Errands");
+  // Its data rows open their sections.
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('[data-row=\"profilePasswords\"]').click()"));
+  EXPECT_EQ(WaitFor("location.pathname.startsWith('/passwords')"), true);
+
+  // A space's page: its name, and Export.
+  chrome::ShowSettingsSubPage(browser(), space_page);
+  const std::string name =
+      "document.querySelector('compass-settings-space-page "
+      "[data-row=\"spaceName\"] input')";
+  EXPECT_EQ(WaitFor(name + "?.value"), "Errands");
+  EXPECT_EQ(WaitFor("document.querySelector('.page-title').textContent"),
+            "Errands");
+  ASSERT_TRUE(content::ExecJs(page, name + ".value = 'Chores';" + name +
+                                        ".dispatchEvent(new Event('change'));"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return space.name() == u"Chores"; }));
+  // The list and the title follow the new name.
+  EXPECT_EQ(WaitFor("document.querySelector('.page-title').textContent === "
+                    "'Chores' && document.querySelector('.page-item[data-path=\"" +
+                    space_page + "\"]').textContent.trim()"),
+            "Chores");
+
+  ui::FakeSelectFileDialog::Factory* factory =
+      ui::FakeSelectFileDialog::RegisterFactory();
+  base::RunLoop opened;
+  factory->SetOpenCallback(opened.QuitClosure());
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('[data-row=\"exportSpace\"] button')"
+            ".click()"));
+  opened.Run();
+  factory->GetLastDialog()->CallFileSelectionCanceled();
+
+  // New space joins the list.
+  const size_t before = service->space_list().spaces().size();
+  ASSERT_TRUE(
+      content::ExecJs(page, "document.querySelector('#newSpace').click()"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return service->space_list().spaces().size() == before + 1; }));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#pageList .page-item[data-"
+                    "path^=\"profiles/s-\"]').length === " +
+                    base::NumberToString(before + 1)),
+            true);
+}
+
+// Shortcuts (docs/design/shortcuts.md): a page a group; Tabs has the tab
+// shortcuts and none of Pages'.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ShortcutsPages) {
+  chrome::ShowSettingsSubPage(browser(), "shortcuts/tabs");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#pageList .page-item')"
+                    ".length"),
+            7);
+  EXPECT_EQ(WaitFor("!!document.querySelector('compass-shortcuts-page "
+                    "li[data-id]') && !document.querySelector("
+                    "'compass-shortcuts-page li[data-id=\"reload\"]') && "
+                    "!document.querySelector('compass-shortcuts-page h3')"),
+            true);
+  chrome::ShowSettingsSubPage(browser(), "shortcuts/pages");
+  EXPECT_EQ(WaitFor("!!document.querySelector('compass-shortcuts-page "
+                    "li[data-id=\"reload\"]')"),
+            true);
+}
+
+// Tabs & Links › Tabs: Ctrl+Tab's order and hover previews are switches of
+// their prefs, with the design's pictures.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TabsPageSwitches) {
+  chrome::ShowSettingsSubPage(browser(), "tabs/tabs");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  for (const char* row : {"ctrlTabRecent", "tabPreviews"}) {
+    const std::string selector =
+        base::StringPrintf("[data-row=\"%s\"][data-pic]", row);
+    EXPECT_EQ(WaitFor("!!document.querySelector('" + selector + " input')"),
+              true)
+        << row;
+  }
+  const bool previews =
+      profile()->GetPrefs()->GetBoolean("compass.tab_previews.enabled");
+  // Once the switch shows the pref.
+  EXPECT_EQ(WaitFor(std::string("document.querySelector('[data-row="
+                                "\"tabPreviews\"] input').checked === ") +
+                    (previews ? "true" : "false")),
+            true);
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              "document.querySelector('[data-row="
+                              "\"tabPreviews\"] input').click()"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return profile()->GetPrefs()->GetBoolean("compass.tab_previews.enabled") ==
+           !previews;
+  })) << content::EvalJs(window()->web_contents(),
+                         "document.querySelector('[data-row=\"tabPreviews\"]')"
+                         ".outerHTML")
+             .ExtractString();
+}
+
+// Privacy › Overview: "At a glance" rows say what's set and open its page.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyAtAGlance) {
+  chrome::ShowSettingsSubPage(browser(), "privacy/overview");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  for (const char* row : {"glanceBrowsingData", "glanceTracking",
+                          "glanceAdBlocker", "glanceSecurity"}) {
+    EXPECT_EQ(WaitFor(base::StringPrintf(
+                  "document.querySelector('[data-row=\"%s\"] .row-detail')"
+                  "?.textContent.trim().length > 0",
+                  row)),
+              true)
+        << row;
+  }
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              "document.querySelector('[data-row="
+                              "\"glanceTracking\"]').click()"));
+  EXPECT_EQ(WaitFor("location.pathname === '/privacy/tracking'"), true);
+}
+
+// AI: Chat and Agents have the design's banner; Agents has the MCP switch,
+// the apps to connect and the configuration for another app, and Files and
+// memory are one page.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AiAgentsPage) {
+  chrome::ShowSettingsSubPage(browser(), "ai/chat");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  content::WebContents* page = window()->web_contents();
+  EXPECT_EQ(WaitFor("document.querySelector('.page-banner .page-title')"
+                    "?.textContent"),
+            "Chat");
+  EXPECT_EQ(WaitFor("!document.querySelector('[data-row=\"agentsRow\"]')"
+                    ".hidden"),
+            true);
+
+  chrome::ShowSettingsSubPage(browser(), "ai/agents");
+  EXPECT_EQ(WaitFor("location.pathname === '/ai/agents' && "
+                    "document.querySelector('.page-banner .page-title')"
+                    "?.textContent"),
+            "Agents");
+  EXPECT_EQ(WaitFor("!!document.querySelector('#mcp[data-pic=\"agents\"]') "
+                    "&& !!document.querySelector('[data-row=\"addClaudeCode\"]')"
+                    " && !!document.querySelector('[data-row="
+                    "\"addClaudeDesktop\"]')"),
+            true);
+  // The configuration names Compass's server.
+  // (Once the apps are read: the configuration comes with them.)
+  ASSERT_TRUE(content::ExecJs(page,
+                              "window.copied = '';"
+                              "navigator.clipboard.writeText = async t => {"
+                              "  window.copied = t; };"));
+  EXPECT_EQ(WaitFor("(document.querySelector('#copyMcpConfig').click(), "
+                    "window.copied) && "
+                    "!!JSON.parse(window.copied).mcpServers.compass.command"),
+            true);
+  // The switch is MCP's pref.
+  ASSERT_TRUE(content::ExecJs(page, "document.querySelector('#mcpEnabled')"
+                                    ".click()"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return profile()->GetPrefs()->GetBoolean("compass.claude.mcp_enabled");
+  }));
+
+  // The old memory view is Files and memory.
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('#sections').dispatchEvent(new "
+            "CustomEvent('settings-navigate', {bubbles: true, detail: "
+            "'ai?view=memory'}));"));
+  EXPECT_EQ(WaitFor("location.pathname === '/ai/files' && "
+                    "document.querySelector('.page-title').textContent"),
+            "Files and memory");
 }
 
 }  // namespace compass
