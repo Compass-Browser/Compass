@@ -1670,6 +1670,20 @@
 		0CB13B12A95D3C57F264CD14 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = (
+					"Compass-aquarium",
+					"Compass-brackets",
+					"Compass-candy",
+					"Compass-chalk",
+					"Compass-colorful",
+					"Compass-fluted-glass",
+					"Compass-ink",
+					"Compass-midnight",
+					"Compass-monochrome",
+					"Compass-neon",
+					"Compass-pixel-cat",
+					"Compass-schoolbook",
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Compass;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/Compass.entitlements;
@@ -1856,6 +1870,20 @@
 		7B68ABF8F4C9DDD0C6F14DA5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = (
+					"Compass-aquarium",
+					"Compass-brackets",
+					"Compass-candy",
+					"Compass-chalk",
+					"Compass-colorful",
+					"Compass-fluted-glass",
+					"Compass-ink",
+					"Compass-midnight",
+					"Compass-monochrome",
+					"Compass-neon",
+					"Compass-pixel-cat",
+					"Compass-schoolbook",
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Compass;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/Compass.entitlements;
