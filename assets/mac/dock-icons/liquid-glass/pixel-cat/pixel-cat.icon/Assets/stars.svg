@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="258" y1="102" x2="765" y2="921">
+      <stop offset="0" stop-color="#34807c"/>
+      <stop offset=".48" stop-color="#215b62"/>
+      <stop offset="1" stop-color="#153941"/>
+    </linearGradient>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="449" cy="425" r="486">
+      <stop offset="0" stop-color="#65b7a9" stop-opacity=".48"/>
+      <stop offset=".5" stop-color="#51b1a3" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#51b1a3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" fill="url(#teal)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#light)"/>
+  <g transform="translate(149 166) scale(25)" shape-rendering="crispEdges">
+    <path d="M5 3h1v2h2v1H6v2H5V6H3V5h2Z" fill="#a3e6cf"/>
+    <path d="M10 1h1v1h-1Z" fill="#fff0b0"/>
+    <path d="M27 21h1v1h1v1h-1v1h-1v-1h-1v-1h1Z" fill="#ffdb9a"/>
+    <path d="M24 26h1v1h-1Z" fill="#83d8c6"/>
+  </g>
+</svg>

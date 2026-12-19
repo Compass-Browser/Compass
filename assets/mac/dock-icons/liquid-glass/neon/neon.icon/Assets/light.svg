@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="tile-color" gradientUnits="userSpaceOnUse" x1="395" y1="180" x2="640" y2="918">
+      <stop offset="0" stop-color="#10123d"/>
+      <stop offset="0.55" stop-color="#1b1048"/>
+      <stop offset="1" stop-color="#360d46"/>
+    </linearGradient>
+    <radialGradient id="halo" gradientUnits="userSpaceOnUse" cx="490" cy="685" r="389">
+      <stop offset="0" stop-color="#812282" stop-opacity="0.9"/>
+      <stop offset="0.46" stop-color="#612378" stop-opacity="0.61"/>
+      <stop offset="1" stop-color="#602080" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spill" gradientUnits="userSpaceOnUse" cx="357" cy="854" r="390">
+      <stop offset="0" stop-color="#aa2a83" stop-opacity="0.52"/>
+      <stop offset="0.55" stop-color="#a72f9d" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#a72f9d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" fill="url(#tile-color)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#halo)"/>
+  <rect x="100" y="100" width="824" height="824" fill="url(#spill)"/>
+</svg>

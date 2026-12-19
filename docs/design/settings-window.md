@@ -174,11 +174,16 @@ no setting is more than two clicks away and no page is long.
   You's Sync and Import) and `urlRows` (rows opening a browser page in a
   tab, as Extensions' Manage extensions).
 - **App icon** (macOS, `design/app-icon`) lists the original icon and the
-  variants bundled in `Contents/Resources/CompassIcons`. A choice applies to
+  variants bundled in `Contents/Resources/CompassIcons`. On macOS 26 and
+  later, the preview, Dock and Finder use the matching static Liquid Glass
+  image from `CompassGlassIcons` when available. The [layered sources and
+  renderer](../../assets/mac/dock-icons/liquid-glass/README.md) are kept
+  outside the app bundle. A choice applies to
   the installed app across profiles. After `NSWorkspace` sets the Finder
   icon, Compass updates the running Dock tile and saves the variant ID in
   Local State (`compass.app_icon`). Default clears both icons. Startup
-  restores a saved choice if an update replaced the app bundle.
+  restores a saved choice if an update replaced the app bundle or changed
+  the preferred icon set (`compass.app_icon_prefer_glass`).
   macOS needs write access to the app and can cache its icon in Launchpad.
   The signed resources stay unchanged. While a custom icon is set,
   `codesign --verify --strict` can flag the Finder metadata on the outer
