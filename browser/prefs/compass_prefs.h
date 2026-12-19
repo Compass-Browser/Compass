@@ -13,6 +13,7 @@ namespace compass {
 namespace prefs {
 
 inline constexpr char kAppIcon[] = "compass.app_icon";
+inline constexpr char kAppIconPreferGlass[] = "compass.app_icon_prefer_glass";
 
 // A profile imported from Arc: Arc's profile folder it came from ("Default",
 // "Profile 1", ...). Written with the copied preferences, before the profile

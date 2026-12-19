@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <radialGradient id="falloff" gradientUnits="userSpaceOnUse" cx="510" cy="505" r="340">
+      <stop offset=".28" stop-color="#050506" stop-opacity=".86"/>
+      <stop offset=".61" stop-color="#050506" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#050506" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="none" stroke="#e1e2e4" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(190 0)">
+        <path d="M4 2q9 10 0 20" transform="translate(0 297)" opacity="0.31"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 334)" opacity="0.37"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 371)" opacity="0.42"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 408)" opacity="0.65"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(-5 440) scale(1.47)" opacity=".84"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 519)" opacity="0.47"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 556)" opacity="0.55"/>
+        <path d="M2 2h10v20H2" transform="translate(0 593)" opacity="0.55"/>
+        <path d="M14 2H4v20h10" transform="translate(0 630)" opacity="0.27"/>
+        <path d="M14 2H4v20h10" transform="translate(0 667)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(0 704)" opacity="0.65"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 741)" opacity="0.47"/>
+      </g>
+      <g transform="translate(242 0)">
+        <path d="M12 2Q3 12 12 22" transform="translate(0 186)" opacity="0.47"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 223)" opacity="0.37"/>
+        <path d="M14 2H4v20h10" transform="translate(-5 255) scale(1.47)" opacity=".84"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.65"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 371)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 408)" opacity="0.23"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 445)" opacity="0.27"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 482)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 519)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 556)" opacity="0.37"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 593)" opacity="0.27"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 630)" opacity="0.31"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(-5 699) scale(1.47)" opacity=".84"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 741)" opacity="0.65"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 778)" opacity="0.27"/>
+      </g>
+      <g transform="translate(294 0)">
+        <path d="M12 2Q3 12 12 22" transform="translate(0 223)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 260)" opacity="0.55"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.23"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 334)" opacity="0.27"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 371)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(0 482)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 519)" opacity="0.47"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 556)" opacity="0.27"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 593)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 630)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 667)" opacity="0.37"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 704)" opacity="0.23"/>
+        <path d="M14 2H4v20h10" transform="translate(0 778)" opacity="0.65"/>
+      </g>
+      <g transform="translate(346 0)">
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.65"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 334)" opacity="0.47"/>
+        <path d="M2 2h10v20H2" transform="translate(0 371)" opacity="0.42"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 408)" opacity="0.31"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 445)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 482)" opacity="0.27"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 519)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 556)" opacity="0.31"/>
+        <path d="M2 2h10v20H2" transform="translate(0 667)" opacity="0.27"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 704)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 741)" opacity="0.65"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 778)" opacity="0.55"/>
+      </g>
+      <g transform="translate(398 0)">
+        <path d="M14 2H4v20h10" transform="translate(0 186)" opacity="0.42"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 223)" opacity="0.55"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 260)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 297)" opacity="0.47"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 445)" opacity="0.47"/>
+        <path d="M2 2h10v20H2" transform="translate(0 482)" opacity="0.65"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 519)" opacity="0.47"/>
+        <path d="M14 2H4v20h10" transform="translate(0 556)" opacity="0.27"/>
+        <path d="M14 2H4v20h10" transform="translate(0 667)" opacity="0.31"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 704)" opacity="0.37"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 741)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(0 778)" opacity="0.55"/>
+      </g>
+      <g transform="translate(450 0)">
+        <path d="M12 2Q3 12 12 22" transform="translate(0 260)" opacity="0.47"/>
+        <path d="M2 2h10v20H2" transform="translate(0 297)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(0 334)" opacity="0.47"/>
+        <path d="M14 2H4v20h10" transform="translate(0 371)" opacity="0.42"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 408)" opacity="0.27"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 445)" opacity="0.31"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 556)" opacity="0.42"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 593)" opacity="0.65"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 630)" opacity="0.23"/>
+        <path d="M2 2h10v20H2" transform="translate(0 667)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 704)" opacity="0.27"/>
+        <path d="M14 2H4v20h10" transform="translate(0 741)" opacity="0.31"/>
+      </g>
+      <g transform="translate(502 0)">
+        <path d="M14 2H4v20h10" transform="translate(0 223)" opacity="0.31"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 260)" opacity="0.55"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 297)" opacity="0.37"/>
+        <path d="M14 2H4v20h10" transform="translate(0 334)" opacity="0.23"/>
+        <path d="M14 2H4v20h10" transform="translate(0 445)" opacity="0.65"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 482)" opacity="0.27"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 519)" opacity="0.23"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 556)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 593)" opacity="0.27"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 630)" opacity="0.31"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 667)" opacity="0.37"/>
+        <path d="M2 2h10v20H2" transform="translate(0 704)" opacity="0.47"/>
+        <path d="M14 2H4v20h10" transform="translate(0 778)" opacity="0.65"/>
+      </g>
+      <g transform="translate(554 0)">
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.27"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 334)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 371)" opacity="0.37"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 408)" opacity="0.55"/>
+        <path d="M14 2H4v20h10" transform="translate(0 445)" opacity="0.37"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 482)" opacity="0.31"/>
+        <path d="M2 2h10v20H2" transform="translate(0 593)" opacity="0.27"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 630)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 667)" opacity="0.23"/>
+        <path d="M14 2H4v20h10" transform="translate(0 704)" opacity="0.37"/>
+        <path d="M14 2H4v20h10" transform="translate(0 741)" opacity="0.47"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 778)" opacity="0.42"/>
+      </g>
+      <g transform="translate(606 0)">
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 186)" opacity="0.31"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 223)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 260)" opacity="0.31"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.31"/>
+        <path d="M2 2h10v20H2" transform="translate(0 408)" opacity="0.65"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 445)" opacity="0.27"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 519)" opacity="0.55"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 556)" opacity="0.23"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 593)" opacity="0.55"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 630)" opacity="0.23"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 667)" opacity="0.31"/>
+        <path d="M2 2h10v20H2" transform="translate(0 704)" opacity="0.23"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 741)" opacity="0.65"/>
+      </g>
+      <g transform="translate(658 0)">
+        <path d="M4 2q9 10 0 20" transform="translate(0 260)" opacity="0.23"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.23"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 334)" opacity="0.47"/>
+        <path d="M2 2h10v20H2" transform="translate(0 371)" opacity="0.47"/>
+        <path d="M14 2H4v20h10" transform="translate(0 408)" opacity="0.27"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 445)" opacity="0.65"/>
+        <path d="M2 2h10v20H2" transform="translate(0 482)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(0 593)" opacity="0.37"/>
+        <path d="M14 2H4v20h10" transform="translate(0 630)" opacity="0.65"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 667)" opacity="0.31"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 704)" opacity="0.65"/>
+        <path d="M2 2h10v20H2" transform="translate(0 741)" opacity="0.27"/>
+        <path d="M14 2H4v20h10" transform="translate(0 778)" opacity="0.42"/>
+      </g>
+      <g transform="translate(710 0)">
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 223)" opacity="0.27"/>
+        <path d="M14 2H4v20h10" transform="translate(0 260)" opacity="0.31"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.42"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 334)" opacity="0.37"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 408)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 445)" opacity="0.23"/>
+        <path d="M2 2h10v20H2" transform="translate(0 482)" opacity="0.37"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 519)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 556)" opacity="0.23"/>
+        <path d="M14 2H4v20h10" transform="translate(0 630)" opacity="0.37"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 667)" opacity="0.42"/>
+        <path d="M14 2H4v20h10" transform="translate(0 704)" opacity="0.37"/>
+        <path d="M2 2h10v20H2" transform="translate(0 741)" opacity="0.55"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 778)" opacity="0.55"/>
+      </g>
+      <g transform="translate(762 0)">
+        <path d="M2 2h10v20H2" transform="translate(0 186)" opacity="0.42"/>
+        <path d="M14 2H4v20h10" transform="translate(0 223)" opacity="0.42"/>
+        <path d="M2 2h10v20H2" transform="translate(-5 255) scale(1.47)" opacity=".84"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 297)" opacity="0.23"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 334)" opacity="0.42"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 371)" opacity="0.47"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 445)" opacity="0.27"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 482)" opacity="0.42"/>
+        <path d="M14 2H4v20h10" transform="translate(0 519)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 556)" opacity="0.31"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 593)" opacity="0.37"/>
+        <path d="M2 2h10v20H2" transform="translate(0 630)" opacity="0.55"/>
+        <path d="M4 2q9 10 0 20" transform="translate(-5 699) scale(1.47)" opacity=".84"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 741)" opacity="0.37"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 778)" opacity="0.37"/>
+      </g>
+      <g transform="translate(814 0)">
+        <path d="M14 2H4v20h10" transform="translate(0 260)" opacity="0.65"/>
+        <path d="M14 2H4v20h10" transform="translate(0 297)" opacity="0.23"/>
+        <path d="M2 2h10v20H2" transform="translate(0 334)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 408)" opacity="0.42"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(-5 440) scale(1.47)" opacity=".84"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 482)" opacity="0.23"/>
+        <path d="M14 2h-2q-4 0-4 4v2q0 4-5 4 5 0 5 4v2q0 4 4 4h2" transform="translate(0 519)" opacity="0.37"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 556)" opacity="0.42"/>
+        <path d="M4 2q9 10 0 20" transform="translate(0 630)" opacity="0.42"/>
+        <path d="M12 2Q3 12 12 22" transform="translate(0 667)" opacity="0.55"/>
+        <path d="M14 2H4v20h10" transform="translate(0 704)" opacity="0.47"/>
+        <path d="M2 2h2q4 0 4 4v2q0 4 5 4-5 0-5 4v2q0 4-4 4H2" transform="translate(0 741)" opacity="0.65"/>
+      </g>
+    </g>
+    <rect x="100" y="100" width="824" height="824" fill="url(#falloff)"/>
+</svg>

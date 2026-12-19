@@ -15,6 +15,28 @@ NSArray<NSURL*>* Variants(NSBundle* app) {
       }];
 }
 
+bool UseLiquidGlass() {
+  if (@available(macOS 26, *)) {
+    return true;
+  }
+  return false;
+}
+
+NSImage* LoadVariant(NSBundle* app, NSURL* original, bool prefer_glass) {
+  if (prefer_glass) {
+    NSURL* glass = [app URLForResource:original.lastPathComponent
+                         withExtension:nil
+                          subdirectory:@"CompassGlassIcons"];
+    if (glass) {
+      NSImage* image = [[NSImage alloc] initWithContentsOfURL:glass];
+      if (image.valid) {
+        return image;
+      }
+    }
+  }
+  return [[NSImage alloc] initWithContentsOfURL:original];
+}
+
 bool Apply(NSBundle* app, NSString* icon_id, bool restoring, NSImage** image) {
   *image = nil;
   if (![app.bundlePath.pathExtension isEqualToString:@"app"] || !icon_id) {
@@ -24,7 +46,7 @@ bool Apply(NSBundle* app, NSString* icon_id, bool restoring, NSImage** image) {
     for (NSURL* url in Variants(app)) {
       if ([url.lastPathComponent.stringByDeletingPathExtension
               isEqualToString:icon_id]) {
-        *image = [[NSImage alloc] initWithContentsOfURL:url];
+        *image = LoadVariant(app, url);
         break;
       }
     }

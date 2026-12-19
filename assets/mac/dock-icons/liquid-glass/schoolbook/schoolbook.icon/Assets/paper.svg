@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="274" y1="128" x2="762" y2="922">
+      <stop offset="0" stop-color="#fff3c9"/>
+      <stop offset="0.56" stop-color="#ffe8aa"/>
+      <stop offset="1" stop-color="#f6d990"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" fill="url(#paper)"/>
+  <path d="M121 100v824M100 121h824 M167 100v824M100 167h824 M213 100v824M100 213h824 M259 100v824M100 259h824 M305 100v824M100 305h824 M351 100v824M100 351h824 M397 100v824M100 397h824 M443 100v824M100 443h824 M489 100v824M100 489h824 M535 100v824M100 535h824 M581 100v824M100 581h824 M627 100v824M100 627h824 M673 100v824M100 673h824 M719 100v824M100 719h824 M765 100v824M100 765h824 M811 100v824M100 811h824 M857 100v824M100 857h824 M903 100v824M100 903h824" stroke="#b87732" stroke-opacity=".15" stroke-width="2"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="rib-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="23" y2="0">
+      <stop offset="0" stop-color="#482335" stop-opacity="0.28"/>
+      <stop offset="0.13" stop-color="#573448" stop-opacity="0.19"/>
+      <stop offset="0.3" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="0.49" stop-color="#ffffff" stop-opacity="0.29"/>
+      <stop offset="0.64" stop-color="#fff8f0" stop-opacity="0.46"/>
+      <stop offset="0.76" stop-color="#ffffff" stop-opacity="0.13"/>
+      <stop offset="0.92" stop-color="#633947" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#482335" stop-opacity="0.28"/>
+    </linearGradient>
+  </defs>
+  <rect transform="translate(92 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(115 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(138 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(161 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(184 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(207 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(230 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(253 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(276 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(299 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(322 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(345 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(368 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(391 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(414 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(437 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(460 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(483 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(506 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(529 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(552 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(575 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(598 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(621 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(644 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(667 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(690 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(713 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(736 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(759 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(782 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(805 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(828 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(851 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(874 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(897 100)" width="23" height="824" fill="url(#rib-light)"/>
+  <rect transform="translate(920 100)" width="23" height="824" fill="url(#rib-light)"/>
+</svg>

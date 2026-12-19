@@ -43,8 +43,9 @@ IconChoices ReadChoices() {
   // icon. Use the original SVG for a transparent preview in both themes.
   choices.push_back(
       sidebar::mojom::AppIconChoice::New("", "/settings_window/compass.svg"));
-  for (NSURL* url in app_icon::Variants(base::apple::OuterBundle())) {
-    NSImage* image = [[NSImage alloc] initWithContentsOfURL:url];
+  NSBundle* app = base::apple::OuterBundle();
+  for (NSURL* url in app_icon::Variants(app)) {
+    NSImage* image = app_icon::LoadVariant(app, url);
     if (!image.valid) {
       continue;
     }
@@ -77,7 +78,10 @@ void OnIconApplied(const std::string& id,
                    AppliedIcon result) {
   if (result.ok && g_browser_process && g_browser_process->local_state()) {
     NSApp.applicationIconImage = result.image;
-    g_browser_process->local_state()->SetString(prefs::kAppIcon, id);
+    auto* state = g_browser_process->local_state();
+    state->SetString(prefs::kAppIcon, id);
+    state->SetBoolean(prefs::kAppIconPreferGlass,
+                      !id.empty() && app_icon::UseLiquidGlass());
   }
   if (done) {
     std::move(done).Run(result.ok);
@@ -95,10 +99,14 @@ void ApplyChoice(const std::string& id,
 }  // namespace
 
 void RestoreAppIcon() {
-  const std::string& id =
-      g_browser_process->local_state()->GetString(prefs::kAppIcon);
+  auto* state = g_browser_process->local_state();
+  const std::string& id = state->GetString(prefs::kAppIcon);
   if (!id.empty()) {
-    ApplyChoice(id, true, {});
+    // An OS upgrade can change the artwork without replacing the app or
+    // its Finder icon. Refresh the file once when the preferred set changes.
+    const bool same_style = state->GetBoolean(prefs::kAppIconPreferGlass) ==
+                            app_icon::UseLiquidGlass();
+    ApplyChoice(id, /*restoring=*/same_style, {});
   }
 }
 
