@@ -947,6 +947,11 @@
     ]
   },
   "patches/chrome-browser-ui-views-tabs-hovercard-tab_hover_card_bubble_view.h.patch": "build",
+  "patches/chrome-browser-ui-views-tabs-tab-tab_accessibility.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.SplitsOfFourShowSideBySide"
+    ]
+  },
   "patches/chrome-browser-ui-views-tabs-vertical-vertical_tab_strip_top_container.cc.patch": {
     "tests": [
       "SidebarHeaderBrowserTest.ShownOnHoverCollapseButtonIsBesideTrafficLights"

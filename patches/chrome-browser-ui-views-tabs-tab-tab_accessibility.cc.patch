@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/ui/views/tabs/tab/tab_accessibility.cc b/chrome/browser/ui/views/tabs/tab/tab_accessibility.cc
+index 05f5ffe42f51891eca9e8c01718453fefb9e5fb8..a116a74e0f4baffa357f1ea8a53f9fab4600e117 100644
+--- a/chrome/browser/ui/views/tabs/tab/tab_accessibility.cc
++++ b/chrome/browser/ui/views/tabs/tab/tab_accessibility.cc
+@@ -118,10 +118,16 @@ std::u16string GetAccessibleTabLabel(const TabInterface* tab,
+     int tab_index_in_split = std::distance(
+         tabs_in_split.begin(),
+         std::find(tabs_in_split.begin(), tabs_in_split.end(), tab));
+-    title = l10n_util::GetStringFUTF16(
+-        GetAccessibleTabLabelFormatStringForSplit(
+-            split_data->visual_data()->split_layout(), tab_index_in_split),
+-        title);
++    // Compass: a split can have three or four tabs (a grid or a stack), where
++    // left/right and top/bottom don't say where a tab is, and an index past 1
++    // reached NOTREACHED() (a crash as such a tab's title changed). The
++    // title alone, then.
++    if (tabs_in_split.size() == 2u) {
++      title = l10n_util::GetStringFUTF16(
++          GetAccessibleTabLabelFormatStringForSplit(
++              split_data->visual_data()->split_layout(), tab_index_in_split),
++          title);
++    }
+   }
+ 
+   if (const std::optional<tab_groups::TabGroupId> group = tab->GetGroup()) {
