@@ -839,6 +839,11 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   margin-inline-start: 0;
 }
 
+/* Art only (Links): the page's own title and blurb below it. */
+.page-banner.art + .page-title {
+  margin-inline-start: 14px;
+}
+
 .page-banner {
   align-items: center;
   background: var(--banner) center / cover no-repeat;

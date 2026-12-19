@@ -175,8 +175,10 @@ no setting is more than two clicks away and no page is long.
   reports), `urlRows` (rows opening a browser page in a tab, as Extensions'
   Manage extensions), `mounts` (elements kept in the page, hidden, for the
   status they report: You mounts Sync and Import), `columns` (its parts
-  side by side when the window is wide: You), `banner` (a picture header
-  instead of the title: AI › Chat and Agents, `pics/banner_<name>.svg`) and
+  side by side when the window is wide: You), `banner` (a picture header,
+  `pics/banner_<name>.svg`: with an icon it holds the title, as AI › Chat
+  and Agents; without one it's art above the title, as Tabs & Links ›
+  Links) and
   `group` (a caption above it in the page list).
 - **App icon** (macOS, `design/app-icon`) lists the original icon and the
   variants bundled in `Contents/Resources/CompassIcons`. On macOS 26 and

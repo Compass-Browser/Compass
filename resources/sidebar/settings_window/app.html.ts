@@ -87,12 +87,15 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
         </button>` : nothing}
       ${this.showsPageHeader_() ? html`
         <header class="page-header">
-          ${this.page_.banner ? html`
+          ${this.page_.banner?.icon ? html`
             <div class="page-banner" style="${this.getBannerStyle_()}">
               <compass-settings-icon name="${this.page_.banner.icon}" filled>
               </compass-settings-icon>
               <h2 class="page-title">${this.page_.label}</h2>
             </div>` : html`
+            ${this.page_.banner ? html`
+              <div class="page-banner art" style="${this.getBannerStyle_()}">
+              </div>` : nothing}
             <h2 class="page-title">${this.page_.label}</h2>`}
           ${this.page_.blurb ? html`
             <p class="page-blurb">${this.page_.blurb}</p>` : nothing}

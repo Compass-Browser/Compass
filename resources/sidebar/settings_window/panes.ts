@@ -69,7 +69,8 @@ export interface SettingsPage {
   mounts?: string[];
   // A banner in place of its title: the design's art (pics/banner_<name>
   // .svg) with the page's icon and name over it (Chat, Agents).
-  banner?: {pic: string, icon: string};
+  // Without an icon the banner is only art, above the usual title (Links).
+  banner?: {pic: string, icon?: string};
   // Rows after its elements that open other pages of the section (with the
   // status their element reports, `subpage-detail`).
   pageRows?: {title: string, rows: PageRow[]};
@@ -296,6 +297,7 @@ export const SECTIONS: SettingsSection[] = [
         label: i18n('settingsWindowPaneLinks'),
         icon: 'link',
         blurb: i18n('settingsWindowPaneLinksBlurb'),
+        banner: {pic: 'links'},
         parts: [{tag: 'compass-links-page'}],
         keywords: 'air traffic control route domain other apps little window',
       },

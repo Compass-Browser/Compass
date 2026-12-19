@@ -1804,6 +1804,13 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TabsPageSwitches) {
                          "document.querySelector('[data-row=\"tabPreviews\"]')"
                          ".outerHTML")
              .ExtractString();
+
+  // Links has the design's banner, art only, with its own title below.
+  chrome::ShowSettingsSubPage(browser(), "tabs/links");
+  EXPECT_EQ(WaitFor("location.pathname === '/tabs/links' && "
+                    "document.querySelector('.page-banner.art + "
+                    ".page-title')?.textContent"),
+            "Links");
 }
 
 // Privacy › Overview: "At a glance" rows say what's set and open its page.
