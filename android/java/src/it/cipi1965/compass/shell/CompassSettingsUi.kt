@@ -223,6 +223,18 @@ object CompassSettingsUi {
         /** Ad Blocker: its switch, for every site and profile. */
         fun onSetAdBlock(on: Boolean)
 
+        /** Privacy › Help improve Compass: the analytics switch (compass.analytics.enabled). */
+        fun onSetAnalytics(on: Boolean)
+
+        /** "See what's sent": the next ping, as JSON. */
+        fun analyticsNext(): String
+
+        /** "See what's sent": the last ping sent, as JSON; empty if none. */
+        fun analyticsLast(): String
+
+        /** Send Feedback…: the feedback form (FeedbackSheet). */
+        fun onSendFeedback()
+
         /** Ad Blocker: a filter list on or off. */
         fun onSetFilterList(id: String, on: Boolean)
 
@@ -311,6 +323,8 @@ object CompassSettingsUi {
         var licenses by mutableStateOf<List<License>>(emptyList())
         /** The ad blocker's switch, its lists, and whether one is downloading. */
         var adBlock by mutableStateOf(true)
+        /** Analytics, off until the user turns it on (docs/design/analytics.md). */
+        var analytics by mutableStateOf(false)
         var filterLists by mutableStateOf<List<FilterListRow>>(emptyList())
         var filterListsUpdating by mutableStateOf(false)
     }
@@ -712,6 +726,7 @@ private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSetting
                 )
             }
         }
+        ImproveSection(state, listener)
         CardSection(stringResource(R.string.compass_more)) {
             SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete) {
                 listener.onRow(CompassSettingsUi.Row.CLEAR_DATA)
@@ -727,6 +742,60 @@ private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSetting
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 24.dp),
             )
+        }
+    }
+}
+
+/**
+ * Privacy › Help improve Compass (docs/design/analytics.md, "Android"), as the desktop's: the
+ * analytics switch, "See what's sent" (the next ping and the last one sent), and Send Feedback….
+ */
+@Composable
+private fun ImproveSection(state: CompassSettingsUi.State, listener: CompassSettingsUi.Listener) {
+    var preview by remember { mutableStateOf(false) }
+    CardSection(stringResource(R.string.compass_analytics_title)) {
+        SwitchRow(
+            title = stringResource(R.string.compass_analytics_toggle),
+            subtitle = stringResource(R.string.compass_settings_analytics_detail),
+            checked = state.analytics,
+            enabled = true,
+            onCheckedChange = { listener.onSetAnalytics(it) },
+        )
+        SettingsRow(stringResource(R.string.compass_analytics_whats_sent), R.drawable.compass_sym_description) {
+            preview = !preview
+        }
+        if (preview) {
+            // Read again as the switch changes (off clears the counts and the last ping).
+            val next = remember(state.analytics) { listener.analyticsNext() }
+            val last = remember(state.analytics) { listener.analyticsLast() }
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.compass_settings_analytics_next),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                ReportJson(next)
+                Text(
+                    stringResource(R.string.compass_settings_analytics_last),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (last.isEmpty()) {
+                    Text(stringResource(R.string.compass_settings_analytics_none_sent), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    ReportJson(last)
+                }
+            }
+        }
+        SettingsRow(
+            stringResource(R.string.compass_feedback_send_feedback),
+            R.drawable.compass_sym_bug_report,
+            subtitle = stringResource(R.string.compass_feedback_send_feedback_detail),
+        ) {
+            listener.onSendFeedback()
         }
     }
 }

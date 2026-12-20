@@ -164,6 +164,8 @@ public class CompassBar implements CompassBarUi.Actions {
     private @Nullable Peek mPeek;
     private @Nullable LinkMenu mLinkMenu;
     private @Nullable SiteSheet mSiteSheet;
+    // Feedback and the crash prompt (docs/design/analytics.md, "Android").
+    private @Nullable FeedbackSheet mFeedback;
     // Reader mode (docs/design/android.md, "Reader mode").
     private @Nullable Reader mReader;
     private @Nullable TabModelSelectorTabModelObserver mReaderTabsObserver;
@@ -277,6 +279,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mPeek = new Peek(mActivity, coordinator, spaces);
         mLinkMenu = new LinkMenu(mActivity, coordinator, spaces, mPeek);
         mSiteSheet = new SiteSheet(mActivity, coordinator);
+        mFeedback = new FeedbackSheet(mActivity, coordinator);
         mSplit =
                 new SplitView(
                         mActivity,
@@ -392,6 +395,8 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     protected void onObservingDifferentTab(@Nullable Tab tab) {
                         update(tab);
+                        // Pages translated, counted for analytics (only while it's on).
+                        if (tab != null) ReportsBridge.watchTranslations(tab.getWebContents());
                         watchScroll(tab);
                         keepPdfClear();
                         // Another tab shown closes Peek, as on iOS.
@@ -410,6 +415,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     public void onContentChanged(Tab tab) {
                         watchScroll(tab);
+                        ReportsBridge.watchTranslations(tab.getWebContents());
                         keepPdfClear();
                     }
 
@@ -502,6 +508,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mDownloads = null;
         mWhatsNew = null;
         mOnboarding = null;
+        mFeedback = null;
         if (mClaude != null) mClaude.destroy();
         if (mClaudeSidebar != null) mClaudeSidebar.destroy();
         mClaudeSidebar = null;
@@ -949,6 +956,16 @@ public class CompassBar implements CompassBarUi.Actions {
     /** Compass's History screen (HistoryScreen), in place of Chrome's. */
     public void showHistory() {
         if (mHistory != null) mHistory.show();
+    }
+
+    /** The feedback form (Settings › Privacy, the page menu). */
+    public void showFeedback() {
+        if (mFeedback != null) mFeedback.showFeedback();
+    }
+
+    /** The crash prompt, for ReportsBridge.checkCrashes()'s answer (nothing when it has none). */
+    public void showCrashPrompt(String crashesJson) {
+        if (mFeedback != null) mFeedback.showCrashes(crashesJson);
     }
 
     public void showClaude() {

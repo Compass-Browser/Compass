@@ -93,6 +93,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         mState.setLittleWindow(LittleWindow.isOn());
         mState.setSidebarButton(SidebarButton.isShown());
         mState.setAdBlock(AdBlockBridge.isEnabled());
+        mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
         loadDefaultBrowser();
         mView.setVisibility(View.VISIBLE);
         mView.bringToFront();
@@ -444,6 +445,27 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     public void onSetAdBlock(boolean on) {
         AdBlockBridge.setEnabled(on);
         loadAdBlock();
+    }
+
+    @Override
+    public void onSetAnalytics(boolean on) {
+        ReportsBridge.setAnalyticsEnabled(on);
+        mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
+    }
+
+    @Override
+    public String analyticsNext() {
+        return ReportsBridge.nextPing();
+    }
+
+    @Override
+    public String analyticsLast() {
+        return ReportsBridge.lastPing();
+    }
+
+    @Override
+    public void onSendFeedback() {
+        mBar.showFeedback();
     }
 
     @Override

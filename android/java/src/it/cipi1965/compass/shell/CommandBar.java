@@ -107,6 +107,7 @@ public class CommandBar
         if (profile == null) return;
         mController = AutocompleteController.getForProfile(profile);
         if (mController == null) return;
+        ReportsBridge.countFeature(ReportsBridge.COMMAND_BAR_OPENS);
         mController.addOnSuggestionsReceivedListener(this);
 
         GURL url = tab != null && !mInNewTab ? tab.getUrl() : GURL.emptyGURL();

@@ -97,6 +97,9 @@ object PageMenuUi {
 
         fun onSettings()
 
+        /** Send Feedback…: the feedback form, with this page's picture to add (FeedbackSheet). */
+        fun onSendFeedback()
+
         fun onDismiss()
     }
 
@@ -182,6 +185,13 @@ private fun PageMenuSheet(state: PageMenuState, listener: PageMenuUi.Listener) {
                 onClick = { listener.onSiteSettings() },
             ) {
                 MenuIcon(R.drawable.compass_sym_tune)
+            }
+            CardRow(
+                stringResource(R.string.compass_feedback_send_feedback),
+                subtitle = stringResource(R.string.compass_feedback_send_feedback_detail),
+                onClick = { listener.onSendFeedback() },
+            ) {
+                MenuIcon(R.drawable.compass_sym_bug_report)
             }
             CardRow(
                 stringResource(R.string.compass_settings),

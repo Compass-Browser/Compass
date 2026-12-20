@@ -11,6 +11,14 @@ import("//components/on_device_translation/buildflags/features.gni")
 
 assert(is_android)
 
+declare_args() {
+  # The Compass channel a release was built for (`compass play prepare
+  # --channel`): canary, beta or stable, which its reports say. Empty in
+  # development builds. Play promotes the same build between tracks, so a
+  # version promoted later keeps saying the channel it first shipped on.
+  compass_android_channel = ""
+}
+
 group("android") {
   # Page translation (docs/design/translation.md, "Android"): the browser's
   # half, which chromium_src's binders and installer reach into, so public.
@@ -32,6 +40,7 @@ group("android") {
     ":passwords_bridge",
     ":pip_bridge",
     ":reader",
+    ":reports_bridge",
     ":rooms_bridge",
     ":spaces",
     ":split_bridge",
@@ -232,6 +241,43 @@ source_set("adblock_bridge") {
     "//compass/strings:compass_strings",
     "//components/prefs",
     "//ui/base",
+  ]
+}
+
+# Optional, anonymous analytics, feedback and crash reports
+# (docs/design/analytics.md, "Android"): the desktop's ReportsService, crash
+# prompt and feedback form logic over //compass/components/compass_reports,
+# for the shell's onboarding step, Settings and FeedbackSheet.
+source_set("reports_bridge") {
+  sources = [ "reports_bridge.cc" ]
+  defines = [ "COMPASS_ANDROID_CHANNEL=\"$compass_android_channel\"" ]
+  deps = [
+    ":spaces",
+    "//base",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/translate",
+    "//compass/android:jni_headers",
+    "//compass/browser/adblock:prefs",
+    "//compass/browser/boosts:store",
+    "//compass/browser/sidebar",
+    "//compass/browser/sync",
+    "//compass/browser/updates:hooks",
+    "//compass/components/compass_reports",
+    "//components/prefs",
+    "//components/translate/content/browser",
+    "//components/translate/core/browser",
+    "//components/version_info",
+    "//components/viz/common",
+    "//content/public/browser",
+    "//extensions/browser",
+    "//gpu/config",
+    "//services/network/public/cpp",
+    "//skia",
+    "//ui/gfx",
+    "//ui/gfx/codec",
+    "//ui/gfx/geometry",
   ]
 }
 

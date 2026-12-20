@@ -87,6 +87,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     }
 
     public void show() {
+        ReportsBridge.countFeature(ReportsBridge.AI_SIDEBAR_OPENS);
         mView.setVisibility(View.VISIBLE);
         mView.bringToFront();
         mState.setOpen(true);

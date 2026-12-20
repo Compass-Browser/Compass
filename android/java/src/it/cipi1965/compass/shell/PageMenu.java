@@ -156,6 +156,11 @@ public class PageMenu implements PageMenuUi.Listener {
     }
 
     @Override
+    public void onSendFeedback() {
+        then(mBar::showFeedback);
+    }
+
+    @Override
     public void onDismiss() {
         mState.setOpen(false);
         mView.setVisibility(View.GONE);
