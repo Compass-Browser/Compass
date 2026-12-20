@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824">
+  <defs>
+    <linearGradient id="goldfish" gradientUnits="userSpaceOnUse" x1="743" y1="455" x2="758" y2="557">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.43" stop-color="#ffab59"/>
+      <stop offset="1" stop-color="#f37555"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#225c6d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M786 501q32-33 66-33c-14 20-21 37-1 67-28 4-49-12-66-22" fill="#ffb374"/>
+      <path d="M732 484q4-27 27-28l18 25" fill="#ffbc70"/>
+      <path d="M660 510c14-30 47-49 90-46 21 2 43 15 61 36-22 26-38 37-63 41-40 6-74-7-88-31Z" fill="url(#goldfish)"/>
+      <path d="M702 473q-13 30 9 66c-12-2-22-6-30-10-10-20-8-32 1-44 7-5 13-9 20-12Z" fill="#fff1d2" stroke="none"/>
+      <path d="M752 466q24 36 7 73c6-1 13-4 18-7q16-32-7-61c-6-3-12-4-18-5Z" fill="#fff1d2" stroke="none"/>
+      <path d="M725 501q23 2 10 20-14 7-19-4" fill="#f58659" stroke="#b85d4d" stroke-width="3.5"/>
+      <path d="M680 515q-5 4-11 3" fill="none" stroke="#b85d4d" stroke-width="2.5"/>
+      <circle cx="683" cy="501" r="5.6" fill="#184e5d" stroke="none"/>
+      <circle cx="684.6" cy="499.5" r="1.9" fill="#fffdf3" stroke="none"/>
+      <path d="m823 493 11-7m-12 30 11 5" fill="none" stroke="#be6854" stroke-width="3"/>
+    </g>
+</svg>

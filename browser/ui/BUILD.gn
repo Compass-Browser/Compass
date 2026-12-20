@@ -692,7 +692,10 @@ source_set("unit_tests") {
   ]
   if (is_mac) {
     sources += [ "cocoa/app_icon_variants_mac_unittest.mm" ]
-    data = [ "//compass/assets/mac/dock-icons/pixel-cat.icns" ]
+    data = [
+      "//compass/assets/mac/dock-icons/classic/pixel-cat/pixel-cat.icns",
+      "//compass/assets/mac/dock-icons/liquid-glass/pixel-cat/pixel-cat.icns",
+    ]
   }
   deps = [
     ":ui",

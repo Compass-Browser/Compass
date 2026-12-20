@@ -12,6 +12,13 @@ namespace compass::app_icon {
 // Only icons shipped in the outer app bundle are selectable.
 NSArray<NSURL*>* Variants(NSBundle* app);
 
+bool UseLiquidGlass();
+
+// Load the same representation for settings, Finder and the running Dock.
+NSImage* LoadVariant(NSBundle* app,
+                     NSURL* original,
+                     bool prefer_glass = UseLiquidGlass());
+
 // Run on the icon file sequence. An empty id clears the custom file icon.
 // On success, |image| is the image for the Dock (nil for the original).
 bool Apply(NSBundle* app, NSString* icon_id, bool restoring, NSImage** image);
