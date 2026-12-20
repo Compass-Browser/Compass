@@ -149,6 +149,12 @@ p.done {
   font-weight: 500;
 }
 
+/* The first step's line under the name field. */
+p.note {
+  font-size: 13px;
+  margin-top: -6px;
+}
+
 input[type='text'] {
   background: var(--bg);
   border: 1px solid var(--line);

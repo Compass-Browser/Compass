@@ -8,10 +8,12 @@
 
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profiles_state.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/common/pref_names.h"
@@ -97,6 +99,9 @@ void WelcomeUI::GetState(GetStateCallback callback) {
                         return;
                       }
                       auto state = welcome::mojom::State::New();
+                      state->user_name =
+                          g_browser_process->local_state()->GetString(
+                              prefs::kUserName);
                       state->has_import_sources = has_import_sources;
                       state->default_browser = std::move(default_browser);
                       if (SpaceModel* space = ui->WindowSpace()) {
@@ -113,6 +118,19 @@ void WelcomeUI::GetState(GetStateCallback callback) {
                     ui, std::move(callback), std::move(default_browser)));
               },
               weak_factory_.GetWeakPtr(), std::move(callback))));
+}
+
+void WelcomeUI::SetUserName(const std::string& name) {
+  std::u16string trimmed;
+  base::TrimWhitespace(base::UTF8ToUTF16(name), base::TRIM_ALL, &trimmed);
+  if (trimmed.empty() || trimmed.size() > prefs::kMaxUserNameLength) {
+    return;
+  }
+  ::compass::SetUserName(*g_browser_process->local_state(),
+                         base::UTF16ToUTF8(trimmed));
+  // The profile is named after its user (upstream's path: its shortcuts
+  // too).
+  profiles::UpdateProfileName(Profile::FromWebUI(web_ui()), trimmed);
 }
 
 void WelcomeUI::OpenImport() {

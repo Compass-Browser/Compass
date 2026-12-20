@@ -225,9 +225,9 @@ no setting is more than two clicks away and no page is long.
 - **Search** lists the `SEARCH_ROWS` (their page is the one whose layout has
   them, or the one showing their element) and the pages, by their label,
   blurb, keywords and the text of the elements they show whole.
-- **You** (`you_card.ts`, `you_rows.ts`): the profile card (initial,
-  name, "N profiles · N spaces", its spaces' colors; Share, Export spaces,
-  Help), then Default Browser, Sync (with "Join with a code", which opens
+- **You** (`you_card.ts`, `you_rows.ts`): the card (initial, the user's
+  name, edited in place: docs/design/onboarding.md, "Your name"; "N
+  profiles · N spaces", its spaces' colors; Share, Export spaces, Help), then Default Browser, Sync (with "Join with a code", which opens
   Sync at its join panel: `sync_page.ts` `openJoin()`), Import, Export and
   Share Compass (Copy Link).
 - **Profiles** is one list (2026-12-19): a page per profile ("p-<dir>",

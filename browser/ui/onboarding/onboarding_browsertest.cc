@@ -11,6 +11,9 @@
 #include "base/test/run_until.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_attributes_entry.h"
+#include "chrome/browser/profiles/profile_attributes_storage.h"
+#include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "compass/browser/adblock/adblock_prefs.h"
@@ -163,6 +166,24 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
   EXPECT_EQ(true, content::EvalJs(contents,
                                   "getComputedStyle(document.body).fontFamily"
                                   ".includes('Geist')"));
+
+  // The first step asks the user's name, which the profile takes too.
+  ASSERT_EQ(true, WaitFor(contents, "!!deepQuery('#user-name')"));
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) + R"(
+    const name = deepQuery('#user-name');
+    name.value = '  Ada  ';
+    name.dispatchEvent(new Event('input'));
+  )"));
+  ASSERT_EQ(true, ContinueTo(contents, "#space-name"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return local_state().GetString(prefs::kUserName) == "Ada"; }));
+  ProfileAttributesEntry* entry =
+      g_browser_process->profile_manager()
+          ->GetProfileAttributesStorage()
+          .GetProfileAttributesWithPath(browser()->GetProfile()->GetPath());
+  ASSERT_TRUE(entry);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return entry->GetLocalProfileName() == u"Ada"; }));
 
   // The space: a name, the palette's blue (the second swatch) and the work
   // symbol.

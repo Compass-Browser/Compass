@@ -24,7 +24,8 @@ Decisions:
 
 ## Steps
 
-1. **Welcome:** Get started, or Skip setup.
+1. **Welcome:** the user's name ("Your name", below), then Get started, or
+   Skip setup.
 2. **Import** (desktop): only when Arc or another browser has something to
    import (`arc::HasImportSources()`, arc-import.md, browser-import.md).
    Opens compass://settings/importArc.
@@ -43,6 +44,17 @@ Decisions:
 8. **Done:** Start browsing.
 
 Import, sync and AI say Skip until their page was opened, then Continue.
+
+### Your name
+
+The first step asks the user's name (desktop). Moving on with one saves it
+(`welcome.mojom` `SetUserName()`): Local State's `compass.user_name`, with
+when (`compass.user_name_time`, `compass::SetUserName()`), and the window's
+profile takes it as its name (`profiles::UpdateProfileName()`). Settings ›
+You's card shows it, the profile's name until there is one, and edits it in
+place (the settings catalog's `compass.user_name`, whose writes go through
+`settings::SetPref()`, so they're timed too); that changes only the name,
+not the profile's.
 
 ## Desktop
 
@@ -64,7 +76,9 @@ Import, sync and AI say Skip until their page was opened, then Continue.
 - **Trying it:** `--compass-force-onboarding` opens it over the first
   window of any run.
 - **Tests:** `browser/ui/onboarding/onboarding_browsertest.cc` (first run,
-  first window only, later runs, done, and the steps in the dialog).
+  first window only, later runs, done, and the steps in the dialog, the
+  name included); the You card's name in
+  `SettingsWindowBrowserTest.SubpageRows`.
 
 ## Android
 

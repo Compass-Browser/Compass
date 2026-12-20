@@ -355,7 +355,7 @@ void SettingsWindowHandler::SetPref(const std::string& name,
     std::move(callback).Run(false);
     return;
   }
-  service->Set(name, std::move(*value));
+  settings::SetPref(*allowed, profile_, std::move(*value));
   std::move(callback).Run(true);
 }
 

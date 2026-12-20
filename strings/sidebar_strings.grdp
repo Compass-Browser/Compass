@@ -1151,6 +1151,12 @@
   <message name="IDS_COMPASS_WELCOME_LEAD" desc="Welcome page (first run): the text under the first heading.">
     Let's set up a few things. It takes a minute, and you can change all of it later in Settings.
   </message>
+  <message name="IDS_COMPASS_WELCOME_YOUR_NAME" desc="Welcome page (first run): placeholder and label of the field for the user's name on the first step.">
+    Your name
+  </message>
+  <message name="IDS_COMPASS_WELCOME_NAME_NOTE" desc="Welcome page (first run): the line under the name field, saying where the name goes.">
+    Your profile takes it too. You can change it in Settings › You.
+  </message>
   <message name="IDS_COMPASS_WELCOME_START" desc="Welcome page (first run): button that starts the steps.">
     Get started
   </message>

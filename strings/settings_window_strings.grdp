@@ -1757,6 +1757,9 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_JOIN" desc="Settings, You: button that opens Sync to join another device&#x27;s sync with a code.">
     Join…
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOUR_NAME" desc="Settings, You: label of the card's name field, the user's own name (not the profile's).">
+    Your name
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_YOUR_DATA" desc="Settings, You: caption over Import and Export.">
     Your data
   </message>

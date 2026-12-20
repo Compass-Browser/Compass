@@ -15,7 +15,11 @@ export function getHtml(this: CompassSettingsYouCardElement) {
   <compass-settings-icon class="you-card-art" name="compass">
   </compass-settings-icon>
   <span class="you-avatar">${this.getInitial_()}</span>
-  <h2 class="you-name">${this.getProfile_()?.name || ''}</h2>
+  <input class="you-name" id="youName" type="text" maxlength="100"
+      spellcheck="false" autocomplete="name"
+      aria-label="${i18n('settingsWindowYourName')}"
+      .value="${this.getName_()}" @change="${this.onNameChange_}"
+      @keydown="${this.onNameKeydown_}">
   <p class="you-about">${this.getAbout_()}</p>
   <div class="you-spaces">
     ${this.getOwnSpaces_().map(space => html`

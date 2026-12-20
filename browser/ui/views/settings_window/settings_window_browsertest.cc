@@ -38,6 +38,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/search_test_utils.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/translate/translation_pack_installer.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
@@ -1515,13 +1516,36 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
-  // The card names the profile and counts its spaces.
-  EXPECT_EQ(WaitFor("document.querySelector('.you-name')?.textContent"),
-            base::UTF16ToUTF8(
-                g_browser_process->profile_manager()
-                    ->GetProfileAttributesStorage()
-                    .GetProfileAttributesWithPath(profile()->GetPath())
-                    ->GetLocalProfileName()));
+  // Without the user's name, the card names the profile; it counts its
+  // spaces.
+  const std::string profile_name = base::UTF16ToUTF8(
+      g_browser_process->profile_manager()
+          ->GetProfileAttributesStorage()
+          .GetProfileAttributesWithPath(profile()->GetPath())
+          ->GetLocalProfileName());
+  EXPECT_EQ(WaitFor("document.querySelector('#youName')?.value"),
+            profile_name);
+  // The user's name (the welcome page's), and the card's field changes it,
+  // not the profile's.
+  g_browser_process->local_state()->SetString(prefs::kUserName, "Ada");
+  EXPECT_EQ(WaitFor("document.querySelector('#youName').value === 'Ada' && "
+                    "document.querySelector('.you-avatar').textContent"),
+            "A");
+  ASSERT_TRUE(content::ExecJs(page, R"(
+    const name = document.querySelector('#youName');
+    name.value = ' Grace ';
+    name.dispatchEvent(new Event('change'));
+  )"));
+  ASSERT_TRUE(base::test::RunUntil([] {
+    return g_browser_process->local_state()->GetString(prefs::kUserName) ==
+           "Grace";
+  }));
+  EXPECT_EQ(base::UTF16ToUTF8(g_browser_process->profile_manager()
+                                  ->GetProfileAttributesStorage()
+                                  .GetProfileAttributesWithPath(
+                                      profile()->GetPath())
+                                  ->GetLocalProfileName()),
+            profile_name);
   EXPECT_EQ(WaitFor("document.querySelector('.you-space') && "
                     "document.querySelector('.you-about').textContent"),
             "1 profile · 1 space");

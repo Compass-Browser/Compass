@@ -47,6 +47,10 @@ bool IsReadOnly(std::string_view name);
 // The service that holds |pref|: Local State or |profile|'s.
 PrefService* ServiceFor(const CatalogPref& pref, Profile* profile);
 
+// Sets |pref| to |value| (checked by the caller). The user's name also
+// records when (compass::SetUserName()), for sync.
+void SetPref(const CatalogPref& pref, Profile* profile, base::Value value);
+
 }  // namespace compass::settings
 
 #endif  // COMPASS_BROWSER_UI_WEBUI_SETTINGS_SETTINGS_CATALOG_H_

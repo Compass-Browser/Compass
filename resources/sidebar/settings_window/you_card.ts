@@ -10,12 +10,17 @@ import {i18nPlural} from '../i18n.js';
 import type {ProfileDetails, Space} from '../sidebar.mojom-webui.js';
 
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
+import {prefs} from './prefs.js';
 import {getHtml} from './you_card.html.js';
 import {copyLink, exportSpaces, navigate, rgb} from './you_shared.js';
 
-// Settings › You's card (docs/design/settings-window.md, "You"): the
-// window's profile, how many profiles and spaces there are, a dot per
-// space of this profile, and quick actions under it.
+// The user's name (Local State; the welcome page asks for it).
+const PREF_USER_NAME = 'compass.user_name';
+
+// Settings › You's card (docs/design/settings-window.md, "You"): the user's
+// name (the window's profile's until they give one), how many profiles and
+// spaces there are, a dot per space of this profile, and quick actions
+// under it.
 export class CompassSettingsYouCardElement extends CrLitElement {
   static get is() {
     return 'compass-settings-you-card';
@@ -30,14 +35,21 @@ export class CompassSettingsYouCardElement extends CrLitElement {
       profiles_: {type: Array},
       spaces_: {type: Array},
       copied_: {type: Boolean},
+      userName_: {type: String},
     };
   }
 
   protected accessor profiles_: ProfileDetails[] = [];
   protected accessor spaces_: Space[] = [];
   protected accessor copied_: boolean = false;
+  protected accessor userName_: string = '';
 
   private listeners_: number[] = [];
+  private readonly onPref_ = (name: string) => {
+    if (name === PREF_USER_NAME) {
+      this.userName_ = String(prefs.get(PREF_USER_NAME)?.value ?? '');
+    }
+  };
 
   override createRenderRoot() {
     return this;
@@ -46,6 +58,8 @@ export class CompassSettingsYouCardElement extends CrLitElement {
   override connectedCallback() {
     super.connectedCallback();
     const proxy = SettingsWindowBrowserProxy.getInstance();
+    prefs.addListener(this.onPref_);
+    prefs.load([PREF_USER_NAME]);
     proxy.handler.getProfiles().then(
         ({profiles}: {profiles: ProfileDetails[]}) => this.profiles_ =
             profiles);
@@ -61,6 +75,7 @@ export class CompassSettingsYouCardElement extends CrLitElement {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    prefs.removeListener(this.onPref_);
     const router = SettingsWindowBrowserProxy.getInstance().callbackRouter;
     for (const id of this.listeners_) {
       router.removeListener(id);
@@ -80,8 +95,28 @@ export class CompassSettingsYouCardElement extends CrLitElement {
     return `--space: ${rgb(space.color)}`;
   }
 
+  // The user's name, else the profile's.
+  protected getName_(): string {
+    return this.userName_ || this.getProfile_()?.name || '';
+  }
+
+  // Saved as it's left; emptied, the card shows the profile's name again.
+  protected onNameChange_(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const name = input.value.trim();
+    prefs.set(PREF_USER_NAME, name);
+    this.userName_ = name;
+    input.value = this.getName_();
+  }
+
+  protected onNameKeydown_(e: KeyboardEvent) {
+    if (e.key === 'Enter') {
+      (e.target as HTMLInputElement).blur();
+    }
+  }
+
   protected getInitial_(): string {
-    const name = this.getProfile_()?.name || '';
+    const name = this.getName_();
     return Array.from(name.trim())[0]?.toLocaleUpperCase() || '';
   }
 

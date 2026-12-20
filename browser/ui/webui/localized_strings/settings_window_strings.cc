@@ -855,6 +855,7 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
       {"settingsWindowYouSyncDetail", IDS_COMPASS_SETTINGS_WINDOW_YOU_SYNC_DETAIL},
       {"settingsWindowYouJoinDetail", IDS_COMPASS_SETTINGS_WINDOW_YOU_JOIN_DETAIL},
       {"settingsWindowYouJoin", IDS_COMPASS_SETTINGS_WINDOW_YOU_JOIN},
+      {"settingsWindowYourName", IDS_COMPASS_SETTINGS_WINDOW_YOUR_NAME},
       {"settingsWindowYourData", IDS_COMPASS_SETTINGS_WINDOW_YOUR_DATA},
       {"settingsWindowYouImport", IDS_COMPASS_SETTINGS_WINDOW_YOU_IMPORT},
       {"settingsWindowShareCompass", IDS_COMPASS_SETTINGS_WINDOW_SHARE_COMPASS},

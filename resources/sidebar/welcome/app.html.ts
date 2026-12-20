@@ -23,7 +23,16 @@ export function getHtml(this: CompassWelcomeAppElement) {
       html`<div class="eyebrow">${this.progress_}</div>` : nothing}
   ${this.step_ === 'welcome' ? html`
     <h1>${i18n('welcomeTitle')}</h1>
-    <p>${i18n('welcomeLead')}</p>` : nothing}
+    <p>${i18n('welcomeLead')}</p>
+    <input id="user-name" type="text" maxlength="100" autocomplete="name"
+        placeholder="${i18n('welcomeYourName')}"
+        aria-label="${i18n('welcomeYourName')}"
+        aria-describedby="name-note"
+        .value="${this.userName_}"
+        @input="${this.onUserNameInput_}"
+        @keydown="${this.onUserNameKeydown_}">
+    <p class="note" id="name-note">${i18n('welcomeNameNote')}</p>` :
+    nothing}
   ${this.step_ === 'import' ? html`
     <h1>${i18n('welcomeImportTitle')}</h1>
     <p>${i18n('welcomeImportText')}</p>

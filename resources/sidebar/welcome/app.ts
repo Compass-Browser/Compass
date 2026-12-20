@@ -47,6 +47,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
     return {
       state_: {type: Object},
       step_: {type: String, reflect: true},
+      userName_: {type: String},
       spaceName_: {type: String},
       spaceColor_: {type: Object},
       spaceIcon_: {type: Object},
@@ -61,6 +62,8 @@ export class CompassWelcomeAppElement extends CrLitElement {
   // Null until the browser answers.
   protected accessor state_: State|null = null;
   protected accessor step_: Step = 'welcome';
+  // The first step's name field (compass.user_name).
+  protected accessor userName_: string = '';
   protected accessor spaceName_: string = '';
   protected accessor spaceColor_: SpaceColor|null = null;
   protected accessor spaceIcon_: SpaceIcon|null = null;
@@ -85,6 +88,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
   private async load_() {
     const {state} = await this.proxy_.handler.getState();
     this.state_ = state;
+    this.userName_ = state.userName;
     this.spaceName_ = state.spaceName;
     this.spaceColor_ = state.spaceColor;
     this.spaceIcon_ = state.spaceIcon;
@@ -186,6 +190,15 @@ export class CompassWelcomeAppElement extends CrLitElement {
 
   // What a step keeps when the user moves on from it.
   private leaveStep_() {
+    if (this.step_ === 'welcome' && this.state_) {
+      // The user's name, which the profile takes too.
+      const userName = this.userName_.trim();
+      if (userName && userName !== this.state_.userName) {
+        this.proxy_.handler.setUserName(userName);
+        this.state_ = {...this.state_, userName};
+      }
+      return;
+    }
     if (this.step_ !== 'space' || !this.state_) {
       return;
     }
@@ -193,6 +206,18 @@ export class CompassWelcomeAppElement extends CrLitElement {
     if (name && name !== this.state_.spaceName) {
       this.proxy_.handler.renameSpace(this.state_.spaceId, name);
       this.state_ = {...this.state_, spaceName: name};
+    }
+  }
+
+  // Name -------------------------------------------------------------------
+
+  protected onUserNameInput_(e: Event) {
+    this.userName_ = (e.target as HTMLInputElement).value;
+  }
+
+  protected onUserNameKeydown_(e: KeyboardEvent) {
+    if (e.key === 'Enter' && this.state_) {
+      this.onNextClick_();
     }
   }
 

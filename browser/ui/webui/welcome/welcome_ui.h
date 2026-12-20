@@ -50,6 +50,7 @@ class WelcomeUI : public ui::MojoWebUIController,
 
   // welcome::mojom::PageHandler:
   void GetState(GetStateCallback callback) override;
+  void SetUserName(const std::string& name) override;
   void OpenImport() override;
   void SetAsDefaultBrowser(SetAsDefaultBrowserCallback callback) override;
   void RenameSpace(const std::string& id, const std::string& name) override;

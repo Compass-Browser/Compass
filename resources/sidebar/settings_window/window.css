@@ -937,12 +937,30 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   width: 48px;
 }
 
+/* The user's name, edited in place: a field that looks like the title. */
 .you-name {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
   font-size: 24px;
   font-weight: 750;
   line-height: 30px;
   margin: 10px 0 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  padding: 0 4px;
+  margin-inline-start: -4px;
+  text-overflow: ellipsis;
+}
+
+.you-name:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.you-name:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  outline: 2px solid rgba(255, 255, 255, 0.7);
 }
 
 .you-about {

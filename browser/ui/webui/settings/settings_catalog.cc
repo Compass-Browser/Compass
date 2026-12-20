@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/settings/settings_catalog.h"
 
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/pref_names.h"
@@ -107,6 +108,8 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},
+    {compass::prefs::kUserName, Type::STRING, true,
+     "The user's name, which Settings > You shows (empty: the profile's)."},
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
@@ -259,6 +262,10 @@ const CatalogPref* FindPref(std::string_view name) {
 }
 
 bool IsValidValue(std::string_view name, const base::Value& value) {
+  if (name == compass::prefs::kUserName) {
+    return base::UTF8ToUTF16(value.GetString()).size() <=
+           compass::prefs::kMaxUserNameLength;
+  }
   if (name == updates::kUpdateChannelPref) {
     const std::string& channel = value.GetString();
     return channel == updates::kChannelStable ||
@@ -326,6 +333,16 @@ bool IsReadOnly(std::string_view name) {
 PrefService* ServiceFor(const CatalogPref& pref, Profile* profile) {
   return pref.local_state ? g_browser_process->local_state()
                           : profile->GetPrefs();
+}
+
+void SetPref(const CatalogPref& pref, Profile* profile, base::Value value) {
+  PrefService* service = ServiceFor(pref, profile);
+  if (std::string_view(pref.name) == compass::prefs::kUserName &&
+      value.is_string()) {
+    compass::SetUserName(*service, value.GetString());
+    return;
+  }
+  service->Set(pref.name, std::move(value));
 }
 
 }  // namespace compass::settings

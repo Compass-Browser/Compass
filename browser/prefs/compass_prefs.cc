@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 
+#include "base/time/time.h"
 #include "base/values.h"
 #include "build/build_config.h"
 #include "chrome/common/pref_names.h"
@@ -83,6 +84,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
 }
 
 void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterStringPref(prefs::kUserName, std::string());
+  registry->RegisterTimePref(prefs::kUserNameTime, base::Time());
 #if BUILDFLAG(IS_MAC)
   registry->RegisterStringPref(prefs::kAppIcon, std::string());
   registry->RegisterBooleanPref(prefs::kAppIconPreferGlass, false);
@@ -154,6 +157,11 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
     }
   }
 #endif  // !BUILDFLAG(IS_ANDROID)
+}
+
+void SetUserName(PrefService& local_state, const std::string& name) {
+  local_state.SetString(prefs::kUserName, name);
+  local_state.SetTime(prefs::kUserNameTime, base::Time::Now());
 }
 
 }  // namespace compass
