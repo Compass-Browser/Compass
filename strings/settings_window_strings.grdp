@@ -781,6 +781,30 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_BLOCK" desc="A choice for a permission or cookies: blocked.">
     Block
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS" desc="Settings › Privacy: page and switch that send anonymous daily usage counts. Off unless the user turned it on.">
+    Help improve Compass
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS_DETAIL" desc="Settings › Privacy › Help improve Compass: under the switch.">
+    Once a day, a few anonymous counts: which features get used and how often Compass crashes. Never your browsing or anything that identifies you.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS_NEXT" desc="Settings › Privacy › Help improve Compass › See what's sent: above the report that would be sent next.">
+    The next report, as it would be sent today:
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS_LAST" desc="Settings › Privacy › Help improve Compass › See what's sent: above the last report sent.">
+    The last one sent:
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS_NONE_SENT" desc="Settings › Privacy › Help improve Compass › See what's sent: when no report was sent yet.">
+    None sent yet.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SEND_FEEDBACK" desc="Settings › Privacy › Help improve Compass: button that opens the feedback form.">
+    Send feedback…
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SEND_FEEDBACK_DETAIL" desc="Settings › Privacy › Help improve Compass: under the feedback button.">
+    Report a problem or suggest an idea, anonymously.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_IMPROVE_BLURB" desc="Settings › Privacy › Help improve Compass: the page's one-line description.">
+    Anonymous usage counts, feedback and crash reports. Nothing is sent unless you choose to.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_BLOCK_ADS" desc="Setting that turns the ad blocker on.">
     Block ads and trackers
   </message>

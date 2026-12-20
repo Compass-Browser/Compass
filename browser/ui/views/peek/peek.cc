@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/views/peek/peek.h"
 
 #include <algorithm>
@@ -584,6 +585,7 @@ void Peek::Show() {
   if (!browser_view || !browser_view->GetWidget()) {
     return;
   }
+  CountFeatureUse(reports::kFeaturePeekOpens);
 
   auto action = [&](void (Peek::*method)()) {
     return base::BindRepeating(&Peek::PostAction, weak_factory_.GetWeakPtr(),
@@ -700,6 +702,7 @@ void Peek::OpenInSplit() {
     return;
   }
   space.Split(shown, node);
+  CountFeatureUse(reports::kFeatureSplitViewOpens);
   // Brings the other pane: the bridge splits the window.
   if (tabs::TabInterface* opened = bridge.OpenNode(node)) {
     TabStripModel* strip = browser_->GetTabStripModel();

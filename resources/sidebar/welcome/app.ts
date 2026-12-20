@@ -23,8 +23,8 @@ import {WelcomeBrowserProxy} from './browser_proxy.js';
 // The onboarding's steps, in order. A step the browser has nothing for
 // (nothing to import, a default browser that can't be changed, no space)
 // is left out.
-export type Step =
-    'welcome'|'import'|'defaultBrowser'|'space'|'sync'|'adBlock'|'ai'|'done';
+export type Step = 'welcome'|'import'|'defaultBrowser'|'space'|'sync'|
+    'adBlock'|'analytics'|'ai'|'done';
 
 // compass://welcome (docs/design/onboarding.md): the first-run onboarding,
 // a card of steps. Each step changes a setting here, or opens the settings
@@ -53,9 +53,12 @@ export class CompassWelcomeAppElement extends CrLitElement {
       spaceIcon_: {type: Object},
       defaultBrowser_: {type: Object},
       adBlock_: {type: Boolean},
+      analytics_: {type: Boolean},
+      analyticsPreview_: {type: String},
       settingDefault_: {type: Boolean},
       opened_: {type: Array},
       glyphOpen_: {type: Boolean},
+      skipping_: {type: Boolean},
     };
   }
 
@@ -69,12 +72,21 @@ export class CompassWelcomeAppElement extends CrLitElement {
   protected accessor spaceIcon_: SpaceIcon|null = null;
   protected accessor defaultBrowser_: DefaultBrowserState|null = null;
   protected accessor adBlock_: boolean = true;
+  // compass.analytics.enabled: off until the user turns it on here.
+  protected accessor analytics_: boolean = false;
+  // "See what's sent": the ping as it would be sent, once opened.
+  protected accessor analyticsPreview_: string = '';
   // The system is being asked to make Compass the default.
   protected accessor settingDefault_: boolean = false;
   // The steps whose page the user opened (import, sync, AI).
   protected accessor opened_: Step[] = [];
   // The glyph picker is open below the row.
   protected accessor glyphOpen_: boolean = false;
+  // The analytics step showed, so Skip setup can end the onboarding.
+  private analyticsSeen_ = false;
+  // Skip setup came before the analytics step: it shows that step, which
+  // Done ends, as when it's asked alone.
+  protected accessor skipping_: boolean = false;
 
   protected readonly colors_: PaletteColor[] = SPACE_COLORS;
   protected readonly symbols_: SpaceGlyph[] = QUICK_SPACE_GLYPHS;
@@ -94,6 +106,11 @@ export class CompassWelcomeAppElement extends CrLitElement {
     this.spaceIcon_ = state.spaceIcon;
     this.defaultBrowser_ = state.defaultBrowser;
     this.adBlock_ = state.adBlockEnabled;
+    this.analytics_ = state.analyticsEnabled;
+    // Asked on its own (an install from before the step): only that step.
+    if (state.analyticsOnly) {
+      this.step_ = 'analytics';
+    }
   }
 
   // The steps --------------------------------------------------------------
@@ -102,6 +119,9 @@ export class CompassWelcomeAppElement extends CrLitElement {
     const state = this.state_;
     if (!state) {
       return ['welcome'];
+    }
+    if (state.analyticsOnly) {
+      return ['analytics'];
     }
     const steps: Step[] = ['welcome'];
     if (state.hasImportSources) {
@@ -116,7 +136,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
     if (state.spaceId) {
       steps.push('space');
     }
-    steps.push('sync', 'adBlock', 'ai', 'done');
+    steps.push('sync', 'adBlock', 'analytics', 'ai', 'done');
     return steps;
   }
 
@@ -137,7 +157,19 @@ export class CompassWelcomeAppElement extends CrLitElement {
   }
 
   protected get canGoBack_(): boolean {
-    return this.steps_.indexOf(this.step_) > 0 && this.step_ !== 'done';
+    return this.steps_.indexOf(this.step_) > 0 && this.step_ !== 'done' &&
+        !this.skipping_;
+  }
+
+  // Asked about analytics only: one step, which Done ends.
+  protected get analyticsOnly_(): boolean {
+    return !!this.state_?.analyticsOnly;
+  }
+
+  // The analytics step ends the onboarding: asked alone, or reached by
+  // Skip setup.
+  protected get analyticsLast_(): boolean {
+    return this.analyticsOnly_ || this.skipping_;
   }
 
   // Whether the step did its thing, so moving on is Continue, not Skip.
@@ -154,6 +186,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
         return i18n('welcomeStart');
       case 'space':
       case 'adBlock':
+      case 'analytics':
         return i18n('welcomeNext');
       default:
         return this.stepDone_ ? i18n('welcomeNext') : i18n('welcomeSkip');
@@ -172,6 +205,7 @@ export class CompassWelcomeAppElement extends CrLitElement {
     const next = steps[steps.indexOf(this.step_) + 1];
     if (next) {
       this.step_ = next;
+      this.analyticsSeen_ ||= next === 'analytics';
     }
   }
 
@@ -186,6 +220,18 @@ export class CompassWelcomeAppElement extends CrLitElement {
   protected onFinishClick_() {
     this.leaveStep_();
     this.proxy_.handler.finish();
+  }
+
+  // Skip setup: the analytics question still comes first, unless it
+  // showed already (its switch stays off unless the user turns it on).
+  protected onSkipSetupClick_() {
+    if (this.analyticsSeen_ || !this.steps_.includes('analytics')) {
+      this.onFinishClick_();
+      return;
+    }
+    this.leaveStep_();
+    this.skipping_ = true;
+    this.step_ = 'analytics';
   }
 
   // What a step keeps when the user moves on from it.
@@ -343,6 +389,20 @@ export class CompassWelcomeAppElement extends CrLitElement {
   protected onAdBlockChange_(e: Event) {
     this.adBlock_ = (e.target as HTMLInputElement).checked;
     this.proxy_.handler.setAdBlockEnabled(this.adBlock_);
+  }
+
+  // The switch starts off; only the user turns it on.
+  protected onAnalyticsChange_(e: Event) {
+    this.analytics_ = (e.target as HTMLInputElement).checked;
+    this.proxy_.handler.setAnalyticsEnabled(this.analytics_);
+  }
+
+  // "See what's sent" opens the ping as it would be sent now.
+  protected async onAnalyticsDetailsToggle_(e: Event) {
+    if ((e.target as HTMLDetailsElement).open && !this.analyticsPreview_) {
+      const {json} = await this.proxy_.handler.getAnalyticsPreview();
+      this.analyticsPreview_ = json;
+    }
   }
 
   protected onAiClick_() {

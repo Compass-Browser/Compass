@@ -1443,6 +1443,12 @@ interface SettingsWindowHandler {
   GetTranslationPacks() =>
       (bool downloads_allowed, array<TranslationPack> packs);
   SetTranslationDownloadsAllowed(bool allowed);
+  // Privacy › Help improve Compass (docs/design/analytics.md): the daily
+  // ping as it would be sent now, and the last one sent ("" if none), both
+  // as indented JSON.
+  GetAnalyticsPreview() => (string next, string last);
+  // Opens the feedback form over the last active browser window.
+  OpenFeedback();
   RemoveTranslationPack(string code);
   RemoveAllTranslationPacks();
   // The download folder as shown ("~/Downloads").

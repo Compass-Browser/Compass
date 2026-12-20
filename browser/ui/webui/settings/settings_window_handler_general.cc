@@ -35,6 +35,12 @@
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "chrome/browser/ui/webui/settings/settings_utils.h"
 #include "chrome/common/pref_names.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+#include "compass/browser/ui/reports/feedback_dialog.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
+#include "compass/components/compass_reports/report_format.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/translate/translation_manifest.h"
 #include "compass/browser/translate/translation_pack_installer.h"
@@ -466,6 +472,18 @@ void SettingsWindowHandler::GetTranslationPacks(
 void SettingsWindowHandler::SetTranslationDownloadsAllowed(bool allowed) {
   g_browser_process->local_state()->SetBoolean(
       compass::translate::kModelDownloadsAllowed, allowed);
+}
+
+void SettingsWindowHandler::GetAnalyticsPreview(
+    GetAnalyticsPreviewCallback callback) {
+  std::move(callback).Run(
+      reports::ToPrettyJson(ReportsService::Get().NextPing()),
+      g_browser_process->local_state()->GetString(
+          reports::prefs::kAnalyticsLastPing));
+}
+
+void SettingsWindowHandler::OpenFeedback() {
+  ShowFeedbackDialogInNewestWindow();
 }
 
 void SettingsWindowHandler::RemoveTranslationPack(const std::string& code) {

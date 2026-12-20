@@ -1226,6 +1226,108 @@
   <message name="IDS_COMPASS_WELCOME_AD_BLOCK_TOGGLE" desc="Welcome page (first run): label of the checkbox that turns the ad blocker on or off.">
     Block ads and trackers
   </message>
+  <message name="IDS_COMPASS_FEEDBACK_TITLE" desc="Feedback form: heading and the dialog's title.">
+    Send feedback
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_KIND" desc="Feedback form: accessible name of the choice between a bug report and an idea.">
+    Kind of feedback
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_BUG" desc="Feedback form: choice for reporting a problem.">
+    Something's wrong
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_IDEA" desc="Feedback form: choice for suggesting an idea.">
+    An idea
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_BUG_PLACEHOLDER" desc="Feedback form: placeholder of the text box when reporting a problem.">
+    What happened, and what did you expect?
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_IDEA_PLACEHOLDER" desc="Feedback form: placeholder of the text box when suggesting an idea.">
+    What would make Compass better for you?
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CONTACT" desc="Feedback form: placeholder of the optional email field.">
+    Email, only if you'd like an answer
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SCREENSHOT" desc="Feedback form: checkbox that adds a picture of the current page to the report. Off by default.">
+    Add a picture of this page
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SYSTEM" desc="Feedback form: checkbox that adds system information to the report. Off by default.">
+    Add system info (processor, memory, graphics, displays)
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_PRIVACY_NOTE" desc="Feedback form: line under the form about what happens to the report.">
+    Sent without your address or anything that identifies you. We read every report, and some become public issues on GitHub, never with your email.
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SEND" desc="Feedback form and crash prompt: button that sends.">
+    Send
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SENDING" desc="Feedback form and crash prompt: the send button while sending.">
+    Sending…
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CANCEL" desc="Feedback form: button that closes it without sending.">
+    Cancel
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_DONT_SEND" desc="Crash prompt: button that closes it without sending anything.">
+    Don't send
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CLOSE" desc="Feedback form and crash prompt: button that closes them after sending.">
+    Close
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SENT_TITLE" desc="Feedback form and crash prompt: heading once sent.">
+    Thank you
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_SENT_TEXT" desc="Feedback form and crash prompt: text once sent.">
+    It's on its way. We read every report.
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_FAILED_TITLE" desc="Feedback form and crash prompt: heading when sending failed.">
+    Couldn't send it
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_FAILED_TEXT" desc="Feedback form and crash prompt: text when sending failed.">
+    Check your connection and try again later.
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_TITLE" desc="Crash prompt, shown at launch after Compass or a page crashed: heading.">
+    Compass quit unexpectedly
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_TEXT" desc="Crash prompt: text above the list of crashes, each with a checkbox, all off.">
+    Send a crash report? It helps us find and fix the problem. Tick the ones to send.
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_BROWSER" desc="Crash prompt: a crash of the browser itself, in the list.">
+    Compass
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_PAGE" desc="Crash prompt: a crash of a web page's process, in the list.">
+    A page
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_GPU" desc="Crash prompt: a crash of the graphics process, in the list.">
+    Graphics
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_OTHER" desc="Crash prompt: a crash of another helper process, in the list.">
+    A helper process
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_NOTE" desc="Crash prompt: placeholder of the optional text box.">
+    What were you doing? (optional)
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_CRASH_MEMORY_NOTE" desc="Crash prompt: warning under the list.">
+    A crash report can include parts of what Compass had in memory, such as bits of the pages you had open. It's kept private and deleted after 90 days.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_TITLE" desc="Welcome page: heading of the step that asks whether to send anonymous usage counts. Also shown alone, once, to people who installed Compass before the step existed.">
+    Help improve Compass
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_TEXT" desc="Welcome page: text of the step about anonymous usage counts.">
+    Send a few anonymous counts once a day: which features get used, and how often Compass crashes. Never the sites you visit, what you search or type, or anything that identifies you or this device.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_TOGGLE" desc="Welcome page: label of the checkbox that turns the anonymous daily usage counts on. Off until the user ticks it.">
+    Send anonymous usage counts
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_WHATS_SENT" desc="Welcome page and Settings: link that unfolds the exact report Compass would send.">
+    See what's sent
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_WHATS_SENT_NOTE" desc="Welcome page: line above the report shown under 'See what's sent'.">
+    This is the whole report, as it would be sent today:
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_NOTE" desc="Welcome page: line under the analytics step's checkbox.">
+    You can change this anytime in Settings › Privacy.
+  </message>
+  <message name="IDS_COMPASS_WELCOME_ANALYTICS_DONE" desc="Welcome page, when it asks only about analytics: the button that closes it.">
+    Done
+  </message>
   <message name="IDS_COMPASS_WELCOME_AI_TITLE" desc="Welcome page (first run): heading of the step about chatting with an AI. Don't name a provider.">
     Ask AI about any page
   </message>

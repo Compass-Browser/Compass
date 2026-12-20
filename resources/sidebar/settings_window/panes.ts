@@ -552,6 +552,19 @@ export const SECTIONS: SettingsSection[] = [
         }],
       },
       {
+        id: 'improve',
+        label: i18n('privacyPaneAnalytics'),
+        icon: 'chart',
+        blurb: i18n('settingsWindowPageImproveBlurb'),
+        parts: [{
+          tag: PRIVACY,
+          layout: [
+            {rows: ['analyticsEnabled', 'analyticsWhatsSent']},
+            {rows: ['sendFeedback']},
+          ],
+        }],
+      },
+      {
         id: 'security',
         label: i18n('privacyPaneSecurity'),
         icon: 'lock',

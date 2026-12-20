@@ -82,6 +82,10 @@ class WhatsNew {
   // sidebar" switch is on, and this version isn't seen yet.
   std::optional<std::string> CardLead() const;
 
+  // This run is the first of a newer version than the last one seen (the
+  // card may show): other startup questions wait for a later run.
+  bool UpdatedThisRun() const { return !since_.empty(); }
+
   // Opening the page or closing the card: this version is seen.
   void MarkSeen();
 

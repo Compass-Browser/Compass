@@ -20,6 +20,7 @@ source_set("prefs") {
     "//compass/browser/claude:prefs",
     "//compass/browser/window_sync:hibernation_hooks",
     "//compass/common:url",
+    "//compass/components/compass_reports:prefs",
     "//components/embedder_support",
     "//components/password_manager/core/common",
     "//components/prefs",

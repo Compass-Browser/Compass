@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 
 #include <algorithm>
@@ -1384,6 +1385,7 @@ void SidebarPageHandler::SplitNode(const std::string& id,
   const size_t pane_index =
       on_pane ? target->parent()->GetIndexOf(target) + (first ? 0 : 1) : 0;
   SidebarNode* split = space.Split(target, node);
+  CountFeatureUse(reports::kFeatureSplitViewOpens);
   if (on_pane) {
     // Split() put it last; counted without it, as Move() wants.
     space.Move(node, split, pane_index);
@@ -2193,6 +2195,7 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
       if (shown && shown != node && space.Contains(shown) &&
           space.Contains(node) && space.CanSplit(shown, node)) {
         space.Split(shown, node);
+        CountFeatureUse(reports::kFeatureSplitViewOpens);
         // Brings the other pane, and the bridge splits the window.
         ActivateNode(id);
       }

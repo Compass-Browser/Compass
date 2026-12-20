@@ -9,7 +9,7 @@ import {BlockingLevel} from '../sidebar.mojom-webui.js';
 
 import type {RowTemplates} from '/compass_ui/layout.js';
 import type {CompassSettingsPrivacyPaneElement} from './privacy_pane.js';
-import {PREF_ADBLOCK, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_KEEP_HISTORY, PREF_SECURE_DNS} from './privacy_pane.js';
+import {PREF_ADBLOCK, PREF_ANALYTICS, PREF_CLEAN_LINKS, PREF_COOKIE_CONTROLS, PREF_DO_NOT_TRACK, PREF_HTTPS_ONLY, PREF_KEEP_HISTORY, PREF_SECURE_DNS} from './privacy_pane.js';
 
 // The main view's rows, by id, and the embeddable views as rows of their
 // own ('@clear'); the page the pane is on says which show (layout.ts).
@@ -102,6 +102,46 @@ export function getRows(this: CompassSettingsPrivacyPaneElement): RowTemplates {
       ?disabled="${this.isEnforced_(PREF_CLEAN_LINKS)}"
       @change="${this.onSwitchChange_}">
 </label>`,
+    'analyticsEnabled': () => html`
+<label class="row control-row" data-row="analyticsEnabled">
+  <span class="tile" data-color="blue">
+    <compass-settings-icon name="chart"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneAnalytics')}</span>
+    <span class="row-detail">${i18n('privacyPaneAnalyticsDetail')}</span>
+  </span>
+  <input type="checkbox" class="switch" data-pref="${PREF_ANALYTICS}"
+      .checked="${this.getBool_(PREF_ANALYTICS)}"
+      ?disabled="${this.isEnforced_(PREF_ANALYTICS)}"
+      @change="${this.onSwitchChange_}">
+</label>`,
+    'analyticsWhatsSent': () => html`
+<details class="row whats-sent" data-row="analyticsWhatsSent"
+    @toggle="${this.onAnalyticsDetailsToggle_}">
+  <summary class="row-label">${i18n('welcomeAnalyticsWhatsSent')}</summary>
+  <p class="row-detail">${i18n('privacyPaneAnalyticsNext')}</p>
+  <pre class="analytics-json" id="analyticsNext">${this.analyticsNext_}</pre>
+  <p class="row-detail">${this.analyticsLast_ ?
+      i18n('privacyPaneAnalyticsLast') :
+      i18n('privacyPaneAnalyticsNoneSent')}</p>
+  ${this.analyticsLast_ ? html`
+    <pre class="analytics-json" id="analyticsLast">${this.analyticsLast_}</pre>` :
+    ''}
+</details>`,
+    'sendFeedback': () => html`
+<button class="row" data-row="sendFeedback"
+    @click="${this.onSendFeedbackClick_}">
+  <span class="tile" data-color="green">
+    <compass-settings-icon name="chat"></compass-settings-icon>
+  </span>
+  <span class="row-text">
+    <span class="row-label">${i18n('privacyPaneSendFeedback')}</span>
+    <span class="row-detail">${i18n('privacyPaneSendFeedbackDetail')}</span>
+  </span>
+  <compass-settings-icon class="row-trail" name="chevron">
+  </compass-settings-icon>
+</button>`,
     'adblockEnabled': () => html`
 <label class="row control-row" data-row="adblockEnabled">
   <span class="tile" data-color="red">

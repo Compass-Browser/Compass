@@ -120,6 +120,8 @@ class SettingsWindowHandler
   void SetTranslateOffered(const std::string& code, bool offered) override;
   void GetTranslationPacks(GetTranslationPacksCallback callback) override;
   void SetTranslationDownloadsAllowed(bool allowed) override;
+  void GetAnalyticsPreview(GetAnalyticsPreviewCallback callback) override;
+  void OpenFeedback() override;
   void RemoveTranslationPack(const std::string& code) override;
   void RemoveAllTranslationPacks() override;
   void GetDownloadLocation(GetDownloadLocationCallback callback) override;

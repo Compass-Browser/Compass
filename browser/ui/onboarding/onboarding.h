@@ -25,7 +25,10 @@ inline constexpr char kForceOnboardingSwitch[] = "compass-force-onboarding";
 // was finished or skipped (prefs::kOnboardingDone), opens compass://welcome
 // in a dialog over the process's first normal window. Only that window
 // decides. Closing the dialog, however it's closed, marks the onboarding
-// done. Called by the sidebar of each window once it's built.
+// done. Otherwise it may ask, once, about analytics (an install from
+// before that step, docs/design/analytics.md), or about crashes since the
+// last run (crash_prompt.h). Starts analytics' schedule either way. Called
+// by the sidebar of each window once it's built.
 void MaybeOpenOnboarding(BrowserWindowInterface* browser);
 
 // Tests: the open dialog's page, or null.
@@ -34,6 +37,11 @@ content::WebContents* GetOnboardingDialogContentsForTesting();
 // Tests: the next normal window is considered again, as a first run or not
 // (nullopt: as first_run::IsChromeFirstRun() says).
 void SetFirstRunForOnboardingForTesting(std::optional<bool> first_run);
+
+// Tests: whether the first window may ask about analytics (an install from
+// before its step) and about crashes; nullopt: not with --no-first-run,
+// which browser tests have.
+void SetStartupQuestionsForTesting(std::optional<bool> allowed);
 
 }  // namespace compass::onboarding
 

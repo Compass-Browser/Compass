@@ -16,6 +16,7 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
 #include "components/content_settings/core/common/pref_names.h"
@@ -192,6 +193,10 @@ constexpr CatalogPref kCatalog[] = {
      "The browser's listed shortcuts (sidebar, copy link, find, ...) run "
      "before sites that use the same keys (off: sites have them first).",
      false, /*ai_only=*/true},
+    // Privacy › Help improve Compass: the daily anonymous ping
+    // (docs/design/analytics.md). Only the user turns it on.
+    {compass::reports::prefs::kAnalyticsEnabled, Type::BOOLEAN, true,
+     "Send anonymous daily usage counts (off by default).", true},
     // The ad blocker's switch (Privacy), for every profile.
     {compass::adblock::prefs::kEnabled, Type::BOOLEAN, true,
      "Block ads and trackers (every profile)."},

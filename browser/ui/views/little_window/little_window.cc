@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/views/little_window/little_window.h"
 
 #include <algorithm>
@@ -708,6 +709,7 @@ namespace {
 // An empty little window at |bounds|, not shown yet.
 BrowserWindowInterface* CreateEmptyLittleWindow(Profile* profile,
                                                 const gfx::Rect& bounds) {
+  CountFeatureUse(reports::kFeatureLittleWindowOpens);
   BrowserWindowCreateParams params(BrowserWindowInterface::TYPE_POPUP, profile,
                                    /*from_user_gesture=*/true);
   params.initial_bounds = bounds;

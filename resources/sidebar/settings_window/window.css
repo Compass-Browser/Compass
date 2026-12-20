@@ -1135,3 +1135,24 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   box-shadow: 0 0 0 2px var(--accent-ring);
   outline: none;
 }
+
+/* Privacy › Help improve Compass › See what's sent: the reports, as sent. */
+.whats-sent {
+  display: block;
+}
+
+.whats-sent summary {
+  cursor: pointer;
+}
+
+.analytics-json {
+  background: var(--bg, transparent);
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.3));
+  border-radius: 8px;
+  font-size: 11px;
+  margin: 6px 0 10px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px 10px;
+  user-select: text;
+}

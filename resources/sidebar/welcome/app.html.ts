@@ -117,6 +117,20 @@ export function getHtml(this: CompassWelcomeAppElement) {
           @change="${this.onAdBlockChange_}">
       <span>${i18n('welcomeAdBlockToggle')}</span>
     </label>` : nothing}
+  ${this.step_ === 'analytics' ? html`
+    <h1>${i18n('welcomeAnalyticsTitle')}</h1>
+    <p>${i18n('welcomeAnalyticsText')}</p>
+    <label class="toggle">
+      <input id="analytics" type="checkbox" .checked="${this.analytics_}"
+          @change="${this.onAnalyticsChange_}">
+      <span>${i18n('welcomeAnalyticsToggle')}</span>
+    </label>
+    <details class="whats-sent" @toggle="${this.onAnalyticsDetailsToggle_}">
+      <summary>${i18n('welcomeAnalyticsWhatsSent')}</summary>
+      <p class="note">${i18n('welcomeAnalyticsWhatsSentNote')}</p>
+      <pre id="analytics-preview">${this.analyticsPreview_}</pre>
+    </details>
+    <p class="note">${i18n('welcomeAnalyticsNote')}</p>` : nothing}
   ${this.step_ === 'ai' ? html`
     <h1>${i18n('welcomeAiTitle')}</h1>
     <p>${i18n('welcomeAiText')}</p>
@@ -131,9 +145,10 @@ export function getHtml(this: CompassWelcomeAppElement) {
       <button class="link" id="back" @click="${this.onBackClick_}">
         ${i18n('welcomeBack')}
       </button>` : html`<span></span>`}
-    ${this.step_ === 'done' ? html`
+    ${this.step_ === 'done' || this.analyticsLast_ ? html`
       <button class="primary" id="finish" @click="${this.onFinishClick_}">
-        ${i18n('welcomeDoneButton')}
+        ${this.analyticsLast_ ? i18n('welcomeAnalyticsDone') :
+                                i18n('welcomeDoneButton')}
       </button>` : html`
       <button class="primary" id="next" ?disabled="${!this.state_}"
           @click="${this.onNextClick_}">
@@ -141,9 +156,9 @@ export function getHtml(this: CompassWelcomeAppElement) {
       </button>`}
   </footer>
 </main>
-${this.step_ !== 'done' ? html`
+${this.step_ !== 'done' && !this.analyticsLast_ ? html`
   <button class="skip-setup" id="skip-setup"
-      @click="${this.onFinishClick_}">
+      @click="${this.onSkipSetupClick_}">
     ${i18n('welcomeSkipSetup')}
   </button>` : nothing}
 <!--_html_template_end_-->`;

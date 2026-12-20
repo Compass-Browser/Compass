@@ -15,6 +15,7 @@
 #include "chrome/common/pref_names.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 
@@ -108,6 +109,9 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
                                 false);
   // The first-run onboarding was finished or skipped.
   registry->RegisterBooleanPref(prefs::kOnboardingDone, false);
+  // Optional analytics: off until the user turns it on
+  // (docs/design/analytics.md).
+  compass::reports::RegisterAnalyticsPrefs(registry);
   // When Memory Saver hibernates tabs, and which it leaves
   // (docs/design/sidebar.md, "Hibernating").
   registry->RegisterIntegerPref(kHibernateAfterMinutes, 0);

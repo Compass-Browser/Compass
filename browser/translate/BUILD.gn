@@ -70,7 +70,10 @@ source_set("tab_state") {
   ]
   deps = [
     "//base",
+    "//chrome/browser:browser_process",
     "//chrome/browser/translate",
+    "//compass/components/compass_reports:prefs",
+    "//components/prefs",
   ]
 }
 

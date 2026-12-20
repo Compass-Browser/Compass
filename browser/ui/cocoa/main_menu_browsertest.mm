@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // The macOS menu bar: what it leaves out (the toolbar's toggles, Home, the
-// Profiles menu and tab groups) and the Spaces menu.
+// Profiles menu and tab groups), the Spaces menu and Help's Send Feedback….
 
 #import <AppKit/AppKit.h>
 
@@ -17,6 +17,7 @@
 #include "testing/gtest_mac.h"
 
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/reports/feedback_dialog.h"
 #import "compass/browser/ui/cocoa/spaces_menu_mac.h"
 #include "compass/browser/window_sync/window_features.h"
 
@@ -116,6 +117,18 @@ IN_PROC_BROWSER_TEST_F(CompassMainMenuBrowserTest, SpacesMenu) {
       [&] { return &features->space_model() != old_space; }));
   EXPECT_EQ(u"Space 3", features->space_model().name());
   EXPECT_FALSE(features->space_model().synced());
+}
+
+// Help › Send Feedback… comes first and opens the feedback form.
+IN_PROC_BROWSER_TEST_F(CompassMainMenuBrowserTest, HelpSendsFeedback) {
+  NSMenu* help = NSApp.helpMenu;
+  ASSERT_TRUE(help);
+  NSMenuItem* feedback = [help itemAtIndex:0];
+  EXPECT_NSEQ(@"Send Feedback…", feedback.title);
+  EXPECT_TRUE(feedback.enabled);
+  [NSApp sendAction:feedback.action to:feedback.target from:feedback];
+  ASSERT_TRUE(base::test::RunUntil(
+      [] { return GetFeedbackDialogContentsForTesting() != nullptr; }));
 }
 
 }  // namespace

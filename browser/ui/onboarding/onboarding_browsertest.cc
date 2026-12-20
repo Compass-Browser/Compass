@@ -23,6 +23,7 @@
 #include "compass/browser/ui/webui/welcome/welcome_ui.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/window_sync/space_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -58,7 +59,10 @@ class OnboardingBrowserTest : public InProcessBrowserTest {
  protected:
   void TearDownOnMainThread() override {
     SetFirstRunForOnboardingForTesting(std::nullopt);
+    SetStartupQuestionsForTesting(std::nullopt);
     local_state().ClearPref(prefs::kOnboardingDone);
+    local_state().ClearPref(reports::prefs::kAnalyticsEnabled);
+    local_state().ClearPref(reports::prefs::kAnalyticsAsked);
     local_state().ClearPref(adblock::prefs::kEnabled);
     InProcessBrowserTest::TearDownOnMainThread();
   }
@@ -214,6 +218,24 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return !local_state().GetBoolean(adblock::prefs::kEnabled); }));
 
+  // Help improve Compass: off until ticked; "See what's sent" shows the
+  // ping as it would go (docs/design/analytics.md).
+  ASSERT_EQ(true, ContinueTo(contents, "#analytics"));
+  EXPECT_EQ(false, content::EvalJs(contents, std::string(kDeepQuery) +
+                                                 "deepQuery('#analytics')"
+                                                 ".checked"));
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) + R"(
+    deepQuery('.whats-sent').open = true;
+  )"));
+  EXPECT_EQ(true, WaitFor(contents, "deepQuery('#analytics-preview')"
+                                    ".textContent.includes('\"ping\"')"));
+  EXPECT_FALSE(local_state().GetBoolean(reports::prefs::kAnalyticsEnabled));
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) +
+                                            "deepQuery('#analytics').click();"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return local_state().GetBoolean(reports::prefs::kAnalyticsEnabled);
+  }));
+
   // The AI step opens the settings window's AI pane (its "claude" sub-page).
   ASSERT_EQ(true, ContinueTo(contents, "#ai"));
   // Its button, site_pill.css.js's.
@@ -237,6 +259,72 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
                                             "deepQuery('#skip-setup').click();"));
   closed.Wait();
   EXPECT_TRUE(local_state().GetBoolean(prefs::kOnboardingDone));
+  // Analytics was asked about with the rest.
+  EXPECT_TRUE(local_state().GetBoolean(reports::prefs::kAnalyticsAsked));
+}
+
+// Skip setup before the analytics step shows that step first, which Done
+// ends: the question is never skipped, and the switch stays off.
+IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, SkipSetupAsksAnalytics) {
+  OpenFirstWindow(/*first_run=*/true);
+  ASSERT_TRUE(base::test::RunUntil([&] { return Dialog(); }));
+  content::WebContents* contents = Dialog();
+  ASSERT_EQ(true, WaitFor(contents, "!!deepQuery('#skip-setup')"));
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) +
+                                            "deepQuery('#skip-setup').click();"));
+  ASSERT_EQ(true, WaitFor(contents, "!!deepQuery('#analytics')"));
+  EXPECT_FALSE(local_state().GetBoolean(prefs::kOnboardingDone));
+  EXPECT_EQ(false, content::EvalJs(contents,
+                                   std::string(kDeepQuery) +
+                                       "!!deepQuery('#skip-setup') || "
+                                       "!!deepQuery('#back') || "
+                                       "!!deepQuery('#next') || "
+                                       "deepQuery('#analytics').checked"));
+  content::WebContentsDestroyedWatcher closed(contents);
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) +
+                                            "deepQuery('#finish').click();"));
+  closed.Wait();
+  EXPECT_TRUE(local_state().GetBoolean(prefs::kOnboardingDone));
+  EXPECT_TRUE(local_state().GetBoolean(reports::prefs::kAnalyticsAsked));
+  EXPECT_FALSE(local_state().GetBoolean(reports::prefs::kAnalyticsEnabled));
+}
+
+// An install from before the analytics step is asked once, with that step
+// alone; Done closes it, analytics still off unless ticked.
+IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, AsksExistingInstallsOnce) {
+  SetStartupQuestionsForTesting(true);
+  local_state().SetBoolean(prefs::kOnboardingDone, true);
+  OpenFirstWindow(/*first_run=*/false);
+  ASSERT_TRUE(base::test::RunUntil([&] { return Dialog(); }));
+  content::WebContents* contents = Dialog();
+  EXPECT_EQ(contents->GetVisibleURL().query(), "analytics");
+  ASSERT_EQ(true, WaitFor(contents, "!!deepQuery('#analytics')"));
+  EXPECT_EQ(false, content::EvalJs(contents,
+                                   std::string(kDeepQuery) +
+                                       "!!deepQuery('#user-name') || "
+                                       "!!deepQuery('#skip-setup') || "
+                                       "!!deepQuery('#next')"));
+  EXPECT_EQ(false, content::EvalJs(contents, std::string(kDeepQuery) +
+                                                 "deepQuery('#analytics')"
+                                                 ".checked"));
+  content::WebContentsDestroyedWatcher closed(contents);
+  ASSERT_TRUE(content::ExecJs(contents, std::string(kDeepQuery) +
+                                            "deepQuery('#finish').click();"));
+  closed.Wait();
+  EXPECT_TRUE(local_state().GetBoolean(reports::prefs::kAnalyticsAsked));
+  EXPECT_FALSE(local_state().GetBoolean(reports::prefs::kAnalyticsEnabled));
+
+  // Never again.
+  OpenFirstWindow(/*first_run=*/false);
+  EXPECT_FALSE(Dialog());
+}
+
+// Not with --no-first-run (browser tests, automation).
+IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, NoQuestionsWithNoFirstRun) {
+  local_state().SetBoolean(prefs::kOnboardingDone, true);
+  OpenFirstWindow(/*first_run=*/false);
+  EXPECT_FALSE(Dialog());
+  EXPECT_FALSE(local_state().GetBoolean(reports::prefs::kAnalyticsAsked));
 }
 
 }  // namespace

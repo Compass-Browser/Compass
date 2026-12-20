@@ -26,6 +26,12 @@ struct State {
   compass.sidebar.mojom.SpaceIcon? space_icon;
   // compass.adblock.enabled.
   bool ad_block_enabled;
+  // compass.analytics.enabled: the "Help improve Compass" step's switch.
+  bool analytics_enabled;
+  // The page was opened only to ask about analytics, once, for an install
+  // from before that step (docs/design/analytics.md): it shows only that
+  // step.
+  bool analytics_only;
 };
 
 interface PageHandler {
@@ -47,9 +53,14 @@ interface PageHandler {
   // Opens Sync in the settings window.
   OpenSync();
   SetAdBlockEnabled(bool enabled);
+  // Turns the daily anonymous analytics ping on or off.
+  SetAnalyticsEnabled(bool enabled);
+  // The ping as it would be sent now, as indented JSON ("See what's sent").
+  GetAnalyticsPreview() => (string json);
   // Opens the AI section of the settings window.
   OpenAiSettings();
   // Finished or skipped: the onboarding never opens again
-  // (compass.onboarding.done), and the tab closes.
+  // (compass.onboarding.done), analytics was asked about
+  // (compass.analytics.asked), and the tab closes.
   Finish();
 };

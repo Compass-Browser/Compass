@@ -6,6 +6,8 @@
 
 #include <utility>
 
+#include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "base/no_destructor.h"
 #include "chrome/browser/translate/chrome_translate_client.h"
 #include "components/translate/core/browser/language_state.h"
@@ -131,6 +133,11 @@ void TranslationTabState::OnIsPageTranslatedChanged(
   // Back to the original (Show Original, from anywhere): offered again.
   ChromeTranslateClient* client =
       ChromeTranslateClient::FromWebContents(&GetWebContents());
+  // A page translated: counted for analytics, if on.
+  if (client && client->GetLanguageState().IsPageTranslated()) {
+    reports::CountFeature(*g_browser_process->local_state(),
+                          reports::kFeatureTranslations);
+  }
   if (client && !client->GetLanguageState().IsPageTranslated() &&
       step_ == Step::kTranslated) {
     Set(Step::kOffered);

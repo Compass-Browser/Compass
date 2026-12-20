@@ -82,6 +82,16 @@ persistence"). Not a privacy matter, listed here with the other startup bar.
 | Translation languages (`assets.compassbrowser.org/translation/`, Compass's mirror of Firefox's models, on Cloudflare R2) | On-device page translation: a language (about 45 MB) the first time a page or a site needs it, without cookies, and only once the user agreed ("Download translation languages?", or Settings › Languages › Translation; local state `compass.translate.model_downloads_allowed`, off). The server sees the IP address and which language, never the page; translation itself runs on the device (docs/design/translation.md) |
 | Google as the default search engine, with suggestions | The user's choice; any engine can be set in Settings |
 
+## Analytics, feedback and crash reports (opt-in)
+
+Compass's own reporting, all to `metrics.compassbrowser.org` and none of it
+automatic (docs/design/analytics.md): a daily anonymous ping only while the
+user turned it on (the welcome flow, or Privacy › Help improve Compass);
+feedback only when they press Send; a crash report only for a crash they
+tick at the next launch. No identifiers, no cookies, and the server keeps no
+addresses. Upstream's UMA, UKM and crash upload stay off: the crash prompt
+reads Crashpad's local dumps and sends the chosen one itself.
+
 ## Keeping history
 
 Upstream deletes visits older than 90 days (`HistoryBackend::

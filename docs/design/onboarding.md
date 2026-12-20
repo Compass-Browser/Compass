@@ -14,8 +14,10 @@ Decisions:
 
 - **Fresh installs only.** The trigger is the platform's own first-run
   signal; an update never shows it, so existing users need no migration.
-- **Every step can be skipped**, and "Skip setup" under the card ends it.
-  Finishing or skipping marks it done for good.
+- **Every step can be skipped**, and "Skip setup" under the card ends it,
+  except that the analytics question ("Help improve Compass", its switch
+  off) shows first if it hasn't yet, with Done (analytics.md). Finishing or
+  skipping marks it done for good.
 - **No logic of its own.** A step changes a setting the settings window
   also changes, or opens the settings window where that's done already.
 - **AI is provider-neutral.** The step names no assistant; it lists the
@@ -102,19 +104,28 @@ date.
   `CompassBar` makes it with each window; the process's first window shows
   it, in place of On Launch's sidebar (a sheet in its own window, which
   would be over it).
-- **Steps:** as the desktop's, without import (Android has none). Default
+- **Steps:** as the desktop's (Help improve Compass after Ad blocking,
+  analytics.md), without import (Android has none). Default
   browser asks Android for the browser role, or opens Default apps when it
   won't ask (`DefaultBrowser.java`, which Settings → Default Browser uses
   too). The space step renames the window's space on leaving the step
   (`editSpace()`, keeping its emoji), and sets a palette color and one of
   the desktop's symbols at once. Sync opens the Sync screen and AI the AI
   sheet, over the card; the sync step says so once sync is on. Ad blocking
-  is the ad blocker's switch (`AdBlockBridge`).
-- **Done:** Start browsing, Skip setup, or Back on the first step.
+  is the ad blocker's switch (`AdBlockBridge`). Help improve Compass is
+  the analytics switch, off (`ReportsBridge`), with "See what's sent".
+- **Done:** Start browsing, Skip setup, or Back on the first step. Any of
+  them also sets `compass.analytics.asked`.
+- **Analytics alone:** an install that was never asked gets the analytics
+  step on its own at the first window of a later launch (no Back, Skip setup
+  or "Step n of m"; Done), not in the launch What's new's card is new for,
+  nor with `--no-first-run` or `--compass-no-startup-questions`
+  (`Onboarding.analyticsAsk()`; analytics.md, "Android").
 - **Trying it:** `--compass-force-onboarding` in Chrome's command-line file
   (`/data/local/tmp/chrome-command-line` on a debuggable device), as on
   the desktop.
-- **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps).
+- **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps, the
+  analytics question once).
 - **Chrome's promos:** its own default-browser dialog (from the third
   launch) and message banner never show: a patch to
   `DefaultBrowserPromoUtils` turns them off (patches/README.md).

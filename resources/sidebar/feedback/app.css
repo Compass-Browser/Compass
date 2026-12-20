@@ -1,0 +1,181 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* compass://compass-feedback (docs/design/analytics.md), in a dialog: one card in
+ * the welcome page's look (palette and typefaces: feedback.html). */
+:host {
+  box-sizing: border-box;
+  display: flex;
+  font-family: var(--sans);
+  font-size: 14px;
+  justify-content: center;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 32px 20px;
+  width: 100%;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+p {
+  color: var(--muted);
+}
+
+p.note {
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+textarea,
+input[type='text'] {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: var(--text);
+  font: inherit;
+  padding: 8px 10px;
+  resize: vertical;
+  width: 100%;
+}
+
+textarea:focus,
+input[type='text']:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.kinds {
+  display: flex;
+  gap: 8px;
+}
+
+.kind {
+  background: var(--chip);
+  border-radius: 999px;
+  color: var(--text);
+  padding: 6px 16px;
+}
+
+.kind[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.check {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+}
+
+.check input {
+  accent-color: var(--accent);
+  height: 16px;
+  margin: 0;
+  width: 16px;
+}
+
+.crashes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shot {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 140px;
+  object-fit: contain;
+}
+
+.whats-sent summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.whats-sent pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 11px;
+  margin: 8px 0 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: 8px 10px;
+}
+
+footer {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.primary {
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-weight: 600;
+  padding: 9px 22px;
+}
+
+.link {
+  background: none;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+
+.link:hover {
+  color: var(--text);
+}

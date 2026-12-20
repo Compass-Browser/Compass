@@ -24,6 +24,8 @@ export const PREF_HTTPS_ONLY = 'https_only_mode_enabled';
 export const PREF_SECURE_DNS = 'dns_over_https.mode';
 export const PREF_CLEAN_LINKS = 'compass.copy.remove_tracking';
 export const PREF_ADBLOCK = 'compass.adblock.enabled';
+// Help improve Compass (docs/design/analytics.md): off until turned on.
+export const PREF_ANALYTICS = 'compass.analytics.enabled';
 export const PREF_KEEP_HISTORY = 'compass.history.keep_days';
 const PREF_SAFE_BROWSING = 'safebrowsing.enabled';
 const PREF_SAFE_BROWSING_ENHANCED = 'safebrowsing.enhanced';
@@ -251,6 +253,8 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
       blockingLevel_: {type: Number},
       listUrl_: {type: String},
       listError_: {type: String},
+      analyticsNext_: {type: String},
+      analyticsLast_: {type: String},
       layout: {type: Array},
     };
   }
@@ -278,6 +282,9 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   protected accessor blockingLevel_: BlockingLevel = BlockingLevel.kStrictest;
   protected accessor listUrl_: string = '';
   protected accessor listError_: string = '';
+  // "See what's sent": the next ping and the last one, once opened.
+  protected accessor analyticsNext_: string = '';
+  protected accessor analyticsLast_: string = '';
 
   protected readonly clearChoices = CLEAR_CHOICES;
   protected readonly timePeriods = TIME_PERIODS;
@@ -286,6 +293,21 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   protected readonly safeBrowsingLevels = SAFE_BROWSING_LEVELS;
 
   private handler_ = SettingsWindowBrowserProxy.getInstance().handler;
+
+  // Help improve Compass › See what's sent: the next ping as it would go,
+  // and the last one sent.
+  protected async onAnalyticsDetailsToggle_(e: Event) {
+    if (!(e.target as HTMLDetailsElement).open) {
+      return;
+    }
+    const {next, last} = await this.handler_.getAnalyticsPreview();
+    this.analyticsNext_ = next;
+    this.analyticsLast_ = last;
+  }
+
+  protected onSendFeedbackClick_() {
+    this.handler_.openFeedback();
+  }
   private prefListener_ = (_name: string, _pref: PrefValue) =>
       this.prefsVersion_++;
   private contentListenerId_: number|null = null;
@@ -324,6 +346,7 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
           PREF_SECURE_DNS,
           PREF_CLEAN_LINKS,
           PREF_ADBLOCK,
+          PREF_ANALYTICS,
           PREF_KEEP_HISTORY,
           PREF_SAFE_BROWSING,
           PREF_SAFE_BROWSING_ENHANCED,
