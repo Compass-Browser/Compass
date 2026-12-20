@@ -899,42 +899,86 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   margin-bottom: 18px;
 }
 
-/* You's card (you_pane.ts): the profile, its counts and its spaces. */
+/* You's card (you_card.ts), a member card: cream in both appearances, its
+ * ink and its arc's gradient from one hue (--you-seed, random) that keeps
+ * turning (--you-turn). */
+@property --you-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes you-turn {
+  to {
+    --you-turn: 360;
+  }
+}
+
+@keyframes you-drift {
+  0% {
+    background-position: 0% 0%, 100% 100%, 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 60%, 0% 20%, 100% 50%;
+  }
+}
+
 .you-card {
-  background: linear-gradient(135deg, rgb(91, 155, 250), rgb(47, 95, 208));
+  --you-hue: calc(var(--you-seed, 250) + var(--you-turn));
+  --you-ink: oklch(0.48 0.2 var(--you-hue));
+  animation: you-turn 60s linear infinite;
+  background: rgb(253, 252, 240);
   border-radius: 16px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
   box-sizing: border-box;
-  color: white;
+  color: var(--you-ink);
   display: flex;
   flex-direction: column;
-  min-height: 300px;
-  overflow: hidden;
-  padding: 18px;
-  position: relative;
+  padding: 14px 14px 12px;
 }
 
-.you-card-art {
-  --icon-size: 200px;
-  opacity: 0.14;
+/* A quarter of a disc, as a drawing compass makes it, with the arc it drew
+ * a little wider. A button: a click picks another hue. */
+.you-arc {
+  animation: you-drift 14s ease-in-out infinite alternate;
+  aspect-ratio: 1;
+  background:
+      radial-gradient(circle,
+          oklch(0.55 0.19 var(--you-hue)) 0, transparent 62%),
+      radial-gradient(circle,
+          oklch(0.72 0.14 calc(var(--you-hue) + 110)) 0, transparent 58%),
+      linear-gradient(150deg, oklch(0.62 0.12 calc(var(--you-hue) - 70)),
+          oklch(0.42 0.16 calc(var(--you-hue) + 40)));
+  background-size: 180% 180%, 160% 160%, 100% 100%;
+  border: 0;
+  border-radius: 0 100% 0 10px;
+  cursor: pointer;
+  /* Room for the drawn arc above. */
+  margin: 12% 0 14px;
+  padding: 0;
+  position: relative;
+  width: 86%;
+}
+
+.you-arc::after {
+  border: 1.5px dashed var(--you-ink);
+  border-bottom: 0;
+  border-inline-start: 0;
+  border-radius: 0 100% 0 0;
+  content: '';
+  height: 112%;
+  inset-inline-start: 0;
+  opacity: 0.45;
   pointer-events: none;
   position: absolute;
-  right: -56px;
-  top: -40px;
+  bottom: 0;
+  width: 112%;
 }
 
-.you-avatar {
-  align-items: center;
-  background: white;
-  border-radius: 50%;
-  color: rgb(47, 95, 208);
-  display: flex;
-  font-size: 22px;
-  font-weight: 650;
-  height: 48px;
-  justify-content: center;
-  margin-top: auto;
-  width: 48px;
+.you-arc:focus-visible {
+  outline: 2px solid var(--you-ink);
+  outline-offset: 3px;
 }
 
 /* The user's name, edited in place: a field that looks like the title. */
@@ -944,10 +988,11 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   border-radius: 6px;
   color: inherit;
   font: inherit;
-  font-size: 24px;
-  font-weight: 750;
-  line-height: 30px;
-  margin: 10px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+  margin: 0;
   max-width: 100%;
   padding: 0 4px;
   margin-inline-start: -4px;
@@ -955,34 +1000,110 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
 }
 
 .you-name:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: oklch(0.48 0.2 var(--you-hue) / 0.08);
 }
 
 .you-name:focus-visible {
-  background: rgba(255, 255, 255, 0.18);
-  outline: 2px solid rgba(255, 255, 255, 0.7);
+  background: oklch(0.48 0.2 var(--you-hue) / 0.1);
+  outline: 2px solid var(--you-ink);
 }
 
 .you-about {
-  font-size: 13px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   margin: 2px 0 0;
-  opacity: 0.8;
+  text-transform: uppercase;
 }
 
-.you-spaces {
+/* A stamp per anniversary, older ones fainter, and the next one dashed. */
+.you-stamps {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
+  margin-top: 16px;
+  min-height: 46px;
+  padding-inline-start: 6px;
 }
 
-.you-space {
-  background: var(--space);
-  border: 2px solid white;
+.you-stamp {
+  align-items: center;
+  border: 2px solid currentColor;
   border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(253, 252, 240),
+      inset 0 0 0 3px currentColor;
   box-sizing: border-box;
-  height: 14px;
-  width: 14px;
+  display: flex;
+  flex-direction: column;
+  height: 46px;
+  justify-content: center;
+  margin-inline-start: -6px;
+  opacity: calc(1 - 0.3 * var(--age));
+  transform: rotate(var(--tilt));
+  width: 46px;
+}
+
+.you-stamp[data-next] {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.3;
+}
+
+.you-stamp-count {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 16px;
+}
+
+.you-stamp-label {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.you-card-foot {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* "COMPASS | 19 Dec 2026": the first use. */
+.you-since {
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.you-since > span {
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.you-since-brand {
+  border-inline-end: 1.5px solid currentColor;
+  text-transform: uppercase;
+}
+
+/* A drawing compass (pics/you_card_compass.svg, in Solar's Linear style:
+ * Solar has only the navigation kind), in the card's ink. */
+.you-card-mark {
+  background-color: currentColor;
+  flex: none;
+  height: 26px;
+  mask: url(/settings_window/pics/you_card_compass.svg) center / contain
+      no-repeat;
+  width: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .you-card,
+  .you-arc {
+    animation: none;
+  }
 }
 
 .you-actions {

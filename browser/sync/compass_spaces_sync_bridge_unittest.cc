@@ -224,6 +224,10 @@ class TestDelegate : public CompassSpacesSyncBridge::Delegate {
          remote.first_use_time() < user->first_use_time())) {
       user->set_first_use_time(remote.first_use_time());
     }
+    if (remote.card_hue_update_time() > user->card_hue_update_time()) {
+      user->set_card_hue(remote.card_hue());
+      user->set_card_hue_update_time(remote.card_hue_update_time());
+    }
   }
   std::optional<std::vector<sync_pb::CompassBoost>> GetLocalBoosts()
       override {
@@ -2117,6 +2121,18 @@ TEST_F(CompassSpacesSyncBridgeTest, UserSyncs) {
   a->Pull();
   EXPECT_EQ(a->delegate().user->first_use_time(), 50);
 
+  // The card's hue: the later wins, as the name.
+  a->delegate().user->set_card_hue(200);
+  a->delegate().user->set_card_hue_update_time(30);
+  EXPECT_EQ(a->Push(), 1u);
+  b->Pull();
+  EXPECT_EQ(b->delegate().user->card_hue(), 200);
+  c->delegate().user->set_card_hue(10);
+  c->delegate().user->set_card_hue_update_time(25);
+  c->Pull();
+  c->Push();
+  EXPECT_EQ(server_.entities[key].user().card_hue(), 200);
+
   // Not syncing it: the account's stays.
   std::unique_ptr<Device> d = MakeDevice();
   d->Join();
@@ -2132,6 +2148,9 @@ TEST_F(CompassSpacesSyncBridgeTest, UserEntitiesAreValid) {
   EXPECT_EQ(a->bridge().GetStorageKey(data), UserKey());
   data.specifics.mutable_compass_spaces()->mutable_user()->set_name(
       std::string(101, 'a'));
+  EXPECT_FALSE(a->bridge().IsEntityDataValid(data));
+  data.specifics.mutable_compass_spaces()->mutable_user()->set_name("Ada");
+  data.specifics.mutable_compass_spaces()->mutable_user()->set_card_hue(360);
   EXPECT_FALSE(a->bridge().IsEntityDataValid(data));
 }
 

@@ -1282,6 +1282,33 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PROFILE_SPACE_COUNT" desc="How many spaces a profile has.">
     {COUNT, plural, =1 {1 space} other {# spaces}}
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_SHARE_CARD" desc="Settings, You: tooltip of the button under the card that shares a picture of it.">
+    Share Your Card
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_CARD_COPIED" desc="Settings, You: tooltip of the share button once the card's picture is copied (where there's no share picker).">
+    Picture of your card copied
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_CARD_FILE_NAME" desc="Settings, You: the name of the picture file of the user's card that is shared (without its extension).">
+    My Compass Card
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_COPY_IMAGE" desc="Settings, You: in the system's share menu for the card's picture, copies the picture.">
+    Copy Image
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_SHUFFLE" desc="Settings, You: tooltip of the card's colored shape, which picks other colors when clicked.">
+    Shuffle colors
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_STAMP_YEARS" desc="Settings, You: on an anniversary stamp of the card, under the number of years the user has used the browser (the number is shown on its own, above).">
+    {COUNT, plural, =1 {year} other {years}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_STAMP_TITLE" desc="Settings, You: tooltip of an anniversary stamp on the card.">
+    {COUNT, plural, =1 {1 year with Compass} other {# years with Compass}}
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_NEXT_STAMP" desc="Settings, You: tooltip of the faint stamp on the card for the anniversary to come.">
+    Your next anniversary: <ph name="DATE">$1<ex>19 Dec 2027</ex></ph>
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_YOU_SINCE" desc="Settings, You: tooltip of the card's date, when the user first used the browser.">
+    Using Compass since <ph name="DATE">$1<ex>19 Dec 2026</ex></ph>
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_SEARCH" desc="Placeholder of the settings search field, and the window's title while searching.">
     Search
   </message>

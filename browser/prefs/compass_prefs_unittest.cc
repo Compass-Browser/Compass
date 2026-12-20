@@ -109,6 +109,10 @@ TEST(CompassPrefsTest, UserNameAndFirstUse) {
   SetUserName(local_state, "Ada");
   EXPECT_EQ(local_state.GetString(prefs::kUserName), "Ada");
   EXPECT_FALSE(local_state.GetTime(prefs::kUserNameTime).is_null());
+  EXPECT_EQ(local_state.GetInteger(prefs::kCardHue), -1);
+  SetCardHue(local_state, 200);
+  EXPECT_EQ(local_state.GetInteger(prefs::kCardHue), 200);
+  EXPECT_FALSE(local_state.GetTime(prefs::kCardHueTime).is_null());
 
   // No install date: now.
   const base::Time before = base::Time::Now();

@@ -11,10 +11,13 @@
 #include <string>
 #include <vector>
 
+#include "base/files/file_path.h"
+#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "build/build_config.h"
 #include "chrome/browser/extensions/api/passwords_private/passwords_private_delegate.h"
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_attributes_storage_observer.h"
@@ -32,10 +35,13 @@
 #include "components/prefs/pref_change_registrar.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/search_engines/template_url_service_observer.h"
+#include "content/public/browser/render_widget_host_view.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
 
 class PrefService;
@@ -74,6 +80,11 @@ class SettingsWindowHandler
   SettingsWindowHandler(const SettingsWindowHandler&) = delete;
   SettingsWindowHandler& operator=(const SettingsWindowHandler&) = delete;
   ~SettingsWindowHandler() override;
+
+  // You's card's picture goes to |callback| instead of being shared or
+  // copied, while it's set (tests).
+  static void SetCardPictureCallbackForTesting(
+      base::RepeatingCallback<void(const SkBitmap&)> callback);
 
   // sidebar::mojom::SettingsWindowHandler:
   void GetAppIcons(GetAppIconsCallback callback) override;
@@ -147,6 +158,10 @@ class SettingsWindowHandler
   void DeleteSpace(const std::string& id) override;
   void MoveSpace(const std::string& id, uint32_t index) override;
   void ExportSpaces(const std::optional<std::string>& space_id) override;
+  void ShareCard(sidebar::mojom::ViewportRectPtr card,
+                 double corner_radius,
+                 sidebar::mojom::ViewportRectPtr anchor,
+                 ShareCardCallback callback) override;
   void GetPermissionDefaults(GetPermissionDefaultsCallback callback) override;
   void SetPermissionDefault(const std::string& type,
                             sidebar::mojom::PermissionValue value) override;
@@ -258,6 +273,18 @@ class SettingsWindowHandler
   std::vector<SpaceDirectory::Entry> GetAllSpaces();
   void SendProfilesAndSpaces();
   SpaceDirectory::Entry FindAnySpace(const std::string& id);
+  // settings_window_handler_share.cc: the card's picture, captured; on
+  // macOS, written to a file to share.
+  void OnCardCaptured(gfx::Rect anchor_in_screen,
+                      float corner_radius,
+                      ShareCardCallback callback,
+                      const content::CopyFromSurfaceResult& result);
+#if BUILDFLAG(IS_MAC)
+  void OnCardFileWritten(gfx::Rect anchor_in_screen,
+                         SkBitmap card,
+                         ShareCardCallback callback,
+                         base::FilePath file);
+#endif
   // The space with |id|, of any profile, unless it's a viewer's.
   SpaceModel* FindEditableSpace(const std::string& id);
   SpaceDirectory* directory();

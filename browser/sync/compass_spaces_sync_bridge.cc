@@ -1463,7 +1463,13 @@ void CompassSpacesSyncBridge::AddLocalUser(const sync_pb::CompassUser& user,
        user.first_use_time() < entity.first_use_time())) {
     entity.set_first_use_time(user.first_use_time());
   }
-  if (!entity.has_name_update_time() && !entity.has_first_use_time()) {
+  // The later hue.
+  if (user.card_hue_update_time() > entity.card_hue_update_time()) {
+    entity.set_card_hue(user.card_hue());
+    entity.set_card_hue_update_time(user.card_hue_update_time());
+  }
+  if (!entity.has_name_update_time() && !entity.has_first_use_time() &&
+      !entity.has_card_hue_update_time()) {
     // Nothing to say yet.
     return;
   }
@@ -3429,7 +3435,10 @@ bool CompassSpacesSyncBridge::IsEntityDataValid(
     return false;
   }
   if (specifics.has_user()) {
-    return base::UTF8ToUTF16(specifics.user().name()).size() <= 100;
+    const sync_pb::CompassUser& user = specifics.user();
+    return base::UTF8ToUTF16(user.name()).size() <= 100 &&
+           (!user.has_card_hue() ||
+            (user.card_hue() >= 0 && user.card_hue() <= 359));
   }
   if (specifics.has_room_mount()) {
     return !specifics.room_mount().room_id().empty();

@@ -356,6 +356,7 @@
 <translation id="2354001756790975382">Altri preferiti</translation>
 <translation id="2356070529366658676">Chiedi</translation>
 <translation id="2356486750828092012">Plug-in <ph name="PLUGIN"/> salvato</translation>
+<translation id="2357534025199987699">Usi Compass dal <ph name="DATE"/></translation>
 <translation id="2359808026110333948">Continua</translation>
 <translation id="2362420074692259285">Pressione di <ph name="KEYS"/></translation>
 <translation id="2374010965365592951">Crea un Boost per questo sito…</translation>
@@ -477,6 +478,7 @@
 <translation id="2876556152483133018">Ricerca sui siti</translation>
 <translation id="2877531538044000223">Scegli una cartella per l’AI</translation>
 <translation id="2889254619280214762">Non ancora scaricato</translation>
+<translation id="2892953724636193794">{COUNT, plural, =1 {1 anno con Compass} other {# anni con Compass}}</translation>
 <translation id="2893168226686371498">Browser predefinito</translation>
 <translation id="2898045226053947078">Gli Easel possono contenere 64 MB di immagini e lo spazio è esaurito. Prima elimina qualche immagine.</translation>
 <translation id="2903493209154104877">Indirizzi</translation>
@@ -1212,6 +1214,7 @@
 <translation id="609894915230772710">Elimina dati del sito</translation>
 <translation id="6113162879572618737">Server di sincronizzazione</translation>
 <translation id="611941104243090341">Compass non è riuscito a salvare il file delle impostazioni di Claude Desktop.</translation>
+<translation id="6121530584424000586">La mia scheda Compass</translation>
 <translation id="6126479553260797920">La sincronizzazione non è attiva su questo dispositivo.</translation>
 <translation id="6128513088256706824">{COUNT, plural, =1 {1 spazio} other {# spazi}}</translation>
 <translation id="6129953537138746214">Spazio</translation>
@@ -1320,6 +1323,7 @@
 <translation id="6545637143212566454">Accedi a <ph name="PROVIDER"/> per sincronizzare.</translation>
 <translation id="6545864417968258051">Ricerca Bluetooth</translation>
 <translation id="6548209003687047079">Usa questa pagina come URL preferito</translation>
+<translation id="6549835642510753753">Cambia colori</translation>
 <translation id="655062862107011622">Home</translation>
 <translation id="655076518506207057">Apri in <ph name="SPACE_NAME"/></translation>
 <translation id="6551322000118402341">{COUNT, plural, =1 {Rimuovi scheda dalle fissate} other {Rimuovi # schede dalle fissate}}</translation>
@@ -1333,6 +1337,7 @@
 <translation id="6574762126505704998">Riempimento</translation>
 <translation id="6574987958587600048">Con il provider scelto nelle impostazioni di Chrome.</translation>
 <translation id="6576284212003670288">Claude Code non è riuscito ad aggiungere Compass: <ph name="ERROR"/></translation>
+<translation id="6584967556386338629">Immagine della scheda copiata</translation>
 <translation id="6588043302623806746">Usa DNS sicuro</translation>
 <translation id="6601812501613835968">Impostazione di “<ph name="NAME"/>” in <ph name="STORE"/></translation>
 <translation id="6607079801118129550">L’accesso è stato annullato.</translation>
@@ -1709,6 +1714,7 @@
 <translation id="8026334261755873520">Cancella dati di navigazione</translation>
 <translation id="8035152190676905274">Penna</translation>
 <translation id="8037713009824540257">Aggiungi sito</translation>
+<translation id="8046256977801423555">{COUNT, plural, =1 {anno} other {anni}}</translation>
 <translation id="8048509848464187445">Consenti all’AI di creare Boost</translation>
 <translation id="805181077187484544">Chiedi nella chat</translation>
 <translation id="8054237048964238968">{COUNT, plural, =1 {1 password} other {# password}}</translation>
@@ -1786,6 +1792,7 @@
 <translation id="8320787289384440190">{COUNT, plural, =1 {Dopo 1 ora} other {Dopo # ore}}</translation>
 <translation id="8329391358793414637">Importa un altro browser</translation>
 <translation id="8338539353319426688">Scegli l’icona di Compass per tutti i profili. Il Dock si aggiorna subito; Applicazioni può metterci un momento.</translation>
+<translation id="8338916808261596820">Condividi la tua scheda</translation>
 <translation id="8341676022749656704">Il tuo server non è nell’account Cloudflare con cui hai eseguito l’accesso. Accedi con l’account in cui è stato configurato.</translation>
 <translation id="8350528915702776841">Sottotitoli per audio e video in inglese.</translation>
 <translation id="8351360009969548307">Le cartelle live vanno tra le Fissate.</translation>
@@ -1821,6 +1828,7 @@
 <translation id="845666147596255853">Elimina “<ph name="SPACE_NAME"/>” con le sue schede fissate e di Oggi e il suo archivio. È l’ultimo spazio di <ph name="PROFILE_NAME"/>: il profilo esce dal selettore e rimane in Profili.</translation>
 <translation id="8458341576712814616">Scorciatoia</translation>
 <translation id="8460932807646981183">Gestisci motori di ricerca e ricerca sui siti</translation>
+<translation id="8464390458713201041">Il tuo prossimo anniversario: <ph name="DATE"/></translation>
 <translation id="8473813720773506490">La chiave del server, se ne richiede una. Archiviata criptata solo su questo dispositivo; non viene mai sincronizzata e le pagine non la vedono mai.</translation>
 <translation id="8476630625611024297">Il bordo del colore dello spazio attorno alla pagina.</translation>
 <translation id="8480278969520874264">Video protetti con PlayReady</translation>

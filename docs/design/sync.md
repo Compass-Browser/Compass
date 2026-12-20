@@ -660,9 +660,12 @@ reference. It's built by `//components/sync/protocol` (its
 - `CompassUser` (12): the user (docs/design/onboarding.md, "Your name"),
   one per account: `uuid` `UserKey()` (as a favicon's, from
   `compass-user`), `name` with `name_update_time` (the later name wins) and
-  `first_use_time` (the earliest wins). Every profile's bridge sends the
-  device's (Local State's `compass.user_name`, `compass.user_name_time`,
-  `compass.first_use_time`; `Delegate::GetLocalUser()`), merged with the
+  `first_use_time` (the earliest wins), `card_hue` with
+  `card_hue_update_time` (Settings › You's card's colors; the later
+  wins). Every profile's bridge sends the device's (Local State's
+  `compass.user_name`, `compass.user_name_time`, `compass.first_use_time`,
+  `compass.card_hue`, `compass.card_hue_time`;
+  `Delegate::GetLocalUser()`), merged with the
   account's in `AddLocalUser()`, and applies the account's
   (`ApplyUser()`). Never deleted. Desktop only for now; iOS and Android
   leave it alone.

@@ -195,6 +195,7 @@ source_set("ui") {
     "webui/settings/settings_window_handler_passwords.cc",
     "webui/settings/settings_window_handler_privacy.cc",
     "webui/settings/settings_window_handler_profiles.cc",
+    "webui/settings/settings_window_handler_share.cc",
     "webui/share/compass_share_ui.cc",
     "webui/share/compass_share_ui.h",
     "webui/sidebar/compass_favicon_source.cc",

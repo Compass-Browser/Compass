@@ -79,6 +79,7 @@ build_webui("build") {
     "settings_window/pics/site_search_dark.svg",
     "settings_window/pics/tab_tree.svg",
     "settings_window/pics/tab_tree_dark.svg",
+    "settings_window/pics/you_card_compass.svg",
     "settings_window/pics/toolbar.svg",
     "settings_window/pics/toolbar_dark.svg",
     "settings_window/window.css",

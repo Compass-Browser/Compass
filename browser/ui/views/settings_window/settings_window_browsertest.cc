@@ -16,12 +16,12 @@
 #include "base/strings/stringprintf.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/autofill/personal_data_manager_factory.h"
 #include "chrome/browser/browser_process.h"
-#include "compass/browser/adblock/adblock_service.h"
-#include "compass/browser/adblock/blocking_level.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/password_manager/factories/profile_password_store_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -38,17 +38,19 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/search_test_utils.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/adblock/adblock_service.h"
+#include "compass/browser/adblock/blocking_level.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
-#include "compass/browser/translate/translation_pack_installer.h"
-#include "compass/browser/window_sync/tab_hibernation_hooks.h"
-#include "components/on_device_translation/public/language_pack.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
 #include "compass/browser/sync/sync_settings.h"
+#include "compass/browser/translate/translation_pack_installer.h"
+#include "compass/browser/ui/webui/settings/settings_window_handler.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/tab_hibernation_hooks.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/autofill/core/browser/data_manager/addresses/address_data_manager.h"
 #include "components/autofill/core/browser/data_manager/payments/payments_data_manager.h"
@@ -62,6 +64,7 @@
 #include "components/content_settings/core/common/pref_names.h"
 #include "components/keyed_service/core/service_access_type.h"
 #include "components/language/core/browser/pref_names.h"
+#include "components/on_device_translation/public/language_pack.h"
 #include "components/password_manager/core/browser/password_store/password_store_interface.h"
 #include "components/password_manager/core/browser/password_store/stored_credential.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
@@ -70,10 +73,12 @@
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/translate/core/browser/translate_prefs.h"
+#include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
 #include "url/gurl.h"
@@ -1528,9 +1533,8 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
   // The user's name (the welcome page's), and the card's field changes it,
   // not the profile's.
   g_browser_process->local_state()->SetString(prefs::kUserName, "Ada");
-  EXPECT_EQ(WaitFor("document.querySelector('#youName').value === 'Ada' && "
-                    "document.querySelector('.you-avatar').textContent"),
-            "A");
+  EXPECT_EQ(WaitFor("document.querySelector('#youName').value === 'Ada'"),
+            true);
   ASSERT_TRUE(content::ExecJs(page, R"(
     const name = document.querySelector('#youName');
     name.value = ' Grace ';
@@ -1546,9 +1550,63 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
                                       profile()->GetPath())
                                   ->GetLocalProfileName()),
             profile_name);
-  EXPECT_EQ(WaitFor("document.querySelector('.you-space') && "
-                    "document.querySelector('.you-about').textContent"),
+  EXPECT_EQ(WaitFor("document.querySelector('.you-about').textContent"),
             "1 profile · 1 space");
+  // A stamp per anniversary of the first use, then the next one; the date
+  // it was.
+  g_browser_process->local_state()->SetTime(
+      prefs::kFirstUseTime, base::Time::Now() - base::Days(2 * 366 + 10));
+  EXPECT_EQ(WaitFor("!document.querySelector('.you-since').hidden && "
+                    "[...document.querySelectorAll('.you-stamp')].map("
+                    "stamp => stamp.querySelector('.you-stamp-count')"
+                    ".textContent + (stamp.hasAttribute('data-next') ? "
+                    "'+' : '')).join(' ') === '1 2 3+'"),
+            true);
+  // The card's hue: picked at random once and saved; a click on its arc
+  // picks another, saved too.
+  ASSERT_TRUE(base::test::RunUntil([] {
+    return g_browser_process->local_state()->GetInteger(prefs::kCardHue) >= 0;
+  }));
+  const int hue = g_browser_process->local_state()->GetInteger(prefs::kCardHue);
+  EXPECT_LE(hue, prefs::kMaxCardHue);
+  EXPECT_FALSE(
+      g_browser_process->local_state()->GetTime(prefs::kCardHueTime).is_null());
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('.you-card')"
+                            ".style.getPropertyValue('--you-seed')"),
+            base::NumberToString(hue));
+  ASSERT_TRUE(
+      content::ExecJs(page, "document.querySelector('.you-arc').click()"));
+  ASSERT_TRUE(base::test::RunUntil([hue] {
+    return g_browser_process->local_state()->GetInteger(prefs::kCardHue) != hue;
+  }));
+  // One from sync shows.
+  g_browser_process->local_state()->SetInteger(prefs::kCardHue, 42);
+  EXPECT_EQ(WaitFor("document.querySelector('.you-card').style"
+                    ".getPropertyValue('--you-seed') === '42'"),
+            true);
+  // Share: a picture of the card, as large as it shows at the window's
+  // scale, its corners cut out.
+  base::test::TestFuture<const SkBitmap&> picture;
+  SettingsWindowHandler::SetCardPictureCallbackForTesting(
+      picture.GetRepeatingCallback());
+  const int card_width =
+      content::EvalJs(page,
+                      "Math.ceil(document.querySelector('.you-card')"
+                      ".getBoundingClientRect().width)")
+          .ExtractInt();
+  ASSERT_TRUE(
+      content::ExecJs(page, "document.querySelector('#youShare').click()"));
+  const SkBitmap& card = picture.Get();
+  SettingsWindowHandler::SetCardPictureCallbackForTesting({});
+  const float scale = window()
+                          ->web_contents()
+                          ->GetRenderWidgetHostView()
+                          ->GetDeviceScaleFactor();
+  EXPECT_NEAR(card.width(), card_width * scale, 2 * scale);
+  EXPECT_EQ(SkColorGetA(card.getColor(0, 0)), 0u);
+  EXPECT_EQ(SkColorGetA(card.getColor(card.width() / 2, card.height() / 2)),
+            255u);
   // The pages' elements are there, hidden, to tell their status: Sync's
   // and Import's.
   EXPECT_EQ(WaitFor("document.querySelector('compass-sync-page').hidden && "

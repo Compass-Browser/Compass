@@ -110,6 +110,12 @@ constexpr CatalogPref kCatalog[] = {
      "of the sidebar header."},
     {compass::prefs::kUserName, Type::STRING, true,
      "The user's name, which Settings > You shows (empty: the profile's)."},
+    {compass::prefs::kFirstUseTime, Type::STRING, true,
+     "When the user first used Compass (microseconds since 1601, as a "
+     "string), whose anniversaries Settings > You's card stamps. Read-only."},
+    {compass::prefs::kCardHue, Type::INTEGER, true,
+     "The hue (0 to 359) of Settings > You's card's colors; -1 until the "
+     "card picks one at random."},
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
@@ -266,6 +272,9 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
     return base::UTF8ToUTF16(value.GetString()).size() <=
            compass::prefs::kMaxUserNameLength;
   }
+  if (name == compass::prefs::kCardHue) {
+    return value.GetInt() >= 0 && value.GetInt() <= compass::prefs::kMaxCardHue;
+  }
   if (name == updates::kUpdateChannelPref) {
     const std::string& channel = value.GetString();
     return channel == updates::kChannelStable ||
@@ -325,9 +334,11 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
 
 bool IsReadOnly(std::string_view name) {
   // The start page's picture: chosen with a file picker, which copies it in.
+  // The first use: recorded once (compass::EnsureFirstUseTime()).
   return name == ::prefs::kSafeBrowsingEnabled ||
          name == ::prefs::kSafeBrowsingEnhanced ||
-         name == compass::prefs::kNewTabImage;
+         name == compass::prefs::kNewTabImage ||
+         name == compass::prefs::kFirstUseTime;
 }
 
 PrefService* ServiceFor(const CatalogPref& pref, Profile* profile) {
@@ -340,6 +351,11 @@ void SetPref(const CatalogPref& pref, Profile* profile, base::Value value) {
   if (std::string_view(pref.name) == compass::prefs::kUserName &&
       value.is_string()) {
     compass::SetUserName(*service, value.GetString());
+    return;
+  }
+  if (std::string_view(pref.name) == compass::prefs::kCardHue &&
+      value.is_int()) {
+    compass::SetCardHue(*service, value.GetInt());
     return;
   }
   service->Set(pref.name, std::move(value));

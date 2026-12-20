@@ -225,9 +225,21 @@ no setting is more than two clicks away and no page is long.
 - **Search** lists the `SEARCH_ROWS` (their page is the one whose layout has
   them, or the one showing their element) and the pages, by their label,
   blurb, keywords and the text of the elements they show whole.
-- **You** (`you_card.ts`, `you_rows.ts`): the card (initial, the user's
-  name, edited in place: docs/design/onboarding.md, "Your name"; "N
-  profiles · N spaces", its spaces' colors; Share, Export spaces, Help), then Default Browser, Sync (with "Join with a code", which opens
+- **You** (`you_card.ts`, `you_rows.ts`): the card, a member card (2026-12-20):
+  cream, with a quarter disc in a gradient of a hue that keeps turning
+  (still with reduced motion): `compass.card_hue`, picked at random the
+  first time the card shows, and again by a click on the disc, saved
+  (`SetCardHue()`) and synced with the user (sync.md); the
+  user's name, edited in place (docs/design/onboarding.md, "Your name"),
+  "N profiles · N spaces", a stamp per anniversary of the first use
+  (`compass.first_use_time`, read-only in the catalog; the latest three,
+  older ones fainter) and the next one dashed, "COMPASS | <first use>", and
+  a drawing compass (`pics/you_card_compass.svg`: Solar has only the
+  navigation kind); under it Share (a picture of the card as it shows:
+  `ShareCard()` captures its part of the page, `CopyFromSurface()`, with
+  the corners cut out; macOS's share picker for it as "My Compass
+  Card.png", with Copy Image, `ShowSharePickerForFile()`; copied
+  elsewhere), Export spaces, Import; then Default Browser, Sync (with "Join with a code", which opens
   Sync at its join panel: `sync_page.ts` `openJoin()`), Import, Export and
   Share Compass (Copy Link).
 - **Profiles** is one list (2026-12-19): a page per profile ("p-<dir>",

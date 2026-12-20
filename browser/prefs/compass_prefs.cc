@@ -89,6 +89,8 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(prefs::kUserName, std::string());
   registry->RegisterTimePref(prefs::kUserNameTime, base::Time());
   registry->RegisterTimePref(prefs::kFirstUseTime, base::Time());
+  registry->RegisterIntegerPref(prefs::kCardHue, -1);
+  registry->RegisterTimePref(prefs::kCardHueTime, base::Time());
 #if BUILDFLAG(IS_MAC)
   registry->RegisterStringPref(prefs::kAppIcon, std::string());
   registry->RegisterBooleanPref(prefs::kAppIconPreferGlass, false);
@@ -165,6 +167,11 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
 void SetUserName(PrefService& local_state, const std::string& name) {
   local_state.SetString(prefs::kUserName, name);
   local_state.SetTime(prefs::kUserNameTime, base::Time::Now());
+}
+
+void SetCardHue(PrefService& local_state, int hue) {
+  local_state.SetInteger(prefs::kCardHue, hue);
+  local_state.SetTime(prefs::kCardHueTime, base::Time::Now());
 }
 
 void EnsureFirstUseTime(PrefService& local_state) {

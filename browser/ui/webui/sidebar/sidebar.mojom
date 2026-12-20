@@ -1379,6 +1379,15 @@ interface SettingsWindowPage {
 };
 
 // The settings window's browser side.
+// A rectangle of the settings window's page, in CSS pixels of its
+// viewport.
+struct ViewportRect {
+  double x;
+  double y;
+  double width;
+  double height;
+};
+
 interface SettingsWindowHandler {
   GetAppIcons() => (array<AppIconChoice> choices, string selected);
   SetAppIcon(string id) => (bool ok);
@@ -1494,6 +1503,12 @@ interface SettingsWindowHandler {
   // when it's null, as a bookmarks file the user picks
   // (docs/design/spaces.md, "Export").
   ExportSpaces(string? space_id);
+  // Shares a picture of You's card, the part of the page in |card| (CSS
+  // pixels of the page's viewport), as it shows now, cut to |corner_radius|:
+  // in the system's share picker beside |anchor| on macOS, else copied.
+  // |copied|: it went to the clipboard.
+  ShareCard(ViewportRect card, double corner_radius, ViewportRect anchor)
+      => (bool copied);
 
   // Privacy (phase 3). Site settings: the defaults, the sites with
   // permissions of their own, and one site's.

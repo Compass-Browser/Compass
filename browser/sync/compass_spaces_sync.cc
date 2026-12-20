@@ -177,7 +177,8 @@ class SpacesSyncHolder : public SpaceService::Attachment,
       user_prefs_.Init(local_state);
       for (const char* name :
            {::compass::prefs::kUserName, ::compass::prefs::kUserNameTime,
-            ::compass::prefs::kFirstUseTime}) {
+            ::compass::prefs::kFirstUseTime, ::compass::prefs::kCardHue,
+            ::compass::prefs::kCardHueTime}) {
         user_prefs_.Add(name, base::BindRepeating(
                                   &CompassSpacesSyncBridge::NotifyLocalChange,
                                   base::Unretained(bridge_.get())));
@@ -289,6 +290,13 @@ class SpacesSyncHolder : public SpaceService::Attachment,
       user.set_first_use_time(
           first_use.ToDeltaSinceWindowsEpoch().InMicroseconds());
     }
+    const base::Time hue_time =
+        local_state->GetTime(::compass::prefs::kCardHueTime);
+    if (!hue_time.is_null()) {
+      user.set_card_hue(local_state->GetInteger(::compass::prefs::kCardHue));
+      user.set_card_hue_update_time(
+          hue_time.ToDeltaSinceWindowsEpoch().InMicroseconds());
+    }
     return user;
   }
 
@@ -315,6 +323,16 @@ class SpacesSyncHolder : public SpaceService::Attachment,
     if (user.first_use_time() > 0 &&
         (local_first_use.is_null() || first_use < local_first_use)) {
       local_state->SetTime(::compass::prefs::kFirstUseTime, first_use);
+    }
+    // The later hue, as the name.
+    const base::Time hue_time = base::Time::FromDeltaSinceWindowsEpoch(
+        base::Microseconds(user.card_hue_update_time()));
+    if (user.card_hue_update_time() > 0 &&
+        hue_time > local_state->GetTime(::compass::prefs::kCardHueTime) &&
+        user.card_hue() >= 0 &&
+        user.card_hue() <= ::compass::prefs::kMaxCardHue) {
+      local_state->SetInteger(::compass::prefs::kCardHue, user.card_hue());
+      local_state->SetTime(::compass::prefs::kCardHueTime, hue_time);
     }
   }
 

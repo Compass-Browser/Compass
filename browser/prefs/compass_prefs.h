@@ -32,6 +32,13 @@ inline constexpr char kUserNameTime[] = "compass.user_name_time";
 // the earliest of the account's devices once they sync. Set at the first
 // window (EnsureFirstUseTime()).
 inline constexpr char kFirstUseTime[] = "compass.first_use_time";
+// Local State: the hue (0 to 359) of Settings › You's card's colors, which
+// it picks at random the first time it shows and again when the user
+// shuffles them; -1 until then. Synced as kUserName is: the later wins.
+inline constexpr char kCardHue[] = "compass.card_hue";
+inline constexpr int kMaxCardHue = 359;
+// When it was set (a time).
+inline constexpr char kCardHueTime[] = "compass.card_hue_time";
 
 // A profile imported from Arc: Arc's profile folder it came from ("Default",
 // "Profile 1", ...). Written with the copied preferences, before the profile
@@ -311,6 +318,9 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple *registry);
 // Sets the user's name (kUserName, trimmed by the caller) and when
 // (kUserNameTime), so sync knows which of two names is newer.
 void SetUserName(PrefService& local_state, const std::string& name);
+
+// Sets the card's hue (kCardHue, 0 to kMaxCardHue) and when (kCardHueTime).
+void SetCardHue(PrefService& local_state, int hue);
 
 // Sets kFirstUseTime if it isn't: this install's date for installs that
 // predate it (the metrics' install date), else now.

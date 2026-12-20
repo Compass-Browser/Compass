@@ -9,8 +9,17 @@
 #include <vector>
 
 #include "base/functional/callback.h"
+#include "ui/gfx/native_ui_types.h"
 
 class GURL;
+
+namespace base {
+class FilePath;
+}  // namespace base
+
+namespace gfx {
+class Rect;
+}  // namespace gfx
 
 namespace views {
 class View;
@@ -40,6 +49,13 @@ struct SharePickerItem {
 void ShowSharePicker(views::View* anchor,
                      const GURL& url,
                      std::vector<SharePickerItem> items);
+
+// Shows macOS's share picker for the file at |file| beside |anchor| (in
+// screen coordinates) in |view|'s window, with |items| first.
+void ShowSharePickerForFile(gfx::NativeView view,
+                            const gfx::Rect& anchor,
+                            const base::FilePath& file,
+                            std::vector<SharePickerItem> items);
 
 }  // namespace compass
 

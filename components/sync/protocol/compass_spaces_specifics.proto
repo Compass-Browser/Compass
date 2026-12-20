@@ -489,4 +489,8 @@ message CompassUser {
   // When Compass was first used on any of the account's devices, in
   // microseconds since the Windows epoch: the earliest wins. 0: unknown.
   optional int64 first_use_time = 3;
+  // The hue (0 to 359) of Settings › You's card's colors.
+  optional int32 card_hue = 4;
+  // When it was set, as name_update_time: the later wins.
+  optional int64 card_hue_update_time = 5;
 }
