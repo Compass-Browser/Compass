@@ -209,6 +209,22 @@ class TestDelegate : public CompassSpacesSyncBridge::Delegate {
       memories->erase(key);
     }
   }
+  std::optional<sync_pb::CompassUser> GetLocalUser() override { return user; }
+  // As SpacesSyncHolder's: the later name, the earliest first use.
+  void ApplyUser(const sync_pb::CompassUser& remote) override {
+    if (!user) {
+      return;
+    }
+    if (remote.name_update_time() > user->name_update_time()) {
+      user->set_name(remote.name());
+      user->set_name_update_time(remote.name_update_time());
+    }
+    if (remote.first_use_time() > 0 &&
+        (user->first_use_time() <= 0 ||
+         remote.first_use_time() < user->first_use_time())) {
+      user->set_first_use_time(remote.first_use_time());
+    }
+  }
   std::optional<std::vector<sync_pb::CompassBoost>> GetLocalBoosts()
       override {
     if (!boosts) {
@@ -327,6 +343,8 @@ class TestDelegate : public CompassSpacesSyncBridge::Delegate {
 
   // Claude's memories by id; nullopt: not loaded.
   std::optional<std::map<std::string, sync_pb::CompassMemory>> memories;
+  // The user (GetLocalUser()); nullopt: it doesn't sync here.
+  std::optional<sync_pb::CompassUser> user;
   // Boosts by id; nullopt: not loaded.
   std::optional<std::map<std::string, sync_pb::CompassBoost>> boosts;
   // Synced icons handed over, by host: their PNG.
@@ -2047,6 +2065,73 @@ TEST_F(CompassSpacesSyncBridgeTest, MemoryEntitiesAreValid) {
   EXPECT_TRUE(a->bridge().IsEntityDataValid(data));
   EXPECT_EQ(a->bridge().GetStorageKey(data), specifics.memory().uuid());
   data.specifics.mutable_compass_spaces()->mutable_memory()->set_uuid("x");
+  EXPECT_FALSE(a->bridge().IsEntityDataValid(data));
+}
+
+// The user (docs/design/onboarding.md, "Your name") ----------------------
+
+sync_pb::CompassUser User(const std::string& name,
+                          int64_t name_time,
+                          int64_t first_use) {
+  sync_pb::CompassUser user;
+  user.set_name(name);
+  user.set_name_update_time(name_time);
+  user.set_first_use_time(first_use);
+  return user;
+}
+
+// One entity per account: the later name wins, and the earliest first use,
+// whichever device sends it.
+TEST_F(CompassSpacesSyncBridgeTest, UserSyncs) {
+  const std::string key = UserKey();
+  std::unique_ptr<Device> a = MakeDevice();
+  a->delegate().user = User("Ada", 10, 100);
+  a->Join();
+  ASSERT_TRUE(server_.entities.contains(key));
+  EXPECT_EQ(server_.entities[key].user().name(), "Ada");
+
+  // A newer device: an older name and a later first use. It takes the
+  // account's name and keeps the earliest first use, the account's.
+  std::unique_ptr<Device> b = MakeDevice();
+  b->delegate().user = User("B", 5, 300);
+  b->Join();
+  EXPECT_EQ(b->delegate().user->name(), "Ada");
+  EXPECT_EQ(b->delegate().user->first_use_time(), 100);
+  EXPECT_EQ(server_.entities[key].user().first_use_time(), 100);
+
+  // A rename on b reaches a.
+  b->delegate().user->set_name("Grace");
+  b->delegate().user->set_name_update_time(20);
+  EXPECT_EQ(b->Push(), 1u);
+  a->Pull();
+  EXPECT_EQ(a->delegate().user->name(), "Grace");
+  EXPECT_EQ(a->Push(), 0u) << "no echo";
+
+  // An older device that remembers an earlier first use: the account takes
+  // it, and its older name doesn't win.
+  std::unique_ptr<Device> c = MakeDevice();
+  c->delegate().user = User("Old", 1, 50);
+  c->Join();
+  EXPECT_EQ(server_.entities[key].user().first_use_time(), 50);
+  EXPECT_EQ(server_.entities[key].user().name(), "Grace");
+  a->Pull();
+  EXPECT_EQ(a->delegate().user->first_use_time(), 50);
+
+  // Not syncing it: the account's stays.
+  std::unique_ptr<Device> d = MakeDevice();
+  d->Join();
+  EXPECT_TRUE(server_.entities.contains(key));
+}
+
+TEST_F(CompassSpacesSyncBridgeTest, UserEntitiesAreValid) {
+  std::unique_ptr<Device> a = MakeDevice();
+  sync_pb::CompassSpacesSpecifics specifics;
+  *specifics.mutable_user() = User("Ada", 1, 1);
+  syncer::EntityData data = Device::Data(specifics);
+  EXPECT_TRUE(a->bridge().IsEntityDataValid(data));
+  EXPECT_EQ(a->bridge().GetStorageKey(data), UserKey());
+  data.specifics.mutable_compass_spaces()->mutable_user()->set_name(
+      std::string(101, 'a'));
   EXPECT_FALSE(a->bridge().IsEntityDataValid(data));
 }
 

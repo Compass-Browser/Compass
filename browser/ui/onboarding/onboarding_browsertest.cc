@@ -184,6 +184,8 @@ IN_PROC_BROWSER_TEST_F(OnboardingBrowserTest, Steps) {
   ASSERT_TRUE(entry);
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return entry->GetLocalProfileName() == u"Ada"; }));
+  // The first window recorded when Compass was first used.
+  EXPECT_FALSE(local_state().GetTime(prefs::kFirstUseTime).is_null());
 
   // The space: a name, the palette's blue (the second swatch) and the work
   // symbol.

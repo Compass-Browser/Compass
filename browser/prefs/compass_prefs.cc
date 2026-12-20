@@ -4,9 +4,11 @@
 
 #include "compass/browser/prefs/compass_prefs.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
+#include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
 #include "base/values.h"
 #include "build/build_config.h"
@@ -86,6 +88,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
 void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(prefs::kUserName, std::string());
   registry->RegisterTimePref(prefs::kUserNameTime, base::Time());
+  registry->RegisterTimePref(prefs::kFirstUseTime, base::Time());
 #if BUILDFLAG(IS_MAC)
   registry->RegisterStringPref(prefs::kAppIcon, std::string());
   registry->RegisterBooleanPref(prefs::kAppIconPreferGlass, false);
@@ -162,6 +165,26 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
 void SetUserName(PrefService& local_state, const std::string& name) {
   local_state.SetString(prefs::kUserName, name);
   local_state.SetTime(prefs::kUserNameTime, base::Time::Now());
+}
+
+void EnsureFirstUseTime(PrefService& local_state) {
+  if (!local_state.GetTime(prefs::kFirstUseTime).is_null()) {
+    return;
+  }
+  // metrics::prefs::kInstallDate, by name (this target stays clear of
+  // metrics'): seconds since the Unix epoch, as a string.
+  base::Time first_use = base::Time::Now();
+  if (const PrefService::Preference* install =
+          local_state.FindPreference("uninstall_metrics.installation_date2")) {
+    int64_t seconds = 0;
+    if (install->GetValue()->is_string() &&
+        base::StringToInt64(install->GetValue()->GetString(), &seconds) &&
+        seconds > 0) {
+      first_use =
+          std::min(first_use, base::Time::UnixEpoch() + base::Seconds(seconds));
+    }
+  }
+  local_state.SetTime(prefs::kFirstUseTime, first_use);
 }
 
 }  // namespace compass

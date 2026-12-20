@@ -77,6 +77,8 @@ void MaybeOpenOnboarding(BrowserWindowInterface* browser) {
   }
   // The first window the user sees decides.
   g_considered = true;
+  // When Compass was first used, for anniversaries (once ever).
+  EnsureFirstUseTime(*g_browser_process->local_state());
   const bool forced = base::CommandLine::ForCurrentProcess()->HasSwitch(
       kForceOnboardingSwitch);
   if (!forced &&

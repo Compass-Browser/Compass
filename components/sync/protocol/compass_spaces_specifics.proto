@@ -30,8 +30,9 @@ import "components/sync/protocol/unique_position.proto";
 
 // One entity per space and per sidebar node, and in the home profile's
 // account one per profile of the chain; icons, Claude's memories, link
-// rules, Boosts, Easels and room mounts. The client tag is `uuid` (a Boost's
-// `id`; a room mount's RoomMountKey(room_id)).
+// rules, Boosts, Easels and room mounts, and one for the user. The client
+// tag is `uuid` (a Boost's `id`; a room mount's RoomMountKey(room_id); the
+// user's "user").
 message CompassSpacesSpecifics {
   oneof entity {
     CompassSpace space = 1;
@@ -45,6 +46,7 @@ message CompassSpacesSpecifics {
     CompassEaselObject easel_object = 9;
     CompassEaselAsset easel_asset = 10;
     CompassRoomMount room_mount = 11;
+    CompassUser user = 12;
   }
 }
 
@@ -471,4 +473,20 @@ message CompassRoomKey {
   optional uint32 epoch = 1;
   // 32 bytes (AES-256-GCM).
   optional bytes key = 2;
+}
+
+// The user (docs/design/onboarding.md, "Your name"): one per account, its
+// client tag "user". The name the welcome page asks for, which Settings ›
+// You shows, and when Compass was first used, for anniversaries. Clients
+// that predate it ignore it (their IsEntityDataValid() refuses it). Not in
+// proto_visitors.h: the name stays out of sync-internals.
+message CompassUser {
+  // At most 100 characters; empty until given.
+  optional string name = 1;
+  // When the name was set, in microseconds since the Windows epoch: of two
+  // names, the later wins.
+  optional int64 name_update_time = 2;
+  // When Compass was first used on any of the account's devices, in
+  // microseconds since the Windows epoch: the earliest wins. 0: unknown.
+  optional int64 first_use_time = 3;
 }

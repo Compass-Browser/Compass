@@ -63,7 +63,8 @@ constexpr char kEntityKindsKey[] = "compass-entity-kinds";
 // type again once (OnReadAllDataAndMetadata()) to get what it dropped.
 //   1: room mounts (a space joined on another device before this one could
 //      take them never showed here).
-constexpr int kEntityKinds = 1;
+//   2: the user (CompassUser).
+constexpr int kEntityKinds = 2;
 
 // The first 16 bytes of SHA-256(|text|), shaped as a version-5 UUID.
 std::string HashKey(const std::string& text) {
@@ -82,6 +83,10 @@ std::string HashKey(const std::string& text) {
 
 std::string FaviconKey(std::string_view host) {
   return HashKey("compass-favicon:" + base::ToLowerASCII(host));
+}
+
+std::string UserKey() {
+  return HashKey("compass-user");
 }
 
 std::string LinkRuleKey(std::string_view domain) {
@@ -786,6 +791,11 @@ CompassSpacesSyncBridge::Delegate::GetLocalMemories() {
   return std::nullopt;
 }
 
+std::optional<sync_pb::CompassUser>
+CompassSpacesSyncBridge::Delegate::GetLocalUser() {
+  return std::nullopt;
+}
+
 std::optional<std::vector<sync_pb::CompassBoost>>
 CompassSpacesSyncBridge::Delegate::GetLocalBoosts() {
   return std::nullopt;
@@ -1033,6 +1043,10 @@ size_t CompassSpacesSyncBridge::SendLocalChangesTo(
   if (memories) {
     AddLocalMemories(*memories, local);
   }
+  if (const std::optional<sync_pb::CompassUser> user =
+          delegate_ ? delegate_->GetLocalUser() : std::nullopt) {
+    AddLocalUser(*user, local);
+  }
   const std::optional<std::vector<sync_pb::CompassBoost>> boosts =
       delegate_ ? delegate_->GetLocalBoosts() : std::nullopt;
   if (boosts) {
@@ -1117,6 +1131,10 @@ size_t CompassSpacesSyncBridge::SendLocalChangesTo(
       if (IsFaviconGarbage(specifics.favicon(), *entry_hosts)) {
         gone.push_back(key);
       }
+      continue;
+    }
+    if (specifics.has_user()) {
+      // Never deleted: a device that stops sending it leaves the account's.
       continue;
     }
     if (specifics.has_memory()) {
@@ -1422,6 +1440,34 @@ void CompassSpacesSyncBridge::AddLocalMemories(
     }
     out[key] = std::move(specifics);
   }
+}
+
+void CompassSpacesSyncBridge::AddLocalUser(const sync_pb::CompassUser& user,
+                                           Mirror& out) const {
+  const std::string key = UserKey();
+  sync_pb::CompassSpacesSpecifics specifics;
+  auto it = mirror_.find(key);
+  if (it != mirror_.end() && it->second.has_user()) {
+    // The account's, which keeps what this version doesn't know.
+    specifics = it->second;
+  }
+  sync_pb::CompassUser& entity = *specifics.mutable_user();
+  // The later name.
+  if (user.name_update_time() > entity.name_update_time()) {
+    COMPASS_SET_STRING(entity, name, user.name());
+    entity.set_name_update_time(user.name_update_time());
+  }
+  // The earliest first use.
+  if (user.first_use_time() > 0 &&
+      (entity.first_use_time() <= 0 ||
+       user.first_use_time() < entity.first_use_time())) {
+    entity.set_first_use_time(user.first_use_time());
+  }
+  if (!entity.has_name_update_time() && !entity.has_first_use_time()) {
+    // Nothing to say yet.
+    return;
+  }
+  out[key] = std::move(specifics);
 }
 
 void CompassSpacesSyncBridge::AddLocalBoosts(
@@ -1936,7 +1982,7 @@ bool CompassSpacesSyncBridge::WasDeletedLocally(
     const Mirror& local) const {
   if (specifics.has_profile() || specifics.has_favicon() ||
       specifics.has_memory() || specifics.has_link_rule() ||
-      specifics.has_boost() || specifics.has_easel() ||
+      specifics.has_user() || specifics.has_boost() || specifics.has_easel() ||
       specifics.has_easel_object() || specifics.has_easel_asset()) {
     // SendLocalChangesTo() decides.
     return false;
@@ -2147,6 +2193,8 @@ std::optional<syncer::ModelError> CompassSpacesSyncBridge::ApplyRemote(
   std::vector<std::string> nodes;
   std::set<std::string> deleted;
   bool profiles_changed = false;
+  // The account's user, if it changed.
+  std::optional<sync_pb::CompassUser> user;
   // Memories that came or went.
   std::vector<sync_pb::CompassMemory> memories;
   std::set<std::string> deleted_memories;
@@ -2240,6 +2288,10 @@ std::optional<syncer::ModelError> CompassSpacesSyncBridge::ApplyRemote(
       profiles_changed = true;
       continue;
     }
+    if (specifics.has_user()) {
+      user = specifics.user();
+      continue;
+    }
     if (specifics.has_memory()) {
       memories.push_back(specifics.memory());
       continue;
@@ -2299,6 +2351,9 @@ std::optional<syncer::ModelError> CompassSpacesSyncBridge::ApplyRemote(
       // First: the home profile may take the chain's UUID, which the pass
       // below then uses.
       delegate_->OnChainProfiles(MirrorProfiles());
+    }
+    if (delegate_ && user) {
+      delegate_->ApplyUser(*user);
     }
     if (delegate_ && (!memories.empty() || !deleted_memories.empty())) {
       delegate_->ApplyMemories(memories, deleted_memories);
@@ -3294,6 +3349,9 @@ std::string CompassSpacesSyncBridge::GetStorageKey(
   if (specifics.has_memory()) {
     return specifics.memory().uuid();
   }
+  if (specifics.has_user()) {
+    return UserKey();
+  }
   if (specifics.has_link_rule()) {
     return specifics.link_rule().uuid();
   }
@@ -3367,8 +3425,11 @@ bool CompassSpacesSyncBridge::IsEntityDataValid(
       !specifics.has_memory() && !specifics.has_link_rule() &&
       !specifics.has_boost() && !specifics.has_easel() &&
       !specifics.has_easel_object() && !specifics.has_easel_asset() &&
-      !specifics.has_room_mount()) {
+      !specifics.has_room_mount() && !specifics.has_user()) {
     return false;
+  }
+  if (specifics.has_user()) {
+    return base::UTF8ToUTF16(specifics.user().name()).size() <= 100;
   }
   if (specifics.has_room_mount()) {
     return !specifics.room_mount().room_id().empty();

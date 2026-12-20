@@ -28,6 +28,10 @@ inline constexpr size_t kMaxUserNameLength = 100;
 // When it was set (a time): of two devices' names, the later wins (sync's
 // CompassUser).
 inline constexpr char kUserNameTime[] = "compass.user_name_time";
+// Local State: when Compass was first used (a time), for anniversaries;
+// the earliest of the account's devices once they sync. Set at the first
+// window (EnsureFirstUseTime()).
+inline constexpr char kFirstUseTime[] = "compass.first_use_time";
 
 // A profile imported from Arc: Arc's profile folder it came from ("Default",
 // "Profile 1", ...). Written with the copied preferences, before the profile
@@ -307,6 +311,10 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple *registry);
 // Sets the user's name (kUserName, trimmed by the caller) and when
 // (kUserNameTime), so sync knows which of two names is newer.
 void SetUserName(PrefService& local_state, const std::string& name);
+
+// Sets kFirstUseTime if it isn't: this install's date for installs that
+// predate it (the metrics' install date), else now.
+void EnsureFirstUseTime(PrefService& local_state);
 
 // Compass's own profile prefs. Called by upstream's RegisterProfilePrefs()
 // (patches/chrome-browser-prefs-browser_prefs.cc.patch).

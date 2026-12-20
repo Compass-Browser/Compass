@@ -56,6 +56,15 @@ place (the settings catalog's `compass.user_name`, whose writes go through
 `settings::SetPref()`, so they're timed too); that changes only the name,
 not the profile's.
 
+The first window also records when Compass was first used
+(`compass.first_use_time`, `EnsureFirstUseTime()`), for anniversaries
+later: installs from before it take their install date (metrics'
+`uninstall_metrics.installation_date2`).
+
+Both sync with every profile's account (`CompassUser`, sync.md): the later
+name wins, and the earliest first use, so a new device keeps the original
+date.
+
 ## Desktop
 
 - **Page:** compass://welcome (`browser/ui/webui/welcome/`,
@@ -77,7 +86,8 @@ not the profile's.
   window of any run.
 - **Tests:** `browser/ui/onboarding/onboarding_browsertest.cc` (first run,
   first window only, later runs, done, and the steps in the dialog, the
-  name included); the You card's name in
+  name included); `CompassPrefsTest.UserNameAndFirstUse`;
+  `CompassSpacesSyncBridgeTest.UserSyncs`; the You card's name in
   `SettingsWindowBrowserTest.SubpageRows`.
 
 ## Android

@@ -73,6 +73,10 @@ std::string FaviconKey(std::string_view host);
 // SHA-256("compass-link-rule:" + domain). See docs/design/link-routing.md.
 std::string LinkRuleKey(std::string_view domain);
 
+// The user entity's UUID (and client tag), one per account: the same shape
+// as FaviconKey(), from SHA-256("compass-user").
+std::string UserKey();
+
 // A room mount's entity UUID (and client tag) for |room_id| (unpadded
 // base64url): the same shape as FaviconKey(), from
 // SHA-256("compass-room-mount:" + room_id). See docs/design/sync.md,
@@ -217,6 +221,16 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
     virtual void ApplyMemories(
         const std::vector<sync_pb::CompassMemory>& changed,
         const std::set<std::string>& deleted) {}
+
+    // The user (docs/design/onboarding.md, "Your name"): this device's name
+    // and first use, nullopt where it doesn't sync. Of two names the later
+    // wins, of two first uses the earliest (the bridge merges with the
+    // account's before sending).
+    virtual std::optional<sync_pb::CompassUser> GetLocalUser();
+    // The account's user, as another device changed it. Called while
+    // applying; the delegate keeps the later name and the earliest first
+    // use.
+    virtual void ApplyUser(const sync_pb::CompassUser& user) {}
 
     // Boosts (docs/design/boosts.md), as memories: the profile's Boosts as
     // entities once they're loaded; nullopt otherwise: the account's are
@@ -389,6 +403,9 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
   // The memory entities of |memories| (GetLocalMemories()) into |out|.
   void AddLocalMemories(const std::vector<sync_pb::CompassMemory>& memories,
                         Mirror& out) const;
+  // The user entity (GetLocalUser()), merged with the account's, into
+  // |out|.
+  void AddLocalUser(const sync_pb::CompassUser& user, Mirror& out) const;
   // The Boost entities of |boosts| (GetLocalBoosts()) into |out|.
   void AddLocalBoosts(const std::vector<sync_pb::CompassBoost>& boosts,
                       Mirror& out) const;
