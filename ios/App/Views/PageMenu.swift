@@ -20,6 +20,7 @@ struct PageMenu: View {
   @State private var showingDownloads = false
   @State private var showingArchive = false
   @State private var showingBoosts = false
+  @State private var showingFeedback = false
 
   var body: some View {
     let _ = app.tabs.revision
@@ -140,6 +141,12 @@ struct PageMenu: View {
           Icon("icon.settings").menuIcon(.gray)
         }
         .accessibilityIdentifier("MenuSettings")
+        CardRow(title: String(localized: "Send Feedback", comment: "Page menu row: report a bug or send an idea."),
+            subtitle: String(localized: "Report a bug or share an idea", comment: "Page menu: Send Feedback subtitle."), trailing: "icon.chevron-right",
+            action: { showingFeedback = true }) {
+          Icon("icon.chat").menuIcon(.green)
+        }
+        .accessibilityIdentifier("MenuFeedback")
       }
     }
     .padding(.horizontal, 14)
@@ -149,7 +156,7 @@ struct PageMenu: View {
     .spaceAppearance(app.selectedSpace?.theme)
     .presentationDetents([
       .height(
-        404 + extensionsHeight(tab, view) + (boostablePage(tab, view) == nil ? 0 : 56)
+        460 + extensionsHeight(tab, view) + (boostablePage(tab, view) == nil ? 0 : 56)
           + (tab.map { capturable($0, view) } == true ? 56 : 0))
     ])
     .presentationDragIndicator(.visible)
@@ -162,6 +169,11 @@ struct PageMenu: View {
       }
     }
     .sheet(isPresented: $showingArchive) { ArchiveView(space: nil) }
+    // The shown page, for its screenshot (only if the user adds it; not
+    // an incognito one).
+    .sheet(isPresented: $showingFeedback) {
+      FeedbackView(page: tab.map { app.tabs.isIncognito($0.id) } == true ? nil : view)
+    }
     .sheet(isPresented: $showingBoosts) {
       if let page = boostablePage(tab, view) {
         NavigationStack { SiteBoostsView(url: page) { view?.reload() } }

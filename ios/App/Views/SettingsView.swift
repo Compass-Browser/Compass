@@ -203,11 +203,18 @@ struct SettingsView: View {
           Text("To open pages from Safari in Compass, turn on \"Open in Compass\" in Safari → Extensions.")
         }
         Group { if app.sync.isOn { syncOn } else { syncOff } }.id("sync")
+        // Analytics, off unless the user turned it on (ReportsViews.swift).
+        PrivacySettingsSection().id("privacy")
         Section {
           Button { presented = .whatsNew } label: {
             SettingsLabel("What's New", "icon.ai", .orange)
           }
           .foregroundStyle(.primary)
+          Button { presented = .feedback } label: {
+            SettingsLabel("Send Feedback", "icon.chat", .green)
+          }
+          .foregroundStyle(.primary)
+          .accessibilityIdentifier("SettingsFeedback")
           Link(destination: URL(string: "https://compassbrowser.org/privacy")!) {
             SettingsLabel("Privacy Policy", "icon.block-ads", .indigo)
           }
@@ -250,6 +257,7 @@ struct SettingsView: View {
         case .joinSummary: JoinSummaryView()
         case .linkRule(let draft): LinkRuleEditor(draft: draft)
         case .whatsNew: WhatsNewView()
+        case .feedback: FeedbackView(page: nil)
         }
       }
       .confirmationDialog("Leave sync?", isPresented: $confirmLeave) {
@@ -282,6 +290,17 @@ struct SettingsView: View {
         withAnimation { scroller.scrollTo(scrollTo, anchor: .top) }
       }
       #if DEBUG
+        // -CompassSettingsPage feedback|privacy (with -CompassSettings YES):
+        // Send Feedback, or See What's Sent.
+        .task {
+          switch UserDefaults.standard.string(forKey: "CompassSettingsPage") {
+          case "feedback": presented = .feedback
+          case "privacy":
+            try? await Task.sleep(for: .milliseconds(500))
+            withAnimation { scroller.scrollTo("privacy", anchor: .top) }
+          default: break
+          }
+        }
         // With -CompassSettings YES, simulator checks of the sync screens:
         //   -CompassSyncScreen start: "Start Sync" (on -CompassServer's server);
         //   add: "Add a Device"; recovery: the words (no Face ID asked);
@@ -595,6 +614,8 @@ enum SettingsSheet: Identifiable {
   case linkRule(LinkRuleDraft)
   /// What's new in this version (WhatsNewView).
   case whatsNew
+  /// Send Feedback (FeedbackView), without a page to screenshot.
+  case feedback
 
   var id: String {
     switch self {
@@ -604,6 +625,7 @@ enum SettingsSheet: Identifiable {
     case .joinSummary: "joinSummary"
     case .linkRule(let draft): "linkRule-\(draft.id)"
     case .whatsNew: "whatsNew"
+    case .feedback: "feedback"
     }
   }
 }

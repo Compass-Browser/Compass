@@ -5,6 +5,7 @@
 import CompassClaude
 import CompassCrypto
 import CompassModel
+import CompassReports
 import CompassShared
 import Foundation
 import SwiftUI
@@ -119,6 +120,12 @@ final class AppModel {
   /// The first-run onboarding (OnboardingView), over the first window of a
   /// fresh install.
   var showingOnboarding = false
+  /// The onboarding's cover with only this step: existing users' analytics
+  /// question (ReportsController.decideAsk).
+  var onboardingOnly: Onboarding.Step?
+  /// "Compass quit unexpectedly": whether to send a crash report
+  /// (CrashPromptView).
+  var showingCrashPrompt = false
   /// The page Peek's card shows (Peek.swift).
   var peek: Peek?
   /// Tabs in Reader (Reader.swift), by tab ID: shown while the tab is,
@@ -483,6 +490,13 @@ final class AppModel {
     openCommandBar(newTab: true)
   }
 
+  /// A sheet or cover is over the browser: another one would wait (the
+  /// crash prompt does).
+  var isPresenting: Bool {
+    showingOnboarding || showingSettings || showingMenu || showingCommandBar || showingClaude || showingWhatsNew
+      || showingDownloads || showingSiteSettings || showingJoinSummary || peek != nil || liveEditor != nil
+  }
+
   /// Whatever is over the browser closes (before a link from outside).
   func dismissOverlays() {
     showingCommandBar = false
@@ -600,6 +614,7 @@ final class AppModel {
     // Its card in the tab picker shows the page as it was left.
     let previous = shownTab
     if let shown = previous, shown !== node { tabs.snapshot(shown.id) }
+    if let split = node.isSplit ? node : node.parent, split.isSplit, split.id != selectedNodeID { Analytics.shared.count(.splitViewOpens) }
     if let split = node.parent, split.isSplit {
       selectedNodeID = split.id
       selectedPane = split.children.firstIndex { $0 === node } ?? 0

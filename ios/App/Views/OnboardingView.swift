@@ -12,12 +12,18 @@ import UIKit
 /// it closes for good however it closes (AppServices.finishOnboarding).
 /// No logic of its own: a step changes what Settings changes, or opens
 /// that page of Settings.
+///
+/// `only`: the cover with that step alone, for existing users (the
+/// analytics question, asked once after the update that added it).
 struct OnboardingView: View {
   @Environment(AppModel.self) private var app
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
 
-  @State private var step = Onboarding.Step.welcome
+  /// One step on its own (no Back, no Skip Setup, no "Step n of m"), and
+  /// the onboarding isn't marked done by it.
+  let only: Onboarding.Step?
+  @State private var step: Onboarding.Step
   /// Going back slides the other way.
   @State private var forward = true
   /// Sync's and AI's pages opened: their Skip says Continue.
@@ -32,6 +38,17 @@ struct OnboardingView: View {
   /// iOS 18.2 and later: whether Compass is the default browser (nil: iOS
   /// can't say).
   @State private var isDefaultBrowser: Bool?
+  /// The analytics step showed: closing or leaving it answers the question
+  /// (Analytics.askedKey), whatever the switch says.
+  @State private var analyticsShown = false
+  /// Skip Setup before the analytics step: that step shows first, and its
+  /// Done ends the onboarding (the question is never skipped).
+  @State private var skipping = false
+
+  init(only: Onboarding.Step? = nil) {
+    self.only = only
+    _step = State(initialValue: only ?? .welcome)
+  }
 
   /// The window's space: on a fresh install, the one the app made.
   private var space: Space? { app.selectedSpace }
@@ -43,8 +60,8 @@ struct OnboardingView: View {
       ScrollView {
         VStack(spacing: 18) {
           card
-          if step != .done {
-            Button("Skip Setup") { finish() }
+          if step != .done, only == nil, !skipping {
+            Button("Skip Setup") { skipSetup() }
               .font(.subheadline)
               .foregroundStyle(.secondary)
               .accessibilityIdentifier("OnboardingSkipSetup")
@@ -64,8 +81,8 @@ struct OnboardingView: View {
       #if DEBUG
         // -CompassOnboardingStep <step> (with -CompassOnboarding YES): opens
         // on that step (welcome, defaultBrowser, space, sync, adBlocking,
-        // ai, done).
-        if let name = UserDefaults.standard.string(forKey: "CompassOnboardingStep"),
+        // analytics, ai, done).
+        if only == nil, let name = UserDefaults.standard.string(forKey: "CompassOnboardingStep"),
           let start = Onboarding.Step(rawValue: name)
         {
           step = start
@@ -74,6 +91,8 @@ struct OnboardingView: View {
     }
     // However it closes: never again.
     .onDisappear {
+      if analyticsShown { app.services.reports.markAsked() }
+      guard only == nil else { return }
       applyName()
       app.services.finishOnboarding()
     }
@@ -103,6 +122,7 @@ struct OnboardingView: View {
         case .space: firstSpace
         case .sync: sync
         case .adBlocking: adBlocking
+        case .analytics: analytics
         case .ai: ai
         case .done: done
         }
@@ -131,7 +151,7 @@ struct OnboardingView: View {
         .frame(width: 52, height: 52)
         .background((space?.theme.accent ?? .accentColor).opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityHidden(true)
-      if let position = Onboarding.position(of: step) {
+      if only == nil, !skipping, let position = Onboarding.position(of: step) {
         Text("Step \(position.index) of \(position.count)")
           .font(.footnote.weight(.medium))
           .foregroundStyle(.secondary)
@@ -339,6 +359,39 @@ struct OnboardingView: View {
     }
   }
 
+  /// Analytics: off until the user turns it on here or in Settings ›
+  /// Privacy. What's sent and what isn't, and an example report.
+  private var analytics: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      header(
+        "icon.shield-check", "Help improve Compass",
+        "Send a small anonymous report once a day, so we know which features people use and what to fix.")
+      Toggle(
+        "Share anonymous usage",
+        isOn: Binding(
+          get: { app.services.reports.analyticsEnabled },
+          set: { app.services.reports.setAnalyticsEnabled($0) })
+      )
+      .font(.subheadline.weight(.medium))
+      .tint(space?.theme.accent)
+      .accessibilityIdentifier("OnboardingAnalytics")
+      AnalyticsSummary()
+      DisclosureGroup {
+        SentJSON(json: app.services.reports.nextPing)
+          .padding(10)
+          .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+          .padding(.top, 6)
+      } label: {
+        Text("See What's Sent").font(.subheadline.weight(.medium))
+      }
+      .accessibilityIdentifier("OnboardingAnalyticsData")
+      Text("You can change this anytime in Settings › Privacy.")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+    .onAppear { analyticsShown = true }
+  }
+
   private var ai: some View {
     VStack(alignment: .leading, spacing: 14) {
       header(
@@ -363,13 +416,19 @@ struct OnboardingView: View {
 
   @ViewBuilder private var buttons: some View {
     HStack(spacing: 10) {
-      if let previous = Onboarding.previous(before: step), step != .done {
+      if only == nil, !skipping, let previous = Onboarding.previous(before: step), step != .done {
         Button("Back") { go(to: previous, forward: false) }
           .buttonStyle(.bordered)
           .accessibilityIdentifier("OnboardingBack")
       }
       Spacer(minLength: 0)
       switch step {
+      case _ where only != nil:
+        // The step on its own: Done closes the cover.
+        primary("Done") { dismiss() }
+      case _ where skipping:
+        // Reached by Skip Setup: Done ends the onboarding.
+        primary("Done") { finish() }
       case .welcome:
         primary("Get Started") { next() }
       case .done:
@@ -404,9 +463,18 @@ struct OnboardingView: View {
 
   private func go(to target: Onboarding.Step, forward: Bool) {
     if step == .space { applyName() }
+    if step == .analytics { app.services.reports.markAsked() }
     nameFocused = false
     self.forward = forward
     withAnimation(.snappy(duration: 0.3)) { step = target }
+  }
+
+  /// Skip Setup: the analytics question still comes first, unless it
+  /// showed already; its switch stays off unless the user turns it on.
+  private func skipSetup() {
+    guard !analyticsShown else { return finish() }
+    skipping = true
+    go(to: .analytics, forward: true)
   }
 
   private func finish() {

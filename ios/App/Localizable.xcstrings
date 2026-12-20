@@ -495,6 +495,17 @@
         }
       }
     },
+    "%lld of %lld characters" : {
+      "comment" : "Send Feedback: how much of the text limit is used.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld di %2$lld caratteri"
+          }
+        }
+      }
+    },
     "%lld points" : {
       "comment" : "VoiceOver value of the sidebar's resize handle: its width in points.",
       "localizations" : {
@@ -721,6 +732,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una chiave API di Gemini da aistudio.google.com. Resta nel portachiavi di questo dispositivo. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene."
+          }
+        }
+      }
+    },
+    "A crash report can include parts of what Compass had in memory when it quit, such as bits of a page." : {
+      "comment" : "Crash prompt: the warning under See What's Sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rapporto sull'arresto anomalo può contenere parti di ciò che Compass aveva in memoria quando si è chiuso, come frammenti di una pagina."
+          }
+        }
+      }
+    },
+    "A daily count of the features you use. No browsing, no URLs, no identifiers." : {
+      "comment" : "Settings › Privacy: under Share Anonymous Usage.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un conteggio giornaliero delle funzioni che usi. Niente navigazione, niente URL, nessun identificativo."
           }
         }
       }
@@ -1012,6 +1045,17 @@
         }
       }
     },
+    "Add a screenshot of this page" : {
+      "comment" : "Send Feedback: switch that adds a screenshot of the shown page.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi uno screenshot di questa pagina"
+          }
+        }
+      }
+    },
     "Add an API Key" : {
       "localizations" : {
         "it" : {
@@ -1079,6 +1123,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi lo rende un nuovo Boost, attivo, tra i Boost di questo dispositivo. Quando i tuoi spazi si sincronizzano, si sincronizza con loro come gli altri Boost."
+          }
+        }
+      }
+    },
+    "Add system info" : {
+      "comment" : "Send Feedback: switch that adds the device model, memory and processor type.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi informazioni di sistema"
           }
         }
       }
@@ -1383,6 +1438,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un’estensione"
+          }
+        }
+      }
+    },
+    "And the crash diagnostic iOS recorded:" : {
+      "comment" : "Crash prompt, See What's Sent: before the diagnostic's JSON.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E la diagnostica dell'arresto registrata da iOS:"
+          }
+        }
+      }
+    },
+    "And the screenshot, %@." : {
+      "comment" : "Send Feedback, See What's Sent: the screenshot's format and size, e.g. \"JPEG, 312 KB\".",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E lo screenshot, %@."
           }
         }
       }
@@ -1829,6 +1906,17 @@
         }
       }
     },
+    "Bug" : {
+      "comment" : "Send Feedback: the kind of report.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bug"
+          }
+        }
+      }
+    },
     "CSS" : {
       "localizations" : {
         "it" : {
@@ -2046,6 +2134,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controlla le 12 parole."
+          }
+        }
+      }
+    },
+    "Check your connection and try again." : {
+      "comment" : "Send Feedback: the failure alert's message.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla la connessione e riprova."
           }
         }
       }
@@ -2508,6 +2607,17 @@
         }
       }
     },
+    "Compass quit unexpectedly" : {
+      "comment" : "Crash prompt: heading, at the launch after a crash.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass si è chiuso inaspettatamente"
+          }
+        }
+      }
+    },
     "Compass sets up a sync server in your own Cloudflare account. It's free, and only your devices, and friends you invite, can use it." : {
       "localizations" : {
         "it" : {
@@ -2790,6 +2900,17 @@
         }
       }
     },
+    "Couldn't Send Feedback" : {
+      "comment" : "Send Feedback: the failure alert's title.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile inviare il feedback"
+          }
+        }
+      }
+    },
     "Couldn't load the release notes. Check your connection and try again." : {
       "comment" : "What's New sheet: the release notes couldn't be downloaded.",
       "localizations" : {
@@ -2844,6 +2965,17 @@
         }
       }
     },
+    "Couldn't send the report. Try again, or don't send it." : {
+      "comment" : "Crash prompt: sending failed.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile inviare il rapporto. Riprova, oppure non inviarlo."
+          }
+        }
+      }
+    },
     "Couldn't show the extension. Try again." : {
       "comment" : "Error adding an extension: its install sheet didn't show.",
       "localizations" : {
@@ -2862,6 +2994,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile leggere il testo dell’immagine"
+          }
+        }
+      }
+    },
+    "Crash reports are never sent on their own: after a crash, Compass asks first." : {
+      "comment" : "Settings › Privacy: footer.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I rapporti sugli arresti anomali non vengono mai inviati da soli: dopo un arresto, Compass lo chiede prima."
           }
         }
       }
@@ -3171,6 +3314,17 @@
         }
       }
     },
+    "Don't Send" : {
+      "comment" : "Crash prompt: button that deletes the crash report unsent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non inviare"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "it" : {
@@ -3469,6 +3623,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email"
+          }
+        }
+      }
+    },
+    "Email or other contact" : {
+      "comment" : "Send Feedback: placeholder of the optional contact field.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email o altro contatto"
           }
         }
       }
@@ -4173,6 +4338,17 @@
         }
       }
     },
+    "Help improve Compass" : {
+      "comment" : "Onboarding: heading of the analytics step.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuta a migliorare Compass"
+          }
+        }
+      }
+    },
     "Hide" : {
       "localizations" : {
         "it" : {
@@ -4299,6 +4475,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le ho salvate"
+          }
+        }
+      }
+    },
+    "Idea" : {
+      "comment" : "Send Feedback: the kind of report.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea"
           }
         }
       }
@@ -4857,6 +5044,17 @@
         }
       }
     },
+    "Kind" : {
+      "comment" : "Send Feedback: VoiceOver name of the Bug / Idea picker.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo"
+          }
+        }
+      }
+    },
     "Last 7 Days" : {
       "comment" : "Clear Browsing Data: time range",
       "localizations" : {
@@ -4875,6 +5073,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ultima ora"
+          }
+        }
+      }
+    },
+    "Last Report Sent" : {
+      "comment" : "Settings › Privacy › See What's Sent: section with the last analytics report sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimo rapporto inviato"
           }
         }
       }
@@ -5627,6 +5836,17 @@
         }
       }
     },
+    "Never what you browse: no URLs, no searches, no identifiers of you or this device." : {
+      "comment" : "Onboarding analytics step: what is never sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai cosa navighi: niente URL, niente ricerche, nessun identificativo tuo o di questo dispositivo."
+          }
+        }
+      }
+    },
     "New" : {
       "localizations" : {
         "it" : {
@@ -5786,6 +6006,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuova scheda in %@"
+          }
+        }
+      }
+    },
+    "Next Report" : {
+      "comment" : "Settings › Privacy › See What's Sent: section with the next analytics report.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimo rapporto"
           }
         }
       }
@@ -6040,6 +6271,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna"
+          }
+        }
+      }
+    },
+    "None sent yet." : {
+      "comment" : "Settings › Privacy › See What's Sent: no analytics report was sent yet.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno inviato finora."
           }
         }
       }
@@ -6759,6 +7001,28 @@
         }
       }
     },
+    "Optional." : {
+      "comment" : "Crash prompt: footer of the \"What were you doing?\" field.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo."
+          }
+        }
+      }
+    },
+    "Optional: only if you want an answer." : {
+      "comment" : "Send Feedback: footer of the contact field.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo: solo se vuoi una risposta."
+          }
+        }
+      }
+    },
     "Options" : {
       "comment" : "Extension button menu: the extension's options page.",
       "localizations" : {
@@ -7090,6 +7354,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scheda precedente"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "comment" : "Settings: header of the analytics section.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
           }
         }
       }
@@ -7507,6 +7782,17 @@
         }
       }
     },
+    "Report a bug or share an idea" : {
+      "comment" : "Page menu: Send Feedback subtitle.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnala un bug o proponi un'idea"
+          }
+        }
+      }
+    },
     "Request Desktop Site" : {
       "localizations" : {
         "it" : {
@@ -7828,6 +8114,17 @@
         }
       }
     },
+    "Screenshot of the page" : {
+      "comment" : "Send Feedback: VoiceOver name of the screenshot preview.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot della pagina"
+          }
+        }
+      }
+    },
     "Search" : {
       "comment" : "Home Screen quick action.",
       "localizations" : {
@@ -7903,6 +8200,17 @@
         }
       }
     },
+    "See What's Sent" : {
+      "comment" : "Analytics, feedback and crash reports: shows the exact JSON that is sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi cosa viene inviato"
+          }
+        }
+      }
+    },
     "Select" : {
       "comment" : "Easel tool: select and move objects.",
       "localizations" : {
@@ -7945,6 +8253,17 @@
         }
       }
     },
+    "Send Feedback" : {
+      "comment" : "Page menu row: report a bug or send an idea.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia feedback"
+          }
+        }
+      }
+    },
     "Send Invite Link…" : {
       "localizations" : {
         "it" : {
@@ -7961,6 +8280,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invia i miei cookie"
+          }
+        }
+      }
+    },
+    "Send a crash report? It helps fix what went wrong." : {
+      "comment" : "Crash prompt: under the heading.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi inviare un rapporto sull'arresto? Aiuta a correggere cosa è andato storto."
+          }
+        }
+      }
+    },
+    "Send a small anonymous report once a day, so we know which features people use and what to fix." : {
+      "comment" : "Onboarding: text of the analytics step.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un piccolo rapporto anonimo una volta al giorno, così sappiamo quali funzioni si usano e cosa correggere."
           }
         }
       }
@@ -8021,6 +8362,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invia i tuoi cookie per %@, così la cartella vede ciò che vedi tu con l’accesso eseguito. Solo per questa cartella, su questo dispositivo."
+          }
+        }
+      }
+    },
+    "Sent at most once a day while this is on. The counts start over after each report." : {
+      "comment" : "Settings › Privacy › See What's Sent: footer while analytics is on.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviato al massimo una volta al giorno finché è attivo. I conteggi ripartono da zero dopo ogni rapporto."
           }
         }
       }
@@ -8182,6 +8534,28 @@
         }
       }
     },
+    "Share Anonymous Usage" : {
+      "comment" : "Settings › Privacy: the analytics switch.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi utilizzo anonimo"
+          }
+        }
+      }
+    },
+    "Share Anonymous Usage is off, so nothing is sent." : {
+      "comment" : "Settings › Privacy › See What's Sent: footer while analytics is off.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi utilizzo anonimo è disattivato: non viene inviato nulla."
+          }
+        }
+      }
+    },
     "Share File" : {
       "localizations" : {
         "it" : {
@@ -8241,6 +8615,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Condividi questo spazio"
+          }
+        }
+      }
+    },
+    "Share anonymous usage" : {
+      "comment" : "Onboarding analytics step: the switch, off at first.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi utilizzo anonimo"
           }
         }
       }
@@ -9344,6 +9729,17 @@
         }
       }
     },
+    "Thank You" : {
+      "comment" : "Send Feedback and crash prompt: heading once the report was sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grazie"
+          }
+        }
+      }
+    },
     "That QR code isn't a Compass pairing code." : {
       "comment" : "Join Sync: error",
       "localizations" : {
@@ -9574,6 +9970,17 @@
         }
       }
     },
+    "The Compass team reads every report, and may post bugs and ideas as public GitHub issues." : {
+      "comment" : "Send Feedback: footer.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il team di Compass legge ogni segnalazione e può pubblicare bug e idee come issue pubbliche su GitHub."
+          }
+        }
+      }
+    },
     "The address of the Compass sync server you run, or one you trust. Every device of a chain uses the same one. Your data is encrypted on your devices; the server can't read it." : {
       "localizations" : {
         "it" : {
@@ -9643,6 +10050,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il codice mostrato sull’altro dispositivo"
+          }
+        }
+      }
+    },
+    "The crash report was sent." : {
+      "comment" : "Crash prompt: once sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto sull'arresto è stato inviato."
           }
         }
       }
@@ -11038,6 +11456,39 @@
         }
       }
     },
+    "What went wrong?" : {
+      "comment" : "Send Feedback: placeholder of the text for a bug.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa è andato storto?"
+          }
+        }
+      }
+    },
+    "What were you doing?" : {
+      "comment" : "Crash prompt: placeholder of the optional note.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa stavi facendo?"
+          }
+        }
+      }
+    },
+    "What would make Compass better?" : {
+      "comment" : "Send Feedback: placeholder of the text for an idea.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa renderebbe Compass migliore?"
+          }
+        }
+      }
+    },
     "What's New" : {
       "comment" : "Sidebar card's button, the sheet's title and the Settings row that open the list of what's new in Compass.",
       "localizations" : {
@@ -11056,6 +11507,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novità di Compass"
+          }
+        }
+      }
+    },
+    "What's Sent" : {
+      "comment" : "Settings › Privacy › See What's Sent: the page's title.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa viene inviato"
           }
         }
       }
@@ -11091,6 +11553,17 @@
         }
       }
     },
+    "Which features you use and how often, and how many times Compass quit unexpectedly. Once a day at most." : {
+      "comment" : "Onboarding analytics step and Settings: what is sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quali funzioni usi e quanto spesso, e quante volte Compass si è chiuso inaspettatamente. Al massimo una volta al giorno."
+          }
+        }
+      }
+    },
     "Wrong code. Ask the other device for a new one." : {
       "comment" : "Join Sync: pairing result",
       "localizations" : {
@@ -11120,6 +11593,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giallo"
+          }
+        }
+      }
+    },
+    "You can change this anytime in Settings › Privacy." : {
+      "comment" : "Onboarding analytics step: footnote.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi cambiarlo quando vuoi in Impostazioni › Privacy."
           }
         }
       }
@@ -11226,6 +11710,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tuoi dati e le persone che lo usano restano invariati."
+          }
+        }
+      }
+    },
+    "Your device's model, memory and processor type." : {
+      "comment" : "Send Feedback: under \"Add system info\".",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello del dispositivo, memoria e tipo di processore."
+          }
+        }
+      }
+    },
+    "Your feedback was sent." : {
+      "comment" : "Send Feedback: once sent.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo feedback è stato inviato."
           }
         }
       }
@@ -11668,6 +12174,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“example.com” indica quel sito e www.example.com; “*.example.com” aggiunge ogni sottodominio. Un percorso dopo, come in “github.com/settings”, limita il Boost alle pagine sotto di esso."
+          }
+        }
+      }
+    },
+    "…and %lld more characters." : {
+      "comment" : "See What's Sent: a long crash diagnostic is cut on screen (not in what's sent).",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "…e altri %lld caratteri."
           }
         }
       }

@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassModel
+import CompassReports
 import SwiftUI
 import WebKit
 
@@ -94,6 +95,7 @@ extension AppModel {
   /// window shows. The sheets go: SwiftUI shows one at a time.
   func showPeek(_ page: WKWebView, from source: String) {
     guard let node = store.node(id: source) else { return }
+    Analytics.shared.count(.peekOpens)
     let profile = store.profile(of: node)
     dismissOverlays()
     showingClaude = false
@@ -110,6 +112,7 @@ extension AppModel {
     let page = tabs.makeWebView(profile: space.profileUUID, incognito: false, url: url)
     page.load(URLRequest(url: url))
     let little = Peek(.little, page: page, source: nil, spaceID: space.id, profile: space.profileUUID)
+    Analytics.shared.count(.littleWindowOpens)
     // An iPad with windows (Stage Manager, or iPadOS's windowed apps): a
     // window of its own, over the others. Full screen, or if iPadOS
     // refuses, the card.
