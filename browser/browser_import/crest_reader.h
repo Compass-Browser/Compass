@@ -24,8 +24,18 @@
 // Crest's own access group, which no other app can read.
 namespace compass::browser_import {
 
-// ControlPlane/session.sqlite under Crest's |root|.
-base::FilePath CrestSessionPath(const base::FilePath& root);
+// Crest's own folder |app| (macOS: Application Support/Crest; Windows:
+// %LOCALAPPDATA%\Crest\User Data, Chromium's folder, which holds Crest's
+// own in "Crest"): its session, ControlPlane/session.sqlite on macOS and
+// Crest\session.sqlite on Windows.
+base::FilePath CrestSessionPath(const base::FilePath& app);
+
+// Where Crest's Chromium profiles ("Crest-<profile ID>") are: Chromium under
+// |app| on macOS, |app| itself on Windows.
+base::FilePath CrestChromiumFolder(const base::FilePath& app);
+
+// Crest's own folder from its Chromium folder.
+base::FilePath CrestAppFolder(const base::FilePath& chromium);
 
 // What session.sqlite holds that Compass imports.
 struct CrestSession {

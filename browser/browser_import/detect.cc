@@ -175,7 +175,9 @@ void AddAppProfiles(Browser browser,
     found = ParseYabProfiles(spaces && spaces->is_list() ? &spaces->GetList()
                                                          : nullptr);
   }
-  const base::FilePath chromium = app.AppendASCII("Chromium");
+  const base::FilePath chromium = browser == Browser::kCrest
+                                      ? CrestChromiumFolder(app)
+                                      : app.AppendASCII("Chromium");
   for (const AppProfile& found_profile : found) {
     SourceProfile profile;
     profile.browser = browser;
@@ -218,6 +220,8 @@ std::vector<BrowserRoot> CandidateRoots() {
     roots.push_back(
         {Browser::kArdia, Join(local, {"Ardia WebUI", "Chromium"})});
     roots.push_back({Browser::kArdia, Join(local, {"Ardia", "User Data"})});
+    // Crest's Chromium folder, which holds Crest's own (crest_reader.h).
+    roots.push_back({Browser::kCrest, Join(local, {"Crest", "User Data"})});
   }
   base::FilePath roaming;
   if (base::PathService::Get(base::DIR_ROAMING_APP_DATA, &roaming)) {

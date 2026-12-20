@@ -2,7 +2,7 @@
 
 Status: done for Chrome, Edge, Brave, Vivaldi, Helium, Dia, Firefox, Zen and
 Safari (macOS), and for Arc's open-source successors Ardia, Cra (macOS),
-Crest (macOS) and Yab (macOS); not yet run against real installs of each browser on each
+Crest (macOS, Windows) and Yab (macOS); not yet run against real installs of each browser on each
 platform (the readers are tested with synthetic profiles written the way
 those browsers write them). Arc has its own import (arc-import.md), on the
 same page.
@@ -57,7 +57,7 @@ place that exists counts for each browser.
 | Dia | `%LOCALAPPDATA%\Dia\User Data` or `…\TheBrowserCompany\Dia\User Data` (not verified) | `…/Dia/User Data` | — |
 | Ardia | `%LOCALAPPDATA%\Ardia WebUI\Chromium`, or the older shell's `…\Ardia\User Data` | `…/com.ardia.browser/Chromium` | `~/.config/ardia` |
 | Cra | — | `…/Cra/Chromium` | — |
-| Crest | — | `…/Crest` (its own folder; `ControlPlane/session.sqlite` must be there) | — |
+| Crest | `%LOCALAPPDATA%\Crest\User Data` (Chromium's folder, with the profiles; `Crest\session.sqlite` must be there) | `…/Crest` (its own folder; `ControlPlane/session.sqlite` must be there) | — |
 | Yab | — | `…/Yab`, or `…/Fast` from before October 2026 (`spaces.json` or `session.json` must be there) | — |
 | Firefox | `%APPDATA%\Mozilla\Firefox` | `…/Firefox` | `~/.mozilla/firefox`, `~/.config/mozilla/firefox`, Snap, Flatpak |
 | Zen | `%APPDATA%\zen` | `…/zen` | `~/.zen`, `~/.config/zen`, Flatpak `~/.var/app/app.zen_browser.zen/.zen` |
@@ -246,8 +246,12 @@ bookmarks space).
   savedTitle, homeTitle, muted, timeLastActiveAt}}}`, `{"split": …}`).
   A favorites container whose space is all zeros is shared by the
   profile's spaces.
-- **Crest** (`crest_reader.{h,cc}`, macOS): Chromium for pages, one
-  Chromium profile per space (`Crest/Chromium/Crest-<profile UUID>`), but
+- **Crest** (`crest_reader.{h,cc}`, macOS and Windows): Chromium for
+  pages, one Chromium profile per space (`Crest/Chromium/Crest-<profile
+  UUID>`; on Windows `User Data\Crest-<profile UUID>`, beside the session
+  in `User Data\Crest\session.sqlite`: `CrestSessionPath()`,
+  `CrestChromiumFolder()`, `CrestAppFolder()`; the same database, checked
+  against Crest 0.13.7 for Windows on 2026-12-20), but
   the sidebar and history are Crest's own, in
   `Crest/ControlPlane/session.sqlite` (table `checkpoint(part, data)`:
   `core`, the session as JSON; `history.<space UUID>`, a space's history;

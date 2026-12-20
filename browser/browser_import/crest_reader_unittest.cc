@@ -6,6 +6,7 @@
 
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
+#include "build/build_config.h"
 #include "base/test/values_test_util.h"
 #include "compass/browser/browser_import/detect.h"
 #include "compass/browser/browser_import/test_fixtures.h"
@@ -166,12 +167,28 @@ TEST(CrestReaderTest, ReadsTheSessionDatabaseAndIsFound) {
   // A profile per Crest profile, its Chromium profile as its path.
   ASSERT_EQ(profiles.size(), 2u);
   EXPECT_EQ(profiles[0].id, "crest:P1");
-  EXPECT_EQ(profiles[0].root, root.AppendASCII("Chromium"));
-  EXPECT_EQ(profiles[0].path,
-            root.AppendASCII("Chromium").AppendASCII("Crest-P1"));
+  EXPECT_EQ(profiles[0].root, CrestChromiumFolder(root));
+  EXPECT_EQ(profiles[0].path, CrestChromiumFolder(root).AppendASCII("Crest-P1"));
   EXPECT_EQ(SpaceNameFor(profiles[0]), u"Crest – Work");
   EXPECT_EQ(profiles[1].id, "crest:P2");
   EXPECT_TRUE(CanImportAsProfile(Browser::kCrest));
+}
+
+// Crest's folders: on macOS its own folder holds ControlPlane and Chromium;
+// on Windows its own is Chromium's User Data, which holds Crest's folder
+// and the profiles.
+TEST(CrestReaderTest, Folders) {
+  const base::FilePath app(FILE_PATH_LITERAL("app"));
+  EXPECT_EQ(CrestAppFolder(CrestChromiumFolder(app)), app);
+#if BUILDFLAG(IS_WIN)
+  EXPECT_EQ(CrestChromiumFolder(app), app);
+  EXPECT_EQ(CrestSessionPath(app),
+            app.AppendASCII("Crest").AppendASCII("session.sqlite"));
+#else
+  EXPECT_EQ(CrestChromiumFolder(app), app.AppendASCII("Chromium"));
+  EXPECT_EQ(CrestSessionPath(app),
+            app.AppendASCII("ControlPlane").AppendASCII("session.sqlite"));
+#endif
 }
 
 }  // namespace

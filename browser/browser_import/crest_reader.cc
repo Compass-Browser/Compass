@@ -12,6 +12,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "build/build_config.h"
 #include "compass/browser/arc_import/arc_sidebar.h"
 #include "compass/browser/browser_import/app_sidebar.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -252,8 +253,28 @@ CrestSession::CrestSession(CrestSession&&) = default;
 CrestSession& CrestSession::operator=(CrestSession&&) = default;
 CrestSession::~CrestSession() = default;
 
-base::FilePath CrestSessionPath(const base::FilePath& root) {
-  return root.AppendASCII("ControlPlane").AppendASCII("session.sqlite");
+base::FilePath CrestSessionPath(const base::FilePath& app) {
+#if BUILDFLAG(IS_WIN)
+  return app.AppendASCII("Crest").AppendASCII("session.sqlite");
+#else
+  return app.AppendASCII("ControlPlane").AppendASCII("session.sqlite");
+#endif
+}
+
+base::FilePath CrestChromiumFolder(const base::FilePath& app) {
+#if BUILDFLAG(IS_WIN)
+  return app;
+#else
+  return app.AppendASCII("Chromium");
+#endif
+}
+
+base::FilePath CrestAppFolder(const base::FilePath& chromium) {
+#if BUILDFLAG(IS_WIN)
+  return chromium;
+#else
+  return chromium.DirName();
+#endif
 }
 
 std::optional<CrestSession> ReadCrestSession(const base::FilePath& path,
