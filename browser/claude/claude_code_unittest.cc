@@ -135,8 +135,10 @@ TEST(ClaudeCodeTest, Args) {
   EXPECT_TRUE(Has(args, "--output-format", "stream-json"));
   EXPECT_TRUE(Has(args, "--model", "claude-opus-5-5"));
   EXPECT_TRUE(Has(args, "--system-prompt", "Be kind."));
-  EXPECT_TRUE(Has(args, "--tools", ""));
-  EXPECT_TRUE(Has(args, "--setting-sources", ""));
+  EXPECT_NE(std::ranges::find(args, "--tools="), args.end());
+  EXPECT_NE(std::ranges::find(args, "--setting-sources="), args.end());
+  // Windows drops an empty argument from the command line (issue #65).
+  EXPECT_EQ(std::ranges::find(args, ""), args.end());
   EXPECT_TRUE(Has(args, "--max-turns", "40"));
   EXPECT_NE(std::ranges::find(args, "--strict-mcp-config"), args.end());
   // No relay (no MCP bridge on this system): no tools at all.
@@ -166,10 +168,12 @@ TEST(ClaudeCodeTest, Args) {
 TEST(ClaudeCodeTest, OwnToolsArgs) {
   ClaudeCodeOptions options;
   options.own_tools = true;
+  options.system_prompt = "Be kind.";
   std::vector<std::string> args = ClaudeCodeArgs(options);
   EXPECT_TRUE(Has(args, "--tools", kClaudeCodeOwnTools));
   EXPECT_TRUE(Has(args, "--permission-prompt-tool", "stdio"));
-  EXPECT_FALSE(Has(args, "--tools", ""));
+  EXPECT_EQ(std::ranges::find(args, "--tools="), args.end());
+  EXPECT_EQ(std::ranges::find(args, ""), args.end());
   EXPECT_EQ(std::string(kClaudeCodeOwnTools).find("Agent"), std::string::npos);
   EXPECT_EQ(std::string(kClaudeCodeOwnTools).find("Task"), std::string::npos);
 }

@@ -164,9 +164,10 @@ std::vector<std::string> ClaudeCodeArgs(const ClaudeCodeOptions& options) {
       // Compass's prompt, not Claude Code's coding one.
       "--system-prompt",
       options.system_prompt,
-      // Not the user's settings, hooks or MCP servers either.
-      "--setting-sources",
-      "",
+      // Not the user's settings, hooks or MCP servers either. An empty value
+      // goes with its flag: Windows drops an empty argument from the command
+      // line, and the next flag would become the value (issue #65).
+      "--setting-sources=",
       "--strict-mcp-config",
   };
   if (options.own_tools) {
@@ -176,7 +177,7 @@ std::vector<std::string> ClaudeCodeArgs(const ClaudeCodeOptions& options) {
                              "--permission-prompt-tool", "stdio"});
   } else {
     // None of Claude Code's own tools: no files, shell or web.
-    args.insert(args.end(), {"--tools", ""});
+    args.push_back("--tools=");
   }
   if (!options.model.empty()) {
     args.insert(args.end(), {"--model", options.model});
