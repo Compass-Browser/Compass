@@ -1,7 +1,6 @@
-Paste and Go, Liquid Glass, and spaces you can reorder.
+Help improve Compass, if you like: anonymous usage counts, feedback from inside the app, and crash reports you choose to send.
 
-- Paste and Go: with a link copied, long-press the address and pick Paste and Go.
-- Liquid Glass on iOS 26: cards and controls over a sheet are glass, and the collapsed bar is the same glass shrunk to a pill. The command bar opened from the address zooms out of it.
-- Spaces: long-press a space's icon in the sidebar's bottom bar and drag it to reorder your spaces. The order syncs.
-- Today is in the same order as on your Mac: new tabs at the bottom.
-- Please tell us if Paste and Go doesn't show with a link copied, or if a space lands in the wrong place.
+- Help improve Compass: a new step in the welcome, and a one-time question if you already use Compass. Once a day, a few anonymous counts: which features get used, how the app is set up and how often it crashes. Never the sites you visit. Settings shows exactly what's sent.
+- Send feedback from Settings or the page menu: a bug or an idea, with device info and a picture of the page if you like.
+- After a crash, Compass asks whether to send a report about it. Nothing is sent otherwise.
+- Please try sending us feedback from the page menu, and tell us if the analytics question comes up more than once.
