@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-index 1887208972a6f0b89b28b40e666434aefbd1b94f..7c60c51b834b6adfb4b05433cb151d2b83e25f40 100644
+index 1887208972a6f0b89b28b40e666434aefbd1b94f..31c4f1da4839c90c87173b5da2bff109756493e9 100644
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -260,6 +260,20 @@
+@@ -260,6 +260,22 @@
  #include "chrome/browser/sync/local_or_syncable_bookmark_sync_service_factory.h"
  #include "chrome/browser/sync/prefs/cross_device_pref_tracker/cross_device_pref_tracker_factory.h"
  #include "chrome/browser/sync/sync_service_factory.h"
@@ -12,18 +12,20 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..7c60c51b834b6adfb4b05433cb151d2b
 +#include "compass/browser/easels/easel_store.h"
 +#include "compass/browser/rooms/room_service.h"
 +#include "compass/browser/history/history_retention.h"
++#include "compass/browser/dark_mode/dark_mode.h"
 +#if !BUILDFLAG(IS_ANDROID) && (BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN))
 +#include "compass/browser/claude/claude_quick.h"
 +#include "compass/browser/ui/claude/link_folder_namer.h"
 +#include "compass/browser/ui/claude/mcp_service.h"
 +#include "compass/browser/ui/claude/short_titler.h"
 +#include "compass/browser/ui/claude/today_tidier.h"
++#include "compass/browser/site_search/site_search_service.h"
 +#include "compass/browser/ui/live_folders/live_folder_service.h"
 +#endif
  #include "chrome/browser/sync/user_event_service_factory.h"
  #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
  #include "chrome/browser/themes/theme_service_factory.h"
-@@ -1522,6 +1536,31 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -1522,6 +1538,36 @@ void ChromeBrowserMainExtraPartsProfiles::
    sync_file_system::SyncFileSystemServiceFactory::GetInstance();
  #endif
    SyncServiceFactory::GetInstance();
@@ -42,6 +44,9 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..7c60c51b834b6adfb4b05433cb151d2b
 +  // The "Keep history" setting (docs/design/privacy.md, "Keeping history");
 +  // Android too.
 +  compass::history::HistoryRetentionFactory::GetInstance();
++  // Dark mode for sites (docs/design/dark-mode.md); built late, it made
++  // DependencyManager dump without crashing at every start.
++  compass::dark_mode::DarkModeWatcherFactory::GetInstance();
 +#if !BUILDFLAG(IS_ANDROID) && (BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN))
 +  compass::claude::McpServiceFactory::GetInstance();
 +  compass::LiveFolderServiceFactory::GetInstance();
@@ -51,6 +56,8 @@ index 1887208972a6f0b89b28b40e666434aefbd1b94f..7c60c51b834b6adfb4b05433cb151d2b
 +  compass::LinkFolderNamerFactory::GetInstance();
 +  compass::ShortTitlerFactory::GetInstance();
 +  compass::TodayTidierFactory::GetInstance();
++  // Searching a site from the command bar (docs/design/command-bar.md).
++  compass::site_search::SiteSearchServiceFactory::GetInstance();
 +#endif
    tab_groups::TabGroupSyncServiceFactory::GetInstance();
    TabRestoreServiceFactory::GetInstance();

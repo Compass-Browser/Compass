@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "chrome/browser/browser_process.h"
 #include "compass/browser/ui/easels/easel_capture.h"
 
 #include <string>
@@ -34,6 +35,7 @@
 #include "compass/browser/ui/easels/page_screenshot.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/desktop_media_id.h"
@@ -406,6 +408,10 @@ class CaptureSession : public content::WebContentsObserver,
                         weak, region),
                     /*define=*/false);
       return;
+    }
+    if (g_browser_process && g_browser_process->local_state()) {
+      reports::CountFeature(*g_browser_process->local_state(),
+                            reports::kUseScreenshots);
     }
     const ScreenshotAction action = *action_name == "save"
                                         ? ScreenshotAction::kSave

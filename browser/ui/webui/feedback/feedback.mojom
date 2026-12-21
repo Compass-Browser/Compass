@@ -1,0 +1,52 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// compass://compass-feedback (docs/design/analytics.md): a bug report or idea the
+// user writes, or, after crashes, whether to send each one. Nothing is sent
+// until the user presses Send, and only what they ticked.
+module compass.feedback.mojom;
+
+// A crash since the last run (crash_prompt.h).
+struct Crash {
+  string id;
+  // When, in ms since the epoch.
+  double time;
+  // "browser", "renderer", "gpu", "utility", "extension" or "other".
+  string process;
+  int64 size;
+};
+
+struct State {
+  // Opened by the crash prompt, not "Send feedback".
+  bool crashes_mode;
+  // The active tab's picture as a data: URL, to preview it; empty if none.
+  string screenshot;
+  array<Crash> crashes;
+};
+
+// The form as filled in.
+struct Draft {
+  // "bug" or "idea".
+  string kind;
+  string text;
+  // Only if the user wants an answer.
+  string contact;
+  // Add the screenshot, and system info.
+  bool screenshot;
+  bool system;
+};
+
+interface PageHandler {
+  GetState() => (State state);
+  // The report exactly as it would be sent, as indented JSON (the
+  // screenshot's bytes aside), for "See what's sent".
+  PreviewFeedback(Draft draft) => (string json);
+  SendFeedback(Draft draft) => (bool ok);
+  // One crash's report as it would be sent (the dump aside).
+  PreviewCrash(string id, string note) => (string json);
+  // Sends the crashes |ids|, each with |note|.
+  SendCrashes(array<string> ids, string note) => (bool ok);
+  // Closes the dialog.
+  Close();
+};

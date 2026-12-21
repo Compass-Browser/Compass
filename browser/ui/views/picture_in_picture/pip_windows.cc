@@ -12,6 +12,8 @@
 #include "ui/display/screen.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/geometry/size_conversions.h"
+#include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -105,6 +107,12 @@ PipWindows::~PipWindows() = default;
 void PipWindows::AddWindow(views::Widget* widget, Kind kind) {
   const bool added = !std::ranges::contains(windows_, widget);
   if (added) {
+    // Every picture-in-picture window starts here: video, document and
+    // region (docs/design/analytics.md).
+    if (g_browser_process && g_browser_process->local_state()) {
+      reports::CountFeature(*g_browser_process->local_state(),
+                            reports::kUsePipOpens);
+    }
     windows_.push_back(widget);
     observations_.AddObservation(widget);
     if (kind == Kind::kDocument) {

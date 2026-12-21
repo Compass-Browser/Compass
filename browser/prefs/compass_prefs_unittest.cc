@@ -6,6 +6,7 @@
 
 #include <initializer_list>
 
+#include "base/time/time.h"
 #include "base/values.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/persistent_pref_store.h"
@@ -98,6 +99,38 @@ TEST(CompassPrefsTest, ExistingProfilesKeepTheirAddressActions) {
   LoadProfile(prefs, /*new_profile=*/false);
   EXPECT_EQ(prefs.GetList(prefs::kAddressActions), AddressActions({"share"}));
   EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
+}
+
+// The user's name records when it was set; the first use is set once, from
+// the install date when there is one (docs/design/onboarding.md).
+TEST(CompassPrefsTest, UserNameAndFirstUse) {
+  TestingPrefServiceSimple local_state;
+  RegisterCompassLocalStatePrefs(local_state.registry());
+  SetUserName(local_state, "Ada");
+  EXPECT_EQ(local_state.GetString(prefs::kUserName), "Ada");
+  EXPECT_FALSE(local_state.GetTime(prefs::kUserNameTime).is_null());
+  EXPECT_EQ(local_state.GetInteger(prefs::kCardHue), -1);
+  SetCardHue(local_state, 200);
+  EXPECT_EQ(local_state.GetInteger(prefs::kCardHue), 200);
+  EXPECT_FALSE(local_state.GetTime(prefs::kCardHueTime).is_null());
+
+  // No install date: now.
+  const base::Time before = base::Time::Now();
+  EnsureFirstUseTime(local_state);
+  EXPECT_GE(local_state.GetTime(prefs::kFirstUseTime), before);
+
+  // The install date (seconds since the Unix epoch, as a string).
+  TestingPrefServiceSimple installed;
+  RegisterCompassLocalStatePrefs(installed.registry());
+  installed.registry()->RegisterStringPref(
+      "uninstall_metrics.installation_date2", "1700000000");
+  EnsureFirstUseTime(installed);
+  const base::Time install = base::Time::UnixEpoch() + base::Seconds(1700000000);
+  EXPECT_EQ(installed.GetTime(prefs::kFirstUseTime), install);
+  // Once set, it stays.
+  installed.SetString("uninstall_metrics.installation_date2", "1800000000");
+  EnsureFirstUseTime(installed);
+  EXPECT_EQ(installed.GetTime(prefs::kFirstUseTime), install);
 }
 
 }  // namespace

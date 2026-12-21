@@ -39,12 +39,27 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
     ${this.showsPageList_() ? html`
       <nav id="pageList" aria-label="${this.section_.label}">
         ${this.getListedPages_().map(page => html`
+          ${page.group ? html`
+            <h3 class="page-group">${page.group}</h3>` : nothing}
           <button class="page-item" data-path="${this.getPagePath_(page)}"
               aria-current="${this.isPageSelected_(page) ? 'page' : 'false'}"
               @click="${this.onPageClick_}">
             <compass-settings-icon name="${page.icon}"></compass-settings-icon>
             <span>${page.label}</span>
           </button>`)}
+        ${this.showsListActions_() ? html`
+          <div class="page-actions">
+            <button class="page-item" id="newSpace"
+                @click="${this.onNewSpaceClick_}">
+              <compass-settings-icon name="add"></compass-settings-icon>
+              <span>${i18n('spacesPaneNewSpace')}</span>
+            </button>
+            <button class="page-item" id="newProfile"
+                @click="${this.onNewProfileClick_}">
+              <compass-settings-icon name="add"></compass-settings-icon>
+              <span>${i18n('profileSectionNewProfile')}</span>
+            </button>
+          </div>` : nothing}
       </nav>` : nothing}
     <div id="content">
       ${this.isSearching_() ? html`
@@ -72,11 +87,21 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
         </button>` : nothing}
       ${this.showsPageHeader_() ? html`
         <header class="page-header">
-          <h2 class="page-title">${this.page_.label}</h2>
+          ${this.page_.banner?.icon ? html`
+            <div class="page-banner" style="${this.getBannerStyle_()}">
+              <compass-settings-icon name="${this.page_.banner.icon}" filled>
+              </compass-settings-icon>
+              <h2 class="page-title">${this.page_.label}</h2>
+            </div>` : html`
+            ${this.page_.banner ? html`
+              <div class="page-banner art" style="${this.getBannerStyle_()}">
+              </div>` : nothing}
+            <h2 class="page-title">${this.page_.label}</h2>`}
           ${this.page_.blurb ? html`
             <p class="page-blurb">${this.page_.blurb}</p>` : nothing}
         </header>` : nothing}
-      <div id="sections" data-single ?hidden="${this.isSearching_()}"></div>
+      <div id="sections" data-single ?hidden="${this.isSearching_()}"
+          ?data-columns="${!!this.page_.columns}"></div>
       ${!this.isSearching_() && this.getPageRows_().length ? html`
         <section class="row-group" id="pageRows">
           <h2 class="group-title">${this.getPageRowsTitle_()}</h2>

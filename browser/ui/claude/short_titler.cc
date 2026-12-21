@@ -20,6 +20,7 @@
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/ui/claude/sidebar_spaces.h"
 #include "components/prefs/pref_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -358,6 +359,11 @@ void ShortTitler::OnReply(std::vector<Key> keys,
     if (title != titles.end() && title->second.size() < keys[i].second.size() &&
         title->second != keys[i].second) {
       short_title = title->second;
+      // Each title AI shortened (docs/design/analytics.md).
+      if (g_browser_process && g_browser_process->local_state()) {
+        reports::CountFeature(*g_browser_process->local_state(),
+                              reports::kUseAiTabNames);
+      }
     }
     cache_[keys[i]] = std::move(short_title);
   }

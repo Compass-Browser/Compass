@@ -134,6 +134,10 @@ interface ProtectedVideoHost {
   // (docs/design/webkit-player.md, "Which videos"), as Edge with PlayReady
   // on Windows (docs/design/present-as-edge.md).
   OnWidevineFailure(WidevineFailure failure);
+
+  // This document made a CDM for a DRM key system (not Clear Key): counted
+  // for the daily analytics report, when it's on (docs/design/analytics.md).
+  OnProtectedMediaStarted();
 };
 
 // Exposed by the browser to renderer frames.

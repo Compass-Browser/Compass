@@ -171,6 +171,7 @@ void SettingsWindowHandler::GetPermissionDefaults(
 
 void SettingsWindowHandler::SetPermissionDefault(const std::string& type_name,
                                                  PermissionValue value) {
+  CountChange();
   std::optional<ContentSettingsType> type = TypeFromName(type_name);
   const ContentSetting setting = FromMojo(value);
   if (!type || setting == CONTENT_SETTING_DEFAULT ||
@@ -245,6 +246,7 @@ void SettingsWindowHandler::GetSitePermissions(
 void SettingsWindowHandler::SetSitePermission(const std::string& origin,
                                               const std::string& type_name,
                                               PermissionValue value) {
+  CountChange();
   const GURL url = SiteURL(origin);
   std::optional<ContentSettingsType> type = TypeFromName(type_name);
   const ContentSetting setting = FromMojo(value);
@@ -343,6 +345,7 @@ void SettingsWindowHandler::ClearBrowsingData(
 // Security --------------------------------------------------------------------
 
 void SettingsWindowHandler::SetSafeBrowsingLevel(int32_t level) {
+  CountChange();
   if (level < 0 ||
       level > static_cast<int>(safe_browsing::SafeBrowsingState::kMaxValue)) {
     return;

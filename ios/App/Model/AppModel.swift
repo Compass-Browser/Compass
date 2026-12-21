@@ -5,6 +5,7 @@
 import CompassClaude
 import CompassCrypto
 import CompassModel
+import CompassReports
 import CompassShared
 import Foundation
 import SwiftUI
@@ -119,6 +120,12 @@ final class AppModel {
   /// The first-run onboarding (OnboardingView), over the first window of a
   /// fresh install.
   var showingOnboarding = false
+  /// The onboarding's cover with only this step: existing users' analytics
+  /// question (ReportsController.decideAsk).
+  var onboardingOnly: Onboarding.Step?
+  /// "Compass quit unexpectedly": whether to send a crash report
+  /// (CrashPromptView).
+  var showingCrashPrompt = false
   /// The page Peek's card shows (Peek.swift).
   var peek: Peek?
   /// Tabs in Reader (Reader.swift), by tab ID: shown while the tab is,
@@ -483,6 +490,13 @@ final class AppModel {
     openCommandBar(newTab: true)
   }
 
+  /// A sheet or cover is over the browser: another one would wait (the
+  /// crash prompt does).
+  var isPresenting: Bool {
+    showingOnboarding || showingSettings || showingMenu || showingCommandBar || showingClaude || showingWhatsNew
+      || showingDownloads || showingSiteSettings || showingJoinSummary || peek != nil || liveEditor != nil
+  }
+
   /// Whatever is over the browser closes (before a link from outside).
   func dismissOverlays() {
     showingCommandBar = false
@@ -600,6 +614,7 @@ final class AppModel {
     // Its card in the tab picker shows the page as it was left.
     let previous = shownTab
     if let shown = previous, shown !== node { tabs.snapshot(shown.id) }
+    if let split = node.isSplit ? node : node.parent, split.isSplit, split.id != selectedNodeID { Analytics.shared.count(.splitViewOpens) }
     if let split = node.parent, split.isSplit {
       selectedNodeID = split.id
       selectedPane = split.children.firstIndex { $0 === node } ?? 0
@@ -651,6 +666,7 @@ final class AppModel {
     guard let tab = shownTab, let view = shownReader?.webView ?? tabs.live[tab.id] else { return }
     Task {
       try? await Task.sleep(for: .milliseconds(450))
+      if view.findInteraction?.isFindNavigatorVisible == false { Analytics.shared.count(.findOpens) }
       view.findInteraction?.presentFindNavigator(showingReplace: false)
       if let text { view.findInteraction?.searchText = text }
     }
@@ -1097,6 +1113,7 @@ final class AppModel {
   /// folders; the toast says how many, with Undo, or why not.
   func tidyToday(_ space: Space) {
     guard tidier.canTidy(space) else { return }
+    Analytics.shared.count(.tidyTodayRuns)
     Task { [weak self] in
       guard let outcome = await self?.tidier.tidy(space), let self else { return }
       switch outcome {

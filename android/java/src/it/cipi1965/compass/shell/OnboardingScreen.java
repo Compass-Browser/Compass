@@ -69,11 +69,33 @@ public class OnboardingScreen implements OnboardingUi.Listener {
     /**
      * At the window's start (after WhatsNewModel.start()): shows it if this is the process's first
      * window and the launch is a fresh install's. Returns whether it shows.
+     *
+     * <p>The process's first window also starts the daily analytics ping's schedule (nothing is
+     * sent while analytics is off), asks an install from before the analytics step about it, once
+     * (that step alone), or else asks about crashes since the last launch (docs/design/
+     * analytics.md, "Android").
      */
     public boolean maybeShow() {
         if (sTaken) return false;
         sTaken = true;
-        if (!Onboarding.showsNow(mActivity)) return false;
+        ReportsBridge.start(WhatsNewModel.getRunning(), DefaultBrowser.isDefault(mActivity));
+        boolean onboarding = Onboarding.showsNow(mActivity);
+        boolean analyticsOnly =
+                !onboarding
+                        && Onboarding.analyticsAskNow(
+                                        ReportsBridge.wasAsked(),
+                                        WhatsNewModel.updated(),
+                                        WhatsNewModel.getRunning())
+                                == Onboarding.AnalyticsAsk.ASK;
+        if (!onboarding && !analyticsOnly) {
+            // Crashes since the last launch: each one sent only if the user says so.
+            if (!Onboarding.noStartupQuestions()) {
+                ReportsBridge.checkCrashes(mBar::showCrashPrompt);
+            }
+            return false;
+        }
+        mState.setAnalyticsOnly(analyticsOnly);
+        mState.setStep(analyticsOnly ? Onboarding.Step.ANALYTICS : Onboarding.Step.WELCOME);
         onSpacesChanged();
         refresh();
         mView.setVisibility(View.VISIBLE);
@@ -91,6 +113,7 @@ public class OnboardingScreen implements OnboardingUi.Listener {
         mState.setDefaultBrowser(DefaultBrowser.isDefault(mActivity));
         mState.setSyncOn(mBar.isSyncOn());
         mState.setAdBlock(AdBlockBridge.isEnabled());
+        mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
     }
 
     private SidebarState.@Nullable Space space() {
@@ -159,8 +182,22 @@ public class OnboardingScreen implements OnboardingUi.Listener {
     }
 
     @Override
+    public void onSetAnalytics(boolean on) {
+        ReportsBridge.setAnalyticsEnabled(on);
+        mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
+    }
+
+    @Override
+    public String analyticsPreview() {
+        return ReportsBridge.nextPing();
+    }
+
+    @Override
     public void onFinish() {
-        Onboarding.markDone();
+        // However it closes, analytics was asked about (its step, or it alone); it stays off
+        // unless the user turned it on.
+        ReportsBridge.setAsked();
+        if (!mState.getAnalyticsOnly()) Onboarding.markDone();
         mHandler.removeCallbacks(mSyncCheck);
         mState.setOpen(false);
         mView.setVisibility(View.GONE);

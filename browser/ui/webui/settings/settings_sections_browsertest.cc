@@ -90,11 +90,27 @@ class SettingsSectionsBrowserTest : public InProcessBrowserTest {
   raw_ptr<content::WebContents, DanglingUntriaged> contents_ = nullptr;
 };
 
-// compass://settings/shortcuts lists the shortcuts and records keys as the
-// standalone page does.
+// compass://settings/shortcuts lists the shortcuts, a page a group, and
+// records keys as the standalone page does.
 IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, ShortcutsSection) {
+  // The section opens at Compass's own, without the spaces'.
   OpenSection("shortcuts");
-  // The space shortcuts are listed on every platform.
+  EXPECT_EQ(WaitFor("location.pathname === '/shortcuts' && "
+                    "deepQuery('compass-shortcuts-page li[data-id]') && "
+                    "!deepQuery('compass-shortcuts-page "
+                    "li[data-id=\"space-1\"]')"),
+            true)
+      << content::EvalJs(contents(),
+                         std::string(kDeepQuery) +
+                             "location.pathname + ' ' + "
+                             "deepQuery('compass-shortcuts-page')?.outerHTML"
+                             ".slice(0, 3000)")
+             .ExtractString();
+  // The space shortcuts are listed on every platform, on their page.
+  ASSERT_TRUE(content::ExecJs(contents(),
+                              std::string(kDeepQuery) +
+                                  "deepQuery('.page-item[data-path="
+                                  "\"shortcuts/spaces\"]').click();"));
   EXPECT_EQ(WaitFor("deepQuery('compass-shortcuts-page li[data-id=\"space-1\"]"
                     " .label')?.textContent"),
             "Switch to space 1");

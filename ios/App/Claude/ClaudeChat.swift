@@ -4,6 +4,7 @@
 
 import CompassBoosts
 import CompassClaude
+import CompassReports
 import Foundation
 import Observation
 import UIKit
@@ -138,6 +139,8 @@ final class ClaudeChat {
     guard !text.isEmpty, !streaming, app.shownTab.map({ app.tabs.isIncognito($0.id) }) != true else { return false }
     queueApp = app
     streaming = true
+    // One message the user sent (tool rounds aren't counted).
+    Analytics.shared.count(.aiMessages)
     conversation.closeOpenTools("Not run: the reply ended first.")
     let tools = self.tools ?? ClaudeTools(app: app)
     self.tools = tools

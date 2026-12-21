@@ -14,8 +14,10 @@ Decisions:
 
 - **Fresh installs only.** The trigger is the platform's own first-run
   signal; an update never shows it, so existing users need no migration.
-- **Every step can be skipped**, and "Skip setup" under the card ends it.
-  Finishing or skipping marks it done for good.
+- **Every step can be skipped**, and "Skip setup" under the card ends it,
+  except that the analytics question ("Help improve Compass", its switch
+  off) shows first if it hasn't yet, with Done (analytics.md). Finishing or
+  skipping marks it done for good.
 - **No logic of its own.** A step changes a setting the settings window
   also changes, or opens the settings window where that's done already.
 - **AI is provider-neutral.** The step names no assistant; it lists the
@@ -24,7 +26,8 @@ Decisions:
 
 ## Steps
 
-1. **Welcome:** Get started, or Skip setup.
+1. **Welcome:** the user's name ("Your name", below), then Get started, or
+   Skip setup.
 2. **Import** (desktop): only when Arc or another browser has something to
    import (`arc::HasImportSources()`, arc-import.md, browser-import.md).
    Opens compass://settings/importArc.
@@ -43,6 +46,26 @@ Decisions:
 8. **Done:** Start browsing.
 
 Import, sync and AI say Skip until their page was opened, then Continue.
+
+### Your name
+
+The first step asks the user's name (desktop). Moving on with one saves it
+(`welcome.mojom` `SetUserName()`): Local State's `compass.user_name`, with
+when (`compass.user_name_time`, `compass::SetUserName()`), and the window's
+profile takes it as its name (`profiles::UpdateProfileName()`). Settings ›
+You's card shows it, the profile's name until there is one, and edits it in
+place (the settings catalog's `compass.user_name`, whose writes go through
+`settings::SetPref()`, so they're timed too); that changes only the name,
+not the profile's.
+
+The first window also records when Compass was first used
+(`compass.first_use_time`, `EnsureFirstUseTime()`), for anniversaries
+later: installs from before it take their install date (metrics'
+`uninstall_metrics.installation_date2`).
+
+Both sync with every profile's account (`CompassUser`, sync.md): the later
+name wins, and the earliest first use, so a new device keeps the original
+date.
 
 ## Desktop
 
@@ -64,7 +87,10 @@ Import, sync and AI say Skip until their page was opened, then Continue.
 - **Trying it:** `--compass-force-onboarding` opens it over the first
   window of any run.
 - **Tests:** `browser/ui/onboarding/onboarding_browsertest.cc` (first run,
-  first window only, later runs, done, and the steps in the dialog).
+  first window only, later runs, done, and the steps in the dialog, the
+  name included); `CompassPrefsTest.UserNameAndFirstUse`;
+  `CompassSpacesSyncBridgeTest.UserSyncs`; the You card's name in
+  `SettingsWindowBrowserTest.SubpageRows`.
 
 ## Android
 
@@ -78,19 +104,28 @@ Import, sync and AI say Skip until their page was opened, then Continue.
   `CompassBar` makes it with each window; the process's first window shows
   it, in place of On Launch's sidebar (a sheet in its own window, which
   would be over it).
-- **Steps:** as the desktop's, without import (Android has none). Default
+- **Steps:** as the desktop's (Help improve Compass after Ad blocking,
+  analytics.md), without import (Android has none). Default
   browser asks Android for the browser role, or opens Default apps when it
   won't ask (`DefaultBrowser.java`, which Settings → Default Browser uses
   too). The space step renames the window's space on leaving the step
   (`editSpace()`, keeping its emoji), and sets a palette color and one of
   the desktop's symbols at once. Sync opens the Sync screen and AI the AI
   sheet, over the card; the sync step says so once sync is on. Ad blocking
-  is the ad blocker's switch (`AdBlockBridge`).
-- **Done:** Start browsing, Skip setup, or Back on the first step.
+  is the ad blocker's switch (`AdBlockBridge`). Help improve Compass is
+  the analytics switch, off (`ReportsBridge`), with "See what's sent".
+- **Done:** Start browsing, Skip setup, or Back on the first step. Any of
+  them also sets `compass.analytics.asked`.
+- **Analytics alone:** an install that was never asked gets the analytics
+  step on its own at the first window of a later launch (no Back, Skip setup
+  or "Step n of m"; Done), not in the launch What's new's card is new for,
+  nor with `--no-first-run` or `--compass-no-startup-questions`
+  (`Onboarding.analyticsAsk()`; analytics.md, "Android").
 - **Trying it:** `--compass-force-onboarding` in Chrome's command-line file
   (`/data/local/tmp/chrome-command-line` on a debuggable device), as on
   the desktop.
-- **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps).
+- **Tests:** `junit/.../OnboardingTest.java` (when it shows, the steps, the
+  analytics question once).
 - **Chrome's promos:** its own default-browser dialog (from the third
   launch) and message banner never show: a patch to
   `DefaultBrowserPromoUtils` turns them off (patches/README.md).

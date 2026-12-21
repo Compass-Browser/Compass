@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import CompassReports
 import CompassShared
 import SwiftUI
 import UIKit
@@ -322,6 +323,7 @@ extension AppModel {
       page.onSettings = { [weak self] in self?.services.reader.settings = $0 }
       // Readers of tabs that have gone.
       for gone in readers.keys where store.node(id: gone) == nil { closeReader(gone) }
+      Analytics.shared.count(.readerOpens)
       withAnimation(.easeInOut(duration: 0.2)) { readers[id] = page }
     }
   }

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
@@ -16,6 +17,12 @@
 #include "base/threading/sequence_bound.h"
 
 namespace compass::claude {
+
+// |program| with |args|, as Start() runs it. On Windows each argument must
+// come back the same out of the one command line the child gets
+// (issue #65).
+base::CommandLine ClaudeCodeCommandLine(const base::FilePath& program,
+                                        const std::vector<std::string>& args);
 
 // A running `claude` (Claude Code mode): its stdin takes stream-json lines,
 // its stdout (stderr too, in the same pipe) comes back a line at a time on

@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/webui/sidebar/sidebar_page_handler.h"
 
 #include <algorithm>
@@ -24,6 +25,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/trace_event/trace_event.h"
 #include "base/uuid.h"
+#include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -434,11 +436,30 @@ class NodeMenu : public ui::SimpleMenuModel,
         &color_menu_);
   }
 
-  // "Keep Tab Active", checked while the tab is.
+  // "Keep Tab Active", checked while the tab is. macOS's menu has a column
+  // of its own for the check. A views menu (Windows, Linux) would draw it in
+  // the icon column and move the item's icon over by one, out of line with
+  // the others: there it's a plain item that keeps its icon, with the check
+  // at the end of the row (the minor icon, where shortcuts go), as the
+  // design's menu item has it (Checked), and says so to screen readers.
   void AddKeepActive(bool checked) {
-    AddCheckItem(SidebarPageHandler::kKeepActive,
-                 l10n_util::GetStringUTF16(
-                     IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE));
+    const std::u16string label =
+        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE);
+#if BUILDFLAG(IS_MAC)
+    AddCheckItem(SidebarPageHandler::kKeepActive, label);
+#else
+    AddItem(SidebarPageHandler::kKeepActive, label);
+    if (checked) {
+      const size_t index = GetItemCount() - 1;
+      if (std::optional<SpaceIcon> check = SpaceIcon::Symbol("check")) {
+        SetMinorIcon(index, GetSpaceIconImage(
+                                *check, ui::SimpleMenuModel::kDefaultIconSize));
+      }
+      SetAccessibleNameAt(index,
+                          l10n_util::GetStringUTF16(
+                              IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE_ON));
+    }
+#endif
     keep_active_checked_ = checked;
   }
 
@@ -1364,6 +1385,7 @@ void SidebarPageHandler::SplitNode(const std::string& id,
   const size_t pane_index =
       on_pane ? target->parent()->GetIndexOf(target) + (first ? 0 : 1) : 0;
   SidebarNode* split = space.Split(target, node);
+  CountFeatureUse(reports::kFeatureSplitViewOpens);
   if (on_pane) {
     // Split() put it last; counted without it, as Move() wants.
     space.Move(node, split, pane_index);
@@ -2173,6 +2195,7 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
       if (shown && shown != node && space.Contains(shown) &&
           space.Contains(node) && space.CanSplit(shown, node)) {
         space.Split(shown, node);
+        CountFeatureUse(reports::kFeatureSplitViewOpens);
         // Brings the other pane, and the bridge splits the window.
         ActivateNode(id);
       }

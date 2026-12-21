@@ -2,8 +2,9 @@
 
 How Compass compares with Arc, its successor Dia, and the browsers people
 move to from Arc. Written on 10 November 2026; the other columns checked on 14 November
-2026, the Ardia and Cra columns added on 25 November 2026, and the Compass
-column updated on 6 December 2026. Other browsers change
+2026, the Ardia and Cra columns added on 25 November 2026, the Compass
+column updated on 6 December 2026, and Crest's platforms and Compass's
+import from Crest on 20 December 2026. Other browsers change
 quickly, so check their sites before relying on a cell.
 
 - The Compass column comes from this repository's code (`main`).
@@ -30,7 +31,7 @@ since October 2025).
 | Browser | Engine | Platforms | License / price | Status |
 |---|---|---|---|---|
 | **Compass** | Chromium | macOS 13+ (stable), Windows 10/11 (stable), Linux (stable, Flatpak with updates), iPhone and iPad (App Store, beta on TestFlight), Android (Google Play testing) | BSD-3-Clause, free | Active |
-| **Crest** | Chromium by default on Mac, WebKit for any site; WebKit only on iPhone/iPad | macOS 26.1+ (Apple silicon), iPhone, iPad | MPL-2.0, free | Early access (0.9.x) |
+| **Crest** | Chromium by default on Mac, WebKit for any site; Chromium on Windows; WebKit only on iPhone/iPad | macOS 26.1+ (Apple silicon), Windows (x64, alpha), iPhone, iPad | MPL-2.0, free | Stable on Mac (0.13); Windows in development releases |
 | **Ardia** | Chromium (Helium's patches); WebKit for streaming sites on the Mac | macOS 14+ (Apple silicon), Linux; iPhone (TestFlight), Android (APK); Windows not released | GPL-3.0 (its own code Apache-2.0), free | Active (0.2.48) |
 | **Cra** | Chromium; WebKit for DRM pages on the Mac, and on iPhone/iPad | macOS 14+ (Apple silicon and Intel), iPhone and iPad (App Store, iOS 17+) | MIT, free | Early (0.1.56) |
 | **Arc** | Chromium | macOS, Windows; Arc Search on iOS/Android | Free, closed | Shuts down 22 Dec 2026 |
@@ -93,7 +94,7 @@ since October 2025).
 | Send tab to phone | ✅ | ? | ✅ | ~ Handoff | ❌ | ? | ? | ✅ | ✅ | ✅ | ❌ | ? | ? |
 | Phone app with the same spaces | ✅ iPhone and iPad (App Store), Android (beta, Google Play testing) | ✅ iPhone and iPad (App Store) | ~ iPhone (TestFlight) and Android (APK), synced tabs | ~ iPhone and iPad (App Store), Arc Search-style; the Mac's spaces read-only | ~ Arc Search is separate | in progress | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ iPhone and iPad |
 | **Moving in** | | | | | | | | | | | | | |
-| Import | Arc (macOS, Windows): profiles, cookies, sidebar, archive; Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Cra, Crest, Yab: also as a whole new profile, cookies included (Yab's Chromium ones); Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Firefox, Zen, Safari, Cra, Crest, Yab (the last four macOS): bookmarks, open tabs, history, passwords, Zen, Vivaldi, Dia, Ardia, Cra, Crest and Yab spaces, Safari tab groups | Arc, Zen, Chrome, Safari, Firefox, Brave, Edge, Vivaldi, Opera, Dia, Comet and more | Arc spaces, splits and rules; Dia's sidebar; Zen spaces; Chrome, Edge, Brave, Opera, Vivaldi, Helium, Firefox, Safari and more: bookmarks, history, tabs, passwords, cookies, extensions | Arc, Ardia and Yab spaces and sign-ins; Zen spaces; Dia, Chrome, Brave, Edge, Opera, Vivaldi, Helium: tabs, bookmarks, history, passwords, sign-ins; Firefox; Safari's export file | — | Arc, Chrome | Arc, Zen, Chrome | Arc and Dia spaces and profiles | ~ | ~ | ? | ~ bookmarks, history, sign-ins from many browsers | Arc, Safari, Firefox, Brave |
+| Import | Arc (macOS, Windows): profiles, cookies, sidebar, archive; Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Cra, Crest, Yab: also as a whole new profile, cookies included (Yab's Chromium ones); Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Firefox, Zen, Safari, Cra, Crest, Yab (Safari, Cra and Yab macOS; Crest macOS and Windows): bookmarks, open tabs, history, passwords, Zen, Vivaldi, Dia, Ardia, Cra, Crest and Yab spaces, Safari tab groups | Arc, Zen, Chrome, Safari, Firefox, Brave, Edge, Vivaldi, Opera, Dia, Comet and more | Arc spaces, splits and rules; Dia's sidebar; Zen spaces; Chrome, Edge, Brave, Opera, Vivaldi, Helium, Firefox, Safari and more: bookmarks, history, tabs, passwords, cookies, extensions | Arc, Ardia and Yab spaces and sign-ins; Zen spaces; Dia, Chrome, Brave, Edge, Opera, Vivaldi, Helium: tabs, bookmarks, history, passwords, sign-ins; Firefox; Safari's export file | — | Arc, Chrome | Arc, Zen, Chrome | Arc and Dia spaces and profiles | ~ | ~ | ? | ~ bookmarks, history, sign-ins from many browsers | Arc, Safari, Firefox, Brave |
 | Export spaces | ✅ a bookmarks file any browser imports (desktop); plain-text tab lists on iPhone and iPad | ? | ~ a bookmarks file | ✅ a bookmarks file (Mac); tab lists on iPhone | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | Open source | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ~ | ❌ | ❌ | ✅ | ❌ Linux and Windows code to be released |
 
@@ -125,7 +126,8 @@ Crest has, Compass doesn't:
 
 Compass has, Crest doesn't:
 
-- Windows, Linux and Android.
+- Linux and Android, and a finished Windows version (Crest's is an alpha,
+  in development releases).
 - Account-free, end-to-end encrypted, self-hostable sync (Crest uses
   iCloud).
 - A Claude chat panel in the browser (Crest has only the MCP server).
@@ -156,8 +158,9 @@ Features other browsers have that Compass doesn't, checked against the code:
 - Crest: [crestbrowser.com](https://crestbrowser.com/),
   [engines](https://crestbrowser.com/guides/engines/),
   [sync](https://crestbrowser.com/guides/sync-across-devices/),
-  [repository](https://github.com/pauljoda/Crest),
-  [changelog](https://github.com/pauljoda/Crest/blob/main/CHANGELOG.md)
+  [repository](https://github.com/crest-browser/Crest),
+  [changelog](https://github.com/crest-browser/Crest/blob/main/CHANGELOG.md),
+  [releases](https://github.com/crest-browser/Crest/releases)
 - Ardia: [ardia.dev](https://ardia.dev),
   [release notes](https://ardia.dev/release-notes),
   [repository](https://github.com/ardia-browser/ardia),

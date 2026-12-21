@@ -1,18 +1,19 @@
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e5763beccc8c 100644
+index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2ad5a956e 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  
  #include "chrome/browser/ui/toolbar/app_menu_model.h"
  
++#include "compass/browser/ui/app_menu_feedback.h"
 +#include "compass/browser/ui/app_menu_sync.h"
 +#include "compass/browser/ui/compass_command_ids.h"
 +
  #include <algorithm>
  #include <cmath>
  #include <memory>
-@@ -1067,18 +1070,27 @@ void ToolsMenuModel::Build(BrowserWindowInterface* browser) {
+@@ -1067,18 +1071,27 @@ void ToolsMenuModel::Build(BrowserWindowInterface* browser) {
  #if BUILDFLAG(IS_CHROMEOS)
    is_tablet_mode = display::Screen::Get()->InTabletMode();
  #endif  // BUILDFLAG(IS_CHROMEOS)
@@ -45,7 +46,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
      if (controller->ShouldDisplayVerticalTabs()) {
        AddItemWithStringIdAndVectorIcon(
            this, IDC_TOGGLE_VERTICAL_TABS, IDS_SWITCH_TO_HORIZONTAL_TAB,
-@@ -1099,7 +1111,9 @@ void ToolsMenuModel::Build(BrowserWindowInterface* browser) {
+@@ -1099,7 +1112,9 @@ void ToolsMenuModel::Build(BrowserWindowInterface* browser) {
      }
    }
  
@@ -56,7 +57,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
            NtpCustomBackgroundServiceFactory::GetForProfile(
                browser->GetProfile()),
            browser->GetProfile())) {
-@@ -2063,6 +2077,12 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
+@@ -2063,6 +2078,12 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
  }
  
  bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
@@ -69,7 +70,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
    GlobalError* error =
        GlobalErrorServiceFactory::GetForProfile(browser_->GetProfile())
            ->GetGlobalErrorByMenuItemCommandID(command_id);
-@@ -2202,6 +2222,9 @@ void AppMenuModel::Build() {
+@@ -2202,6 +2223,9 @@ void AppMenuModel::Build() {
    AddSeparator(ui::NORMAL_SEPARATOR);
  
  #if !BUILDFLAG(IS_CHROMEOS)
@@ -79,7 +80,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
    sub_menus_.push_back(std::make_unique<ProfileSubMenuModel>(
        this, browser()->GetProfile(),
        BrowserWindow::FromBrowser(browser())->GetColorProvider()));
-@@ -2216,6 +2239,7 @@ void AppMenuModel::Build() {
+@@ -2216,6 +2240,7 @@ void AppMenuModel::Build() {
    SetAccessibleNameAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
                        profile_submenu_model->accessible_name());
    AddSeparator(ui::SPACING_SEPARATOR);
@@ -87,7 +88,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
  #endif
  
    if (!browser_->GetProfile()->IsGuestSession()) {
-@@ -2265,7 +2289,9 @@ void AppMenuModel::Build() {
+@@ -2265,7 +2290,9 @@ void AppMenuModel::Build() {
        features::IsRoundedIconsEnabled() ? kDownloadIcon : kDownloadMenuOldIcon);
    SetElementIdentifierAt(GetIndexOfCommandId(IDC_SHOW_DOWNLOADS).value(),
                           kDownloadsMenuItem);
@@ -98,7 +99,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
      bookmark_sub_menu_model_ =
          std::make_unique<BookmarkSubMenuModel>(this, browser_);
  
-@@ -2279,7 +2305,10 @@ void AppMenuModel::Build() {
+@@ -2279,7 +2306,10 @@ void AppMenuModel::Build() {
          kBookmarksMenuItem);
    }
  
@@ -110,10 +111,17 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
      auto saved_tab_groups_model = std::make_unique<ui::SimpleMenuModel>(this);
      sub_menus_.push_back(std::move(saved_tab_groups_model));
      AddSubMenuWithStringIdAndVectorIcon(
-@@ -2504,6 +2533,16 @@ void AppMenuModel::Build() {
+@@ -2503,6 +2533,22 @@ void AppMenuModel::Build() {
+                                        : vector_icons::kInfoRefreshOldIcon);
  #endif
  #endif
- 
++  // Compass: Send feedback… (docs/design/analytics.md), upstream's being
++  // Chrome's.
++  AddItemWithStringIdAndVectorIcon(
++      this, compass::kSendFeedbackCommand,
++      compass::GetSendFeedbackMenuStringId(),
++      features::IsRoundedIconsEnabled() ? kFeedbackIcon : kReportOldIcon);
++
 +  // Compass: sync's status, opening chrome://compass-sync
 +  // (docs/design/sync.md, "UI").
 +  if (std::optional<std::u16string> sync_label =
@@ -123,7 +131,6 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..b144e0489d7c2a0879f48ec53752e576
 +                                                   ui::kColorMenuIcon,
 +                                                   kDefaultIconSize));
 +  }
-+
+ 
    AddItemWithStringIdAndVectorIcon(
        this, IDC_OPTIONS, IDS_SETTINGS,
-       features::IsRoundedIconsEnabled() ? kSettingsIcon : kSettingsMenuOldIcon);

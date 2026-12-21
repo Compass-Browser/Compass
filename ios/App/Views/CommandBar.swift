@@ -4,6 +4,7 @@
 
 import CompassClaude
 import CompassModel
+import CompassReports
 import CompassUI
 import SwiftUI
 import WebKit
@@ -144,6 +145,9 @@ struct CommandBar: View {
       if asker.state != .idle, text.trimmingCharacters(in: .whitespacesAndNewlines) != asker.question { asker.cancel() }
     }
     .onDisappear { asker.cancel() }
+    .onChange(of: asker.state) { _, state in
+      if state == .answered { Analytics.shared.count(.commandBarAnswers) }
+    }
     .onAppear {
       text = replacing?.url ?? ""
       focused = true

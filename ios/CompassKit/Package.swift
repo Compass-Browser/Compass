@@ -38,6 +38,9 @@ let package = Package(
     // Page translation's rules: languages, HTML for text-only engines,
     // the user's choices (docs/design/translation.md, "iOS").
     .library(name: "CompassTranslate", targets: ["CompassTranslate"]),
+    // Optional, anonymous analytics, feedback and crash reports: what's sent
+    // (components/compass_reports/schema/v1.json) and the server's client.
+    .library(name: "CompassReports", targets: ["CompassReports"]),
   ],
   dependencies: [
     // Must match the protoc-gen-swift that generated Sources/SyncProto
@@ -69,6 +72,8 @@ let package = Package(
       name: "CompassLiveFolders",
       resources: [.copy("Resources/jsc_globals.js"), .process("Localizable.xcstrings")]),
     .target(name: "CompassTranslate"),
+    // No dependencies, no UI strings: the app's views say what it sends.
+    .target(name: "CompassReports"),
     .target(name: "CompassBoosts", resources: [.process("Localizable.xcstrings")]),
     .target(name: "CompassEasels", dependencies: ["SyncProto"], resources: [.process("Localizable.xcstrings")]),
     // Sharing with other people: the client, the room crypto, and the sync
@@ -90,6 +95,9 @@ let package = Package(
     .testTarget(name: "CompassLiveFoldersTests", dependencies: ["CompassLiveFolders"]),
     .testTarget(name: "CompassBoostsTests", dependencies: ["CompassBoosts"]),
     .testTarget(name: "CompassTranslateTests", dependencies: ["CompassTranslate"]),
+    // Checks the reports against components/compass_reports/schema/v1.json,
+    // read from the checkout.
+    .testTarget(name: "CompassReportsTests", dependencies: ["CompassReports"]),
     .testTarget(name: "CompassEaselsTests", dependencies: ["CompassEasels"]),
     .testTarget(
       name: "CompassRoomsTests",

@@ -101,6 +101,9 @@ source_set("sync") {
   # And the mounts of rooms, which share items with other people
   # (docs/design/sync.md, "Rooms: clients").
   deps += [ "//compass/browser/rooms" ]
+
+  # And the user's name and first use (Local State; docs/design/onboarding.md).
+  deps += [ "//compass/browser/prefs" ]
   if (is_android) {
     deps += [
       "//chrome/browser/gcm",

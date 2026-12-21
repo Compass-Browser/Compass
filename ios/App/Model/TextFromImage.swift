@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassOnDevice
+import CompassReports
 import UIKit
 import WebKit
 
@@ -87,6 +88,7 @@ enum TextFromImage {
         return
       }
       UIPasteboard.general.string = text
+      Analytics.shared.count(.textFromImage)
       message(String(localized: "Text copied", comment: "Toast after the text read in an image was copied."))
     }
   }

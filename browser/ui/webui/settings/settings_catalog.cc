@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/settings/settings_catalog.h"
 
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/pref_names.h"
@@ -15,6 +16,7 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/updates/update_hooks.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
 #include "components/content_settings/core/common/pref_names.h"
@@ -107,6 +109,14 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kToolbarActionsInSiteInfo, Type::BOOLEAN, false,
      "Show extensions and downloads in the site information popup instead "
      "of the sidebar header."},
+    {compass::prefs::kUserName, Type::STRING, true,
+     "The user's name, which Settings > You shows (empty: the profile's)."},
+    {compass::prefs::kFirstUseTime, Type::STRING, true,
+     "When the user first used Compass (microseconds since 1601, as a "
+     "string), whose anniversaries Settings > You's card stamps. Read-only."},
+    {compass::prefs::kCardHue, Type::INTEGER, true,
+     "The hue (0 to 359) of Settings > You's card's colors; -1 until the "
+     "card picks one at random."},
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
@@ -173,17 +183,20 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kHistoryKeepDays, Type::INTEGER, false,
      "How many days history keeps visits: 90 (the default), 365, or 0 to "
      "keep them all."},
+    // Tabs & Links › Tabs has them too (docs/design/settings-window.md).
     {compass::prefs::kTabPreviewsEnabled, Type::BOOLEAN, false,
-     "Sidebar hover cards show plugins' tab previews.", false,
-     /*ai_only=*/true},
+     "Sidebar hover cards show plugins' tab previews."},
     {compass::prefs::kCtrlTabRecent, Type::BOOLEAN, false,
      "Ctrl+Tab goes through tabs in recently used order (off: sidebar "
-     "order).",
-     false, /*ai_only=*/true},
+     "order)."},
     {compass::prefs::kBrowserShortcutsFirst, Type::BOOLEAN, false,
      "The browser's listed shortcuts (sidebar, copy link, find, ...) run "
      "before sites that use the same keys (off: sites have them first).",
      false, /*ai_only=*/true},
+    // Privacy › Help improve Compass: the daily anonymous ping
+    // (docs/design/analytics.md). Only the user turns it on.
+    {compass::reports::prefs::kAnalyticsEnabled, Type::BOOLEAN, true,
+     "Send anonymous daily usage counts (off by default).", true},
     // The ad blocker's switch (Privacy), for every profile.
     {compass::adblock::prefs::kEnabled, Type::BOOLEAN, true,
      "Block ads and trackers (every profile)."},
@@ -260,6 +273,13 @@ const CatalogPref* FindPref(std::string_view name) {
 }
 
 bool IsValidValue(std::string_view name, const base::Value& value) {
+  if (name == compass::prefs::kUserName) {
+    return base::UTF8ToUTF16(value.GetString()).size() <=
+           compass::prefs::kMaxUserNameLength;
+  }
+  if (name == compass::prefs::kCardHue) {
+    return value.GetInt() >= 0 && value.GetInt() <= compass::prefs::kMaxCardHue;
+  }
   if (name == updates::kUpdateChannelPref) {
     const std::string& channel = value.GetString();
     return channel == updates::kChannelStable ||
@@ -319,14 +339,31 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
 
 bool IsReadOnly(std::string_view name) {
   // The start page's picture: chosen with a file picker, which copies it in.
+  // The first use: recorded once (compass::EnsureFirstUseTime()).
   return name == ::prefs::kSafeBrowsingEnabled ||
          name == ::prefs::kSafeBrowsingEnhanced ||
-         name == compass::prefs::kNewTabImage;
+         name == compass::prefs::kNewTabImage ||
+         name == compass::prefs::kFirstUseTime;
 }
 
 PrefService* ServiceFor(const CatalogPref& pref, Profile* profile) {
   return pref.local_state ? g_browser_process->local_state()
                           : profile->GetPrefs();
+}
+
+void SetPref(const CatalogPref& pref, Profile* profile, base::Value value) {
+  PrefService* service = ServiceFor(pref, profile);
+  if (std::string_view(pref.name) == compass::prefs::kUserName &&
+      value.is_string()) {
+    compass::SetUserName(*service, value.GetString());
+    return;
+  }
+  if (std::string_view(pref.name) == compass::prefs::kCardHue &&
+      value.is_int()) {
+    compass::SetCardHue(*service, value.GetInt());
+    return;
+  }
+  service->Set(pref.name, std::move(value));
 }
 
 }  // namespace compass::settings

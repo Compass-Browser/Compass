@@ -361,7 +361,7 @@ and Chrome's on-demand feature modules.
 ```sh
 version=$(date +%Y%m%d.%H%M)
 tools/compass gen release --cpu android-arm64
-tools/compass play prepare --version $version    # the versionCode, in args.gn
+tools/compass play prepare --version $version    # the versionCode and channel (canary), in args.gn
 tools/compass build -c release --cpu android-arm64 compass_bundle compass_apk
 # update android/play/whatsnew-en-US.txt and whatsnew-it-IT.txt, then:
 
@@ -408,6 +408,11 @@ tools/compass play status    # every track and its releases
   the release key's (`keytool` on the keystore against `apksigner`).
   `--no-upload` signs and checks only. It sideloads over a Play install and
   the other way round, since both are signed with the release key.
+
+- **Channel.** `play prepare --channel` (canary by default) sets
+  `compass_android_channel`, the channel the app's anonymous reports say
+  (docs/design/analytics.md). Promoting a build to beta or production keeps
+  it, so a promoted version still says the channel it was built for.
 
 - **Versions.** A release's version is the date and time, `YYYYMMDD.HHMM`,
   as on the other platforms. Its **versionCode** is `1YYDDDHHMM`: a 1, the

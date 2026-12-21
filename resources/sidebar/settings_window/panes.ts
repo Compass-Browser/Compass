@@ -10,7 +10,9 @@
 
 import {loadTimeData} from '//resources/js/load_time_data.js';
 
-import {i18n} from '../i18n.js';
+import {i18n, i18nF} from '../i18n.js';
+import type {ProfileDetails, Space} from '../sidebar.mojom-webui.js';
+import {findSpaceGlyph} from '../space_icons.js';
 
 import type {LayoutGroup} from '/compass_ui/layout.js';
 
@@ -37,6 +39,9 @@ export interface PagePart {
   // One of its own views the page opens it at (`?view=`), for Compass's
   // older sections (settings/page_base.ts).
   view?: string;
+  // Properties the window sets on the element as it shows the page (one
+  // element serves every page it's on): Shortcuts' `category`.
+  props?: Record<string, unknown>;
 }
 
 export interface SettingsPage {
@@ -44,6 +49,9 @@ export interface SettingsPage {
   id: string;
   label: string;
   icon: string;
+  // The caption over it and the pages after it in the section's list, up
+  // to the next page with one (Profiles: "Spaces in Work").
+  group?: string;
   // Under its title.
   blurb?: string;
   parts: PagePart[];
@@ -53,6 +61,16 @@ export interface SettingsPage {
   hidden?: boolean;
   // The page draws its own header (About).
   noHeader?: boolean;
+  // Its first part in a column of its own, on the left, next to the others
+  // (You's card).
+  columns?: boolean;
+  // Elements kept in the page, hidden, for the statuses they report
+  // (`subpage-detail`), which parts with a `subpageDetails` property get.
+  mounts?: string[];
+  // A banner in place of its title: the design's art (pics/banner_<name>
+  // .svg) with the page's icon and name over it (Chat, Agents).
+  // Without an icon the banner is only art, above the usual title (Links).
+  banner?: {pic: string, icon?: string};
   // Rows after its elements that open other pages of the section (with the
   // status their element reports, `subpage-detail`).
   pageRows?: {title: string, rows: PageRow[]};
@@ -88,6 +106,7 @@ const PASSWORDS = 'compass-settings-passwords-pane';
 const ADVANCED = 'compass-settings-advanced-pane';
 const ABOUT = 'compass-settings-about-pane';
 const CLAUDE = 'compass-claude-page';
+const SHORTCUTS = 'compass-shortcuts-page';
 
 export const SECTIONS: SettingsSection[] = [
   {
@@ -99,14 +118,15 @@ export const SECTIONS: SettingsSection[] = [
         id: 'you',
         label: i18n('settingsWindowSectionYou'),
         icon: 'you',
-        parts: [{tag: GENERAL, layout: [{rows: ['defaultBrowser']}]}],
-        pageRows: {
-          title: i18n('settingsWindowSyncAndImport'),
-          rows: [
-            {page: 'sync', icon: 'sync', color: 'blue'},
-            {page: 'import', icon: 'import', color: 'green'},
-          ],
-        },
+        // The card on the left, the rows on the right.
+        columns: true,
+        parts: [
+          {tag: 'compass-settings-you-card'},
+          {tag: GENERAL, layout: [{rows: ['defaultBrowser']}]},
+          {tag: 'compass-settings-you-rows'},
+        ],
+        // For the statuses Sync and Import show.
+        mounts: ['compass-sync-page', 'compass-arc-import-page'],
       },
       {
         id: 'sync',
@@ -131,12 +151,15 @@ export const SECTIONS: SettingsSection[] = [
     label: i18n('settingsWindowPaneProfiles'),
     icon: 'profiles',
     pages: [
+      // The list is a page per profile and per space (profilePages(), which
+      // app.ts puts first). These list them all, for search and old paths.
       {
         id: 'profiles',
         label: i18n('settingsWindowPaneProfiles'),
         icon: 'profiles',
         blurb: i18n('settingsWindowPaneProfilesBlurb'),
         parts: [{tag: 'compass-settings-profile-section'}],
+        hidden: true,
       },
       {
         id: 'spaces',
@@ -144,6 +167,7 @@ export const SECTIONS: SettingsSection[] = [
         icon: 'spaces',
         blurb: i18n('settingsWindowPaneSpacesBlurb'),
         parts: [{tag: 'compass-settings-spaces-pane'}],
+        hidden: true,
         keywords: 'space spaces workspace switcher icon emoji color theme ' +
             'gradient profile archive sync rename reorder delete',
       },
@@ -167,7 +191,7 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               {id: 'favoritesPerRow', pic: 'favorites_per_row'},
-              'autoHideTitleBar',
+              {id: 'autoHideTitleBar', pic: 'title_bar'},
             ],
           }],
         }],
@@ -217,7 +241,7 @@ export const SECTIONS: SettingsSection[] = [
               title: i18n('settingsWindowGroupFrameAndTheme'),
               rows: [
                 {id: 'frameWidth', pic: 'page_frame'},
-                'noFrameInFullScreen',
+                {id: 'noFrameInFullScreen', pic: 'no_page_frame'},
                 {id: 'darkModeSites', pic: 'dark_sites'},
               ],
             },
@@ -258,10 +282,12 @@ export const SECTIONS: SettingsSection[] = [
             rows: [
               {id: 'newTabOpensTab', pic: 'new_tab'},
               {id: 'tabsFromPage', pic: 'tab_tree'},
-              'incognitoWindows',
-              'startPage',
-              'startPageImage',
-              'startPageWebsite',
+              {id: 'ctrlTabRecent', pic: 'recent_tabs'},
+              {id: 'tabPreviews', pic: 'hover_card'},
+              {id: 'incognitoWindows', pic: 'incognito_windows'},
+              {id: 'startPage', pic: 'start_page'},
+              {id: 'startPageImage', pic: 'start_page_image'},
+              {id: 'startPageWebsite', pic: 'start_page_website'},
             ],
           }],
         }],
@@ -271,6 +297,7 @@ export const SECTIONS: SettingsSection[] = [
         label: i18n('settingsWindowPaneLinks'),
         icon: 'link',
         blurb: i18n('settingsWindowPaneLinksBlurb'),
+        banner: {pic: 'links'},
         parts: [{tag: 'compass-links-page'}],
         keywords: 'air traffic control route domain other apps little window',
       },
@@ -320,6 +347,7 @@ export const SECTIONS: SettingsSection[] = [
         label: i18n('settingsWindowPageChat'),
         icon: 'chat',
         blurb: i18n('settingsWindowPaneAiBlurb'),
+        banner: {pic: 'ai', icon: 'ai'},
         parts: [{tag: CLAUDE, view: 'main'}],
         keywords: 'claude model api key assistant chat',
       },
@@ -342,17 +370,21 @@ export const SECTIONS: SettingsSection[] = [
       },
       {
         id: 'files',
-        label: i18n('settingsWindowSearchFiles'),
+        label: i18n('claudePageFilesAndMemory'),
         icon: 'folder',
+        blurb: i18n('claudePageFilesAndMemoryLead'),
         parts: [{tag: CLAUDE, view: 'files'}],
-        keywords: 'claude folder save',
+        keywords: 'claude folder save memory remember facts',
       },
       {
-        id: 'memory',
-        label: i18n('settingsWindowSearchMemory'),
-        icon: 'bookmark',
-        parts: [{tag: CLAUDE, view: 'memory'}],
-        keywords: 'claude remember facts',
+        id: 'agents',
+        label: i18n('claudePageAgents'),
+        icon: 'plug',
+        blurb: i18n('claudePageAgentsLead'),
+        banner: {pic: 'agents', icon: 'plug'},
+        parts: [{tag: CLAUDE, view: 'agents'}],
+        keywords: 'mcp clients claude code claude desktop cursor agents ' +
+            'connect apps',
       },
     ],
   },
@@ -360,14 +392,65 @@ export const SECTIONS: SettingsSection[] = [
     id: 'shortcuts',
     label: i18n('settingsWindowPaneShortcuts'),
     icon: 'shortcuts',
-    pages: [{
-      id: 'shortcuts',
-      label: i18n('settingsWindowPaneShortcuts'),
-      icon: 'keyboard',
-      blurb: i18n('settingsWindowPaneShortcutsBlurb'),
-      parts: [{tag: 'compass-shortcuts-page'}],
-      keywords: 'keyboard keys hotkeys ctrl tab command',
-    }],
+    // One page a group (the shortcuts' `category`), as the design has it.
+    pages: [
+      {
+        id: 'compass',
+        label: i18n('settingsWindowShortcutsCompass'),
+        icon: 'compass',
+        blurb: i18n('shortcutsPageLead'),
+        parts: [{tag: SHORTCUTS, props: {category: 'compass'}}],
+        keywords: 'keyboard keys hotkeys ctrl command',
+      },
+      {
+        id: 'tabs',
+        label: i18n('settingsWindowPageTabs'),
+        icon: 'sidebar',
+        blurb: i18n('settingsWindowShortcutsTabsBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'tabs'}}],
+        keywords: 'keyboard keys hotkeys tab tabs reopen closed next previous mute pin',
+      },
+      {
+        id: 'pages',
+        label: i18n('settingsWindowPagePages'),
+        icon: 'doc',
+        blurb: i18n('settingsWindowShortcutsPagesBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'pages'}}],
+        keywords: 'keyboard keys hotkeys reload back forward find zoom print save',
+      },
+      {
+        id: 'windows',
+        label: i18n('settingsWindowShortcutsWindows'),
+        icon: 'titlebar',
+        blurb: i18n('settingsWindowShortcutsWindowsBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'windows'}}],
+        keywords: 'keyboard keys hotkeys new window incognito full screen',
+      },
+      {
+        id: 'browser',
+        label: i18n('settingsWindowShortcutsBrowser'),
+        icon: 'compass',
+        blurb: i18n('settingsWindowShortcutsBrowserBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'browser'}}],
+        keywords: 'keyboard keys hotkeys history downloads extensions settings clear browsing data',
+      },
+      {
+        id: 'developer',
+        label: i18n('settingsWindowShortcutsDeveloper'),
+        icon: 'code',
+        blurb: i18n('settingsWindowShortcutsDeveloperBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'developer'}}],
+        keywords: 'keyboard keys hotkeys devtools developer tools console inspect view source',
+      },
+      {
+        id: 'spaces',
+        label: i18n('settingsWindowPaneSpaces'),
+        icon: 'spaces',
+        blurb: i18n('settingsWindowShortcutsSpacesBlurb'),
+        parts: [{tag: SHORTCUTS, props: {category: 'spaces'}}],
+        keywords: 'keyboard keys hotkeys switch space',
+      },
+    ],
   },
   {
     id: 'extensions',
@@ -395,7 +478,7 @@ export const SECTIONS: SettingsSection[] = [
         label: i18n('settingsWindowPanePlugins'),
         icon: 'plugins',
         blurb: i18n('settingsWindowPanePluginsBlurb'),
-        parts: [{tag: 'compass-plugins-page'}],
+        parts: [{tag: 'compass-plugins-page', props: {previewsSwitch: false}}],
         keywords: 'live folders tab previews badges extensions',
       },
       {
@@ -418,7 +501,22 @@ export const SECTIONS: SettingsSection[] = [
         label: i18n('settingsWindowPageOverview'),
         icon: 'privacy',
         blurb: i18n('settingsWindowPagePrivacyOverviewBlurb'),
-        parts: [{tag: PRIVACY, layout: [{embed: '@safety'}]}],
+        parts: [{
+          tag: PRIVACY,
+          layout: [
+            {embed: '@safety'},
+            {
+              title: i18n('settingsWindowAtAGlance'),
+              rows: [
+                'glanceBrowsingData',
+                'glanceTracking',
+                'glanceAdBlocker',
+                'glanceSecurity',
+                'glanceSiteSettings',
+              ],
+            },
+          ],
+        }],
       },
       {
         id: 'browsingData',
@@ -450,6 +548,19 @@ export const SECTIONS: SettingsSection[] = [
           layout: [
             {rows: ['adblockEnabled', 'blockingLevel']},
             {embed: '@adblock'},
+          ],
+        }],
+      },
+      {
+        id: 'improve',
+        label: i18n('settingsWindowPageImprove'),
+        icon: 'chart',
+        blurb: i18n('settingsWindowPageImproveBlurb'),
+        parts: [{
+          tag: PRIVACY,
+          layout: [
+            {rows: ['analyticsEnabled', 'analyticsWhatsSent']},
+            {rows: ['sendFeedback']},
           ],
         }],
       },
@@ -719,6 +830,17 @@ export const SEARCH_ROWS: SearchRow[] = [
         'from page children',
   },
   {
+    id: 'ctrlTabRecent',
+    label: i18n('shortcutsPageCtrlTab'),
+    keywords: 'ctrl tab control switch recent most recently used mru cards ' +
+        'previous last',
+  },
+  {
+    id: 'tabPreviews',
+    label: i18n('pluginsPageTabPreviews'),
+    keywords: 'hover card tab preview plugins live',
+  },
+  {
     id: 'incognitoWindows',
     label: i18n('generalPaneIncognitoWindows'),
     keywords: 'incognito private window new separate focus existing ' +
@@ -774,13 +896,13 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'profileName',
     label: i18n('settingsWindowSearchProfileName'),
     keywords: 'people',
-    tag: 'compass-settings-profile-section',
+    path: 'profiles',
   },
   {
     id: 'addProfile',
     label: i18n('profileSectionNewProfile'),
     keywords: 'add create people',
-    tag: 'compass-settings-profile-section',
+    path: 'profiles',
   },
   {
     id: 'connectionRow',
@@ -845,6 +967,7 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('settingsWindowSearchMcp'),
     keywords: 'claude code desktop mcp agents',
     tag: CLAUDE,
+    view: 'agents',
   },
   {
     id: 'minimumFontSize',
@@ -1044,8 +1167,6 @@ export function searchRowPath(row: SearchRow): string|null {
 // Sidebar). A query's `view` may pick another page.
 const OLD_PATHS: Record<string, string> = {
   general: 'design/sidebar',
-  profiles: 'profiles/profiles',
-  spaces: 'profiles/spaces',
   sync: 'you/sync',
   importArc: 'you/import',
   links: 'tabs/links',
@@ -1076,7 +1197,8 @@ const OLD_VIEWS: Record<string, string> = {
   'ai?view=connection': 'ai/connection',
   'ai?view=sidebar': 'ai/sidebar',
   'ai?view=files': 'ai/files',
-  'ai?view=memory': 'ai/memory',
+  'ai?view=memory': 'ai/files',
+  'ai?view=agents': 'ai/agents',
 };
 
 // The window's path for |path|, old ones made new: "privacy?view=clear" →
@@ -1107,12 +1229,85 @@ export function migratePath(path: string): string {
   if (name === 'ai') {
     return `ai/chat${query ? `?${query}` : ''}`;
   }
-  const mapped = OLD_PATHS[name];
+  // The old Spaces pane: the window's profile's first space ("profiles" is
+  // the section's own id, its first page).
+  const mapped =
+      name === 'spaces' ? ownPaths.space || PROFILES_SECTION : OLD_PATHS[name];
   return mapped ? mapped + (query ? `?${query}` : '') : path;
 }
 
 // The section and page a path shows: "design/pages?view=fonts", "design"
 // (its first page), or an old path ("general", "boosts?add=x").
+// Profiles' list (docs/design/settings-window.md, "Profiles"): a page per
+// profile of this computer, then each profile's spaces, as the switcher
+// orders them. Their ids: "p-<profile directory>", "s-<space id>".
+export const PROFILES_SECTION = 'profiles';
+
+// The paths of the window's profile's page and of its first space's, once
+// setProfilePages() has them.
+const ownPaths: {profile?: string, space?: string} = {};
+
+export function profilePages(
+    profiles: ProfileDetails[], spaces: Space[]): SettingsPage[] {
+  const local = profiles.filter(profile => !profile.elsewhere);
+  const pages: SettingsPage[] = local.map((profile, index) => ({
+    id: `p-${profile.id}`,
+    label: profile.name,
+    icon: 'you',
+    group: index === 0 ? i18n('settingsWindowPaneProfiles') : undefined,
+    blurb: i18n('settingsWindowProfileBlurb'),
+    parts: [{
+      tag: 'compass-settings-profile-page',
+      props: {profileId: profile.id},
+    }],
+    // For Sync's status.
+    mounts: profile.current ? ['compass-sync-page'] : undefined,
+    keywords: 'profile name sync delete',
+  }));
+  for (const profile of local) {
+    spaces.filter(space => space.profileId === profile.id)
+        .forEach((space, index) => pages.push({
+                   id: `s-${space.id}`,
+                   label: space.name,
+                   icon: (space.icon?.symbol &&
+                          findSpaceGlyph(space.icon.symbol)?.icon) ||
+                       'spaces',
+                   group: index === 0 ?
+                       i18nF('settingsWindowSpacesIn', profile.name) :
+                       undefined,
+                   blurb: i18nF('settingsWindowSpaceBlurb', profile.name),
+                   parts: [{
+                     tag: 'compass-settings-space-page',
+                     props: {spaceId: space.id},
+                   }],
+                   keywords: 'space icon emoji color theme archive sync ' +
+                       'export delete',
+                 }));
+  }
+  return pages;
+}
+
+// Puts Profiles' pages (profilePages()) first, in place of the last ones,
+// and keeps the paths of the window's profile and its first space, which
+// old paths and search open.
+export function setProfilePages(profiles: ProfileDetails[], spaces: Space[]) {
+  const section = SECTIONS.find(s => s.id === PROFILES_SECTION)!;
+  const pages = profilePages(profiles, spaces);
+  section.pages = [...pages, ...section.pages.filter(p => p.hidden)];
+  const own = profiles.find(profile => profile.current);
+  const ownPage = own && pages.find(p => p.id === `p-${own.id}`);
+  const spacePage = own && pages.find(
+      p => spaces.some(
+          space => space.profileId === own.id && p.id === `s-${space.id}`));
+  ownPaths.profile = ownPage ? pagePath(section, ownPage) : undefined;
+  ownPaths.space = spacePage ? pagePath(section, spacePage) : undefined;
+  for (const row of SEARCH_ROWS) {
+    if (row.id === 'profileName' || row.id === 'addProfile') {
+      row.path = ownPaths.profile || PROFILES_SECTION;
+    }
+  }
+}
+
 export function resolvePath(path: string): ResolvedPath|null {
   const migrated = migratePath(path.replace(/^\/+/, ''));
   const [name = '', query = ''] = migrated.split(/[?#]/, 2);

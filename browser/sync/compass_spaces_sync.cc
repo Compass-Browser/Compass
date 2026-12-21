@@ -21,48 +21,51 @@
 #include "base/no_destructor.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/cancelable_task_tracker.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sync/data_type_store_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "compass/browser/sync/favicon_png.h"
-#include "components/favicon/core/favicon_service.h"
-#include "components/favicon_base/favicon_types.h"
-#include "components/history/core/browser/history_service.h"
-#include "components/keyed_service/core/service_access_type.h"
-#include "content/public/browser/web_contents.h"
-#include "ui/gfx/image/image.h"
-#include "chrome/browser/sync/data_type_store_service_factory.h"
 #include "chrome/common/channel_info.h"
 #include "compass/browser/boosts/boost_store.h"
-#include "chrome/browser/browser_process.h"
-#include "compass/browser/sync/sync_settings.h"
-#include "components/prefs/pref_service.h"
+#include "compass/browser/claude/claude_memory.h"
 #include "compass/browser/easels/easel_store.h"
 #include "compass/browser/easels/easel_sync.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/rooms/room_service.h"
-#include "compass/browser/claude/claude_memory.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sync/compass_spaces_sync_bridge.h"
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
+#include "compass/browser/sync/favicon_png.h"
+#include "compass/browser/sync/sync_settings.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/components/sync/controllers_hook.h"
+#include "components/favicon/core/favicon_service.h"
+#include "components/favicon_base/favicon_types.h"
+#include "components/history/core/browser/history_service.h"
+#include "components/keyed_service/core/service_access_type.h"
+#include "components/prefs/pref_change_registrar.h"
+#include "components/prefs/pref_service.h"
 #include "components/sync/base/data_type.h"
 #include "components/sync/base/report_unrecoverable_error.h"
 #include "components/sync/model/client_tag_based_data_type_processor.h"
 #include "components/sync/model/data_type_store_service.h"
 #include "components/sync/model/proxy_data_type_controller_delegate.h"
 #include "components/sync/service/data_type_controller.h"
+#include "content/public/browser/web_contents.h"
+#include "ui/gfx/image/image.h"
 
 namespace compass::sync {
 
@@ -168,6 +171,19 @@ class SpacesSyncHolder : public SpaceService::Attachment,
       easels_ = store->GetWeakPtr();
       store->AddObserver(this);
     }
+    // The user's name and first use, this device's (Local State), sync with
+    // every profile's account (docs/design/onboarding.md, "Your name").
+    if (PrefService* local_state = g_browser_process->local_state()) {
+      user_prefs_.Init(local_state);
+      for (const char* name :
+           {::compass::prefs::kUserName, ::compass::prefs::kUserNameTime,
+            ::compass::prefs::kFirstUseTime, ::compass::prefs::kCardHue,
+            ::compass::prefs::kCardHueTime}) {
+        user_prefs_.Add(name, base::BindRepeating(
+                                  &CompassSpacesSyncBridge::NotifyLocalChange,
+                                  base::Unretained(bridge_.get())));
+      }
+    }
     // As the device's Easels switch says (docs/design/sync.md, "Easels
     // switch").
     if (PrefService* local_state = g_browser_process->local_state()) {
@@ -254,6 +270,71 @@ class SpacesSyncHolder : public SpaceService::Attachment,
 
   // claude::ClaudeMemory::Observer:
   void OnMemoriesChanged() override { bridge_->NotifyLocalChange(); }
+
+  std::optional<sync_pb::CompassUser> GetLocalUser() override {
+    PrefService* local_state = g_browser_process->local_state();
+    if (!local_state) {
+      return std::nullopt;
+    }
+    sync_pb::CompassUser user;
+    const base::Time name_time =
+        local_state->GetTime(::compass::prefs::kUserNameTime);
+    if (!name_time.is_null()) {
+      user.set_name(local_state->GetString(::compass::prefs::kUserName));
+      user.set_name_update_time(
+          name_time.ToDeltaSinceWindowsEpoch().InMicroseconds());
+    }
+    const base::Time first_use =
+        local_state->GetTime(::compass::prefs::kFirstUseTime);
+    if (!first_use.is_null()) {
+      user.set_first_use_time(
+          first_use.ToDeltaSinceWindowsEpoch().InMicroseconds());
+    }
+    const base::Time hue_time =
+        local_state->GetTime(::compass::prefs::kCardHueTime);
+    if (!hue_time.is_null()) {
+      user.set_card_hue(local_state->GetInteger(::compass::prefs::kCardHue));
+      user.set_card_hue_update_time(
+          hue_time.ToDeltaSinceWindowsEpoch().InMicroseconds());
+    }
+    return user;
+  }
+
+  void ApplyUser(const sync_pb::CompassUser& user) override {
+    PrefService* local_state = g_browser_process->local_state();
+    if (!local_state) {
+      return;
+    }
+    // The later name: set as it is, with its time, so it isn't newer here.
+    const base::Time name_time = base::Time::FromDeltaSinceWindowsEpoch(
+        base::Microseconds(user.name_update_time()));
+    if (user.name_update_time() > 0 &&
+        name_time > local_state->GetTime(::compass::prefs::kUserNameTime) &&
+        base::UTF8ToUTF16(user.name()).size() <=
+            ::compass::prefs::kMaxUserNameLength) {
+      local_state->SetString(::compass::prefs::kUserName, user.name());
+      local_state->SetTime(::compass::prefs::kUserNameTime, name_time);
+    }
+    // The earliest first use.
+    const base::Time first_use = base::Time::FromDeltaSinceWindowsEpoch(
+        base::Microseconds(user.first_use_time()));
+    const base::Time local_first_use =
+        local_state->GetTime(::compass::prefs::kFirstUseTime);
+    if (user.first_use_time() > 0 &&
+        (local_first_use.is_null() || first_use < local_first_use)) {
+      local_state->SetTime(::compass::prefs::kFirstUseTime, first_use);
+    }
+    // The later hue, as the name.
+    const base::Time hue_time = base::Time::FromDeltaSinceWindowsEpoch(
+        base::Microseconds(user.card_hue_update_time()));
+    if (user.card_hue_update_time() > 0 &&
+        hue_time > local_state->GetTime(::compass::prefs::kCardHueTime) &&
+        user.card_hue() >= 0 &&
+        user.card_hue() <= ::compass::prefs::kMaxCardHue) {
+      local_state->SetInteger(::compass::prefs::kCardHue, user.card_hue());
+      local_state->SetTime(::compass::prefs::kCardHueTime, hue_time);
+    }
+  }
 
   std::optional<std::vector<sync_pb::CompassBoost>> GetLocalBoosts()
       override {
@@ -662,8 +743,9 @@ class SpacesSyncHolder : public SpaceService::Attachment,
   base::WeakPtr<claude::ClaudeMemory> memory_;
   base::WeakPtr<boosts::BoostStore> boosts_;
   base::WeakPtr<easels::EaselStore> easels_;
-  // After |bridge_|, which it calls: goes first.
+  // After |bridge_|, which they call: go first.
   std::optional<SyncSwitchWatcher> easels_switch_;
+  PrefChangeRegistrar user_prefs_;
   base::WeakPtr<::compass::rooms::RoomService> rooms_;
   bool syncing_order_ = false;
   bool directory_pull_pending_ = false;

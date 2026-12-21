@@ -657,6 +657,18 @@ reference. It's built by `//components/sync/protocol` (its
   the mirror, and hands remote ones to `Delegate::ApplyMemories()`; while
   the profile's memory isn't loaded, the account's are left alone. See
   docs/design/claude.md, "Memory".
+- `CompassUser` (12): the user (docs/design/onboarding.md, "Your name"),
+  one per account: `uuid` `UserKey()` (as a favicon's, from
+  `compass-user`), `name` with `name_update_time` (the later name wins) and
+  `first_use_time` (the earliest wins), `card_hue` with
+  `card_hue_update_time` (Settings › You's card's colors; the later
+  wins). Every profile's bridge sends the device's (Local State's
+  `compass.user_name`, `compass.user_name_time`, `compass.first_use_time`,
+  `compass.card_hue`, `compass.card_hue_time`;
+  `Delegate::GetLocalUser()`), merged with the
+  account's in `AddLocalUser()`, and applies the account's
+  (`ApplyUser()`). Never deleted. Desktop only for now; iOS and Android
+  leave it alone.
 - `CompassLinkRule` (6): one per link rule of the profile (Arc's Air
   Traffic Control): `uuid` derived from the domain (as a favicon's from its
   host, with the prefix `compass-link-rule:`), the normalized `domain` and
@@ -2624,7 +2636,7 @@ received, so the server never sends it again: a space joined on the phone
 while the Mac ran a build from before rooms never showed on the Mac, even
 after it updated (2026-11-21). The bridge's store keeps a note of the kinds
 the version that last downloaded the type took (`compass-entity-kinds`, not
-an entity: the key isn't a UUID; `kEntityKinds`, 1 = room mounts). A start
+an entity: the key isn't a UUID; `kEntityKinds`, 1 = room mounts, 2 = the user). A start
 that finds the initial sync done and an older note (or none) clears the
 progress marker, in the same write as the new note, so the next GetUpdates
 asks for everything: what the device has comes back at known versions and

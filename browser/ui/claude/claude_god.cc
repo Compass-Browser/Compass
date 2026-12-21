@@ -210,7 +210,7 @@ base::expected<SettingChange, std::string> ClaudeGod::SetSetting(
   change.name = name;
   change.before = service->GetValue(name).Clone();
   change.after = value.Clone();
-  service->Set(name, std::move(value));
+  settings::SetPref(*settings::FindPref(name), profile, std::move(value));
   return change;
 }
 
@@ -226,7 +226,7 @@ bool ClaudeGod::UndoSetting(const SettingChange& change) {
     // Changed again since: Undo would lose that.
     return false;
   }
-  service->Set(change.name, change.before.Clone());
+  settings::SetPref(*entry, profile, change.before.Clone());
   return true;
 }
 

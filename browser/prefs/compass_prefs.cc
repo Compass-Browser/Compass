@@ -4,14 +4,18 @@
 
 #include "compass/browser/prefs/compass_prefs.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
+#include "base/strings/string_number_conversions.h"
+#include "base/time/time.h"
 #include "base/values.h"
 #include "build/build_config.h"
 #include "chrome/common/pref_names.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 
@@ -83,6 +87,11 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
 }
 
 void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
+  registry->RegisterStringPref(prefs::kUserName, std::string());
+  registry->RegisterTimePref(prefs::kUserNameTime, base::Time());
+  registry->RegisterTimePref(prefs::kFirstUseTime, base::Time());
+  registry->RegisterIntegerPref(prefs::kCardHue, -1);
+  registry->RegisterTimePref(prefs::kCardHueTime, base::Time());
 #if BUILDFLAG(IS_MAC)
   registry->RegisterStringPref(prefs::kAppIcon, std::string());
   registry->RegisterBooleanPref(prefs::kAppIconPreferGlass, false);
@@ -100,6 +109,9 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
                                 false);
   // The first-run onboarding was finished or skipped.
   registry->RegisterBooleanPref(prefs::kOnboardingDone, false);
+  // Optional analytics: off until the user turns it on
+  // (docs/design/analytics.md).
+  compass::reports::RegisterAnalyticsPrefs(registry);
   // When Memory Saver hibernates tabs, and which it leaves
   // (docs/design/sidebar.md, "Hibernating").
   registry->RegisterIntegerPref(kHibernateAfterMinutes, 0);
@@ -154,6 +166,36 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
     }
   }
 #endif  // !BUILDFLAG(IS_ANDROID)
+}
+
+void SetUserName(PrefService& local_state, const std::string& name) {
+  local_state.SetString(prefs::kUserName, name);
+  local_state.SetTime(prefs::kUserNameTime, base::Time::Now());
+}
+
+void SetCardHue(PrefService& local_state, int hue) {
+  local_state.SetInteger(prefs::kCardHue, hue);
+  local_state.SetTime(prefs::kCardHueTime, base::Time::Now());
+}
+
+void EnsureFirstUseTime(PrefService& local_state) {
+  if (!local_state.GetTime(prefs::kFirstUseTime).is_null()) {
+    return;
+  }
+  // metrics::prefs::kInstallDate, by name (this target stays clear of
+  // metrics'): seconds since the Unix epoch, as a string.
+  base::Time first_use = base::Time::Now();
+  if (const PrefService::Preference* install =
+          local_state.FindPreference("uninstall_metrics.installation_date2")) {
+    int64_t seconds = 0;
+    if (install->GetValue()->is_string() &&
+        base::StringToInt64(install->GetValue()->GetString(), &seconds) &&
+        seconds > 0) {
+      first_use =
+          std::min(first_use, base::Time::UnixEpoch() + base::Seconds(seconds));
+    }
+  }
+  local_state.SetTime(prefs::kFirstUseTime, first_use);
 }
 
 }  // namespace compass

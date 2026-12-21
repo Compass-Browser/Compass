@@ -107,6 +107,12 @@ object OnboardingUi {
 
         fun onSetAdBlock(on: Boolean)
 
+        /** The analytics switch (compass.analytics.enabled). */
+        fun onSetAnalytics(on: Boolean)
+
+        /** "See what's sent": the next ping, as JSON. */
+        fun analyticsPreview(): String
+
         /** Start browsing, Skip setup or Back on the first step: done for good. */
         fun onFinish()
     }
@@ -119,6 +125,13 @@ object OnboardingUi {
         var defaultBrowser by mutableStateOf(false)
         var syncOn by mutableStateOf(false)
         var adBlock by mutableStateOf(true)
+        /** Analytics, off until the user turns it on. */
+        var analytics by mutableStateOf(false)
+        /**
+         * The analytics step alone, once, for an install from before it: no Back, no Skip setup,
+         * no "Step n of m", and Done.
+         */
+        var analyticsOnly by mutableStateOf(false)
     }
 
     @JvmStatic
@@ -169,11 +182,29 @@ private fun OnboardingContent(state: OnboardingUi.State, listener: OnboardingUi.
         applyName()
         listener.onFinish()
     }
+    // The analytics step showed; Skip setup before it shows it first, with Done, so the question
+    // is never skipped (Onboarding.skipSetupShows()).
+    var analyticsSeen by remember { mutableStateOf(false) }
+    var skipping by remember { mutableStateOf(false) }
+    val analyticsLast = state.analyticsOnly || skipping
+    fun skipSetup() {
+        val to = Onboarding.skipSetupShows(analyticsSeen)
+        if (to == null) {
+            finish()
+        } else {
+            skipping = true
+            go(to, true)
+        }
+    }
 
-    LaunchedEffect(state.step) { listener.onStepShown(state.step) }
+    LaunchedEffect(state.step) {
+        if (state.step == Onboarding.Step.ANALYTICS) analyticsSeen = true
+        listener.onStepShown(state.step)
+    }
     BackHandler {
         val previous = Onboarding.previous(state.step)
-        if (previous == null || state.step == Onboarding.Step.DONE) finish() else go(previous, false)
+        if (analyticsLast || previous == null || state.step == Onboarding.Step.DONE) finish()
+        else go(previous, false)
     }
 
     Box(
@@ -258,6 +289,13 @@ private fun OnboardingContent(state: OnboardingUi.State, listener: OnboardingUi.
                                     )
                                 }
                             }
+                            Onboarding.Step.ANALYTICS -> {
+                                Header(
+                                    step, R.drawable.compass_space_chart, R.string.compass_analytics_title,
+                                    R.string.compass_analytics_text, accent, counted = !analyticsLast,
+                                )
+                                AnalyticsStep(state, listener, accent)
+                            }
                             Onboarding.Step.AI -> {
                                 Header(step, R.drawable.compass_sym_auto_awesome, R.string.compass_onboarding_ai_title, R.string.compass_onboarding_ai_text, accent)
                                 FilledTonalButton(colors = tonal(accent), onClick = {
@@ -273,12 +311,16 @@ private fun OnboardingContent(state: OnboardingUi.State, listener: OnboardingUi.
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val step = state.step
                     val previous = Onboarding.previous(step)
-                    if (previous != null && step != Onboarding.Step.DONE) {
+                    if (previous != null && step != Onboarding.Step.DONE && !analyticsLast) {
                         TextButton(onClick = { go(previous, false) }, colors = ButtonDefaults.textButtonColors(contentColor = accent)) { Text(stringResource(R.string.compass_onboarding_back)) }
                     }
                     Spacer(Modifier.weight(1f))
                     val primary = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White)
                     when {
+                        analyticsLast ->
+                            Button(onClick = ::finish, colors = primary) {
+                                Text(stringResource(R.string.compass_done))
+                            }
                         step == Onboarding.Step.WELCOME ->
                             Button(onClick = { go(Onboarding.next(step), true) }, colors = primary) {
                                 Text(stringResource(R.string.compass_onboarding_start))
@@ -298,8 +340,8 @@ private fun OnboardingContent(state: OnboardingUi.State, listener: OnboardingUi.
                     }
                 }
             }
-            if (state.step != Onboarding.Step.DONE) {
-                TextButton(onClick = ::finish, Modifier.padding(top = 12.dp)) {
+            if (state.step != Onboarding.Step.DONE && !analyticsLast) {
+                TextButton(onClick = ::skipSetup, Modifier.padding(top = 12.dp)) {
                     Text(
                         stringResource(R.string.compass_onboarding_skip_setup),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -315,9 +357,9 @@ private fun OnboardingContent(state: OnboardingUi.State, listener: OnboardingUi.
 private fun tonal(accent: Color) =
     ButtonDefaults.filledTonalButtonColors(containerColor = accent.copy(alpha = 0.14f), contentColor = accent)
 
-/** The step's glyph, "Step n of m", heading and text. */
+/** The step's glyph, "Step n of m" (unless not |counted|), heading and text. */
 @Composable
-private fun Header(step: Onboarding.Step, glyph: Int, title: Int, text: Int, accent: Color) {
+private fun Header(step: Onboarding.Step, glyph: Int, title: Int, text: Int, accent: Color, counted: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
             Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.14f)),
@@ -325,7 +367,7 @@ private fun Header(step: Onboarding.Step, glyph: Int, title: Int, text: Int, acc
         ) {
             Sym(glyph, 22f, accent)
         }
-        Onboarding.position(step)?.let { (index, count) ->
+        Onboarding.position(step)?.takeIf { counted }?.let { (index, count) ->
             Text(
                 stringResource(R.string.compass_onboarding_step_of, index, count),
                 fontSize = 13.sp,
@@ -341,6 +383,53 @@ private fun Header(step: Onboarding.Step, glyph: Int, title: Int, text: Int, acc
             lineHeight = 30.sp,
         )
         Text(stringResource(text), fontSize = 16.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * The analytics step: its switch (off until turned on), "See what's sent" unfolding the next ping
+ * as it would be sent today, and where to change it later.
+ */
+@Composable
+private fun AnalyticsStep(state: OnboardingUi.State, listener: OnboardingUi.Listener, accent: Color) {
+    var preview by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Switch) {
+                    listener.onSetAnalytics(!state.analytics)
+                    if (preview != null) preview = listener.analyticsPreview()
+                }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.compass_analytics_toggle), Modifier.weight(1f), fontWeight = FontWeight.Medium)
+            Switch(
+                checked = state.analytics,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(checkedTrackColor = accent),
+            )
+        }
+        TextButton(
+            onClick = { preview = if (preview == null) listener.analyticsPreview() else null },
+            colors = ButtonDefaults.textButtonColors(contentColor = accent),
+        ) {
+            Text(stringResource(R.string.compass_analytics_whats_sent))
+        }
+        preview?.let {
+            Text(
+                stringResource(R.string.compass_analytics_whats_sent_note),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ReportJson(it)
+        }
+        Text(
+            stringResource(R.string.compass_analytics_note),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

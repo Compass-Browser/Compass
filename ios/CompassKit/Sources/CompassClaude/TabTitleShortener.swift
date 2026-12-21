@@ -63,6 +63,9 @@ public final class TabTitleShortener {
   @ObservationIgnored private var timer: Task<Void, Never>?
   /// Requests are going out (`flush()`).
   @ObservationIgnored private var flushing = false
+  /// Titles a reply shortened, how many (the app counts them for
+  /// analytics).
+  @ObservationIgnored public var onShortened: (@MainActor (Int) -> Void)?
 
   let store: SpaceStore
   let quick: ClaudeQuick
@@ -170,11 +173,14 @@ public final class TabTitleShortener {
     case .success(let reply):
       let titles = parseShortTitlesReply(reply, ids: batch.indices.map { String($0 + 1) })
       if cache.count + batch.count > Self.maxCache { cache = [:] }
+      var shortened = 0
       for (i, key) in batch.enumerated() {
         // A title without a shorter one isn't asked again this run.
         let short = titles[String(i + 1)].flatMap { Self.accept($0, for: key.title) }
         cache[key] = short ?? ""
+        if short != nil { shortened += 1 }
       }
+      if shortened > 0 { onShortened?(shortened) }
       return true
     case .failure:
       // Off, the hourly limit, the back-off, an error or a reply that

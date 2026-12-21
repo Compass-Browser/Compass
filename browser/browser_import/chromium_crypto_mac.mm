@@ -10,11 +10,20 @@
 #include "base/apple/bridging.h"
 #include "base/apple/foundation_util.h"
 #include "base/apple/scoped_cftyperef.h"
+#include "base/command_line.h"
 #include "base/strings/sys_string_conversions.h"
+#include "components/os_crypt/common/os_crypt_switches.h"
 
 namespace compass::browser_import {
 
 std::optional<std::string> ReadKeychainPassword(std::string_view service) {
+  // Browser tests run on the mock Keychain (Compass's own Safe Storage); the
+  // other browsers' items would have the system ask for the login password
+  // in the middle of them.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+          os_crypt::switches::kUseMockKeychain)) {
+    return std::nullopt;
+  }
   NSDictionary* query = @{
     (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
     (__bridge id)kSecAttrService : base::SysUTF8ToNSString(std::string(service)),

@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import CompassReports
 import CompassTranslate
 import SwiftUI
 @preconcurrency import Translation
@@ -199,6 +200,7 @@ final class PageTranslation {
       guard view.url == url, current(), states[id]?.step.isBusy == true else { return }
       log.info("translate \(source, privacy: .public)→\(goal, privacy: .public): \(ok ? "ok" : "failed", privacy: .public)")
       states[id]?.step = ok ? .translated : .failed
+      if ok { Analytics.shared.count(.translations) }
     }
   }
 

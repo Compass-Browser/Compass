@@ -83,8 +83,6 @@ struct SettingsState {
   // "Allow MCP clients"; false where Compass has no MCP bridge.
   bool mcp_supported;
   bool mcp_enabled;
-  // The command that adds Compass to Claude Code.
-  string mcp_command;
   // The clients the user always allows, by name.
   array<string> mcp_allowed_clients;
   // "Use memory" and "Let Claude save memories" (docs/design/claude.md,
@@ -158,6 +156,23 @@ struct ConnectionResult {
   array<Model> models;
 };
 
+// The apps Settings › AI › Agents adds Compass to in one click.
+enum McpApp {
+  kClaudeCode,
+  kClaudeDesktop,
+};
+
+// Whether each is on this computer and has Compass in its MCP servers, and
+// what another app's MCP settings take.
+struct McpAppsState {
+  bool claude_code_found;
+  bool claude_code_added;
+  bool claude_desktop_found;
+  bool claude_desktop_added;
+  // {"mcpServers": {"compass": …}}.
+  string config_json;
+};
+
 // compass://settings/claude (claude_page.ts). See docs/design/claude.md,
 // "Settings".
 interface SettingsHandler {
@@ -189,6 +204,12 @@ interface SettingsHandler {
   SetMcpEnabled(bool enabled);
   // Asks again next time |client| connects.
   ForgetMcpClient(string client);
+  // Where MCP isn't supported, nothing found and an empty configuration.
+  GetMcpApps() => (McpAppsState state);
+  // Adds Compass to |app|'s MCP servers (for every project, in Claude
+  // Code), and allows MCP clients; |error| is empty once added, else why
+  // not, for the user.
+  AddMcpApp(McpApp app) => (string error);
   SetMemoryEnabled(bool enabled);
   SetMemorySave(bool enabled);
   // Oldest first.

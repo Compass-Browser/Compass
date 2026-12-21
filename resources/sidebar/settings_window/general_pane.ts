@@ -57,6 +57,11 @@ export const PREF_TOOLBAR_COLOR = 'compass.toolbar.color';
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
 export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
+// Ctrl+Tab through recently used tabs (compass::prefs::kCtrlTabRecent) and
+// plugins' previews in tab hover cards (kTabPreviewsEnabled): Tabs & Links ›
+// Tabs, as the design has them.
+export const PREF_CTRL_TAB_RECENT = 'compass.tabs.ctrl_tab_recent';
+export const PREF_TAB_PREVIEWS = 'compass.tab_previews.enabled';
 export const PREF_INCOGNITO_WINDOWS = 'compass.incognito.windows';
 // compass::prefs::kShowToolbar.
 export const PREF_SHOW_TOOLBAR = 'compass.toolbar.show';
@@ -158,6 +163,8 @@ const ALL_PREFS = [
   PREF_COMMAND_BAR_CENTERING,
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,
+  PREF_CTRL_TAB_RECENT,
+  PREF_TAB_PREVIEWS,
   PREF_INCOGNITO_WINDOWS,
   PREF_COMMAND_BAR_COMPACT,
   PREF_SHOW_TOOLBAR,

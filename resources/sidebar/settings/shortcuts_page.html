@@ -128,22 +128,22 @@
     opacity: 0.7;
   }
 </style>
-<div class="ctrl-tab">
+<div class="ctrl-tab" id="ctrlTabRow">
   <label for="ctrlTabRecent">
     <div>$i18n{shortcutsPageCtrlTab}</div>
     <div class="hint">$i18n{shortcutsPageCtrlTabHint}</div>
   </label>
   <input type="checkbox" class="switch" id="ctrlTabRecent">
 </div>
-<div class="ctrl-tab">
+<div class="ctrl-tab" id="browserFirstRow">
   <label for="browserShortcutsFirst">
     <div>$i18n{shortcutsPageBrowserFirst}</div>
     <div class="hint">$i18n{shortcutsPageBrowserFirstHint}</div>
   </label>
   <input type="checkbox" class="switch" id="browserShortcutsFirst">
 </div>
-<div class="shortcuts-heading">
-  <p class="lead">$i18n{shortcutsPageLead}</p>
+<div class="shortcuts-heading" id="shortcutsHeading">
+  <p class="lead" id="shortcutsLead">$i18n{shortcutsPageLead}</p>
   <button id="resetAll" class="link">$i18n{shortcutsPageResetAll}</button>
 </div>
 <div id="sections"></div>

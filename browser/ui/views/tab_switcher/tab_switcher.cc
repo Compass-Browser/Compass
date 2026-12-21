@@ -29,6 +29,8 @@
 #include "components/tabs/public/tab_interface.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/views/widget/widget.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -186,6 +188,7 @@ void TabSwitcher::Commit() {
   if (!IsActive()) {
     return;
   }
+  CountFeatureUse(reports::kUseTabSwitcher);
   const Entry picked = entries_[selected_];
   End();
   WindowFeatures* features = WindowFeatures::From(browser_);

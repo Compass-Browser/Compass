@@ -78,12 +78,12 @@ struct Site {
 // it's asked, never stored: deleting the pages from history forgets them.
 // Off the record, only the first two.
 class SiteSearchService : public KeyedService,
-                          public history::HistoryServiceObserver {
+                          public ::history::HistoryServiceObserver {
  public:
   // |history| and |favicons| may be null (off the record, tests).
   SiteSearchService(PrefService* prefs,
                     TemplateURLService* template_urls,
-                    history::HistoryService* history,
+                    ::history::HistoryService* history,
                     favicon::FaviconService* favicons);
   SiteSearchService(const SiteSearchService&) = delete;
   SiteSearchService& operator=(const SiteSearchService&) = delete;
@@ -120,12 +120,12 @@ class SiteSearchService : public KeyedService,
   // KeyedService:
   void Shutdown() override;
 
-  // history::HistoryServiceObserver:
-  void OnURLVisited(history::HistoryService* history_service,
-                    const history::VisitedURLInfo& info) override;
-  void OnHistoryDeletions(history::HistoryService* history_service,
-                          const history::DeletionInfo& deletion_info) override;
-  void OnHistoryServiceLoaded(history::HistoryService* history_service) override;
+  // ::history::HistoryServiceObserver:
+  void OnURLVisited(::history::HistoryService* history_service,
+                    const ::history::VisitedURLInfo& info) override;
+  void OnHistoryDeletions(::history::HistoryService* history_service,
+                          const ::history::DeletionInfo& deletion_info) override;
+  void OnHistoryServiceLoaded(::history::HistoryService* history_service) override;
 
   // What history says, read on its thread.
   struct Learned {
@@ -153,7 +153,7 @@ class SiteSearchService : public KeyedService,
 
   raw_ptr<PrefService> prefs_;
   raw_ptr<TemplateURLService> template_urls_;
-  raw_ptr<history::HistoryService> history_;
+  raw_ptr<::history::HistoryService> history_;
   raw_ptr<favicon::FaviconService> favicons_;
 
   Learned learned_;
@@ -171,8 +171,8 @@ class SiteSearchService : public KeyedService,
 
   base::CancelableTaskTracker history_tracker_;
   base::CancelableTaskTracker favicon_tracker_;
-  base::ScopedObservation<history::HistoryService,
-                          history::HistoryServiceObserver>
+  base::ScopedObservation<::history::HistoryService,
+                          ::history::HistoryServiceObserver>
       history_observation_{this};
   base::WeakPtrFactory<SiteSearchService> weak_factory_{this};
 };

@@ -28,12 +28,14 @@
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_list.h"
+#include "compass/strings/grit/compass_strings.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "url/gurl.h"
 
 namespace compass::browser_import {
@@ -249,8 +251,11 @@ IN_PROC_BROWSER_TEST_F(BrowserImporterBrowserTest, ImportsACrestProfile) {
   {
     base::ScopedAllowBlockingForTesting allow_blocking;
     // The fixture's Chrome profile as Crest's Chromium profile P1.
-    const base::FilePath chromium = crest.AppendASCII("Chromium");
+    const base::FilePath chromium = CrestChromiumFolder(crest);
     ASSERT_TRUE(base::CreateDirectory(chromium));
+    // Its Local State, whose key (on Windows) the cookies need.
+    ASSERT_TRUE(base::CopyFile(user_data_.AppendASCII("Local State"),
+                               chromium.AppendASCII("Local State")));
     const base::FilePath folder = chromium.AppendASCII("Crest-P1");
     ASSERT_TRUE(base::CopyDirectory(user_data_.AppendASCII("Default"), folder,
                                     /*recursive=*/true));
@@ -276,8 +281,9 @@ IN_PROC_BROWSER_TEST_F(BrowserImporterBrowserTest, ImportsACrestProfile) {
   EXPECT_EQ(profiles[0].source.id, "crest:P1");
   EXPECT_TRUE(profiles[0].as_profile);
   EXPECT_FALSE(profiles[0].passwords);
-  EXPECT_NE(profiles[0].as_profile_brings.find("Crest's passwords"),
-            std::string::npos);
+  EXPECT_EQ(profiles[0].as_profile_brings,
+            l10n_util::GetStringUTF8(
+                IDS_COMPASS_BROWSER_IMPORT_CREST_AS_PROFILE));
 
   ProfileManager* manager = g_browser_process->profile_manager();
   const size_t profiles_before = manager->GetNumberOfProfiles();
@@ -289,14 +295,16 @@ IN_PROC_BROWSER_TEST_F(BrowserImporterBrowserTest, ImportsACrestProfile) {
   BrowserImportResult result = future.Take();
   ASSERT_EQ(result.summaries.size(), 1u);
   const BrowserImportSummary& summary = result.summaries[0];
-  EXPECT_TRUE(summary.problems.empty());
+  EXPECT_TRUE(summary.problems.empty())
+      << (summary.problems.empty() ? "" : summary.problems[0]);
   EXPECT_EQ(summary.profile, u"Crest");
   EXPECT_EQ(summary.spaces, std::vector<std::u16string>{u"Work"});
   EXPECT_EQ(summary.pinned, 1);
   EXPECT_EQ(summary.today, 1);
   EXPECT_EQ(summary.history, 1);
   EXPECT_EQ(summary.passwords, 0);
-  EXPECT_EQ(summary.brought, "cookies, history and extensions");
+  EXPECT_EQ(summary.brought,
+            l10n_util::GetStringUTF8(IDS_COMPASS_BROWSER_IMPORT_CREST_BROUGHT));
 
   EXPECT_EQ(manager->GetNumberOfProfiles(), profiles_before + 1);
   ASSERT_TRUE(result.first_space_profile);

@@ -1,0 +1,13 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//mojo/public/tools/bindings/mojom.gni")
+
+# compass://compass-feedback: the feedback form and the crash prompt
+# (docs/design/analytics.md). The controller is in //compass/browser/ui; the
+# page in //compass/resources/sidebar/feedback.
+mojom("mojo_bindings") {
+  sources = [ "feedback.mojom" ]
+  webui_module_path = "/"
+}

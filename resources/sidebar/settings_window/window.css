@@ -216,6 +216,20 @@ compass-settings-icon {
   top: 0;
 }
 
+/* Profiles' New space and New profile, under its list. */
+.page-actions {
+  border-top: 1px solid var(--separator, rgba(127, 127, 127, 0.2));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.page-actions .page-item {
+  color: var(--fg-dim);
+}
+
 /* A page that is one of an element's views (app.ts, mountParts_()): the
  * window draws its title and way back. */
 [data-page-is-view] [data-page-view] > :is(.back[data-back], .subpage-title) {
@@ -715,8 +729,15 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   box-shadow: inset 0 0 0 2px var(--accent-ring);
 }
 
-#sections compass-claude-page .window-rows :is(#mcpSetup, #mcpUnsupported) {
+#sections compass-claude-page .window-rows :is(#mcpUnsupported,
+    #mcpAppsError) {
   margin: 10px 14px 0;
+}
+
+/* Agents is a page of the window, whose blurb says what the view's lead
+ * does on the standalone page. */
+#sections compass-claude-page[data-page-is-view] .agents-lead {
+  display: none;
 }
 
 /* The views' choices (Connect with, Answer with, Files) put the radio at
@@ -809,4 +830,329 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
 #sections compass-arc-import-page .window-rows button.back:hover {
   background: var(--tint);
   filter: none;
+}
+
+/* A page's banner (panes.ts, `banner`): the design's art, the page's icon
+ * and name over it, and a scalloped bottom edge (the window's background
+ * showing through: a mask, so it fits both themes). */
+.page-header:has(.page-banner) {
+  margin-inline-start: 0;
+}
+
+/* Art only (Links): the page's own title and blurb below it. */
+.page-banner.art + .page-title {
+  margin-inline-start: 14px;
+}
+
+.page-banner {
+  align-items: center;
+  background: var(--banner) center / cover no-repeat;
+  border-radius: 12px 12px 0 0;
+  color: white;
+  display: flex;
+  gap: 12px;
+  height: 136px;
+  justify-content: center;
+  margin-bottom: 12px;
+  mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+      radial-gradient(8px 6px at 50% 100%, transparent 98%, #000) 0 100% /
+          16px 6px repeat-x;
+}
+
+.page-banner compass-settings-icon {
+  --icon-size: 40px;
+  height: 40px;
+  width: 40px;
+}
+
+.page-banner .page-title {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 46px;
+}
+
+.page-header:has(.page-banner) .page-blurb {
+  margin-inline-start: 14px;
+}
+
+/* A page in two columns (panes.ts, `columns`): its first part on the left,
+ * the rest stacked on the right (You's card, then its rows). */
+#sections[data-columns] {
+  align-items: start;
+  column-gap: 18px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+#sections[data-columns] > :first-child {
+  grid-row: 1 / span 10;
+  position: sticky;
+  top: 14px;
+}
+
+#sections[data-columns] > :not(:first-child) {
+  grid-column: 2;
+}
+
+#sections[data-columns] > :not(:first-child, :last-child) .row-group:last-child {
+  margin-bottom: 18px;
+}
+
+/* You's card (you_card.ts), a member card: cream in both appearances, its
+ * ink and its arc's gradient from one hue (--you-seed, random) that keeps
+ * turning (--you-turn). */
+@property --you-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes you-turn {
+  to {
+    --you-turn: 360;
+  }
+}
+
+@keyframes you-drift {
+  0% {
+    background-position: 0% 0%, 100% 100%, 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 60%, 0% 20%, 100% 50%;
+  }
+}
+
+.you-card {
+  --you-hue: calc(var(--you-seed, 250) + var(--you-turn));
+  --you-ink: oklch(0.48 0.2 var(--you-hue));
+  animation: you-turn 60s linear infinite;
+  background: rgb(253, 252, 240);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+  color: var(--you-ink);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 12px;
+}
+
+/* A quarter of a disc, as a drawing compass makes it, with the arc it drew
+ * a little wider. A button: a click picks another hue. */
+.you-arc {
+  animation: you-drift 14s ease-in-out infinite alternate;
+  aspect-ratio: 1;
+  background:
+      radial-gradient(circle,
+          oklch(0.55 0.19 var(--you-hue)) 0, transparent 62%),
+      radial-gradient(circle,
+          oklch(0.72 0.14 calc(var(--you-hue) + 110)) 0, transparent 58%),
+      linear-gradient(150deg, oklch(0.62 0.12 calc(var(--you-hue) - 70)),
+          oklch(0.42 0.16 calc(var(--you-hue) + 40)));
+  background-size: 180% 180%, 160% 160%, 100% 100%;
+  border: 0;
+  border-radius: 0 100% 0 10px;
+  cursor: pointer;
+  /* Room for the drawn arc above. */
+  margin: 12% 0 14px;
+  padding: 0;
+  position: relative;
+  width: 86%;
+}
+
+.you-arc::after {
+  border: 1.5px dashed var(--you-ink);
+  border-bottom: 0;
+  border-inline-start: 0;
+  border-radius: 0 100% 0 0;
+  content: '';
+  height: 112%;
+  inset-inline-start: 0;
+  opacity: 0.45;
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  width: 112%;
+}
+
+.you-arc:focus-visible {
+  outline: 2px solid var(--you-ink);
+  outline-offset: 3px;
+}
+
+/* The user's name, edited in place: a field that looks like the title. */
+.you-name {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+  margin: 0;
+  max-width: 100%;
+  padding: 0 4px;
+  margin-inline-start: -4px;
+  text-overflow: ellipsis;
+}
+
+.you-name:hover {
+  background: oklch(0.48 0.2 var(--you-hue) / 0.08);
+}
+
+.you-name:focus-visible {
+  background: oklch(0.48 0.2 var(--you-hue) / 0.1);
+  outline: 2px solid var(--you-ink);
+}
+
+.you-about {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin: 2px 0 0;
+  text-transform: uppercase;
+}
+
+/* A stamp per anniversary, older ones fainter, and the next one dashed. */
+.you-stamps {
+  display: flex;
+  margin-top: 16px;
+  min-height: 46px;
+  padding-inline-start: 6px;
+}
+
+.you-stamp {
+  align-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(253, 252, 240),
+      inset 0 0 0 3px currentColor;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 46px;
+  justify-content: center;
+  margin-inline-start: -6px;
+  opacity: calc(1 - 0.3 * var(--age));
+  transform: rotate(var(--tilt));
+  width: 46px;
+}
+
+.you-stamp[data-next] {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.3;
+}
+
+.you-stamp-count {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 16px;
+}
+
+.you-stamp-label {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.you-card-foot {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* "COMPASS | 19 Dec 2026": the first use. */
+.you-since {
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.you-since > span {
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.you-since-brand {
+  border-inline-end: 1.5px solid currentColor;
+  text-transform: uppercase;
+}
+
+/* A drawing compass (pics/you_card_compass.svg, in Solar's Linear style:
+ * Solar has only the navigation kind), in the card's ink. */
+.you-card-mark {
+  background-color: currentColor;
+  flex: none;
+  height: 26px;
+  mask: url(/settings_window/pics/you_card_compass.svg) center / contain
+      no-repeat;
+  width: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .you-card,
+  .you-arc {
+    animation: none;
+  }
+}
+
+.you-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.you-actions .icon-button {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--fg-dim);
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+.you-actions .icon-button:hover {
+  background: var(--hover, rgba(127, 127, 127, 0.14));
+  color: var(--fg);
+}
+
+.you-actions .icon-button:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-ring);
+  outline: none;
+}
+
+/* Privacy › Help improve Compass › See what's sent: the reports, as sent. */
+.whats-sent {
+  display: block;
+}
+
+.whats-sent summary {
+  cursor: pointer;
+}
+
+.analytics-json {
+  background: var(--bg, transparent);
+  border: 1px solid var(--line, rgba(128, 128, 128, 0.3));
+  border-radius: 8px;
+  font-size: 11px;
+  margin: 6px 0 10px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 8px 10px;
+  user-select: text;
 }

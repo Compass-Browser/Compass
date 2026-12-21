@@ -41,6 +41,8 @@
 #include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/ui/webui/sync/compass_sync.mojom.h"
 #include "compass/browser/ui/webui/sync/compass_sync_ui.h"
+#include "compass/browser/ui/webui/feedback/feedback.mojom.h"
+#include "compass/browser/ui/webui/feedback/feedback_ui.h"
 #include "compass/browser/ui/webui/welcome/welcome.mojom.h"
 #include "compass/browser/ui/webui/welcome/welcome_ui.h"
 #include "compass/browser/ui/webui/whats_new/whats_new.mojom.h"
@@ -76,6 +78,7 @@ void RegisterWebUIConfigs(content::WebUIConfigMap& map) {
   map.AddWebUIConfig(std::make_unique<WhatsNewUIConfig>());
   // The first-run onboarding (docs/design/onboarding.md).
   map.AddWebUIConfig(std::make_unique<WelcomeUIConfig>());
+  map.AddWebUIConfig(std::make_unique<FeedbackUIConfig>());
   // Runs live folder plugins (docs/design/live-folders.md, "Runtime").
   map.AddUntrustedWebUIConfig(
       std::make_unique<LiveFoldersUntrustedUIConfig>());
@@ -123,6 +126,7 @@ void PopulateWebUIInterfaceBrokers(
       .Add<easel::mojom::PageHandlerFactory>();
   registry.ForWebUI<WhatsNewUI>().Add<whats_new::mojom::PageHandler>();
   registry.ForWebUI<WelcomeUI>().Add<welcome::mojom::PageHandler>();
+  registry.ForWebUI<FeedbackUI>().Add<feedback::mojom::PageHandler>();
 
   // Upstream fills the untrusted registry elsewhere; this is called once,
   // as the trusted one is filled.

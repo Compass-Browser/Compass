@@ -4,6 +4,7 @@
 
 import CompassClaude
 import CompassModel
+import CompassReports
 import CompassShared
 import Foundation
 import LocalAuthentication
@@ -58,6 +59,8 @@ final class AppServices {
   /// The first-run onboarding (docs/design/onboarding.md, "iOS") waits for
   /// the first window to take it (`takeOnboarding()`).
   @ObservationIgnored private var onboardingPending = false
+  /// Optional, anonymous analytics, feedback and crash reports.
+  let reports: ReportsController
 
   /// The open windows, in the order they opened.
   private(set) var windows: [AppModel] = []
@@ -171,6 +174,9 @@ final class AppServices {
       done: UserDefaults.standard.bool(forKey: Onboarding.doneKey), seenVersion: whatsNew.seenAtLaunch,
       sidebarWasEmpty: sidebarWasEmpty, forced: forceOnboarding)
     siteSettings = SiteSettings(directory: directory)
+    reports = ReportsController(directory: directory)
+    // Existing users get the onboarding's analytics question on its own.
+    reports.decideAsk(onboardingShows: onboardingPending, whatsNew: whatsNew)
     extensions = WebExtensions(directory: directory)
     tabs = TabManager(store: store, siteSettings: siteSettings, contentBlocking: contentBlocking)
     liveFolders = LiveFolders(store: store, tabs: tabs, directory: directory)
@@ -304,6 +310,22 @@ final class AppServices {
       if let window = self.holder.removeValue(forKey: old) { self.holder[new] = window }
       for window in self.windows where window.selectedNodeID == old { window.selectedNodeID = new }
     }
+    // What the daily ping reads (only while analytics is on).
+    reports.states = { [weak self] in
+      guard let self else { return .init() }
+      var defaultBrowser: Bool?
+      if #available(iOS 18.2, *) { defaultBrowser = try? UIApplication.shared.isDefault(.webBrowser) }
+      return Analytics.States(
+        spaces: self.store.spaces.filter { !$0.isIncognito }.count,
+        profiles: self.sync.isOn && !self.sync.profiles.isEmpty ? self.sync.profiles.count : nil,
+        boosts: BoostStore.shared.boosts.filter(\.enabled).count,
+        syncEnabled: self.sync.isOn,
+        adblockEnabled: self.siteSettings.value(.blockAds),
+        defaultBrowser: defaultBrowser, more: self.analyticsStates())
+    }
+    // AI names and shorter titles, for the ping's uses.
+    namer.onNamed = { Analytics.shared.count(.aiTabNames) }
+    shortener.onShortened = { n in for _ in 0..<n { Analytics.shared.count(.aiTabNames) } }
     // Save after every change, local or synced (observation of the store).
     observeForSaving()
     observeSessions()
@@ -320,11 +342,39 @@ final class AppServices {
     }
   }
 
+  /// The ping's "states" (docs/design/analytics.md, "iOS"): the AI's
+  /// provider kind ("none" until it's set up) and memory; the front
+  /// window's space's appearance and archive period; how many link rules
+  /// and live folders. Never the key, the endpoint or the rules' sites.
+  private func analyticsStates() -> Ping.States {
+    var states = Ping.States()
+    let ai = ClaudeSettings.shared
+    states.aiProvider = ai.isSetUp ? ai.provider.rawValue : "none"
+    states.aiMemory = ai.memoryEnabled
+    let front = (active ?? windows.last)?.selectedSpace.flatMap { $0.isIncognito ? nil : $0 }
+    if let space = front ?? store.spaces.first(where: { !$0.isIncognito }) {
+      states.theme =
+        switch space.theme.appearance {
+        case .auto: "system"
+        case .light: "light"
+        case .dark: "dark"
+        }
+      states.autoArchiveHours = space.archiveAfter.map { Int(($0 / 3600).rounded()) } ?? 0
+    }
+    states.linkRoutingRules = store.linkRules.count
+    states.liveFolders = liveFolders.liveFolders.count
+    return states
+  }
+
   /// True once, for the first window of a launch that shows the onboarding.
   func takeOnboarding() -> Bool {
     defer { onboardingPending = false }
     return onboardingPending
   }
+
+  /// True once, for the first window of a launch that asks existing users
+  /// about analytics (never with the onboarding or What's new).
+  func takeAnalyticsAsk() -> Bool { reports.takeAnalyticsAsk() }
 
   /// The onboarding closed, finished or skipped: never again.
   func finishOnboarding() {

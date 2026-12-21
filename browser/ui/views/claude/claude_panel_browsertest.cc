@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/views/claude/claude_panel.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -833,7 +834,10 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, RunsOnClaudeCode) {
     }
     return false;
   };
-  EXPECT_TRUE(has("--tools", ""));
+  // Empty values go with their flag (issue #65).
+  EXPECT_TRUE(std::ranges::any_of(args->GetList(), [](const base::Value& arg) {
+    return arg.GetString() == "--tools=";
+  }));
   EXPECT_TRUE(has("--model", prefs->GetString(prefs::kModel)));
   EXPECT_TRUE(has("--allowedTools", "mcp__compass"));
   EXPECT_TRUE(has("--system-prompt", SystemPromptText()));

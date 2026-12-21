@@ -5,7 +5,7 @@
 import '../settings_window/icon.js';
 
 import type {Memory, Model, SettingsHandlerRemote, SettingsState} from '../claude.mojom-webui.js';
-import {AuthStyle, Backend, FilesAccess, SettingsHandler} from '../claude.mojom-webui.js';
+import {AuthStyle, Backend, FilesAccess, McpApp, SettingsHandler} from '../claude.mojom-webui.js';
 import type {KnownModel} from '../claude_models.js';
 import {knownModels} from '../claude_models.js';
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
@@ -102,6 +102,10 @@ export class CompassClaudePageElement extends CompassSettingsPage {
   private modelsListed_ = false;
   // How many memories Claude keeps, for the Memory row.
   private memoryCount_ = 0;
+  // The Files and memory row's first half (renderRows_()).
+  private filesDetail_ = '';
+  // What another app's MCP settings take (Agents, Copy Configuration).
+  private mcpConfig_ = '';
 
   protected get pageTitle() {
     return i18n('claudePageTitle');
@@ -229,10 +233,14 @@ export class CompassClaudePageElement extends CompassSettingsPage {
           this.$<HTMLInputElement>('mcpEnabled').checked);
       await this.refresh_();
     });
-    this.$('copyMcpCommand').addEventListener('click', () => {
-      navigator.clipboard.writeText(this.$('mcpCommand').textContent || '');
-      this.$('copyMcpCommand').textContent = i18n('claudePageCopied');
+    for (const id of ['addClaudeCode', 'addClaudeDesktop']) {
+      this.$(id).addEventListener('click', () => this.addMcpApp_(id));
+    }
+    this.$('copyMcpConfig').addEventListener('click', () => {
+      navigator.clipboard.writeText(this.mcpConfig_);
+      this.$('copyMcpConfig').textContent = i18n('claudePageCopied');
     });
+    this.applyAgentsPic_();
     this.setUpMemory_();
     this.setUpFiles_();
     // The main view's rows open the rest (claude_page.html, data-page-view).
@@ -340,6 +348,7 @@ export class CompassClaudePageElement extends CompassSettingsPage {
     this.renderFiles_(state);
     this.renderModels_();
     this.show('memory', state.memorySupported);
+    this.show('memoryGroup', state.memorySupported);
     this.$<HTMLInputElement>('memoryEnabled').checked = state.memoryEnabled;
     this.$<HTMLInputElement>('memorySave').checked = state.memorySave;
     this.show('memoryDetails', state.memoryEnabled);
@@ -374,27 +383,31 @@ export class CompassClaudePageElement extends CompassSettingsPage {
               i18n('claudePageOff')) +
         (onDevice ? ' · Apple Intelligence' : '');
 
-    const files = this.$('filesRowDetail');
     if (state.filesAccess === FilesAccess.kOff) {
-      files.textContent = i18n('claudePageOff');
+      this.filesDetail_ = i18n('claudePageOff');
     } else if (state.filesAccess === FilesAccess.kSave) {
-      files.textContent = i18n('claudePageSavesNewFiles');
+      this.filesDetail_ = i18n('claudePageSavesNewFiles');
     } else {
-      files.textContent = state.filesFolder || i18n('claudePageNoFolder');
+      this.filesDetail_ = state.filesFolder || i18n('claudePageNoFolder');
     }
-
-    this.$('memoryRow').hidden = !state.memorySupported;
     this.renderMemoryRow_();
+
+    this.$('agentsRow').hidden = !state.mcpSupported;
+    this.$('agentsRowDetail').textContent =
+        state.mcpEnabled ? i18n('settingsWindowOn') : i18n('claudePageOff');
   }
 
+  // Files and memory's row: the files' access, then the memories.
   private renderMemoryRow_() {
-    const enabled = this.state_?.memoryEnabled;
-    const count = this.memoryCount_;
-    let detail = i18n('claudePageOff');
-    if (enabled) {
-      detail = i18nPlural('claudePageMemoryOn', count);
+    const parts = [this.filesDetail_];
+    if (this.state_?.memorySupported) {
+      parts.push(
+          this.state_.memoryEnabled ?
+              i18nPlural('claudePageMemoryOn', this.memoryCount_) :
+              i18n('claudePageOff'));
     }
-    this.$('memoryRowDetail').textContent = detail;
+    this.$('filesRowDetail').textContent =
+        parts.filter(part => part).join(' · ');
   }
 
   // The provider picker, and what follows it: Anthropic's own options
@@ -627,17 +640,16 @@ export class CompassClaudePageElement extends CompassSettingsPage {
     }
   }
 
-  // "Allow MCP clients", how to add Compass to a client, the clients
-  // always allowed.
+  // Agents: "Allow MCP clients", the apps Compass can be added to, the
+  // clients always allowed.
   private renderMcp_(state: SettingsState) {
     this.show('mcp', state.mcpSupported);
     this.show('mcpUnsupported', !state.mcpSupported);
+    this.show('mcpApps', state.mcpSupported);
     this.$<HTMLInputElement>('mcpEnabled').checked = state.mcpEnabled;
-    this.show('mcpSetup', state.mcpEnabled);
-    this.$('mcpCommand').textContent = state.mcpCommand;
-    this.$('mcpBinary').textContent =
-        state.mcpCommand.replace(/^claude mcp add compass -- /, '');
-    this.$('copyMcpCommand').textContent = i18n('copy');
+    if (state.mcpSupported) {
+      this.loadMcpApps_();
+    }
     this.show('mcpClients', state.mcpAllowedClients.length > 0);
     this.$('mcpClientList').replaceChildren(
         ...state.mcpAllowedClients.map(client => {
@@ -654,6 +666,57 @@ export class CompassClaudePageElement extends CompassSettingsPage {
           item.append(name, forget);
           return item;
         }));
+  }
+
+  private async loadMcpApps_() {
+    const {state} = await this.handler_.getMcpApps();
+    this.mcpConfig_ = state.configJson;
+    const apps: Array<[string, boolean, boolean]> = [
+      ['claudeCode', state.claudeCodeFound, state.claudeCodeAdded],
+      ['claudeDesktop', state.claudeDesktopFound, state.claudeDesktopAdded],
+    ];
+    for (const [app, found, added] of apps) {
+      const button = app === 'claudeCode' ? 'addClaudeCode' : 'addClaudeDesktop';
+      this.show(button, found && !added);
+      this.$<HTMLButtonElement>(button).disabled = false;
+      this.$<HTMLButtonElement>(button).textContent = i18n('add');
+      this.show(`${app}Added`, added);
+      this.$(`${app}AppDetail`).textContent = !found ?
+          i18n('claudePageNotInstalled') :
+          app === 'claudeCode' ? i18n('claudePageAgentsClaudeCodeDetail') :
+                                 i18n('claudePageClaudeDesktopDetail');
+    }
+    this.$('copyMcpConfig').textContent = i18n('claudePageCopyConfiguration');
+  }
+
+  // One click: Compass in the app's MCP servers (and MCP clients allowed).
+  private async addMcpApp_(button: string) {
+    const app = button === 'addClaudeCode' ? McpApp.kClaudeCode :
+                                             McpApp.kClaudeDesktop;
+    const element = this.$<HTMLButtonElement>(button);
+    element.disabled = true;
+    this.show('mcpAppsError', false);
+    const {error} = await this.handler_.addMcpApp(app);
+    if (error) {
+      this.$('mcpAppsError').textContent = error;
+      this.show('mcpAppsError', true);
+    }
+    await this.refresh_();
+  }
+
+  // The settings window draws Agents' switch with the design's picture,
+  // as its rows with one (layout.ts, applyPics()).
+  private applyAgentsPic_() {
+    if (!this.closest('#sections')) {
+      return;
+    }
+    const row = this.$('mcp');
+    const tile = row.querySelector<HTMLElement>(':scope > .tile')!;
+    const url = (name: string) =>
+        new URL(`/settings_window/pics/${name}`, document.baseURI).href;
+    row.dataset['pic'] = 'agents';
+    tile.style.setProperty('--pic', `url("${url('agents.svg')}")`);
+    tile.style.setProperty('--pic-dark', `url("${url('agents_dark.svg')}")`);
   }
 
   // God mode covers the other switches: shown on, and left as they were

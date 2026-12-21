@@ -11,7 +11,10 @@ public enum Onboarding {
   public static let doneKey = "OnboardingDone"
 
   public enum Step: String, CaseIterable, Sendable {
-    case welcome, defaultBrowser, space, sync, adBlocking, ai, done
+    /// `analytics`: "Help improve Compass", the analytics switch (off until
+    /// the user turns it on), right after ad blocking. Existing users get
+    /// it on its own, once (CompassReports' AnalyticsAsk).
+    case welcome, defaultBrowser, space, sync, adBlocking, analytics, ai, done
 
     /// Between Welcome and Done: the ones "Step n of m" counts.
     public var isCounted: Bool { self != .welcome && self != .done }

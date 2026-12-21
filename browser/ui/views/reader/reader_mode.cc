@@ -22,6 +22,8 @@
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/views/controls/webview/webview.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -76,6 +78,7 @@ void ReaderMode::Toggle() {
     state->Leave();
   } else {
     state->Enter();
+    CountFeatureUse(reports::kUseReaderOpens);
   }
 }
 

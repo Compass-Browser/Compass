@@ -160,6 +160,8 @@ source_set("claude") {
       "claude_code.h",
       "claude_code_process.cc",
       "claude_code_process.h",
+      "mcp_apps.cc",
+      "mcp_apps.h",
     ]
   }
 
@@ -189,6 +191,7 @@ if (!is_android) {
       "claude_request_unittest.cc",
       "devtools_format_unittest.cc",
       "key_events_unittest.cc",
+      "mcp_apps_unittest.cc",
       "openai_edge_unittest.cc",
       "sse_parser_unittest.cc",
     ]

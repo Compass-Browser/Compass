@@ -369,6 +369,9 @@
   <message name="IDS_COMPASS_SHORTCUTS_SECTION_TABS" desc="Heading of a group of keyboard shortcuts in Settings: commands for tabs.">
     Tabs
   </message>
+  <message name="IDS_COMPASS_SHORTCUTS_SECTION_PAGES" desc="Heading of a group of keyboard shortcuts in Settings: commands for the page in a tab (reload, back, find, zoom, print).">
+    Pages
+  </message>
   <message name="IDS_COMPASS_SHORTCUTS_SECTION_WINDOWS" desc="Heading of a group of keyboard shortcuts in Settings: commands for browser windows.">
     Windows
   </message>
@@ -671,6 +674,9 @@
   </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE" desc="Sidebar context menu of a tab, an item with a check mark: while checked, the tab never hibernates (unloads to free memory) on its own.">
     Keep Tab Active
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_KEEP_TAB_ACTIVE_ON" desc="What screen readers say for the sidebar menu's Keep Tab Active item on Windows and Linux while it's checked (the check is drawn at the end of the row there, so the item itself isn't a checkbox).">
+    Keep Tab Active, on
   </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_UNMUTE_TAB" desc="Sidebar context menu of a tab.">
     Unmute Tab

@@ -2,6 +2,30 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261221.0446",
+   "channel": "beta",
+   "date": "2026-12-21",
+   "chromium": "",
+   "lead": "Help improve Compass, if you like: anonymous usage counts, feedback from inside the app, and crash reports you choose to send.",
+   "items": [
+    {
+     "title": "Help improve Compass",
+     "text": "A new step in the welcome, and a one-time question if you already use Compass. If you turn it on, Compass sends a few anonymous counts once a day: which features get used, how the app is set up and how often it crashes. Never the sites you visit or anything that identifies you. Settings shows exactly what’s sent, and turning it off deletes what was counted.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Send feedback",
+     "text": "From Settings or the page menu: report a problem or suggest an idea, anonymously. Your email only if you type it; device info unless you untick it; a picture of the page if you tick it.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Crash reports, only if you say so",
+     "text": "After a crash, Compass asks whether to send a report about it. Nothing is sent otherwise.",
+     "glyph": "bug"
+    }
+   ]
+  },
+  {
    "version": "20261219.0031",
    "channel": "beta",
    "date": "2026-12-19",

@@ -1,0 +1,62 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Optional, anonymous analytics, feedback and crash reports: what's sent
+# (schema/v1.json, shared with the reports server), building and sending it,
+# and the daily ping's schedule. docs/design/analytics.md.
+# The Local State prefs only (Compass's prefs registration uses it).
+source_set("prefs") {
+  sources = [
+    "analytics_prefs.cc",
+    "analytics_prefs.h",
+  ]
+  deps = [ "//components/prefs" ]
+}
+
+source_set("compass_reports") {
+  sources = [
+    "analytics.cc",
+    "analytics.h",
+    "local_crashes.cc",
+    "local_crashes.h",
+    "report_format.cc",
+    "report_format.h",
+    "report_uploader.cc",
+    "report_uploader.h",
+  ]
+  public_deps = [
+    ":prefs",
+    "//base",
+    "//components/prefs",
+    "//url",
+  ]
+  deps = [
+    "//components/crash/core/app",
+    "//crypto",
+    "//third_party/crashpad/crashpad/client",
+    "//third_party/crashpad/crashpad/snapshot",
+    "//third_party/crashpad/crashpad/util",
+    "//net",
+    "//services/network/public/cpp",
+    "//third_party/re2",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "analytics_unittest.cc",
+    "report_format_unittest.cc",
+  ]
+  data = [ "schema/v1.json" ]
+  deps = [
+    ":compass_reports",
+    "//base",
+    "//base/test:test_support",
+    "//components/prefs:test_support",
+    "//services/network:test_support",
+    "//services/network/public/cpp",
+    "//testing/gtest",
+  ]
+}

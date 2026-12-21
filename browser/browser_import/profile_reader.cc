@@ -191,9 +191,9 @@ void ReadFirefoxProfile(const SourceProfile& profile,
 void ReadCrestProfile(const SourceProfile& profile,
                       const ReadOptions& options,
                       ProfileData& data) {
-  // Its root is Crest's Chromium folder, inside Crest's own.
+  // Its root is Crest's Chromium folder (crest_reader.h).
   std::optional<CrestSession> session = ReadCrestSession(
-      CrestSessionPath(profile.root.DirName()), options.history);
+      CrestSessionPath(CrestAppFolder(profile.root)), options.history);
   if (!session) {
     data.problems.push_back(
         "Crest's spaces couldn't be read. Open Crest once, quit it, then "

@@ -1238,6 +1238,8 @@ def cmd_sync_server(layout: Layout, args) -> None:
 
 # Google Play (docs/building.md, "Android releases (Google Play)").
 PLAY_VERSION_CODE_ARG = 'compass_android_version_code'
+# browser/android/BUILD.gn: the channel a release's reports say.
+PLAY_CHANNEL_ARG = 'compass_android_channel'
 PLAY_CPU = 'android-arm64'
 # Where the release machine keeps the service account's key, next to the
 # upload keystore.
@@ -1329,7 +1331,12 @@ def cmd_play(layout: Layout, args) -> None:
       raise CommandError('%s is not set up; run `compass gen release --cpu %s`'
                          % (args_file.parent, PLAY_CPU))
     set_gn_arg(args_file, PLAY_VERSION_CODE_ARG, code)
-    print('version %s, versionCode %d (%s)' % (version, code, args_file))
+    # The channel its analytics and reports say (canary unless given: a
+    # release starts there). Promotions keep the build, and so this.
+    channel = args.channel or 'canary'
+    set_gn_arg(args_file, PLAY_CHANNEL_ARG, channel)
+    print('version %s, versionCode %d, channel %s (%s)' % (version, code,
+                                                          channel, args_file))
     return
   if args.action == 'promote':
     if not args.version or not (args.channel or args.track):
@@ -1841,7 +1848,8 @@ def parser() -> argparse.ArgumentParser:
   s.add_argument('--aab', help='upload: an app bundle signed with the upload '
                  'key (default: the release build\'s, signed here)')
   s.add_argument('--channel', choices=sorted(play.CHANNEL_TRACKS),
-                 help='upload, promote: the Compass channel, as its track '
+                 help='prepare: the channel its reports say (default: '
+                 'canary); upload, promote: the Compass channel, as its track '
                  '(canary: alpha, beta: beta, stable: production; '
                  'default for upload: canary)')
   s.add_argument('--track',

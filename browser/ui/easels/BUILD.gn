@@ -68,10 +68,12 @@ source_set("core") {
   ]
   deps = [
     ":page_js",
+    "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
     "//chrome/common",
     "//compass/browser/easels:images",
     "//compass/browser/easels:store",
+    "//compass/components/compass_reports:prefs",
     "//compass/strings:compass_strings",
     "//components/favicon/content",
     "//components/viz/common",

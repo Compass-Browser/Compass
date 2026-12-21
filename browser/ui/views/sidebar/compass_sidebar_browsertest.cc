@@ -4143,6 +4143,20 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SplitsOfFourShowSideBySide) {
       return true;
     })())"));
 
+  // The third pane's title changes while it's the active tab: upstream's
+  // accessible tab label knew only two panes (left/right, top/bottom) and
+  // crashed past them (20261219.0031). With more, the title alone.
+  content::WebContents* third = panes[2]->contents_view()->web_contents();
+  browser()->tab_strip_model()->ActivateTabAt(
+      browser()->tab_strip_model()->GetIndexOfWebContents(third));
+  ASSERT_TRUE(content::ExecJs(third, "document.title = 'Third pane'"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return third->GetTitle() == u"Third pane"; }));
+  EXPECT_NE(BrowserView::GetBrowserViewForBrowser(browser())
+                ->GetAccessibleWindowTitle()
+                .find(u"Third pane"),
+            std::u16string::npos);
+
   // A pane closes: three are left, still split.
   const int closing = browser()->tab_strip_model()->GetIndexOfWebContents(
       panes[1]->contents_view()->web_contents());

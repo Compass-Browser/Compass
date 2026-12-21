@@ -8,15 +8,18 @@
 
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profiles_state.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/common/pref_names.h"
 #include "compass/browser/adblock/adblock_prefs.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/arc_import/arc_importer.h"
@@ -25,6 +28,8 @@
 #include "compass/browser/ui/webui/sidebar/space_mojo.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
+#include "compass/components/compass_reports/report_format.h"
 #include "compass/grit/compass_sidebar_resources.h"
 #include "compass/grit/compass_sidebar_resources_map.h"
 #include "components/prefs/pref_service.h"
@@ -51,6 +56,11 @@ bool DefaultBrowserDisabledByPolicy() {
 GURL WelcomeUrl() {
   return GURL(
       base::StrCat({content::kChromeUIScheme, "://", kWelcomeHost, "/"}));
+}
+
+GURL WelcomeAnalyticsUrl() {
+  return GURL(base::StrCat(
+      {content::kChromeUIScheme, "://", kWelcomeHost, "/?analytics"}));
 }
 
 WelcomeUIConfig::WelcomeUIConfig()
@@ -97,6 +107,9 @@ void WelcomeUI::GetState(GetStateCallback callback) {
                         return;
                       }
                       auto state = welcome::mojom::State::New();
+                      state->user_name =
+                          g_browser_process->local_state()->GetString(
+                              prefs::kUserName);
                       state->has_import_sources = has_import_sources;
                       state->default_browser = std::move(default_browser);
                       if (SpaceModel* space = ui->WindowSpace()) {
@@ -108,11 +121,32 @@ void WelcomeUI::GetState(GetStateCallback callback) {
                       state->ad_block_enabled =
                           g_browser_process->local_state()->GetBoolean(
                               adblock::prefs::kEnabled);
+                      state->analytics_enabled =
+                          g_browser_process->local_state()->GetBoolean(
+                              reports::prefs::kAnalyticsEnabled);
+                      state->analytics_only =
+                          ui->web_ui()
+                              ->GetWebContents()
+                              ->GetLastCommittedURL()
+                              .query() == "analytics";
                       std::move(callback).Run(std::move(state));
                     },
                     ui, std::move(callback), std::move(default_browser)));
               },
               weak_factory_.GetWeakPtr(), std::move(callback))));
+}
+
+void WelcomeUI::SetUserName(const std::string& name) {
+  std::u16string trimmed;
+  base::TrimWhitespace(base::UTF8ToUTF16(name), base::TRIM_ALL, &trimmed);
+  if (trimmed.empty() || trimmed.size() > prefs::kMaxUserNameLength) {
+    return;
+  }
+  ::compass::SetUserName(*g_browser_process->local_state(),
+                         base::UTF16ToUTF8(trimmed));
+  // The profile is named after its user (upstream's path: its shortcuts
+  // too).
+  profiles::UpdateProfileName(Profile::FromWebUI(web_ui()), trimmed);
 }
 
 void WelcomeUI::OpenImport() {
@@ -163,12 +197,25 @@ void WelcomeUI::SetAdBlockEnabled(bool enabled) {
                                                enabled);
 }
 
+void WelcomeUI::SetAnalyticsEnabled(bool enabled) {
+  // AnalyticsService follows the pref (and clears its counts when off).
+  g_browser_process->local_state()->SetBoolean(
+      reports::prefs::kAnalyticsEnabled, enabled);
+}
+
+void WelcomeUI::GetAnalyticsPreview(GetAnalyticsPreviewCallback callback) {
+  std::move(callback).Run(
+      reports::ToPrettyJson(ReportsService::Get().NextPing()));
+}
+
 void WelcomeUI::OpenAiSettings() {
   ShowSettingsSubPage(kClaudeSettingsSubPage);
 }
 
 void WelcomeUI::Finish() {
   g_browser_process->local_state()->SetBoolean(prefs::kOnboardingDone, true);
+  g_browser_process->local_state()->SetBoolean(reports::prefs::kAnalyticsAsked,
+                                               true);
   // Closes the tab as its close button would; the page goes with it.
   web_ui()->GetWebContents()->ClosePage();
 }

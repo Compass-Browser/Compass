@@ -162,6 +162,9 @@ targets:
         product: CompassRooms
       - package: CompassKit
         product: CompassTranslate
+      # Analytics, feedback and crash reports (ReportsController).
+      - package: CompassKit
+        product: CompassReports
       - package: CompassUI
         product: CompassUI
       # The translation engine (tools/translation/build_ios.py builds it;

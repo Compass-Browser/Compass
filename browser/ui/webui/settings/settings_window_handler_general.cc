@@ -35,6 +35,12 @@
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "chrome/browser/ui/webui/settings/settings_utils.h"
 #include "chrome/common/pref_names.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+#include "compass/browser/ui/reports/feedback_dialog.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
+#include "compass/components/compass_reports/report_format.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/translate/translation_manifest.h"
 #include "compass/browser/translate/translation_pack_installer.h"
@@ -90,6 +96,7 @@ void SettingsWindowHandler::GetDefaultBrowser(
 }
 
 void SettingsWindowHandler::SetAsDefaultBrowser() {
+  CountChange();
   if (DefaultBrowserDisabledByPolicy()) {
     return;
   }
@@ -147,6 +154,7 @@ void SettingsWindowHandler::GetSearchEngines(
 }
 
 void SettingsWindowHandler::SetDefaultSearchEngine(const std::string& id) {
+  CountChange();
   TemplateURLService* service =
       TemplateURLServiceFactory::GetForProfile(profile_);
   int64_t engine_id = 0;
@@ -309,6 +317,7 @@ void SettingsWindowHandler::RemoveSearchEngine(const std::string& id) {
 
 void SettingsWindowHandler::SetSearchEngineActive(const std::string& id,
                                                   bool active) {
+  CountChange();
   KeywordEditorController* editor = GetKeywordEditor();
   std::optional<TemplateURLID> engine_id = ParseEngineId(id);
   TemplateURL* engine =
@@ -386,6 +395,7 @@ void SettingsWindowHandler::MoveLanguage(const std::string& code, bool up) {
 
 void SettingsWindowHandler::SetTranslateOffered(const std::string& code,
                                                 bool offered) {
+  CountChange();
   std::unique_ptr<::translate::TranslatePrefs> translate_prefs =
       ChromeTranslateClient::CreateTranslatePrefs(profile_->GetPrefs());
   if (offered) {
@@ -464,8 +474,24 @@ void SettingsWindowHandler::GetTranslationPacks(
 }
 
 void SettingsWindowHandler::SetTranslationDownloadsAllowed(bool allowed) {
+  CountChange();
   g_browser_process->local_state()->SetBoolean(
       compass::translate::kModelDownloadsAllowed, allowed);
+}
+
+void SettingsWindowHandler::GetAnalyticsPreview(
+    GetAnalyticsPreviewCallback callback) {
+  std::move(callback).Run(
+      reports::ToPrettyJson(ReportsService::Get().NextPing()),
+      g_browser_process->local_state()->GetString(
+          reports::prefs::kAnalyticsLastPing));
+}
+
+void SettingsWindowHandler::OpenFeedback() {
+  // The picture the form offers is the settings window, where it was asked.
+  ShowFeedbackDialogInNewestWindow(web_contents_
+                                       ? web_contents_->GetTopLevelNativeWindow()
+                                       : gfx::NativeWindow());
 }
 
 void SettingsWindowHandler::RemoveTranslationPack(const std::string& code) {
@@ -543,6 +569,7 @@ void SettingsWindowHandler::ChooseNewTabImage(
 
 void SettingsWindowHandler::SetNewTabUrl(const std::string& text,
                                          SetNewTabUrlCallback callback) {
+  CountChange();
   std::optional<GURL> url = FixupNewTabURL(text);
   if (!url) {
     std::move(callback).Run(std::string());

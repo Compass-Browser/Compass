@@ -53,6 +53,16 @@ export class CompassPluginsPageElement extends CompassSettingsPage {
   // Rows the user opened stay open across refreshes.
   private open_ = new Set<string>();
   private reviewed_: LivePluginPreview|null = null;
+  // The settings window shows the previews' switch under Tabs & Links ›
+  // Tabs instead.
+  private previewsSwitch_ = true;
+
+  set previewsSwitch(shown: boolean) {
+    this.previewsSwitch_ = shown;
+    if (this.querySelector('#tabPreviewsRow')) {
+      this.show('tabPreviewsRow', shown);
+    }
+  }
 
   protected get pageTitle() {
     return i18n('pluginsPageTitle');
@@ -63,6 +73,7 @@ export class CompassPluginsPageElement extends CompassSettingsPage {
   }
 
   protected setUp() {
+    this.show('tabPreviewsRow', this.previewsSwitch_);
     this.$<HTMLInputElement>('tabPreviewsEnabled')
         .addEventListener('change', async e => {
           await this.handler_.setTabPreviewsEnabled(

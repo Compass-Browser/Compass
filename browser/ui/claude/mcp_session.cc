@@ -24,6 +24,8 @@
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass::claude {
 
@@ -231,6 +233,10 @@ void McpSession::OnMessage(const std::string& line) {
   } else if (*method == "tools/list") {
     ListTools(*id);
   } else if (*method == "tools/call") {
+    // An MCP client's: a chat's own Claude Code isn't counted here.
+    if (!chat_) {
+      CountFeatureUse(reports::kUseMcpCalls);
+    }
     const std::string* name = params->FindString("name");
     if (!name) {
       ReplyError(*id, kInvalidParams, "tools/call needs a name.");

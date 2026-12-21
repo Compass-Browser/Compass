@@ -72,6 +72,8 @@ class ClaudeSettingsHandler : public mojom::SettingsHandler,
   void SetAcceptTokenRisks(bool accepted) override;
   void SetMcpEnabled(bool enabled) override;
   void ForgetMcpClient(const std::string& client) override;
+  void GetMcpApps(GetMcpAppsCallback callback) override;
+  void AddMcpApp(mojom::McpApp app, AddMcpAppCallback callback) override;
   void SetMemoryEnabled(bool enabled) override;
   void SetMemorySave(bool enabled) override;
   void SetDevTools(bool enabled) override;

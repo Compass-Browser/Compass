@@ -5,6 +5,7 @@
 import CompassBoosts
 import CompassCrypto
 import CompassModel
+import CompassReports
 import CompassShared
 import CompassSync
 import CoreImage.CIFilterBuiltins
@@ -41,19 +42,22 @@ struct SettingsView: View {
   // In the App Group: the share extension reads it.
   @AppStorage(SharedContainer.shareOpensLittleWindowKey, store: SharedContainer.defaults)
   private var shareOpensLittleWindow = false
+  /// The panes whose sections showed since Settings opened (analytics
+  /// counts each once an open).
+  @State private var panesShown: Set<SettingsPane> = []
 
   var body: some View {
     NavigationStack(path: $path) {
       ScrollViewReader { scroller in
       Form {
         Section {
-          NavigationLink { SiteSettingsView(site: nil) } label: {
+          NavigationLink { SiteSettingsView(site: nil).settingsPane(.privacy) } label: {
             SettingsLabel("Global Site Settings", "icon.globe", .black)
           }
         }
         Section {
           NavigationLink {
-            SearchEnginePicker(selection: $searchEngine)
+            SearchEnginePicker(selection: $searchEngine).settingsPane(.tabs)
           } label: {
             HStack {
               SettingsLabel("Search Engine", "icon.search", .blue)
@@ -62,20 +66,20 @@ struct SettingsView: View {
             }
           }
           AppIconSettingsLink()
-          NavigationLink { PasswordsView() } label: {
+          NavigationLink { PasswordsView().settingsPane(.passwords) } label: {
             SettingsLabel("Passwords", "icon.key", .gray)
           }
-          NavigationLink { TranslationSettingsView() } label: {
+          NavigationLink { TranslationSettingsView().settingsPane(.system) } label: {
             SettingsLabel("Translation", "icon.translate", .blue)
           }
-          NavigationLink { ClaudeSettingsView() } label: {
+          NavigationLink { ClaudeSettingsView().settingsPane(.ai) } label: {
             HStack {
               SettingsLabel("AI", "icon.ai", .orange)
               Spacer()
               Text(ClaudeSettings.shared.hasKey ? "On" : "Off").foregroundStyle(.secondary)
             }
           }
-          NavigationLink { BoostsView() } label: {
+          NavigationLink { BoostsView().settingsPane(.extensions) } label: {
             HStack {
               SettingsLabel("Boosts", "icon.boost", .pink)
               Spacer()
@@ -85,7 +89,7 @@ struct SettingsView: View {
             }
           }
           .accessibilityIdentifier("SettingsBoosts")
-          NavigationLink { DevModeSettingsView() } label: {
+          NavigationLink { DevModeSettingsView().settingsPane(.system) } label: {
             HStack {
               SettingsLabel("Development Mode", "icon.code", .gray)
               Spacer()
@@ -96,7 +100,7 @@ struct SettingsView: View {
           }
           .accessibilityIdentifier("SettingsDevMode")
           if #available(iOS 18.4, *) {
-            NavigationLink { ExtensionsView() } label: {
+            NavigationLink { ExtensionsView().settingsPane(.extensions) } label: {
               HStack {
                 SettingsLabel("Extensions", "icon.extension", .green)
                 Spacer()
@@ -120,14 +124,14 @@ struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
-          NavigationLink { ArchiveAfterPicker() } label: {
+          NavigationLink { ArchiveAfterPicker().settingsPane(.profiles) } label: {
             HStack {
               SettingsLabel("Archive Inactive Tabs", "icon.archive", .purple)
               Spacer()
               Text(ArchiveAfter.current(app.store.spaces)?.name ?? String(localized: "Mixed", comment: "Settings: Archive Inactive Tabs value when spaces have different settings")).foregroundStyle(.secondary)
             }
           }
-          NavigationLink { ClearDataView() } label: {
+          NavigationLink { ClearDataView().settingsPane(.privacy) } label: {
             SettingsLabel("Clear Browsing Data", "icon.clear-data", .red)
           }
           Toggle(isOn: $removeTracking) {
@@ -146,6 +150,7 @@ struct SettingsView: View {
           // Like the other rows, not the accent color.
           .tint(.primary)
         }
+        .onAppear { shown(.tabs) }
         Section {
           Toggle(isOn: $autoPiP) {
             VStack(alignment: .leading, spacing: 2) {
@@ -170,6 +175,7 @@ struct SettingsView: View {
         } footer: {
           Text("What auto picture in picture did lately, to paste in a bug report.")
         }
+        .onAppear { shown(.tabs) }
         Section {
           Toggle(isOn: $littleWindows) {
             VStack(alignment: .leading, spacing: 2) {
@@ -190,6 +196,7 @@ struct SettingsView: View {
         } footer: {
           Text("Links from other apps reach Compass when it's your default browser (Settings → Apps → Default Browser App).")
         }
+        .onAppear { shown(.tabs) }
         LinkRulesSection { presented = .linkRule($0) }
         Section {
           Toggle(isOn: $spotlight) {
@@ -203,22 +210,46 @@ struct SettingsView: View {
         } footer: {
           Text("To open pages from Safari in Compass, turn on \"Open in Compass\" in Safari → Extensions.")
         }
+        .onAppear { shown(.system) }
         Group { if app.sync.isOn { syncOn } else { syncOff } }.id("sync")
+          .onAppear { shown(.you) }
+        // Analytics, off unless the user turned it on (ReportsViews.swift).
+        PrivacySettingsSection().id("privacy")
+          .onAppear { shown(.privacy) }
         Section {
           Button { presented = .whatsNew } label: {
             SettingsLabel("What's New", "icon.ai", .orange)
           }
           .foregroundStyle(.primary)
+          Button { presented = .feedback } label: {
+            SettingsLabel("Send Feedback", "icon.chat", .green)
+          }
+          .foregroundStyle(.primary)
+          .accessibilityIdentifier("SettingsFeedback")
           Link(destination: URL(string: "https://compassbrowser.org/privacy")!) {
             SettingsLabel("Privacy Policy", "icon.block-ads", .indigo)
           }
-          NavigationLink { ThirdPartyLicensesView() } label: {
+          NavigationLink { ThirdPartyLicensesView().settingsPane(.system) } label: {
             SettingsLabel("Third-Party Licenses", "icon.document", .gray)
           }
         } footer: {
           SocialLinks()
         }
+        .onAppear { shown(.system) }
       }
+      // Analytics: a change in each pane (never which setting). The pages'
+      // own settings count theirs (AI, Global Site Settings, Translation,
+      // Archive Inactive Tabs, link rules).
+      .onChange(of: searchEngine) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: startScreen) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: showSidebarButton) { Analytics.shared.countSettingsChange(.design) }
+      .onChange(of: removeTracking) { Analytics.shared.countSettingsChange(.privacy) }
+      .onChange(of: autoPiP) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: autoPiPScroll) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: littleWindows) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: shareOpensLittleWindow) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: spotlight) { Analytics.shared.countSettingsChange(.system) }
+      .onChange(of: app.services.reports.analyticsEnabled) { Analytics.shared.countSettingsChange(.privacy) }
       .navigationTitle("Settings")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar { Button("Done") { dismiss() } }
@@ -251,6 +282,7 @@ struct SettingsView: View {
         case .joinSummary: JoinSummaryView()
         case .linkRule(let draft): LinkRuleEditor(draft: draft)
         case .whatsNew: WhatsNewView()
+        case .feedback: FeedbackView(page: nil)
         }
       }
       .confirmationDialog("Leave sync?", isPresented: $confirmLeave) {
@@ -283,6 +315,17 @@ struct SettingsView: View {
         withAnimation { scroller.scrollTo(scrollTo, anchor: .top) }
       }
       #if DEBUG
+        // -CompassSettingsPage feedback|privacy (with -CompassSettings YES):
+        // Send Feedback, or See What's Sent.
+        .task {
+          switch UserDefaults.standard.string(forKey: "CompassSettingsPage") {
+          case "feedback": presented = .feedback
+          case "privacy":
+            try? await Task.sleep(for: .milliseconds(500))
+            withAnimation { scroller.scrollTo("privacy", anchor: .top) }
+          default: break
+          }
+        }
         // With -CompassSettings YES, simulator checks of the sync screens:
         //   -CompassSyncScreen start: "Start Sync" (on -CompassServer's server);
         //   add: "Add a Device"; recovery: the words (no Face ID asked);
@@ -324,6 +367,13 @@ struct SettingsView: View {
       #endif
       }
     }
+    .onAppear { Analytics.shared.countSettingsOpen() }
+  }
+
+  /// A section of `pane` showed: counted once an open.
+  private func shown(_ pane: SettingsPane) {
+    guard panesShown.insert(pane).inserted else { return }
+    Analytics.shared.countSettingsPane(pane)
   }
 
   /// One sheet at a time: Add a Device and the join summary follow the
@@ -596,6 +646,8 @@ enum SettingsSheet: Identifiable {
   case linkRule(LinkRuleDraft)
   /// What's new in this version (WhatsNewView).
   case whatsNew
+  /// Send Feedback (FeedbackView), without a page to screenshot.
+  case feedback
 
   var id: String {
     switch self {
@@ -605,6 +657,7 @@ enum SettingsSheet: Identifiable {
     case .joinSummary: "joinSummary"
     case .linkRule(let draft): "linkRule-\(draft.id)"
     case .whatsNew: "whatsNew"
+    case .feedback: "feedback"
     }
   }
 }
@@ -1341,8 +1394,28 @@ private struct LinkRuleEditor: View {
       }
       app.store.setLinkRule(domain, to: space)
     }
+    Analytics.shared.countSettingsChange(.tabs)
     dismiss()
   }
+}
+
+/// Analytics: a page of Settings counts its pane (the desktop's closest)
+/// once each time it's pushed, not again coming back to it.
+private struct SettingsPaneShown: ViewModifier {
+  let pane: SettingsPane
+  @State private var counted = false
+
+  func body(content: Content) -> some View {
+    content.onAppear {
+      guard !counted else { return }
+      counted = true
+      Analytics.shared.countSettingsPane(pane)
+    }
+  }
+}
+
+extension View {
+  fileprivate func settingsPane(_ pane: SettingsPane) -> some View { modifier(SettingsPaneShown(pane: pane)) }
 }
 
 /// The licenses of what Compass bundles from others: Firefox's

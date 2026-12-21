@@ -13,13 +13,16 @@
 #include "base/run_loop.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
+#include "base/strings/stringprintf.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/browser/autofill/personal_data_manager_factory.h"
 #include "chrome/browser/browser_process.h"
-#include "compass/browser/adblock/adblock_service.h"
-#include "compass/browser/adblock/blocking_level.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/password_manager/factories/profile_password_store_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -36,16 +39,19 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/search_test_utils.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/adblock/adblock_service.h"
+#include "compass/browser/adblock/blocking_level.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
-#include "compass/browser/translate/translation_pack_installer.h"
-#include "compass/browser/window_sync/tab_hibernation_hooks.h"
-#include "components/on_device_translation/public/language_pack.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
 #include "compass/browser/sync/sync_settings.h"
+#include "compass/browser/translate/translation_pack_installer.h"
+#include "compass/browser/ui/webui/settings/settings_window_handler.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/tab_hibernation_hooks.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/autofill/core/browser/data_manager/addresses/address_data_manager.h"
 #include "components/autofill/core/browser/data_manager/payments/payments_data_manager.h"
@@ -59,6 +65,7 @@
 #include "components/content_settings/core/common/pref_names.h"
 #include "components/keyed_service/core/service_access_type.h"
 #include "components/language/core/browser/pref_names.h"
+#include "components/on_device_translation/public/language_pack.h"
 #include "components/password_manager/core/browser/password_store/password_store_interface.h"
 #include "components/password_manager/core/browser/password_store/stored_credential.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
@@ -67,10 +74,12 @@
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/translate/core/browser/translate_prefs.h"
+#include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
 #include "url/gurl.h"
@@ -195,6 +204,39 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ToolbarSwitchesPanes) {
   EXPECT_EQ(WaitFor("document.querySelector('compass-claude-page') && "
                     "document.querySelector('#title').textContent"),
             "AI");
+}
+
+// Settings usage for the daily analytics report: the window's opens, the
+// panes shown, and the changes made in each, never which setting.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, CountsSettingsUsage) {
+  PrefService* local_state = g_browser_process->local_state();
+  local_state->SetBoolean(reports::prefs::kAnalyticsEnabled, true);
+  chrome::ShowSettingsSubPage(browser(), "sync");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  ASSERT_TRUE(WaitFor("!!document.querySelector('compass-sync-page')")
+                  .ExtractBool());
+  ASSERT_TRUE(content::ExecJs(
+      window()->web_contents(),
+      "document.querySelector('.tab[data-section=\"design\"]').click();"));
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
+    (async () => {
+      const {SettingsWindowBrowserProxy} =
+          await import('/settings_window/browser_proxy.js');
+      await SettingsWindowBrowserProxy.getInstance().handler.setPref(
+          'compass.toolbar.show', 'true');
+    })())"));
+  const base::DictValue& counts =
+      local_state->GetDict(reports::prefs::kAnalyticsCounts);
+  EXPECT_EQ(counts.FindInt("settings.opens"), 1);
+  EXPECT_EQ(counts.FindInt("settings.panes.you"), 1);
+  EXPECT_EQ(counts.FindInt("settings.panes.design"), 1);
+  EXPECT_EQ(counts.FindInt("settings.changes.design"), 1);
+  EXPECT_FALSE(counts.contains("settings.changes.you"));
+  // Nothing names the setting.
+  for (auto [key, value] : counts) {
+    EXPECT_EQ(key.find("toolbar"), std::string::npos) << key;
+  }
 }
 
 #if BUILDFLAG(IS_MAC)
@@ -437,7 +479,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneSearchEngine) {
 
 // Profiles: the profile's name is saved when the field is left.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ProfileName) {
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string field =
@@ -460,7 +502,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, RenamesAnotherProfile) {
   ProfileManager* profile_manager = g_browser_process->profile_manager();
   Profile& other = profiles::testing::CreateProfileSync(
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string field = content::JsReplace(
@@ -489,7 +531,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, CreatesProfile) {
   ProfileAttributesStorage& storage =
       g_browser_process->profile_manager()->GetProfileAttributesStorage();
   const size_t before = storage.GetNumberOfProfiles();
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   ASSERT_TRUE(
@@ -511,7 +553,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, DeletesProfile) {
   Profile& other = profiles::testing::CreateProfileSync(
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
   const base::FilePath path = other.GetPath();
-  chrome::ShowSettingsSubPage(browser(), "profiles");
+  chrome::ShowSettingsSubPage(browser(), "profiles/profiles");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string id = other.GetBaseName().AsUTF8Unsafe();
@@ -553,7 +595,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneEditsAnyProfile) {
   SpaceModel& home = *list.spaces()[0];
   const std::string home_id = home.id().AsLowercaseString();
 
-  chrome::ShowSettingsSubPage(browser(), "spaces");
+  chrome::ShowSettingsSubPage(browser(), "profiles/spaces");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
@@ -710,7 +752,7 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SpacesPaneExports) {
       ui::FakeSelectFileDialog::RegisterFactory();
   base::RunLoop opened;
   factory->SetOpenCallback(opened.QuitClosure());
-  chrome::ShowSettingsSubPage(browser(), "spaces");
+  chrome::ShowSettingsSubPage(browser(), "profiles/spaces");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   const std::string button = "document.querySelector('#exportAll')";
@@ -1505,33 +1547,123 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AboutPane) {
   }));
 }
 
-// You: rows open the section's pages that aren't in its list (Sync, Import),
-// with their status; those pages have a way back to You.
+// You (docs/design/settings-window.md, "You"): the card, then rows that
+// open the section's pages that aren't in its list (Sync, Import), with
+// their status; those pages have a way back to You.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
   chrome::ShowSettingsSubPage(browser(), "you");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
   content::WebContents* page = window()->web_contents();
+  // Without the user's name, the card names the profile; it counts its
+  // spaces.
+  const std::string profile_name = base::UTF16ToUTF8(
+      g_browser_process->profile_manager()
+          ->GetProfileAttributesStorage()
+          .GetProfileAttributesWithPath(profile()->GetPath())
+          ->GetLocalProfileName());
+  EXPECT_EQ(WaitFor("document.querySelector('#youName')?.value"),
+            profile_name);
+  // The user's name (the welcome page's), and the card's field changes it,
+  // not the profile's.
+  g_browser_process->local_state()->SetString(prefs::kUserName, "Ada");
+  EXPECT_EQ(WaitFor("document.querySelector('#youName').value === 'Ada'"),
+            true);
+  ASSERT_TRUE(content::ExecJs(page, R"(
+    const name = document.querySelector('#youName');
+    name.value = ' Grace ';
+    name.dispatchEvent(new Event('change'));
+  )"));
+  ASSERT_TRUE(base::test::RunUntil([] {
+    return g_browser_process->local_state()->GetString(prefs::kUserName) ==
+           "Grace";
+  }));
+  EXPECT_EQ(base::UTF16ToUTF8(g_browser_process->profile_manager()
+                                  ->GetProfileAttributesStorage()
+                                  .GetProfileAttributesWithPath(
+                                      profile()->GetPath())
+                                  ->GetLocalProfileName()),
+            profile_name);
+  EXPECT_EQ(WaitFor("document.querySelector('.you-about').textContent"),
+            "1 profile · 1 space");
+  // A stamp per anniversary of the first use, then the next one; the date
+  // it was.
+  g_browser_process->local_state()->SetTime(
+      prefs::kFirstUseTime, base::Time::Now() - base::Days(2 * 366 + 10));
+  EXPECT_EQ(WaitFor("!document.querySelector('.you-since').hidden && "
+                    "[...document.querySelectorAll('.you-stamp')].map("
+                    "stamp => stamp.querySelector('.you-stamp-count')"
+                    ".textContent + (stamp.hasAttribute('data-next') ? "
+                    "'+' : '')).join(' ') === '1 2 3+'"),
+            true);
+  // The card's hue: picked at random once and saved; a click on its arc
+  // picks another, saved too.
+  ASSERT_TRUE(base::test::RunUntil([] {
+    return g_browser_process->local_state()->GetInteger(prefs::kCardHue) >= 0;
+  }));
+  const int hue = g_browser_process->local_state()->GetInteger(prefs::kCardHue);
+  EXPECT_LE(hue, prefs::kMaxCardHue);
+  EXPECT_FALSE(
+      g_browser_process->local_state()->GetTime(prefs::kCardHueTime).is_null());
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('.you-card')"
+                            ".style.getPropertyValue('--you-seed')"),
+            base::NumberToString(hue));
   ASSERT_TRUE(
-      WaitFor("!!document.querySelector('#pageRows [data-page=\"import\"]')")
-          .ExtractBool());
-  // The pages' elements are there, hidden, to tell their status: Sync's.
+      content::ExecJs(page, "document.querySelector('.you-arc').click()"));
+  ASSERT_TRUE(base::test::RunUntil([hue] {
+    return g_browser_process->local_state()->GetInteger(prefs::kCardHue) != hue;
+  }));
+  // One from sync shows.
+  g_browser_process->local_state()->SetInteger(prefs::kCardHue, 42);
+  EXPECT_EQ(WaitFor("document.querySelector('.you-card').style"
+                    ".getPropertyValue('--you-seed') === '42'"),
+            true);
+  // Share: a picture of the card, as large as it shows at the window's
+  // scale, its corners cut out.
+  base::test::TestFuture<const SkBitmap&> picture;
+  SettingsWindowHandler::SetCardPictureCallbackForTesting(
+      picture.GetRepeatingCallback());
+  const int card_width =
+      content::EvalJs(page,
+                      "Math.ceil(document.querySelector('.you-card')"
+                      ".getBoundingClientRect().width)")
+          .ExtractInt();
+  ASSERT_TRUE(
+      content::ExecJs(page, "document.querySelector('#youShare').click()"));
+  const SkBitmap& card = picture.Get();
+  SettingsWindowHandler::SetCardPictureCallbackForTesting({});
+  const float scale = window()
+                          ->web_contents()
+                          ->GetRenderWidgetHostView()
+                          ->GetDeviceScaleFactor();
+  EXPECT_NEAR(card.width(), card_width * scale, 2 * scale);
+  EXPECT_EQ(SkColorGetA(card.getColor(0, 0)), 0u);
+  EXPECT_EQ(SkColorGetA(card.getColor(card.width() / 2, card.height() / 2)),
+            255u);
+  // The pages' elements are there, hidden, to tell their status: Sync's
+  // and Import's.
   EXPECT_EQ(WaitFor("document.querySelector('compass-sync-page').hidden && "
                     "document.querySelector('compass-arc-import-page')"
-                    ".hidden && document.querySelector('#pageRows "
-                    "[data-page=\"sync\"] .row-detail').textContent.trim()"
-                    ".length > 0"),
+                    ".hidden && document.querySelector('[data-row=\"youSync\"]"
+                    " .row-value').textContent.trim().length > 0 && "
+                    "document.querySelector('[data-row=\"youImport\"] "
+                    ".row-detail').textContent.trim().length > 0"),
+            true);
+  // With sync off, "I have another device" is offered.
+  EXPECT_EQ(WaitFor("!!document.querySelector('[data-row=\"youJoin\"]')"),
             true);
   // A section of one listed page has no list.
   EXPECT_EQ(content::EvalJs(page, "!!document.querySelector('#pageList')"),
             false);
 
   ASSERT_TRUE(content::ExecJs(page,
-                              "document.querySelector('#pageRows "
-                              "[data-page=\"import\"]').click();"));
+                              "document.querySelector('[data-row=\"youImport\"]"
+                              " button').click();"));
   EXPECT_EQ(WaitFor("location.pathname === '/you/import' && "
                     "!document.querySelector('compass-arc-import-page')"
-                    ".hidden && !document.querySelector('#pageRows') && "
+                    ".hidden && !document.querySelector("
+                    "'compass-settings-you-rows:not([hidden])') && "
                     "document.querySelector('.page-title').textContent"),
             "Import from another browser");
 
@@ -1539,6 +1671,26 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
                               "document.querySelector('#pageBack').click();"));
   EXPECT_EQ(WaitFor("location.pathname === '/you' && "
                     "document.querySelector('compass-arc-import-page').hidden"),
+            true);
+
+  // Join… opens Sync at its code.
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('[data-row=\"youJoin\"]"
+                              " button').click();"));
+  EXPECT_EQ(WaitFor("location.pathname === '/you/sync' && "
+                    "!document.querySelector('#joinPanel').hidden"),
+            true);
+
+  // Copy Link copies the website.
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('#pageBack').click();"));
+  ASSERT_TRUE(WaitFor("location.pathname === '/you' && "
+                      "document.querySelector('#copyLink')")
+                  .is_ok());
+  ASSERT_TRUE(content::ExecJs(page,
+                              "document.querySelector('#copyLink').click();"));
+  EXPECT_EQ(WaitFor("document.querySelector('#copyLink').textContent.trim() "
+                    "=== 'Copied'"),
             true);
 
   // An old path names the page: Development mode is System › Developers,
@@ -1613,6 +1765,240 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SyncSwitchesAreTheDevices) {
 
   there->SetDataTypeEnabled(sync::SyncDataType::kHistory, true);
   EXPECT_TRUE(history_on(here));
+}
+
+// Profiles (docs/design/settings-window.md, "Profiles"): one list of the
+// profiles, then each profile's spaces under "Spaces in <profile>"; a
+// profile's page names it and opens its data, a space's page edits and
+// exports it, and New space adds one that joins the list.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ProfilesAndSpacesList) {
+  SpaceService* service = SpaceService::Get(browser()->GetProfile());
+  {
+    base::RunLoop loaded;
+    service->RunWhenLoaded(loaded.QuitClosure());
+    loaded.Run();
+  }
+  SpaceModel& space = service->space_list().active_space();
+  space.SetName(u"Errands");
+  const std::string space_page = "profiles/s-" + space.id().AsLowercaseString();
+  const std::string profile_page =
+      "profiles/p-" + profile()->GetBaseName().AsUTF8Unsafe();
+
+  // The section (its tab, upstream's "people") opens at its first page,
+  // the window's own profile here, selected in the list, without a way
+  // back.
+  chrome::ShowSettingsSubPage(browser(), "profiles");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  content::WebContents* page = window()->web_contents();
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles' && "
+                    "document.querySelector('[data-row=\"profileName\"] "
+                    "input')?.value.length > 0"),
+            true);
+  EXPECT_EQ(content::EvalJs(page,
+                            "document.querySelector('#pageList "
+                            "[aria-current=\"page\"]')?.dataset.path"),
+            "profiles");
+  EXPECT_FALSE(
+      content::EvalJs(page, "!!document.querySelector('#pageBack')")
+          .ExtractBool());
+  // Its own path opens it too.
+  chrome::ShowSettingsSubPage(browser(), profile_page);
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles'"), true);
+  // The old Spaces pane is the window's profile's first space.
+  chrome::ShowSettingsSubPage(browser(), "spaces");
+  EXPECT_EQ(WaitFor("location.pathname === '/" + space_page + "' && "
+                    "!document.querySelector('#pageBack')"),
+            true);
+  chrome::ShowSettingsSubPage(browser(), profile_page);
+  ASSERT_EQ(WaitFor("location.pathname === '/profiles' && "
+                    "document.querySelector('[data-row=\"profileName\"] "
+                    "input')?.value.length > 0"),
+            true);
+  EXPECT_EQ(WaitFor("[...document.querySelectorAll('#pageList .page-group')]"
+                    ".map(g => g.textContent.trim()).join('|')"),
+            "Profiles|Spaces in " +
+                content::EvalJs(page,
+                                "document.querySelector('[data-row="
+                                "\"profileName\"] input').value")
+                    .ExtractString());
+  EXPECT_EQ(content::EvalJs(page, "document.querySelector('.page-item[data-"
+                                  "path=\"" +
+                                      space_page + "\"]').textContent.trim()"),
+            "Errands");
+  // Its data rows open their sections.
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('[data-row=\"profilePasswords\"]').click()"));
+  EXPECT_EQ(WaitFor("location.pathname.startsWith('/passwords')"), true);
+
+  // A space's page: its name, and Export.
+  chrome::ShowSettingsSubPage(browser(), space_page);
+  const std::string name =
+      "document.querySelector('compass-settings-space-page "
+      "[data-row=\"spaceName\"] input')";
+  EXPECT_EQ(WaitFor(name + "?.value"), "Errands");
+  EXPECT_EQ(WaitFor("document.querySelector('.page-title').textContent"),
+            "Errands");
+  ASSERT_TRUE(content::ExecJs(page, name + ".value = 'Chores';" + name +
+                                        ".dispatchEvent(new Event('change'));"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return space.name() == u"Chores"; }));
+  // The list and the title follow the new name.
+  EXPECT_EQ(WaitFor("document.querySelector('.page-title').textContent === "
+                    "'Chores' && document.querySelector('.page-item[data-path=\"" +
+                    space_page + "\"]').textContent.trim()"),
+            "Chores");
+
+  ui::FakeSelectFileDialog::Factory* factory =
+      ui::FakeSelectFileDialog::RegisterFactory();
+  base::RunLoop opened;
+  factory->SetOpenCallback(opened.QuitClosure());
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('[data-row=\"exportSpace\"] button')"
+            ".click()"));
+  opened.Run();
+  factory->GetLastDialog()->CallFileSelectionCanceled();
+
+  // New space joins the list.
+  const size_t before = service->space_list().spaces().size();
+  ASSERT_TRUE(
+      content::ExecJs(page, "document.querySelector('#newSpace').click()"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return service->space_list().spaces().size() == before + 1; }));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#pageList .page-item[data-"
+                    "path^=\"profiles/s-\"]').length === " +
+                    base::NumberToString(before + 1)),
+            true);
+}
+
+// Shortcuts (docs/design/shortcuts.md): a page a group; Tabs has the tab
+// shortcuts and none of Pages'.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ShortcutsPages) {
+  chrome::ShowSettingsSubPage(browser(), "shortcuts/tabs");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#pageList .page-item')"
+                    ".length"),
+            7);
+  EXPECT_EQ(WaitFor("!!document.querySelector('compass-shortcuts-page "
+                    "li[data-id]') && !document.querySelector("
+                    "'compass-shortcuts-page li[data-id=\"reload\"]') && "
+                    "!document.querySelector('compass-shortcuts-page h3')"),
+            true);
+  chrome::ShowSettingsSubPage(browser(), "shortcuts/pages");
+  EXPECT_EQ(WaitFor("!!document.querySelector('compass-shortcuts-page "
+                    "li[data-id=\"reload\"]')"),
+            true);
+}
+
+// Tabs & Links › Tabs: Ctrl+Tab's order and hover previews are switches of
+// their prefs, with the design's pictures.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TabsPageSwitches) {
+  chrome::ShowSettingsSubPage(browser(), "tabs/tabs");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  for (const char* row : {"ctrlTabRecent", "tabPreviews"}) {
+    const std::string selector =
+        base::StringPrintf("[data-row=\"%s\"][data-pic]", row);
+    EXPECT_EQ(WaitFor("!!document.querySelector('" + selector + " input')"),
+              true)
+        << row;
+  }
+  const bool previews =
+      profile()->GetPrefs()->GetBoolean("compass.tab_previews.enabled");
+  // Once the switch shows the pref.
+  EXPECT_EQ(WaitFor(std::string("document.querySelector('[data-row="
+                                "\"tabPreviews\"] input').checked === ") +
+                    (previews ? "true" : "false")),
+            true);
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              "document.querySelector('[data-row="
+                              "\"tabPreviews\"] input').click()"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return profile()->GetPrefs()->GetBoolean("compass.tab_previews.enabled") ==
+           !previews;
+  })) << content::EvalJs(window()->web_contents(),
+                         "document.querySelector('[data-row=\"tabPreviews\"]')"
+                         ".outerHTML")
+             .ExtractString();
+
+  // Links has the design's banner, art only, with its own title below.
+  chrome::ShowSettingsSubPage(browser(), "tabs/links");
+  EXPECT_EQ(WaitFor("location.pathname === '/tabs/links' && "
+                    "document.querySelector('.page-banner.art + "
+                    ".page-title')?.textContent"),
+            "Links");
+}
+
+// Privacy › Overview: "At a glance" rows say what's set and open its page.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyAtAGlance) {
+  chrome::ShowSettingsSubPage(browser(), "privacy/overview");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  for (const char* row : {"glanceBrowsingData", "glanceTracking",
+                          "glanceAdBlocker", "glanceSecurity"}) {
+    EXPECT_EQ(WaitFor(base::StringPrintf(
+                  "document.querySelector('[data-row=\"%s\"] .row-detail')"
+                  "?.textContent.trim().length > 0",
+                  row)),
+              true)
+        << row;
+  }
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              "document.querySelector('[data-row="
+                              "\"glanceTracking\"]').click()"));
+  EXPECT_EQ(WaitFor("location.pathname === '/privacy/tracking'"), true);
+}
+
+// AI: Chat and Agents have the design's banner; Agents has the MCP switch,
+// the apps to connect and the configuration for another app, and Files and
+// memory are one page.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AiAgentsPage) {
+  chrome::ShowSettingsSubPage(browser(), "ai/chat");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  content::WebContents* page = window()->web_contents();
+  EXPECT_EQ(WaitFor("document.querySelector('.page-banner .page-title')"
+                    "?.textContent"),
+            "Chat");
+  EXPECT_EQ(WaitFor("!document.querySelector('[data-row=\"agentsRow\"]')"
+                    ".hidden"),
+            true);
+
+  chrome::ShowSettingsSubPage(browser(), "ai/agents");
+  EXPECT_EQ(WaitFor("location.pathname === '/ai/agents' && "
+                    "document.querySelector('.page-banner .page-title')"
+                    "?.textContent"),
+            "Agents");
+  EXPECT_EQ(WaitFor("!!document.querySelector('#mcp[data-pic=\"agents\"]') "
+                    "&& !!document.querySelector('[data-row=\"addClaudeCode\"]')"
+                    " && !!document.querySelector('[data-row="
+                    "\"addClaudeDesktop\"]')"),
+            true);
+  // The configuration names Compass's server.
+  // (Once the apps are read: the configuration comes with them.)
+  ASSERT_TRUE(content::ExecJs(page,
+                              "window.copied = '';"
+                              "navigator.clipboard.writeText = async t => {"
+                              "  window.copied = t; };"));
+  EXPECT_EQ(WaitFor("(document.querySelector('#copyMcpConfig').click(), "
+                    "window.copied) && "
+                    "!!JSON.parse(window.copied).mcpServers.compass.command"),
+            true);
+  // The switch is MCP's pref.
+  ASSERT_TRUE(content::ExecJs(page, "document.querySelector('#mcpEnabled')"
+                                    ".click()"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return profile()->GetPrefs()->GetBoolean("compass.claude.mcp_enabled");
+  }));
+
+  // The old memory view is Files and memory.
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('#sections').dispatchEvent(new "
+            "CustomEvent('settings-navigate', {bubbles: true, detail: "
+            "'ai?view=memory'}));"));
+  EXPECT_EQ(WaitFor("location.pathname === '/ai/files' && "
+                    "document.querySelector('.page-title').textContent"),
+            "Files and memory");
 }
 
 }  // namespace compass

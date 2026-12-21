@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassModel
+import CompassReports
 import CompassShared
 import Foundation
 import Observation
@@ -902,6 +903,10 @@ final class MessageProxy: NSObject, WKScriptMessageHandler {
         let id = target.live.first(where: { $0.value === view })?.key
       else { return }
       if message.name == AutoPiP.handler {
+        if message.body as? String == "pip" {
+          Analytics.shared.count(.pipOpens)
+          return
+        }
         if let state = message.body as? String, state.hasPrefix("state:") {
           if state == "state:playing" { target.playingVideo.insert(id) } else { target.playingVideo.remove(id) }
           AutoPiP.note("page \(id.prefix(8)): \(state.dropFirst(6))")

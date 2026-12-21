@@ -45,6 +45,14 @@ void OnCdmCreated(
            media::CreateCdmStatus::kSuccess);
 }
 
+// Tells the browser a DRM session's CDM is being made (analytics counts it).
+void ReportProtectedMedia(const BindInterfaceCallback& bind_interface) {
+  mojo::Remote<mojom::ProtectedVideoHost> host;
+  bind_interface.Run(host.BindNewPipeAndPassReceiver());
+  // The message goes before the pipe closes.
+  host->OnProtectedMediaStarted();
+}
+
 // Tells the browser, which moves the site to the protected video sites.
 void ReportWidevineFailure(const BindInterfaceCallback& bind_interface,
                            mojom::WidevineFailure failure) {
@@ -69,6 +77,9 @@ void WebKitCdmFactory::Create(
     const media::SessionKeysChangeCB& session_keys_change_cb,
     const media::SessionExpirationUpdateCB& session_expiration_update_cb,
     media::CdmCreatedCB cdm_created_cb) {
+  if (cdm_config.key_system != "org.w3.clearkey") {
+    ReportProtectedMedia(bind_interface_);
+  }
   if (IsWidevineKeySystem(cdm_config.key_system) &&
       CanMoveAfterWidevineFailure()) {
     // A failing session moves the site to the protected video sites, which

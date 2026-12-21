@@ -212,6 +212,27 @@ Check CheckKeys(const std::vector<ListedShortcut>& listed,
   return check;
 }
 
+// The id of a shortcut's group, which the settings window shows as a page
+// of its own (Shortcuts › Tabs, docs/design/settings-window.md).
+std::string CategoryOf(int section_id) {
+  switch (section_id) {
+    case IDS_COMPASS_SHORTCUTS_SECTION_TABS:
+      return "tabs";
+    case IDS_COMPASS_SHORTCUTS_SECTION_PAGES:
+      return "pages";
+    case IDS_COMPASS_SHORTCUTS_SECTION_WINDOWS:
+      return "windows";
+    case IDS_COMPASS_SHORTCUTS_SECTION_BROWSER:
+      return "browser";
+    case IDS_COMPASS_SHORTCUTS_SECTION_DEVELOPER:
+      return "developer";
+    case IDS_COMPASS_SHORTCUTS_SECTION_SPACES:
+      return "spaces";
+    default:
+      return "compass";
+  }
+}
+
 }  // namespace
 
 ListedShortcut::ListedShortcut() = default;
@@ -231,6 +252,7 @@ std::vector<ListedShortcut> ListShortcuts() {
     ListedShortcut& shortcut = listed.emplace_back();
     shortcut.id = command.id;
     shortcut.section = l10n_util::GetStringUTF8(command.section_id);
+    shortcut.category = CategoryOf(command.section_id);
     shortcut.label = l10n_util::GetStringUTF8(command.label_id);
     shortcut.keys = GetAccelerators(command.command);
     shortcut.default_keys = GetDefaultAccelerators(command.command);
@@ -243,6 +265,7 @@ std::vector<ListedShortcut> ListShortcuts() {
     shortcut.id = kPipClickThroughShortcutId;
     shortcut.section =
         l10n_util::GetStringUTF8(IDS_COMPASS_SHORTCUTS_SECTION_COMPASS);
+    shortcut.category = CategoryOf(IDS_COMPASS_SHORTCUTS_SECTION_COMPASS);
     shortcut.label =
         l10n_util::GetStringUTF8(IDS_COMPASS_SHORTCUTS_PIP_CLICK_THROUGH);
     shortcut.keys = GetPipClickThroughAccelerators();
@@ -255,6 +278,7 @@ std::vector<ListedShortcut> ListShortcuts() {
     shortcut.id = SpaceShortcutId(n);
     shortcut.section =
         l10n_util::GetStringUTF8(IDS_COMPASS_SHORTCUTS_SECTION_SPACES);
+    shortcut.category = CategoryOf(IDS_COMPASS_SHORTCUTS_SECTION_SPACES);
     shortcut.label = l10n_util::GetStringFUTF8(
         IDS_COMPASS_SHORTCUTS_SWITCH_TO_SPACE, base::NumberToString16(n + 1));
     shortcut.keys = GetSpaceAccelerators(n);
@@ -353,6 +377,7 @@ void ShortcutsPageHandler::GetShortcuts(GetShortcutsCallback callback) {
     auto shortcut = sidebar::mojom::Shortcut::New();
     shortcut->id = listed.id;
     shortcut->section = listed.section;
+    shortcut->category = listed.category;
     shortcut->label = listed.label;
     shortcut->keys = ToTexts(listed.keys);
     shortcut->default_keys = ToTexts(listed.default_keys);

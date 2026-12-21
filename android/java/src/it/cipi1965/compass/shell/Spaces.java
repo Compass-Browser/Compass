@@ -954,6 +954,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
         // The split shows, with |targetId|'s page in front (docs/design/android.md, "Splits").
         String split = mBridge.split(targetId, tabId);
         if (split.isEmpty()) return;
+        ReportsBridge.countFeature(ReportsBridge.SPLIT_VIEW_OPENS);
         SidebarState.Node target = mState.findNode(targetId);
         SidebarState.Node tab = mState.findNode(tabId);
         SidebarState.Node front = target != null && target.type.equals("tab") ? target : tab;

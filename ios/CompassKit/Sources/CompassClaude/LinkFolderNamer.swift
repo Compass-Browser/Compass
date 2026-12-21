@@ -32,6 +32,8 @@ public final class LinkFolderNamer {
   @ObservationIgnored public var debounce: Duration = .seconds(5)
   /// Folders Claude just named: the sidebar shows a sparkle on them.
   public private(set) var sparkling: Set<String> = []
+  /// A folder got a name from Claude (the app counts it for analytics).
+  @ObservationIgnored public var onNamed: (@MainActor () -> Void)?
 
   let store: SpaceStore
   let quick: ClaudeQuick
@@ -197,6 +199,7 @@ public final class LinkFolderNamer {
     if background && !isEligible(named) { return }
     guard let name = sanitizeAiName(text), name != named.title else { return }
     store.setFolderName(named, name, source: .claude)
+    onNamed?()
     sparkle(id)
   }
 

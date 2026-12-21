@@ -2,16 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "chrome/browser/browser_process.h"
 #include "compass/browser/ui/webui/claude/claude_settings_handler.h"
 
 #include <utility>
 
 #include "base/base_paths.h"
+#include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/path_service.h"
+#include "base/process/launch.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -28,7 +32,9 @@
 #include "compass/browser/claude/claude_memory.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/claude/claude_quick.h"
+#include "compass/browser/claude/mcp_apps.h"
 #include "compass/browser/ui/claude/claude_files_config.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
@@ -62,58 +68,84 @@ AuthStyle FromMojo(mojom::AuthStyle style) {
 
 #if BUILDFLAG(IS_WIN)
 constexpr char kMcpRelayName[] = "compass-mcp.exe";
-
-// |text| as one word for cmd and PowerShell alike: in double quotes when it
-// holds a space or a quote character (paths don't hold '"').
-std::string QuoteForShell(const std::string& text) {
-  if (!text.empty() && text.find_first_of(" \t'&()^%!;,`$\"") ==
-                           std::string::npos) {
-    return text;
-  }
-  return "\"" + text + "\"";
-}
 #else
 constexpr char kMcpRelayName[] = "compass-mcp";
-
-// |text| as one shell word: quoted when it holds anything but safe
-// characters ("Application Support" has a space).
-std::string QuoteForShell(const std::string& text) {
-  if (!text.empty() &&
-      base::ContainsOnlyChars(text,
-                              "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST"
-                              "UVWXYZ0123456789/._-=+:,@")) {
-    return text;
-  }
-  std::string quoted = "'";
-  for (char c : text) {
-    if (c == '\'') {
-      quoted += "'\\''";
-    } else {
-      quoted += c;
-    }
-  }
-  return quoted + "'";
-}
 #endif
 
-// "claude mcp add compass -- <the app's compass-mcp>", with the user data
-// directory when it isn't the default one (development builds).
-std::string McpCommand() {
+// How apps start Compass's MCP server: the app's compass-mcp, with the user
+// data directory when it isn't the default one (development builds).
+McpServer McpServerSpec() {
   base::FilePath exe_dir;
   base::PathService::Get(base::DIR_EXE, &exe_dir);
-  std::string command = base::StrCat(
-      {"claude mcp add compass -- ",
-       QuoteForShell(exe_dir.AppendASCII(kMcpRelayName).AsUTF8Unsafe())});
+  McpServer server;
+  server.command = exe_dir.AppendASCII(kMcpRelayName);
   base::FilePath user_data;
   base::FilePath default_user_data;
   base::PathService::Get(chrome::DIR_USER_DATA, &user_data);
   if (chrome::GetDefaultUserDataDirectory(&default_user_data) &&
       user_data != default_user_data) {
-    base::StrAppend(&command,
-                    {" ", QuoteForShell("--user-data-dir=" +
-                                        user_data.AsUTF8Unsafe())});
+    server.args.push_back("--user-data-dir=" + user_data.AsUTF8Unsafe());
   }
-  return command;
+  return server;
+}
+
+// GetMcpApps(), off the UI thread (file checks).
+mojom::McpAppsStatePtr ReadMcpApps(const base::FilePath& claude_code_path) {
+  auto state = mojom::McpAppsState::New();
+  state->claude_code_found = FindClaudeCode(claude_code_path).has_value();
+  state->claude_code_added =
+      state->claude_code_found && ConfigHasCompass(ClaudeCodeConfigPath());
+  state->claude_desktop_found = ClaudeDesktopInstalled();
+  state->claude_desktop_added =
+      state->claude_desktop_found &&
+      ConfigHasCompass(ClaudeDesktopConfigPath());
+  state->config_json = McpConfigJson(McpServerSpec());
+  return state;
+}
+
+// AddMcpApp(), off the UI thread: the error for the user, or empty.
+std::string AddMcpAppNow(mojom::McpApp app,
+                         const base::FilePath& claude_code_path) {
+  const McpServer server = McpServerSpec();
+  if (app == mojom::McpApp::kClaudeDesktop) {
+    switch (AddCompassToConfig(ClaudeDesktopConfigPath(), server)) {
+      case AddResult::kAdded:
+        return std::string();
+      case AddResult::kNotJson:
+        return l10n_util::GetStringUTF8(
+            IDS_COMPASS_SETTINGS_CLAUDE_MCP_DESKTOP_NOT_JSON);
+      case AddResult::kCantWrite:
+        return l10n_util::GetStringUTF8(
+            IDS_COMPASS_SETTINGS_CLAUDE_MCP_DESKTOP_CANT_WRITE);
+    }
+  }
+  const std::optional<base::FilePath> program =
+      FindClaudeCode(claude_code_path);
+  if (!program) {
+    return l10n_util::GetStringUTF8(
+        IDS_COMPASS_SETTINGS_CLAUDE_MCP_NO_CLAUDE_CODE);
+  }
+  // `claude mcp add` refuses a name it has: an older Compass (another path)
+  // goes first.
+  base::CommandLine remove(*program);
+  for (const std::string& arg : ClaudeCodeRemoveArgs()) {
+    remove.AppendArg(arg);
+  }
+  std::string ignored;
+  base::GetAppOutputAndError(remove, &ignored);
+  base::CommandLine add(*program);
+  for (const std::string& arg : ClaudeCodeAddArgs(server)) {
+    add.AppendArg(arg);
+  }
+  std::string output;
+  int exit_code = -1;
+  base::GetAppOutputWithExitCode(add, &output, &exit_code);
+  if (exit_code == 0) {
+    return std::string();
+  }
+  return l10n_util::GetStringFUTF8(
+      IDS_COMPASS_SETTINGS_CLAUDE_MCP_CLAUDE_CODE_FAILED,
+      base::UTF8ToUTF16(base::TrimWhitespaceASCII(output, base::TRIM_ALL)));
 }
 #endif  // BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 
@@ -129,6 +161,17 @@ ClaudeSettingsHandler::~ClaudeSettingsHandler() {
     folder_dialog_->ListenerDestroyed();
   }
 }
+
+namespace {
+
+// Settings usage: a change in the AI pane (docs/design/analytics.md).
+void CountAiSettingChange() {
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountSettingsChange(*g_browser_process->local_state(), "ai");
+  }
+}
+
+}  // namespace
 
 void ClaudeSettingsHandler::SetWebContents(content::WebContents* web_contents) {
   web_contents_ = web_contents ? web_contents->GetWeakPtr() : nullptr;
@@ -184,7 +227,6 @@ void ClaudeSettingsHandler::GetState(GetStateCallback callback) {
   state->accept_token_risks = prefs->GetBoolean(prefs::kAcceptTokenRisks);
 #if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
   state->mcp_supported = true;
-  state->mcp_command = McpCommand();
 #endif
   state->mcp_enabled = prefs->GetBoolean(prefs::kMcpEnabled);
   state->memory_supported = ClaudeMemory::Get(profile_) != nullptr;
@@ -234,6 +276,7 @@ void ClaudeSettingsHandler::GetState(GetStateCallback callback) {
 }
 
 void ClaudeSettingsHandler::SetProvider(const std::string& provider) {
+  CountAiSettingChange();
   if (const std::optional<AIProvider> parsed = ParseProvider(provider)) {
     profile_->GetPrefs()->SetString(prefs::kProvider,
                                     std::string(ProviderId(*parsed)));
@@ -242,6 +285,7 @@ void ClaudeSettingsHandler::SetProvider(const std::string& provider) {
 
 void ClaudeSettingsHandler::SetApiKey(const std::string& key,
                                       SetApiKeyCallback callback) {
+  CountAiSettingChange();
   ClaudeCredentials::SetApiKey(profile_, key, std::move(callback));
 }
 
@@ -277,6 +321,7 @@ void ClaudeSettingsHandler::SignOutOfChatGPT(
 void ClaudeSettingsHandler::SetEndpoint(const std::string& base_url,
                                         mojom::AuthStyle auth_style,
                                         SetEndpointCallback callback) {
+  CountAiSettingChange();
   PrefService* prefs = profile_->GetPrefs();
   const AIProvider provider = prefs::CurrentProvider(*prefs);
   const std::string pref = prefs::ProviderPref(prefs::kBaseUrl, provider);
@@ -308,10 +353,12 @@ void ClaudeSettingsHandler::SetEndpoint(const std::string& base_url,
 }
 
 void ClaudeSettingsHandler::SetModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kModel, model);
 }
 
 void ClaudeSettingsHandler::SetBackend(mojom::Backend backend) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetInteger(
       prefs::kBackend, static_cast<int>(backend == mojom::Backend::kClaudeCode
                                             ? Backend::kClaudeCode
@@ -319,6 +366,7 @@ void ClaudeSettingsHandler::SetBackend(mojom::Backend backend) {
 }
 
 void ClaudeSettingsHandler::SetClaudeCodePath(const std::string& path) {
+  CountAiSettingChange();
   const std::string_view trimmed =
       base::TrimWhitespaceASCII(path, base::TRIM_ALL);
   if (trimmed.empty()) {
@@ -330,84 +378,136 @@ void ClaudeSettingsHandler::SetClaudeCodePath(const std::string& path) {
 }
 
 void ClaudeSettingsHandler::SetBrowserScope(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kBrowserScope, enabled);
 }
 
 void ClaudeSettingsHandler::SetAcceptTokenRisks(bool accepted) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kAcceptTokenRisks, accepted);
 }
 
 void ClaudeSettingsHandler::SetMcpEnabled(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMcpEnabled, enabled);
 }
 
 void ClaudeSettingsHandler::ForgetMcpClient(const std::string& client) {
+  CountAiSettingChange();
   ScopedListPrefUpdate update(profile_->GetPrefs(), prefs::kMcpAllowedClients);
   update->EraseValue(base::Value(client));
 }
 
+void ClaudeSettingsHandler::GetMcpApps(GetMcpAppsCallback callback) {
+#if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(&ReadMcpApps,
+                     base::FilePath::FromUTF8Unsafe(
+                         profile_->GetPrefs()->GetString(
+                             prefs::kClaudeCodePath))),
+      std::move(callback));
+#else
+  std::move(callback).Run(mojom::McpAppsState::New());
+#endif
+}
+
+void ClaudeSettingsHandler::AddMcpApp(mojom::McpApp app,
+                                      AddMcpAppCallback callback) {
+#if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
+  // An app with Compass in its list gets an error until MCP clients are
+  // allowed: adding one is asking for that too.
+  profile_->GetPrefs()->SetBoolean(prefs::kMcpEnabled, true);
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(&AddMcpAppNow, app,
+                     base::FilePath::FromUTF8Unsafe(
+                         profile_->GetPrefs()->GetString(
+                             prefs::kClaudeCodePath))),
+      std::move(callback));
+#else
+  std::move(callback).Run(std::string());
+#endif
+}
+
 void ClaudeSettingsHandler::SetMemoryEnabled(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMemoryEnabled, enabled);
 }
 
 void ClaudeSettingsHandler::SetMemorySave(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMemorySave, enabled);
 }
 
 void ClaudeSettingsHandler::SetDevTools(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kDevTools, enabled);
 }
 
 void ClaudeSettingsHandler::SetBoosts(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kBoosts, enabled);
 }
 
 void ClaudeSettingsHandler::SetPlugins(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kPlugins, enabled);
 }
 
 void ClaudeSettingsHandler::SetGodMode(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kGodMode, enabled);
 }
 
 void ClaudeSettingsHandler::ForgetGodModeAnswers() {
+  CountAiSettingChange();
   profile_->GetPrefs()->ClearPref(prefs::kGodModeAlwaysAllowed);
 }
 
 void ClaudeSettingsHandler::SetNameLinkFolders(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kNameLinkFolders, enabled);
 }
 
 void ClaudeSettingsHandler::SetNameLinkFoldersModel(
     const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kNameLinkFoldersModel, model);
 }
 
 void ClaudeSettingsHandler::SetTidyToday(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kTidyToday, enabled);
 }
 
 void ClaudeSettingsHandler::SetTidyTodayModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kTidyTodayModel, model);
 }
 
 void ClaudeSettingsHandler::SetShortTabTitles(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kShortTabTitles, enabled);
 }
 
 void ClaudeSettingsHandler::SetShortTabTitlesModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kShortTabTitlesModel, model);
 }
 
 void ClaudeSettingsHandler::SetCommandBarAsk(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kCommandBarAsk, enabled);
 }
 
 void ClaudeSettingsHandler::SetCommandBarAskModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kCommandBarAskModel, model);
 }
 
 void ClaudeSettingsHandler::SetSidebarOnDevice(bool on_device) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kSidebarOnDevice, on_device);
 }
 
@@ -440,6 +540,7 @@ void ClaudeSettingsHandler::SetProviderModel(const char* name,
 }
 
 void ClaudeSettingsHandler::SetFilesAccess(mojom::FilesAccess access) {
+  CountAiSettingChange();
   prefs::FilesAccess value = prefs::FilesAccess::kOff;
   if (access == mojom::FilesAccess::kSave) {
     value = prefs::FilesAccess::kSave;
@@ -492,6 +593,7 @@ void ClaudeSettingsHandler::ClearFilesFolder() {
 }
 
 void ClaudeSettingsHandler::SetClaudeCodeOwnTools(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kClaudeCodeOwnTools, enabled);
 }
 

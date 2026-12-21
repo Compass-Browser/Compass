@@ -892,7 +892,11 @@ interface ArcImportHandler {
 struct Shortcut {
   // Its key in the "compass.shortcuts" pref ("copy-url", "space-1").
   string id;
+  // Its group's heading, and the group's id: "compass", "tabs", "pages",
+  // "windows", "browser", "developer" or "spaces" (the settings window's
+  // pages under Shortcuts).
   string section;
+  string category;
   string label;
   // Its keys in force, as menus show them (with the modifier symbols on
   // macOS); empty: none.
@@ -1375,7 +1379,20 @@ interface SettingsWindowPage {
 };
 
 // The settings window's browser side.
+// A rectangle of the settings window's page, in CSS pixels of its
+// viewport.
+struct ViewportRect {
+  double x;
+  double y;
+  double width;
+  double height;
+};
+
 interface SettingsWindowHandler {
+  // The page shows one of its panes (a section's id, "you" … "system"):
+  // counted for the daily analytics report when it's on, as are the changes
+  // made in it (docs/design/analytics.md).
+  PaneShown(string pane);
   GetAppIcons() => (array<AppIconChoice> choices, string selected);
   SetAppIcon(string id) => (bool ok);
   // The profile's active space's color, which the page uses as its accent
@@ -1430,6 +1447,12 @@ interface SettingsWindowHandler {
   GetTranslationPacks() =>
       (bool downloads_allowed, array<TranslationPack> packs);
   SetTranslationDownloadsAllowed(bool allowed);
+  // Privacy › Help improve Compass (docs/design/analytics.md): the daily
+  // ping as it would be sent now, and the last one sent ("" if none), both
+  // as indented JSON.
+  GetAnalyticsPreview() => (string next, string last);
+  // Opens the feedback form over the last active browser window.
+  OpenFeedback();
   RemoveTranslationPack(string code);
   RemoveAllTranslationPacks();
   // The download folder as shown ("~/Downloads").
@@ -1490,6 +1513,12 @@ interface SettingsWindowHandler {
   // when it's null, as a bookmarks file the user picks
   // (docs/design/spaces.md, "Export").
   ExportSpaces(string? space_id);
+  // Shares a picture of You's card, the part of the page in |card| (CSS
+  // pixels of the page's viewport), as it shows now, cut to |corner_radius|:
+  // in the system's share picker beside |anchor| on macOS, else copied.
+  // |copied|: it went to the clipboard.
+  ShareCard(ViewportRect card, double corner_radius, ViewportRect anchor)
+      => (bool copied);
 
   // Privacy (phase 3). Site settings: the defaults, the sites with
   // permissions of their own, and one site's.

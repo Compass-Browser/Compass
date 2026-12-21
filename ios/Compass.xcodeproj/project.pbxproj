@@ -57,6 +57,7 @@
 		2AB39B1F29D9DE60D8EC7710 /* SplitPaneGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */; };
 		2C5574A13A87E56973CDD495 /* ContentBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C1FC09E0D4CAFE243D278C /* ContentBlocking.swift */; };
 		2D7DD330D12048A9E3C15504 /* CompassWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F778B3B5C9943AAABC5724 /* CompassWidgets.swift */; };
+		2DDEFE75D4440E399B3D233F /* ReportsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02833C241A190E1F753B52B /* ReportsController.swift */; };
 		2E5EA2B66179A9E2DE09DD44 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9DE6C8DC44C7ED9327CF5E0C /* Localizable.xcstrings */; };
 		2E827AA08323300213F18A0C /* EaselObjectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91BE86C95862C781EEB6B5B /* EaselObjectView.swift */; };
 		3234A062A7A49C79603CF768 /* CompassBoosts in Frameworks */ = {isa = PBXBuildFile; productRef = 1980E8CE8C789AC0100CEC88 /* CompassBoosts */; };
@@ -88,7 +89,7 @@
 		55CCFCFB356C9AEA4E95409B /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E455C53F4AADF06D3632F37 /* QRScannerView.swift */; };
 		56693BE136F75240E2345545 /* CompassOnDevice in Frameworks */ = {isa = PBXBuildFile; productRef = F5AE783A042F8FB5AF37BEEE /* CompassOnDevice */; };
 		57E092971E889A00ECDBDDFF /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B660A02532A9FB9A9CD50958 /* SafariWebExtensionHandler.swift */; };
-		58D04B5006B069B9D26CD7BC /* CompassUI in Frameworks */ = {isa = PBXBuildFile; productRef = BFA7A6742394E9FD2D30F35B /* CompassUI */; };
+		58D04B5006B069B9D26CD7BC /* CompassReports in Frameworks */ = {isa = PBXBuildFile; productRef = F759BF6E68A12E62B557C2B0 /* CompassReports */; };
 		5AC1A706D95C031010B18D6F /* ExtensionTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C7C2CE759024ABE5EFDE30 /* ExtensionTabs.swift */; };
 		5C1A2684F17613EDAE0D2C03 /* ClaudeTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422BACAC56A4986C56AD585E /* ClaudeTools.swift */; };
 		5C6419DC7D700689132E42F4 /* TabPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F222E653F398E0E5BA8C9748 /* TabPicker.swift */; };
@@ -103,6 +104,7 @@
 		64E325502103288EB0F1FDA9 /* AuthenticationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 99C073EE9AD43CFE72B157D2 /* AuthenticationServices.framework */; };
 		65C9ED1C39D147C47CAC6E01 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E58BE0BDD0E3F4C261658827 /* ShareSheet.swift */; };
 		66D2B6B242A9B8F92091912A /* RoomsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96FA3609776BF1880EC08962 /* RoomsModel.swift */; };
+		6A214A05BA92318A1049010B /* CompassUI in Frameworks */ = {isa = PBXBuildFile; productRef = BFA7A6742394E9FD2D30F35B /* CompassUI */; };
 		6B4422888FFBC85F970255E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79254E7DBBF744D531F94471 /* SettingsView.swift */; };
 		6EB35E925912692C22E0147F /* DownloadActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F05C20E3A1003FF687C4007 /* DownloadActivity.swift */; };
 		7084E2C0A0D6269A027A7F3D /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = ED8142FC00651BE14D2D94A9 /* index.html */; };
@@ -138,6 +140,7 @@
 		98F61ABE124D044C69F339A9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FC377A818494E74C0096FDF4 /* Localizable.xcstrings */; };
 		99DE5D012961E0FCE316F54B /* builtin in Resources */ = {isa = PBXBuildFile; fileRef = 83B4F27BCD2607B29E252EDD /* builtin */; };
 		9C488936DF28F4D028B7E080 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DC909946A56D029B9537F048 /* Localizable.xcstrings */; };
+		9CEFFD802B8418F10B999779 /* ReportsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78DB312FE2D332A926D0E91A /* ReportsViews.swift */; };
 		9E554BE6871120DC5F75A37B /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A7DC7C169AF5071DD6E8FC93 /* Localizable.xcstrings */; };
 		9EB20D3AD4B8C20E1BD528E7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EEB08CFB23C13239E6F2400C /* PrivacyInfo.xcprivacy */; };
 		A035DC301CF07BB150374FD4 /* CompassShared in Frameworks */ = {isa = PBXBuildFile; productRef = 804956549F3FF1171C330610 /* CompassShared */; };
@@ -369,6 +372,7 @@
 		73F62DB435539AB4B380866E /* FocusFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusFilter.swift; sourceTree = "<group>"; };
 		766D4E5AC89C23377A1339A3 /* Spotlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotlight.swift; sourceTree = "<group>"; };
 		7886E54D0165384982BAE56C /* ExtensionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSource.swift; sourceTree = "<group>"; };
+		78DB312FE2D332A926D0E91A /* ReportsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsViews.swift; sourceTree = "<group>"; };
 		79254E7DBBF744D531F94471 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		79AFBB3C9E75698CE02F2A10 /* CompassKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CompassKit; path = CompassKit; sourceTree = SOURCE_ROOT; };
 		7A263C425888FF1A16E210FB /* images */ = {isa = PBXFileReference; lastKnownFileType = folder; name = images; path = SafariOpen/Resources/images; sourceTree = SOURCE_ROOT; };
@@ -456,6 +460,7 @@
 		EEB08CFB23C13239E6F2400C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		EFF877C7E8E7C2C1C9767DEF /* SiteSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteSettings.swift; sourceTree = "<group>"; };
 		F00421F26DEF62FA9775146B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		F02833C241A190E1F753B52B /* ReportsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsController.swift; sourceTree = "<group>"; };
 		F188A7034D3418F6B730DD18 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		F222E653F398E0E5BA8C9748 /* TabPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabPicker.swift; sourceTree = "<group>"; };
 		F350FE19418051A0969B4C77 /* beta.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = beta.html; sourceTree = "<group>"; };
@@ -515,7 +520,8 @@
 				EA113997A31A4342A59BCA42 /* CompassEasels in Frameworks */,
 				22CD3DAD46948F787CE98EBC /* CompassRooms in Frameworks */,
 				63ABC9D8E9C68D2A5FC32B41 /* CompassTranslate in Frameworks */,
-				58D04B5006B069B9D26CD7BC /* CompassUI in Frameworks */,
+				58D04B5006B069B9D26CD7BC /* CompassReports in Frameworks */,
+				6A214A05BA92318A1049010B /* CompassUI in Frameworks */,
 				D624BDF8E37998B8DD185D46 /* BergamotKit.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -662,6 +668,7 @@
 				85431B4970CB8792A7E41A66 /* OnboardingView.swift */,
 				CF8F914BD392DD404C347B1D /* PageMenu.swift */,
 				4E455C53F4AADF06D3632F37 /* QRScannerView.swift */,
+				78DB312FE2D332A926D0E91A /* ReportsViews.swift */,
 				79254E7DBBF744D531F94471 /* SettingsView.swift */,
 				4D6DFD0447538D43874857BE /* SidebarPanel.swift */,
 				73D58A4E443A5A13110A7DDE /* SidebarScreen.swift */,
@@ -924,6 +931,7 @@
 				AD52168629F96C8A4ABCDBDF /* Favicons.swift */,
 				D19E94079AACC148BDF33673 /* Keychain.swift */,
 				1DA6517378FE106A32AFB54F /* LiveFolders.swift */,
+				F02833C241A190E1F753B52B /* ReportsController.swift */,
 				6794D1252E649F6B927EAEF2 /* SearchEngine.swift */,
 				EFF877C7E8E7C2C1C9767DEF /* SiteSettings.swift */,
 				29EEA337DD801A959B39B43F /* SyncController.swift */,
@@ -1133,6 +1141,7 @@
 				CF238BA3C44C00A2F24A8CED /* CompassEasels */,
 				258EBBC162B5B522E0E5917D /* CompassRooms */,
 				649CC13F13F3B0A4E8E5A0BF /* CompassTranslate */,
+				F759BF6E68A12E62B557C2B0 /* CompassReports */,
 				BFA7A6742394E9FD2D30F35B /* CompassUI */,
 			);
 			productName = Compass;
@@ -1456,6 +1465,8 @@
 				2827204F714A0D874CE9DB14 /* Peek.swift in Sources */,
 				55CCFCFB356C9AEA4E95409B /* QRScannerView.swift in Sources */,
 				8A8DC9D49E3B69DB1870AEB8 /* Reader.swift in Sources */,
+				2DDEFE75D4440E399B3D233F /* ReportsController.swift in Sources */,
+				9CEFFD802B8418F10B999779 /* ReportsViews.swift in Sources */,
 				2A9E3F88CDBBB8A7AC2B0CAF /* RoomsDebug.swift in Sources */,
 				66D2B6B242A9B8F92091912A /* RoomsModel.swift in Sources */,
 				20FC5390B0E23578AE53F568 /* SearchEngine.swift in Sources */,
@@ -2170,6 +2181,10 @@
 		F5AE783A042F8FB5AF37BEEE /* CompassOnDevice */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CompassOnDevice;
+		};
+		F759BF6E68A12E62B557C2B0 /* CompassReports */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CompassReports;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

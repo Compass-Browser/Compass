@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
 
 #include <utility>
@@ -58,6 +59,9 @@ ClaudePanel* ClaudePanel::From(BrowserWindowInterface* browser) {
 }
 
 void ClaudePanel::Show() {
+  if (!IsShowing()) {
+    CountFeatureUse(reports::kFeatureAiSidebarOpens);
+  }
   RegisterEntryIfNeeded();
   if (SidePanelUI* ui = SidePanelUI::From(browser_)) {
     ui->Show(EntryKey());

@@ -109,7 +109,9 @@ section: Compass's (command bar, address, sidebar, copy link, little window,
 picture-in-picture click-through but on Linux, Claude, Reader, picture in
 picture of a region), tabs, windows,
 browser pages, developer tools, and the nine space shortcuts, the same on
-every platform. Clicking a shortcut's keys records the next keys pressed
+every platform. The settings window shows each section as a page of its
+own (Shortcuts › Compass, Tabs, Pages, Windows, Browser, Developer,
+Spaces: the element's `category` shows one; without it, all). Clicking a shortcut's keys records the next keys pressed
 with ⌘, ⌃ or ⌥ (Ctrl or Alt on Windows and Linux; Esc cancels, Delete leaves it without a
 shortcut). A changed shortcut shows its default and a Reset button; "Reset
 all" undoes every change. The page is meant to grow into Compass's settings

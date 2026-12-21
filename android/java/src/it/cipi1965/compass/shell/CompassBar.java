@@ -17,12 +17,16 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.app.PictureInPictureModeChangedInfo;
+import androidx.core.util.Consumer;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import it.cipi1965.compass.claude.ClaudeSidebarBridge;
 import it.cipi1965.compass.extras.CompassIntents;
 
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ActivityTabProvider;
@@ -164,6 +168,8 @@ public class CompassBar implements CompassBarUi.Actions {
     private @Nullable Peek mPeek;
     private @Nullable LinkMenu mLinkMenu;
     private @Nullable SiteSheet mSiteSheet;
+    // Feedback and the crash prompt (docs/design/analytics.md, "Android").
+    private @Nullable FeedbackSheet mFeedback;
     // Reader mode (docs/design/android.md, "Reader mode").
     private @Nullable Reader mReader;
     private @Nullable TabModelSelectorTabModelObserver mReaderTabsObserver;
@@ -277,6 +283,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mPeek = new Peek(mActivity, coordinator, spaces);
         mLinkMenu = new LinkMenu(mActivity, coordinator, spaces, mPeek);
         mSiteSheet = new SiteSheet(mActivity, coordinator);
+        mFeedback = new FeedbackSheet(mActivity, coordinator);
         mSplit =
                 new SplitView(
                         mActivity,
@@ -378,6 +385,10 @@ public class CompassBar implements CompassBarUi.Actions {
                                                     : space.name.substring(0, 1).toUpperCase());
                     mState.setSpaceTint(space == null ? "" : space.tint);
                     onboarding.onSpacesChanged();
+                    if (ApplicationStatus.getStateForActivity(mActivity)
+                            == ActivityState.RESUMED) {
+                        reportWindowShown();
+                    }
                     mSpaceTheme = space == null ? SpaceTheme.GREY : space.theme;
                     if (mSplit != null) {
                         mSplit.setAccent(mSpaceTheme.getAccentArgb());
@@ -392,6 +403,8 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     protected void onObservingDifferentTab(@Nullable Tab tab) {
                         update(tab);
+                        // Pages translated, counted for analytics (only while it's on).
+                        if (tab != null) ReportsBridge.watchTranslations(tab.getWebContents());
                         watchScroll(tab);
                         keepPdfClear();
                         // Another tab shown closes Peek, as on iOS.
@@ -410,6 +423,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     public void onContentChanged(Tab tab) {
                         watchScroll(tab);
+                        ReportsBridge.watchTranslations(tab.getWebContents());
                         keepPdfClear();
                     }
 
@@ -449,6 +463,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mBottomControls.requestLayerUpdate(false);
         mActivity.addOnUserLeaveHintListener(mLeaveHint);
         mActivity.getLifecycleDispatcher().register(mPipResume);
+        mActivity.addOnPictureInPictureModeChangedListener(mPipModeChanged);
         mActivity.getLifecycleDispatcher().register((DestroyObserver) this::destroy);
     }
 
@@ -465,11 +480,30 @@ public class CompassBar implements CompassBarUi.Actions {
                     WebContents left = mPipLeftContents;
                     mPipLeftContents = null;
                     if (left != null && !left.isDestroyed()) PipBridge.setWindowLeft(left, false);
+                    reportWindowShown();
                 }
 
                 @Override
                 public void onPauseWithNative() {}
             };
+
+    // A fullscreen video's picture-in-picture turns this window (Chrome's
+    // FullscreenVideoPictureInPictureController), counted for analytics; other videos' windows
+    // are activities of their own (ReportsBridge).
+    private final Consumer<PictureInPictureModeChangedInfo> mPipModeChanged =
+            info -> {
+                if (info.isInPictureInPictureMode()) {
+                    ReportsBridge.countFeature(ReportsBridge.PIP_OPENS);
+                }
+            };
+
+    // The window in front, for the analytics ping's AI and look states: its profile and space.
+    private void reportWindowShown() {
+        if (mSpaces == null) return;
+        ReportsBridge.windowShown(
+                mActivity.getTabModelSelector().getModel(false).getProfile(),
+                mSpaces.shownSpaceId());
+    }
 
     private void onLeavingApp() {
         Tab tab = mActivity.getActivityTab();
@@ -489,6 +523,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mBottomControls.removeLayer(mColorLayer);
         mActivity.removeOnUserLeaveHintListener(mLeaveHint);
         mActivity.getLifecycleDispatcher().unregister(mPipResume);
+        mActivity.removeOnPictureInPictureModeChangedListener(mPipModeChanged);
         if (mSpaces != null) mSpaces.destroy();
         if (mSync != null) mSync.destroy();
         if (mSpaces != null) mSpaces.setShareSheet(null);
@@ -502,6 +537,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mDownloads = null;
         mWhatsNew = null;
         mOnboarding = null;
+        mFeedback = null;
         if (mClaude != null) mClaude.destroy();
         if (mClaudeSidebar != null) mClaudeSidebar.destroy();
         mClaudeSidebar = null;
@@ -949,6 +985,16 @@ public class CompassBar implements CompassBarUi.Actions {
     /** Compass's History screen (HistoryScreen), in place of Chrome's. */
     public void showHistory() {
         if (mHistory != null) mHistory.show();
+    }
+
+    /** The feedback form (Settings › Privacy, the page menu). */
+    public void showFeedback() {
+        if (mFeedback != null) mFeedback.showFeedback();
+    }
+
+    /** The crash prompt, for ReportsBridge.checkCrashes()'s answer (nothing when it has none). */
+    public void showCrashPrompt(String crashesJson) {
+        if (mFeedback != null) mFeedback.showCrashes(crashesJson);
     }
 
     public void showClaude() {

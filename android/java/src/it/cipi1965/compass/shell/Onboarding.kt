@@ -20,12 +20,26 @@ object Onboarding {
     /** The desktop's switch: the onboarding on any launch. */
     private const val FORCE_SWITCH = "compass-force-onboarding"
 
+    /**
+     * SharedPreferences: the version a launch put the analytics question off for (it was the one
+     * What's new's card told about), so a later launch of it asks.
+     */
+    const val ANALYTICS_DEFERRED_PREF = "compass_analytics_ask_deferred"
+
+    /**
+     * No question at startup (the analytics one, the crash prompt): what tests and automation pass,
+     * as on the desktop.
+     */
+    private val NO_QUESTIONS_SWITCHES = listOf("no-first-run", "compass-no-startup-questions")
+
     enum class Step {
         WELCOME,
         DEFAULT_BROWSER,
         SPACE,
         SYNC,
         AD_BLOCKING,
+        /** "Help improve Compass": the analytics switch, off until the user turns it on. */
+        ANALYTICS,
         AI,
         DONE;
 
@@ -53,6 +67,63 @@ object Onboarding {
     fun shows(done: Boolean, seenVersion: String?, neverUpdated: Boolean, forced: Boolean = false): Boolean =
         forced || (!done && seenVersion == null && neverUpdated)
 
+    /** Asking existing installs about analytics (the desktop's and iOS's AnalyticsAsk). */
+    enum class AnalyticsAsk {
+        /** Asked already, the onboarding asks, or a test's launch. */
+        NO,
+        /** This launch tells about an update (What's new): a later one asks. */
+        LATER,
+        ASK,
+    }
+
+    /**
+     * Whether this launch asks about analytics on its own: once, for an install whose onboarding
+     * was done before the step (or never shown), not in the launch What's new's card is for. Asked
+     * means answered or dismissed. |deferredVersion|: the version a launch put it off for already;
+     * |running|: the running Compass version, null in a development build.
+     */
+    @JvmStatic
+    fun analyticsAsk(
+        asked: Boolean,
+        onboardingShows: Boolean,
+        noQuestions: Boolean,
+        updatedThisLaunch: Boolean,
+        deferredVersion: String?,
+        running: String?,
+    ): AnalyticsAsk {
+        if (asked || onboardingShows || noQuestions) return AnalyticsAsk.NO
+        if (updatedThisLaunch && running != null && deferredVersion != running) return AnalyticsAsk.LATER
+        return AnalyticsAsk.ASK
+    }
+
+    /** --no-first-run or --compass-no-startup-questions: no analytics question, no crash prompt. */
+    @JvmStatic
+    fun noStartupQuestions(): Boolean =
+        CommandLine.isInitialized() && NO_QUESTIONS_SWITCHES.any { CommandLine.getInstance().hasSwitch(it) }
+
+    /**
+     * This launch's analytics question, after showsNow() said the onboarding doesn't show:
+     * |updated| and |running| are What's new's (WhatsNewModel.updated(), .running). Putting it off
+     * is recorded, so the next launch of that version asks.
+     */
+    @JvmStatic
+    fun analyticsAskNow(asked: Boolean, updated: Boolean, running: String?): AnalyticsAsk {
+        val prefs = ContextUtils.getAppSharedPreferences()
+        val decision =
+            analyticsAsk(
+                asked,
+                onboardingShows = false,
+                noQuestions = noStartupQuestions(),
+                updatedThisLaunch = updated,
+                deferredVersion = prefs.getString(ANALYTICS_DEFERRED_PREF, null),
+                running = running,
+            )
+        if (decision == AnalyticsAsk.LATER) {
+            prefs.edit().putString(ANALYTICS_DEFERRED_PREF, running).apply()
+        }
+        return decision
+    }
+
     /** "Step n of m" for a counted step, null for Welcome and Done. */
     @JvmStatic
     fun position(step: Step): Pair<Int, Int>? =
@@ -60,6 +131,13 @@ object Onboarding {
 
     @JvmStatic
     fun next(step: Step): Step? = STEPS.getOrNull(STEPS.indexOf(step) + 1)
+
+    /**
+     * Skip setup: the analytics step, which then ends the onboarding, unless it showed already
+     * (null: the onboarding ends). The question is never skipped; its switch stays off.
+     */
+    @JvmStatic
+    fun skipSetupShows(analyticsSeen: Boolean): Step? = if (analyticsSeen) null else Step.ANALYTICS
 
     @JvmStatic
     fun previous(step: Step): Step? = STEPS.indexOf(step).takeIf { it > 0 }?.let { STEPS[it - 1] }

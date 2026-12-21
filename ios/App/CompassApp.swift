@@ -6,6 +6,8 @@ import BackgroundTasks
 import CompassBoosts
 import CompassCrypto
 import CompassEasels
+import CompassModel
+import CompassReports
 import CompassShared
 import CompassSync
 import CompassUI
@@ -100,6 +102,8 @@ struct CompassApp: App {
       // Live folders refresh while the app is in use (and in the
       // background refresh task).
       services.liveFolders.setActive(phase == .active)
+      // The day's analytics ping, if it's on (ReportsController).
+      services.reports.setActive(phase == .active)
       // Plugins copied into Files › Compass › Live Folder Plugins meanwhile.
       if phase == .active, old != .active { services.liveFolders.reloadPlugins() }
       // Auto picture-in-picture: leaving the app starts it (AutoPiP, on
@@ -234,7 +238,13 @@ struct WindowRoot: View {
       // A little window's page opened in a space while no window was.
       if let pending = AppServices.shared.takePendingAdopt() { model.adopt(pending.peek, in: pending.space) }
       // A fresh install's first window: the onboarding, never with What's new.
-      if AppServices.shared.takeOnboarding(), !model.showingWhatsNew { model.showingOnboarding = true }
+      if AppServices.shared.takeOnboarding(), !model.showingWhatsNew {
+        model.showingOnboarding = true
+      } else if AppServices.shared.takeAnalyticsAsk(), !model.showingWhatsNew {
+        // Existing users: the onboarding's analytics step on its own, once.
+        model.onboardingOnly = .analytics
+        model.showingOnboarding = true
+      }
       #if DEBUG
         // -CompassSecondWindow YES: the first window's entry, 8 s in, in a
         // window of its own (as "Open in New Window").
@@ -409,6 +419,20 @@ struct RootView: View {
     Self.clampedColumnWidth(stored: CGFloat(storedColumnWidth), window: windowWidth)
   }
 
+  /// Asks about a crash MetricKit told about, if one waits: a moment
+  /// after it arrived, in the active window, once no other sheet or cover
+  /// (the onboarding, Settings…) is over the browser.
+  private func askAboutCrash() async {
+    try? await Task.sleep(for: .seconds(1.5))
+    while !Task.isCancelled, app.services.reports.pendingCrash != nil, !app.showingCrashPrompt {
+      if app.services.active === app, !app.isPresenting {
+        app.showingCrashPrompt = true
+        return
+      }
+      try? await Task.sleep(for: .seconds(1))
+    }
+  }
+
   static func clampedColumnWidth(stored: CGFloat, window: CGFloat) -> CGFloat {
     let widest = window > 0 ? min(columnWidths.upperBound, window - minPageWidth) : columnWidths.upperBound
     return max(columnWidths.lowerBound, min(stored, widest))
@@ -477,6 +501,7 @@ struct RootView: View {
       .sheet(isPresented: $app.showingCommandBar) {
         // A new tab, or the shown tab's address.
         CommandBar(replacing: app.commandBarNewTab ? nil : app.shownTab)
+          .onAppear { Analytics.shared.count(.commandBarOpens) }
           // From the address pill: out of it, and back into it.
           .zoomTransition("address", in: app.commandBarFromAddress ? addressZoom : nil)
       }
@@ -525,7 +550,9 @@ struct RootView: View {
           Text(step.title)
         }
       }
-      .sheet(isPresented: $app.showingClaude) { ClaudeChatSheet() }
+      .sheet(isPresented: $app.showingClaude) {
+        ClaudeChatSheet().onAppear { Analytics.shared.count(.aiSidebarOpens) }
+      }
       .sheet(isPresented: $app.showingMenu) { PageMenu() }
       .sheet(item: $app.liveEditor) { LiveFolderEditor(target: $0) }
       // Peek: a link looked at in a card (Peek.swift).
@@ -533,7 +560,15 @@ struct RootView: View {
         PeekCard(peek: peek, store: app.store, open: { app.openPeek(in: $0) }, close: { app.closePeek() })
       }
       .sheet(isPresented: $app.showingWhatsNew) { WhatsNewView() }
-      .fullScreenCover(isPresented: $app.showingOnboarding) { OnboardingView() }
+      .fullScreenCover(isPresented: $app.showingOnboarding, onDismiss: { app.onboardingOnly = nil }) {
+        OnboardingView(only: app.onboardingOnly)
+      }
+      // A crash MetricKit told about: the user is asked whether to send it,
+      // in the window they're in, once nothing covers it.
+      .sheet(isPresented: $app.showingCrashPrompt) {
+        if let crash = app.services.reports.pendingCrash { CrashPromptView(crash: crash) }
+      }
+      .task(id: app.services.reports.pendingCrash?.id) { await askAboutCrash() }
       .sheet(isPresented: $app.showingDownloads) {
         NavigationStack {
           DownloadsView().toolbar { Button("Done") { app.showingDownloads = false } }

@@ -381,6 +381,12 @@
   <message name="IDS_COMPASS_SPACES_MENU_TITLE" desc="macOS: title of the menu bar&#x27;s Spaces menu, which lists the user&#x27;s spaces (Compass&#x27;s groups of tabs) to switch to.">
     Spaces
   </message>
+  <message name="IDS_COMPASS_MENU_SEND_FEEDBACK_MAC" desc="macOS: item of the menu bar&#x27;s Help menu that opens the form for sending a bug report or an idea to the Compass team.">
+    Send Feedback…
+  </message>
+  <message name="IDS_COMPASS_MENU_SEND_FEEDBACK" desc="Windows and Linux: item of the app menu that opens the form for sending a bug report or an idea to the Compass team.">
+    Send feedback…
+  </message>
   <message name="IDS_COMPASS_SPACES_MENU_NEW_SPACE" desc="macOS: item of the menu bar&#x27;s Spaces menu that creates a space (a group of tabs) and switches to it.">
     New Space
   </message>

@@ -19,6 +19,8 @@
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/app_menu_sync.h"
 #include "compass/browser/ui/compass_command_ids.h"
+#include "compass/browser/ui/reports/feedback_dialog.h"
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/ui/views/tab_switcher/tab_switcher.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -192,6 +194,7 @@ void CommandBar::Show(Mode mode, bool at_address_field) {
     }
     return;
   }
+  CountFeatureUse(reports::kFeatureCommandBarOpens);
 
   if (!BrowserView::GetBrowserViewForBrowser(browser_)) {
     return;
@@ -570,7 +573,8 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
       HandleDevModeCommand(browser, id) ||
       easels::HandleRegionPipCommand(browser, id) ||
       HandleLittleWindowCommand(browser, id) ||
-      HandleAppMenuSyncCommand(browser, id)) {
+      HandleAppMenuSyncCommand(browser, id) ||
+      HandleSendFeedbackCommand(browser, id)) {
     return true;
   }
   // Cmd+W with several entries selected in the sidebar closes them all, as

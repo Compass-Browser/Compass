@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassModel
+import CompassReports
 import SwiftUI
 import WebKit
 
@@ -164,6 +165,7 @@ struct ArchiveAfterPicker: View {
     List {
       ForEach(ArchiveAfter.allCases) { choice in
         Button {
+          if current != choice { Analytics.shared.countSettingsChange(.profiles) }
           for space in app.store.spaces { app.store.setArchiveAfter(space, choice.interval) }
         } label: {
           HStack {

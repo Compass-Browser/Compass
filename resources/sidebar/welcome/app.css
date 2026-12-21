@@ -149,6 +149,12 @@ p.done {
   font-weight: 500;
 }
 
+/* The first step's line under the name field. */
+p.note {
+  font-size: 13px;
+  margin-top: -6px;
+}
+
 input[type='text'] {
   background: var(--bg);
   border: 1px solid var(--line);
@@ -256,6 +262,29 @@ compass-glyph-picker {
   height: 18px;
   margin: 0;
   width: 18px;
+}
+
+/* The analytics step's "See what's sent": the ping, as it would go. */
+.whats-sent summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.whats-sent p.note {
+  margin-top: 6px;
+}
+
+.whats-sent pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 11px;
+  margin: 8px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 10px;
 }
 
 footer {

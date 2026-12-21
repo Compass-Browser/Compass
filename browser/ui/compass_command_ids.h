@@ -50,12 +50,16 @@ inline constexpr int kToggleDevModeCommand = 39957;
 // tab shown live in picture-in-picture (docs/design/screenshots.md).
 inline constexpr int kRegionPipCommand = 39958;
 
+// Help › Send Feedback… (macOS) and the app menu's Send feedback…: the
+// feedback form over the window (docs/design/analytics.md).
+inline constexpr int kSendFeedbackCommand = 39959;
+
 inline bool IsCompassCommand(int id) {
   return id == kNewLittleWindowCommand || id == kOpenSyncPageCommand ||
          id == kToggleTabMuteCommand || id == kToggleClaudeCommand ||
          id == kUndoCloseTabCommand || id == kRedoCloseTabCommand ||
          id == kToggleReaderModeCommand || id == kToggleDevModeCommand ||
-         id == kRegionPipCommand;
+         id == kRegionPipCommand || id == kSendFeedbackCommand;
 }
 
 // Upstream commands of features Compass removes: bookmarks and the reading

@@ -80,7 +80,11 @@ public class CommandBar
     /** Ask's answer is done: all of it, or why not. */
     public void onAnswerDone(String text, String error) {
         if (mState.getAsked().isEmpty()) return;
-        if (!text.isEmpty()) mState.setAnswer(text);
+        if (!text.isEmpty()) {
+            mState.setAnswer(text);
+            // An answer to Ask, counted for analytics, as the desktop's command bar.
+            ReportsBridge.countFeature(ReportsBridge.COMMAND_BAR_ANSWERS);
+        }
         mState.setAnswerError(error);
         mState.setAnswerDone(true);
     }
@@ -107,6 +111,7 @@ public class CommandBar
         if (profile == null) return;
         mController = AutocompleteController.getForProfile(profile);
         if (mController == null) return;
+        ReportsBridge.countFeature(ReportsBridge.COMMAND_BAR_OPENS);
         mController.addOnSuggestionsReceivedListener(this);
 
         GURL url = tab != null && !mInNewTab ? tab.getUrl() : GURL.emptyGURL();

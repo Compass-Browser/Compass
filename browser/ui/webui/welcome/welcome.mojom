@@ -10,6 +10,8 @@ import "compass/browser/ui/webui/sidebar/sidebar.mojom";
 
 // What the steps start from.
 struct State {
+  // compass.user_name: the name the first step asks for, empty until given.
+  string user_name;
   // Arc or another browser has something to import (the import step shows
   // only then).
   bool has_import_sources;
@@ -24,11 +26,20 @@ struct State {
   compass.sidebar.mojom.SpaceIcon? space_icon;
   // compass.adblock.enabled.
   bool ad_block_enabled;
+  // compass.analytics.enabled: the "Help improve Compass" step's switch.
+  bool analytics_enabled;
+  // The page was opened only to ask about analytics, once, for an install
+  // from before that step (docs/design/analytics.md): it shows only that
+  // step.
+  bool analytics_only;
 };
 
 interface PageHandler {
   GetState() => (State state);
 
+  // The user's name (compass.user_name, which Settings › You shows), also
+  // given to the page's profile. Blank or too long is ignored.
+  SetUserName(string name);
   // Opens the import in the settings window (compass://settings/importArc).
   OpenImport();
   // Asks the system to make Compass the default browser; |state| once it
@@ -42,9 +53,14 @@ interface PageHandler {
   // Opens Sync in the settings window.
   OpenSync();
   SetAdBlockEnabled(bool enabled);
+  // Turns the daily anonymous analytics ping on or off.
+  SetAnalyticsEnabled(bool enabled);
+  // The ping as it would be sent now, as indented JSON ("See what's sent").
+  GetAnalyticsPreview() => (string json);
   // Opens the AI section of the settings window.
   OpenAiSettings();
   // Finished or skipped: the onboarding never opens again
-  // (compass.onboarding.done), and the tab closes.
+  // (compass.onboarding.done), analytics was asked about
+  // (compass.analytics.asked), and the tab closes.
   Finish();
 };

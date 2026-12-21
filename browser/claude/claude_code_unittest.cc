@@ -7,7 +7,20 @@
 #include <algorithm>
 
 #include "base/json/json_reader.h"
+#include "build/build_config.h"
 #include "testing/gtest/include/gtest/gtest.h"
+
+#if BUILDFLAG(IS_WIN)
+#include <windows.h>
+
+#include <shellapi.h>
+
+#include "base/command_line.h"
+#include "base/compiler_specific.h"
+#include "base/containers/span.h"
+#include "base/strings/utf_string_conversions.h"
+#include "compass/browser/claude/claude_code_process.h"
+#endif
 
 namespace compass::claude {
 namespace {
@@ -135,8 +148,10 @@ TEST(ClaudeCodeTest, Args) {
   EXPECT_TRUE(Has(args, "--output-format", "stream-json"));
   EXPECT_TRUE(Has(args, "--model", "claude-opus-5-5"));
   EXPECT_TRUE(Has(args, "--system-prompt", "Be kind."));
-  EXPECT_TRUE(Has(args, "--tools", ""));
-  EXPECT_TRUE(Has(args, "--setting-sources", ""));
+  EXPECT_NE(std::ranges::find(args, "--tools="), args.end());
+  EXPECT_NE(std::ranges::find(args, "--setting-sources="), args.end());
+  // Windows drops an empty argument from the command line (issue #65).
+  EXPECT_EQ(std::ranges::find(args, ""), args.end());
   EXPECT_TRUE(Has(args, "--max-turns", "40"));
   EXPECT_NE(std::ranges::find(args, "--strict-mcp-config"), args.end());
   // No relay (no MCP bridge on this system): no tools at all.
@@ -162,14 +177,52 @@ TEST(ClaudeCodeTest, Args) {
   EXPECT_EQ(relay_args[1].GetString(), "--chat=abc123");
 }
 
+#if BUILDFLAG(IS_WIN)
+// Windows gives the child one command line, which it splits back into
+// arguments: each must come back as it was, empty values included (issue
+// #65: an empty one vanished and the next flag became its value).
+TEST(ClaudeCodeTest, WindowsCommandLineKeepsArgs) {
+  ClaudeCodeOptions options;
+  options.model = "claude-opus-5-5";
+  options.system_prompt =
+      "You're in \"Compass\".\nPaths like C:\\Users\\a b\\ end in \\";
+  options.mcp_relay =
+      base::FilePath(L"C:\\Program Files\\Compass\\compass-mcp.exe");
+  options.user_data_dir = base::FilePath(L"C:\\Users\\a b\\Compass\\User Data");
+  options.chat_token = "abc123";
+  options.resume = "session-1";
+  const base::FilePath program(L"C:\\Users\\a b\\.local\\bin\\claude.exe");
+  for (bool own_tools : {false, true}) {
+    options.own_tools = own_tools;
+    std::vector<std::string> args = ClaudeCodeArgs(options);
+    std::wstring line =
+        ClaudeCodeCommandLine(program, args).GetCommandLineString();
+    int count = 0;
+    LPWSTR* argv = ::CommandLineToArgvW(line.c_str(), &count);
+    ASSERT_TRUE(argv);
+    // SAFETY: CommandLineToArgvW() returns |count| strings.
+    auto parts = UNSAFE_BUFFERS(base::span(argv, static_cast<size_t>(count)));
+    std::vector<std::wstring> split(parts.begin() + 1, parts.end());
+    ::LocalFree(argv);
+    std::vector<std::wstring> expected;
+    for (const std::string& arg : args) {
+      expected.push_back(base::UTF8ToWide(arg));
+    }
+    EXPECT_EQ(split, expected) << line;
+  }
+}
+#endif  // BUILDFLAG(IS_WIN)
+
 // With its own tools: the list (no subagents) and the questions on stdio.
 TEST(ClaudeCodeTest, OwnToolsArgs) {
   ClaudeCodeOptions options;
   options.own_tools = true;
+  options.system_prompt = "Be kind.";
   std::vector<std::string> args = ClaudeCodeArgs(options);
   EXPECT_TRUE(Has(args, "--tools", kClaudeCodeOwnTools));
   EXPECT_TRUE(Has(args, "--permission-prompt-tool", "stdio"));
-  EXPECT_FALSE(Has(args, "--tools", ""));
+  EXPECT_EQ(std::ranges::find(args, "--tools="), args.end());
+  EXPECT_EQ(std::ranges::find(args, ""), args.end());
   EXPECT_EQ(std::string(kClaudeCodeOwnTools).find("Agent"), std::string::npos);
   EXPECT_EQ(std::string(kClaudeCodeOwnTools).find("Task"), std::string::npos);
 }

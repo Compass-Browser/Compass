@@ -153,6 +153,8 @@ public class Peek implements PeekUi.Listener {
             WebContents contents, ContentView contentView, boolean incognito, boolean little) {
         // A second link replaces the first.
         if (mContents != null) letGo(/* destroy= */ true);
+        ReportsBridge.countFeature(
+                little ? ReportsBridge.LITTLE_WINDOW_OPENS : ReportsBridge.PEEK_OPENS);
         mContents = contents;
         mContentView = contentView;
         mIncognito = incognito;

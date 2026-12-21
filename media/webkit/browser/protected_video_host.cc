@@ -10,6 +10,8 @@
 #include "base/logging.h"
 #include "base/memory/self_deleting.h"
 #include "base/task/sequenced_task_runner.h"
+#include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 #include "compass/media/webkit/common/webkit_player_features.h"
 #include "components/user_prefs/user_prefs.h"
@@ -46,6 +48,13 @@ class ProtectedVideoHostImpl
       : DocumentService(render_frame_host, std::move(receiver), key) {}
 
   // mojom::ProtectedVideoHost:
+  void OnProtectedMediaStarted() override {
+    if (g_browser_process && g_browser_process->local_state()) {
+      reports::CountFeature(*g_browser_process->local_state(),
+                            reports::kUseDrmPlays);
+    }
+  }
+
   void OnWidevineFailure(mojom::WidevineFailure failure) override {
     content::BrowserContext* context =
         render_frame_host().GetBrowserContext();

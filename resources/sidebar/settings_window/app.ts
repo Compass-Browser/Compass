@@ -17,8 +17,12 @@ import './general_pane.js';
 import './icon.js';
 import './passwords_pane.js';
 import './privacy_pane.js';
+import './profile_page.js';
 import './profile_section.js';
+import './space_page.js';
 import './spaces_pane.js';
+import './you_card.js';
+import './you_rows.js';
 
 import {ColorChangeUpdater} from '//resources/cr_components/color_change_listener/colors_css_updater.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
@@ -26,13 +30,13 @@ import {adoptInDocument} from '/compass_ui/adopt.js';
 import {getCss as getSwitchCss} from '/compass_ui/switch.css.js';
 
 import {i18n} from '../i18n.js';
-import type {SpaceColor} from '../sidebar.mojom-webui.js';
+import type {ProfileDetails, Space, SpaceColor} from '../sidebar.mojom-webui.js';
 
 import {getHtml} from './app.html.js';
 import {SettingsWindowBrowserProxy} from './browser_proxy.js';
 import type {LayoutGroup} from '/compass_ui/layout.js';
 import type {PageRow, PagePart, SettingsPage, SettingsSection, UrlRow} from './panes.js';
-import {pagePath, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS} from './panes.js';
+import {pagePath, PROFILES_SECTION, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS, setProfilePages} from './panes.js';
 
 // The toolbar's height (window.css, #toolbar), which the window adds to the
 // page's to take the height it needs (SettingsWindow::SetContentHeight()).
@@ -123,6 +127,9 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
   private elements_ = new Map<string, HTMLElement>();
   private resizeObserver_: ResizeObserver|null = null;
   private reportedHeight_ = 0;
+  // Profiles' list is made of them (panes.ts, profilePages()).
+  private profiles_: ProfileDetails[] = [];
+  private spaces_: Space[] = [];
 
   override createRenderRoot() {
     return this;
@@ -164,6 +171,17 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
   // (it draws its own way back).
   protected showsPageHeader_(): boolean {
     return !this.isSearching_() && !this.nested_ && !this.page_.noHeader;
+  }
+
+  // The banner's art, as an absolute URL (a relative one would resolve
+  // against the stylesheet).
+  protected getBannerStyle_(): string {
+    const pic = this.page_.banner?.pic;
+    return pic ? `--banner: url("${
+                     new URL(`/settings_window/pics/banner_${pic}.svg`,
+                             document.baseURI)
+                         .href}")` :
+                 '';
   }
 
   // A page reached from a row: the way back to the section's first page.
@@ -223,14 +241,71 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
         ...this.subpageDetails_,
         [tag]: (e as CustomEvent<string>).detail,
       };
+      this.passSubpageDetails_();
     });
     this.addEventListener(VIEW_EVENT, () => this.updateNested_());
     this.addEventListener(NAVIGATE_EVENT, e => {
       e.stopPropagation();
       this.showPath_((e as CustomEvent<string>).detail);
     });
-    this.showPath_(
-        window.location.pathname.replace(/^\//, '') + window.location.search);
+    // Profiles' pages are there before the first page shows, so a path to
+    // one of them opens it.
+    router.profilesChanged.addListener((profiles: ProfileDetails[]) => {
+      this.profiles_ = profiles;
+      this.updateProfilePages_();
+    });
+    router.spacesChanged.addListener((spaces: Space[]) => {
+      this.spaces_ = spaces;
+      this.updateProfilePages_();
+    });
+    Promise
+        .all([
+          this.proxy_.handler.getProfiles(),
+          this.proxy_.handler.getSpaces(),
+        ])
+        .then(([{profiles}, {spaces}]:
+                   [{profiles: ProfileDetails[]}, {spaces: Space[]}]) => {
+          this.profiles_ = profiles;
+          this.spaces_ = spaces;
+          setProfilePages(profiles, spaces);
+        })
+        .finally(
+            () => this.showPath_(
+                window.location.pathname.replace(/^\//, '') +
+                window.location.search));
+  }
+
+  // A profile or space added, renamed or gone: the list follows, and a
+  // page that's gone gives way to the section's first.
+  private updateProfilePages_() {
+    setProfilePages(this.profiles_, this.spaces_);
+    if (this.section_.id !== PROFILES_SECTION) {
+      return;
+    }
+    const page = this.section_.pages.find(p => p.id === this.page_.id);
+    if (!page) {
+      this.showPath_(PROFILES_SECTION);
+    } else if (page !== this.page_) {
+      // The same page, renamed: its title follows, its elements stay.
+      this.page_ = page;
+    }
+    this.requestUpdate();
+  }
+
+  // Profiles' list ends with ways to add to it.
+  protected showsListActions_(): boolean {
+    return this.section_.id === PROFILES_SECTION;
+  }
+
+  protected onNewSpaceClick_() {
+    const current = this.profiles_.find(profile => profile.current);
+    if (current) {
+      this.proxy_.handler.addSpace(current.id);
+    }
+  }
+
+  protected onNewProfileClick_() {
+    this.proxy_.handler.createProfile();
   }
 
   override firstUpdated() {
@@ -294,6 +369,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     window.history.replaceState(
         null, '', '/' + shownPath + (query ? `?${query}` : ''));
     writeLastPage(shownPath);
+    SettingsWindowBrowserProxy.getInstance().handler.paneShown(section.id);
     // A path with a query is for the elements to act on ("?add=",
     // "?view="): they read it as they're made, so they're made again; so
     // are those that a page opens at one of their views.
@@ -323,12 +399,20 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
       const element = this.elementFor_(part);
       element.hidden = false;
       this.setLayout_(element, part.layout || null);
+      Object.assign(element, part.props || {});
       // A page that is one of the element's views has the page's title and
       // way back, not the view's own (window.css).
       element.toggleAttribute(
           'data-page-is-view', !!part.view && part.view !== 'main');
       return element;
     });
+    const mounted = (this.page_.mounts || [])
+                        .filter(tag => !this.page_.parts.some(p => p.tag === tag))
+                        .map(tag => {
+                          const element = this.elementFor_({tag});
+                          element.hidden = true;
+                          return element;
+                        });
     const linked = (this.page_.pageRows?.rows || []).flatMap(row => {
       const page = this.getRowPage_(row);
       return (page?.parts || [])
@@ -339,7 +423,19 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
             return element;
           });
     });
-    container.replaceChildren(...shown, ...linked);
+    container.replaceChildren(...shown, ...linked, ...mounted);
+    this.passSubpageDetails_();
+  }
+
+  // The statuses, to the page's parts that show them (You's rows).
+  private passSubpageDetails_() {
+    for (const part of this.page_?.parts || []) {
+      const element = this.elements_.get(part.tag);
+      if (element && 'subpageDetails' in element) {
+        (element as HTMLElement & {subpageDetails: Record<string, string>})
+            .subpageDetails = this.subpageDetails_;
+      }
+    }
   }
 
   private setLayout_(element: HTMLElement, layout: LayoutGroup[]|null) {

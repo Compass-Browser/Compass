@@ -28,6 +28,8 @@
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/menus/simple_menu_model.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass::text_from_image {
 
@@ -81,6 +83,7 @@ void OnRecognized(content::GlobalRenderFrameHostId frame_id,
     ui::ScopedClipboardWriter writer(ui::ClipboardBuffer::kCopyPaste);
     writer.WriteText(base::UTF8ToUTF16(*text));
   }
+  CountFeatureUse(reports::kUseTextFromImage);
   ShowToast(frame_id, ToastId::kCompassTextFromImageCopied);
 }
 

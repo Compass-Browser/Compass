@@ -26,6 +26,9 @@ class SpaceModel;
 inline constexpr char kWelcomeHost[] = "welcome";
 
 GURL WelcomeUrl();
+// compass://welcome/?analytics: only the "Help improve Compass" step, the
+// once-only question for installs from before it (docs/design/analytics.md).
+GURL WelcomeAnalyticsUrl();
 
 class WelcomeUI;
 
@@ -50,6 +53,7 @@ class WelcomeUI : public ui::MojoWebUIController,
 
   // welcome::mojom::PageHandler:
   void GetState(GetStateCallback callback) override;
+  void SetUserName(const std::string& name) override;
   void OpenImport() override;
   void SetAsDefaultBrowser(SetAsDefaultBrowserCallback callback) override;
   void RenameSpace(const std::string& id, const std::string& name) override;
@@ -59,6 +63,8 @@ class WelcomeUI : public ui::MojoWebUIController,
                     sidebar::mojom::SpaceIconPtr icon) override;
   void OpenSync() override;
   void SetAdBlockEnabled(bool enabled) override;
+  void SetAnalyticsEnabled(bool enabled) override;
+  void GetAnalyticsPreview(GetAnalyticsPreviewCallback callback) override;
   void OpenAiSettings() override;
   void Finish() override;
 
