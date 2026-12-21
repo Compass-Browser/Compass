@@ -32,9 +32,6 @@ inline constexpr char kUpdateSidebarNoticePref[] =
 
 // Local State: the newest Compass version whose news the user saw, or closed
 // the card of (docs/design/whats-new.md). Empty until the first run.
-// The version of the last run: the first run of a newer one is the run
-// that updated (WhatsNew::UpdatedThisRun()).
-inline constexpr char kLastRunVersionPref[] = "compass.updates.last_run_version";
 inline constexpr char kWhatsNewSeenVersionPref[] =
     "compass.whats_new_seen_version";
 

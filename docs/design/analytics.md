@@ -96,9 +96,10 @@ that proves.
   with Done, so the question is never skipped (`onSkipSetupClick_()`).
   Closing the welcome dialog any way sets `compass.analytics.asked`. An install from before the step, never asked,
   gets compass://welcome/?analytics at its first window: that step alone,
-  with Done. Not in the run that updated it (What's new's,
-  `WhatsNew::UpdatedThisRun()`), and not with `--no-first-run`, which
-  browser tests and automation pass (`SetStartupQuestionsForTesting()`).
+  with Done, already in the run that updated it. Not with `--no-first-run`,
+  which browser tests and automation pass (`SetStartupQuestionsForTesting()`).
+  Turning analytics on or off anywhere also sets it (`OnEnabledChanged()`),
+  so an install that chose in Settings isn't asked.
 - **Settings:** Privacy › Help improve Compass: the switch (the settings
   catalog's `compass.analytics.enabled`), "See what's sent" (the next and
   last pings, `GetAnalyticsPreview()`), and Send feedback….

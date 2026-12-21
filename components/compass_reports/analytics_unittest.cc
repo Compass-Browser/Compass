@@ -130,6 +130,12 @@ TEST_F(CompassAnalyticsTest, TurningOffClearsWhatWasCounted) {
   EXPECT_TRUE(local_state_.GetString(prefs::kAnalyticsLastPing).empty());
 }
 
+TEST_F(CompassAnalyticsTest, ChoosingInSettingsAnswersTheQuestion) {
+  EXPECT_FALSE(local_state_.GetBoolean(prefs::kAnalyticsAsked));
+  local_state_.SetBoolean(prefs::kAnalyticsEnabled, true);
+  EXPECT_TRUE(local_state_.GetBoolean(prefs::kAnalyticsAsked));
+}
+
 TEST_F(CompassAnalyticsTest, NextPingIsWhatWouldBeSent) {
   local_state_.SetBoolean(prefs::kAnalyticsEnabled, true);
   CountFeature(local_state_, kFeatureCommandBarOpens);

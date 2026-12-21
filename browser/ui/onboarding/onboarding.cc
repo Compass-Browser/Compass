@@ -22,7 +22,6 @@
 #include "compass/browser/ui/reports/crash_prompt.h"
 #include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/webui/welcome/welcome_ui.h"
-#include "compass/browser/whats_new/whats_new.h"
 #include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
@@ -108,11 +107,10 @@ void MaybeOpenOnboarding(BrowserWindowInterface* browser) {
       (g_first_run_for_testing.value_or(first_run::IsChromeFirstRun()) &&
        !local_state->GetBoolean(prefs::kOnboardingDone));
   // An install from before the analytics step is asked once, on its own,
-  // and not in the run that updated it (What's new's card is for that one).
+  // in the run that updated it.
   const bool analytics_only =
       !onboarding && StartupQuestionsAllowed() &&
-      !local_state->GetBoolean(reports::prefs::kAnalyticsAsked) &&
-      !whats_new::WhatsNew::Get().UpdatedThisRun();
+      !local_state->GetBoolean(reports::prefs::kAnalyticsAsked);
   if (!onboarding && !analytics_only) {
     // Crashes since the last run: each one sent only if the user says so.
     if (StartupQuestionsAllowed()) {

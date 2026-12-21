@@ -95,6 +95,9 @@ void AnalyticsService::OnSent(std::string json, bool ok) {
 }
 
 void AnalyticsService::OnEnabledChanged() {
+  // A choice made anywhere (Settings, the welcome) answers the question, so
+  // an install that turned it on or off itself isn't asked later.
+  local_state_->SetBoolean(prefs::kAnalyticsAsked, true);
   if (!local_state_->GetBoolean(prefs::kAnalyticsEnabled)) {
     ClearCounts(*local_state_);
     local_state_->ClearPref(prefs::kAnalyticsLastPing);

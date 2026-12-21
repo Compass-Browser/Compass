@@ -82,11 +82,6 @@ class WhatsNew {
   // sidebar" switch is on, and this version isn't seen yet.
   std::optional<std::string> CardLead() const;
 
-  // This run is the first of a newer version than the last run's (the card
-  // may show): other startup questions wait for a later run. Not "until the
-  // card is seen": someone who never opens it would never be asked them.
-  bool UpdatedThisRun() const { return updated_this_run_; }
-
   // Opening the page or closing the card: this version is seen.
   void MarkSeen();
 
@@ -110,7 +105,6 @@ class WhatsNew {
   const scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;
   // The version seen when the browser started, if older than version_.
   std::string since_;
-  bool updated_this_run_ = false;
   std::optional<std::vector<Release>> notes_;
   std::unique_ptr<network::SimpleURLLoader> loader_;
   std::vector<NotesCallback> pending_callbacks_;
