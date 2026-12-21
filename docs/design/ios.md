@@ -429,7 +429,7 @@ The phone sets up a free server in the user's own Cloudflare account, joins a fr
 ### App icon
 
 - Settings → App Icon (`AppIconPicker.swift`) appears when UIKit supports alternate icons. The choice applies to every window and profile on this device. UIKit stores the choice and reports it through `alternateIconName`. Default passes `nil` to `setAlternateIconName` to restore the shared `assets/Compass.icon`.
-- The alternates use the same IDs and artwork as the Mac Dock icons. `ios/scripts/build_app_icons.cjs` exports the SVGs in `assets/mac/dock-icons` as square, opaque 1024 px app icons for the system to mask. It also exports smaller previews for the picker, using `assets/compass.svg` for Default.
+- The alternates use the same IDs and artwork as the classic Mac Dock icons. `ios/scripts/build_app_icons.cjs` exports `assets/mac/dock-icons/classic/<id>/<id>.svg` as a square, opaque 1024 px app icon for the system to mask. It also exports smaller previews for the picker, using `assets/compass.svg` for Default.
 - After changing the artwork, run the following from the repository root and commit the updated `ios/App/Assets.xcassets/AppIcons`. Building the app uses the checked-in assets.
 
 ```sh

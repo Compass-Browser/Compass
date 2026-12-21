@@ -9,7 +9,7 @@ const path = require('node:path');
 const sharp = require('sharp');
 
 const assets = path.resolve(__dirname, '../../assets');
-const dock = path.join(assets, 'mac/dock-icons');
+const classic = path.join(assets, 'mac/dock-icons/classic');
 const catalog = path.resolve(__dirname, '../App/Assets.xcassets/AppIcons');
 const info = {author: 'xcode', version: 1};
 
@@ -45,15 +45,18 @@ async function exportIcon(id, source) {
 }
 
 async function main() {
+  const ids = (await fs.readdir(classic, {withFileTypes: true}))
+      .filter(entry => entry.isDirectory())
+      .map(entry => entry.name).sort();
+  if (!ids.length) {
+    throw new Error('No Dock icons found in ' + classic);
+  }
   await fs.mkdir(catalog, {recursive: true});
   await fs.writeFile(path.join(catalog, 'Contents.json'),
                      JSON.stringify({info}, null, 2) + '\n');
   await exportIcon('default', path.join(assets, 'compass.svg'));
-  for (const file of (await fs.readdir(dock)).sort()) {
-    if (file.endsWith('.icns')) {
-      const id = path.basename(file, '.icns');
-      await exportIcon(id, path.join(dock, id + '.svg'));
-    }
+  for (const id of ids) {
+    await exportIcon(id, path.join(classic, id, id + '.svg'));
   }
 }
 

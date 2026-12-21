@@ -14,14 +14,24 @@ ROOT = Path(__file__).resolve().parents[2]
 IOS = ROOT / 'ios'
 CATALOG = IOS / 'App/Assets.xcassets/AppIcons'
 DOCK = ROOT / 'assets/mac/dock-icons'
-IDS = re.findall(r'"([\w-]+)\.icns"', (DOCK / 'BUILD.gn').read_text(encoding='utf-8'))
+CLASSIC = DOCK / 'classic'
+IDS = sorted(p.name for p in CLASSIC.iterdir() if p.is_dir())
 NAMES = ['Compass-' + icon for icon in IDS]
 
 
 class AppIconsTest(unittest.TestCase):
 
-    def test_build_settings(self):
+    def test_dock_icons(self):
         self.assertTrue(IDS)
+        build = (DOCK / 'BUILD.gn').read_text(encoding='utf-8')
+        icon_ids = re.search(r'\bicon_ids\s*=\s*\[([^\]]*)\]', build)
+        self.assertIsNotNone(icon_ids)
+        self.assertCountEqual(re.findall(r'"([\w-]+)"', icon_ids.group(1)), IDS)
+        for key in IDS:
+            with self.subTest(icon=key):
+                self.assertTrue((CLASSIC / key / f'{key}.svg').is_file())
+
+    def test_build_settings(self):
         spec = (IOS / 'project.yml').read_text(encoding='utf-8')
         self.assertCountEqual(re.findall(r'- (Compass-[\w-]+)\s*$', spec, re.M),
                               NAMES)
