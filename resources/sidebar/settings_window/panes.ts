@@ -553,7 +553,7 @@ export const SECTIONS: SettingsSection[] = [
       },
       {
         id: 'improve',
-        label: i18n('privacyPaneAnalytics'),
+        label: i18n('settingsWindowPageImprove'),
         icon: 'chart',
         blurb: i18n('settingsWindowPageImproveBlurb'),
         parts: [{

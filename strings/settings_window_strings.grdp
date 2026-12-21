@@ -802,6 +802,9 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SEND_FEEDBACK_DETAIL" desc="Settings › Privacy › Help improve Compass: under the feedback button.">
     Report a problem or suggest an idea, anonymously.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_IMPROVE" desc="Settings › Privacy: the page with the usage counts switch and Send feedback, in the list of the section's pages and as its title. Short: the list is narrow.">
+    Improve Compass
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_IMPROVE_BLURB" desc="Settings › Privacy › Help improve Compass: the page's one-line description.">
     Anonymous usage counts, feedback and crash reports. Nothing is sent unless you choose to.
   </message>

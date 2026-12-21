@@ -2004,6 +2004,7 @@
 <translation id="9042972173784383443">L’indirizzo e i pulsanti accanto.</translation>
 <translation id="9048450944153000477">Disattivata</translation>
 <translation id="9049053975478547443">Registro completo delle modifiche</translation>
+<translation id="9052550255752724686">Migliora Compass</translation>
 <translation id="9052940263575499111">Consente di usare come chiave un token di <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/> (sk-ant-oat…), che usa il tuo abbonamento a Claude. Compass lo invia come fa Claude Code, dichiarando di essere Claude Code. Anthropic non offre questi token per altre app: possono smettere di funzionare in qualsiasi momento e usarli così potrebbe violare i termini del tuo abbonamento. Se l’opzione è disattivata, un token di questo tipo viene rifiutato.</translation>
 <translation id="9056518516891761955">Te l’ha inviato una persona che gestisce un server di sincronizzazione Compass. Avrai una tua catena di sincronizzazione sul suo server, ma non potrà leggere i tuoi dati.</translation>
 <translation id="9065203028668620118">Modifica</translation>

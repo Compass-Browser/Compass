@@ -445,6 +445,7 @@ void AddSettingsWindowLocalizedStrings(content::WebUIDataSource *source) {
       {"privacyPaneAnalyticsNoneSent", IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_ANALYTICS_NONE_SENT},
       {"privacyPaneSendFeedback", IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SEND_FEEDBACK},
       {"privacyPaneSendFeedbackDetail", IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SEND_FEEDBACK_DETAIL},
+      {"settingsWindowPageImprove", IDS_COMPASS_SETTINGS_WINDOW_PAGE_IMPROVE},
       {"settingsWindowPageImproveBlurb", IDS_COMPASS_SETTINGS_WINDOW_PAGE_IMPROVE_BLURB},
       {"privacyPaneBlockAds", IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_BLOCK_ADS},
       {"privacyPaneBlockAdsDetail",
