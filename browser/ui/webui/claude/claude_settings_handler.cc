@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "chrome/browser/browser_process.h"
 #include "compass/browser/ui/webui/claude/claude_settings_handler.h"
 
 #include <utility>
@@ -33,6 +34,7 @@
 #include "compass/browser/claude/claude_quick.h"
 #include "compass/browser/claude/mcp_apps.h"
 #include "compass/browser/ui/claude/claude_files_config.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
@@ -44,8 +46,6 @@
 
 #if BUILDFLAG(IS_MAC)
 #include "compass/browser/claude/on_device_model.h"
-#include "chrome/browser/browser_process.h"
-#include "compass/components/compass_reports/analytics_prefs.h"
 #endif
 
 namespace compass::claude {

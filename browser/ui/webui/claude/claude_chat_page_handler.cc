@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/ui/reports/reports_service.h"
 #include "compass/browser/ui/webui/claude/claude_chat_page_handler.h"
 
 #include <utility>
@@ -43,6 +44,7 @@
 #include "compass/browser/ui/live_folders/claude_plugins.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
 #include "compass/browser/ui/webui/settings/settings_sections.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
@@ -55,8 +57,6 @@
 
 #if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 #include "compass/browser/ui/claude/mcp_bridge.h"
-#include "compass/browser/ui/reports/reports_service.h"
-#include "compass/components/compass_reports/analytics_prefs.h"
 #endif
 
 namespace compass::claude {
