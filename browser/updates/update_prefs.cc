@@ -16,6 +16,7 @@ void RegisterUpdatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(kUpdateChannelPref, kChannelStable);
   registry->RegisterBooleanPref(kUpdateSidebarNoticePref, true);
   registry->RegisterStringPref(kWhatsNewSeenVersionPref, std::string());
+  registry->RegisterStringPref(kLastRunVersionPref, std::string());
 }
 
 std::string_view UpdateChannel(const PrefService& local_state) {

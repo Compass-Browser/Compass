@@ -74,6 +74,8 @@ class WhatsNewBrowserTest : public InProcessBrowserTest {
   std::unique_ptr<WhatsNew> Make(const std::string& seen,
                                  const std::string& version) {
     local_state().SetString(updates::kWhatsNewSeenVersionPref, seen);
+    // As an install from before the last run's version was kept.
+    local_state().SetString(updates::kLastRunVersionPref, std::string());
     return std::make_unique<WhatsNew>(
         version,
         base::MakeRefCounted<network::WeakWrapperSharedURLLoaderFactory>(
@@ -113,6 +115,23 @@ IN_PROC_BROWSER_TEST_F(WhatsNewBrowserTest, CardAfterAnUpdate) {
   EXPECT_GE(observer.changes, 1);
   EXPECT_EQ("Spotify.", whats_new->CardLead());
   whats_new->RemoveObserver(&observer);
+}
+
+// Only the update's first run is "the run that updated", whether or not the
+// card was opened: the startup questions waiting for a later run (analytics,
+// for an install from before it) aren't held back until the card is seen.
+IN_PROC_BROWSER_TEST_F(WhatsNewBrowserTest, UpdatedOnlyTheFirstRun) {
+  std::unique_ptr<WhatsNew> first = Make(kOld, kCurrent);
+  EXPECT_TRUE(first->UpdatedThisRun());
+  first.reset();
+  // The next run, the card still not seen.
+  auto second = std::make_unique<WhatsNew>(
+      kCurrent, base::MakeRefCounted<network::WeakWrapperSharedURLLoaderFactory>(
+                    &url_loader_factory_));
+  EXPECT_FALSE(second->UpdatedThisRun());
+  EXPECT_EQ(kOld, seen());
+  Fetch(*second, kNotes);
+  EXPECT_EQ("Spotify.", second->CardLead());
 }
 
 IN_PROC_BROWSER_TEST_F(WhatsNewBrowserTest, NotBeforeThisVersionsNotes) {

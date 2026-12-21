@@ -101,6 +101,10 @@ WhatsNew::WhatsNew(
   if (!local_state || !IsCompassVersion(version_)) {
     return;
   }
+  // A run of a newer version than the last run's (none recorded: an
+  // install from before the pref, which goes by the version seen below).
+  const std::string last_run = local_state->GetString(updates::kLastRunVersionPref);
+  local_state->SetString(updates::kLastRunVersionPref, version_);
   const std::string seen =
       local_state->GetString(updates::kWhatsNewSeenVersionPref);
   // A first run, the same version, or an older one (a channel never goes
@@ -112,6 +116,8 @@ WhatsNew::WhatsNew(
     return;
   }
   since_ = seen;
+  updated_this_run_ =
+      IsCompassVersion(last_run) ? last_run < version_ : true;
   fetch_timer_.Start(FROM_HERE, kFirstFetchDelay,
                      base::BindOnce(&WhatsNew::Fetch, base::Unretained(this)));
 }
