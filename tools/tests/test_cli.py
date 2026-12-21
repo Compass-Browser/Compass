@@ -6,11 +6,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from compass_tool import cli  # noqa: E402
 from compass_tool.cli import (args_gn, browser_test_args,  # noqa: E402
                               parser, require_buildable_layout,
-                              require_in_tree_init, require_linux_cross_host)
+                              require_in_tree_init, require_linux_cross_host,
+                              run_out_dir)
 from compass_tool.layout import (LINUX_TOOLCHAIN_DIR, Layout,  # noqa: E402
                                  detect, host_cpu, vs_toolchain_hash)
 from compass_tool.process import CommandError  # noqa: E402
@@ -181,6 +184,25 @@ class OutDirTest(unittest.TestCase):
                  ['run', '-c', 'release', '--cpu', 'x64'],
                  ['test', '--cpu', 'x64']):
       self.assertEqual(parser().parse_args(argv).cpu, 'x64', argv)
+
+  def test_run_defaults_to_release(self):
+    self.assertEqual(parser().parse_args(['run']).config, 'release')
+
+  def test_run_opens_the_host_cpus_build_on_a_mac(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      layout = Layout(Path(tmp) / 'compass', Path(tmp), False)
+      out = Path(tmp) / 'src' / 'out'
+      with mock.patch.object(cli, 'host_cpu', return_value='arm64'):
+        # No per-CPU build: out/<Config>, as `compass gen debug` makes.
+        self.assertEqual(run_out_dir(layout, 'debug', None, 'darwin'),
+                         out / 'Debug')
+        (out / 'Release-arm64').mkdir(parents=True)
+        self.assertEqual(run_out_dir(layout, 'release', None, 'darwin'),
+                         out / 'Release-arm64')
+        self.assertEqual(run_out_dir(layout, 'release', 'x64', 'darwin'),
+                         out / 'Release-x64')
+        self.assertEqual(run_out_dir(layout, 'release', None, 'win32'),
+                         out / 'Release')
 
   def test_rejects_unknown_cpu(self):
     with self.assertRaises(SystemExit):

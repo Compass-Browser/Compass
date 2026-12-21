@@ -95,7 +95,7 @@ Prerequisites for macOS and Windows are in [docs/building.md](docs/building.md).
 tools/compass init            # depot_tools + Chromium at config/chromium_version
 tools/compass gen debug       # out/Debug with Compass's GN args
 tools/compass build           # build Compass
-tools/compass run             # launch it with a development profile
+tools/compass run -c debug    # launch it with a development profile
 tools/compass test            # build and run compass_unittests
 ```
 

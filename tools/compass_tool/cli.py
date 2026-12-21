@@ -416,8 +416,20 @@ def passthrough(extra_args):
   return extra_args[1:] if extra_args[:1] == ['--'] else extra_args
 
 
+def run_out_dir(layout: Layout, config: str, cpu: Optional[str],
+                platform: str = sys.platform) -> Path:
+  """The build `compass run` opens. Without --cpu on a Mac it's the host
+  CPU's out/<Config>-<cpu> when there is one, the build tests and releases
+  keep fresh (out/Release-arm64), else out/<Config>."""
+  if cpu is None and platform == 'darwin':
+    per_cpu = layout.out_dir(config, host_cpu())
+    if per_cpu.is_dir():
+      return per_cpu
+  return layout.out_dir(config, cpu)
+
+
 def cmd_run(layout: Layout, args) -> None:
-  out_dir = layout.out_dir(args.config, args.cpu)
+  out_dir = run_out_dir(layout, args.config, args.cpu)
   binary = browser_binary(layout, out_dir)
   if not binary.exists():
     raise CommandError('%s not found; run `compass build`' % binary)
@@ -1708,8 +1720,9 @@ def parser() -> argparse.ArgumentParser:
   add_jobs_argument(s)
   s.set_defaults(func=cmd_package)
 
-  s = sub.add_parser('run', help='launch the built browser')
-  s.add_argument('-c', '--config', choices=sorted(CONFIGS), default='debug')
+  s = sub.add_parser('run', help='launch the built browser (default: '
+                     'release; on a Mac, out/Release-<host cpu> if built)')
+  s.add_argument('-c', '--config', choices=sorted(CONFIGS), default='release')
   add_cpu_argument(s)
   s.add_argument('--fresh', action='store_true',
                  help='start from an empty dev profile')

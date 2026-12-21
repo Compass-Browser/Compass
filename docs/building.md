@@ -73,7 +73,7 @@ to freeze the desktop. Limit the parallel jobs to about RAM ÷ 2.5 GB:
 tools/compass init          # depot_tools, Chromium at config/chromium_version, patches
 tools/compass gen debug     # out/Debug (--cpu arm64|x64: out/Debug-<cpu>)
 tools/compass build         # target `chrome`
-tools/compass run           # dev profile in out/Debug/compass-dev-profile (--fresh to reset)
+tools/compass run -c debug  # dev profile in out/Debug/compass-dev-profile (--fresh to reset)
 ```
 
 `compass init` checks out Chromium for the host OS only. To build for another
@@ -90,6 +90,10 @@ python3 -m unittest discover -s tools/tests        # CLI and build-tooling tests
 ```
 
 ## Trying it by hand
+
+`compass run` without `-c` opens the release build: on a Mac, the host CPU's
+out/Release-<cpu> (the one `compass test -c release --cpu arm64` and releases
+build) when there is one, else out/Release.
 
 The debug build is slow to use. For hands-on testing, build the `fast`
 config into out/Fast: optimized, no DCHECKs, still a component build.

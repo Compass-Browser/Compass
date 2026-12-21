@@ -44,7 +44,7 @@ components are in a submodule, [Compass UI](https://github.com/Compass-Browser/c
 
 ```sh
 tools/compass init && tools/compass gen debug && tools/compass build
-tools/compass run
+tools/compass run -c debug
 ```
 
 You don't need a Chromium checkout to work on:
