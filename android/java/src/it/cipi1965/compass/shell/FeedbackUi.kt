@@ -118,7 +118,8 @@ object FeedbackUi {
         /** The page's picture, taken as the form opened; null when there's none to offer. */
         var screenshot by mutableStateOf<ImageBitmap?>(null)
         var addScreenshot by mutableStateOf(false)
-        var addSystem by mutableStateOf(false)
+        /** System info starts ticked; the picture doesn't. */
+        var addSystem by mutableStateOf(true)
         var crashes by mutableStateOf<List<Crash>>(emptyList())
         var ticked by mutableStateOf<Set<String>>(emptySet())
         val note = TextFieldState()
@@ -150,7 +151,7 @@ object FeedbackUi {
             contact.clearText()
             screenshot = null
             addScreenshot = false
-            addSystem = false
+            addSystem = true
             crashes = emptyList()
             ticked = emptySet()
             note.clearText()
@@ -256,7 +257,7 @@ private fun Heading(text: String) {
     Text(text, Modifier.semantics { heading() }, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
 }
 
-/** Bug or idea, the text, an optional email, then the picture and system info, both unticked. */
+/** Bug or idea, the text, an optional email, then the picture (unticked) and system info (ticked). */
 @Composable
 private fun FeedbackForm(state: FeedbackUi.State, editing: Boolean) {
     val kindLabel = stringResource(R.string.compass_feedback_kind)

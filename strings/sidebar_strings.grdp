@@ -1247,10 +1247,10 @@
   <message name="IDS_COMPASS_FEEDBACK_CONTACT" desc="Feedback form: placeholder of the optional email field.">
     Email, only if you'd like an answer
   </message>
-  <message name="IDS_COMPASS_FEEDBACK_SCREENSHOT" desc="Feedback form: checkbox that adds a picture of the current page to the report. Off by default.">
-    Add a picture of this page
+  <message name="IDS_COMPASS_FEEDBACK_SCREENSHOT" desc="Feedback form: checkbox that adds a picture of the whole window the form was opened from (a browser window or the settings window) to the report. Off by default.">
+    Add a picture of this window
   </message>
-  <message name="IDS_COMPASS_FEEDBACK_SYSTEM" desc="Feedback form: checkbox that adds system information to the report. Off by default.">
+  <message name="IDS_COMPASS_FEEDBACK_SYSTEM" desc="Feedback form: checkbox that adds system information to the report. On by default.">
     Add system info (processor, memory, graphics, displays)
   </message>
   <message name="IDS_COMPASS_FEEDBACK_PRIVACY_NOTE" desc="Feedback form: line under the form about what happens to the report.">

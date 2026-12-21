@@ -15,8 +15,8 @@ export type Kind = 'bug'|'idea';
 export type Status = 'editing'|'sending'|'sent'|'failed';
 
 // compass://compass-feedback (docs/design/analytics.md), in a dialog: "Send
-// feedback" (a bug or an idea, with a screenshot and system info only if
-// ticked) or, after crashes, which of them to send. Nothing leaves until
+// feedback" (a bug or an idea; a picture of the window only if ticked,
+// system info unless unticked) or, after crashes, which of them to send. Nothing leaves until
 // Send; "See what's sent" shows the exact report first.
 export class CompassFeedbackAppElement extends CrLitElement {
   static get is() {
@@ -53,7 +53,8 @@ export class CompassFeedbackAppElement extends CrLitElement {
   protected accessor contact_: string = '';
   // Both off until the user ticks them.
   protected accessor screenshot_: boolean = false;
-  protected accessor system_: boolean = false;
+  // System info is ticked to start with; the picture isn't.
+  protected accessor system_: boolean = true;
   // The crashes to send; none until ticked.
   protected accessor chosen_: string[] = [];
   protected accessor note_: string = '';
@@ -65,6 +66,8 @@ export class CompassFeedbackAppElement extends CrLitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    // macOS: the traffic lights sit on the page's top row.
+    this.toggleAttribute('mac', navigator.userAgent.includes('Mac OS X'));
     this.load_();
   }
 

@@ -12,8 +12,9 @@ namespace compass {
 // Help › Send Feedback… (docs/design/analytics.md), which upstream's
 // BuildHelpMenu() puts first (patches/
 // chrome-browser-ui-cocoa-main_menu_builder.mm.patch): the feedback form
-// over the newest window. Its own target, not a command: AppKit enables it
-// whatever upstream's command updater knows.
+// over the newest window, offering a picture of the window in front. Its own
+// target, not a command: AppKit enables it whatever upstream's command
+// updater knows.
 NSMenuItem* BuildSendFeedbackMenuItem();
 
 }  // namespace compass

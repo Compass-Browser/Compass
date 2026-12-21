@@ -123,7 +123,8 @@ struct FeedbackView: View {
   @State private var text = ""
   @State private var contact = ""
   @State private var addScreenshot = false
-  @State private var addSystem = false
+  /// System info starts ticked; the picture doesn't.
+  @State private var addSystem = true
   @State private var screenshot: FeedbackScreenshot?
   @State private var phase = Phase.editing
   @FocusState private var textFocused: Bool

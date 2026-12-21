@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "ui/gfx/native_ui_types.h"
+
 class BrowserWindowInterface;
 
 namespace content {
@@ -23,15 +25,20 @@ enum class FeedbackDialogMode {
   kCrashes,
 };
 
-// Opens compass://compass-feedback in a dialog over |browser|, modal to it. For
-// feedback, the active tab is captured first: the form offers it as the
-// screenshot, unticked. One dialog at a time.
+// Opens compass://compass-feedback in a window of its own (|browser|'s
+// profile), or brings the open one to the front. For
+// feedback, the whole of |pictured| (|browser|'s window when null: another
+// window, such as the settings window, when the form came from there) is
+// captured first: the form offers it as the screenshot, unticked. One dialog
+// at a time.
 void ShowFeedbackDialog(BrowserWindowInterface* browser,
-                        FeedbackDialogMode mode);
+                        FeedbackDialogMode mode,
+                        gfx::NativeWindow pictured = gfx::NativeWindow());
 
 // The same over the newest normal window (Settings, the macOS Help menu);
 // nothing without one.
-void ShowFeedbackDialogInNewestWindow();
+void ShowFeedbackDialogInNewestWindow(
+    gfx::NativeWindow pictured = gfx::NativeWindow());
 
 // kSendFeedbackCommand (the menus' Send feedback…): the form over |browser|,
 // or the newest normal window when |browser| isn't one; false for other

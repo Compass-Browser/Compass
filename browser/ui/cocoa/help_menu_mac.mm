@@ -15,7 +15,11 @@
 @implementation CompassSendFeedbackTarget
 
 - (void)sendFeedback:(id)sender {
-  compass::ShowFeedbackDialogInNewestWindow();
+  // The picture the form offers: the window in front (a browser window, the
+  // settings window...).
+  NSWindow* front = NSApp.keyWindow ? NSApp.keyWindow : NSApp.mainWindow;
+  compass::ShowFeedbackDialogInNewestWindow(
+      front ? gfx::NativeWindow(front) : gfx::NativeWindow());
 }
 
 @end

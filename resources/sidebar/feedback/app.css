@@ -7,9 +7,12 @@
  * #scheme=relative
  * #css_wrapper_metadata_end */
 
-/* compass://compass-feedback (docs/design/analytics.md), in a dialog: one card in
- * the welcome page's look (palette and typefaces: feedback.html). */
+/* compass://compass-feedback (docs/design/analytics.md), in a window of its
+ * own: one card in the welcome page's look (palette and typefaces:
+ * feedback.html). The margins around it drag the window; on macOS the top
+ * one is the traffic lights' row (feedback_window_mac.mm). */
 :host {
+  -webkit-app-region: drag;
   box-sizing: border-box;
   display: flex;
   font-family: var(--sans);
@@ -18,6 +21,10 @@
   line-height: 1.5;
   min-height: 100vh;
   padding: 16px;
+}
+
+:host([mac]) {
+  padding-top: 36px;
 }
 
 h1,
@@ -42,6 +49,7 @@ button:disabled {
 }
 
 .card {
+  -webkit-app-region: no-drag;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
