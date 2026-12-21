@@ -2,6 +2,55 @@
  "platform": "linux",
  "releases": [
   {
+   "version": "20261221.0446",
+   "channel": "beta",
+   "date": "2026-12-21",
+   "chromium": "159.0.8154.34",
+   "lead": "Help improve Compass, if you like: anonymous usage counts, feedback from inside the browser, and crash reports you choose to send.",
+   "items": [
+    {
+     "title": "Help improve Compass",
+     "text": "A new step in the welcome, and a one-time question if you already use Compass. If you turn it on, Compass sends a few anonymous counts once a day: which features get used, how the app is set up and how often it crashes. Never the sites you visit or anything that identifies you. Settings › Privacy › Improve Compass shows exactly what’s sent, and turning it off deletes what was counted.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Send feedback",
+     "text": "Send feedback… in the menu (and Settings › Privacy › Improve Compass) opens a window to report a problem or suggest an idea, anonymously. Your email only if you type it; system info unless you untick it; a picture of the window you were in if you tick it.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Crash reports, only if you say so",
+     "text": "After a crash, Compass asks whether to send a report about it, with a note if you like. Nothing is sent otherwise.",
+     "glyph": "bug"
+    },
+    {
+     "title": "Your name",
+     "text": "The welcome asks for it. It names your profile, shows on Settings › You and syncs to your other computers.",
+     "glyph": "settings"
+    },
+    {
+     "title": "A member card",
+     "text": "Settings › You’s card has your name, your profiles and spaces, and a stamp for each year since you started using Compass. Click the disc for other colors, and Share it as a picture.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Settings, the rest of the redesign",
+     "text": "Profiles has a page per profile and per space; AI › Agents adds Compass to Claude Code or Claude Desktop in one click, and copies the configuration for other apps; Shortcuts has a page per category; more settings have a picture of what they change.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Splits of three or four tabs no longer crash when a tab’s title changes.",
+     "glyph": "split"
+    },
+    {
+     "title": "",
+     "text": "Keep Tab Active keeps its icon in the tab’s menu, with the check at the end.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
    "version": "20261219.0031",
    "channel": "canary",
    "date": "2026-12-19",
@@ -1199,20 +1248,6 @@
      "title": "Boosts",
      "text": "Your own CSS and JavaScript for a site, applied every time you visit it. Make one in Settings → Boosts or with “Boost this site” in the command bar, or ask Claude to make one (turn on “Let Claude make Boosts” in Claude’s settings first). Claude saves style changes straight away with an Undo; any JavaScript waits for your approval, showing you the code. Boosts sync with your other devices.",
      "glyph": "folder"
-    }
-   ]
-  },
-  {
-   "version": "20261115.2105",
-   "channel": "canary",
-   "date": "2026-11-15",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Fixed.",
-     "text": "Switching to a space could crash Compass after its idle tabs had been archived, or after sync or Claude removed one of its tabs, while that space wasn't on screen.",
-     "glyph": "bug"
     }
    ]
   }
