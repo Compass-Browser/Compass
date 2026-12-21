@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_PREFS_COMPASS_PREFS_H_
 #define COMPASS_BROWSER_PREFS_COMPASS_PREFS_H_
 
+#include <stddef.h>
+
 #include <string>
 
 class PrefRegistrySimple;
