@@ -17,12 +17,16 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.app.PictureInPictureModeChangedInfo;
+import androidx.core.util.Consumer;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import it.cipi1965.compass.claude.ClaudeSidebarBridge;
 import it.cipi1965.compass.extras.CompassIntents;
 
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ActivityTabProvider;
@@ -381,6 +385,10 @@ public class CompassBar implements CompassBarUi.Actions {
                                                     : space.name.substring(0, 1).toUpperCase());
                     mState.setSpaceTint(space == null ? "" : space.tint);
                     onboarding.onSpacesChanged();
+                    if (ApplicationStatus.getStateForActivity(mActivity)
+                            == ActivityState.RESUMED) {
+                        reportWindowShown();
+                    }
                     mSpaceTheme = space == null ? SpaceTheme.GREY : space.theme;
                     if (mSplit != null) {
                         mSplit.setAccent(mSpaceTheme.getAccentArgb());
@@ -455,6 +463,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mBottomControls.requestLayerUpdate(false);
         mActivity.addOnUserLeaveHintListener(mLeaveHint);
         mActivity.getLifecycleDispatcher().register(mPipResume);
+        mActivity.addOnPictureInPictureModeChangedListener(mPipModeChanged);
         mActivity.getLifecycleDispatcher().register((DestroyObserver) this::destroy);
     }
 
@@ -471,11 +480,30 @@ public class CompassBar implements CompassBarUi.Actions {
                     WebContents left = mPipLeftContents;
                     mPipLeftContents = null;
                     if (left != null && !left.isDestroyed()) PipBridge.setWindowLeft(left, false);
+                    reportWindowShown();
                 }
 
                 @Override
                 public void onPauseWithNative() {}
             };
+
+    // A fullscreen video's picture-in-picture turns this window (Chrome's
+    // FullscreenVideoPictureInPictureController), counted for analytics; other videos' windows
+    // are activities of their own (ReportsBridge).
+    private final Consumer<PictureInPictureModeChangedInfo> mPipModeChanged =
+            info -> {
+                if (info.isInPictureInPictureMode()) {
+                    ReportsBridge.countFeature(ReportsBridge.PIP_OPENS);
+                }
+            };
+
+    // The window in front, for the analytics ping's AI and look states: its profile and space.
+    private void reportWindowShown() {
+        if (mSpaces == null) return;
+        ReportsBridge.windowShown(
+                mActivity.getTabModelSelector().getModel(false).getProfile(),
+                mSpaces.shownSpaceId());
+    }
 
     private void onLeavingApp() {
         Tab tab = mActivity.getActivityTab();
@@ -495,6 +523,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mBottomControls.removeLayer(mColorLayer);
         mActivity.removeOnUserLeaveHintListener(mLeaveHint);
         mActivity.getLifecycleDispatcher().unregister(mPipResume);
+        mActivity.removeOnPictureInPictureModeChangedListener(mPipModeChanged);
         if (mSpaces != null) mSpaces.destroy();
         if (mSync != null) mSync.destroy();
         if (mSpaces != null) mSpaces.setShareSheet(null);

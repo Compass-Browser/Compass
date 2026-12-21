@@ -106,6 +106,7 @@ source_set("claude_sidebar") {
     "//compass/browser/claude",
     "//compass/browser/claude:prefs",
     "//compass/browser/sidebar",
+    "//compass/components/compass_reports:prefs",
     "//components/keyed_service/core",
     "//components/prefs",
 
@@ -261,6 +262,8 @@ source_set("reports_bridge") {
     "//compass/android:jni_headers",
     "//compass/browser/adblock:prefs",
     "//compass/browser/boosts:store",
+    "//compass/browser/claude",
+    "//compass/browser/claude:prefs",
     "//compass/browser/sidebar",
     "//compass/browser/sync",
     "//compass/browser/updates:hooks",

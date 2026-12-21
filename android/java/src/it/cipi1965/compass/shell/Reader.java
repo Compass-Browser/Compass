@@ -295,6 +295,8 @@ public class Reader implements ReadAloudService.Listener {
     }
 
     private void show(Tab tab, TabReader reader, String token) {
+        // Reader entered, counted for analytics (only while it's on).
+        ReportsBridge.countFeature(ReportsBridge.READER_OPENS);
         WebContents contents =
                 WebContentsFactory.createWebContents(
                         tab.getProfile(), /* initiallyHidden= */ false, /* initializeRenderer= */ false);

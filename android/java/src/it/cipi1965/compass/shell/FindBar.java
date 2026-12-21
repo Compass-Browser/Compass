@@ -64,6 +64,8 @@ public class FindBar implements FindBarUi.Listener {
             mBridge = new FindInPageBridge(tab.getWebContents());
             tab.addObserver(mObserver);
         }
+        // Find in page opened (not again while it shows), counted for analytics.
+        if (!mState.getOpen()) ReportsBridge.countFeature(ReportsBridge.FIND_OPENS);
         mView.setVisibility(View.VISIBLE);
         mView.bringToFront();
         mState.setOpen(true);

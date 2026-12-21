@@ -95,9 +95,30 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         mState.setAdBlock(AdBlockBridge.isEnabled());
         mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
         loadDefaultBrowser();
+        // Settings usage, counted for analytics (only while it's on); never which setting.
+        if (!mState.getOpen()) ReportsBridge.countSettingsOpen();
         mView.setVisibility(View.VISIBLE);
         mView.bringToFront();
         mState.setOpen(true);
+    }
+
+    /**
+     * The desktop settings window's pane (ReportsBridge.PANE_) closest to |row|'s section, for
+     * settings usage; null for what isn't a setting (a web page).
+     */
+    static @Nullable String paneOf(CompassSettingsUi.Row row) {
+        return switch (row) {
+            case SYNC, DEFAULT_BROWSER -> ReportsBridge.PANE_YOU;
+            case SEARCH_ENGINE, SITES_IN_SPACES -> ReportsBridge.PANE_TABS;
+            case PASSWORDS, AUTOFILL_APPS -> ReportsBridge.PANE_PASSWORDS;
+            case CLAUDE -> ReportsBridge.PANE_AI;
+            case EXTENSIONS -> ReportsBridge.PANE_EXTENSIONS;
+            case CLEAR_DATA, SITE_SETTINGS, ALL_SITES, PRIVACY, AD_BLOCKER, MORE_PRIVACY ->
+                    ReportsBridge.PANE_PRIVACY;
+            case DOWNLOADS, ACCESSIBILITY, LANGUAGES, MORE, WHATS_NEW, LICENSES ->
+                    ReportsBridge.PANE_SYSTEM;
+            case PRIVACY_POLICY -> null;
+        };
     }
 
     private void chromeSettings(@SettingsFragment int fragment) {
@@ -106,6 +127,8 @@ public class CompassSettings implements CompassSettingsUi.Listener {
 
     @Override
     public void onRow(CompassSettingsUi.Row row) {
+        String pane = paneOf(row);
+        if (pane != null) ReportsBridge.countSettingsPane(pane);
         switch (row) {
             case SYNC -> {
                 onDismiss();
@@ -243,6 +266,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         if (service.isDefaultSearchManaged()) return;
         service.setSearchEngine(keyword);
         mState.setSearchEngine(keyword);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_TABS);
     }
 
     private Profile profile() {
@@ -294,6 +318,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         SafeBrowsingBridge safeBrowsing = new SafeBrowsingBridge(profile());
         if (safeBrowsing.isSafeBrowsingManaged()) return;
         safeBrowsing.setSafeBrowsingState(level);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadPrivacy();
     }
 
@@ -327,6 +352,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
             }
             case CLEAN_COPIED_LINKS -> prefs.setBoolean(REMOVE_TRACKING_FROM_COPIED_LINKS, on);
         }
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadPrivacy();
     }
 
@@ -377,6 +403,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onSetPipOnLeaving(boolean on) {
         UserPrefs.get(profile()).setBoolean(PIP_ON_LEAVING_WINDOW, on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadSitePermissions();
     }
 
@@ -385,6 +412,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         Profile profile = profile();
         if (WebsitePreferenceBridge.isContentSettingManaged(profile, type)) return;
         WebsitePreferenceBridge.setCategoryEnabled(profile, type, on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadSitePermissions();
     }
 
@@ -444,6 +472,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onSetAdBlock(boolean on) {
         AdBlockBridge.setEnabled(on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadAdBlock();
     }
 
@@ -451,6 +480,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     public void onSetAnalytics(boolean on) {
         ReportsBridge.setAnalyticsEnabled(on);
         mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
     }
 
     @Override
@@ -471,12 +501,14 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onSetFilterList(String id, boolean on) {
         AdBlockBridge.setListEnabled(id, on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadAdBlock();
     }
 
     @Override
     public String onAddFilterList(String url) {
         String error = AdBlockBridge.addList(url);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadAdBlock();
         return error;
     }
@@ -484,12 +516,14 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onRemoveFilterList(String id) {
         AdBlockBridge.removeList(id);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
         loadAdBlock();
     }
 
     @Override
     public void onRemoveProfileEverywhere(String syncUuid) {
         it.cipi1965.compass.sync.SyncBridge.removeProfileEverywhere(syncUuid);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PROFILES);
         mState.setProfiles(mBar.profileRows());
     }
 
@@ -514,6 +548,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     @Override
     public void onSetOnLaunch(String value) {
         OnLaunch.set(value);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_TABS);
         mState.setOnLaunch(OnLaunch.get());
     }
 
@@ -611,6 +646,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     public void onSetLinkRule(String domain, String spaceId) {
         Spaces spaces = mBar.spaces();
         if (spaces != null) spaces.bridge().setLinkRule(domain, spaceId);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_TABS);
         loadLinkRules();
     }
 
@@ -618,18 +654,21 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     public void onRemoveLinkRule(String domain) {
         Spaces spaces = mBar.spaces();
         if (spaces != null) spaces.bridge().removeLinkRule(domain);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_TABS);
         loadLinkRules();
     }
 
     @Override
     public void onSetSidebarButton(boolean on) {
         SidebarButton.setShown(on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
         mState.setSidebarButton(SidebarButton.isShown());
     }
 
     @Override
     public void onSetLittleWindow(boolean on) {
         LittleWindow.setOn(on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_TABS);
         mState.setLittleWindow(LittleWindow.isOn());
     }
 

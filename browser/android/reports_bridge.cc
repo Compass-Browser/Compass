@@ -19,6 +19,7 @@
 #include "base/android/jni_android.h"
 #include "base/android/scoped_java_ref.h"
 #include "base/barrier_callback.h"
+#include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/no_destructor.h"
@@ -27,6 +28,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "base/uuid.h"
 #include "base/values.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -41,6 +43,10 @@
 #include "compass/browser/adblock/adblock_prefs.h"
 #include "compass/browser/android/spaces_android.h"
 #include "compass/browser/boosts/boost_store.h"
+#include "compass/browser/claude/ai_provider.h"
+#include "compass/browser/claude/claude_credentials.h"
+#include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
@@ -101,6 +107,114 @@ std::string Truncate(const std::string& s, size_t max) {
 
 PrefService& LocalState() {
   return *g_browser_process->local_state();
+}
+
+// The window in front (ReportsBridge.windowShown()): its profile's path and
+// the space it shows. Kept apart from ReportsAndroid, which is only made at
+// the first window's start.
+struct FrontWindow {
+  base::FilePath profile_path;
+  base::Uuid space_id;
+};
+
+FrontWindow& Front() {
+  static base::NoDestructor<FrontWindow> front;
+  return *front;
+}
+
+// The front window's profile if it's still loaded, else the first loaded
+// regular profile.
+Profile* FrontProfile(ProfileManager& manager) {
+  if (!Front().profile_path.empty()) {
+    Profile* profile = manager.GetProfileByPath(Front().profile_path);
+    if (profile && !profile->IsOffTheRecord()) {
+      return profile;
+    }
+  }
+  for (Profile* profile : manager.GetLoadedProfiles()) {
+    if (!profile->IsOffTheRecord()) {
+      return profile;
+    }
+  }
+  return nullptr;
+}
+
+int CountLiveFolders(const SidebarNode& node) {
+  int live = node.is_live_folder() ? 1 : 0;
+  for (const auto& child : node.children()) {
+    live += CountLiveFolders(*child);
+  }
+  return live;
+}
+
+// ping.states Android has, as the desktop's ReportsService::AddMoreStates():
+// the front window's profile for the AI prefs and its space for theme and
+// auto-archive (both per space); rules and live folders over every loaded
+// profile. Android has no MCP clients, god mode, toolbar switch, sidebar
+// side or translucency (a window's own on the desktop): those stay unset.
+void AddMoreStates(ProfileManager& manager, reports::FeatureStates& states) {
+  int rules = 0;
+  int live = 0;
+  for (Profile* profile : manager.GetLoadedProfiles()) {
+    if (profile->IsOffTheRecord()) {
+      continue;
+    }
+    SpacesAndroid* model = SpacesAndroid::GetIfExists(profile);
+    if (!model || !model->loaded()) {
+      continue;
+    }
+    rules += static_cast<int>(model->space_list().link_rules().size());
+    for (const auto& space : model->space_list().spaces()) {
+      live += CountLiveFolders(*space->pinned_root());
+      live += CountLiveFolders(*space->today_root());
+    }
+  }
+  states.link_routing_rules = rules;
+  states.live_folders = live;
+
+  Profile* front = FrontProfile(manager);
+  if (!front) {
+    return;
+  }
+  // Android has no Claude Code backend: an API provider, or none.
+  const PrefService& prefs = *front->GetPrefs();
+  if (!claude::ClaudeCredentials::IsSetUp(prefs)) {
+    states.ai_provider = "none";
+  } else {
+    switch (claude::prefs::CurrentProvider(prefs)) {
+      case claude::AIProvider::kAnthropic:
+        states.ai_provider = "anthropic";
+        break;
+      case claude::AIProvider::kOpenAI:
+        states.ai_provider = "openai";
+        break;
+      case claude::AIProvider::kGemini:
+        states.ai_provider = "gemini";
+        break;
+      case claude::AIProvider::kCompatible:
+        states.ai_provider = "compatible";
+        break;
+    }
+  }
+  states.ai_memory = prefs.GetBoolean(claude::prefs::kMemoryEnabled);
+  SpacesAndroid* model = SpacesAndroid::GetIfExists(front);
+  if (!model || !model->loaded() || model->space_list().spaces().empty()) {
+    return;
+  }
+  // The front window's space, or the one a window last switched to.
+  const SpaceModel& space = model->SpaceOrActive(Front().space_id);
+  switch (space.appearance()) {
+    case SpaceAppearance::kAuto:
+      states.theme = "system";
+      break;
+    case SpaceAppearance::kLight:
+      states.theme = "light";
+      break;
+    case SpaceAppearance::kDark:
+      states.theme = "dark";
+      break;
+  }
+  states.auto_archive_hours = static_cast<int>(space.archive_after().InHours());
 }
 
 reports::ClientInfo MakeAndroidClientInfo(std::string_view compass_version,
@@ -202,6 +316,7 @@ class ReportsAndroid {
       states.spaces = spaces;
       states.boosts = boosts;
       states.sync_enabled = sync;
+      AddMoreStates(*manager, states);
     }
     states.adblock_enabled = LocalState().GetBoolean(adblock::prefs::kEnabled);
     states.default_browser = default_browser_;
@@ -388,6 +503,32 @@ static void JNI_ReportsBridge_WatchTranslations(JNIEnv* env,
   if (contents) {
     TranslationCounter::CreateForWebContents(contents);
   }
+}
+
+static void JNI_ReportsBridge_WindowShown(JNIEnv* env,
+                                         Profile* profile,
+                                         const std::string& space_id) {
+  if (!profile || profile->IsOffTheRecord()) {
+    return;
+  }
+  Front().profile_path = profile->GetPath();
+  Front().space_id = base::Uuid::ParseLowercase(space_id);
+}
+
+// Settings usage --------------------------------------------------------------
+
+static void JNI_ReportsBridge_CountSettingsOpen(JNIEnv* env) {
+  reports::CountSettingsOpen(LocalState());
+}
+
+static void JNI_ReportsBridge_CountSettingsPane(JNIEnv* env,
+                                                const std::string& pane) {
+  reports::CountSettingsPane(LocalState(), pane);
+}
+
+static void JNI_ReportsBridge_CountSettingsChange(JNIEnv* env,
+                                                  const std::string& pane) {
+  reports::CountSettingsChange(LocalState(), pane);
 }
 
 // Feedback ------------------------------------------------------------------

@@ -80,7 +80,11 @@ public class CommandBar
     /** Ask's answer is done: all of it, or why not. */
     public void onAnswerDone(String text, String error) {
         if (mState.getAsked().isEmpty()) return;
-        if (!text.isEmpty()) mState.setAnswer(text);
+        if (!text.isEmpty()) {
+            mState.setAnswer(text);
+            // An answer to Ask, counted for analytics, as the desktop's command bar.
+            ReportsBridge.countFeature(ReportsBridge.COMMAND_BAR_ANSWERS);
+        }
         mState.setAnswerError(error);
         mState.setAnswerDone(true);
     }

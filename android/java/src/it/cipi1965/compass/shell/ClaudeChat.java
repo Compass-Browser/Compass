@@ -129,7 +129,16 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
         if (next != null) send(next);
     }
 
+    // Settings usage: a setting of the sheet's (Settings' AI row opens it) changed, counted as
+    // the desktop's AI pane's (ClaudeSettingsHandler). Not the model: the chat's model menu sets
+    // it too.
+    private static void countAiSetting() {
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_AI);
+    }
+
     private void send(String text) {
+        // Each message the user sends, counted for analytics (not the tool rounds of its reply).
+        ReportsBridge.countFeature(ReportsBridge.AI_MESSAGES);
         Tab tab = mActivity.getActivityTabProvider().get();
         // Incognito pages stay out of it.
         mBridge.send(text, tab != null && !tab.isIncognito() ? tab.getWebContents() : null);
@@ -148,6 +157,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onBrowserScope(boolean allowed) {
         mBridge.setBrowserScope(allowed);
+        countAiSetting();
     }
 
     @Override
@@ -165,6 +175,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onSetKey(String key) {
         mBridge.setApiKey(key);
+        countAiSetting();
     }
 
     @Override
@@ -181,6 +192,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     public void onForgetKey() {
         // An empty key removes the saved one (ClaudeCredentials).
         mBridge.setApiKey("");
+        countAiSetting();
     }
 
     @Override
@@ -191,6 +203,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onSetProvider(String provider) {
         mBridge.setProvider(provider);
+        countAiSetting();
     }
 
     @Override
@@ -201,11 +214,13 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onMemoryEnabled(boolean enabled) {
         mBridge.setMemoryEnabled(enabled);
+        countAiSetting();
     }
 
     @Override
     public void onMemorySave(boolean enabled) {
         mBridge.setMemorySave(enabled);
+        countAiSetting();
     }
 
     @Override
@@ -231,21 +246,25 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onSetFeature(String feature, boolean on) {
         mBridge.setFeature(feature, on);
+        countAiSetting();
     }
 
     @Override
     public void onSetFeatureModel(String feature, String model) {
         mBridge.setFeatureModel(feature, model);
+        countAiSetting();
     }
 
     @Override
     public void onAcceptTokenRisks(boolean accepted) {
         mBridge.setAcceptTokenRisks(accepted);
+        countAiSetting();
     }
 
     @Override
     public void onBoostsAllowed(boolean allowed) {
         mBridge.setBoostsAllowed(allowed);
+        countAiSetting();
     }
 
     @Override
@@ -266,11 +285,13 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onDevTools(boolean allowed) {
         mBridge.setDevTools(allowed);
+        countAiSetting();
     }
 
     @Override
     public void onFiles(int access, String folder) {
         mBridge.setFiles(access, folder);
+        countAiSetting();
     }
 
     @Override
@@ -314,6 +335,7 @@ public class ClaudeChat implements ClaudeChatUi.Listener {
     @Override
     public void onSetEndpoint(String baseUrl, int authStyle) {
         mBridge.setEndpoint(baseUrl, authStyle);
+        countAiSetting();
     }
 
     @Override

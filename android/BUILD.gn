@@ -888,6 +888,7 @@ robolectric_binary("compass_junit_tests") {
     "junit/src/it/cipi1965/compass/autofill/PasswordsListTest.java",
     "junit/src/it/cipi1965/compass/shell/ClaudeChatStateTest.java",
     "junit/src/it/cipi1965/compass/shell/CommandBarStateTest.java",
+    "junit/src/it/cipi1965/compass/shell/CompassSettingsPaneTest.java",
     "junit/src/it/cipi1965/compass/shell/DownloadsUiTest.java",
     "junit/src/it/cipi1965/compass/shell/EmojiDataTest.java",
     "junit/src/it/cipi1965/compass/shell/HistoryUiTest.java",

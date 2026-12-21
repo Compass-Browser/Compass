@@ -8,9 +8,15 @@ import org.jni_zero.JNINamespace;
 import org.jni_zero.JniType;
 import org.jni_zero.NativeMethods;
 
+import android.app.Activity;
+
+import org.chromium.base.ActivityState;
+import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
+import org.chromium.chrome.browser.media.DocumentPictureInPictureActivity;
+import org.chromium.chrome.browser.media.PictureInPictureActivity;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.content_public.browser.WebContents;
 
@@ -29,6 +35,26 @@ final class ReportsBridge {
     static final String AI_SIDEBAR_OPENS = "ai_sidebar_opens";
     static final String SPLIT_VIEW_OPENS = "split_view_opens";
     static final String LITTLE_WINDOW_OPENS = "little_window_opens";
+    // The uses (analytics_prefs.h's kUseCounts) Android has.
+    static final String READER_OPENS = "reader_opens";
+    static final String FIND_OPENS = "find_opens";
+    static final String PIP_OPENS = "pip_opens";
+    static final String AI_MESSAGES = "ai_messages";
+    static final String COMMAND_BAR_ANSWERS = "command_bar_answers";
+
+    // Settings usage: the desktop settings window's panes (analytics_prefs.h's kSettingsPanes)
+    // the Settings screen's rows and pages map to.
+    static final String PANE_YOU = "you";
+    static final String PANE_PROFILES = "profiles";
+    static final String PANE_DESIGN = "design";
+    static final String PANE_TABS = "tabs";
+    static final String PANE_AI = "ai";
+    static final String PANE_EXTENSIONS = "extensions";
+    static final String PANE_PRIVACY = "privacy";
+    static final String PANE_PASSWORDS = "passwords";
+    static final String PANE_SYSTEM = "system";
+
+    private static boolean sWatchingPictureInPicture;
 
     private ReportsBridge() {}
 
@@ -39,6 +65,47 @@ final class ReportsBridge {
      */
     static void start(@Nullable String appVersion, boolean defaultBrowser) {
         ReportsBridgeJni.get().start(appVersion == null ? "" : appVersion, defaultBrowser);
+        watchPictureInPicture();
+    }
+
+    // Picture in picture, counted as each window opens: a video's (requestPictureInPicture(), auto
+    // picture-in-picture, the media notification) and a document's are activities of their own.
+    // A fullscreen video turns the whole window instead (CompassBar counts that).
+    private static void watchPictureInPicture() {
+        if (sWatchingPictureInPicture) return;
+        sWatchingPictureInPicture = true;
+        ApplicationStatus.registerStateListenerForAllActivities(
+                (Activity activity, @ActivityState int state) -> {
+                    if (state == ActivityState.CREATED
+                            && (activity instanceof PictureInPictureActivity
+                                    || activity instanceof DocumentPictureInPictureActivity)) {
+                        countFeature(PIP_OPENS);
+                    }
+                });
+    }
+
+    /**
+     * The window in front: its profile and the space it shows, which the ping's AI and look states
+     * (ai_provider, theme, auto-archive) are read from, as the desktop's front window.
+     */
+    static void windowShown(Profile profile, String spaceId) {
+        if (profile.isOffTheRecord()) return;
+        ReportsBridgeJni.get().windowShown(profile, spaceId);
+    }
+
+    /** Settings usage: Settings opened. Never which setting. */
+    static void countSettingsOpen() {
+        ReportsBridgeJni.get().countSettingsOpen();
+    }
+
+    /** One of the PANE_ constants' sections opened. */
+    static void countSettingsPane(String pane) {
+        ReportsBridgeJni.get().countSettingsPane(pane);
+    }
+
+    /** A setting of one of the PANE_ constants' sections changed. */
+    static void countSettingsChange(String pane) {
+        ReportsBridgeJni.get().countSettingsChange(pane);
     }
 
     static boolean isAnalyticsEnabled() {
@@ -154,6 +221,15 @@ final class ReportsBridge {
         void countFeature(@JniType("std::string") String feature);
 
         void watchTranslations(@JniType("content::WebContents*") WebContents contents);
+
+        void windowShown(
+                @JniType("Profile*") Profile profile, @JniType("std::string") String spaceId);
+
+        void countSettingsOpen();
+
+        void countSettingsPane(@JniType("std::string") String pane);
+
+        void countSettingsChange(@JniType("std::string") String pane);
 
         void captureScreenshot(
                 @JniType("content::WebContents*") @Nullable WebContents contents,
