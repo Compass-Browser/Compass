@@ -1389,6 +1389,10 @@ struct ViewportRect {
 };
 
 interface SettingsWindowHandler {
+  // The page shows one of its panes (a section's id, "you" … "system"):
+  // counted for the daily analytics report when it's on, as are the changes
+  // made in it (docs/design/analytics.md).
+  PaneShown(string pane);
   GetAppIcons() => (array<AppIconChoice> choices, string selected);
   SetAppIcon(string id) => (bool ok);
   // The profile's active space's color, which the page uses as its accent

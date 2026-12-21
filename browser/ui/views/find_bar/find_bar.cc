@@ -40,6 +40,8 @@
 #include "ui/views/controls/webview/web_contents_set_background_color.h"
 #include "ui/views/view_class_properties.h"
 #include "url/gurl.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -136,6 +138,7 @@ void FindBar::Show() {
   CreatePageIfNeeded();
 
   if (!IsShowing()) {
+    CountFeatureUse(reports::kUseFindOpens);
     // The page's selection, else what this tab looked for last, else what
     // the window looked for last (macOS's find pasteboard elsewhere).
     // The selection the browser knows of; the page is asked too, below.

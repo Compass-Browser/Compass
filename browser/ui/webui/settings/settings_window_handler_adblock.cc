@@ -42,6 +42,7 @@ void SettingsWindowHandler::GetFilterLists(GetFilterListsCallback callback) {
 
 void SettingsWindowHandler::SetFilterListEnabled(const std::string& id,
                                                  bool enabled) {
+  CountChange();
   if (adblock::AdBlockService* service = adblock::AdBlockService::Get()) {
     service->SetListEnabled(id, enabled);
   }
@@ -90,6 +91,7 @@ void SettingsWindowHandler::GetBlockingLevel(
 
 void SettingsWindowHandler::SetBlockingLevel(
     sidebar::mojom::BlockingLevel level) {
+  CountChange();
   adblock::AdBlockService* service = adblock::AdBlockService::Get();
   if (!service) {
     return;

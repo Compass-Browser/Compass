@@ -49,6 +49,85 @@
             "adblock_enabled": { "type": "boolean" },
             "default_browser": { "type": "boolean" }
           }
+        },
+        "uses": {
+          "description": "More day counts since the last ping. Never URLs, hosts, search terms or any text.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reader_opens": { "description": "Reader mode opened.", "$ref": "#/$defs/count" },
+            "find_opens": { "description": "Find in page opened.", "$ref": "#/$defs/count" },
+            "tab_switcher_uses": { "description": "The recent tabs switcher (Ctrl+Tab) used.", "$ref": "#/$defs/count" },
+            "pip_opens": { "description": "Picture-in-picture started.", "$ref": "#/$defs/count" },
+            "screenshots": { "description": "Screenshots taken.", "$ref": "#/$defs/count" },
+            "text_from_image": { "description": "Text copied from an image.", "$ref": "#/$defs/count" },
+            "drm_plays": { "description": "Protected (DRM) video or audio started playing.", "$ref": "#/$defs/count" },
+            "ai_messages": { "description": "Messages sent in the AI chat (counted, never their text).", "$ref": "#/$defs/count" },
+            "command_bar_answers": { "description": "Questions AI answered in the command bar.", "$ref": "#/$defs/count" },
+            "tidy_today_runs": { "description": "Tidy Today run.", "$ref": "#/$defs/count" },
+            "ai_tab_names": { "description": "Tab or folder names AI suggested.", "$ref": "#/$defs/count" },
+            "mcp_calls": { "description": "Tool calls from MCP clients.", "$ref": "#/$defs/count" }
+          }
+        },
+        "states": {
+          "description": "More current states, read when the ping is sent.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ai_provider": { "description": "The kind of AI set up, never the key, account or endpoint.", "enum": ["none", "anthropic", "openai", "gemini", "compatible", "claude_code"] },
+            "ai_memory": { "type": "boolean" },
+            "mcp_enabled": { "description": "MCP clients allowed.", "type": "boolean" },
+            "god_mode": { "type": "boolean" },
+            "toolbar_shown": { "type": "boolean" },
+            "translucent": { "description": "Any space has translucent windows.", "type": "boolean" },
+            "theme": { "description": "The front space's appearance.", "enum": ["system", "light", "dark"] },
+            "sidebar_side": { "enum": ["left", "right"] },
+            "auto_archive_hours": { "description": "Hours before the front space's Today tabs are archived; 0: never.", "$ref": "#/$defs/count" },
+            "link_routing_rules": { "description": "Link routing rules set (only how many).", "$ref": "#/$defs/count" },
+            "live_folders": { "description": "Live folders (only how many).", "$ref": "#/$defs/count" }
+          }
+        },
+        "settings": {
+          "description": "Settings usage since the last ping: how often settings and each pane opened, and how many changes each pane saw. Never which setting or its value.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opens": { "description": "Settings opened.", "$ref": "#/$defs/count" },
+            "panes": {
+              "description": "Each pane opened (the desktop settings window's; the phones' closest section).",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "you": { "$ref": "#/$defs/count" },
+                "profiles": { "$ref": "#/$defs/count" },
+                "design": { "$ref": "#/$defs/count" },
+                "tabs": { "$ref": "#/$defs/count" },
+                "ai": { "$ref": "#/$defs/count" },
+                "shortcuts": { "$ref": "#/$defs/count" },
+                "extensions": { "$ref": "#/$defs/count" },
+                "privacy": { "$ref": "#/$defs/count" },
+                "passwords": { "$ref": "#/$defs/count" },
+                "system": { "$ref": "#/$defs/count" }
+              }
+            },
+            "changes": {
+              "description": "Settings changed, by the pane they're in.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "you": { "$ref": "#/$defs/count" },
+                "profiles": { "$ref": "#/$defs/count" },
+                "design": { "$ref": "#/$defs/count" },
+                "tabs": { "$ref": "#/$defs/count" },
+                "ai": { "$ref": "#/$defs/count" },
+                "shortcuts": { "$ref": "#/$defs/count" },
+                "extensions": { "$ref": "#/$defs/count" },
+                "privacy": { "$ref": "#/$defs/count" },
+                "passwords": { "$ref": "#/$defs/count" },
+                "system": { "$ref": "#/$defs/count" }
+              }
+            }
+          }
         }
       }
     },

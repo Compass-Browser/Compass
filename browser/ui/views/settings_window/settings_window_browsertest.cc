@@ -22,6 +22,7 @@
 #include "build/build_config.h"
 #include "chrome/browser/autofill/personal_data_manager_factory.h"
 #include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/password_manager/factories/profile_password_store_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -203,6 +204,39 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, ToolbarSwitchesPanes) {
   EXPECT_EQ(WaitFor("document.querySelector('compass-claude-page') && "
                     "document.querySelector('#title').textContent"),
             "AI");
+}
+
+// Settings usage for the daily analytics report: the window's opens, the
+// panes shown, and the changes made in each, never which setting.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, CountsSettingsUsage) {
+  PrefService* local_state = g_browser_process->local_state();
+  local_state->SetBoolean(reports::prefs::kAnalyticsEnabled, true);
+  chrome::ShowSettingsSubPage(browser(), "sync");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  ASSERT_TRUE(WaitFor("!!document.querySelector('compass-sync-page')")
+                  .ExtractBool());
+  ASSERT_TRUE(content::ExecJs(
+      window()->web_contents(),
+      "document.querySelector('.tab[data-section=\"design\"]').click();"));
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
+    (async () => {
+      const {SettingsWindowBrowserProxy} =
+          await import('/settings_window/browser_proxy.js');
+      await SettingsWindowBrowserProxy.getInstance().handler.setPref(
+          'compass.toolbar.show', 'true');
+    })())"));
+  const base::DictValue& counts =
+      local_state->GetDict(reports::prefs::kAnalyticsCounts);
+  EXPECT_EQ(counts.FindInt("settings.opens"), 1);
+  EXPECT_EQ(counts.FindInt("settings.panes.you"), 1);
+  EXPECT_EQ(counts.FindInt("settings.panes.design"), 1);
+  EXPECT_EQ(counts.FindInt("settings.changes.design"), 1);
+  EXPECT_FALSE(counts.contains("settings.changes.you"));
+  // Nothing names the setting.
+  for (auto [key, value] : counts) {
+    EXPECT_EQ(key.find("toolbar"), std::string::npos) << key;
+  }
 }
 
 #if BUILDFLAG(IS_MAC)

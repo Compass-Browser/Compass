@@ -74,6 +74,11 @@ TEST_F(CompassAnalyticsTest, OncePerDayWithWhatWasCounted) {
   CountFeature(local_state_, kFeaturePeekOpens);
   CountFeature(local_state_, kFeaturePeekOpens);
   CountFeature(local_state_, "url");  // not a count: ignored
+  CountFeature(local_state_, kUseFindOpens);
+  CountSettingsOpen(local_state_);
+  CountSettingsPane(local_state_, "privacy");
+  CountSettingsChange(local_state_, "privacy");
+  CountSettingsChange(local_state_, "nowhere");  // not a pane: ignored
   CountCrash(local_state_);
   service_->Start(base::Minutes(1));
   task_environment_.FastForwardBy(base::Minutes(2));
@@ -84,6 +89,12 @@ TEST_F(CompassAnalyticsTest, OncePerDayWithWhatWasCounted) {
   EXPECT_EQ(pings[0].FindBoolByDottedPath("features.adblock_enabled"), true);
   EXPECT_EQ(pings[0].FindInt("crashes"), 1);
   EXPECT_FALSE(pings[0].FindDict("features")->contains("url"));
+  EXPECT_EQ(pings[0].FindIntByDottedPath("uses.find_opens"), 1);
+  EXPECT_EQ(pings[0].FindIntByDottedPath("settings.opens"), 1);
+  EXPECT_EQ(pings[0].FindIntByDottedPath("settings.panes.privacy"), 1);
+  EXPECT_EQ(pings[0].FindIntByDottedPath("settings.changes.privacy"), 1);
+  EXPECT_FALSE(pings[0].FindDictByDottedPath("settings.changes")
+                   ->contains("nowhere"));
   // Counted from scratch for the next one.
   EXPECT_TRUE(local_state_.GetDict(prefs::kAnalyticsCounts).empty());
 

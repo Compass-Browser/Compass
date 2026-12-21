@@ -116,6 +116,8 @@ source_set("browser") {
     ":common",
     ":pref",
     "//base",
+    "//chrome/browser:browser_process",
+    "//compass/components/compass_reports:prefs",
     "//components/user_prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",

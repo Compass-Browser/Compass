@@ -20,6 +20,7 @@
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/ui/claude/sidebar_spaces.h"
 #include "components/prefs/pref_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -310,6 +311,11 @@ void LinkFolderNamer::OnName(const base::Uuid& folder_id,
   }
   space->SetFolderName(folder, std::move(*name),
                        SidebarNode::NameSource::kClaude);
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountFeature(*g_browser_process->local_state(),
+                          reports::kUseAiTabNames);
+  }
+
   for (Observer& observer : observers_) {
     observer.OnFolderNamed(folder_id);
   }

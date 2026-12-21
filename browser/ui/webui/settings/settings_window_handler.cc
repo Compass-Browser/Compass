@@ -55,6 +55,7 @@
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -88,6 +89,9 @@ SettingsWindowHandler::SettingsWindowHandler(
       web_contents_(web_contents),
       page_(std::move(page)),
       receiver_(this, std::move(receiver)) {
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountSettingsOpen(*g_browser_process->local_state());
+  }
   if (SpaceList* list = GetSpaceList()) {
     space_observation_.Observe(list);
   }
@@ -223,6 +227,25 @@ void SettingsWindowHandler::SendAccent() {
   page_->SetAccent(GetAccentColor(), translucency);
 }
 
+void SettingsWindowHandler::PaneShown(const std::string& pane) {
+  if (pane == shown_pane_ ||
+      !std::ranges::contains(reports::kSettingsPanes, std::string_view(pane))) {
+    return;
+  }
+  shown_pane_ = pane;
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountSettingsPane(*g_browser_process->local_state(), pane);
+  }
+}
+
+void SettingsWindowHandler::CountChange() {
+  if (!shown_pane_.empty() && g_browser_process &&
+      g_browser_process->local_state()) {
+    reports::CountSettingsChange(*g_browser_process->local_state(),
+                                 shown_pane_);
+  }
+}
+
 #if !BUILDFLAG(IS_MAC)
 void SettingsWindowHandler::GetAppIcons(GetAppIconsCallback callback) {
   std::move(callback).Run({}, {});
@@ -356,6 +379,7 @@ void SettingsWindowHandler::SetPref(const std::string& name,
     return;
   }
   settings::SetPref(*allowed, profile_, std::move(*value));
+  CountChange();
   std::move(callback).Run(true);
 }
 
@@ -376,6 +400,7 @@ void SettingsWindowHandler::GetDefaultZoom(GetDefaultZoomCallback callback) {
 }
 
 void SettingsWindowHandler::SetDefaultZoom(double factor) {
+  CountChange();
   if (profile_->IsOffTheRecord() || factor < 0.25 || factor > 5) {
     return;
   }

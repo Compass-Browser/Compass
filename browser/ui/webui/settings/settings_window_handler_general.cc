@@ -96,6 +96,7 @@ void SettingsWindowHandler::GetDefaultBrowser(
 }
 
 void SettingsWindowHandler::SetAsDefaultBrowser() {
+  CountChange();
   if (DefaultBrowserDisabledByPolicy()) {
     return;
   }
@@ -153,6 +154,7 @@ void SettingsWindowHandler::GetSearchEngines(
 }
 
 void SettingsWindowHandler::SetDefaultSearchEngine(const std::string& id) {
+  CountChange();
   TemplateURLService* service =
       TemplateURLServiceFactory::GetForProfile(profile_);
   int64_t engine_id = 0;
@@ -315,6 +317,7 @@ void SettingsWindowHandler::RemoveSearchEngine(const std::string& id) {
 
 void SettingsWindowHandler::SetSearchEngineActive(const std::string& id,
                                                   bool active) {
+  CountChange();
   KeywordEditorController* editor = GetKeywordEditor();
   std::optional<TemplateURLID> engine_id = ParseEngineId(id);
   TemplateURL* engine =
@@ -392,6 +395,7 @@ void SettingsWindowHandler::MoveLanguage(const std::string& code, bool up) {
 
 void SettingsWindowHandler::SetTranslateOffered(const std::string& code,
                                                 bool offered) {
+  CountChange();
   std::unique_ptr<::translate::TranslatePrefs> translate_prefs =
       ChromeTranslateClient::CreateTranslatePrefs(profile_->GetPrefs());
   if (offered) {
@@ -470,6 +474,7 @@ void SettingsWindowHandler::GetTranslationPacks(
 }
 
 void SettingsWindowHandler::SetTranslationDownloadsAllowed(bool allowed) {
+  CountChange();
   g_browser_process->local_state()->SetBoolean(
       compass::translate::kModelDownloadsAllowed, allowed);
 }
@@ -483,7 +488,10 @@ void SettingsWindowHandler::GetAnalyticsPreview(
 }
 
 void SettingsWindowHandler::OpenFeedback() {
-  ShowFeedbackDialogInNewestWindow();
+  // The picture the form offers is the settings window, where it was asked.
+  ShowFeedbackDialogInNewestWindow(web_contents_
+                                       ? web_contents_->GetTopLevelNativeWindow()
+                                       : gfx::NativeWindow());
 }
 
 void SettingsWindowHandler::RemoveTranslationPack(const std::string& code) {
@@ -561,6 +569,7 @@ void SettingsWindowHandler::ChooseNewTabImage(
 
 void SettingsWindowHandler::SetNewTabUrl(const std::string& text,
                                          SetNewTabUrlCallback callback) {
+  CountChange();
   std::optional<GURL> url = FixupNewTabURL(text);
   if (!url) {
     std::move(callback).Run(std::string());

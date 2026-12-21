@@ -182,6 +182,62 @@ TEST(CompassReportFormatTest, PingFitsTheSchema) {
   EXPECT_EQ(schema_features->size(), 12u);
 }
 
+// Uses, states and settings: sent only when there's something, and every
+// name the apps know is the schema's.
+TEST(CompassReportFormatTest, MoreGroupsFitTheSchema) {
+  base::DictValue counts;
+  counts.Set(kUseReaderOpens, 2);
+  counts.Set(kUseAiMessages, 7);
+  counts.Set(kUseDrmPlays, 0);
+  counts.Set("settings.opens", 3);
+  counts.Set("settings.panes.ai", 2);
+  counts.Set("settings.changes.ai", 4);
+  counts.Set("settings.panes.nowhere", 9);
+  FeatureStates states;
+  states.ai_provider = "claude_code";
+  states.theme = "dark";
+  states.sidebar_side = "upside-down";  // not the schema's: left out
+  states.ai_memory = true;
+  states.live_folders = 3;
+  base::DictValue ping = BuildPing(Client(), counts, states, 0);
+  EXPECT_EQ(Validate(ping), "");
+  EXPECT_EQ(ping.FindIntByDottedPath("uses.reader_opens"), 2);
+  EXPECT_FALSE(ping.FindDict("uses")->contains(kUseDrmPlays));
+  EXPECT_EQ(*ping.FindStringByDottedPath("states.ai_provider"), "claude_code");
+  EXPECT_FALSE(ping.FindDict("states")->contains("sidebar_side"));
+  EXPECT_EQ(ping.FindIntByDottedPath("settings.opens"), 3);
+  EXPECT_EQ(ping.FindIntByDottedPath("settings.changes.ai"), 4);
+  EXPECT_FALSE(ping.FindDictByDottedPath("settings.panes")->contains("nowhere"));
+
+  // Nothing counted, nothing known: no groups.
+  base::DictValue bare = BuildPing(Client(), base::DictValue(), FeatureStates(), 0);
+  EXPECT_FALSE(bare.contains("uses"));
+  EXPECT_FALSE(bare.contains("states"));
+  EXPECT_FALSE(bare.contains("settings"));
+
+  const base::DictValue* ping_schema = nullptr;
+  for (const base::Value& b : *Schema().FindList("oneOf")) {
+    if (*b.GetDict().FindDictByDottedPath("properties.type")->FindString(
+            "const") == "ping") {
+      ping_schema = b.GetDict().FindDict("properties");
+    }
+  }
+  ASSERT_TRUE(ping_schema);
+  const base::DictValue* uses = ping_schema->FindDictByDottedPath("uses.properties");
+  ASSERT_TRUE(uses);
+  for (std::string_view name : kUseCounts) {
+    EXPECT_TRUE(uses->contains(name)) << name;
+  }
+  EXPECT_EQ(uses->size(), kUseCounts.size());
+  const base::DictValue* panes =
+      ping_schema->FindDictByDottedPath("settings.properties.panes.properties");
+  ASSERT_TRUE(panes);
+  for (std::string_view pane : kSettingsPanes) {
+    EXPECT_TRUE(panes->contains(pane)) << pane;
+  }
+  EXPECT_EQ(panes->size(), kSettingsPanes.size());
+}
+
 TEST(CompassReportFormatTest, CountsAreClamped) {
   base::DictValue counts;
   counts.Set(kFeaturePeekOpens, 10 * kMaxCount);

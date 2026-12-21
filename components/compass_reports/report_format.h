@@ -48,9 +48,27 @@ struct FeatureStates {
   std::optional<bool> sync_enabled;
   std::optional<bool> adblock_enabled;
   std::optional<bool> default_browser;
+
+  // ping.states: what's unknown on a platform stays unset and isn't sent.
+  // ai_provider: "none", "anthropic", "openai", "gemini", "compatible" or
+  // "claude_code"; theme: "system", "light" or "dark"; sidebar_side:
+  // "left" or "right". Other values aren't sent.
+  std::optional<std::string> ai_provider;
+  std::optional<bool> ai_memory;
+  std::optional<bool> mcp_enabled;
+  std::optional<bool> god_mode;
+  std::optional<bool> toolbar_shown;
+  std::optional<bool> translucent;
+  std::optional<std::string> theme;
+  std::optional<std::string> sidebar_side;
+  std::optional<int> auto_archive_hours;
+  std::optional<int> link_routing_rules;
+  std::optional<int> live_folders;
 };
 
-// The daily ping: |counts| holds day counts by feature (others ignored).
+// The daily ping: |counts| holds day counts by name (IsDayCount(); others
+// ignored): the features', then "uses" and "settings" when any is above
+// zero; "states" when any is known.
 base::DictValue BuildPing(const ClientInfo& client,
                           const base::DictValue& counts,
                           const FeatureStates& states,

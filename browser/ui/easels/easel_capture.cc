@@ -51,6 +51,8 @@
 
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 #include "compass/browser/ui/views/picture_in_picture/pip_tint.h"
+#include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #endif
 
 namespace compass::easels {
@@ -406,6 +408,10 @@ class CaptureSession : public content::WebContentsObserver,
                         weak, region),
                     /*define=*/false);
       return;
+    }
+    if (g_browser_process && g_browser_process->local_state()) {
+      reports::CountFeature(*g_browser_process->local_state(),
+                            reports::kUseScreenshots);
     }
     const ScreenshotAction action = *action_name == "save"
                                         ? ScreenshotAction::kSave

@@ -20,6 +20,15 @@
 #include "compass/browser/sync/compass_sync_service.h"
 #include "compass/browser/sync/compass_sync_service_factory.h"
 #include "compass/browser/updates/update_hooks.h"
+#include "compass/browser/window_sync/window_features.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/claude/claude_credentials.h"
+#include "compass/browser/claude/ai_provider.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "compass/browser/updates/update_prefs.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/components/compass_reports/analytics.h"
@@ -121,7 +130,107 @@ reports::FeatureStates ReportsService::CurrentStates() {
   states.adblock_enabled =
       g_browser_process->local_state()->GetBoolean(adblock::prefs::kEnabled);
   states.default_browser = default_browser_;
+  AddMoreStates(states);
   return states;
+}
+
+// ping.states: the front window's profile for AI and look, its space for
+// theme and auto-archive; counts over every loaded profile.
+void ReportsService::AddMoreStates(reports::FeatureStates& states) {
+  ProfileManager* manager = g_browser_process->profile_manager();
+  if (!manager) {
+    return;
+  }
+  int rules = 0;
+  int live = 0;
+  bool translucent = false;
+  bool mcp = false;
+  for (Profile* profile : manager->GetLoadedProfiles()) {
+    if (profile->IsOffTheRecord()) {
+      continue;
+    }
+    mcp |= profile->GetPrefs()->GetBoolean(claude::prefs::kMcpEnabled);
+    SpaceService* service = SpaceService::GetIfExists(profile);
+    if (!service) {
+      continue;
+    }
+    rules += static_cast<int>(service->space_list().link_rules().size());
+    for (const auto& space : service->space_list().spaces()) {
+      translucent |= space->translucency() > 0;
+      auto walk = [&live](auto& self, const SidebarNode& node) -> void {
+        if (node.is_live_folder()) {
+          ++live;
+        }
+        for (const auto& child : node.children()) {
+          self(self, *child);
+        }
+      };
+      walk(walk, *space->pinned_root());
+      walk(walk, *space->today_root());
+    }
+  }
+  states.link_routing_rules = rules;
+  states.live_folders = live;
+  states.translucent = translucent;
+  states.mcp_enabled = mcp;
+
+  BrowserWindowInterface* front = nullptr;
+  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
+      [&front](BrowserWindowInterface* browser) {
+        WindowFeatures* features = WindowFeatures::From(browser);
+        if (browser->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
+            !browser->GetProfile()->IsOffTheRecord() && features &&
+            !features->is_parking_window()) {
+          front = browser;
+          return false;
+        }
+        return true;
+      });
+  if (!front) {
+    return;
+  }
+  const PrefService& profile_prefs = *front->GetProfile()->GetPrefs();
+  if (profile_prefs.GetInteger(claude::prefs::kBackend) == 1) {
+    states.ai_provider = "claude_code";
+  } else if (!claude::ClaudeCredentials::IsSetUp(profile_prefs)) {
+    states.ai_provider = "none";
+  } else {
+    switch (claude::prefs::CurrentProvider(profile_prefs)) {
+      case claude::AIProvider::kAnthropic:
+        states.ai_provider = "anthropic";
+        break;
+      case claude::AIProvider::kOpenAI:
+        states.ai_provider = "openai";
+        break;
+      case claude::AIProvider::kGemini:
+        states.ai_provider = "gemini";
+        break;
+      case claude::AIProvider::kCompatible:
+        states.ai_provider = "compatible";
+        break;
+    }
+  }
+  states.ai_memory = profile_prefs.GetBoolean(claude::prefs::kMemoryEnabled);
+  states.god_mode = profile_prefs.GetBoolean(claude::prefs::kGodMode);
+  states.toolbar_shown = profile_prefs.GetBoolean(prefs::kShowToolbar);
+  states.sidebar_side =
+      profile_prefs.GetBoolean(prefs::kSidebarOnRight) ? "right" : "left";
+  if (WindowFeatures* features = WindowFeatures::From(front)) {
+    const SpaceModel& space = features->space_model();
+    switch (space.appearance()) {
+      case SpaceAppearance::kAuto:
+        states.theme = "system";
+        break;
+      case SpaceAppearance::kLight:
+        states.theme = "light";
+        break;
+      case SpaceAppearance::kDark:
+        states.theme = "dark";
+        break;
+    }
+    states.auto_archive_hours =
+        static_cast<int>(space.archive_after().InHours());
+  }
 }
 
 void CountFeatureUse(std::string_view feature) {

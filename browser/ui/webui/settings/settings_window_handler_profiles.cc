@@ -187,6 +187,7 @@ void SettingsWindowHandler::GetProfiles(GetProfilesCallback callback) {
 
 void SettingsWindowHandler::SetProfileName(const std::string& profile_id,
                                            const std::string& name) {
+  CountChange();
   std::u16string trimmed;
   base::TrimWhitespace(base::UTF8ToUTF16(name), base::TRIM_ALL, &trimmed);
   ProfileAttributesEntry* entry = FindListedProfile(profile_id);
@@ -291,6 +292,7 @@ void SettingsWindowHandler::RenameSpace(const std::string& id,
 
 void SettingsWindowHandler::SetSpaceColor(const std::string& id,
                                           sidebar::mojom::SpaceColorPtr color) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceColor(*space, color);
   }
@@ -299,6 +301,7 @@ void SettingsWindowHandler::SetSpaceColor(const std::string& id,
 void SettingsWindowHandler::SetSpaceGradient(
     const std::string& id,
     std::vector<sidebar::mojom::SpaceColorPtr> gradient) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceGradient(*space, gradient);
   }
@@ -306,12 +309,14 @@ void SettingsWindowHandler::SetSpaceGradient(
 
 void SettingsWindowHandler::SetSpaceIntensity(const std::string& id,
                                               double intensity) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceIntensity(*space, intensity);
   }
 }
 
 void SettingsWindowHandler::SetSpaceGrain(const std::string& id, double grain) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceGrain(*space, grain);
   }
@@ -319,6 +324,7 @@ void SettingsWindowHandler::SetSpaceGrain(const std::string& id, double grain) {
 
 void SettingsWindowHandler::SetSpaceTranslucency(const std::string& id,
                                                  double translucency) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceTranslucency(*space, translucency);
   }
@@ -327,6 +333,7 @@ void SettingsWindowHandler::SetSpaceTranslucency(const std::string& id,
 void SettingsWindowHandler::SetSpaceAppearance(
     const std::string& id,
     sidebar::mojom::SpaceAppearance appearance) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceAppearance(*space, appearance);
   }
@@ -334,6 +341,7 @@ void SettingsWindowHandler::SetSpaceAppearance(
 
 void SettingsWindowHandler::SetSpaceIcon(const std::string& id,
                                          sidebar::mojom::SpaceIconPtr icon) {
+  CountChange();
   if (SpaceModel* space = FindEditableSpace(id)) {
     compass::SetSpaceIcon(*space, icon);
   }
@@ -342,6 +350,7 @@ void SettingsWindowHandler::SetSpaceIcon(const std::string& id,
 void SettingsWindowHandler::SetSpaceProfile(
     const std::string& id,
     const std::optional<std::string>& profile_id) {
+  CountChange();
   SpaceDirectory::Entry entry = FindAnySpace(id);
   if (!entry.space || !directory()) {
     return;
@@ -358,6 +367,7 @@ void SettingsWindowHandler::SetSpaceProfile(
 
 void SettingsWindowHandler::SetArchiveAfter(const std::string& space_id,
                                             uint32_t hours) {
+  CountChange();
   if (SpaceModel* space = FindAnySpace(space_id).space) {
     SetSpaceArchiveAfter(*space, hours);
   }
@@ -365,6 +375,7 @@ void SettingsWindowHandler::SetArchiveAfter(const std::string& space_id,
 
 void SettingsWindowHandler::SetSpaceSynced(const std::string& space_id,
                                            bool synced) {
+  CountChange();
   if (SpaceModel* space = FindAnySpace(space_id).space) {
     space->SetSynced(synced);
   }

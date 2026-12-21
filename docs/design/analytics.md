@@ -25,9 +25,35 @@ anyone. Decisions:
 
 | Report | When | What |
 |---|---|---|
-| Ping | Once a UTC day at most, 2 to 10 minutes after launch then checked hourly, while analytics is on | Platform, OS major version, Compass version and channel, UI language; spaces, profiles and boosts on now; how many times Peek, the command bar, the AI sidebar, a split view and Little Window were opened and pages translated; sync, ad blocker and default browser on or off; how many crashes |
-| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; a picture of the active tab and system info (architecture, memory, GPU name, display and extension counts) only if ticked |
+| Ping | Once a UTC day at most, 2 to 10 minutes after launch then checked hourly, while analytics is on | Platform, OS major version, Compass version and channel, UI language; spaces, profiles and boosts on now; how many times Peek, the command bar, the AI sidebar, a split view and Little Window were opened and pages translated; sync, ad blocker and default browser on or off; how many crashes. Then three groups, each only when it has something: **uses** (day counts of Reader, find in page, the Ctrl+Tab switcher, picture in picture, screenshots, text from an image, protected (DRM) media, AI chat messages, command bar answers, Tidy Today runs, AI names and shorter titles, MCP tool calls), **states** (the AI provider's kind, AI memory, MCP clients, god mode, toolbar, translucency, theme, sidebar side, auto-archive hours, link routing rules, live folders), **settings** (the settings opened, each pane shown, and the changes made in each pane; never which setting) |
+| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; system info (architecture, memory, GPU name, display and extension counts) unless unticked; a picture of the window (desktop) or page (phones) only if ticked |
 | Crash | The user ticks a crash in the prompt and presses Send | The minidump, the crashed process's type, an optional note, the client fields |
+
+**Where they're counted (desktop).** Uses: `ReaderMode::Toggle()` on
+entering, `FindBar::Show()` when it wasn't showing, `TabSwitcher::Commit()`,
+`PipWindows::AddWindow()` (every picture-in-picture window), the easel
+capture's save and copy, text from an image once it's copied,
+`WebKitCdmFactory::Create()` in the renderer for any key system but Clear
+Key (through `ProtectedVideoHost.OnProtectedMediaStarted()`), the chat's
+`StartTask()` (once per message the user sends), a command bar answer,
+`TodayTidier::Tidy()`, a folder named and each title shortened by AI, and
+MCP `tools/call` from a client (not a chat's own Claude Code). States, as
+the ping is made (`ReportsService::AddMoreStates()`): the front normal
+window's profile for the AI and look prefs and its space for theme and
+auto-archive (appearance and archive period are per space); MCP, any
+space translucent, rules and live folders over every loaded profile.
+Settings: `SettingsWindowHandler`'s constructor (opens),
+`PaneShown()` from the page's `showPath_()` (a pane, once per switch), and
+its setters, which count a change in the pane shown; the AI pane's own
+handler (`ClaudeSettingsHandler`) counts each of its setters as an AI
+change. Changes made in other handlers of older sections (Boosts, links)
+aren't counted.
+
+**The server** stores each group as data points of their own (`index1`
+`uses`, `states`, `settings`, `settings.2`: at most 20 doubles a point;
+enums as blobs after the 5 client blobs; `ping.ts` `dataPoints()`), so a
+ping is one to five of the free plan's 100,000 data points a day, which
+the dashboard's warning counts.
 
 A ping that fails is that day's: it isn't retried, and the counts start
 over. Turning analytics off clears what was counted and the last ping kept
@@ -76,13 +102,24 @@ that proves.
 - **Settings:** Privacy › Help improve Compass: the switch (the settings
   catalog's `compass.analytics.enabled`), "See what's sent" (the next and
   last pings, `GetAnalyticsPreview()`), and Send feedback….
-- **Feedback:** compass://compass-feedback in a dialog over the newest normal
-  window (`ShowFeedbackDialog()`), which captures its active tab first
-  (JPEG, at most 1600 px). Bug or idea, text, optional email, then the
-  picture and system info, both unticked; "See what's sent" follows the
-  form. Opened from Settings for now: upstream's Help menu item and the
-  app menu's are compiled out without Chrome branding, and adding Compass's
-  means patching them.
+- **Feedback:** compass://compass-feedback in a window of its own, not
+  modal (`ShowFeedbackDialog()`, `FeedbackWindow`, with the newest normal
+  window's profile; asked again, the open one comes to the front; the
+  crash prompt too), built as the settings window: on macOS no title bar
+  of its own, the traffic lights on the page's top row
+  (`feedback_window_mac.mm`), and the page's margins (app-region: drag)
+  move the window; Windows and Linux keep the frame. It first pictures the whole window
+  the form came from (the browser window, or the settings window from
+  Settings; the key window from the Help menu), sidebar and frame
+  included: a copy of the widget's layer from its own compositor, so no
+  screen recording permission (JPEG, at most 1600 px). Bug or idea, text,
+  optional email, then "Add a picture of this window" (unticked) and
+  system info (ticked); "See what's sent" follows the form. Opened from
+  Settings › Privacy, Help › Send Feedback… (macOS: first in the menu,
+  `help_menu_mac.mm`, its own target) and the app menu's Send feedback…
+  after About (`kSendFeedbackCommand`, `app_menu_feedback.h`): upstream's
+  items are compiled out without Chrome branding, so the patches add
+  Compass's.
 - **Crashes:** Crashpad writes a minidump for every crash and, without an
   upload URL, never sends it. At the first window, crashes since
   `compass.crash_reports.checked_time` (the first look only records the
@@ -101,6 +138,35 @@ MetricKit's `MXCrashDiagnostic`, asked about at the next launch. Skip
 Setup shows the analytics step first, as on the desktop. The version is
 the build number (`compass ios archive`'s date and time, like the other
 platforms' versions), or the marketing version in a development build.
+
+The ping's groups (`Analytics.Use`, `Ping.States`, `SettingsPane`), each
+only when it has something, as the desktop's `BuildPing()`:
+
+- **Uses:** Reader entered (`toggleReader()`), find in page opened
+  (`findOnPage()`, when the find bar wasn't up), any video entering picture
+  in picture (the AutoPiP script's `webkitpresentationmodechanged`,
+  `pip`), an easel capture saved, text from an image copied, each message
+  the user sends in the AI chat (`ClaudeChat.send`, not tool rounds), a
+  command bar answer (`CommandBarAsker` answered), Tidy Today run, and each
+  folder named (`LinkFolderNamer.onNamed`) or title shortened
+  (`TabTitleShortener.onShortened`) by AI. No Ctrl+Tab switcher, MCP or
+  protected media count: iOS has no switcher or MCP, and WebKit plays
+  FairPlay without the app seeing it.
+- **States** (`AppServices.analyticsStates()`): `ai_provider` (the
+  provider's kind once it's set up, else "none"), `ai_memory`, the front
+  window's space's appearance (`theme`) and archive period in hours
+  (`auto_archive_hours`, 0 never), and how many link rules and live
+  folders. No MCP, god mode, toolbar, translucency or sidebar side.
+- **Settings:** the Settings sheet opening; a pane for each page pushed
+  (Global Site Settings, Clear Browsing Data: privacy; Search Engine:
+  tabs; Passwords; Translation, Development Mode, Licenses: system; AI;
+  Boosts, Extensions: extensions; Archive Inactive Tabs: profiles), and
+  for the main list's sections once an open as they show (general, picture
+  in picture, links: tabs; Spotlight, about: system; sync: you; privacy).
+  Changes: the main list's switches and pickers (`onChange`), AI's
+  switches and pickers (not typed fields), Global Site Settings' switches,
+  Translation's, the archive period and a link rule saved, each in its
+  pane. Never which setting.
 
 ## Android
 
@@ -123,6 +189,13 @@ shell's own UI.
 - **States:** spaces (`SpacesAndroid`), profiles, Boosts on, sync on
   (`CompassSyncServiceFactory`), the ad blocker's pref, and whether Compass
   holds the browser role (`DefaultBrowser.isDefault()`, passed at start).
+  Then, as the desktop's `AddMoreStates()`: the AI provider's kind (no
+  Claude Code on Android) and AI memory from the front window's profile,
+  theme and auto-archive hours from the space it shows
+  (`ReportsBridge.windowShown()`, from `CompassBar` as a window resumes or
+  switches space; else the first loaded profile and its active space), link
+  routing rules and live folders over every loaded profile. MCP, god mode,
+  toolbar, translucency and sidebar side don't exist there: unset.
 - **Start:** the process's first window (`OnboardingScreen.maybeShow()`,
   from `CompassBar`) starts the schedule (`ReportsBridge.start()`).
 - **Counting:** `ReportsBridge.countFeature()` in `Peek.show()` (Peek, and
@@ -132,6 +205,29 @@ shell's own UI.
   message UI, not the desktop's pill (`TranslationTabState`), so the bridge
   follows each shown tab's translate driver (`TranslationCounter`,
   `ReportsBridge.watchTranslations()` from `CompassBar`'s tab observer).
+  Uses: `Reader.show()` (the article shown), `FindBar.show()` when it wasn't
+  open, picture in picture as each window opens (`PictureInPictureActivity`
+  or `DocumentPictureInPictureActivity` created, `ReportsBridge.start()`'s
+  listener; a fullscreen video's turns the window, `CompassBar`'s PiP mode
+  listener), `ClaudeChat.send()` (each message the user sends, queued ones
+  too), `CommandBar.onAnswerDone()` with an answer, and, from the shared
+  C++, Tidy Today, AI folder names and shorter titles. Not on Android: the
+  Ctrl+Tab switcher, screenshots (Capture to Easel adds to a board; there's
+  no screenshot tool), text from an image, MCP calls, and protected media
+  (the CDM hook, `WebKitCdmFactory` and `ProtectedVideoHost`, is bound on
+  macOS and Windows only).
+- **Settings usage:** `CompassSettings.show()` (opens); each row that opens a
+  page, screen or Chrome's settings counts its closest desktop pane
+  (`CompassSettings.paneOf()`: Sync and Default browser *you*, Search
+  engine and Sites in Spaces *tabs*, Passwords and Autofill *passwords*, AI
+  *ai*, Extensions *extensions*, Clear data, site settings, Privacy and the
+  ad blocker *privacy*, Downloads, Accessibility, Languages, More, What's
+  New and Licenses *system*); its setters count a change in theirs (Little
+  Window, On launch, search engine and link rules *tabs*, the sidebar
+  button *design*, removing a profile *profiles*, the privacy, site and ad
+  blocker pages *privacy*), and the AI sheet's settings setters
+  (`ClaudeChat`) *ai* changes, but not the model, which the chat's model
+  menu sets too.
 - **Asking:** the onboarding's "Help improve Compass" step after Ad blocking
   (`Onboarding.Step.ANALYTICS`), its switch off; "See what's sent" unfolds
   the next ping. Skip setup before that step shows it first, with Done
@@ -150,8 +246,8 @@ shell's own UI.
   or idea, text (≤ 5000), optional email, then "Add a picture of this page"
   (the tab's surface as JPEG, at most 1600 px, taken as the sheet opens;
   offered only for an http(s) page, never in Incognito, and previewed when
-  ticked) and "Add system info" (architecture, memory, device model, GPU,
-  displays, extensions), both unticked; "See what's sent" follows the form.
+  ticked; unticked to start) and "Add system info" (architecture, memory, device model, GPU,
+  displays, extensions), ticked; "See what's sent" follows the form.
   Send shows progress, then thanks or the failure.
 - **Crashes:** at the process's first window (not with the onboarding or the
   question, as on the desktop), `ReportsBridge.checkCrashes()` reads

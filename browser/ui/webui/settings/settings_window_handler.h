@@ -88,6 +88,7 @@ class SettingsWindowHandler
 
   // sidebar::mojom::SettingsWindowHandler:
   void GetAppIcons(GetAppIconsCallback callback) override;
+  void PaneShown(const std::string& pane) override;
   void SetAppIcon(const std::string& id, SetAppIconCallback callback) override;
   void GetAccent(GetAccentCallback callback) override;
   void SetContentHeight(int32_t height) override;
@@ -251,6 +252,9 @@ class SettingsWindowHandler
   void OnFilterListsChanged() override;
 
  private:
+  // Settings usage (docs/design/analytics.md): a change in the shown pane.
+  void CountChange();
+
   SpaceList* GetSpaceList();
   sidebar::mojom::SpaceColorPtr GetAccentColor();
   // The active space's translucency, where the window can show it (macOS,
@@ -301,6 +305,8 @@ class SettingsWindowHandler
       shell_integration::DefaultWebClientState state);
 
   const raw_ptr<Profile> profile_;
+  // The pane the page last said it shows (PaneShown()).
+  std::string shown_pane_;
   const raw_ptr<content::WebContents> web_contents_;
   mojo::Remote<sidebar::mojom::SettingsWindowPage> page_;
   mojo::Receiver<sidebar::mojom::SettingsWindowHandler> receiver_;

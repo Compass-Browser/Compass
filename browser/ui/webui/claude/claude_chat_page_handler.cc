@@ -55,6 +55,8 @@
 
 #if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 #include "compass/browser/ui/claude/mcp_bridge.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #endif
 
 namespace compass::claude {
@@ -586,6 +588,8 @@ void ClaudeChatPageHandler::GetContext(GetContextCallback callback) {
 }
 
 void ClaudeChatPageHandler::StartTask() {
+  // The page starts a task with each message the user sends.
+  CountFeatureUse(reports::kUseAiMessages);
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
   tools_.SetTarget(tab ? tab->GetContents() : nullptr);
 }

@@ -73,6 +73,8 @@
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -497,6 +499,7 @@ void CommandBarPageHandler::OnAnswerDone(
   if (const std::string* text = result->FindString("text")) {
     answer_ = std::string(base::TrimWhitespaceASCII(*text, base::TRIM_ALL));
     page_->OnAnswer(answer_);
+    CountFeatureUse(reports::kUseCommandBarAnswers);
   }
   page_->OnAnswerDone(answer_.empty() ? l10n_util::GetStringUTF8(
                                             IDS_COMPASS_COMMAND_BAR_NO_ANSWER)

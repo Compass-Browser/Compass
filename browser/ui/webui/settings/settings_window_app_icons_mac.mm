@@ -128,6 +128,7 @@ void SettingsWindowHandler::GetAppIcons(GetAppIconsCallback callback) {
 
 void SettingsWindowHandler::SetAppIcon(const std::string& id,
                                        SetAppIconCallback callback) {
+  CountChange();
   ApplyChoice(id, false, std::move(callback));
 }
 

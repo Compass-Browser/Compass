@@ -369,6 +369,7 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     window.history.replaceState(
         null, '', '/' + shownPath + (query ? `?${query}` : ''));
     writeLastPage(shownPath);
+    SettingsWindowBrowserProxy.getInstance().handler.paneShown(section.id);
     // A path with a query is for the elements to act on ("?add=",
     // "?view="): they read it as they're made, so they're made again; so
     // are those that a page opens at one of their views.

@@ -7,11 +7,13 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <initializer_list>
 #include <optional>
 #include <string>
 
 #include "base/json/json_writer.h"
 #include "base/rand_util.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/string_view_util.h"
@@ -123,12 +125,88 @@ base::DictValue BuildPing(const ClientInfo& client,
   if (states.default_browser) {
     features.Set(kFeatureDefaultBrowser, *states.default_browser);
   }
-  return base::DictValue()
-      .Set("schema", kSchemaVersion)
-      .Set("type", "ping")
-      .Set("client", client.ToDict())
-      .Set("crashes", Clamp(crashes))
-      .Set("features", std::move(features));
+  base::DictValue ping = base::DictValue()
+                            .Set("schema", kSchemaVersion)
+                            .Set("type", "ping")
+                            .Set("client", client.ToDict())
+                            .Set("crashes", Clamp(crashes))
+                            .Set("features", std::move(features));
+
+  base::DictValue uses;
+  for (std::string_view name : kUseCounts) {
+    std::optional<int> n = counts.FindInt(name);
+    if (n && *n > 0) {
+      uses.Set(name, Clamp(*n));
+    }
+  }
+  if (!uses.empty()) {
+    ping.Set("uses", std::move(uses));
+  }
+
+  base::DictValue more;
+  auto set_enum = [&more](std::string_view key,
+                          const std::optional<std::string>& value,
+                          std::initializer_list<std::string_view> allowed) {
+    if (value && std::ranges::contains(allowed, std::string_view(*value))) {
+      more.Set(key, *value);
+    }
+  };
+  auto set_bool = [&more](std::string_view key, std::optional<bool> value) {
+    if (value) {
+      more.Set(key, *value);
+    }
+  };
+  auto set_count = [&more](std::string_view key, std::optional<int> value) {
+    if (value) {
+      more.Set(key, Clamp(*value));
+    }
+  };
+  set_enum("ai_provider", states.ai_provider,
+           {"none", "anthropic", "openai", "gemini", "compatible",
+            "claude_code"});
+  set_bool("ai_memory", states.ai_memory);
+  set_bool("mcp_enabled", states.mcp_enabled);
+  set_bool("god_mode", states.god_mode);
+  set_bool("toolbar_shown", states.toolbar_shown);
+  set_bool("translucent", states.translucent);
+  set_enum("theme", states.theme, {"system", "light", "dark"});
+  set_enum("sidebar_side", states.sidebar_side, {"left", "right"});
+  set_count("auto_archive_hours", states.auto_archive_hours);
+  set_count("link_routing_rules", states.link_routing_rules);
+  set_count("live_folders", states.live_folders);
+  if (!more.empty()) {
+    ping.Set("states", std::move(more));
+  }
+
+  base::DictValue panes;
+  base::DictValue changes;
+  for (std::string_view pane : kSettingsPanes) {
+    std::optional<int> opened =
+        counts.FindInt(base::StrCat({"settings.panes.", pane}));
+    if (opened && *opened > 0) {
+      panes.Set(pane, Clamp(*opened));
+    }
+    std::optional<int> changed =
+        counts.FindInt(base::StrCat({"settings.changes.", pane}));
+    if (changed && *changed > 0) {
+      changes.Set(pane, Clamp(*changed));
+    }
+  }
+  std::optional<int> opens = counts.FindInt("settings.opens");
+  if ((opens && *opens > 0) || !panes.empty() || !changes.empty()) {
+    base::DictValue settings;
+    if (opens && *opens > 0) {
+      settings.Set("opens", Clamp(*opens));
+    }
+    if (!panes.empty()) {
+      settings.Set("panes", std::move(panes));
+    }
+    if (!changes.empty()) {
+      settings.Set("changes", std::move(changes));
+    }
+    ping.Set("settings", std::move(settings));
+  }
+  return ping;
 }
 
 base::DictValue BuildFeedback(const ClientInfo& client,

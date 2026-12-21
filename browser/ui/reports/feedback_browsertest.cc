@@ -11,12 +11,20 @@
 #include "base/synchronization/lock.h"
 #include "base/test/run_until.h"
 #include "base/threading/thread_restrictions.h"
+#include "build/build_config.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/ui/compass_command_ids.h"
+#include "components/prefs/pref_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "chrome/browser/browser_process.h"
 #include "compass/browser/ui/reports/crash_prompt.h"
+#include "compass/browser/ui/views/settings_window/settings_window.h"
 #include "compass/browser/ui/reports/feedback_dialog.h"
 #include "compass/components/compass_reports/report_uploader.h"
 #include "content/public/browser/web_contents.h"
@@ -26,6 +34,10 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/hit_test.h"
+#include "ui/gfx/codec/jpeg_codec.h"
+#include "ui/views/widget/widget.h"
+#include "ui/views/window/non_client_view.h"
 
 // The feedback form and the crash prompt (docs/design/analytics.md), against
 // a fake reports server.
@@ -128,8 +140,8 @@ class FeedbackBrowserTest : public InProcessBrowserTest {
   std::vector<Sent> sent_;
 };
 
-// Only the text and the client fields by default: the picture and system
-// info are unticked, and "See what's sent" shows the report.
+// By default the text, the client fields and system info, which is ticked;
+// the picture isn't, and "See what's sent" shows the report.
 IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, SendsOnlyWhatsTicked) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("/title1.html")));
@@ -144,13 +156,13 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, SendsOnlyWhatsTicked) {
   if (Eval(contents, "!!deepQuery('#screenshot')") == true) {
     EXPECT_EQ(false, Eval(contents, "deepQuery('#screenshot').checked"));
   }
-  EXPECT_EQ(false, Eval(contents, "deepQuery('#system').checked"));
+  EXPECT_EQ(true, Eval(contents, "deepQuery('#system').checked"));
   ASSERT_TRUE(Run(contents, "deepQuery('.whats-sent').open = true;"));
   ASSERT_TRUE(WaitFor(contents,
                       "deepQuery('#preview').textContent.includes('Peek "
                       "closes')"));
-  EXPECT_EQ(false, Eval(contents, "deepQuery('#preview').textContent"
-                                  ".includes('system')"));
+  EXPECT_EQ(true, Eval(contents, "deepQuery('#preview').textContent"
+                                 ".includes('\"system\"')"));
 
   ASSERT_TRUE(Run(contents, "deepQuery('#send').click();"));
   ASSERT_TRUE(base::test::RunUntil([&] { return sent().size() == 1; }));
@@ -159,17 +171,34 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, SendsOnlyWhatsTicked) {
   EXPECT_TRUE(report.has_nonce);
   EXPECT_NE(report.body.find("Peek closes when I scroll"), std::string::npos);
   EXPECT_EQ(report.body.find("name=\"screenshot\""), std::string::npos);
-  EXPECT_EQ(report.body.find("\"system\""), std::string::npos);
+  EXPECT_NE(report.body.find("\"system\""), std::string::npos);
   EXPECT_EQ(report.body.find("/title1.html"), std::string::npos);
   ASSERT_TRUE(WaitFor(contents, "deepQuery('#close')"));
 }
 
-// Ticked, the picture and system info go too.
-IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureAndSystemWhenTicked) {
+// The picture when ticked: the whole window, not only the page. System
+// info unticked stays out.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureOfTheWindow) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("/title1.html")));
   content::WebContents* contents = OpenDialog(FeedbackDialogMode::kFeedback);
   ASSERT_TRUE(WaitFor(contents, "deepQuery('#screenshot')"));
+  // The window's proportions, not the page's: the sidebar is in it.
+  const std::optional<SkBitmap> picture =
+      gfx::JPEGCodec::Decode(FeedbackScreenshot());
+  ASSERT_TRUE(picture.has_value());
+  const gfx::Size window =
+      BrowserView::GetBrowserViewForBrowser(browser())->GetWidget()
+          ->GetWindowBoundsInScreen().size();
+  const gfx::Size page = browser()
+                             ->tab_strip_model()
+                             ->GetActiveWebContents()
+                             ->GetContainerBounds()
+                             .size();
+  EXPECT_NEAR(static_cast<double>(picture->width()) / picture->height(),
+              static_cast<double>(window.width()) / window.height(), 0.05);
+  EXPECT_GT(static_cast<double>(picture->width()) / picture->height(),
+            static_cast<double>(page.width()) / page.height() + 0.05);
   ASSERT_TRUE(Run(contents, R"(
     const text = deepQuery('#text');
     text.value = 'Colors are off';
@@ -183,7 +212,7 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureAndSystemWhenTicked) {
   EXPECT_NE(sent()[0].body.find("name=\"screenshot\""), std::string::npos);
   EXPECT_NE(sent()[0].body.find("Content-Type: image/jpeg"),
             std::string::npos);
-  EXPECT_NE(sent()[0].body.find("\"system\""), std::string::npos);
+  EXPECT_EQ(sent()[0].body.find("\"system\""), std::string::npos);
 }
 
 // The crash prompt lists the crashes unticked; only the ticked one is sent,
@@ -242,6 +271,49 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, DontSendSendsNothing) {
   SetPromptCrashesForTesting({});
 }
 
+// From the settings window, the picture is the settings window.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureOfTheSettingsWindow) {
+  SettingsWindow::Show(browser()->GetProfile(), "");
+  SettingsWindow* settings;
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    settings = SettingsWindow::FromProfile(browser()->GetProfile());
+    return settings && settings->widget() && settings->widget()->IsVisible();
+  }));
+  views::Widget* widget = settings->widget();
+  ShowFeedbackDialogInNewestWindow(widget->GetNativeWindow());
+  ASSERT_TRUE(base::test::RunUntil(
+      [] { return GetFeedbackDialogContentsForTesting() != nullptr; }));
+  const std::optional<SkBitmap> picture =
+      gfx::JPEGCodec::Decode(FeedbackScreenshot());
+  ASSERT_TRUE(picture.has_value());
+  const gfx::Size window = widget->GetWindowBoundsInScreen().size();
+  EXPECT_NEAR(static_cast<double>(picture->width()) / picture->height(),
+              static_cast<double>(window.width()) / window.height(), 0.05);
+}
+
+// The form is a window of its own, not modal to the browser window, and
+// asking again brings it to the front rather than opening another.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, OwnWindow) {
+  content::WebContents* contents = OpenDialog(FeedbackDialogMode::kFeedback);
+  views::Widget* form =
+      views::Widget::GetTopLevelWidgetForNativeView(contents->GetNativeView());
+  ASSERT_TRUE(form);
+  EXPECT_FALSE(form->parent());
+  EXPECT_EQ(u"Send feedback", form->widget_delegate()->GetWindowTitle());
+#if BUILDFLAG(IS_MAC)
+  // No title bar of its own: the page's margins drag the window, its top
+  // left corner (the traffic lights' row) included.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return form->non_client_view()->NonClientHitTest(gfx::Point(90, 12)) ==
+           HTCAPTION;
+  }));
+  EXPECT_EQ(form->GetWindowBoundsInScreen(),
+            form->GetClientAreaBoundsInScreen());
+#endif
+  ShowFeedbackDialog(browser(), FeedbackDialogMode::kFeedback);
+  EXPECT_EQ(contents, GetFeedbackDialogContentsForTesting());
+}
+
 // The app menu's Send feedback…, after About, opens the form.
 IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, AppMenuSendsFeedback) {
   AppMenuModel model(/*provider=*/nullptr, browser());
@@ -254,4 +326,20 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, AppMenuSendsFeedback) {
 }
 
 }  // namespace
+// The daily ping's more groups: a use counted where it happens, and the
+// setup read as the ping is made.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PingHasUsesAndStates) {
+  g_browser_process->local_state()->SetBoolean(
+      reports::prefs::kAnalyticsEnabled, true);
+  chrome::Find(browser());
+  const base::DictValue ping = ReportsService::Get().NextPing();
+  EXPECT_EQ(ping.FindIntByDottedPath("uses.find_opens"), 1);
+  EXPECT_EQ(*ping.FindStringByDottedPath("states.ai_provider"), "none");
+  EXPECT_EQ(*ping.FindStringByDottedPath("states.theme"), "system");
+  EXPECT_EQ(*ping.FindStringByDottedPath("states.sidebar_side"), "left");
+  EXPECT_EQ(ping.FindIntByDottedPath("states.auto_archive_hours"), 12);
+  EXPECT_EQ(ping.FindBoolByDottedPath("states.god_mode"), false);
+  EXPECT_EQ(ping.FindIntByDottedPath("states.live_folders"), 0);
+}
+
 }  // namespace compass

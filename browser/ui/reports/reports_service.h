@@ -51,6 +51,7 @@ class ReportsService {
   ~ReportsService();
 
   reports::FeatureStates CurrentStates();
+  void AddMoreStates(reports::FeatureStates& states);
   void OnDefaultBrowser(bool is_default);
 
   const reports::ClientInfo client_;

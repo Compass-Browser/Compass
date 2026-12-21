@@ -44,6 +44,8 @@
 
 #if BUILDFLAG(IS_MAC)
 #include "compass/browser/claude/on_device_model.h"
+#include "chrome/browser/browser_process.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #endif
 
 namespace compass::claude {
@@ -160,6 +162,17 @@ ClaudeSettingsHandler::~ClaudeSettingsHandler() {
   }
 }
 
+namespace {
+
+// Settings usage: a change in the AI pane (docs/design/analytics.md).
+void CountAiSettingChange() {
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountSettingsChange(*g_browser_process->local_state(), "ai");
+  }
+}
+
+}  // namespace
+
 void ClaudeSettingsHandler::SetWebContents(content::WebContents* web_contents) {
   web_contents_ = web_contents ? web_contents->GetWeakPtr() : nullptr;
 }
@@ -263,6 +276,7 @@ void ClaudeSettingsHandler::GetState(GetStateCallback callback) {
 }
 
 void ClaudeSettingsHandler::SetProvider(const std::string& provider) {
+  CountAiSettingChange();
   if (const std::optional<AIProvider> parsed = ParseProvider(provider)) {
     profile_->GetPrefs()->SetString(prefs::kProvider,
                                     std::string(ProviderId(*parsed)));
@@ -271,6 +285,7 @@ void ClaudeSettingsHandler::SetProvider(const std::string& provider) {
 
 void ClaudeSettingsHandler::SetApiKey(const std::string& key,
                                       SetApiKeyCallback callback) {
+  CountAiSettingChange();
   ClaudeCredentials::SetApiKey(profile_, key, std::move(callback));
 }
 
@@ -306,6 +321,7 @@ void ClaudeSettingsHandler::SignOutOfChatGPT(
 void ClaudeSettingsHandler::SetEndpoint(const std::string& base_url,
                                         mojom::AuthStyle auth_style,
                                         SetEndpointCallback callback) {
+  CountAiSettingChange();
   PrefService* prefs = profile_->GetPrefs();
   const AIProvider provider = prefs::CurrentProvider(*prefs);
   const std::string pref = prefs::ProviderPref(prefs::kBaseUrl, provider);
@@ -337,10 +353,12 @@ void ClaudeSettingsHandler::SetEndpoint(const std::string& base_url,
 }
 
 void ClaudeSettingsHandler::SetModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kModel, model);
 }
 
 void ClaudeSettingsHandler::SetBackend(mojom::Backend backend) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetInteger(
       prefs::kBackend, static_cast<int>(backend == mojom::Backend::kClaudeCode
                                             ? Backend::kClaudeCode
@@ -348,6 +366,7 @@ void ClaudeSettingsHandler::SetBackend(mojom::Backend backend) {
 }
 
 void ClaudeSettingsHandler::SetClaudeCodePath(const std::string& path) {
+  CountAiSettingChange();
   const std::string_view trimmed =
       base::TrimWhitespaceASCII(path, base::TRIM_ALL);
   if (trimmed.empty()) {
@@ -359,18 +378,22 @@ void ClaudeSettingsHandler::SetClaudeCodePath(const std::string& path) {
 }
 
 void ClaudeSettingsHandler::SetBrowserScope(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kBrowserScope, enabled);
 }
 
 void ClaudeSettingsHandler::SetAcceptTokenRisks(bool accepted) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kAcceptTokenRisks, accepted);
 }
 
 void ClaudeSettingsHandler::SetMcpEnabled(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMcpEnabled, enabled);
 }
 
 void ClaudeSettingsHandler::ForgetMcpClient(const std::string& client) {
+  CountAiSettingChange();
   ScopedListPrefUpdate update(profile_->GetPrefs(), prefs::kMcpAllowedClients);
   update->EraseValue(base::Value(client));
 }
@@ -408,67 +431,83 @@ void ClaudeSettingsHandler::AddMcpApp(mojom::McpApp app,
 }
 
 void ClaudeSettingsHandler::SetMemoryEnabled(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMemoryEnabled, enabled);
 }
 
 void ClaudeSettingsHandler::SetMemorySave(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kMemorySave, enabled);
 }
 
 void ClaudeSettingsHandler::SetDevTools(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kDevTools, enabled);
 }
 
 void ClaudeSettingsHandler::SetBoosts(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kBoosts, enabled);
 }
 
 void ClaudeSettingsHandler::SetPlugins(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kPlugins, enabled);
 }
 
 void ClaudeSettingsHandler::SetGodMode(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kGodMode, enabled);
 }
 
 void ClaudeSettingsHandler::ForgetGodModeAnswers() {
+  CountAiSettingChange();
   profile_->GetPrefs()->ClearPref(prefs::kGodModeAlwaysAllowed);
 }
 
 void ClaudeSettingsHandler::SetNameLinkFolders(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kNameLinkFolders, enabled);
 }
 
 void ClaudeSettingsHandler::SetNameLinkFoldersModel(
     const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kNameLinkFoldersModel, model);
 }
 
 void ClaudeSettingsHandler::SetTidyToday(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kTidyToday, enabled);
 }
 
 void ClaudeSettingsHandler::SetTidyTodayModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kTidyTodayModel, model);
 }
 
 void ClaudeSettingsHandler::SetShortTabTitles(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kShortTabTitles, enabled);
 }
 
 void ClaudeSettingsHandler::SetShortTabTitlesModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kShortTabTitlesModel, model);
 }
 
 void ClaudeSettingsHandler::SetCommandBarAsk(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kCommandBarAsk, enabled);
 }
 
 void ClaudeSettingsHandler::SetCommandBarAskModel(const std::string& model) {
+  CountAiSettingChange();
   SetProviderModel(prefs::kCommandBarAskModel, model);
 }
 
 void ClaudeSettingsHandler::SetSidebarOnDevice(bool on_device) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kSidebarOnDevice, on_device);
 }
 
@@ -501,6 +540,7 @@ void ClaudeSettingsHandler::SetProviderModel(const char* name,
 }
 
 void ClaudeSettingsHandler::SetFilesAccess(mojom::FilesAccess access) {
+  CountAiSettingChange();
   prefs::FilesAccess value = prefs::FilesAccess::kOff;
   if (access == mojom::FilesAccess::kSave) {
     value = prefs::FilesAccess::kSave;
@@ -553,6 +593,7 @@ void ClaudeSettingsHandler::ClearFilesFolder() {
 }
 
 void ClaudeSettingsHandler::SetClaudeCodeOwnTools(bool enabled) {
+  CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kClaudeCodeOwnTools, enabled);
 }
 

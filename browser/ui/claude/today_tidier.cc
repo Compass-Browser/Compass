@@ -21,6 +21,7 @@
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 
 namespace compass {
 
@@ -135,6 +136,11 @@ void TodayTidier::Tidy(SpaceModel& space) {
   if (!CanTidy(space)) {
     return;
   }
+  if (g_browser_process && g_browser_process->local_state()) {
+    reports::CountFeature(*g_browser_process->local_state(),
+                          reports::kUseTidyTodayRuns);
+  }
+
   std::vector<const SidebarNode*> entries = LooseEntries(space);
   if (entries.size() > kMaxEntries) {
     entries.resize(kMaxEntries);
