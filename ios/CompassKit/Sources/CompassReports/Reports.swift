@@ -82,11 +82,20 @@ public struct Ping: Codable, Equatable, Sendable {
   /// count, never what's in them).
   public var crashes: Int?
   public var features: Features
+  /// More day counts; nil (left out) when there's none.
+  public var uses: Uses?
+  /// More states; nil (left out) when none is known.
+  public var states: States?
+  /// Settings usage; nil (left out) when settings weren't opened.
+  public var settings: Settings?
 
-  public init(client: ReportClient, crashes: Int?, features: Features) {
+  public init(client: ReportClient, crashes: Int?, features: Features, uses: Uses? = nil, states: States? = nil, settings: Settings? = nil) {
     self.client = client
     self.crashes = crashes
     self.features = features
+    self.uses = uses
+    self.states = states
+    self.settings = settings
   }
 
   /// Counts since the last ping, and states now. Only what iOS has: no
@@ -119,6 +128,89 @@ public struct Ping: Codable, Equatable, Sendable {
       case defaultBrowser = "default_browser"
     }
   }
+
+  /// The schema's "uses": counts since the last ping, only of what iOS
+  /// has (no Ctrl+Tab switcher, no MCP, no protected media it can see).
+  public struct Uses: Codable, Equatable, Sendable {
+    public var readerOpens: Int?
+    public var findOpens: Int?
+    public var pipOpens: Int?
+    public var screenshots: Int?
+    public var textFromImage: Int?
+    public var aiMessages: Int?
+    public var commandBarAnswers: Int?
+    public var tidyTodayRuns: Int?
+    public var aiTabNames: Int?
+
+    public init() {}
+
+    /// Nothing counted.
+    public var isEmpty: Bool { self == Uses() }
+
+    enum CodingKeys: String, CodingKey {
+      case screenshots
+      case readerOpens = "reader_opens"
+      case findOpens = "find_opens"
+      case pipOpens = "pip_opens"
+      case textFromImage = "text_from_image"
+      case aiMessages = "ai_messages"
+      case commandBarAnswers = "command_bar_answers"
+      case tidyTodayRuns = "tidy_today_runs"
+      case aiTabNames = "ai_tab_names"
+    }
+  }
+
+  /// The schema's "states": read as the ping is made, only what iOS has
+  /// (no MCP, god mode, toolbar, translucency or sidebar side).
+  public struct States: Codable, Equatable, Sendable {
+    /// The schema's values for `aiProvider` (iOS never has claude_code).
+    public static let aiProviders: Set<String> = ["none", "anthropic", "openai", "gemini", "compatible", "claude_code"]
+    /// The schema's values for `theme`.
+    public static let themes: Set<String> = ["system", "light", "dark"]
+
+    public var aiProvider: String?
+    public var aiMemory: Bool?
+    public var theme: String?
+    public var autoArchiveHours: Int?
+    public var linkRoutingRules: Int?
+    public var liveFolders: Int?
+
+    public init() {}
+
+    /// Nothing known.
+    public var isEmpty: Bool { self == States() }
+
+    enum CodingKeys: String, CodingKey {
+      case theme
+      case aiProvider = "ai_provider"
+      case aiMemory = "ai_memory"
+      case autoArchiveHours = "auto_archive_hours"
+      case linkRoutingRules = "link_routing_rules"
+      case liveFolders = "live_folders"
+    }
+  }
+
+  /// The schema's "settings": how often Settings and each pane (the
+  /// closest one to a section of the app's) opened, and how many changes
+  /// each pane saw. Never which setting. Panes are `SettingsPane` raw
+  /// values; panes with nothing aren't there.
+  public struct Settings: Codable, Equatable, Sendable {
+    public var opens: Int?
+    public var panes: [String: Int]?
+    public var changes: [String: Int]?
+
+    public init(opens: Int? = nil, panes: [String: Int]? = nil, changes: [String: Int]? = nil) {
+      self.opens = opens
+      self.panes = panes
+      self.changes = changes
+    }
+  }
+}
+
+/// The desktop settings window's panes, which the schema's settings counts
+/// go by; each section of the app's Settings counts as the closest one.
+public enum SettingsPane: String, CaseIterable, Codable, Sendable {
+  case you, profiles, design, tabs, ai, shortcuts, extensions, privacy, passwords, system
 }
 
 /// A bug report or an idea the user wrote (the schema's "feedback").

@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassModel
+import CompassReports
 import SwiftUI
 
 /// Site Settings for one site (from the page menu), or the defaults for
@@ -81,7 +82,11 @@ struct SiteSettingsView: View {
   private func toggle(_ option: SiteSettings.Option, _ title: LocalizedStringKey, _ symbol: String, _ color: Color) -> some View {
     Toggle(isOn: Binding(
       get: { app.siteSettings.value(option, site: site) },
-      set: { app.siteSettings.set(option, $0, site: site) })
+      set: {
+        app.siteSettings.set(option, $0, site: site)
+        // Global Site Settings is Settings' (analytics); a site's isn't.
+        if site == nil { Analytics.shared.countSettingsChange(.privacy) }
+      })
     ) {
       HStack(spacing: 12) {
         Icon(symbol).menuIcon(color)

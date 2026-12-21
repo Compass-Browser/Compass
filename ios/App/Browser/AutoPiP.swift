@@ -140,6 +140,8 @@ enum AutoPiP {
             const video = event.target;
             const mode = video.webkitPresentationMode;
             if (video === window.__compassAutoPiP) post("log:mode " + mode);
+            // Any video's window, the user's or Compass's (analytics).
+            if (mode === "picture-in-picture") post("pip");
             if (mode === "picture-in-picture" && video === window.__compassAutoPiP) video.__compassInWindow = true;
             // Back inline after being in the window, still playing: the
             // window's "back to the page" (not a start that failed).

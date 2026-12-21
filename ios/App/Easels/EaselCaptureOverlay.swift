@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassEasels
+import CompassReports
 import SwiftUI
 import WebKit
 
@@ -96,6 +97,7 @@ struct EaselCaptureOverlay: View {
     Task {
       switch await EaselCapture.capture(view, rect: rect, to: board) {
       case .success:
+        Analytics.shared.count(.screenshots)
         let title = EaselStore.shared.easel(board)?.title ?? ""
         let name = title.isEmpty ? String(localized: "Untitled", comment: "An Easel (canvas board) with no title.") : title
         app.showMessage(

@@ -27,14 +27,87 @@ struct SchemaTests {
     let analytics = Analytics(defaults: freshDefaults())
     analytics.isEnabled = true
     for counter in Analytics.Counter.allCases { analytics.count(counter) }
+    for use in Analytics.Use.allCases { analytics.count(use) }
+    analytics.countSettingsOpen()
+    for pane in SettingsPane.allCases {
+      analytics.countSettingsPane(pane)
+      analytics.countSettingsChange(pane)
+    }
     let ping = analytics.ping(
       client: client,
-      states: .init(spaces: 3, profiles: 2, boosts: 1, syncEnabled: true, adblockEnabled: true, defaultBrowser: false))
-    // Every feature iOS sends is set, so each is checked.
+      states: .init(
+        spaces: 3, profiles: 2, boosts: 1, syncEnabled: true, adblockEnabled: true, defaultBrowser: false,
+        more: allStates))
+    // Every field iOS sends is set, so each is checked.
     let json = Reports.encode(ping)
     let object = try! JSONSerialization.jsonObject(with: json) as! [String: Any]
     #expect((object["features"] as! [String: Any]).count == 12)
+    #expect((object["uses"] as! [String: Any]).count == Analytics.Use.allCases.count)
+    #expect((object["states"] as! [String: Any]).count == 6)
+    let settings = object["settings"] as! [String: Any]
+    #expect(settings["opens"] as? Int == 1)
+    #expect((settings["panes"] as! [String: Int]).count == 10)
+    #expect((settings["changes"] as! [String: Int]).count == 10)
     #expect(schema.errors(json, as: "ping") == [])
+  }
+
+  private var allStates: Ping.States {
+    var states = Ping.States()
+    states.aiProvider = "openai"
+    states.aiMemory = true
+    states.theme = "dark"
+    states.autoArchiveHours = 12
+    states.linkRoutingRules = 2
+    states.liveFolders = 1
+    return states
+  }
+
+  /// The pane ids are the schema's, both for panes and changes.
+  @Test func settingsPanesAreTheSchemas() {
+    let ping = schema.branch("ping")["properties"] as! [String: Any]
+    let settings = (ping["settings"] as! [String: Any])["properties"] as! [String: Any]
+    for group in ["panes", "changes"] {
+      let panes = (settings[group] as! [String: Any])["properties"] as! [String: Any]
+      #expect(Set(panes.keys) == Set(SettingsPane.allCases.map(\.rawValue)))
+    }
+  }
+
+  /// Nothing counted and no states: no uses, states or settings, not even
+  /// empty ones.
+  @Test func emptyGroupsAreLeftOut() {
+    let analytics = Analytics(defaults: freshDefaults())
+    analytics.isEnabled = true
+    let ping = analytics.ping(client: client, states: .init(spaces: 1))
+    #expect(ping.uses == nil && ping.states == nil && ping.settings == nil)
+    let object = try! JSONSerialization.jsonObject(with: Reports.encode(ping)) as! [String: Any]
+    #expect(object["uses"] == nil && object["states"] == nil && object["settings"] == nil)
+    // One of each: only that one in its group.
+    analytics.count(.findOpens)
+    analytics.countSettingsChange(.ai)
+    var more = Ping.States()
+    more.aiMemory = false
+    let one = analytics.ping(client: client, states: .init(more: more))
+    let json = Reports.encode(one)
+    let oneObject = try! JSONSerialization.jsonObject(with: json) as! [String: Any]
+    #expect(oneObject["uses"] as? [String: Int] == ["find_opens": 1])
+    #expect(oneObject["states"] as? [String: Bool] == ["ai_memory": false])
+    #expect(oneObject["settings"] as? [String: [String: Int]] == ["changes": ["ai": 1]])
+    #expect(schema.errors(json, as: "ping") == [])
+  }
+
+  /// Values the schema doesn't list are left out; counts stay in range.
+  @Test func statesOutsideTheSchemaAreLeftOut() {
+    var more = Ping.States()
+    more.aiProvider = "mistral"
+    more.theme = "sepia"
+    more.autoArchiveHours = -3
+    more.liveFolders = 1_000_000
+    let ping = Analytics(defaults: freshDefaults()).ping(client: client, states: .init(more: more))
+    #expect(ping.states?.aiProvider == nil)
+    #expect(ping.states?.theme == nil)
+    #expect(ping.states?.autoArchiveHours == 0)
+    #expect(ping.states?.liveFolders == Analytics.maxCount)
+    #expect(schema.errors(Reports.encode(ping), as: "ping") == [])
   }
 
   @Test func aPingWithoutStatesIsAllowed() {
@@ -169,10 +242,50 @@ struct AnalyticsTests {
     analytics.count(.translations)
     analytics.count(.commandBarOpens)
     #expect(analytics.value(.translations) == 1)
+    analytics.count(.aiMessages)
+    analytics.countSettingsOpen()
+    analytics.countSettingsPane(.privacy)
+    analytics.countSettingsChange(.privacy)
+    #expect(analytics.value(.aiMessages) == 1)
+    #expect(analytics.settingsChangeValue(.privacy) == 1)
     analytics.isEnabled = false
     #expect(Analytics.Counter.allCases.allSatisfy { analytics.value($0) == 0 })
+    #expect(Analytics.Use.allCases.allSatisfy { analytics.value($0) == 0 })
+    #expect(analytics.settingsOpens == 0)
+    #expect(SettingsPane.allCases.allSatisfy { analytics.settingsPaneValue($0) == 0 && analytics.settingsChangeValue($0) == 0 })
     analytics.isEnabled = true
     #expect(analytics.value(.translations) == 0)
+  }
+
+  @Test func offCountsNoUsesOrSettings() {
+    let analytics = Analytics(defaults: freshDefaults())
+    analytics.count(.readerOpens)
+    analytics.countSettingsOpen()
+    analytics.countSettingsPane(.ai)
+    analytics.countSettingsChange(.ai)
+    #expect(analytics.value(.readerOpens) == 0)
+    #expect(analytics.settingsOpens == 0)
+    #expect(analytics.settingsPaneValue(.ai) == 0)
+    #expect(analytics.settingsChangeValue(.ai) == 0)
+  }
+
+  @Test func usesAndSettingsStartOverAfterEachAttempt() async {
+    let analytics = Analytics(defaults: freshDefaults())
+    analytics.isEnabled = true
+    analytics.count(.tidyTodayRuns)
+    analytics.count(.tidyTodayRuns)
+    analytics.countSettingsOpen()
+    analytics.countSettingsPane(.passwords)
+    var sent: Ping?
+    await analytics.sendIfDue(now: day("2026-12-20T10:00:00Z"), client: client, states: .init()) { body in
+      sent = try? JSONDecoder().decode(Ping.self, from: body)
+      return true
+    }
+    #expect(sent?.uses?.tidyTodayRuns == 2)
+    #expect(sent?.settings == Ping.Settings(opens: 1, panes: ["passwords": 1]))
+    #expect(analytics.value(.tidyTodayRuns) == 0)
+    #expect(analytics.settingsOpens == 0)
+    #expect(analytics.settingsPaneValue(.passwords) == 0)
   }
 
   @Test func utcDays() {

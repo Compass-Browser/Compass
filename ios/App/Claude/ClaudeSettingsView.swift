@@ -4,6 +4,7 @@
 
 import CompassBoosts
 import CompassClaude
+import CompassReports
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -22,6 +23,18 @@ struct ClaudeSettingsView: View {
   @State private var folderError: String?
 
   private var settings: ClaudeSettings { .shared }
+
+  /// The switches and pickers whose changes analytics counts, as one value:
+  /// a provider switch reloading the rest is one change.
+  private var countedChoices: [String] {
+    [
+      settings.provider.rawValue, "\(settings.acceptTokenRisks)", "\(settings.browserScope)", "\(settings.devtools)",
+      "\(settings.boosts)", "\(settings.sidebarOnDevice)", "\(settings.nameLinkFolders)", settings.nameLinkFoldersModel,
+      "\(settings.tidyToday)", settings.tidyTodayModel, "\(settings.shortTabTitles)", settings.shortTabTitlesModel,
+      "\(settings.commandBarAsk)", settings.commandBarAskModel, "\(settings.memoryEnabled)", "\(settings.memorySave)",
+      "\(settings.fileAccess)", "\(settings.authStyle)",
+    ]
+  }
 
   var body: some View {
     @Bindable var settings = settings
@@ -272,6 +285,10 @@ struct ClaudeSettingsView: View {
       }
     }
     .navigationTitle("AI")
+    // Analytics: a change in the AI pane, wherever this page shows (as the
+    // desktop's ClaudeSettingsHandler); never which one. Typed fields
+    // (key, URL, model ID) aren't counted per keystroke.
+    .onChange(of: countedChoices) { Analytics.shared.countSettingsChange(.ai) }
     .fileImporter(isPresented: $pickingFolder, allowedContentTypes: [.folder]) { result in
       switch result {
       case .success(let url):

@@ -321,8 +321,11 @@ final class AppServices {
         boosts: BoostStore.shared.boosts.filter(\.enabled).count,
         syncEnabled: self.sync.isOn,
         adblockEnabled: self.siteSettings.value(.blockAds),
-        defaultBrowser: defaultBrowser)
+        defaultBrowser: defaultBrowser, more: self.analyticsStates())
     }
+    // AI names and shorter titles, for the ping's uses.
+    namer.onNamed = { Analytics.shared.count(.aiTabNames) }
+    shortener.onShortened = { n in for _ in 0..<n { Analytics.shared.count(.aiTabNames) } }
     // Save after every change, local or synced (observation of the store).
     observeForSaving()
     observeSessions()
@@ -337,6 +340,30 @@ final class AppServices {
         try? await Task.sleep(for: .seconds(60))
       }
     }
+  }
+
+  /// The ping's "states" (docs/design/analytics.md, "iOS"): the AI's
+  /// provider kind ("none" until it's set up) and memory; the front
+  /// window's space's appearance and archive period; how many link rules
+  /// and live folders. Never the key, the endpoint or the rules' sites.
+  private func analyticsStates() -> Ping.States {
+    var states = Ping.States()
+    let ai = ClaudeSettings.shared
+    states.aiProvider = ai.isSetUp ? ai.provider.rawValue : "none"
+    states.aiMemory = ai.memoryEnabled
+    let front = (active ?? windows.last)?.selectedSpace.flatMap { $0.isIncognito ? nil : $0 }
+    if let space = front ?? store.spaces.first(where: { !$0.isIncognito }) {
+      states.theme =
+        switch space.theme.appearance {
+        case .auto: "system"
+        case .light: "light"
+        case .dark: "dark"
+        }
+      states.autoArchiveHours = space.archiveAfter.map { Int(($0 / 3600).rounded()) } ?? 0
+    }
+    states.linkRoutingRules = store.linkRules.count
+    states.liveFolders = liveFolders.liveFolders.count
+    return states
   }
 
   /// True once, for the first window of a launch that shows the onboarding.

@@ -666,6 +666,7 @@ final class AppModel {
     guard let tab = shownTab, let view = shownReader?.webView ?? tabs.live[tab.id] else { return }
     Task {
       try? await Task.sleep(for: .milliseconds(450))
+      if view.findInteraction?.isFindNavigatorVisible == false { Analytics.shared.count(.findOpens) }
       view.findInteraction?.presentFindNavigator(showingReplace: false)
       if let text { view.findInteraction?.searchText = text }
     }
@@ -1112,6 +1113,7 @@ final class AppModel {
   /// folders; the toast says how many, with Undo, or why not.
   func tidyToday(_ space: Space) {
     guard tidier.canTidy(space) else { return }
+    Analytics.shared.count(.tidyTodayRuns)
     Task { [weak self] in
       guard let outcome = await self?.tidier.tidy(space), let self else { return }
       switch outcome {

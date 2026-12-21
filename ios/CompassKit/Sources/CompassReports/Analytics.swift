@@ -39,6 +39,34 @@ public final class Analytics: @unchecked Sendable {
     case crashes
   }
 
+  /// The ping's "uses": more day counts, only of what iOS has.
+  public enum Use: String, CaseIterable, Sendable {
+    case readerOpens = "reader_opens"
+    case findOpens = "find_opens"
+    case pipOpens = "pip_opens"
+    /// Easel captures (the desktop counts its easel capture's too).
+    case screenshots
+    case textFromImage = "text_from_image"
+    /// Messages the user sent in the AI chat (not tool rounds).
+    case aiMessages = "ai_messages"
+    case commandBarAnswers = "command_bar_answers"
+    case tidyTodayRuns = "tidy_today_runs"
+    /// Folders named and tab titles shortened by AI.
+    case aiTabNames = "ai_tab_names"
+  }
+
+  /// UserDefaults keys after `counterPrefix`, as the desktop's prefs:
+  /// "settings.opens", "settings.panes.ai", "settings.changes.ai".
+  static let settingsOpensKey = "settings.opens"
+  static func settingsKey(pane: SettingsPane) -> String { "settings.panes." + pane.rawValue }
+  static func settingsKey(change pane: SettingsPane) -> String { "settings.changes." + pane.rawValue }
+
+  /// Every counted key after `counterPrefix`.
+  static var allCounterKeys: [String] {
+    Counter.allCases.map(\.rawValue) + Use.allCases.map(\.rawValue) + [settingsOpensKey]
+      + SettingsPane.allCases.flatMap { [settingsKey(pane: $0), settingsKey(change: $0)] }
+  }
+
   /// The app's.
   public static let shared = Analytics(defaults: .standard)
 
@@ -65,20 +93,44 @@ public final class Analytics: @unchecked Sendable {
   public func markAsked() { defaults.set(true, forKey: Self.askedKey) }
 
   /// One more use of a feature; nothing while analytics is off.
-  public func count(_ counter: Counter) {
+  public func count(_ counter: Counter) { increment(counter.rawValue) }
+
+  /// One more of a "uses" count; nothing while analytics is off.
+  public func count(_ use: Use) { increment(use.rawValue) }
+
+  /// Settings opened.
+  public func countSettingsOpen() { increment(Self.settingsOpensKey) }
+
+  /// A pane (the closest to the section shown) opened in Settings.
+  public func countSettingsPane(_ pane: SettingsPane) { increment(Self.settingsKey(pane: pane)) }
+
+  /// A setting in `pane` changed (never which one).
+  public func countSettingsChange(_ pane: SettingsPane) { increment(Self.settingsKey(change: pane)) }
+
+  private func increment(_ name: String) {
     lock.withLock {
       guard defaults.bool(forKey: Self.enabledKey) else { return }
-      let key = Self.counterPrefix + counter.rawValue
+      let key = Self.counterPrefix + name
       defaults.set(min(defaults.integer(forKey: key) + 1, Self.maxCount), forKey: key)
     }
   }
 
-  public func value(_ counter: Counter) -> Int {
-    defaults.integer(forKey: Self.counterPrefix + counter.rawValue)
+  public func value(_ counter: Counter) -> Int { value(counter.rawValue) }
+
+  public func value(_ use: Use) -> Int { value(use.rawValue) }
+
+  public var settingsOpens: Int { value(Self.settingsOpensKey) }
+
+  public func settingsPaneValue(_ pane: SettingsPane) -> Int { value(Self.settingsKey(pane: pane)) }
+
+  public func settingsChangeValue(_ pane: SettingsPane) -> Int { value(Self.settingsKey(change: pane)) }
+
+  private func value(_ name: String) -> Int {
+    defaults.integer(forKey: Self.counterPrefix + name)
   }
 
   private func clearCounters() {
-    for counter in Counter.allCases { defaults.removeObject(forKey: Self.counterPrefix + counter.rawValue) }
+    for key in Self.allCounterKeys { defaults.removeObject(forKey: Self.counterPrefix + key) }
   }
 
   // MARK: The daily ping
@@ -105,10 +157,13 @@ public final class Analytics: @unchecked Sendable {
     public var syncEnabled: Bool?
     public var adblockEnabled: Bool?
     public var defaultBrowser: Bool?
+    /// The ping's "states" (nil: unknown, left out); enums outside the
+    /// schema's values are left out too.
+    public var more: Ping.States
 
     public init(
       spaces: Int? = nil, profiles: Int? = nil, boosts: Int? = nil, syncEnabled: Bool? = nil,
-      adblockEnabled: Bool? = nil, defaultBrowser: Bool? = nil
+      adblockEnabled: Bool? = nil, defaultBrowser: Bool? = nil, more: Ping.States = .init()
     ) {
       self.spaces = spaces
       self.profiles = profiles
@@ -116,6 +171,7 @@ public final class Analytics: @unchecked Sendable {
       self.syncEnabled = syncEnabled
       self.adblockEnabled = adblockEnabled
       self.defaultBrowser = defaultBrowser
+      self.more = more
     }
   }
 
@@ -135,7 +191,42 @@ public final class Analytics: @unchecked Sendable {
     features.syncEnabled = states.syncEnabled
     features.adblockEnabled = states.adblockEnabled
     features.defaultBrowser = states.defaultBrowser
-    return Ping(client: client, crashes: value(.crashes), features: features)
+
+    // The groups, as the desktop's BuildPing(): each only when it has
+    // something, counts only when above 0.
+    func positive(_ n: Int) -> Int? { n > 0 ? min(n, Self.maxCount) : nil }
+    var uses = Ping.Uses()
+    uses.readerOpens = positive(value(.readerOpens))
+    uses.findOpens = positive(value(.findOpens))
+    uses.pipOpens = positive(value(.pipOpens))
+    uses.screenshots = positive(value(.screenshots))
+    uses.textFromImage = positive(value(.textFromImage))
+    uses.aiMessages = positive(value(.aiMessages))
+    uses.commandBarAnswers = positive(value(.commandBarAnswers))
+    uses.tidyTodayRuns = positive(value(.tidyTodayRuns))
+    uses.aiTabNames = positive(value(.aiTabNames))
+
+    var more = states.more
+    if let provider = more.aiProvider, !Ping.States.aiProviders.contains(provider) { more.aiProvider = nil }
+    if let theme = more.theme, !Ping.States.themes.contains(theme) { more.theme = nil }
+    more.autoArchiveHours = clamp(more.autoArchiveHours)
+    more.linkRoutingRules = clamp(more.linkRoutingRules)
+    more.liveFolders = clamp(more.liveFolders)
+
+    var panes: [String: Int] = [:]
+    var changes: [String: Int] = [:]
+    for pane in SettingsPane.allCases {
+      panes[pane.rawValue] = positive(settingsPaneValue(pane))
+      changes[pane.rawValue] = positive(settingsChangeValue(pane))
+    }
+    let opens = positive(settingsOpens)
+    let settings: Ping.Settings? =
+      opens == nil && panes.isEmpty && changes.isEmpty
+      ? nil : Ping.Settings(opens: opens, panes: panes.isEmpty ? nil : panes, changes: changes.isEmpty ? nil : changes)
+
+    return Ping(
+      client: client, crashes: value(.crashes), features: features, uses: uses.isEmpty ? nil : uses,
+      states: more.isEmpty ? nil : more, settings: settings)
   }
 
   /// The day's ping, if it's due: the day is taken first (one attempt a

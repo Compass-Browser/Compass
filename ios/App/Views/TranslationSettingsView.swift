@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import CompassReports
 import CompassTranslate
 import SwiftUI
 
@@ -73,6 +74,10 @@ struct TranslationSettingsView: View {
       }
     }
     .navigationTitle("Translation")
+    // Analytics: a change in the System pane (the desktop's Languages).
+    .onChange(of: offers) { Analytics.shared.countSettingsChange(.system) }
+    .onChange(of: engine) { Analytics.shared.countSettingsChange(.system) }
+    .onChange(of: downloadsAllowed) { Analytics.shared.countSettingsChange(.system) }
     .onAppear(perform: reload)
   }
 
