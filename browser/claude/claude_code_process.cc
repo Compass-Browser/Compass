@@ -132,6 +132,19 @@ void ReadOutput(std::vector<base::File> child_ends,
 
 }  // namespace
 
+base::CommandLine ClaudeCodeCommandLine(const base::FilePath& program,
+                                        const std::vector<std::string>& args) {
+  base::CommandLine command(program);
+  for (const std::string& arg : args) {
+#if BUILDFLAG(IS_WIN)
+    command.AppendArgNative(base::UTF8ToWide(arg));
+#else
+    command.AppendArg(arg);
+#endif
+  }
+  return command;
+}
+
 // Owns the stdin pipe on a blocking sequence: a write may wait for the
 // process to read.
 class ClaudeCodeProcess::Stdin {
@@ -178,14 +191,7 @@ std::unique_ptr<ClaudeCodeProcess> ClaudeCodeProcess::Start(
     close_all();
     return nullptr;
   }
-  base::CommandLine command(program);
-  for (const std::string& arg : args) {
-#if BUILDFLAG(IS_WIN)
-    command.AppendArgNative(base::UTF8ToWide(arg));
-#else
-    command.AppendArg(arg);
-#endif
-  }
+  base::CommandLine command = ClaudeCodeCommandLine(program, args);
   base::LaunchOptions options;
   options.current_directory = directory;
 #if BUILDFLAG(IS_POSIX)
