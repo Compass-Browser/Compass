@@ -39,33 +39,46 @@ std::string ProcessOf(const std::string& ptype) {
   return "other";
 }
 
+struct DumpInfo {
+  std::string process = "other";
+  // base::debug::DumpWithoutCrashing() writes reports too, with this
+  // annotation: the process went on, so they aren't crashes.
+  bool crashed = true;
+};
+
 // The crashed process's type, from the dump's annotations ("ptype"):
 // the handler's process annotations, or a module's annotation objects.
-std::string ReadProcess(const base::FilePath& dump) {
+DumpInfo ReadDump(const base::FilePath& dump) {
+  DumpInfo info;
   crashpad::FileReader reader;
   if (!reader.Open(dump)) {
-    return "other";
+    return info;
   }
   crashpad::ProcessSnapshotMinidump snapshot;
   if (!snapshot.Initialize(&reader)) {
-    return "other";
+    return info;
   }
-  auto it = snapshot.AnnotationsSimpleMap().find("ptype");
-  if (it != snapshot.AnnotationsSimpleMap().end()) {
-    return ProcessOf(it->second);
+  std::optional<std::string> ptype;
+  auto note = [&](const std::string& name, const std::string& value) {
+    if (name == "ptype" && !ptype) {
+      ptype = value;
+    } else if (name == "DumpWithoutCrashing-file") {
+      info.crashed = false;
+    }
+  };
+  for (const auto& [name, value] : snapshot.AnnotationsSimpleMap()) {
+    note(name, value);
   }
   for (const crashpad::ModuleSnapshot* module : snapshot.Modules()) {
-    const auto simple = module->AnnotationsSimpleMap();
-    if (auto m = simple.find("ptype"); m != simple.end()) {
-      return ProcessOf(m->second);
+    for (const auto& [name, value] : module->AnnotationsSimpleMap()) {
+      note(name, value);
     }
     for (const crashpad::AnnotationSnapshot& a : module->AnnotationObjects()) {
-      if (a.name == "ptype") {
-        return ProcessOf(std::string(a.value.begin(), a.value.end()));
-      }
+      note(a.name, std::string(a.value.begin(), a.value.end()));
     }
   }
-  return "browser";
+  info.process = ProcessOf(ptype.value_or("browser"));
+  return info;
 }
 
 }  // namespace
@@ -104,11 +117,20 @@ std::vector<LocalCrash> FindCrashes(base::Time since, size_t read_processes) {
     found.push_back(std::move(crash));
   }
   std::ranges::sort(found, std::ranges::greater(), &LocalCrash::time);
-  // Only the listed ones' dumps are read.
-  for (size_t i = 0; i < found.size() && i < read_processes; ++i) {
-    found[i].process = ReadProcess(found[i].dump);
+  // Each dump is read (a few at most, newer than the last look) to leave
+  // out those that weren't crashes; the listed ones get their process.
+  std::vector<LocalCrash> crashes;
+  for (LocalCrash& crash : found) {
+    const DumpInfo info = ReadDump(crash.dump);
+    if (!info.crashed) {
+      continue;
+    }
+    if (crashes.size() < read_processes) {
+      crash.process = info.process;
+    }
+    crashes.push_back(std::move(crash));
   }
-  return found;
+  return crashes;
 }
 
 

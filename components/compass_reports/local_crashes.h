@@ -31,9 +31,10 @@ struct LocalCrash {
 // The server takes dumps up to 15 MB.
 inline constexpr int64_t kMaxDumpBytes = 15 * 1024 * 1024;
 
-// Crashpad's reports newer than |since|, not uploaded, newest first; the
-// first |read_processes| get their process type from the dump. Blocks: on
-// a MayBlock sequence.
+// Crashpad's reports newer than |since|, not uploaded, newest first,
+// without those base::debug::DumpWithoutCrashing() wrote (the process went
+// on); the first |read_processes| get their process type from the dump.
+// Blocks: on a MayBlock sequence.
 std::vector<LocalCrash> FindCrashes(base::Time since, size_t read_processes);
 
 }  // namespace compass::reports
