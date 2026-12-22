@@ -35,6 +35,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -72,6 +73,7 @@
 #include "compass/browser/window_sync/window_features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/base/models/menu_model.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/gfx/image/image.h"
@@ -85,6 +87,12 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_WIN)
+#include <windows.h>
+
+#include "ui/views/win/hwnd_util.h"
+#endif
 
 namespace compass {
 namespace {
@@ -284,6 +292,42 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
   CloseBrowserSynchronously(shown);
   CloseBrowserSynchronously(first);
   EXPECT_EQ(CountNormalWindows(), 1);
+}
+
+// The window menu is made once per widget, for the browser it had: after a
+// switch it's for the one it has now, not for the hidden one. On Windows,
+// opening it once that one had closed crashed (#73).
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       WindowMenuIsForTheShownWindow) {
+  BrowserWindowInterface* first = browser();
+  auto* browser_widget = static_cast<BrowserWidget*>(widget());
+  auto is_new_tab_enabled = [&] {
+    ui::MenuModel* menu = browser_widget->GetSystemMenuModel();
+    for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+      if (menu->GetCommandIdAt(i) == IDC_NEW_TAB) {
+        return menu->IsEnabledAt(i);
+      }
+    }
+    ADD_FAILURE() << "no New Tab in the window menu";
+    return false;
+  };
+  EXPECT_TRUE(is_new_tab_enabled());
+#if BUILDFLAG(IS_WIN)
+  // As the menu opening: the native menu reads the model.
+  const HWND hwnd = views::HWNDForWidget(browser_widget);
+  ::SendMessage(hwnd, WM_INITMENUPOPUP, 0, 0);
+#endif
+
+  BrowserWindowInterface* shown = SwitchToOther(first);
+  ASSERT_TRUE(shown);
+  ASSERT_EQ(widget(), BrowserView::GetBrowserViewForBrowser(shown)->GetWidget());
+  chrome::UpdateCommandEnabled(shown, IDC_NEW_TAB, false);
+  EXPECT_FALSE(is_new_tab_enabled());
+
+#if BUILDFLAG(IS_WIN)
+  CloseBrowserSynchronously(first);
+  ::SendMessage(hwnd, WM_INITMENUPOPUP, 0, 0);
+#endif
 }
 
 // Once a window has settled, the other listed profiles' standby windows are

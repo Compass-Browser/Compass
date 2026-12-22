@@ -8,6 +8,7 @@
 #include "chrome/browser/ui/views/frame/browser_native_widget_aura.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/browser_window_property_manager_win.h"
+#include "ui/views/controls/menu/native_menu_win.h"
 
 namespace compass {
 
@@ -28,6 +29,13 @@ void BrowserViewExchange::SetNativeWidgetView(BrowserWidget& widget,
     return;
   }
   host->browser_view_ = view;
+  // The native window menu asks the old browser's model which items are
+  // enabled. Gone before the model is (Exchange()); the window gets its
+  // standard menu back, which the next one is built on.
+  if (host->system_menu_) {
+    host->system_menu_.reset();
+    ::GetSystemMenu(host->GetHWND(), /*bRevert=*/TRUE);
+  }
   // Made for the old view at HandleCreate(): the window's taskbar relaunch
   // command and icon, which name its profile.
   host->browser_window_property_manager_.reset();

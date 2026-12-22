@@ -21,10 +21,12 @@
 #include "chrome/browser/ui/views/frame/browser_root_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/frame/system_menu_model_builder.h"
 #include "chrome/browser/ui/views/infobars/infobar_container_view.h"
 #include "chrome/browser/ui/views/infobars/infobar_view.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
+#include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/focus/focus_manager.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/window/non_client_view.h"
@@ -77,6 +79,12 @@ void BrowserViewExchange::Exchange(BrowserView& a, BrowserView& b) {
   widget_b->root_view_->browser_view_ = &a;
   SetNativeWidgetView(*widget_a, &b);
   SetNativeWidgetView(*widget_b, &a);
+  // The window menu is made once, for the browser the widget had: the next
+  // one is for the browser it has now. The runner uses the builder's model.
+  for (BrowserWidget* widget : {widget_a, widget_b}) {
+    widget->menu_runner_.reset();
+    widget->menu_model_builder_.reset();
+  }
   // Upstream finds a window's view, and its profile, through these.
   for (BrowserView* view : {&a, &b}) {
     view->browser_widget_->SetNativeWindowProperty(BrowserView::kBrowserViewKey,

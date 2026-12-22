@@ -114,6 +114,7 @@ What ties a native window to its view, and how the exchange redoes it:
 | `BrowserWidget::browser_view_`, `BrowserRootView::browser_view_`, `BrowserNativeWidgetMac::browser_view_`; on Windows and Linux `BrowserNativeWidgetAura::browser_view_` and the tree host's (`BrowserDesktopWindowTreeHostWin`, `BrowserDesktopWindowTreeHostLinux`) | set by the exchange (`friend`) |
 | Linux: the tree host's `DbusAppmenu` (the global menu bar of KDE and Unity, with the profile's history and closed tabs) | made again for the view that comes in |
 | Windows: the tree host's `BrowserWindowPropertyManager` (taskbar relaunch command and icon) | made again for the view that comes in (the window icon is the plain app icon for every profile, so it stays, and the taskbar button carries no profile overlay) |
+| The window menu: `BrowserWidget::menu_model_builder_`, and on Windows the tree host's `NativeMenuWin`, both kept for the browser they were made for | dropped, so the next opening makes them for the view that came in (kept, the menu acted on the hidden window, and crashed once it had closed: #73) |
 | `BrowserView::browser_widget_` (owns the widget) | swapped |
 | Frame view (`BrowserFrameViewMac`, made for one view) | `CreateFrameView()` again |
 | `kBrowserViewKey`, `Profile::kProfileKey` window properties | set again |
