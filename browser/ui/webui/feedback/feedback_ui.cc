@@ -36,6 +36,8 @@ namespace {
 constexpr size_t kMaxText = 5000;
 constexpr size_t kMaxContact = 200;
 constexpr size_t kMaxNote = 2000;
+// The server's limit (compass-reports' reports.ts).
+constexpr size_t kMaxPicture = 4 * 1024 * 1024;
 
 // At most |max| characters (code points), whole ones.
 std::string Truncate(const std::string& s, size_t max) {
@@ -135,14 +137,15 @@ void FeedbackUI::PreviewFeedback(feedback::mojom::DraftPtr draft,
 }
 
 void FeedbackUI::SendFeedback(feedback::mojom::DraftPtr draft,
+                              const std::vector<uint8_t>& picture,
                               SendFeedbackCallback callback) {
   std::optional<base::DictValue> report = BuildReport(*draft);
-  if (!report) {
+  if (!report || picture.size() > kMaxPicture) {
     std::move(callback).Run(false);
     return;
   }
-  std::vector<uint8_t> screenshot;
-  if (draft->screenshot) {
+  std::vector<uint8_t> screenshot = picture;
+  if (screenshot.empty() && draft->screenshot) {
     screenshot = FeedbackScreenshot();
   }
   ReportsService::Get().uploader().SendReport(

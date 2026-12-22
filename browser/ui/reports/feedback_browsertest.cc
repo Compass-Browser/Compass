@@ -2,9 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/bind.h"
@@ -30,6 +33,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/file_system_chooser_test_helpers.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
@@ -213,6 +217,93 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureOfTheWindow) {
   EXPECT_NE(sent()[0].body.find("Content-Type: image/jpeg"),
             std::string::npos);
   EXPECT_EQ(sent()[0].body.find("\"system\""), std::string::npos);
+}
+
+// The user's own images, with the window's picture, go as one JPEG, one
+// under the other; what isn't an image says so and stays out.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, OwnImages) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  content::WebContents* contents = OpenDialog(FeedbackDialogMode::kFeedback);
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('#addImages')"));
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('#screenshot')"));
+  // Pasted, as an image copied elsewhere is: red, then blue, then text that
+  // claims to be an image.
+  ASSERT_TRUE(Run(contents, R"((async () => {
+    const paste = files => {
+      const data = new DataTransfer();
+      files.forEach(file => data.items.add(file));
+      deepQuery('#text').dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: data, bubbles: true, composed: true,
+        cancelable: true}));
+    };
+    const image = async (color, width, height) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      context.fillStyle = color;
+      context.fillRect(0, 0, width, height);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      return new File([blob], color + '.png', {type: 'image/png'});
+    };
+    paste([await image('#f00', 300, 200), await image('#00f', 3200, 1600),
+           new File(['nope'], 'x.png', {type: 'image/png'})]);
+    const text = deepQuery('#text');
+    text.value = 'Look at these';
+    text.dispatchEvent(new Event('input'));
+  })())"));
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('#imageFailed')"));
+  EXPECT_EQ(2, Eval(contents, "deepQuery('.images').children.length"));
+  ASSERT_TRUE(Run(contents, "deepQuery('#screenshot').click();"));
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('.shot')"));
+  const std::optional<SkBitmap> shot =
+      gfx::JPEGCodec::Decode(FeedbackScreenshot());
+  ASSERT_TRUE(shot.has_value());
+  ASSERT_TRUE(Run(contents, "deepQuery('#send').click();"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return sent().size() == 1; }));
+
+  const std::string body = sent()[0].body;
+  const size_t part = body.find("; name=\"screenshot\"");
+  ASSERT_NE(part, std::string::npos);
+  EXPECT_EQ(body.find("; name=\"screenshot\"", part + 1), std::string::npos);
+  const size_t start = body.find("\r\n\r\n", part) + 4;
+  const std::string jpeg =
+      body.substr(start, body.rfind("\r\n--", body.size() - 4) - start);
+  const std::optional<SkBitmap> picture =
+      gfx::JPEGCodec::Decode(base::as_byte_span(jpeg));
+  ASSERT_TRUE(picture.has_value());
+  // The blue one made 1600 by 800.
+  EXPECT_EQ(picture->width(), std::max(1600, shot->width()));
+  EXPECT_EQ(picture->height(), shot->height() + 16 + 200 + 16 + 800);
+  const SkColor red = picture->getColor(150, shot->height() + 16 + 100);
+  EXPECT_GT(SkColorGetR(red), 200u);
+  EXPECT_LT(SkColorGetB(red), 60u);
+  const SkColor blue = picture->getColor(800, picture->height() - 400);
+  EXPECT_GT(SkColorGetB(blue), 200u);
+  EXPECT_LT(SkColorGetR(blue), 60u);
+}
+
+// Add images… opens the file chooser, and a thumbnail can be taken out.
+IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PicksAndRemovesImages) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  SkBitmap bitmap;
+  bitmap.allocN32Pixels(20, 10);
+  bitmap.eraseColor(SK_ColorGREEN);
+  const base::FilePath file = dir.GetPath().AppendASCII("green.jpg");
+  ASSERT_TRUE(base::WriteFile(file, *gfx::JPEGCodec::Encode(bitmap, 90)));
+  content::ScopedSelectFileDialogFactory chooser(
+      std::vector<base::FilePath>{file});
+
+  content::WebContents* contents = OpenDialog(FeedbackDialogMode::kFeedback);
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('#addImages')"));
+  // Run() is a user gesture, which the chooser needs.
+  ASSERT_TRUE(Run(contents, "deepQuery('#addImages').click();"));
+  ASSERT_TRUE(WaitFor(contents, "deepQuery('.image img')"));
+  ASSERT_TRUE(Run(contents, "deepQuery('.remove').click();"));
+  EXPECT_TRUE(WaitFor(contents, "!deepQuery('.image')"));
 }
 
 // The crash prompt lists the crashes unticked; only the ticked one is sent,

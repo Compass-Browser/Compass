@@ -1250,6 +1250,15 @@
   <message name="IDS_COMPASS_FEEDBACK_SCREENSHOT" desc="Feedback form: checkbox that adds a picture of the whole window the form was opened from (a browser window or the settings window) to the report. Off by default.">
     Add a picture of this window
   </message>
+  <message name="IDS_COMPASS_FEEDBACK_ADD_IMAGES" desc="Feedback form: button that picks image files to add to the report.">
+    Add images…
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_REMOVE_IMAGE" desc="Feedback form: button on an added image that takes it out of the report.">
+    Remove image
+  </message>
+  <message name="IDS_COMPASS_FEEDBACK_IMAGE_FAILED" desc="Feedback form: shown when a file added as an image can't be read as one.">
+    Couldn't read that image. Try a PNG or a JPEG.
+  </message>
   <message name="IDS_COMPASS_FEEDBACK_SYSTEM" desc="Feedback form: checkbox that adds system information to the report. On by default.">
     Add system info (processor, memory, graphics, displays)
   </message>

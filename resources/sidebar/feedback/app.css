@@ -145,6 +145,48 @@ input[type='text']:focus {
   object-fit: contain;
 }
 
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.image {
+  position: relative;
+}
+
+.image img {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-sizing: border-box;
+  display: block;
+  height: 72px;
+  object-fit: cover;
+  width: 96px;
+}
+
+.remove {
+  background: var(--text);
+  border-radius: 50%;
+  color: var(--surface);
+  font-size: 14px;
+  height: 20px;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  width: 20px;
+}
+
+.add-images {
+  align-self: flex-start;
+  background: var(--chip);
+  border-radius: 999px;
+  color: var(--text);
+  padding: 6px 16px;
+}
+
 .whats-sent summary {
   color: var(--accent);
   cursor: pointer;

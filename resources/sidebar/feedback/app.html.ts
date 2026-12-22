@@ -72,6 +72,28 @@ ${this.finished_ ? html`
       ${this.screenshot_ ? html`
         <img class="shot" src="${this.state_.screenshot}"
             alt="${i18n('feedbackScreenshot')}">` : nothing}` : nothing}
+    ${this.images_.length ? html`
+      <div class="images">
+        ${this.images_.map((image, index) => html`
+          <div class="image">
+            <img src="${image}" alt="">
+            <button class="remove" data-index="${index}"
+                title="${i18n('feedbackRemoveImage')}"
+                aria-label="${i18n('feedbackRemoveImage')}"
+                @click="${this.onRemoveImageClick_}">×</button>
+          </div>`)}
+      </div>` : nothing}
+    ${this.canAddImages_ ? html`
+      <button class="add-images" id="addImages"
+          @click="${this.onAddImagesClick_}">
+        ${i18n('feedbackAddImages')}
+      </button>` : nothing}
+    <input id="imageFiles" type="file" accept="image/*" multiple hidden
+        @change="${this.onImageFilesChange_}">
+    ${this.imageFailed_ ? html`
+      <p class="note" id="imageFailed" role="alert">
+        ${i18n('feedbackImageFailed')}
+      </p>` : nothing}
     <label class="check">
       <input id="system" type="checkbox" .checked="${this.system_}"
           @change="${this.onSystemChange_}">

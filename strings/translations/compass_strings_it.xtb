@@ -626,6 +626,7 @@
 <translation id="3541404782076793939">Chiedi all’AI di qualsiasi pagina</translation>
 <translation id="3547954654003013442">Impostazioni proxy</translation>
 <translation id="3548542983669789793">Codice di recupero</translation>
+<translation id="3549256142498751140">Impossibile leggere l’immagine. Prova con un PNG o un JPEG.</translation>
 <translation id="3551320343578183772">Chiudi scheda</translation>
 <translation id="3554812199404765922">Sposta <ph name="SPACE_NAME"/> giù</translation>
 <translation id="3560029392810655872">{COUNT, plural, =1 {Riattiva audio scheda} other {Riattiva audio di # schede}}</translation>
@@ -1740,6 +1741,7 @@
 <translation id="8003788771789520329">God mode</translation>
 <translation id="8004582292198964060">Browser</translation>
 <translation id="8006773947694595726">Ancora nessun altro.</translation>
+<translation id="8008205591583053221">Aggiungi immagini…</translation>
 <translation id="8008962279553443490">Sui siti per cui hai salvato una sola password.</translation>
 <translation id="8009841817986102013">{COUNT, plural, =1 {1 elenco} other {# elenchi}}</translation>
 <translation id="8018604808640026629">I tuoi dati e le persone sul server restano invariati.</translation>
@@ -1842,6 +1844,7 @@
 <translation id="8380259244767927100">Cosa possono usare i siti: posizione, fotocamera, notifiche…</translation>
 <translation id="8381271682459941874"><ph name="NAME"/> · invito inviato</translation>
 <translation id="8385500265431723580">Grana</translation>
+<translation id="8390235743299843332">Rimuovi immagine</translation>
 <translation id="8390458944898117985">Configura e avvia la sincronizzazione</translation>
 <translation id="8395594263414118357">Aggiungi informazioni di sistema (processore, memoria, grafica, schermi)</translation>
 <translation id="8396800432334765796">L’AI può salvare in una cartella i nuovi file che crea per te, come note o una tabella. Non legge né sostituisce i tuoi file.</translation>

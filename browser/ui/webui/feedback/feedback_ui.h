@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_UI_WEBUI_FEEDBACK_FEEDBACK_UI_H_
 #define COMPASS_BROWSER_UI_WEBUI_FEEDBACK_FEEDBACK_UI_H_
 
+#include <vector>
+
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
 #include "compass/browser/ui/webui/feedback/feedback.mojom.h"
@@ -52,6 +54,7 @@ class FeedbackUI : public ui::MojoWebUIController,
   void PreviewFeedback(feedback::mojom::DraftPtr draft,
                        PreviewFeedbackCallback callback) override;
   void SendFeedback(feedback::mojom::DraftPtr draft,
+                    const std::vector<uint8_t>& picture,
                     SendFeedbackCallback callback) override;
   void PreviewCrash(const std::string& id,
                     const std::string& note,

@@ -42,7 +42,10 @@ interface PageHandler {
   // The report exactly as it would be sent, as indented JSON (the
   // screenshot's bytes aside), for "See what's sent".
   PreviewFeedback(Draft draft) => (string json);
-  SendFeedback(Draft draft) => (bool ok);
+  // |picture|, if not empty, is a JPEG the page made of the images the user
+  // added (and the screenshot, if ticked), one under the other: the server
+  // keeps one picture a report. Empty: the screenshot alone, if ticked.
+  SendFeedback(Draft draft, array<uint8> picture) => (bool ok);
   // One crash's report as it would be sent (the dump aside).
   PreviewCrash(string id, string note) => (string json);
   // Sends the crashes |ids|, each with |note|.

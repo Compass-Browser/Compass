@@ -10,6 +10,10 @@ import type {Crash, Draft, State} from '../feedback.mojom-webui.js';
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import {FeedbackBrowserProxy} from './browser_proxy.js';
+import {joinPictures, readPicture} from './pictures.js';
+
+// The user's own images in a report, at most.
+const MAX_IMAGES = 4;
 
 export type Kind = 'bug'|'idea';
 export type Status = 'editing'|'sending'|'sent'|'failed';
@@ -39,6 +43,8 @@ export class CompassFeedbackAppElement extends CrLitElement {
       contact_: {type: String},
       screenshot_: {type: Boolean},
       system_: {type: Boolean},
+      images_: {type: Array},
+      imageFailed_: {type: Boolean},
       chosen_: {type: Array},
       note_: {type: String},
       preview_: {type: String},
@@ -55,6 +61,9 @@ export class CompassFeedbackAppElement extends CrLitElement {
   protected accessor screenshot_: boolean = false;
   // System info is ticked to start with; the picture isn't.
   protected accessor system_: boolean = true;
+  // The user's own images, as data: URLs: picked, pasted or dropped.
+  protected accessor images_: string[] = [];
+  protected accessor imageFailed_: boolean = false;
   // The crashes to send; none until ticked.
   protected accessor chosen_: string[] = [];
   protected accessor note_: string = '';
@@ -69,6 +78,9 @@ export class CompassFeedbackAppElement extends CrLitElement {
     // macOS: the traffic lights sit on the page's top row.
     this.toggleAttribute('mac', navigator.userAgent.includes('Mac OS X'));
     this.load_();
+    document.addEventListener('paste', e => this.onPaste_(e));
+    document.addEventListener('dragover', e => this.onDragOver_(e));
+    document.addEventListener('drop', e => this.onDrop_(e));
   }
 
   private async load_() {
@@ -138,6 +150,69 @@ export class CompassFeedbackAppElement extends CrLitElement {
     this.refreshPreview_();
   }
 
+  protected get canAddImages_(): boolean {
+    return !!this.state_ && !this.crashesMode_ &&
+        this.status_ === 'editing' && this.images_.length < MAX_IMAGES;
+  }
+
+  protected onAddImagesClick_() {
+    this.shadowRoot.querySelector<HTMLInputElement>('#imageFiles')!.click();
+  }
+
+  protected onImageFilesChange_(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    // The same file can be picked again.
+    input.value = '';
+    this.addImages_(files);
+  }
+
+  protected onRemoveImageClick_(e: Event) {
+    const index = Number((e.currentTarget as HTMLElement).dataset['index']);
+    this.images_ = this.images_.filter((_, i) => i !== index);
+  }
+
+  private onPaste_(e: ClipboardEvent) {
+    const files = Array.from(e.clipboardData?.files ?? [])
+                      .filter(file => file.type.startsWith('image/'));
+    if (files.length && this.canAddImages_) {
+      e.preventDefault();
+      this.addImages_(files);
+    }
+  }
+
+  // Files never replace the form, taken or not.
+  private onDragOver_(e: DragEvent) {
+    if (e.dataTransfer?.types.includes('Files')) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = this.canAddImages_ ? 'copy' : 'none';
+    }
+  }
+
+  private onDrop_(e: DragEvent) {
+    if (e.dataTransfer?.types.includes('Files')) {
+      e.preventDefault();
+      if (this.canAddImages_) {
+        this.addImages_(Array.from(e.dataTransfer.files));
+      }
+    }
+  }
+
+  private async addImages_(files: File[]) {
+    this.imageFailed_ = false;
+    for (const file of files) {
+      try {
+        const image = await readPicture(file);
+        if (!this.canAddImages_) {
+          return;
+        }
+        this.images_ = [...this.images_, image];
+      } catch {
+        this.imageFailed_ = true;
+      }
+    }
+  }
+
   protected onSystemChange_(e: Event) {
     this.system_ = (e.target as HTMLInputElement).checked;
     this.refreshPreview_();
@@ -192,8 +267,22 @@ export class CompassFeedbackAppElement extends CrLitElement {
     this.status_ = 'sending';
     const {ok} = this.crashesMode_ ?
         await this.proxy_.handler.sendCrashes(this.chosen_, this.note_) :
-        await this.proxy_.handler.sendFeedback(this.draft_());
+        await this.sendFeedback_();
     this.status_ = ok ? 'sent' : 'failed';
+  }
+
+  private async sendFeedback_(): Promise<{ok: boolean}> {
+    const draft = this.draft_();
+    let picture: number[] = [];
+    if (this.images_.length) {
+      const shot = draft.screenshot ? [this.state_!.screenshot] : [];
+      try {
+        picture = await joinPictures([...shot, ...this.images_]);
+      } catch {
+        return {ok: false};
+      }
+    }
+    return this.proxy_.handler.sendFeedback(draft, picture);
   }
 
   protected onCloseClick_() {

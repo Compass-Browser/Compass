@@ -26,7 +26,7 @@ anyone. Decisions:
 | Report | When | What |
 |---|---|---|
 | Ping | Once a UTC day at most, 2 to 10 minutes after launch then checked hourly, while analytics is on | Platform, OS major version, Compass version and channel, UI language; spaces, profiles and boosts on now; how many times Peek, the command bar, the AI sidebar, a split view and Little Window were opened and pages translated; sync, ad blocker and default browser on or off; how many crashes. Then three groups, each only when it has something: **uses** (day counts of Reader, find in page, the Ctrl+Tab switcher, picture in picture, screenshots, text from an image, protected (DRM) media, AI chat messages, command bar answers, Tidy Today runs, AI names and shorter titles, MCP tool calls), **states** (the AI provider's kind, AI memory, MCP clients, god mode, toolbar, translucency, theme, sidebar side, auto-archive hours, link routing rules, live folders), **settings** (the settings opened, each pane shown, and the changes made in each pane; never which setting) |
-| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; system info (architecture, memory, GPU name, display and extension counts) unless unticked; a picture of the window (desktop) or page (phones) only if ticked |
+| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; system info (architecture, memory, GPU name, display and extension counts) unless unticked; a picture of the window (desktop) or page (phones) only if ticked, and the images they add (desktop) |
 | Crash | The user ticks a crash in the prompt and presses Send | The minidump, the crashed process's type, an optional note, the client fields |
 
 **Where they're counted (desktop).** Uses: `ReaderMode::Toggle()` on
@@ -114,8 +114,12 @@ that proves.
   Settings; the key window from the Help menu), sidebar and frame
   included: a copy of the widget's layer from its own compositor, so no
   screen recording permission (JPEG, at most 1600 px). Bug or idea, text,
-  optional email, then "Add a picture of this window" (unticked) and
-  system info (ticked); "See what's sent" follows the form. Opened from
+  optional email, then "Add a picture of this window" (unticked), up to
+  four images of the user's own ("Add images…", pasted or dropped; not on
+  phones yet) and system info (ticked). The server keeps one picture a
+  report, so the page joins them, the window's first, one under the other
+  in one JPEG (`feedback/pictures.ts`: at most 1600 px a side each, without
+  the files' metadata); "See what's sent" follows the form. Opened from
   Settings › Privacy, Help › Send Feedback… (macOS: first in the menu,
   `help_menu_mac.mm`, its own target) and the app menu's Send feedback…
   after About (`kSendFeedbackCommand`, `app_menu_feedback.h`): upstream's

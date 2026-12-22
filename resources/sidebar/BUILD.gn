@@ -208,6 +208,7 @@ build_webui("build") {
     "feedback/app.html.ts",
     "feedback/app.ts",
     "feedback/browser_proxy.ts",
+    "feedback/pictures.ts",
     "welcome/app.html.ts",
     "welcome/app.ts",
     "welcome/browser_proxy.ts",
