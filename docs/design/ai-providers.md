@@ -235,7 +235,10 @@ disconnects it under Security, Login connections.
    `state` and, on a first sign-in, the issued `client_id`, saved at once.
    A callback for another client than the saved one is refused (one
    registration per account and install). The tab shows a short page saying
-   how it went.
+   how it went. OpenAI's page refuses a client it no longer knows, or
+   another account's, without coming back: so a sign-in with a saved client
+   that ends unanswered (tried again, canceled, timed out), or gets
+   `invalid_client`, forgets that client, and the next one registers anew.
 5. The code is exchanged at `https://auth.openai.com/api/accounts/oauth/token`
    (form-encoded, the verifier, the same redirect URI and resource). The ID
    token's issuer, audience, nonce, expiry and subject are checked; not its
@@ -283,7 +286,11 @@ auth.openai.com); the settings say so if OpenAI didn't confirm.
 **Settings.** OpenAI's section starts with "ChatGPT plan": "Continue with
 ChatGPT" (OpenAI's label), or the account and Sign Out. While signed in the
 key isn't used (but kept). Desktop: the AI pane (`SignInWithChatGPT()`,
-`SignOutOfChatGPT()` in `claude.mojom`). Android: the Claude sheet's
+`SignOutOfChatGPT()` in `claude.mojom`), and the chat before it's set up
+(`chat.mojom`'s `SignInWithChatGPT()`), which makes OpenAI the provider once
+signed in; both through `SignInWithChatGPTInTab()`. Pressing it again starts
+over. `ObserveProviderPrefs()` follows the session with the keys, so the
+chat and the sidebar's features hear of a sign-in or sign-out. Android: the Claude sheet's
 settings; the sign-in opens in a Compass tab (the loopback server is the
 same, in the browser process).
 

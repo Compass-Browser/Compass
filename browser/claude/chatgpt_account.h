@@ -110,6 +110,9 @@ class ChatGPTAccount : public base::SupportsUserData::Data {
   void OnSignInStored(chatgpt::Session session, bool stored);
   // Answers the browser's request, if one is waiting, and ends the sign-in.
   void FinishSignIn(std::optional<std::string> error);
+  // The next sign-in registers Compass anew, if |client_id| is still the
+  // saved registration. A session keeps the client it was made with.
+  void ForgetRegistration(const std::string& client_id);
 
   // The tokens.
   void LoadSession(base::OnceCallback<void(bool)> callback);

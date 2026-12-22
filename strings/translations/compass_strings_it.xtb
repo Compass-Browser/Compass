@@ -896,6 +896,7 @@
 <translation id="4654897026811276112">Invio non riuscito</translation>
 <translation id="4657078271879474376">Interrompere la condivisione di questo Easel e rimuoverlo per tutti gli altri? Tu lo conservi.</translation>
 <translation id="4659108332507137899">ChatGPT ha rifiutato la richiesta (<ph name="CODE"/>). Prova ad accedere di nuovo con ChatGPT.</translation>
+<translation id="4660544216490438620">Accedi con ChatGPT per usare il tuo piano, oppure aggiungi una chiave API di Anthropic, OpenAI o Google nelle impostazioni.</translation>
 <translation id="4670064810192446073">Realtà virtuale</translation>
 <translation id="4671242348783847064">Invia dopo questa risposta</translation>
 <translation id="4683660442250386782">L’intera finestra</translation>
@@ -1582,7 +1583,6 @@
 <translation id="7429061679214919642">Recupero di <ph name="URL"/></translation>
 <translation id="7434509671034404296">Sviluppatore</translation>
 <translation id="7441893334850316481">Benvenuto in Compass</translation>
-<translation id="7443758233909311824">Compass non include una chiave: aggiungi la tua chiave API Anthropic nelle impostazioni.</translation>
 <translation id="7444132137170905439">Riproduci i video protetti con WebKit</translation>
 <translation id="7444914713980996044">Fai clic in un punto qualsiasi per cercare o inserire un URL</translation>
 <translation id="7445029764808004633">Modifica testo</translation>

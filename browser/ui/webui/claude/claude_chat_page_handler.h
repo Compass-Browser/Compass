@@ -81,6 +81,7 @@ class ClaudeChatPageHandler : public chat::mojom::PageHandler,
                RunToolCallback callback) override;
   void Stop() override;
   void OpenSettings() override;
+  void SignInWithChatGPT(SignInWithChatGPTCallback callback) override;
   void SetModel(const std::string& model) override;
   void OpenLink(const std::string& url) override;
   void ClosePanel() override;

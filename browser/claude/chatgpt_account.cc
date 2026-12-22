@@ -353,6 +353,7 @@ void ChatGPTAccount::OnCallbackRequest(int connection_id, const GURL& url) {
   base::expected<std::string, std::string> client =
       chatgpt::ClientForCallback(pending_->saved_client_id, callback);
   if (!client.has_value()) {
+    ForgetRegistration(pending_->saved_client_id);
     FinishSignIn(client.error());
     return;
   }
@@ -439,6 +440,13 @@ void ChatGPTAccount::FinishSignIn(std::optional<std::string> error) {
     return;
   }
   std::unique_ptr<PendingSignIn> pending = std::move(pending_);
+  if (error && !pending->saved_client_id.empty() &&
+      !pending->redirect_uri.empty() && !pending->connection_id) {
+    // OpenAI never came back. Its page may have refused the saved
+    // registration (deleted in ChatGPT's settings, or another account's),
+    // which it says there and not to Compass: register anew next time.
+    ForgetRegistration(pending->saved_client_id);
+  }
   if (pending->connection_id) {
     pending->server->Respond(
         *pending->connection_id,
@@ -453,6 +461,13 @@ void ChatGPTAccount::FinishSignIn(std::optional<std::string> error) {
       kServerLinger);
   if (pending->done) {
     std::move(pending->done).Run(std::move(error));
+  }
+}
+
+void ChatGPTAccount::ForgetRegistration(const std::string& client_id) {
+  PrefService* prefs = profile_->GetPrefs();
+  if (prefs->GetString(prefs::kChatGPTClientId) == client_id) {
+    prefs->ClearPref(prefs::kChatGPTClientId);
   }
 }
 
@@ -583,7 +598,11 @@ void ChatGPTAccount::OnRefreshed(int generation,
       chatgpt::ParseTokenReply(status, body.value_or(""));
   if (!reply.has_value()) {
     if (reply.error().needs_sign_in) {
-      // Over: the registration stays for signing in again.
+      // Over: the registration stays for signing in again, unless it's what
+      // OpenAI no longer knows.
+      if (reply.error().code == "invalid_client") {
+        ForgetRegistration(session_->client_id);
+      }
       ClearSession();
       ended_reason_ =
           l10n_util::GetStringUTF8(IDS_COMPASS_CHATGPT_SESSION_ENDED);

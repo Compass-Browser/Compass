@@ -14,7 +14,7 @@
     Chat with an AI about the page you're on.
   </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_NO_KEY" desc="Claude chat, before an API key is set.">
-    Compass ships no key: add your own Anthropic API key in settings.
+    Sign in with ChatGPT to use your plan, or add an API key from Anthropic, OpenAI or Google in settings.
   </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_ADD_KEY" desc="Claude chat: button that opens the settings to add an API key.">
     Add an API key

@@ -19,8 +19,6 @@
 #include "base/task/thread_pool.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/navigator/browser_navigator.h"
-#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/common/chrome_paths_internal.h"
@@ -34,6 +32,7 @@
 #include "compass/browser/claude/claude_quick.h"
 #include "compass/browser/claude/mcp_apps.h"
 #include "compass/browser/ui/claude/claude_files_config.h"
+#include "compass/browser/ui/webui/claude/chatgpt_sign_in.h"
 #include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_service.h"
@@ -291,26 +290,7 @@ void ClaudeSettingsHandler::SetApiKey(const std::string& key,
 
 void ClaudeSettingsHandler::SignInWithChatGPT(
     SignInWithChatGPTCallback callback) {
-  ChatGPTAccount::ForProfile(profile_)->SignIn(
-      base::BindOnce(
-          [](base::WeakPtr<Profile> profile, const GURL& url) {
-            if (!profile) {
-              return;
-            }
-            // A tab of the browser: it's the system browser here.
-            NavigateParams params(profile.get(), url,
-                                  ui::PAGE_TRANSITION_LINK);
-            params.disposition = WindowOpenDisposition::kNewForegroundTab;
-            params.window_action = NavigateParams::WindowAction::kShowWindow;
-            Navigate(&params);
-          },
-          profile_->GetWeakPtr()),
-      base::BindOnce(
-          [](SignInWithChatGPTCallback callback,
-             std::optional<std::string> error) {
-            std::move(callback).Run(error.value_or(std::string()));
-          },
-          std::move(callback)));
+  SignInWithChatGPTInTab(profile_, std::move(callback));
 }
 
 void ClaudeSettingsHandler::SignOutOfChatGPT(

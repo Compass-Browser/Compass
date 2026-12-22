@@ -44,6 +44,11 @@ export function getHtml(this: CompassClaudeChatAppElement) {
       <button id="openSettings" @click="${this.onOpenSettingsClick_}">
         ${i18n('claudeChatAddKey')}
       </button>
+      <button id="chatgptSignIn" @click="${this.onChatGptClick_}">
+        ${i18n('claudeChatContinueWithChatgpt')}
+      </button>
+      ${this.signInNote_ ? html`
+        <p id="signInNote" role="status">${this.signInNote_}</p>` : nothing}
     </div>` : html`${!this.hasTurns_() ? html`
     <div class="empty">
       <p class="lead">${i18n('claudeChatEmptyLead')}</p>

@@ -791,12 +791,16 @@ export class CompassClaudePageElement extends CompassSettingsPage {
     }
   }
 
+  private signInAttempt_: number = 0;
+
   private async signInWithChatGPT_() {
-    const button = this.$<HTMLButtonElement>('chatgptSignIn');
-    button.disabled = true;
+    // Again while one is underway (its tab was closed) starts over.
+    const attempt = ++this.signInAttempt_;
     this.note_('chatgptNote', i18n('claudePageFinishSignIn'), false);
     const {error} = await this.handler_.signInWithChatGPT();
-    button.disabled = false;
+    if (attempt !== this.signInAttempt_) {
+      return;
+    }
     if (error) {
       this.note_('chatgptNote', error, true);
       return;

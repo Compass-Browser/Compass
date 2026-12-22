@@ -166,6 +166,8 @@ source_set("ui") {
     "webui/arc_import/compass_arc_import_ui.h",
     "webui/bubble/bubble_look_mojo.cc",
     "webui/bubble/bubble_look_mojo.h",
+    "webui/claude/chatgpt_sign_in.cc",
+    "webui/claude/chatgpt_sign_in.h",
     "webui/claude/claude_chat_page_handler.cc",
     "webui/claude/claude_chat_page_handler.h",
     "webui/claude/claude_chat_ui.cc",

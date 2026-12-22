@@ -329,6 +329,8 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, WithoutAKeyAsksForOne) {
   EXPECT_TRUE(base::test::RunUntil([&] {
     return Text(contents, "#openSettings") == "Add an API key";
   }));
+  // Or a ChatGPT plan.
+  EXPECT_EQ(Text(contents, "#chatgptSignIn"), "Continue with ChatGPT");
   // No toolbar-colored box behind the page and the panel, and no shadow box
   // around the page: upstream's main background region and shadow overlay
   // stay hidden in Compass's toolbarless window, and the page keeps its top
@@ -350,6 +352,26 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, WithoutAKeyAsksForOne) {
   // Again: it closes.
   EXPECT_TRUE(chrome::ExecuteCommand(browser(), kToggleClaudeCommand));
   EXPECT_TRUE(base::test::RunUntil([&] { return !panel()->IsShowing(); }));
+}
+
+// Signed in with ChatGPT while the panel is open, with OpenAI already the
+// provider: the chat is ready, and signing out asks again.
+IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, FollowsTheChatGPTSignIn) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetString(prefs::kProvider, "openai");
+  content::WebContents* contents = Open();
+  ASSERT_TRUE(contents);
+  const std::string asks =
+      std::string("!!") + kRoot + ".querySelector('#chatgptSignIn')";
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return content::EvalJs(contents, asks) == true; }));
+  // What ChatGPTAccount saves (encrypted; never read here).
+  prefs->SetString(prefs::kChatGPTSession, "c2Vzc2lvbg==");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return content::EvalJs(contents, asks) == false; }));
+  prefs->ClearPref(prefs::kChatGPTSession);
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return content::EvalJs(contents, asks) == true; }));
 }
 
 // The header's model menu sets the model, and shows one picked elsewhere

@@ -113,6 +113,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
       pageUrl_: {type: String},
       queued_: {type: Array},
       revision_: {type: Number},
+      signInNote_: {type: String},
       streaming_: {type: Boolean},
       taskTitle_: {type: String},
       text_: {type: String},
@@ -126,6 +127,9 @@ export class CompassClaudeChatAppElement extends CrLitElement {
   protected accessor claudeCode_: boolean = false;
   protected accessor hasKey_: boolean = true;
   protected accessor model_: string = '';
+  // How signing in with ChatGPT goes, before the chat is set up.
+  protected accessor signInNote_: string = '';
+  private signInAttempt_: number = 0;
   // Who answers (ProviderId()): the model menu offers its known models.
   protected accessor provider_: string = 'anthropic';
   protected accessor pageReadable_: boolean = false;
@@ -780,6 +784,16 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   protected onOpenSettingsClick_() {
     this.browserProxy_.handler.openSettings();
+  }
+
+  // Again while one is underway (its tab was closed) starts over.
+  protected async onChatGptClick_() {
+    const attempt = ++this.signInAttempt_;
+    this.signInNote_ = i18n('claudeChatFinishSignIn');
+    const {error} = await this.browserProxy_.handler.signInWithChatGPT();
+    if (attempt === this.signInAttempt_) {
+      this.signInNote_ = error;
+    }
   }
 
   // Links in replies open in a tab, not in the panel.

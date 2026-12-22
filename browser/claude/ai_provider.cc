@@ -4,9 +4,12 @@
 
 #include "compass/browser/claude/ai_provider.h"
 
+#include <algorithm>
+
 #include "base/functional/callback.h"
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
+#include "compass/browser/claude/claude_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
@@ -244,6 +247,11 @@ void ObserveProviderPrefs(PrefChangeRegistrar& registrar,
                           const base::RepeatingClosure& callback) {
   if (!registrar.IsObserved(kProvider)) {
     registrar.Add(kProvider, callback);
+  }
+  // Signing in or out of ChatGPT is OpenAI's key coming or going.
+  if (std::ranges::contains(bases, std::string_view(kApiKey)) &&
+      !registrar.IsObserved(kChatGPTSession)) {
+    registrar.Add(kChatGPTSession, callback);
   }
   for (std::string_view base : bases) {
     for (AIProvider provider : kAllProviders) {

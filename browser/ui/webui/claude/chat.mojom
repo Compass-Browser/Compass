@@ -88,6 +88,10 @@ interface PageHandler {
   // Stops the reply and any tool; no OnStreamDone follows.
   Stop();
   OpenSettings();
+  // Signs in with ChatGPT in a new tab and, once done, makes OpenAI the
+  // provider (docs/design/ai-providers.md); |error| is empty when signed in.
+  // Another sign-in underway is canceled.
+  SignInWithChatGPT() => (string error);
   // The header's model menu: sets the model, as Claude settings do (empty
   // for the default). The conversation goes on with it.
   SetModel(string model);

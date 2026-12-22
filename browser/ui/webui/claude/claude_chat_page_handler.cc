@@ -43,6 +43,7 @@
 #include "compass/browser/ui/claude/claude_tabs.h"
 #include "compass/browser/ui/live_folders/claude_plugins.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
+#include "compass/browser/ui/webui/claude/chatgpt_sign_in.h"
 #include "compass/browser/ui/webui/settings/settings_sections.h"
 #include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -923,6 +924,26 @@ void ClaudeChatPageHandler::CancelApprovals(bool new_chat) {
 
 void ClaudeChatPageHandler::OpenSettings() {
   chrome::ShowSettingsSubPage(browser_, kClaudeSettingsSubPage);
+}
+
+void ClaudeChatPageHandler::SignInWithChatGPT(
+    SignInWithChatGPTCallback callback) {
+  Profile* profile = browser_->GetProfile();
+  SignInWithChatGPTInTab(
+      profile, base::BindOnce(
+                   [](base::WeakPtr<Profile> profile,
+                      SignInWithChatGPTCallback callback,
+                      const std::string& error) {
+                     // The chat answers with the plan from now on; the pref
+                     // changes send the page its setup.
+                     if (profile && error.empty()) {
+                       profile->GetPrefs()->SetString(
+                           prefs::kProvider,
+                           std::string(ProviderId(AIProvider::kOpenAI)));
+                     }
+                     std::move(callback).Run(error);
+                   },
+                   profile->GetWeakPtr(), std::move(callback)));
 }
 
 void ClaudeChatPageHandler::SetModel(const std::string& model) {

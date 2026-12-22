@@ -290,5 +290,35 @@ IN_PROC_BROWSER_TEST_F(ChatGPTAccountBrowserTest, DeclinedAndStrayCallbacks) {
   EXPECT_TRUE(token_requests_.empty());
 }
 
+// OpenAI's page refuses a registration it no longer knows without coming
+// back: the user tries again, and that sign-in registers Compass anew.
+IN_PROC_BROWSER_TEST_F(ChatGPTAccountBrowserTest, UnansweredRegistersAnew) {
+  PrefService* prefs = profile()->GetPrefs();
+  ASSERT_NO_FATAL_FAILURE(SignIn());
+  base::test::TestFuture<bool> revoked;
+  account()->SignOut(revoked.GetCallback());
+  ASSERT_TRUE(revoked.Wait());
+
+  auto start = [&](base::test::TestFuture<std::optional<std::string>>& done) {
+    GURL authorize;
+    account()->SignIn(
+        base::BindLambdaForTesting([&](const GURL& url) { authorize = url; }),
+        done.GetCallback());
+    EXPECT_TRUE(base::test::RunUntil([&] { return authorize.is_valid(); }));
+    return FormFields(authorize.query());
+  };
+  base::test::TestFuture<std::optional<std::string>> first;
+  EXPECT_EQ(start(first)["client_id"], kClientId);
+  base::test::TestFuture<std::optional<std::string>> second;
+  EXPECT_EQ(start(second)["client_id"], "dynamic_agent_client");
+  EXPECT_TRUE(first.Get().has_value());
+  EXPECT_FALSE(second.IsReady());
+  EXPECT_TRUE(prefs->GetString(prefs::kChatGPTClientId).empty());
+  account()->CancelSignIn();
+  // And it works.
+  ASSERT_NO_FATAL_FAILURE(SignIn());
+  EXPECT_EQ(prefs->GetString(prefs::kChatGPTClientId), kClientId);
+}
+
 }  // namespace
 }  // namespace compass::claude
