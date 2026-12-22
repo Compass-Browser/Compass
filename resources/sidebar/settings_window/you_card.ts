@@ -274,13 +274,15 @@ function parseTime(value: unknown): number {
   return Number(BigInt(value) / 1000n) - WINDOWS_EPOCH_OFFSET_MS;
 }
 
-// "19 Dec 2026", in the UI's language.
+// "19 Dec 2026", in the UI's language; "2026/12/19" in Chinese, Japanese and
+// Korean, whose form with words is too wide for the card.
 function formatDate(ms: number): string {
   const language = loadTimeData.valueExists('language') ?
       loadTimeData.getString('language') :
       undefined;
+  const month = /^(zh|ja|ko)/.test(language ?? '') ? 'numeric' : 'short';
   return new Date(ms).toLocaleDateString(
-      language, {day: 'numeric', month: 'short', year: 'numeric'});
+      language, {day: 'numeric', month, year: 'numeric'});
 }
 
 declare global {

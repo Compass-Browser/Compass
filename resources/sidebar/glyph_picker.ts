@@ -29,6 +29,13 @@ function wordsOf(text: string): string[] {
   return fold(text).split(/[^\p{L}\p{N}]+/u).filter(word => word);
 }
 
+// Whether |word| answers |query|: starts with it, or has it anywhere in
+// Chinese, which doesn't space its words.
+function matchesWord(word: string, query: string): boolean {
+  return word.startsWith(query) ||
+      (/\p{Script=Han}/u.test(query) && word.includes(query));
+}
+
 // Each glyph's words for search: its label in the page's language and in
 // English, its name, and its category's label (both languages).
 let searchWords: Map<string, string[]>|null = null;
@@ -110,7 +117,7 @@ export class CompassGlyphPickerElement extends CrLitElement {
   private findSections_(): GlyphSection[] {
     const query = wordsOf(this.query_);
     const matches = (glyph: SpaceGlyph) => query.every(
-        q => getSearchWords(glyph).some(word => word.startsWith(q)));
+        q => getSearchWords(glyph).some(word => matchesWord(word, q)));
     return SPACE_GLYPH_CATEGORIES
         .map(category => ({
                category,

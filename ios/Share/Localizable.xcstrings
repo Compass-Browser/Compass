@@ -26,6 +26,12 @@
             "state" : "translated",
             "value" : "Ação"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作"
+          }
         }
       }
     },
@@ -53,6 +59,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
           }
         }
       }
@@ -83,6 +95,12 @@
             "state" : "translated",
             "value" : "Adicionar às Fixadas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到“已固定”"
+          }
         }
       }
     },
@@ -112,6 +130,12 @@
             "state" : "translated",
             "value" : "Adicionado a %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到 %@"
+          }
         }
       }
     },
@@ -140,6 +164,12 @@
             "state" : "translated",
             "value" : "Cancelar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -164,6 +194,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -197,6 +233,12 @@
             "state" : "translated",
             "value" : "Não foi possível salvar o link."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存链接。"
+          }
         }
       }
     },
@@ -225,6 +267,12 @@
             "state" : "translated",
             "value" : "Pasta"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹"
+          }
         }
       }
     },
@@ -252,6 +300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum link"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有链接"
           }
         }
       }
@@ -282,6 +336,12 @@
             "state" : "translated",
             "value" : "Abrir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
         }
       }
     },
@@ -309,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre em uma nova guia. Abra o Compass uma vez para escolher espaços e fixar a partir daqui."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在新标签页中打开。请先打开一次 Compass，之后即可从此处选择空间和固定链接。"
           }
         }
       }
@@ -339,6 +405,12 @@
             "state" : "translated",
             "value" : "Fixadas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已固定"
+          }
         }
       }
     },
@@ -367,6 +439,12 @@
             "state" : "translated",
             "value" : "Espaço"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
+          }
         }
       }
     },
@@ -394,6 +472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não há link da Web para compartilhar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可共享的网页链接。"
           }
         }
       }

@@ -26,6 +26,12 @@
             "state" : "translated",
             "value" : "%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
         }
       }
     },
@@ -121,6 +127,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "还有 %lld 个"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -149,6 +167,12 @@
             "state" : "translated",
             "value" : "Os favoritos e as guias fixadas de um espaço."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间的收藏和固定的标签页。"
+          }
         }
       }
     },
@@ -176,6 +200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As guias mais recentes de um espaço."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间中最近的标签页。"
           }
         }
       }
@@ -206,6 +236,12 @@
             "state" : "translated",
             "value" : "Calendário"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历"
+          }
         }
       }
     },
@@ -234,6 +270,12 @@
             "state" : "translated",
             "value" : "Cancelar download"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消下载"
+          }
         }
       }
     },
@@ -258,6 +300,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -291,6 +339,12 @@
             "state" : "translated",
             "value" : "Documentos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文档"
+          }
         }
       }
     },
@@ -318,6 +372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baixar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
           }
         }
       }
@@ -347,6 +407,12 @@
             "state" : "translated",
             "value" : "Falha no download"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载失败"
+          }
         }
       }
     },
@@ -374,6 +440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baixado · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载 · %@"
           }
         }
       }
@@ -404,6 +476,12 @@
             "state" : "translated",
             "value" : "Baixando em segundo plano · %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在后台下载 · %@"
+          }
         }
       }
     },
@@ -433,6 +511,12 @@
             "state" : "translated",
             "value" : "Início"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主页"
+          }
         }
       }
     },
@@ -461,6 +545,12 @@
             "state" : "translated",
             "value" : "Link"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接"
+          }
         }
       }
     },
@@ -486,6 +576,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacBook"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacBook"
@@ -519,6 +615,12 @@
             "state" : "translated",
             "value" : "E-mail"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件"
+          }
         }
       }
     },
@@ -547,6 +649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mapas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地图"
           }
         }
       }
@@ -577,6 +685,12 @@
             "state" : "translated",
             "value" : "Música"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐"
+          }
         }
       }
     },
@@ -605,6 +719,12 @@
             "state" : "translated",
             "value" : "Nome"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
         }
       }
     },
@@ -632,6 +752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nova guia do Compass"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建 Compass 标签页"
           }
         }
       }
@@ -662,6 +788,12 @@
             "state" : "translated",
             "value" : "Nova guia"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新标签页"
+          }
         }
       }
     },
@@ -690,6 +822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notícias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新闻"
           }
         }
       }
@@ -720,6 +858,12 @@
             "state" : "translated",
             "value" : "Nenhuma guia aberta nos seus outros dispositivos."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的其他设备上没有打开的标签页。"
+          }
         }
       }
     },
@@ -747,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma guia hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天没有标签页"
           }
         }
       }
@@ -776,6 +926,12 @@
             "state" : "translated",
             "value" : "Nada fixado ainda"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚无固定内容"
+          }
         }
       }
     },
@@ -803,6 +959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir link do Compass"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Compass 链接"
           }
         }
       }
@@ -833,6 +995,12 @@
             "state" : "translated",
             "value" : "Abra o Compass para configurar seus espaços."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请打开 Compass 设置您的空间。"
+          }
         }
       }
     },
@@ -860,6 +1028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir espaço"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开空间"
           }
         }
       }
@@ -889,6 +1063,12 @@
             "state" : "translated",
             "value" : "Abre o Compass em uma nova guia."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Compass 并新建标签页。"
+          }
         }
       }
     },
@@ -917,6 +1097,12 @@
             "state" : "translated",
             "value" : "Abre o Compass na barra lateral de um espaço."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Compass 并显示空间的侧边栏。"
+          }
         }
       }
     },
@@ -944,6 +1130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outros dispositivos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他设备"
           }
         }
       }
@@ -974,6 +1166,12 @@
             "state" : "translated",
             "value" : "Em pausa · abra o Compass para concluir"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停 · 请打开 Compass 以完成"
+          }
         }
       }
     },
@@ -1001,6 +1199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ações rápidas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷操作"
           }
         }
       }
@@ -1030,6 +1234,12 @@
             "state" : "translated",
             "value" : "Pesquisar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
+          }
         }
       }
     },
@@ -1057,6 +1267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquisar no Compass"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索 Compass"
           }
         }
       }
@@ -1086,6 +1302,12 @@
             "state" : "translated",
             "value" : "Pesquise ou digite o endereço"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索或输入地址"
+          }
         }
       }
     },
@@ -1113,6 +1335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquise, abra uma nova guia ou vá para seu espaço."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索、打开新标签页或前往您的空间。"
           }
         }
       }
@@ -1142,6 +1370,12 @@
             "state" : "translated",
             "value" : "Espaço"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
+          }
         }
       }
     },
@@ -1169,6 +1403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O espaço que este widget mostra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此小组件显示的空间。"
           }
         }
       }
@@ -1198,6 +1438,12 @@
             "state" : "translated",
             "value" : "As guias abertas no seu Mac e em outros dispositivos."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 Mac 和其他设备上打开的标签页。"
+          }
         }
       }
     },
@@ -1225,6 +1471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -1254,6 +1506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ative a sincronização no Compass para ver as guias dos seus outros dispositivos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Compass 中开启同步，即可查看其他设备的标签页。"
           }
         }
       }

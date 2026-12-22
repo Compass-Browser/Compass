@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Um Boost precisa de um nome."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost 需要名称。"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O CSS e o JavaScript de um Boost têm no máximo %lld KB juntos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost 的 CSS 和 JavaScript 合计最大为 %lld KB。"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "O nome de um Boost tem no máximo %lld caracteres."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boost 的名称最多为 %lld 个字符。"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já existem %lld Boosts. Exclua um primeiro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 %lld 个 Boost。请先删除一个。"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "Este Boost não tem CSS nem JavaScript."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Boost 不含 CSS 或 JavaScript。"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este Boost é grande demais para adicionar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Boost 太大，无法添加。"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "Este Boost foi criado em um Compass mais recente. Atualize o Compass para adicioná-lo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Boost 由较新版本的 Compass 创建。请更新 Compass 后再添加。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este link ou arquivo não contém um Boost."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此链接或文件不包含 Boost。"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "Este link ou arquivo não contém um Boost. Ele pode ter sido cortado ao ser copiado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此链接或文件不包含 Boost。复制时可能未复制完整。"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” não é um padrão de site. Use um host (“example.com”, que também abrange www.), “*.example.com” para o domínio e todos os subdomínios dele, opcionalmente seguido de um prefixo de caminho (“github.com/settings”)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”不是有效的网站格式。请使用主机名（“example.com”，也涵盖 www.），或使用“*.example.com”表示该域名及其所有子网域，后面可以加上路径前缀（“github.com/settings”）。"
           }
         }
       }

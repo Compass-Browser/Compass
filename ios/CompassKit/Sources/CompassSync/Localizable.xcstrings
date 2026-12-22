@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Não é possível acessar o servidor de sincronização (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接同步服务器（%@）。"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificando sua conta da Cloudflare…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查您的 Cloudflare 账号…"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "A Cloudflare não aceitou o token. Verifique se ele está completo e pode editar Workers."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare 未接受该令牌。请检查令牌是否完整，以及是否可以编辑 Workers。"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Cloudflare se recusou a configurar o servidor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare 拒绝设置服务器。"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "A Cloudflare recusou: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare 拒绝了请求：%@"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível acessar a Cloudflare. Verifique sua conexão e tente novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 Cloudflare。请检查网络连接，然后重试。"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "Não foi possível acessar o servidor de sincronização. Tente de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接同步服务器。请重试。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Localizando seu servidor na Cloudflare…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在 Cloudflare 上查找您的服务器…"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "Criando seu endereço workers.dev…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在创建您的 workers.dev 地址…"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum dispositivo começou a sincronizar nesta cadeia ainda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚无设备在此同步链上开始同步。"
           }
         }
       }
@@ -317,6 +377,12 @@
             "state" : "translated",
             "value" : "Só o proprietário do servidor pode fazer isso."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有服务器的所有者可以执行此操作。"
+          }
         }
       }
     },
@@ -345,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espaço"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
           }
         }
       }
@@ -375,6 +447,12 @@
             "state" : "translated",
             "value" : "O servidor tem convites ou pessoas demais. Remova alguns primeiro."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器上的邀请或成员过多。请先移除一些。"
+          }
         }
       }
     },
@@ -403,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor está configurado, mas ainda não responde. Tente de novo em alguns minutos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器已设置，但尚无响应。请过几分钟再试。"
           }
         }
       }
@@ -433,6 +517,12 @@
             "state" : "translated",
             "value" : "O servidor recusou este dispositivo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器拒绝了此设备。"
+          }
         }
       }
     },
@@ -461,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor de sincronização pede que você faça login. Faça login em um computador e tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步服务器要求您登录。请在电脑上登录，然后重试。"
           }
         }
       }
@@ -491,6 +587,12 @@
             "state" : "translated",
             "value" : "O servidor de sincronização não aceitou a chave deste dispositivo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步服务器未接受此设备的密钥。"
+          }
         }
       }
     },
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor de sincronização recusou (HTTP %lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步服务器拒绝了请求 (HTTP %lld)。"
           }
         }
       }
@@ -549,6 +657,12 @@
             "state" : "translated",
             "value" : "O servidor de sincronização recusou a cadeia deste dispositivo (talvez ele atenda só pessoas convidadas). Peça ao proprietário do servidor para permiti-la."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步服务器拒绝了此设备的同步链（它可能仅为受邀者提供服务）。请让服务器所有者允许它。"
+          }
         }
       }
     },
@@ -577,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor de sincronização recusou este perfil (talvez ele atenda só pessoas convidadas). Peça ao proprietário do servidor para permiti-lo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步服务器拒绝了此个人资料（它可能仅为受邀者提供服务）。请让服务器所有者允许它。"
           }
         }
       }
@@ -607,6 +727,12 @@
             "state" : "translated",
             "value" : "A resposta do servidor de sincronização não foi compreendida."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法理解同步服务器的响应。"
+          }
         }
       }
     },
@@ -635,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O token não pode usar nenhuma conta da Cloudflare."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该令牌无法使用任何 Cloudflare 账号。"
           }
         }
       }
@@ -665,6 +797,12 @@
             "state" : "translated",
             "value" : "Este dispositivo foi removido da sincronização em outro dispositivo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备已在另一台设备上被移出同步。"
+          }
         }
       }
     },
@@ -693,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este convite não existe. Verifique o link."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请不存在。请检查链接。"
           }
         }
       }
@@ -723,6 +867,12 @@
             "state" : "translated",
             "value" : "Este convite foi usado ou expirou. Peça um novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请已被使用或已过期。请索取新的邀请。"
+          }
         }
       }
     },
@@ -751,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este servidor não aceita convites."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器不接受邀请。"
           }
         }
       }
@@ -781,6 +937,12 @@
             "state" : "translated",
             "value" : "Para parar de sincronizar este dispositivo, use Sair da sincronização."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要停止同步此设备，请使用“退出同步”。"
+          }
         }
       }
     },
@@ -809,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando a nova versão…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上传新版本…"
           }
         }
       }
@@ -839,6 +1007,12 @@
             "state" : "translated",
             "value" : "Enviando o servidor de sincronização…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上传同步服务器…"
+          }
         }
       }
     },
@@ -867,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando o Mac começar a sincronizar este perfil."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 Mac 开始同步此个人资料。"
           }
         }
       }
@@ -897,6 +1077,12 @@
             "state" : "translated",
             "value" : "Aguardando a nova versão responder…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待新版本响应…"
+          }
         }
       }
     },
@@ -926,6 +1112,12 @@
             "state" : "translated",
             "value" : "Aguardando o servidor ficar on-line…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待服务器上线…"
+          }
         }
       }
     },
@@ -954,6 +1146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu servidor não está na conta da Cloudflare em que você fez login. Faça login com a conta em que ele foi configurado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的服务器不在您登录的 Cloudflare 账号中。请使用设置服务器时所用的账号登录。"
           }
         }
       }

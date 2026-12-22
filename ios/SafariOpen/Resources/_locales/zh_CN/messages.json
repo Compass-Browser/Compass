@@ -1,0 +1,32 @@
+{
+  "extension_name": {
+    "message": "在 Compass 中打开"
+  },
+  "extension_description": {
+    "message": "在 Compass 中打开您所在的页面，或将其固定到空间。"
+  },
+  "open_button": {
+    "message": "在 Compass 中打开",
+    "description": "The popup's main button."
+  },
+  "pin_label": {
+    "message": "固定到空间",
+    "description": "Above the list of spaces."
+  },
+  "only_web_pages": {
+    "message": "只有网页可以发送到 Compass。"
+  },
+  "page_not_taken": {
+    "message": "Compass 无法接收此页面。"
+  },
+  "pinned_in": {
+    "message": "已固定到 $SPACE$。",
+    "description": "After pinning the page; SPACE is the space's name.",
+    "placeholders": {
+      "space": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  }
+}

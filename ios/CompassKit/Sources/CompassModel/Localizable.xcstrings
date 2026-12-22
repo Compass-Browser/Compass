@@ -93,6 +93,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个标签页"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -121,6 +133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极光"
           }
         }
       }
@@ -151,6 +169,12 @@
             "state" : "translated",
             "value" : "Crepúsculo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暮色"
+          }
         }
       }
     },
@@ -179,6 +203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brasa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余烬"
           }
         }
       }
@@ -209,6 +239,12 @@
             "state" : "translated",
             "value" : "Lagoa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潟湖"
+          }
         }
       }
     },
@@ -237,6 +273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Links"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接"
           }
         }
       }
@@ -267,6 +309,12 @@
             "state" : "translated",
             "value" : "Campina"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "草甸"
+          }
         }
       }
     },
@@ -295,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nova pasta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建文件夹"
           }
         }
       }
@@ -325,6 +379,12 @@
             "state" : "translated",
             "value" : "Oceano"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海洋"
+          }
         }
       }
     },
@@ -353,6 +413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pêssego"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蜜桃"
           }
         }
       }
@@ -383,6 +449,12 @@
             "state" : "translated",
             "value" : "Areia"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沙色"
+          }
         }
       }
     },
@@ -411,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardósia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "石板"
           }
         }
       }

@@ -11,13 +11,17 @@ import Foundation
 /// label), case and accents ignored ("caff" finds Caffè, "gam" Media &
 /// games).
 public enum GlyphSearch {
-  /// Whether every word of `query` starts a word of `terms`. An empty query
+  /// Whether every word of `query` starts a word of `terms`, or for a Chinese
+  /// one, is anywhere in it: Chinese doesn't space its words. An empty query
   /// matches everything.
   public static func matches(_ query: String, terms: [String]) -> Bool {
     let typed = words(query)
     guard !typed.isEmpty else { return true }
     let known = terms.flatMap(words)
-    return typed.allSatisfy { word in known.contains { $0.hasPrefix(word) } }
+    return typed.allSatisfy { word in
+      let anywhere = word.contains(/\p{Script=Han}/)
+      return known.contains { $0.hasPrefix(word) || (anywhere && $0.contains(word)) }
+    }
   }
 
   /// `text`'s words, folded: lowercased, without accents, split at anything

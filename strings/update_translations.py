@@ -36,7 +36,8 @@ import xml.etree.ElementTree as ElementTree
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
-# {language: the variants its .xtb is copied for}.
+# {language: the variants its .xtb is copied for}. Not zh-CN's: zh-TW and
+# zh-HK are written in Traditional Chinese.
 REGIONAL_COPIES = {
     'es': ['es-419'],
     'fr': ['fr-CA'],

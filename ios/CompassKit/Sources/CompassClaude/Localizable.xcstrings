@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Perguntar ao %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "询问 %@"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perguntar à IA"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "询问 AI"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "Conversar com o %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 %@ 聊天"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conversar com a IA"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 AI 聊天"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "O ChatGPT respondeu a um registro que não é o do Compass. Tente fazer login de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 响应的是其他注册，而非 Compass 的注册。请尝试重新登录。"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O ChatGPT não aceitou seu login. Se você desconectou o Compass nas configurações do ChatGPT, faça login de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 未接受您的登录。如果您在 ChatGPT 的设置中断开了与 Compass 的连接，请重新登录。"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "O ChatGPT não terminou de registrar o Compass. Tente fazer login de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 未完成 Compass 的注册。请尝试重新登录。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O ChatGPT não deu ao Compass um login duradouro. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 未向 Compass 提供长期登录凭据。请重试。"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "O ChatGPT não reconhece mais o registro do Compass. Faça login de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 已不再识别 Compass 的注册。请重新登录。"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O uso do plano do ChatGPT está indisponível agora. Tente de novo em instantes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法使用 ChatGPT 套餐额度。请稍后重试。"
           }
         }
       }
@@ -317,6 +377,12 @@
             "state" : "translated",
             "value" : "O ChatGPT recusou a solicitação (%@). Tente fazer login com o ChatGPT de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 拒绝了请求 (%@)。请尝试重新使用 ChatGPT 登录。"
+          }
         }
       }
     },
@@ -345,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O ChatGPT recusou o login (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 拒绝了登录 (%@)。"
           }
         }
       }
@@ -375,6 +447,12 @@
             "state" : "translated",
             "value" : "O ChatGPT fez seu login, mas não deixou o Compass usar seu plano. Faça login de novo e autorize, ou verifique se seu plano inclui o uso em outros apps."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 已让您登录，但未允许 Compass 使用您的套餐。请重新登录并允许使用，或检查您的套餐是否支持在其他应用中使用。"
+          }
         }
       }
     },
@@ -403,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A resposta do ChatGPT não tinha código de login. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 的响应中没有登录代码。请重试。"
           }
         }
       }
@@ -433,6 +517,12 @@
             "state" : "translated",
             "value" : "O login do ChatGPT está indisponível agora. Tente de novo em instantes."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 的登录服务目前不可用。请稍后重试。"
+          }
         }
       }
     },
@@ -461,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível ler a resposta de login do ChatGPT."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 ChatGPT 的登录响应。"
           }
         }
       }
@@ -491,6 +587,12 @@
             "state" : "translated",
             "value" : "A resposta de login do ChatGPT expirou. Verifique o relógio deste dispositivo e tente de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 的登录响应已过期。请检查此设备的时钟，然后重试。"
+          }
         }
       }
     },
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A resposta de login do ChatGPT não era para este login. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 的登录响应不属于此次登录。请重试。"
           }
         }
       }
@@ -549,6 +657,12 @@
             "state" : "translated",
             "value" : "Os chats e as solicitações da barra lateral vão para a Anthropic ou para o endpoint em Avançado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天和侧边栏的请求会发送到 Anthropic，或“高级”下设置的端点。"
+          }
         }
       }
     },
@@ -577,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os chats e as solicitações da barra lateral vão para o Google, segundo os termos da API Gemini, em vez da Anthropic."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天和侧边栏的请求会根据 Gemini API 的条款发送到 Google，而不是 Anthropic。"
           }
         }
       }
@@ -607,6 +727,12 @@
             "state" : "translated",
             "value" : "Os chats e as solicitações da barra lateral vão para a OpenAI, segundo os termos dela, em vez da Anthropic."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天和侧边栏的请求会根据 OpenAI 的条款发送到 OpenAI，而不是 Anthropic。"
+          }
         }
       }
     },
@@ -635,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os chats e as solicitações da barra lateral vão para o servidor abaixo, em vez da Anthropic."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聊天和侧边栏的请求会发送到下方的服务器，而不是 Anthropic。"
           }
         }
       }
@@ -665,6 +797,12 @@
             "state" : "translated",
             "value" : "O Claude está sobrecarregado (529). Tente de novo em instantes."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 过载 (529)。请稍后重试。"
+          }
         }
       }
     },
@@ -693,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora o Compass pode usar seu plano do ChatGPT."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass 现在可以使用您的 ChatGPT 套餐了。"
           }
         }
       }
@@ -723,6 +867,12 @@
             "state" : "translated",
             "value" : "O Compass não conseguiu aguardar a resposta do ChatGPT neste dispositivo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass 无法在此设备上接收 ChatGPT 的响应。"
+          }
         }
       }
     },
@@ -751,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível acessar o ChatGPT. Verifique a conexão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 ChatGPT。请检查网络连接。"
           }
         }
       }
@@ -781,6 +937,12 @@
             "state" : "translated",
             "value" : "Não foi possível acessar o servidor. Verifique a conexão e o URL do endpoint."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接服务器。请检查网络连接和端点网址。"
+          }
         }
       }
     },
@@ -809,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível organizar Hoje."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法整理“今天”。"
           }
         }
       }
@@ -839,6 +1007,12 @@
             "state" : "translated",
             "value" : "Não foi possível organizar Hoje: não foi possível acessar a IA."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法整理“今天”：无法连接 AI。"
+          }
         }
       }
     },
@@ -867,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível organizar Hoje: a IA não está configurada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法整理“今天”：尚未设置 AI。"
           }
         }
       }
@@ -897,6 +1077,12 @@
             "state" : "translated",
             "value" : "Não foi possível organizar Hoje: a IA demorou demais."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法整理“今天”：AI 用时过长。"
+          }
         }
       }
     },
@@ -925,6 +1111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chave (se o servidor precisar)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥（如果服务器需要）"
           }
         }
       }
@@ -955,6 +1147,12 @@
             "state" : "translated",
             "value" : "Nenhuma resposta recebida."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未收到回答。"
+          }
         }
       }
     },
@@ -983,6 +1181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada responde nesse URL (404). Verifique o URL do endpoint."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该网址没有响应 (404)。请检查端点网址。"
           }
         }
       }
@@ -1013,6 +1217,12 @@
             "state" : "translated",
             "value" : "Outro (compatível com OpenAI)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他（兼容 OpenAI）"
+          }
         }
       }
     },
@@ -1041,6 +1251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Faça login com o ChatGPT nas configurações de IA do Compass."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 Compass 的 AI 设置中使用 ChatGPT 登录。"
           }
         }
       }
@@ -1071,6 +1287,12 @@
             "state" : "translated",
             "value" : "O login não funcionou"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录未成功"
+          }
         }
       }
     },
@@ -1099,6 +1321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A IA não encontrou nada para agrupar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 未找到可分组的内容。"
           }
         }
       }
@@ -1129,6 +1357,12 @@
             "state" : "translated",
             "value" : "A IA demorou demais."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 用时过长。"
+          }
         }
       }
     },
@@ -1157,6 +1391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave não tem permissão para fazer isso (403)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该密钥无权执行此操作 (403)。"
           }
         }
       }
@@ -1187,6 +1427,12 @@
             "state" : "translated",
             "value" : "A chave foi recusada (401). Verifique-a, assim como o estilo de autenticação. Um token de `claude setup-token` pode ter expirado: crie um novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥被拒绝 (401)。请检查密钥和身份验证方式。来自 `claude setup-token` 的令牌可能已过期：请重新生成。"
+          }
         }
       }
     },
@@ -1215,6 +1461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave foi recusada (401). Verifique-a."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥被拒绝 (401)。请检查密钥。"
           }
         }
       }
@@ -1245,6 +1497,12 @@
             "state" : "translated",
             "value" : "A resposta falhou."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回复失败。"
+          }
         }
       }
     },
@@ -1273,6 +1531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor respondeu com HTTP %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器返回了 HTTP %lld。"
           }
         }
       }
@@ -1303,6 +1567,12 @@
             "state" : "translated",
             "value" : "O servidor está sobrecarregado (%lld). Tente de novo em instantes."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器过载 (%lld)。请稍后重试。"
+          }
         }
       }
     },
@@ -1331,6 +1601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O código de login foi recusado. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录代码被拒绝。请重试。"
           }
         }
       }
@@ -1361,6 +1637,12 @@
             "state" : "translated",
             "value" : "Não foi possível armazenar o login: o armazenamento seguro do sistema o recusou."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储登录信息：系统的安全存储拒绝了请求。"
+          }
         }
       }
     },
@@ -1389,6 +1671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O tempo do login se esgotou. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录超时。请重试。"
           }
         }
       }
@@ -1419,6 +1707,12 @@
             "state" : "translated",
             "value" : "Este é um token de `claude setup-token`, que usa sua assinatura do Claude. Para usá-lo, ative “Aceitar os riscos dos tokens de assinatura” em Configurações → IA."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是来自 `claude setup-token` 的令牌，会使用您的 Claude 订阅。要使用它，请在“设置”→“AI”中开启“接受订阅令牌的风险”。"
+          }
         }
       }
     },
@@ -1448,6 +1742,12 @@
             "state" : "translated",
             "value" : "Esta página não é do login atual do Compass. Volte ao Compass e tente de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此页面不属于 Compass 当前的登录流程。请返回 Compass 重试。"
+          }
         }
       }
     },
@@ -1476,6 +1776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta solicitação usa algo que seu plano do ChatGPT não permite aqui. Tente outro modelo ou uma chave de API."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此请求使用了您的 ChatGPT 套餐在此处不支持的功能。请尝试其他模型或使用 API 密钥。"
           }
         }
       }
@@ -1572,6 +1878,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已整理到 %lld 个文件夹中"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1600,6 +1918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solicitações demais (429). Aguarde um momento e tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求过多 (429)。请稍候再试。"
           }
         }
       }
@@ -1630,6 +1954,12 @@
             "state" : "translated",
             "value" : "Você não autorizou o Compass a usar o ChatGPT."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您未允许 Compass 使用 ChatGPT。"
+          }
         }
       }
     },
@@ -1658,6 +1988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você fez login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已登录"
           }
         }
       }
@@ -1688,6 +2024,12 @@
             "state" : "translated",
             "value" : "Você atingiu o limite de uso do seu plano do ChatGPT (ou o limite que definiu para o Compass). Veja %@ ou use uma chave de API."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已达到 ChatGPT 套餐的使用上限（或您为 Compass 设置的上限）。请查看 %@，或改用 API 密钥。"
+          }
         }
       }
     },
@@ -1716,6 +2058,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu plano do ChatGPT não pode ser usado em outros apps. Use uma chave de API da OpenAI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 ChatGPT 套餐无法在其他应用中使用。请改用 OpenAI API 密钥。"
           }
         }
       }
@@ -1746,6 +2094,12 @@
             "state" : "translated",
             "value" : "Seu login do ChatGPT foi encerrado. Faça login de novo nas configurações de IA do Compass."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 ChatGPT 登录已失效。请在 Compass 的 AI 设置中重新登录。"
+          }
         }
       }
     },
@@ -1774,6 +2128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu login do ChatGPT foi encerrado. Faça login de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的 ChatGPT 登录已失效。请重新登录。"
           }
         }
       }

@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "%@: não definido"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未设置 %@"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma resposta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有响应"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "Nenhum resultado após %lld ms"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 毫秒后仍无结果"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os plug-ins são instalados a partir de um endereço https://."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插件须从 https:// 地址安装。"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "O redirecionamento para %@ não é permitido"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允许重定向到 %@"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A resposta de %@ é grande demais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 %@ 的响应过大"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "Isso não é o manifesto de um plug-in de pasta dinâmica: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是实时文件夹插件的清单文件：%@。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O plug-in não consegue iniciar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插件无法启动"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "Não foi possível baixar o manifesto do plug-in."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载插件的清单文件。"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível baixar o script do plug-in."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载插件的脚本。"
           }
         }
       }
@@ -317,6 +377,12 @@
             "state" : "translated",
             "value" : "O script do plug-in não é texto UTF-8."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插件的脚本不是 UTF-8 文本。"
+          }
         }
       }
     },
@@ -345,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O resultado não é JSON"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果不是 JSON"
           }
         }
       }
@@ -375,6 +447,12 @@
             "state" : "translated",
             "value" : "A resposta do servidor é grande demais"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器的响应过大"
+          }
         }
       }
     },
@@ -403,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Redirecionamentos demais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重定向次数过多"
           }
         }
       }

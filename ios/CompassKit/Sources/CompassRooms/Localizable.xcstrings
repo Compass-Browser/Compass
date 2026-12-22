@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Não é possível acessar o servidor (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接服务器（%@）。"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível criar o item compartilhado. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建共享项目。请重试。"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "Inválido: %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无效。"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para convidar por e-mail, é preciso um servidor com login da empresa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过电子邮件邀请需要支持公司登录的服务器。"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "Membro %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成员 %@"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espaço compartilhado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享空间"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "Primeiro faça login neste servidor."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先登录此服务器。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alguém"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "某人"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "Outra pessoa alterou isto ao mesmo tempo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人同时更改了此内容。"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa conta ainda não pode ser convidada. Tente de novo mais tarde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时无法邀请该账号。请稍后再试。"
           }
         }
       }
@@ -317,6 +377,12 @@
             "state" : "translated",
             "value" : "Essa pessoa ainda não fez login no Compass neste servidor."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方尚未在此服务器上登录 Compass。"
+          }
         }
       }
     },
@@ -345,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essa pessoa já é membro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方已经是成员。"
           }
         }
       }
@@ -375,6 +447,12 @@
             "state" : "translated",
             "value" : "Os membros mudaram nesse meio-tempo. Tente de novo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成员在此期间发生了变化。请重试。"
+          }
         }
       }
     },
@@ -403,6 +481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O proprietário não pode sair. Em vez disso, exclua-o para todos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者无法退出。请改为为所有人删除。"
           }
         }
       }
@@ -433,6 +517,12 @@
             "state" : "translated",
             "value" : "O armazenamento do proprietário no servidor está cheio."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者在服务器上的存储空间已满。"
+          }
         }
       }
     },
@@ -461,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave do item compartilhado mudou. Tente de novo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享密钥已更改。请重试。"
           }
         }
       }
@@ -491,6 +587,12 @@
             "state" : "translated",
             "value" : "O servidor recusou (%@)."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器拒绝了请求（%@）。"
+          }
         }
       }
     },
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor recusou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器拒绝了请求。"
           }
         }
       }
@@ -549,6 +657,12 @@
             "state" : "translated",
             "value" : "Não foi possível ler a resposta do servidor."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取服务器的响应。"
+          }
         }
       }
     },
@@ -577,6 +691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este link de convite já atingiu o limite de usos."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请链接的使用次数已用完。"
           }
         }
       }
@@ -607,6 +727,12 @@
             "state" : "translated",
             "value" : "Este link de convite expirou."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请链接已过期。"
+          }
         }
       }
     },
@@ -635,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este link de convite não é válido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请链接无效。"
           }
         }
       }
@@ -665,6 +797,12 @@
             "state" : "translated",
             "value" : "Este link de convite foi desativado."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此邀请链接已被关闭。"
+          }
         }
       }
     },
@@ -693,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este servidor não permite sua conta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器不允许您的账号。"
           }
         }
       }
@@ -723,6 +867,12 @@
             "state" : "translated",
             "value" : "Este item compartilhado já tem o máximo de membros possível."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此共享项目的成员数已达上限。"
+          }
         }
       }
     },
@@ -751,6 +901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este item compartilhado não existe mais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此共享项目已不存在。"
           }
         }
       }
@@ -781,6 +937,12 @@
             "state" : "translated",
             "value" : "Você foi removido de “%@”. Sua cópia fica neste dispositivo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已被移出“%@”。您的副本会保留在此设备上。"
+          }
         }
       }
     },
@@ -809,6 +971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você não é mais membro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您已不再是成员。"
           }
         }
       }
@@ -839,6 +1007,12 @@
             "state" : "translated",
             "value" : "Sua função não permite isso."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的角色无权执行此操作。"
+          }
         }
       }
     },
@@ -867,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” não está mais compartilhado. Sua cópia fica neste dispositivo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已停止共享。您的副本会保留在此设备上。"
           }
         }
       }

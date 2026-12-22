@@ -10,7 +10,8 @@ import java.util.Locale
 /**
  * The space glyph picker's search (docs/design/android.md, "Space icons"): every word typed must
  * start a word of the glyph's label (in the UI's language or English), its name or its category's
- * label, ignoring case and accents. Results keep SpaceSymbols' order, in their categories.
+ * label, ignoring case and accents; a Chinese one may be anywhere in it, as Chinese doesn't space
+ * its words. Results keep SpaceSymbols' order, in their categories.
  */
 internal object SpaceGlyphSearch {
     /** The first glyphs, the old space symbols: the pickers' quick row. */
@@ -29,7 +30,7 @@ internal object SpaceGlyphSearch {
             .filter { it.isNotEmpty() }
 
     /** Whether every word of |query| starts one of |words|; a blank query matches all. */
-    fun matches(words: List<String>, query: String): Boolean = words(query).all { q -> words.any { it.startsWith(q) } }
+    fun matches(words: List<String>, query: String): Boolean = words(query).all { q -> words.any { it.startsWith(q) || (HAN.containsMatchIn(q) && q in it) } }
 
     /** |symbol|'s searchable words: its labels in the UI's language and English, its name, its category's labels. */
     fun searchWords(symbol: SpaceSymbols.Symbol): List<String> {
@@ -51,6 +52,8 @@ internal object SpaceGlyphSearch {
         val byCategory = shown.groupBy { it.category }
         return SpaceSymbols.CATEGORIES.mapNotNull { c -> byCategory[c.id]?.let { Section(c, it) } }
     }
+
+    private val HAN = Regex("\\p{IsHan}")
 
     private val CATEGORY_BY_ID: Map<String, SpaceSymbols.Category> by lazy { SpaceSymbols.CATEGORIES.associateBy { it.id } }
 }

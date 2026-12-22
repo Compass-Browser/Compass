@@ -34,6 +34,12 @@
             "state": "translated",
             "value": "O Compass lê o código de pareamento mostrado no seu Mac e permite que os sites que você autorizar usem a câmera."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass 会扫描 Mac 上显示的配对码，并允许您授权的网站使用相机。"
+          }
         }
       }
     },
@@ -70,6 +76,12 @@
             "state": "translated",
             "value": "O Compass pede o Face ID antes de mostrar seu código de recuperação."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass 在显示您的恢复码之前会要求使用面容 ID。"
+          }
         }
       }
     },
@@ -105,6 +117,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Compass permite que os sites que você autorizar usem o microfone, para chamadas e gravações."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass 允许您授权的网站使用麦克风进行通话和录音。"
           }
         }
       }

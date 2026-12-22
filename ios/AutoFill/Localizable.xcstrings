@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Todas as senhas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有密码"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
             "state" : "translated",
             "value" : "Cancelar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -79,6 +91,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -112,6 +130,12 @@
             "state" : "translated",
             "value" : "Perfil"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人资料"
+          }
         }
       }
     },
@@ -139,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sugeridas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议"
           }
         }
       }

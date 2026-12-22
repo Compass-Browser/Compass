@@ -524,7 +524,7 @@ the first result; Esc clears the search, then goes back. The chosen glyph
 is Bold and scrolled into view. It fires `glyph-pick` with `{name}`; the
 hosts set the icon. Labels are the catalog's, in the UI's language
 (`uiLocale` in `loadTimeData`), English for one Compass isn't translated into. The search
-also takes English words.
+also takes English words, and a Chinese one anywhere in a label.
 
 The emoji picker (`<compass-emoji-picker>`, Compass UI's
 `web/emoji_picker.ts`, served as `/compass_ui/emoji_picker.js`) has a

@@ -29,6 +29,12 @@ struct GlyphSearchTests {
     #expect(GlyphSearch.matches("creativita", terms: ["Creatività"]))
   }
 
+  @Test func chineseMatchesInsideALabel() {
+    // It doesn't space its words.
+    #expect(GlyphSearch.matches("饮品", terms: ["美食和饮品"]))
+    #expect(!GlyphSearch.matches("音乐", terms: ["美食和饮品"]))
+  }
+
   @Test func everyWordMustMatchSomeTerm() {
     #expect(GlyphSearch.matches("food cof", terms: coffee))
     #expect(!GlyphSearch.matches("food tea", terms: coffee))

@@ -44,6 +44,9 @@ export function glyphLanguage(): keyof SpaceGlyphLabel {
       return 'fr';
     case 'pt':
       return 'pt-BR';
+    case 'zh':
+      // Simplified only: Traditional (zh-TW, zh-HK) shows English.
+      return lang === 'zh-cn' ? 'zh-CN' : 'en';
     default:
       return 'en';
   }

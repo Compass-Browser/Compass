@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Falta uma imagem do objeto."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对象中的图片缺失。"
+          }
         }
       }
     },
@@ -55,6 +61,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os Easels comportam 64 MB de imagens, e esse espaço acabou. Exclua algumas imagens primeiro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easel 最多可容纳 64 MB 图片，现已用完。请先删除一些图片。"
           }
         }
       }
@@ -85,6 +97,12 @@
             "state" : "translated",
             "value" : "Só é possível adicionar imagens PNG, JPEG e WebP."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能添加 PNG、JPEG 和 WebP 图片。"
+          }
         }
       }
     },
@@ -113,6 +131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esse Easel já existe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该 Easel 已存在。"
           }
         }
       }
@@ -143,6 +167,12 @@
             "state" : "translated",
             "value" : "A imagem da captura está ausente."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图的图片缺失。"
+          }
         }
       }
     },
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível codificar a imagem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法编码图片。"
           }
         }
       }
@@ -201,6 +237,12 @@
             "state" : "translated",
             "value" : "Não foi possível ler a imagem."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取图片。"
+          }
         }
       }
     },
@@ -229,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A imagem está ausente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片缺失。"
           }
         }
       }
@@ -259,6 +307,12 @@
             "state" : "translated",
             "value" : "A imagem é grande demais."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片过大。"
+          }
         }
       }
     },
@@ -287,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já existem 200 Easels. Exclua primeiro um que não seja mais necessário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 200 个 Easel。请先删除一个不再需要的。"
           }
         }
       }
@@ -317,6 +377,12 @@
             "state" : "translated",
             "value" : "Esse Easel não existe."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有此 Easel。"
+          }
         }
       }
     },
@@ -345,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este Easel está cheio (1.000 objetos). Exclua alguns primeiro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Easel 已满（1,000 个对象）。请先删除一些。"
           }
         }
       }

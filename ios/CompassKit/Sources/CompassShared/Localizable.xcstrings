@@ -27,6 +27,12 @@
             "state" : "translated",
             "value" : "Esta página não tem um artigo."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此页面没有文章。"
+          }
         }
       }
     }
