@@ -10,15 +10,24 @@ final class SettingsTests: XCTestCase {
   @MainActor
   func testAppIcon() {
     let app = XCUIApplication()
-    app.launchArguments = ["-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES"]
+    app.launchArguments = [
+      "-CompassOpenURL", "https://example.org/",
+      // The analytics question would cover the menu.
+      "-CompassAnalyticsAsked", "YES",
+    ]
     var original: XCUIElement { app.buttons["AppIcon-default"] }
     var aquarium: XCUIElement { app.buttons["AppIcon-aquarium"] }
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     func openPicker() {
       app.launch()
+      XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 20))
+      app.buttons["Menu"].tap()
+      let settings = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Settings'")).firstMatch
+      XCTAssertTrue(settings.waitForExistence(timeout: 5))
+      settings.tap()
       let row = app.buttons["SettingsAppIcon"]
-      XCTAssertTrue(row.waitForExistence(timeout: 20))
+      XCTAssertTrue(row.waitForExistence(timeout: 10))
       row.tap()
       XCTAssertTrue(original.waitForExistence(timeout: 5))
     }
@@ -58,7 +67,11 @@ final class SettingsTests: XCTestCase {
   /// The chosen search engine is the command bar's.
   func testSearchEngine() {
     app = XCUIApplication()
-    app.launchArguments = ["-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES"]
+    app.launchArguments = [
+      "-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES",
+      // The analytics question would cover Settings.
+      "-CompassAnalyticsAsked", "YES",
+    ]
     app.launch()
     pickEngine("Bing")
     app.buttons["Done"].tap()
@@ -87,7 +100,11 @@ final class SettingsTests: XCTestCase {
     app.buttons["Cancel"].tap()
     sleep(1)
     app.terminate()
-    app.launchArguments = ["-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES"]
+    app.launchArguments = [
+      "-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES",
+      // The analytics question would cover Settings.
+      "-CompassAnalyticsAsked", "YES",
+    ]
     app.launch()
     let row = app.buttons["Clear Browsing Data"]
     XCTAssertTrue(row.waitForExistence(timeout: 20))
@@ -108,7 +125,11 @@ final class SettingsTests: XCTestCase {
   /// Archive Inactive Tabs sets every space's, and Settings shows it.
   func testArchiveInactiveTabs() {
     app = XCUIApplication()
-    app.launchArguments = ["-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES"]
+    app.launchArguments = [
+      "-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES",
+      // The analytics question would cover Settings.
+      "-CompassAnalyticsAsked", "YES",
+    ]
     app.launch()
     let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Archive Inactive Tabs'")).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 20))
