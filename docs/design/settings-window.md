@@ -160,8 +160,8 @@ sections, and never shown.
 
 ## Sections and pages
 
-The window was reorganized after the FigCraft redesign (2026-12-16, "Settings
-redesign" pages of ~/Documents/FigCraft/Compass Desktop.figcraft): ten
+The window was reorganized after the FigCraft redesign (2026-12-16, the
+"Settings" pages of ~/Documents/FigCraft/Compass Desktop.figcraft): ten
 sections instead of twelve panes, each with its pages listed on the left, so
 no setting is more than two clicks away and no page is long.
 
@@ -213,7 +213,9 @@ no setting is more than two clicks away and no page is long.
   `--pic` and `--pic-dark` on the tile, as absolute URLs: a relative one
   would resolve against the kit's list.css). The pictures are
   `settings_window/pics/<name>.svg` and `<name>_dark.svg`, exported from the
-  FigCraft file's "Illustration / … / Light|Dark" components.
+  FigCraft file's "Illustration / …" components in the Theme variables' Light
+  and Dark modes. `tools/design_check.py <file>` lists the pages the design
+  and the app don't share.
 - **Paths:** `<section>/<page>` ("design/pages"), or the section alone for
   its first page; a query is for the page's elements ("?view=fonts",
   "?add=example.com"). `migratePath()` turns the old paths (and upstream's,
