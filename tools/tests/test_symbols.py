@@ -3,10 +3,12 @@
 # found in the LICENSE file.
 
 import sys
+import subprocess
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -71,12 +73,20 @@ class ArchiveTest(unittest.TestCase):
       (dsyms / 'Widgets.appex.dSYM').mkdir()
       for minute in range(symbols.KEEP + 1):
         (root / 'ios' / ('20261101.10%02d' % minute)).mkdir(parents=True)
-      path = symbols.archive_ios('20261222.2245', dsyms, root)
+      # dwarfdump is only on Macs.
+      def dwarfdump(cmd, *args, **kwargs):
+        return subprocess.CompletedProcess(
+            cmd, 0, stdout='UUID: 0123 (arm64) %s/%s\n' % (
+                cmd[-1].parent, cmd[-1].name))
+      with mock.patch.object(symbols, 'run', dwarfdump):
+        path = symbols.archive_ios('20261222.2245', dsyms, root)
       self.assertEqual(path,
                        root / 'ios' / '20261222.2245' / 'arm64.tar.gz')
       with tarfile.open(path) as tar:
         self.assertIn('Widgets.appex.dSYM', tar.getnames())
-      self.assertTrue((path.parent / 'uuids.txt').is_file())
+      self.assertEqual((path.parent / 'uuids.txt').read_text(),
+                       'UUID: 0123 (arm64) Compass.app.dSYM\n'
+                       'UUID: 0123 (arm64) Widgets.appex.dSYM\n')
       self.assertFalse((root / 'ios' / '20261101.1000').exists())
       self.assertEqual(len(list((root / 'ios').iterdir())), symbols.KEEP)
 
