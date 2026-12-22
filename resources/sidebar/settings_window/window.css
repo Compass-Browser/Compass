@@ -341,7 +341,7 @@ compass-settings-icon {
   border: none;
   border-radius: var(--radius-sm);
   box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.18);
-  color: #fff;
+  color: contrast-color(var(--accent));
   cursor: default;
   font: inherit;
   font-size: 13px;
@@ -815,7 +815,7 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   background: var(--accent);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 40%, transparent),
       inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
-  color: #fff;
+  color: contrast-color(var(--accent));
 }
 
 #sections compass-arc-import-page .window-rows button.back {

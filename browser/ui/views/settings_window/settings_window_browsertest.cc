@@ -1703,6 +1703,58 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SubpageRows) {
             "system/developers");
 }
 
+// The main buttons are in the space's color, and their text is black or
+// white, whichever reads better on it: at least 4.5:1 (WCAG AA) on them all.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, MainButtonsAreReadable) {
+  SpaceModel& space = WindowFeatures::From(browser())->space_model();
+  space.SetColor(SpaceColor::kGrey);
+  chrome::ShowSettings(browser());
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  ASSERT_EQ(true, WaitFor("!!document.querySelector('#tabs .tab')"));
+  // A button of the page's own kind, without the transitions that would give
+  // a color halfway.
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
+    const button = document.createElement('button');
+    button.id = 'contrast-test';
+    button.className = 'pill accent';
+    button.style.transition = 'none';
+    document.body.append(button);
+    window.contrastOfTestButton = () => {
+      const luminance = color => {
+        const context = new OffscreenCanvas(1, 1).getContext('2d');
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data]
+            .map(c => c / 255)
+            .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(button);
+      const [low, high] = [style.color, style.backgroundColor]
+          .map(luminance).sort((a, b) => a - b);
+      return (high + 0.05) / (low + 0.05);
+    };)"));
+  for (const NamedSpaceColor& named : kSpaceColorPalette) {
+    SCOPED_TRACE(named.name);
+    space.SetColor(named.color);
+    // A grey space's accent is the window's blue.
+    const SkColor accent =
+        named.color.tint().value_or(SkColorSetRGB(0x0a, 0x6c, 0xdf));
+    const std::string expected = base::StringPrintf(
+        "rgb(%d, %d, %d)", SkColorGetR(accent), SkColorGetG(accent),
+        SkColorGetB(accent));
+    ASSERT_EQ(expected,
+              WaitFor("(color => color === '" + expected +
+                      "' && color)(getComputedStyle(document.querySelector("
+                      "'#contrast-test')).backgroundColor)"));
+    EXPECT_GE(content::EvalJs(window()->web_contents(),
+                              "window.contrastOfTestButton()")
+                  .ExtractDouble(),
+              4.5);
+  }
+}
+
 #if BUILDFLAG(IS_MAC)
 // A translucent active space makes the window translucent, as the browser
 // window: the backdrop goes under the page, which paints its tint at
