@@ -69,6 +69,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
       static_cast<int>(prefs::IncognitoWindows::kFocusOpen));
   registry->RegisterIntegerPref(
       prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kTabTree));
+  registry->RegisterBooleanPref(prefs::kPinnedLinksInNewTab, false);
   registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));

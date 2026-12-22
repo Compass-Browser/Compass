@@ -10,6 +10,7 @@
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/pdf/pdf_extension_test_util.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -17,16 +18,19 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/hit_test_region_observer.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -413,6 +417,93 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PinnedTabPdfLoads) {
   EXPECT_EQ(tabs()->count(), 1);
   EXPECT_TRUE(pdf_extension_test_util::EnsurePDFHasLoaded(
       peek()->web_contents()));
+}
+
+// "Keep pinned tabs on their site" (#39): a link to another site clicked in a
+// pinned tab opens a new tab. Off, on the same site, from a script or away
+// from the pinned site, it navigates the pinned tab.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PinnedTabLinksToOtherSites) {
+  const auto url = [&](const char* host, const char* path) {
+    return embedded_test_server()->GetURL(host, path);
+  };
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           url("a.test", "/title1.html")));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  SidebarNode* node = features->tab_strip_bridge().GetNode(
+      tabs::TabInterface::GetFromContents(active_contents()));
+  ASSERT_TRUE(node);
+  model.Move(node, model.pinned_root(), 0);
+  content::WebContents* pinned = active_contents();
+  ASSERT_EQ(node->saved_url(), url("a.test", "/title1.html"));
+
+  const auto click_link_to = [&](const GURL& target) {
+    ASSERT_TRUE(content::ExecJs(
+        pinned, content::JsReplace(
+                    "document.body.innerHTML = '<a id=\"link\" "
+                    "style=\"display:block;width:200px;height:200px\">Link"
+                    "</a>'; document.getElementById('link').href = $1;",
+                    target)));
+    // A click before the new page paints is dropped.
+    content::SimulateEndOfPaintHoldingOnPrimaryMainFrame(pinned);
+    content::WaitForHitTestData(pinned->GetPrimaryMainFrame());
+    content::SimulateMouseClickAt(pinned, 0,
+                                  blink::WebMouseEvent::Button::kLeft,
+                                  gfx::Point(50, 50));
+  };
+  const auto navigates_pinned =
+      [&](const GURL& target) -> testing::AssertionResult {
+    // A new tab ends the wait too, as a failure.
+    if (base::test::RunUntil([&] {
+          return tabs()->count() != 1 ||
+                 (pinned->GetLastCommittedURL() == target &&
+                  !pinned->IsLoading());
+        }) &&
+        tabs()->count() == 1) {
+      return testing::AssertionSuccess();
+    }
+    return testing::AssertionFailure()
+           << "The pinned tab is at " << pinned->GetLastCommittedURL() << ", "
+           << tabs()->count() << " tabs";
+  };
+
+  // Off, the default.
+  ASSERT_NO_FATAL_FAILURE(click_link_to(url("b.test", "/title2.html")));
+  EXPECT_TRUE(navigates_pinned(url("b.test", "/title2.html")));
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kPinnedLinksInNewTab,
+                                                  true);
+  // Away from its site already: links go on in it, and back.
+  ASSERT_NO_FATAL_FAILURE(click_link_to(url("c.test", "/title2.html")));
+  EXPECT_TRUE(navigates_pinned(url("c.test", "/title2.html")));
+  ASSERT_NO_FATAL_FAILURE(click_link_to(url("a.test", "/title1.html")));
+  EXPECT_TRUE(navigates_pinned(url("a.test", "/title1.html")));
+
+  // The same site, a subdomain included.
+  ASSERT_NO_FATAL_FAILURE(click_link_to(url("www.a.test", "/title2.html")));
+  EXPECT_TRUE(navigates_pinned(url("www.a.test", "/title2.html")));
+
+  // Another site: a new tab in front, and the pinned tab stays.
+  ASSERT_NO_FATAL_FAILURE(click_link_to(url("b.test", "/title3.html")));
+  ASSERT_TRUE(base::test::RunUntil([&] { return tabs()->count() == 2; }));
+  EXPECT_NE(active_contents(), pinned);
+  ASSERT_TRUE(content::WaitForLoadStop(active_contents()));
+  EXPECT_EQ(active_contents()->GetLastCommittedURL(),
+            url("b.test", "/title3.html"));
+  EXPECT_EQ(pinned->GetLastCommittedURL(), url("www.a.test", "/title2.html"));
+  const SidebarNode* opened = features->tab_strip_bridge().GetNode(
+      tabs::TabInterface::GetFromContents(active_contents()));
+  ASSERT_TRUE(opened);
+  EXPECT_FALSE(features->tab_strip_bridge().IsPinned(opened));
+  tabs()->CloseWebContentsAt(tabs()->active_index(),
+                             TabCloseTypes::CLOSE_NONE);
+  ASSERT_EQ(tabs()->count(), 1);
+
+  // A script, as sign-in buttons do.
+  ASSERT_TRUE(content::ExecJs(
+      pinned, content::JsReplace("location.href = $1",
+                                 url("b.test", "/title2.html"))));
+  EXPECT_TRUE(navigates_pinned(url("b.test", "/title2.html")));
 }
 
 }  // namespace

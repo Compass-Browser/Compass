@@ -110,6 +110,8 @@ source_set("ui") {
     "views/page_info_look/page_info_look.cc",
     "views/peek/peek.cc",
     "views/peek/peek.h",
+    "views/peek/pinned_link_throttle.cc",
+    "views/peek/pinned_link_throttle.h",
     "views/reader/reader_mode.cc",
     "views/reader/reader_mode.h",
     "views/reader/reader_tab_state.cc",

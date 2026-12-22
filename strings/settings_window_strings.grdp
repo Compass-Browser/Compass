@@ -286,6 +286,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TABS_FROM_PAGE_FLAT" desc="Choice in the 'Tabs opened from a page' popup: every tab at one level, as in Chrome.">
     Flat list
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PINNED_LINKS" desc="Setting in Tabs &amp; Links › Tabs: a switch. On, a link to another website clicked in a pinned tab or a favorite opens in a new tab.">
+    Keep pinned tabs on their site
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PINNED_LINKS_DETAIL" desc="Explains the 'Keep pinned tabs on their site' setting.">
+    In pinned tabs and favorites, links to other sites open in a new tab.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS" desc="Setting in Tabs &amp; Links › Tabs: a popup choosing what New Incognito Window does when an Incognito window is already open.">
     New Incognito window
   </message>

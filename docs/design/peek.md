@@ -131,6 +131,19 @@ same WebContents a tab would have had. Links the renderer sends as
 `OpenURL` with a new-tab disposition (Cmd+Shift+click, links from the PDF
 viewer) still open tabs.
 
+### Links to other sites
+
+Settings › Tabs & Links › Tabs › **Keep pinned tabs on their site**
+(`compass.tabs.pinned_links_in_new_tab`, off; #39): a click on a link from a
+pinned tab's or favorite's site to another one opens a new tab in front, and
+the pinned tab stays. `PinnedLinkThrottle` cancels the navigation and opens
+its URL. A site is a registrable domain, compared with the pinned URL's.
+These still navigate the pinned tab: scripts, forms and redirects, and any
+link once it's away from its site, so a sign-in elsewhere can come back.
+Links that open a new tab anyway (`target=_blank`) peek as before. Desktop
+only. The throttle is added by `MaybeAddSettingsWindowThrottle()`, the hook
+upstream already calls.
+
 ## Not done
 
 - Option+double-click no longer selects a link's text.

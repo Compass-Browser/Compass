@@ -57,6 +57,7 @@ export const PREF_TOOLBAR_COLOR = 'compass.toolbar.color';
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
 export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
+export const PREF_PINNED_LINKS = 'compass.tabs.pinned_links_in_new_tab';
 // Ctrl+Tab through recently used tabs (compass::prefs::kCtrlTabRecent) and
 // plugins' previews in tab hover cards (kTabPreviewsEnabled): Tabs & Links ›
 // Tabs, as the design has them.
@@ -93,8 +94,8 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     title: i18n('generalPaneAppearance'),
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
-      'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'incognitoWindows',
-      'startPage',
+      'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'pinnedLinks',
+      'incognitoWindows', 'startPage',
       'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
@@ -163,6 +164,7 @@ const ALL_PREFS = [
   PREF_COMMAND_BAR_CENTERING,
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,
+  PREF_PINNED_LINKS,
   PREF_CTRL_TAB_RECENT,
   PREF_TAB_PREVIEWS,
   PREF_INCOGNITO_WINDOWS,

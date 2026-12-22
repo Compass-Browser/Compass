@@ -32,7 +32,9 @@ bool MaybeShowSettingsWindow(Profile* profile, std::string_view sub_page);
 
 // A tab loading settings the window has opens the window instead
 // (SettingsWindowNavigationThrottle). Called by upstream's
-// CreateAndAddChromeThrottlesForNavigation() (see patches/).
+// CreateAndAddChromeThrottlesForNavigation() (see patches/). Adds the
+// desktop's other tab throttle too: links that leave a pinned tab's site
+// (PinnedLinkThrottle, views/peek/).
 void MaybeAddSettingsWindowThrottle(
     content::NavigationThrottleRegistry& registry);
 

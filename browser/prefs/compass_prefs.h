@@ -221,6 +221,12 @@ enum class TabsFromPage {
   kFlatList = 1,
 };
 
+// Whether a click on a link to another site, in a pinned tab or favorite on
+// its own site, opens a new tab instead of navigating it (#39;
+// docs/design/peek.md, "Links to other sites"). Default off.
+inline constexpr char kPinnedLinksInNewTab[] =
+    "compass.tabs.pinned_links_in_new_tab";
+
 // Whether the window keeps upstream's toolbar (back, forward, reload, the
 // address field, extensions, the app menu) across the top beside the
 // sidebar, instead of the sidebar header holding them under the pill

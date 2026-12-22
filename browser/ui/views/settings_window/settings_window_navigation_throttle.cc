@@ -14,6 +14,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/webui_url_constants.h"
 #include "compass/browser/ui/settings_window_hooks.h"
+#include "compass/browser/ui/views/peek/pinned_link_throttle.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "content/public/browser/navigation_controller.h"
@@ -65,6 +66,7 @@ void ShowWindowFor(base::WeakPtr<content::WebContents> contents,
 void MaybeAddSettingsWindowThrottle(
     content::NavigationThrottleRegistry& registry) {
   SettingsWindowNavigationThrottle::MaybeCreateAndAdd(registry);
+  PinnedLinkThrottle::MaybeCreateAndAdd(registry);
 }
 
 // static

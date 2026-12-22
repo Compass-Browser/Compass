@@ -282,6 +282,7 @@ export const SECTIONS: SettingsSection[] = [
             rows: [
               {id: 'newTabOpensTab', pic: 'new_tab'},
               {id: 'tabsFromPage', pic: 'tab_tree'},
+              {id: 'pinnedLinks', pic: 'pinned_links'},
               {id: 'ctrlTabRecent', pic: 'recent_tabs'},
               {id: 'tabPreviews', pic: 'hover_card'},
               {id: 'incognitoWindows', pic: 'incognito_windows'},
@@ -828,6 +829,12 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('generalPaneTabsFromPage'),
     keywords: 'tab tree tree style nested hierarchy flat list links opened ' +
         'from page children',
+  },
+  {
+    id: 'pinnedLinks',
+    label: i18n('generalPanePinnedLinks'),
+    keywords: 'pinned favorites links other site domain new tab stay keep ' +
+        'navigate away external',
   },
   {
     id: 'ctrlTabRecent',
