@@ -16,6 +16,7 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "base/unguessable_token.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "services/media_session/public/mojom/audio_focus.mojom.h"
@@ -33,6 +34,7 @@ namespace compass {
 // (docs/design/sidebar.md, "Now playing"): the profile's tabs with a media
 // session, playing or paused, that are in the window but not shown in it, or
 // parked (another space's), and whose video isn't in picture-in-picture.
+// None while the user turned them off (prefs::kMiniPlayers).
 // Finds media sessions through the audio focus manager, so a tab only gets
 // watched once it plays, and follows each until its contents go.
 class NowPlayingTracker : public media_session::mojom::AudioFocusObserver {
@@ -127,6 +129,7 @@ class NowPlayingTracker : public media_session::mojom::AudioFocusObserver {
   std::vector<base::UnguessableToken> shown_order_;
   std::vector<Item> items_;
   bool update_pending_ = false;
+  PrefChangeRegistrar pref_change_registrar_;
   // For sessions waiting out kShowDelay.
   base::OneShotTimer show_timer_;
 

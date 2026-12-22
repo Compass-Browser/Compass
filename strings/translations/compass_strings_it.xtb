@@ -1621,6 +1621,7 @@
 <translation id="7551887455303282491">{COUNT, plural, =1 {novità} other {novità}}</translation>
 <translation id="7554791636758816595">Nuova scheda</translation>
 <translation id="7558699022767696369">Mantieni scheda attiva</translation>
+<translation id="7559106492087099330">Controlli in fondo alla barra laterale per la musica e i video in riproduzione in altre schede.</translation>
 <translation id="7561196759112975576">Sempre</translation>
 <translation id="7563346045159503571">Plug-in <ph name="PLUGIN"/> aggiornato</translation>
 <translation id="7577843574270491439">Rimuovere “<ph name="PLUGIN"/>”?</translation>
@@ -1971,6 +1972,7 @@
 <translation id="8960368101973517544">Rimuovi dall’archivio</translation>
 <translation id="8963580025412941296">Il ricaricamento ignora la cache; la barra DevTools è visibile</translation>
 <translation id="8964002759665641417">Un’altra app</translation>
+<translation id="8964195771575594081">Mini player</translation>
 <translation id="8969400708948035547">Questa acquisizione non esiste.</translation>
 <translation id="8970887620466824814">Si è verificato un problema.</translation>
 <translation id="8971545611707025079">Controlla di nuovo</translation>

@@ -17,11 +17,13 @@
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_muted_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/media_session.h"
 #include "content/public/browser/media_session_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "services/media_session/public/cpp/media_metadata.h"
@@ -176,6 +178,11 @@ class NowPlayingTracker::Session
 NowPlayingTracker::NowPlayingTracker(BrowserWindowInterface* browser,
                                      base::RepeatingClosure on_changed)
     : browser_(browser), on_changed_(std::move(on_changed)) {
+  pref_change_registrar_.Init(browser_->GetProfile()->GetPrefs());
+  pref_change_registrar_.Add(
+      prefs::kMiniPlayers,
+      base::BindRepeating(&NowPlayingTracker::ScheduleUpdate,
+                          base::Unretained(this)));
   content::GetMediaSessionService().BindAudioFocusManager(
       focus_manager_.BindNewPipeAndPassReceiver());
   focus_manager_->AddObserver(observer_receiver_.BindNewPipeAndPassRemote());
@@ -382,6 +389,9 @@ bool NowPlayingTracker::IsEligible(Session& session) const {
       info->picture_in_picture_state ==
           media_session::mojom::MediaPictureInPictureState::
               kInPictureInPicture) {
+    return false;
+  }
+  if (!browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kMiniPlayers)) {
     return false;
   }
   tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(contents);

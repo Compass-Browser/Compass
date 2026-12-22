@@ -191,6 +191,7 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               {id: 'favoritesPerRow', pic: 'favorites_per_row'},
+              {id: 'miniPlayers', pic: 'mini_players'},
               {id: 'autoHideTitleBar', pic: 'title_bar'},
             ],
           }],
@@ -887,6 +888,11 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'compactFavorites',
     label: i18n('generalPaneCompactFavorites'),
     keywords: 'favorites tiles icons small compact sidebar',
+  },
+  {
+    id: 'miniPlayers',
+    label: i18n('generalPaneMiniPlayers'),
+    keywords: 'media music video audio now playing player controls sidebar',
   },
   {
     id: 'showReaderButton',

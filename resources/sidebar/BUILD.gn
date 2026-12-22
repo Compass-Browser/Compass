@@ -55,6 +55,8 @@ build_webui("build") {
     "settings_window/pics/hover_card_dark.svg",
     "settings_window/pics/incognito_windows.svg",
     "settings_window/pics/incognito_windows_dark.svg",
+    "settings_window/pics/mini_players.svg",
+    "settings_window/pics/mini_players_dark.svg",
     "settings_window/pics/new_tab.svg",
     "settings_window/pics/new_tab_dark.svg",
     "settings_window/pics/no_page_frame.svg",

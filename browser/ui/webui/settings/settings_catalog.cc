@@ -119,6 +119,9 @@ constexpr CatalogPref kCatalog[] = {
      "card picks one at random."},
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
+    {compass::prefs::kMiniPlayers, Type::BOOLEAN, false,
+     "Show players at the bottom of the sidebar for tabs that play media "
+     "and aren't on screen."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
      "Show the Reader button in the sidebar's address on articles; Reader "
      "is always in the site information popup too."},

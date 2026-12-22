@@ -1270,6 +1270,10 @@ while muted. The speaker mutes, as before.
   previous, next and picture-in-picture are dimmed, `can_play_pause`), and
   unmuting brings the players back.
 - × pauses the media and hides its widget until it plays again.
+- Settings › Design › Sidebar › **Mini players** (`compass.sidebar.mini_players`,
+  `prefs::kMiniPlayers`, on by default) turns them off: the tracker then
+  finds no session eligible, and the media plays on. The speaker on a tab's
+  row still shows and mutes it.
 - The page side is `compass-now-playing` (`now_playing.ts`).
 - Tests: `NowPlayingBrowserTest.*`.
 

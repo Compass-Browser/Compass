@@ -180,6 +180,10 @@ inline constexpr char kCompactFavorites[] =
 // row").
 inline constexpr char kFavoritesPerRow[] = "compass.sidebar.favorites_per_row";
 
+// Whether the sidebar shows a player for each tab that plays media and isn't
+// on screen (docs/design/sidebar.md, "Now playing"). On by default.
+inline constexpr char kMiniPlayers[] = "compass.sidebar.mini_players";
+
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from
 // the UI's leading edge, so the right in left-to-right languages. The page's

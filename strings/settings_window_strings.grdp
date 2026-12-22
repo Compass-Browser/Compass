@@ -376,6 +376,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_FAVORITES_DETAIL" desc="Explains the Compact favorites setting.">
     Smaller tiles and icons, so more fit in a row.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS" desc="Setting in Design › Sidebar: small media players at the bottom of the sidebar, for tabs that play music or video in the background.">
+    Mini players
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_DETAIL" desc="Explains the 'Mini players' setting.">
+    Controls at the bottom of the sidebar for music and videos playing in other tabs.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW" desc="Setting in Design › Sidebar: a menu choosing how many favorites tiles share a row at the top of the sidebar.">
     Favorites per row
   </message>

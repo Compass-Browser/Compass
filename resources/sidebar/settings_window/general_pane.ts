@@ -49,6 +49,8 @@ export const PREF_SHOW_READER_BUTTON = 'compass.sidebar.show_reader_button';
 export const PREF_COMPACT_FAVORITES = 'compass.sidebar.compact_favorites';
 // compass::prefs::kFavoritesPerRow: 0 as many as fit, else 2 to 4.
 export const PREF_FAVORITES_PER_ROW = 'compass.sidebar.favorites_per_row';
+// compass::prefs::kMiniPlayers.
+export const PREF_MINI_PLAYERS = 'compass.sidebar.mini_players';
 // compass::prefs::kCompactToolbar.
 export const PREF_COMPACT_TOOLBAR = 'compass.toolbar.compact';
 // compass::prefs::kToolbarColor: 0 the space's, 1 the page's.
@@ -100,6 +102,7 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'favoritesPerRow',
+      'miniPlayers',
       'compactToolbar', 'toolbarColor', 'showReaderButton',
       'autoHideTitleBar',
     ],
@@ -159,6 +162,7 @@ const ALL_PREFS = [
   PREF_SHOW_READER_BUTTON,
   PREF_COMPACT_FAVORITES,
   PREF_FAVORITES_PER_ROW,
+  PREF_MINI_PLAYERS,
   PREF_COMPACT_TOOLBAR,
   PREF_TOOLBAR_COLOR,
   PREF_COMMAND_BAR_CENTERING,

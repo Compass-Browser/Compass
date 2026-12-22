@@ -23,6 +23,8 @@
 #include "chrome/test/base/chrome_test_path_utils.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/prefs/pref_service.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/space_service.h"
@@ -251,6 +253,25 @@ IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, AnotherSpace) {
            browser()->tab_strip_model()->GetActiveWebContents() == video;
   }));
   EXPECT_TRUE(WaitForNoItems());
+}
+
+// Settings › Sidebar › Mini players: off, there are none, and the media plays
+// on; back on, the ones playing show again.
+IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, TurnedOff) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kMiniPlayers));
+  content::WebContents* video = OpenPlayingVideo();
+  OpenBlankTab();
+  WaitForItem();
+
+  prefs->SetBoolean(prefs::kMiniPlayers, false);
+  EXPECT_TRUE(WaitForNoItems());
+  WaitForShowDelay();
+  EXPECT_TRUE(tracker_->items().empty());
+  EXPECT_EQ(false, content::EvalJs(video, "video.paused"));
+
+  prefs->SetBoolean(prefs::kMiniPlayers, true);
+  EXPECT_TRUE(WaitForItem().playing);
 }
 
 // A video in picture-in-picture has no widget: its window is the control.
