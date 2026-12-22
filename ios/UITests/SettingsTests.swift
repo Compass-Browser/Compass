@@ -7,6 +7,46 @@ import XCTest
 final class SettingsTests: XCTestCase {
   private var app: XCUIApplication!
 
+  @MainActor
+  func testAppIcon() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-CompassOpenURL", "https://example.org/", "-CompassSettings", "YES"]
+    var original: XCUIElement { app.buttons["AppIcon-default"] }
+    var aquarium: XCUIElement { app.buttons["AppIcon-aquarium"] }
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    func openPicker() {
+      app.launch()
+      let row = app.buttons["SettingsAppIcon"]
+      XCTAssertTrue(row.waitForExistence(timeout: 20))
+      row.tap()
+      XCTAssertTrue(original.waitForExistence(timeout: 5))
+    }
+
+    func select(_ icon: XCUIElement) {
+      icon.tap()
+      // iOS reports the change in a system alert.
+      for host in [springboard, app] {
+        let ok = host.alerts.buttons["OK"].firstMatch
+        if ok.waitForExistence(timeout: 3) {
+          ok.tap()
+          break
+        }
+      }
+      XCTAssertTrue(icon.wait(for: \.isSelected, toEqual: true, timeout: 5))
+    }
+
+    openPicker()
+    if !original.isSelected { select(original) }
+    select(aquarium)
+    XCTAssertFalse(original.isSelected)
+    app.terminate()
+    openPicker()
+    XCTAssertTrue(aquarium.isSelected)
+    select(original)
+    XCTAssertFalse(aquarium.isSelected)
+  }
+
   private func pickEngine(_ name: String) {
     let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Search Engine'")).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 20))

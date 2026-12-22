@@ -65,6 +65,7 @@ struct SettingsView: View {
               Text(SearchEngine(rawValue: searchEngine)?.name ?? "").foregroundStyle(.secondary)
             }
           }
+          AppIconSettingsLink()
           NavigationLink { PasswordsView().settingsPane(.passwords) } label: {
             SettingsLabel("Passwords", "icon.key", .gray)
           }

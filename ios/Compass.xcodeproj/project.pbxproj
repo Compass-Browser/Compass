@@ -44,6 +44,7 @@
 		2078799E5CD2EF22A72FDA40 /* text.png in Resources */ = {isa = PBXBuildFile; fileRef = 23F8B6793D43F3D43F930B36 /* text.png */; };
 		20C733E6D24771768DED90B4 /* page_agent.js in Resources */ = {isa = PBXBuildFile; fileRef = 33B0E3A0660070B96A0848A2 /* page_agent.js */; };
 		20FC5390B0E23578AE53F568 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6794D1252E649F6B927EAEF2 /* SearchEngine.swift */; };
+		22696B5DB79B5962B9CA6E12 /* AppIconPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5180289473628BDE5AE95581 /* AppIconPicker.swift */; };
 		22CD3DAD46948F787CE98EBC /* CompassRooms in Frameworks */ = {isa = PBXBuildFile; productRef = 258EBBC162B5B522E0E5917D /* CompassRooms */; };
 		23141F90C369B5DC02D45FD7 /* CompassSync in Frameworks */ = {isa = PBXBuildFile; productRef = C1F5E18C01FE8E9B53C5726A /* CompassSync */; };
 		24E40BBE7B497BB5B32FFFCF /* compass-sync.js in Resources */ = {isa = PBXBuildFile; fileRef = 54766CC135CD4027B4B800FE /* compass-sync.js */; };
@@ -342,6 +343,7 @@
 		4E455C53F4AADF06D3632F37 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPaneGeometry.swift; sourceTree = "<group>"; };
 		5085FFC3751F86EF3C6DB743 /* alpha.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = alpha.html; sourceTree = "<group>"; };
+		5180289473628BDE5AE95581 /* AppIconPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPicker.swift; sourceTree = "<group>"; };
 		54766CC135CD4027B4B800FE /* compass-sync.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "compass-sync.js"; sourceTree = "<group>"; };
 		5503B813A562DF2DFAA58581 /* CommandBarCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBarCommandsTests.swift; sourceTree = "<group>"; };
 		56591060B5711506971F138C /* CommandBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBar.swift; sourceTree = "<group>"; };
@@ -656,6 +658,7 @@
 		545F210D9F92AE4122D22825 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				5180289473628BDE5AE95581 /* AppIconPicker.swift */,
 				8804941572C42DBEA67AD7AA /* CloudflareViews.swift */,
 				56591060B5711506971F138C /* CommandBar.swift */,
 				A41B59BC81621FE63D557277 /* DataViews.swift */,
@@ -1407,6 +1410,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				22696B5DB79B5962B9CA6E12 /* AppIconPicker.swift in Sources */,
 				3B957538A2B525C251B71495 /* AppModel.swift in Sources */,
 				B159BC77B926F2ED10CD78EC /* AppServices.swift in Sources */,
 				48C7984F94A06309C7BF16C5 /* AutoPiP.swift in Sources */,
@@ -1689,6 +1693,20 @@
 		0CB13B12A95D3C57F264CD14 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = (
+					"Compass-aquarium",
+					"Compass-brackets",
+					"Compass-candy",
+					"Compass-chalk",
+					"Compass-colorful",
+					"Compass-fluted-glass",
+					"Compass-ink",
+					"Compass-midnight",
+					"Compass-monochrome",
+					"Compass-neon",
+					"Compass-pixel-cat",
+					"Compass-schoolbook",
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Compass;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/Compass.entitlements;
@@ -1875,6 +1893,20 @@
 		7B68ABF8F4C9DDD0C6F14DA5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = (
+					"Compass-aquarium",
+					"Compass-brackets",
+					"Compass-candy",
+					"Compass-chalk",
+					"Compass-colorful",
+					"Compass-fluted-glass",
+					"Compass-ink",
+					"Compass-midnight",
+					"Compass-monochrome",
+					"Compass-neon",
+					"Compass-pixel-cat",
+					"Compass-schoolbook",
+				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Compass;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = App/Compass.entitlements;

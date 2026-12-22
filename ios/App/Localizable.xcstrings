@@ -4783,6 +4783,16 @@
         }
       }
     },
+    "App Icon" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icona dell’app"
+          }
+        }
+      }
+    },
     "Apple Intelligence" : {
       "localizations" : {
         "es" : {
@@ -4952,6 +4962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先 Apple，后 Compass"
+          }
+        }
+      }
+    },
+    "Aquarium" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquario"
           }
         }
       }
@@ -5892,6 +5912,16 @@
         }
       }
     },
+    "Brackets" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parentesi"
+          }
+        }
+      }
+    },
     "Bring Here" : {
       "localizations" : {
         "es" : {
@@ -6441,6 +6471,16 @@
         }
       }
     },
+    "Candy" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caramella"
+          }
+        }
+      }
+    },
     "Caption" : {
       "comment" : "Easel text style.",
       "localizations" : {
@@ -6645,6 +6685,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已截取到“%@”"
+          }
+        }
+      }
+    },
+    "Chalk" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesso"
           }
         }
       }
@@ -7956,6 +8006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "颜色"
+          }
+        }
+      }
+    },
+    "Colorful" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multicolore"
           }
         }
       }
@@ -9282,6 +9342,16 @@
         }
       }
     },
+    "Couldn't Change the App Icon" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile cambiare l’icona dell’app"
+          }
+        }
+      }
+    },
     "Couldn't Remove the Device" : {
       "localizations" : {
         "es" : {
@@ -9839,6 +9909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拒绝"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predefinita"
           }
         }
       }
@@ -13002,6 +13082,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "适合窗口"
+          }
+        }
+      }
+    },
+    "Fluted Glass" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vetro cannettato"
           }
         }
       }
@@ -17973,6 +18063,16 @@
         }
       }
     },
+    "Midnight" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezzanotte"
+          }
+        }
+      }
+    },
     "Mixed" : {
       "comment" : "Settings: Archive Inactive Tabs value when spaces have different settings",
       "localizations" : {
@@ -18107,6 +18207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等宽"
+          }
+        }
+      }
+    },
+    "Monochrome" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monocromatica"
           }
         }
       }
@@ -18594,6 +18704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要设置 AI：请在上方保存 API 密钥（或服务器）。"
+          }
+        }
+      }
+    },
+    "Neon" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neon"
           }
         }
       }
@@ -23868,6 +23988,16 @@
         }
       }
     },
+    "Pixel Cat" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatto pixel"
+          }
+        }
+      }
+    },
     "Previous Tab" : {
       "localizations" : {
         "es" : {
@@ -26344,6 +26474,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扫描二维码"
+          }
+        }
+      }
+    },
+    "Schoolbook" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quaderno"
           }
         }
       }
