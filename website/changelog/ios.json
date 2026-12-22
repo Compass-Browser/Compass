@@ -2,6 +2,25 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261222.2245",
+   "channel": "beta",
+   "date": "2026-12-22",
+   "chromium": "",
+   "lead": "Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.",
+   "items": [
+    {
+     "title": "Four new languages",
+     "text": "Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese, besides English and Italian. It follows your device’s language, or the one you pick for Compass in the Settings app.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "Space icons: their names are in these languages too, and so is searching for one.",
+     "glyph": "translate"
+    }
+   ]
+  },
+  {
    "version": "20261222.1953",
    "channel": "beta",
    "date": "2026-12-22",

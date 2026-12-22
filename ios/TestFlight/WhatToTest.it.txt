@@ -1,5 +1,5 @@
-Accedi con ChatGPT per la chat AI, e aggiungi le tue immagini al feedback.
+Compass parla spagnolo, francese, portoghese brasiliano e cinese semplificato.
 
-- Accedi con ChatGPT: usa il tuo piano ChatGPT nella chat AI invece di una chiave API. È nelle impostazioni dell’AI, sotto OpenAI.
-- Invia feedback: aggiungi fino a quattro immagini tue. Vengono inviate senza il luogo e l’ora dello scatto.
-- Prova ad accedere con ChatGPT e a inviare un messaggio o due, e dicci se qualcosa non va: è una novità, e ci serve che la provi chi ha un piano ChatGPT.
+- Quattro nuove lingue, oltre a inglese e italiano. Compass segue la lingua del dispositivo, o quella che scegli per Compass nell’app Impostazioni.
+- Icone degli spazi: i nomi, e la ricerca, sono anche in queste lingue.
+- Se parli una di queste lingue, dicci cosa suona male o non ci sta, con Invia feedback dal menu della pagina.

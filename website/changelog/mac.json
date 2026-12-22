@@ -2,6 +2,30 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261222.2244",
+   "channel": "beta",
+   "date": "2026-12-22",
+   "chromium": "159.0.8154.34",
+   "lead": "Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.",
+   "items": [
+    {
+     "title": "Four new languages",
+     "text": "Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese, besides English and Italian. It follows your Mac’s language.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "Space icons: their names are in these languages too, and so is searching for one.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "The sidebar button’s tooltip says what it does, with the shortcut you use for it.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261222.1950",
    "channel": "beta",
    "date": "2026-12-22",
@@ -1374,25 +1398,6 @@
      "title": "",
      "text": "Fixed: a device that left sync and joined again came back with its old identity.",
      "glyph": "sync"
-    }
-   ]
-  },
-  {
-   "version": "20261120.0052",
-   "channel": "canary",
-   "date": "2026-11-20",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Easels",
-     "text": "Boards of notes, shapes, drawings, images, link cards and captures of pages, in the sidebar like a tab. Make one with the Pinned header’s easel button or “New Easel” in the command bar. “Capture to Easel” (the command bar or a page’s right-click menu) lets you drag over part of a page and add it to a board; Refresh on a capture takes it again. Easels sync with your other devices, and Import from Arc brings your Arc easels along.",
-     "glyph": "camera"
-    },
-    {
-     "title": "Manifest V2 extensions keep working",
-     "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
-     "glyph": "puzzle"
     }
    ]
   }

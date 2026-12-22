@@ -2,6 +2,25 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261222.2244",
+   "channel": "beta",
+   "date": "2026-12-22",
+   "chromium": "159.0.8154.34",
+   "lead": "Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.",
+   "items": [
+    {
+     "title": "Four new languages",
+     "text": "Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese, besides English and Italian. It follows your phone’s language.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "Space icons: their names are in these languages too, and so is searching for one.",
+     "glyph": "translate"
+    }
+   ]
+  },
+  {
    "version": "20261222.1950",
    "channel": "beta",
    "date": "2026-12-22",

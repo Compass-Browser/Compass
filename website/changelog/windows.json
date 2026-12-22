@@ -2,6 +2,30 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261222.2244",
+   "channel": "beta",
+   "date": "2026-12-22",
+   "chromium": "159.0.8154.34",
+   "lead": "Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.",
+   "items": [
+    {
+     "title": "Four new languages",
+     "text": "Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese, besides English and Italian. It follows your Windows language.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "Space icons: their names are in these languages too, and so is searching for one.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "The sidebar button’s tooltip says what it does, with the shortcut you use for it.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261222.1950",
    "channel": "beta",
    "date": "2026-12-22",
@@ -1354,20 +1378,6 @@
      "title": "Manifest V2 extensions keep working",
      "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
      "glyph": "puzzle"
-    }
-   ]
-  },
-  {
-   "version": "20261117.2058",
-   "channel": "canary",
-   "date": "2026-11-17",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Share a Boost",
-     "text": "Share on a Boost in Settings → Boosts copies a link or saves a .compassboost file. Opening a Boost link, or Import… with a file, shows its name, site and all its code before you add it; it’s added as a new Boost marked Shared and never replaces one of yours. Anyone without Compass sees the Boost’s code on compassbrowser.org.",
-     "glyph": "share"
     }
    ]
   }

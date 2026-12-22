@@ -1,5 +1,5 @@
-Sign in with ChatGPT for the AI chat, and add your own images to feedback.
+Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.
 
-- Sign in with ChatGPT: use your ChatGPT plan in the AI chat instead of an API key. It's in the AI settings, under OpenAI.
-- Send Feedback: add up to four images of your own. They go without the place or time they were taken.
-- Please try signing in with ChatGPT and sending a message or two, and tell us if anything goes wrong: it's brand new, and we need people with a ChatGPT plan to try it.
+- Four new languages, besides English and Italian. Compass follows your device's language, or the one you pick for it in the Settings app.
+- Space icons: their names, and searching for one, are in these languages too.
+- If you speak one of them, please tell us about anything that reads wrong or doesn't fit, with Send Feedback in the page menu.

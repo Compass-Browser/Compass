@@ -1,1 +1,1 @@
-- Invia feedback: aggiungi fino a quattro immagini tue a una segnalazione. Vengono inviate senza il luogo e l’ora dello scatto.
+- Compass ora è anche in spagnolo, francese, portoghese brasiliano e cinese semplificato. Segue la lingua del telefono.

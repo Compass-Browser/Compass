@@ -1,1 +1,1 @@
-- Send Feedback: add up to four images of your own to a report. They go without the place or time they were taken.
+- Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese too. It follows your phone's language.
