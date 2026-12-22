@@ -697,7 +697,9 @@ it's on (#50):
   (`<meta name="theme-color">`), else its background color, blended just
   enough (`color_utils::BlendForMinContrast()`) that the toolbar's icons
   and text, which follow the space's theme, stay readable. It repaints on
-  tab switches and when the page's colors change. The address field is then
+  tab switches and when the page's colors change. A theme color those icons
+  can't be read on gives way to a background they can: GitHub and Reddit
+  declare a dark one for light pages too (#62, `PickPageToolbarColor()`). The address field is then
   a veil of the icons' color over it (`GetToolbarLocationBarColor()`), so
   it suits any page without being made again.
 

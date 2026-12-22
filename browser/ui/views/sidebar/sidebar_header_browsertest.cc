@@ -56,6 +56,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/compositor/layer.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/views/controls/menu/menu_controller.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/separator.h"
@@ -615,6 +616,30 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CompactToolbarAndColor) {
   prefs->SetBoolean(prefs::kCompactToolbar, false);
   ASSERT_TRUE(RunUntilLaidOut(browser_view(),
                               [&] { return toolbar->height() == normal; }));
+}
+
+// "Toolbar color" Page: the theme color, unless it can't be read under the
+// toolbar's icons and the page's background can (#62).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, PageToolbarColor) {
+  constexpr SkColor kDarkIcons = SkColorSetRGB(0x20, 0x20, 0x20);
+  constexpr SkColor kGitHub = SkColorSetRGB(0x1E, 0x23, 0x27);
+  constexpr SkColor kPaleBlue = SkColorSetRGB(0xDD, 0xEE, 0xFF);
+  // A light page with a dark theme color, as GitHub and Reddit.
+  EXPECT_EQ(PickPageToolbarColor(kGitHub, SK_ColorWHITE, kDarkIcons),
+            SK_ColorWHITE);
+  // Under light icons the dark theme color is fine.
+  EXPECT_EQ(PickPageToolbarColor(kGitHub, SK_ColorBLACK, SK_ColorWHITE),
+            kGitHub);
+  EXPECT_EQ(PickPageToolbarColor(kPaleBlue, SK_ColorWHITE, kDarkIcons),
+            kPaleBlue);
+  EXPECT_EQ(PickPageToolbarColor(std::nullopt, kPaleBlue, kDarkIcons),
+            kPaleBlue);
+  // Neither is readable: the theme color, made so.
+  const std::optional<SkColor> blended =
+      PickPageToolbarColor(kGitHub, SK_ColorBLACK, kDarkIcons);
+  ASSERT_TRUE(blended);
+  EXPECT_GE(color_utils::GetContrastRatio(*blended, kDarkIcons), 4.5f);
+  EXPECT_FALSE(PickPageToolbarColor(std::nullopt, std::nullopt, kDarkIcons));
 }
 
 // "Show the toolbar" (prefs::kShowToolbar): the toolbar keeps its controls

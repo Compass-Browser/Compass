@@ -269,17 +269,9 @@ std::optional<SkColor> GetPageToolbarColor(BrowserWindowInterface* browser,
   if (!contents) {
     return std::nullopt;
   }
-  std::optional<SkColor> color = contents->GetThemeColor();
-  if (!color) {
-    color = contents->GetBackgroundColor();
-  }
-  if (!color) {
-    return std::nullopt;
-  }
-  return color_utils::BlendForMinContrast(
-             SkColorSetA(*color, SK_AlphaOPAQUE),
-             provider->GetColor(kColorToolbarButtonIcon))
-      .color;
+  return PickPageToolbarColor(contents->GetThemeColor(),
+                              contents->GetBackgroundColor(),
+                              provider->GetColor(kColorToolbarButtonIcon));
 }
 
 class ToolbarLook : public views::View,
@@ -2936,6 +2928,27 @@ bool OpenCommandBarForAddressField(const views::View* field) {
   }
   chrome::ExecuteCommand(header->browser(), IDC_FOCUS_LOCATION);
   return true;
+}
+
+std::optional<SkColor> PickPageToolbarColor(
+    std::optional<SkColor> theme_color,
+    std::optional<SkColor> background_color,
+    SkColor foreground) {
+  const auto is_readable = [&](std::optional<SkColor> color) {
+    return color && color_utils::GetContrastRatio(
+                        SkColorSetA(*color, SK_AlphaOPAQUE), foreground) >=
+                        color_utils::kMinimumReadableContrastRatio;
+  };
+  std::optional<SkColor> color = theme_color;
+  if (!color || (!is_readable(color) && is_readable(background_color))) {
+    color = background_color;
+  }
+  if (!color) {
+    return std::nullopt;
+  }
+  return color_utils::BlendForMinContrast(SkColorSetA(*color, SK_AlphaOPAQUE),
+                                          foreground)
+      .color;
 }
 
 std::optional<SkColor> GetToolbarLocationBarColor(

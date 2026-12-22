@@ -580,6 +580,17 @@ bool OpenCommandBarForAddressField(const views::View* field);
 // takes focus (and never opens upstream's suggestions over the bar).
 bool AddressFieldOpensCommandBar(const views::View* field);
 
+// The toolbar's color with "Toolbar color" set to Page, under icons and text
+// of |foreground|: the page's theme color, or its background color if it has
+// none or if only the background is readable under them. Sites with one dark
+// theme color for both schemes (GitHub, Reddit) would otherwise get a gray
+// that matches nothing in light mode (#62). Blended to be readable if neither
+// is; nullopt without a color.
+std::optional<SkColor> PickPageToolbarColor(
+    std::optional<SkColor> theme_color,
+    std::optional<SkColor> background_color,
+    SkColor foreground);
+
 // For LocationBarView::RefreshBackground() (see patches/): the address
 // field's color in Compass's toolbar, the space's card color as in its
 // bubbles (bubble_look.h); nullopt for upstream's.
