@@ -10,6 +10,12 @@
             "value" : "Esta página no tiene ningún artículo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette page ne contient aucun article."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

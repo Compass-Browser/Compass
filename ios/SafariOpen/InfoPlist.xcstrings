@@ -17,6 +17,12 @@
             "value": "Abrir en Compass"
           }
         },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans Compass"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -39,6 +45,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir en Compass"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans Compass"
           }
         },
         "it": {

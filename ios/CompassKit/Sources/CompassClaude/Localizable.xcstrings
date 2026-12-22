@@ -10,6 +10,12 @@
             "value" : "Preguntar a %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preguntar a la IA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à l’IA"
           }
         },
         "it" : {
@@ -44,6 +56,12 @@
             "value" : "Chatear con %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discuter avec %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chatear con la IA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discuter avec l’IA"
           }
         },
         "it" : {
@@ -78,6 +102,12 @@
             "value" : "ChatGPT ha respondido para un registro distinto del de Compass. Prueba a iniciar sesión de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT a répondu pour un autre enregistrement que celui de Compass. Essayez de vous reconnecter."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT no ha aceptado tu inicio de sesión. Si desconectaste Compass en los ajustes de ChatGPT, vuelve a iniciar sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT n’a pas accepté votre connexion. Si vous avez déconnecté Compass dans les paramètres de ChatGPT, reconnectez-vous."
           }
         },
         "it" : {
@@ -112,6 +148,12 @@
             "value" : "ChatGPT no ha terminado de registrar Compass. Prueba a iniciar sesión de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT n’a pas terminé l’enregistrement de Compass. Essayez de vous reconnecter."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT no ha dado a Compass un inicio de sesión duradero. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT n’a pas accordé de connexion durable à Compass. Réessayez."
           }
         },
         "it" : {
@@ -146,6 +194,12 @@
             "value" : "ChatGPT ya no reconoce el registro de Compass. Vuelve a iniciar sesión."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ne reconnaît plus l’enregistrement de Compass. Reconnectez-vous."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El uso del plan de ChatGPT no está disponible en este momento. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’utilisation de l’abonnement ChatGPT est indisponible pour le moment. Réessayez dans un instant."
           }
         },
         "it" : {
@@ -180,6 +240,12 @@
             "value" : "ChatGPT ha rechazado la solicitud (%@). Prueba a iniciar sesión con ChatGPT de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT a refusé la requête (%@). Essayez de vous reconnecter avec ChatGPT."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT ha rechazado el inicio de sesión (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT a refusé la connexion (%@)."
           }
         },
         "it" : {
@@ -214,6 +286,12 @@
             "value" : "ChatGPT ha iniciado tu sesión, pero no ha permitido que Compass use tu plan. Vuelve a iniciar sesión y autorízalo, o comprueba que tu plan incluye el uso en otras aplicaciones."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT vous a connecté, mais n’a pas laissé Compass utiliser votre abonnement. Reconnectez-vous et autorisez-le, ou vérifiez que votre abonnement permet son utilisation dans d’autres applications."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La respuesta de ChatGPT no incluía ningún código de inicio de sesión. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse de ChatGPT ne contenait aucun code de connexion. Réessayez."
           }
         },
         "it" : {
@@ -248,6 +332,12 @@
             "value" : "El inicio de sesión de ChatGPT no está disponible en este momento. Inténtalo de nuevo en un momento."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion à ChatGPT est indisponible pour le moment. Réessayez dans un instant."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido leer la respuesta de inicio de sesión de ChatGPT."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire la réponse de connexion de ChatGPT."
           }
         },
         "it" : {
@@ -282,6 +378,12 @@
             "value" : "La respuesta de inicio de sesión de ChatGPT ha caducado. Comprueba el reloj de este dispositivo e inténtalo de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse de connexion de ChatGPT a expiré. Vérifiez l’horloge de cet appareil, puis réessayez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La respuesta de inicio de sesión de ChatGPT no era para este inicio de sesión. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse de connexion de ChatGPT ne correspondait pas à cette connexion. Réessayez."
           }
         },
         "it" : {
@@ -316,6 +424,12 @@
             "value" : "Los chats y las peticiones de la barra lateral van a Anthropic o al endpoint indicado en Avanzado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les discussions et les requêtes de la barre latérale sont envoyées à Anthropic, ou au point de terminaison indiqué sous Options avancées."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los chats y las peticiones de la barra lateral van a Google, según las condiciones de la API de Gemini, en lugar de a Anthropic."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les discussions et les requêtes de la barre latérale sont envoyées à Google, selon les conditions de l’API Gemini, plutôt qu’à Anthropic."
           }
         },
         "it" : {
@@ -350,6 +470,12 @@
             "value" : "Los chats y las peticiones de la barra lateral van a OpenAI, según sus condiciones, en lugar de a Anthropic."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les discussions et les requêtes de la barre latérale sont envoyées à OpenAI, selon ses conditions, plutôt qu’à Anthropic."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los chats y las peticiones de la barra lateral van al servidor de abajo, en lugar de a Anthropic."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les discussions et les requêtes de la barre latérale sont envoyées au serveur ci-dessous, plutôt qu’à Anthropic."
           }
         },
         "it" : {
@@ -384,6 +516,12 @@
             "value" : "Claude está sobrecargado (529). Inténtalo de nuevo en un momento."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude est surchargé (529). Réessayez dans un instant."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass ya puede usar tu plan de ChatGPT."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass peut maintenant utiliser votre abonnement ChatGPT."
           }
         },
         "it" : {
@@ -418,6 +562,12 @@
             "value" : "Compass no ha podido esperar la respuesta de ChatGPT en este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass n’a pas pu attendre la réponse de ChatGPT sur cet appareil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido acceder a ChatGPT. Comprueba la conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre ChatGPT. Vérifiez la connexion."
           }
         },
         "it" : {
@@ -452,6 +608,12 @@
             "value" : "No se ha podido acceder al servidor. Comprueba la conexión y la URL del endpoint."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur. Vérifiez la connexion et l’URL du point de terminaison."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido ordenar Hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de ranger Aujourd’hui."
           }
         },
         "it" : {
@@ -486,6 +654,12 @@
             "value" : "No se ha podido ordenar Hoy: no se ha podido acceder a la IA."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de ranger Aujourd’hui : l’IA est injoignable."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido ordenar Hoy: la IA no está configurada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de ranger Aujourd’hui : l’IA n’est pas configurée."
           }
         },
         "it" : {
@@ -520,6 +700,12 @@
             "value" : "No se ha podido ordenar Hoy: la IA ha tardado demasiado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de ranger Aujourd’hui : l’IA a mis trop de temps."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clave (si el servidor la necesita)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé (si le serveur en exige une)"
           }
         },
         "it" : {
@@ -554,6 +746,12 @@
             "value" : "No ha llegado ninguna respuesta."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune réponse reçue."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -569,6 +767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada responde en esa URL (404). Comprueba la URL del endpoint."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne répond à cette URL (404). Vérifiez l’URL du point de terminaison."
           }
         },
         "it" : {
@@ -588,6 +792,12 @@
             "value" : "Otro (compatible con OpenAI)"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre (compatible avec OpenAI)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia sesión con ChatGPT en los ajustes de IA de Compass."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous avec ChatGPT dans les paramètres d’IA de Compass."
           }
         },
         "it" : {
@@ -622,6 +838,12 @@
             "value" : "No se ha podido iniciar sesión"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion a échoué"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -637,6 +859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La IA no ha encontrado nada que agrupar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’IA n’a rien trouvé à regrouper."
           }
         },
         "it" : {
@@ -656,6 +884,12 @@
             "value" : "La IA ha tardado demasiado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’IA a mis trop de temps."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La clave no tiene permiso para hacer esto (403)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé n’est pas autorisée à effectuer cette action (403)."
           }
         },
         "it" : {
@@ -690,6 +930,12 @@
             "value" : "La clave se ha rechazado (401). Compruébala, así como el tipo de autenticación. Un token de `claude setup-token` puede haber caducado: crea uno nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé a été refusée (401). Vérifiez-la, ainsi que le mode d’authentification. Un jeton obtenu avec `claude setup-token` a peut-être expiré : créez-en un nouveau."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -705,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La clave se ha rechazado (401). Compruébala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé a été refusée (401). Vérifiez-la."
           }
         },
         "it" : {
@@ -724,6 +976,12 @@
             "value" : "La respuesta ha fallado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse a échoué."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor ha respondido con HTTP %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a répondu avec le code HTTP %lld."
           }
         },
         "it" : {
@@ -758,6 +1022,12 @@
             "value" : "El servidor está sobrecargado (%lld). Inténtalo de nuevo en un momento."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur est surchargé (%lld). Réessayez dans un instant."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se ha rechazado el código de inicio de sesión. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code de connexion a été refusé. Réessayez."
           }
         },
         "it" : {
@@ -792,6 +1068,12 @@
             "value" : "No se ha podido guardar el inicio de sesión: el almacenamiento seguro del sistema lo ha rechazado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de stocker la connexion : le stockage sécurisé du système l’a refusée."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -807,6 +1089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se ha agotado el tiempo para iniciar sesión. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le délai de connexion a expiré. Réessayez."
           }
         },
         "it" : {
@@ -826,6 +1114,12 @@
             "value" : "Este es un token de `claude setup-token`, que usa tu suscripción a Claude. Para usarlo, activa “Aceptar los riesgos de los tokens de suscripción” en Ajustes → IA."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il s’agit d’un jeton obtenu avec `claude setup-token`, qui utilise votre abonnement Claude. Pour l’utiliser, activez « Accepter les risques des jetons d’abonnement » dans Paramètres → IA."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1137,12 @@
             "value" : "Esta página no es del inicio de sesión actual de Compass. Vuelve a Compass e inténtalo de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette page ne provient pas de la connexion en cours dans Compass. Retournez dans Compass et réessayez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -858,6 +1158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta solicitud usa algo que tu plan de ChatGPT no admite aquí. Prueba con otro modelo o con una clave de API."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette requête utilise une fonctionnalité que votre abonnement ChatGPT ne prend pas en charge ici. Essayez un autre modèle, ou une clé API."
           }
         },
         "it" : {
@@ -907,6 +1213,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rangé dans %lld dossier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rangé dans %lld dossiers"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -936,6 +1260,12 @@
             "value" : "Demasiadas solicitudes (429). Espera un momento e inténtalo de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de requêtes (429). Patientez un instant et réessayez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No has autorizado a Compass a usar ChatGPT."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez pas autorisé Compass à utiliser ChatGPT."
           }
         },
         "it" : {
@@ -970,6 +1306,12 @@
             "value" : "Has iniciado sesión"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes connecté"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has alcanzado el límite de uso de tu plan de ChatGPT (o el límite que has fijado para Compass). Consulta %@ o usa una clave de API en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez atteint la limite d’utilisation de votre abonnement ChatGPT (ou celle que vous avez définie pour Compass). Consultez %@, ou utilisez plutôt une clé API."
           }
         },
         "it" : {
@@ -1004,6 +1352,12 @@
             "value" : "Tu plan de ChatGPT no se puede usar en otras aplicaciones. Usa una clave de API de OpenAI en su lugar."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement ChatGPT ne peut pas être utilisé dans d’autres applications. Utilisez plutôt une clé API OpenAI."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1021,6 +1375,12 @@
             "value" : "Tu sesión de ChatGPT ha finalizado. Vuelve a iniciar sesión en los ajustes de IA de Compass."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre connexion à ChatGPT a pris fin. Reconnectez-vous dans les paramètres d’IA de Compass."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1036,6 +1396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu sesión de ChatGPT ha finalizado. Vuelve a iniciar sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre connexion à ChatGPT a pris fin. Reconnectez-vous."
           }
         },
         "it" : {

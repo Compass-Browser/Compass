@@ -10,6 +10,12 @@
             "value" : "No se puede acceder al servidor de sincronización (%@)."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur de synchronisation (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprobando tu cuenta de Cloudflare…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de votre compte Cloudflare…"
           }
         },
         "it" : {
@@ -44,6 +56,12 @@
             "value" : "Cloudflare no ha aceptado el token. Comprueba que está completo y que puede editar Workers."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare n’a pas accepté le jeton. Vérifiez qu’il est complet et qu’il permet de modifier Workers."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cloudflare se ha negado a configurar el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare a refusé de configurer le serveur."
           }
         },
         "it" : {
@@ -78,6 +102,12 @@
             "value" : "Cloudflare lo ha rechazado: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refus de Cloudflare : %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido acceder a Cloudflare. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre Cloudflare. Vérifiez votre connexion et réessayez."
           }
         },
         "it" : {
@@ -112,6 +148,12 @@
             "value" : "No se ha podido acceder al servidor de sincronización. Inténtalo de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur de synchronisation. Réessayez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando tu servidor en Cloudflare…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de votre serveur sur Cloudflare…"
           }
         },
         "it" : {
@@ -146,6 +194,12 @@
             "value" : "Creando tu dirección workers.dev…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création de votre adresse workers.dev…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ningún dispositivo ha iniciado aún la sincronización en esta cadena."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun appareil n’a encore démarré la synchronisation sur cette chaîne."
           }
         },
         "it" : {
@@ -180,6 +240,12 @@
             "value" : "Solo el propietario del servidor puede hacer eso."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le propriétaire du serveur peut le faire."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
           }
         },
         "it" : {
@@ -214,6 +286,12 @@
             "value" : "El servidor tiene demasiadas invitaciones o personas. Quita algunas primero."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a trop d’invitations ou de personnes. Supprimez-en d’abord quelques-unes."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor está configurado, pero aún no responde. Inténtalo de nuevo en unos minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur est configuré, mais ne répond pas encore. Réessayez dans quelques minutes."
           }
         },
         "it" : {
@@ -248,6 +332,12 @@
             "value" : "El servidor ha rechazado este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé cet appareil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor de sincronización pide que inicies sesión. Inicia sesión en un ordenador e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur de synchronisation vous demande de vous connecter. Connectez-vous sur un ordinateur, puis réessayez."
           }
         },
         "it" : {
@@ -282,6 +378,12 @@
             "value" : "El servidor de sincronización no ha aceptado la clave de este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur de synchronisation n’a pas accepté la clé de cet appareil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor de sincronización lo ha rechazado (HTTP %lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur de synchronisation a refusé (HTTP %lld)."
           }
         },
         "it" : {
@@ -316,6 +424,12 @@
             "value" : "El servidor de sincronización ha rechazado la cadena de este dispositivo (puede que solo admita a personas invitadas). Pide al propietario del servidor que la permita."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur de synchronisation a refusé la chaîne de cet appareil (il n’accepte peut-être que les personnes invitées). Demandez au propriétaire du serveur de l’autoriser."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor de sincronización ha rechazado este perfil (puede que solo admita a personas invitadas). Pide al propietario del servidor que lo permita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur de synchronisation a refusé ce profil (il n’accepte peut-être que les personnes invitées). Demandez au propriétaire du serveur de l’autoriser."
           }
         },
         "it" : {
@@ -350,6 +470,12 @@
             "value" : "No se ha entendido la respuesta del servidor de sincronización."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse du serveur de synchronisation n’a pas été comprise."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El token no puede usar ninguna cuenta de Cloudflare."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jeton ne peut utiliser aucun compte Cloudflare."
           }
         },
         "it" : {
@@ -384,6 +516,12 @@
             "value" : "Este dispositivo se quitó de la sincronización desde otro dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a été retiré de la synchronisation sur un autre appareil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta invitación no existe. Comprueba el enlace."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette invitation n’existe pas. Vérifiez le lien."
           }
         },
         "it" : {
@@ -418,6 +562,12 @@
             "value" : "Esta invitación ya se ha usado o ha caducado. Pide una nueva."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette invitation a été utilisée ou a expiré. Demandez-en une nouvelle."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este servidor no admite invitaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur n’accepte pas les invitations."
           }
         },
         "it" : {
@@ -452,6 +608,12 @@
             "value" : "Para dejar de sincronizar este dispositivo, usa “Salir de la sincronización”."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ne plus synchroniser cet appareil, utilisez Quitter la synchronisation."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subiendo la nueva versión…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi de la nouvelle version…"
           }
         },
         "it" : {
@@ -486,6 +654,12 @@
             "value" : "Subiendo el servidor de sincronización…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi du serveur de synchronisation…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esperando a que el Mac empiece a sincronizar este perfil."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente du démarrage de la synchronisation de ce profil par le Mac."
           }
         },
         "it" : {
@@ -520,6 +700,12 @@
             "value" : "Esperando a que responda la nueva versión…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la réponse de la nouvelle version…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -537,6 +723,12 @@
             "value" : "Esperando a que el servidor esté en línea…"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la mise en ligne du serveur…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -552,6 +744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu servidor no está en la cuenta de Cloudflare con la que has iniciado sesión. Inicia sesión con la cuenta en la que se configuró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre serveur ne se trouve pas dans le compte Cloudflare auquel vous vous êtes connecté. Connectez-vous avec le compte dans lequel il a été configuré."
           }
         },
         "it" : {

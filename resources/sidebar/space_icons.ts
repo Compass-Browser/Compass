@@ -40,6 +40,8 @@ export function glyphLanguage(): keyof SpaceGlyphLabel {
       return 'it';
     case 'es':
       return 'es';
+    case 'fr':
+      return 'fr';
     default:
       return 'en';
   }

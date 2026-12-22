@@ -1,0 +1,32 @@
+{
+  "extension_name": {
+    "message": "Ouvrir dans Compass"
+  },
+  "extension_description": {
+    "message": "Ouvre dans Compass la page où vous êtes, ou l’épingle dans un espace."
+  },
+  "open_button": {
+    "message": "Ouvrir dans Compass",
+    "description": "The popup's main button."
+  },
+  "pin_label": {
+    "message": "Épingler dans un espace",
+    "description": "Above the list of spaces."
+  },
+  "only_web_pages": {
+    "message": "Seules les pages web peuvent être envoyées à Compass."
+  },
+  "page_not_taken": {
+    "message": "Compass n’a pas pu recevoir la page."
+  },
+  "pinned_in": {
+    "message": "Épinglée dans $SPACE$.",
+    "description": "After pinning the page; SPACE is the space's name.",
+    "placeholders": {
+      "space": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  }
+}

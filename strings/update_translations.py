@@ -39,6 +39,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # {language: the variants its .xtb is copied for}.
 REGIONAL_COPIES = {
     'es': ['es-419'],
+    'fr': ['fr-CA'],
 }
 
 _TRANSLATION = re.compile(r'<translation id="(\d+)">(.*?)</translation>', re.S)

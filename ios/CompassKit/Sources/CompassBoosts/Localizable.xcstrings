@@ -10,6 +10,12 @@
             "value" : "Un Boost necesita un nombre."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Boost doit avoir un nom."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El CSS y el JavaScript de un Boost ocupan como máximo %lld KB en total."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le CSS et le JavaScript d’un Boost font ensemble %lld Ko au maximum."
           }
         },
         "it" : {
@@ -44,6 +56,12 @@
             "value" : "El nombre de un Boost tiene como máximo %lld caracteres."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom d’un Boost comporte %lld caractères au maximum."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya hay %lld Boosts. Elimina uno primero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a déjà %lld Boosts. Supprimez-en d’abord un."
           }
         },
         "it" : {
@@ -78,6 +102,12 @@
             "value" : "Este Boost no tiene CSS ni JavaScript."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Boost ne contient ni CSS ni JavaScript."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este Boost es demasiado grande para añadirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Boost est trop volumineux pour être ajouté."
           }
         },
         "it" : {
@@ -112,6 +148,12 @@
             "value" : "Este Boost se creó con una versión más reciente de Compass. Actualiza Compass para añadirlo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Boost a été créé par une version plus récente de Compass. Mettez Compass à jour pour l’ajouter."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este enlace o archivo no contiene ningún Boost."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien ou ce fichier ne contient pas de Boost."
           }
         },
         "it" : {
@@ -146,6 +194,12 @@
             "value" : "Este enlace o archivo no contiene ningún Boost. Puede que se haya cortado al copiarlo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien ou ce fichier ne contient pas de Boost. Il a peut-être été tronqué lors de la copie."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” no es un patrón de sitio. Usa un host (“example.com”, que también incluye www.), “*.example.com” para el dominio y todos sus subdominios, seguido si quieres de un prefijo de ruta (“github.com/settings”)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est pas un modèle de site. Utilisez un hôte (« example.com », qui couvre aussi www.), « *.example.com » pour le domaine et tous ses sous-domaines, éventuellement suivi d’un préfixe de chemin (« github.com/settings »)."
           }
         },
         "it" : {

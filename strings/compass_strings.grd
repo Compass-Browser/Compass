@@ -117,6 +117,8 @@ rebrand_strings.py (docs/design/branding.md). -->
   <translations>
     <file path="translations/compass_strings_es.xtb" lang="es" />
     <file path="translations/compass_strings_es-419.xtb" lang="es-419" />
+    <file path="translations/compass_strings_fr.xtb" lang="fr" />
+    <file path="translations/compass_strings_fr-CA.xtb" lang="fr-CA" />
     <file path="translations/compass_strings_it.xtb" lang="it" />
   </translations>
   <release seq="1">

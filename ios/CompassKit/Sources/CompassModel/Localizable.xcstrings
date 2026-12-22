@@ -40,6 +40,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld onglet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld onglets"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -69,6 +87,12 @@
             "value" : "Aurora"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurore"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anochecer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crépuscule"
           }
         },
         "it" : {
@@ -103,6 +133,12 @@
             "value" : "Ascua"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braise"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -118,6 +154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laguna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagon"
           }
         },
         "it" : {
@@ -137,6 +179,12 @@
             "value" : "Enlaces"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liens"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pradera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prairie"
           }
         },
         "it" : {
@@ -171,6 +225,12 @@
             "value" : "Nueva carpeta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau dossier"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -186,6 +246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Océano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océan"
           }
         },
         "it" : {
@@ -205,6 +271,12 @@
             "value" : "Melocotón"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêche"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -222,6 +294,12 @@
             "value" : "Arena"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sable"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pizarra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardoise"
           }
         },
         "it" : {

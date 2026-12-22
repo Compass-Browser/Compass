@@ -9,6 +9,12 @@
             "value" : "%@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56,6 +62,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de plus"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -84,6 +108,12 @@
             "value" : "Los favoritos y las pestañas fijadas de un espacio."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les favoris et onglets épinglés d’un espace."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -98,6 +128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las pestañas más recientes de un espacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les onglets les plus récents d’un espace."
           }
         },
         "it" : {
@@ -117,6 +153,12 @@
             "value" : "Calendario"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +175,12 @@
             "value" : "Cancelar descarga"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le téléchargement"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -144,6 +192,12 @@
     "Compass" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -166,6 +220,12 @@
             "value" : "Documentos"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descargar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger"
           }
         },
         "it" : {
@@ -198,6 +264,12 @@
             "value" : "La descarga ha fallado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec du téléchargement"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -212,6 +284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descargado · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargé · %@"
           }
         },
         "it" : {
@@ -231,6 +309,12 @@
             "value" : "Descargando en segundo plano · %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement en arrière-plan · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Casa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maison"
           }
         },
         "it" : {
@@ -264,6 +354,12 @@
             "value" : "Enlace"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lien"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +372,12 @@
       "comment" : "Sample device name in the widget gallery.",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacBook"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacBook"
@@ -298,6 +400,12 @@
             "value" : "Correo"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mapas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans"
           }
         },
         "it" : {
@@ -332,6 +446,12 @@
             "value" : "Música"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musique"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -348,6 +468,12 @@
             "value" : "Nombre"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -362,6 +488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nueva pestaña de Compass"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel onglet Compass"
           }
         },
         "it" : {
@@ -381,6 +513,12 @@
             "value" : "Nueva pestaña"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel onglet"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noticias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualités"
           }
         },
         "it" : {
@@ -415,6 +559,12 @@
             "value" : "No hay pestañas abiertas en tus otros dispositivos."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun onglet ouvert sur vos autres appareils."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -429,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay pestañas hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun onglet aujourd’hui"
           }
         },
         "it" : {
@@ -447,6 +603,12 @@
             "value" : "Aún no hay nada fijado"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d’épinglé pour l’instant"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir enlace de Compass"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le lien Compass"
           }
         },
         "it" : {
@@ -480,6 +648,12 @@
             "value" : "Abre Compass para configurar tus espacios."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Compass pour configurer vos espaces."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -494,6 +668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir l’espace"
           }
         },
         "it" : {
@@ -512,6 +692,12 @@
             "value" : "Abre Compass en una pestaña nueva."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Compass sur un nouvel onglet."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,6 +714,12 @@
             "value" : "Abre Compass en la barra lateral de un espacio."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Compass sur la barre latérale d’un espace."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -542,6 +734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otros dispositivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres appareils"
           }
         },
         "it" : {
@@ -561,6 +759,12 @@
             "value" : "En pausa · abre Compass para terminar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause · ouvrez Compass pour terminer"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acciones rápidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions rapides"
           }
         },
         "it" : {
@@ -593,6 +803,12 @@
             "value" : "Buscar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -607,6 +823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar en Compass"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans Compass"
           }
         },
         "it" : {
@@ -625,6 +847,12 @@
             "value" : "Busca o escribe una dirección"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher ou saisir une adresse"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca, abre una pestaña nueva o ve a tu espacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherchez, ouvrez un nouvel onglet ou accédez à votre espace."
           }
         },
         "it" : {
@@ -657,6 +891,12 @@
             "value" : "Espacio"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El espacio que muestra este widget."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’espace affiché par ce widget."
           }
         },
         "it" : {
@@ -689,6 +935,12 @@
             "value" : "Las pestañas abiertas en tu Mac y otros dispositivos."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les onglets ouverts sur votre Mac et vos autres appareils."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         },
         "it" : {
@@ -720,6 +978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa la sincronización en Compass para ver las pestañas de tus otros dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez la synchronisation dans Compass pour voir les onglets de vos autres appareils."
           }
         },
         "it" : {

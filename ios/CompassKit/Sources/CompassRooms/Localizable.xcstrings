@@ -10,6 +10,12 @@
             "value" : "No se puede acceder al servidor (%@)."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido crear el elemento compartido. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de créer l’élément partagé. Réessayez."
           }
         },
         "it" : {
@@ -44,6 +56,12 @@
             "value" : "No válido: %@."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non valide : %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para invitar por correo hace falta un servidor con inicio de sesión de empresa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’invitation par e-mail nécessite un serveur avec connexion d’entreprise."
           }
         },
         "it" : {
@@ -78,6 +102,12 @@
             "value" : "Miembro %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membre %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio compartido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace partagé"
           }
         },
         "it" : {
@@ -112,6 +148,12 @@
             "value" : "Primero inicia sesión en este servidor."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous d’abord à ce serveur."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alguien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un"
           }
         },
         "it" : {
@@ -146,6 +194,12 @@
             "value" : "Otra persona ha cambiado esto al mismo tiempo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un d’autre a effectué une modification en même temps."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no se puede invitar a esa cuenta. Inténtalo de nuevo más tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte ne peut pas encore être invité. Réessayez plus tard."
           }
         },
         "it" : {
@@ -180,6 +240,12 @@
             "value" : "Esa persona aún no ha iniciado sesión en Compass en este servidor."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne ne s’est pas encore connectée à Compass sur ce serveur."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa persona ya es miembro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette personne est déjà membre."
           }
         },
         "it" : {
@@ -214,6 +286,12 @@
             "value" : "Los miembros han cambiado mientras tanto. Inténtalo de nuevo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les membres ont changé entre-temps. Réessayez."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El propietario no puede salir. Elimínalo para todos en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le propriétaire ne peut pas quitter l’élément. Supprimez-le plutôt pour tout le monde."
           }
         },
         "it" : {
@@ -248,6 +332,12 @@
             "value" : "El almacenamiento del propietario en el servidor está lleno."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’espace de stockage du propriétaire sur le serveur est plein."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La clave del elemento compartido ha cambiado. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé de l’élément partagé a changé. Réessayez."
           }
         },
         "it" : {
@@ -282,6 +378,12 @@
             "value" : "El servidor lo ha rechazado (%@)."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El servidor lo ha rechazado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé."
           }
         },
         "it" : {
@@ -316,6 +424,12 @@
             "value" : "No se ha podido leer la respuesta del servidor."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire la réponse du serveur."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este enlace de invitación ya se ha usado el máximo de veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien d’invitation a atteint son nombre maximal d’utilisations."
           }
         },
         "it" : {
@@ -350,6 +470,12 @@
             "value" : "Este enlace de invitación ha caducado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien d’invitation a expiré."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este enlace de invitación no es válido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien d’invitation n’est pas valide."
           }
         },
         "it" : {
@@ -384,6 +516,12 @@
             "value" : "Este enlace de invitación se ha desactivado."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lien d’invitation a été désactivé."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este servidor no permite tu cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur n’autorise pas votre compte."
           }
         },
         "it" : {
@@ -418,6 +562,12 @@
             "value" : "Este elemento compartido tiene el máximo de miembros posible."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet élément partagé a atteint son nombre maximal de membres."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este elemento compartido ya no existe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet élément partagé n’existe plus."
           }
         },
         "it" : {
@@ -452,6 +608,12 @@
             "value" : "Te han quitado de “%@”. Tu copia se queda en este dispositivo."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez été retiré de « %@ ». Votre copie reste sur cet appareil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya no eres miembro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes plus membre."
           }
         },
         "it" : {
@@ -486,6 +654,12 @@
             "value" : "Tu rol no lo permite."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre rôle ne le permet pas."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” ya no se comparte. Tu copia se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » n’est plus partagé. Votre copie reste sur cet appareil."
           }
         },
         "it" : {

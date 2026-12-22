@@ -318,6 +318,7 @@ android_resources("icon_resources") {
 android_resources("strings_resources") {
   sources = [
     "res_strings/values-es/strings.xml",
+    "res_strings/values-fr/strings.xml",
     "res_strings/values-it/strings.xml",
     "res_strings/values/strings.xml",
   ]

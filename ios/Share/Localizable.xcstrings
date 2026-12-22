@@ -9,6 +9,12 @@
             "value" : "Acción"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
           }
         },
         "it" : {
@@ -42,6 +54,12 @@
             "value" : "Añadir a Fijadas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter aux onglets épinglés"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadido a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté à %@"
           }
         },
         "it" : {
@@ -75,6 +99,12 @@
             "value" : "Cancelar"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -86,6 +116,12 @@
     "Compass" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -108,6 +144,12 @@
             "value" : "No se ha podido guardar el enlace."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le lien."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -124,6 +166,12 @@
             "value" : "Carpeta"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -138,6 +186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lien"
           }
         },
         "it" : {
@@ -157,6 +211,12 @@
             "value" : "Abrir"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se abre en una pestaña nueva. Abre Compass una vez para elegir espacios y fijar desde aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’ouvre dans un nouvel onglet. Ouvrez Compass une fois pour choisir des espaces et épingler d’ici."
           }
         },
         "it" : {
@@ -190,6 +256,12 @@
             "value" : "Fijadas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épinglés"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -206,6 +278,12 @@
             "value" : "Espacio"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay ningún enlace web que compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a aucun lien Web à partager."
           }
         },
         "it" : {
