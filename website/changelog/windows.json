@@ -2,6 +2,70 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261222.1950",
+   "channel": "beta",
+   "date": "2026-12-22",
+   "chromium": "159.0.8154.34",
+   "lead": "The menu sits by your spaces, new icons all over the browser, and two new settings: mini players, and pinned tabs that stay on their site.",
+   "items": [
+    {
+     "title": "The menu by the spaces",
+     "text": "Compass’s menu moved to the bottom of the sidebar, left of the spaces, with a new icon. In a narrow sidebar the buttons at the top shrink to stay on one row.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "New icons",
+     "text": "The browser’s own buttons, menus and Picture in Picture now use the same icon set as the sidebar.",
+     "glyph": "palette"
+    },
+    {
+     "title": "Mini players, if you want them",
+     "text": "Settings › Design › Sidebar can turn off the players at the bottom of the sidebar. What’s playing goes on.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Keep pinned tabs on their site",
+     "text": "A new switch in Settings › Tabs & Links. In pinned tabs and favorites, links to other sites open in a new tab. Off by default.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Images in your feedback",
+     "text": "Send Feedback takes up to four images of yours; pick, paste or drop them.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "",
+     "text": "AI chat through Claude Code works again; every message failed.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "ChatGPT sign-in: start it from the AI sidebar, which now notices it right away, and trying again no longer gets stuck.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "The toolbar’s icons stay readable when a page’s color would hide them, as on GitHub in light mode.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "The sidebar highlights the active tab again after a new tab goes to a page.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Settings: scrolling always moves the page you’re reading, over the tabs too.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "The text on colored buttons is black or white, whichever reads better on your space’s color.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
    "version": "20261221.0446",
    "channel": "beta",
    "date": "2026-12-21",
@@ -1304,20 +1368,6 @@
      "title": "Share a Boost",
      "text": "Share on a Boost in Settings → Boosts copies a link or saves a .compassboost file. Opening a Boost link, or Import… with a file, shows its name, site and all its code before you add it; it’s added as a new Boost marked Shared and never replaces one of yours. Anyone without Compass sees the Boost’s code on compassbrowser.org.",
      "glyph": "share"
-    }
-   ]
-  },
-  {
-   "version": "20261115.2323",
-   "channel": "canary",
-   "date": "2026-11-15",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Boosts",
-     "text": "Your own CSS and JavaScript for a site, applied every time you visit it. Make one in Settings → Boosts or with “Boost this site” in the command bar, or ask Claude to make one (turn on “Let Claude make Boosts” in Claude’s settings first). Claude saves style changes straight away with an Undo; any JavaScript waits for your approval, showing you the code. Boosts sync with your other devices.",
-     "glyph": "folder"
     }
    ]
   }

@@ -1,4 +1,1 @@
-- Le password vengono di nuovo salvate e compilate, con una schermata Password nelle impostazioni.
-- Spazi: tieni premuta l’icona di uno spazio in fondo alla barra laterale e trascinala per riordinarli. L’ordine si sincronizza.
-- Rimuovi da tutti i dispositivi toglie un profilo sincronizzato da ogni dispositivo.
-- Easel: una gomma, Scatta foto, e la barra degli strumenti non è più sotto la barra.
+- Invia feedback: aggiungi fino a quattro immagini tue a una segnalazione. Vengono inviate senza il luogo e l’ora dello scatto.

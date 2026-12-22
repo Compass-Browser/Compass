@@ -1,6 +1,5 @@
-Aiuta a migliorare Compass, se vuoi: conteggi d’uso anonimi, feedback dall’app e rapporti sugli arresti anomali che scegli tu di inviare.
+Accedi con ChatGPT per la chat AI, e aggiungi le tue immagini al feedback.
 
-- Aiuta a migliorare Compass: un nuovo passaggio nel benvenuto, e una domanda una sola volta se usi già Compass. Una volta al giorno, pochi conteggi anonimi: quali funzioni si usano, come è configurata l’app e quanto spesso si arresta. Mai i siti che visiti. Le Impostazioni mostrano esattamente cosa viene inviato.
-- Invia feedback dalle Impostazioni o dal menu della pagina: un problema o un’idea, con le informazioni del dispositivo e un’immagine della pagina se vuoi.
-- Dopo un arresto anomalo, Compass ti chiede se inviarne un rapporto. Altrimenti non viene inviato nulla.
-- Prova a inviarci un feedback dal menu della pagina, e dicci se la domanda sull’analisi compare più di una volta.
+- Accedi con ChatGPT: usa il tuo piano ChatGPT nella chat AI invece di una chiave API. È nelle impostazioni dell’AI, sotto OpenAI.
+- Invia feedback: aggiungi fino a quattro immagini tue. Vengono inviate senza il luogo e l’ora dello scatto.
+- Prova ad accedere con ChatGPT e a inviare un messaggio o due, e dicci se qualcosa non va: è una novità, e ci serve che la provi chi ha un piano ChatGPT.

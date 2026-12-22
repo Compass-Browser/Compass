@@ -1,4 +1,1 @@
-- Passwords are saved and filled again, with a Passwords screen in Settings.
-- Spaces: long-press a space's icon at the bottom of the sidebar and drag it to reorder. The order syncs.
-- Remove from All Devices takes a synced profile off every device.
-- Easels: an eraser, Take Photo, and the toolbar no longer under the bar.
+- Send Feedback: add up to four images of your own to a report. They go without the place or time they were taken.

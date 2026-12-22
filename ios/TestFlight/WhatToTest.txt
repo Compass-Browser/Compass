@@ -1,6 +1,5 @@
-Help improve Compass, if you like: anonymous usage counts, feedback from inside the app, and crash reports you choose to send.
+Sign in with ChatGPT for the AI chat, and add your own images to feedback.
 
-- Help improve Compass: a new step in the welcome, and a one-time question if you already use Compass. Once a day, a few anonymous counts: which features get used, how the app is set up and how often it crashes. Never the sites you visit. Settings shows exactly what's sent.
-- Send feedback from Settings or the page menu: a bug or an idea, with device info and a picture of the page if you like.
-- After a crash, Compass asks whether to send a report about it. Nothing is sent otherwise.
-- Please try sending us feedback from the page menu, and tell us if the analytics question comes up more than once.
+- Sign in with ChatGPT: use your ChatGPT plan in the AI chat instead of an API key. It's in the AI settings, under OpenAI.
+- Send Feedback: add up to four images of your own. They go without the place or time they were taken.
+- Please try signing in with ChatGPT and sending a message or two, and tell us if anything goes wrong: it's brand new, and we need people with a ChatGPT plan to try it.
