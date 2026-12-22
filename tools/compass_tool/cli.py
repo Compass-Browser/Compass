@@ -1602,6 +1602,7 @@ def ios_archive(ios: Path, args) -> str:
        '-derivedDataPath', ios / 'build' / 'DerivedData-archive',
        'CURRENT_PROJECT_VERSION=' + build_number, 'archive'] +
       ios_xcconfig_args(ios) + auth, ios)
+  keep_symbols(lambda: [symbols.archive_ios(build_number, archive / 'dSYMs')])
   options = out / 'ExportOptions.plist'
   options.write_bytes(plistlib.dumps({
       'method': 'app-store-connect',

@@ -154,6 +154,13 @@ tools/compass release symbolicate 20261114.1035 0x65a6ca8 0x65a7878
 tools/compass release symbolicate <version> <offsets> --cpu x64 --binary 'Compass Helper (Renderer)'
 ```
 
+`ios archive` keeps an iOS build's dSYMs the same way, in
+`symbols/ios/<build>/` (the newest 20). A crash report from MetricKit gives
+each frame's binary UUID and `offsetIntoBinaryTextSegment`: unpack
+`arm64.tar.gz` and pass `atos` the offsets added to a load address (`atos -o
+Compass.app.dSYM/Contents/Resources/DWARF/Compass -arch arm64 -l 0x100000000
+0x100179aa8`).
+
 A release whose symbols weren't kept can be built again from its commit
 (`release list`, with the Chromium checkout's patches put back to that
 commit's) and its `compass_version` in args.gn. Its `Compass Framework` had

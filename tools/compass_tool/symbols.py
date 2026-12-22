@@ -122,6 +122,32 @@ def archive_win(version: str, out_dirs: Dict[str, Path],
                  {cpu: WIN_SHIPPED for cpu in out_dirs}, root)
 
 
+def archive_ios(build: str, dsyms: Path,
+                root: Path = SYMBOLS_DIR) -> Path:
+  """An iOS build's dSYMs, in <root>/ios/<build>/; the next archive replaces
+  Xcode's. Keeps the newest KEEP builds."""
+  ios = root / 'ios'
+  dest = version_dir(build, ios)
+  names = sorted(p.name for p in dsyms.iterdir() if p.suffix == '.dSYM')
+  if not names:
+    raise CommandError('no .dSYM files in %s' % dsyms)
+  dest.mkdir(parents=True, exist_ok=True)
+  path = dest / 'arm64.tar.gz'
+  _tar(dsyms, names, path)
+  uuids = []
+  for name in names:
+    done = run(['dwarfdump', '--uuid', dsyms / name], dsyms,
+               check=False, capture=True, quiet=True)
+    uuids += [l.replace(str(dsyms) + '/', '')
+              for l in done.stdout.splitlines() if l.startswith('UUID:')]
+  (dest / 'uuids.txt').write_text('\n'.join(uuids) + '\n')
+  builds = [p.name for p in ios.iterdir()
+            if p.is_dir() and VERSION_RE.match(p.name)]
+  for old in to_prune(builds, KEEP, []):
+    shutil.rmtree(ios / old)
+  return path
+
+
 def to_prune(versions: Iterable[str], keep: int,
              protected: Iterable[str]) -> List[str]:
   """The versions beyond the newest |keep|, except |protected| ones."""

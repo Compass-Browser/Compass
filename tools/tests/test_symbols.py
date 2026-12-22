@@ -63,6 +63,23 @@ class ArchiveTest(unittest.TestCase):
         self.assertFalse(any(n.startswith('mksnapshot') for n in
                              tar.getnames()))
 
+  def test_ios_keeps_every_dsym_and_the_newest_builds(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      root = Path(tmp) / 'symbols'
+      dsyms = Path(tmp) / 'dSYMs'
+      (dsyms / 'Compass.app.dSYM').mkdir(parents=True)
+      (dsyms / 'Widgets.appex.dSYM').mkdir()
+      for minute in range(symbols.KEEP + 1):
+        (root / 'ios' / ('20261101.10%02d' % minute)).mkdir(parents=True)
+      path = symbols.archive_ios('20261222.2245', dsyms, root)
+      self.assertEqual(path,
+                       root / 'ios' / '20261222.2245' / 'arm64.tar.gz')
+      with tarfile.open(path) as tar:
+        self.assertIn('Widgets.appex.dSYM', tar.getnames())
+      self.assertTrue((path.parent / 'uuids.txt').is_file())
+      self.assertFalse((root / 'ios' / '20261101.1000').exists())
+      self.assertEqual(len(list((root / 'ios').iterdir())), symbols.KEEP)
+
   def test_nothing_to_keep_is_an_error(self):
     with tempfile.TemporaryDirectory() as tmp:
       with self.assertRaises(CommandError):
