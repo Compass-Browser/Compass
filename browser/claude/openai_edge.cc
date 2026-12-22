@@ -437,6 +437,30 @@ base::DictValue ChatCompletionsRequest(const base::DictValue& body,
   return out;
 }
 
+namespace {
+
+// The ChatGPT plan takes function tools only grouped in a namespace
+// (developers.openai.com/siwc, "Preview limitations"): puts them in one, and
+// the calls sent back in it.
+void GroupToolsForPlan(base::DictValue& request) {
+  if (std::optional<base::Value> tools = request.Extract("tools")) {
+    base::DictValue group;
+    group.Set("type", "namespace");
+    group.Set("name", kPlanNamespace);
+    group.Set("description",
+              "The browser's tools: pages, tabs, memory and files.");
+    group.Set("tools", std::move(*tools));
+    request.Set("tools", base::ListValue().Append(std::move(group)));
+  }
+  for (base::Value& item : *request.FindList("input")) {
+    if (StringOr(item.GetDict(), "type") == "function_call") {
+      item.GetDict().Set("namespace", kPlanNamespace);
+    }
+  }
+}
+
+}  // namespace
+
 base::DictValue ResponsesRequest(const base::DictValue& body, bool json_reply) {
   const std::string model = StringOr(body, "model");
   base::ListValue input;
@@ -497,10 +521,16 @@ base::DictValue ResponsesRequest(const base::DictValue& body, bool json_reply) {
 
 base::DictValue TranslateRequest(const base::DictValue& body,
                                  AIProvider provider,
-                                 bool json_reply) {
-  return UsesResponsesApi(provider)
-             ? ResponsesRequest(body, json_reply)
-             : ChatCompletionsRequest(body, provider, json_reply);
+                                 bool json_reply,
+                                 bool chatgpt) {
+  if (!UsesResponsesApi(provider)) {
+    return ChatCompletionsRequest(body, provider, json_reply);
+  }
+  base::DictValue out = ResponsesRequest(body, json_reply);
+  if (chatgpt) {
+    GroupToolsForPlan(out);
+  }
+  return out;
 }
 
 // ChatStream

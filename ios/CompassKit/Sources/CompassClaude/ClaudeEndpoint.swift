@@ -46,6 +46,29 @@ public struct ClaudeEndpoint: Sendable {
   public var apiKey: String
   /// The user accepted the risks of subscription tokens (Settings → Claude).
   public var allowOAuthToken: Bool
+  /// OpenAI on the user's ChatGPT plan: gives the access token to send,
+  /// refreshed if needed (`withToken()`); nil for a key.
+  public var chatGPTToken: (@MainActor @Sendable () async -> Result<String, ChatGPTError>)?
+  public var usesChatGPT: Bool { chatGPTToken != nil }
+
+  /// OpenAI on the user's ChatGPT plan, whose tokens are for OpenAI's own
+  /// API only.
+  public static func chatGPT(_ token: @escaping @MainActor @Sendable () async -> Result<String, ChatGPTError>) -> Self {
+    var endpoint = Self(provider: .openAI, baseURL: ChatGPTOAuth.resource, apiKey: "")
+    endpoint.chatGPTToken = token
+    return endpoint
+  }
+
+  /// The endpoint to make requests with: itself, or with a fresh ChatGPT
+  /// token as its key; or why there's none.
+  public func withToken() async -> Result<Self, ChatGPTError> {
+    guard let chatGPTToken else { return .success(self) }
+    return await chatGPTToken().map { token in
+      var endpoint = self
+      endpoint.apiKey = token
+      return endpoint
+    }
+  }
 
   public init(
     provider: AIProvider = .anthropic, baseURL: URL = Self.defaultBaseURL, authStyle: ClaudeAuthStyle = .apiKey,
@@ -159,6 +182,8 @@ public struct ClaudeEndpoint: Sendable {
     if status == 0 {
       return String(localized: "Couldn't reach the server. Check the connection and the endpoint URL.", bundle: .module, comment: "AI request error (chat, Settings → AI test).")
     }
+    // The ChatGPT plan's own errors say more by their code.
+    if let plan = ChatGPTOAuth.planErrorMessage(JSONValue.parse(body)?["error"]?["code"]?.string) { return plan }
     if let message = JSONValue.parse(body)?["error"]?["message"]?.string, !message.isEmpty { return message }
     // Gemini's: [{"error": {…}}].
     if let message = JSONValue.parse(body)?.array?.first?["error"]?["message"]?.string, !message.isEmpty {

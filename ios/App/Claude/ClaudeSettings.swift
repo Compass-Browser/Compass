@@ -46,7 +46,51 @@ final class ClaudeSettings {
 
   /// "sk-ant-…a1b2" for a saved key; nil without one.
   private(set) var keyHint: String?
-  var hasKey: Bool { keyHint != nil }
+  /// What requests go with is there: a key, or the ChatGPT sign-in.
+  var hasKey: Bool { keyHint != nil || usesChatGPT }
+
+  /// Sign in with ChatGPT (docs/design/ai-providers.md): the user's plan
+  /// instead of an OpenAI key.
+  let chatGPT = ClaudeSettings.makeChatGPTAccount()
+  /// OpenAI's requests go on the user's ChatGPT plan: the key isn't used,
+  /// but kept.
+  var usesChatGPT: Bool { provider == .openAI && chatGPT.isSignedIn }
+
+  private static func makeChatGPTAccount() -> ChatGPTAccount {
+    var server = ChatGPTOAuth.Server.openAI
+    #if DEBUG
+      // -CompassChatGPTServer http://127.0.0.1:8123: a test server.
+      if let base = UserDefaults.standard.string(forKey: "CompassChatGPTServer").flatMap(URL.init(string:)) {
+        server = .init(
+          authorize: base.appending(path: "authorize"), token: base.appending(path: "token"),
+          discovery: base.appending(path: "discovery"))
+      }
+    #endif
+    return ChatGPTAccount(store: .init(read: { Keychain.data($0) }, write: { Keychain.set($0, $1) }), server: server)
+  }
+
+  /// Signs in, with the page `open` shows until this returns; then OpenAI
+  /// is the provider, with the plan's models. nil once signed in, else why
+  /// not (empty: canceled).
+  func signInWithChatGPT(open: (URL) -> Void) async -> String? {
+    if let error = await chatGPT.signIn(open: open) { return error }
+    provider = .openAI
+    revision += 1
+    if let endpoint, case .success(let listed) = await ClaudeClient.models(endpoint: endpoint), !listed.isEmpty,
+      usesChatGPT
+    {
+      models = listed
+    }
+    return nil
+  }
+
+  /// Whether OpenAI confirmed revoking it; signed out here either way.
+  func signOutOfChatGPT() async -> Bool {
+    async let revoked = chatGPT.signOut()
+    revision += 1
+    if provider == .openAI { models = provider.knownModels }
+    return await revoked
+  }
 
   /// As typed; empty is the Claude API (`ClaudeEndpoint.parseBaseURL`).
   var baseURLText: String { didSet { defaults.set(baseURLText, forKey: key("ClaudeBaseURL")) } }
@@ -309,6 +353,7 @@ final class ClaudeSettings {
   /// Where requests go, with the key; nil without a key (an
   /// OpenAI-compatible server may take none) or with a bad URL.
   var endpoint: ClaudeEndpoint? {
+    if usesChatGPT { return .chatGPT { [chatGPT] in await chatGPT.accessToken() } }
     guard let base = ClaudeEndpoint.parseBaseURL(baseURLText, provider: provider) else { return nil }
     guard let key = storedKey ?? (provider == .compatible ? "" : nil) else { return nil }
     return ClaudeEndpoint(

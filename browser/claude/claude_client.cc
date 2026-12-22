@@ -168,7 +168,8 @@ void ClaudeClient::StreamMessage(base::DictValue request,
   const bool openai = UsesOpenAIFormat(endpoint_.provider);
   if (openai) {
     request =
-        openai::TranslateRequest(request, endpoint_.provider, json_reply_);
+        openai::TranslateRequest(request, endpoint_.provider, json_reply_,
+                                 endpoint_.chatgpt);
     translator_ =
         std::make_unique<openai::StreamTranslator>(endpoint_.provider);
   } else {

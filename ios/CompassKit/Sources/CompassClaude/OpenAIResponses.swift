@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import CompassShared
 import Foundation
 
 /// OpenAI's Responses API, which OpenAI's own models need for tools (GPT-6
@@ -100,7 +101,54 @@ public enum OpenAIResponses {
     return ["type": "input_image", "image_url": url]
   }
 
+  /// The namespace the tools go in on a ChatGPT plan.
+  static let planNamespace = "compass"
+
+  /// What the ChatGPT plan takes (developers.openai.com/siwc, "Preview
+  /// limitations"): only streamed requests, and function tools only grouped
+  /// in a namespace, which the calls sent back name.
+  static func forPlan(_ request: JSONValue) -> JSONValue {
+    guard var out = request.object else { return request }
+    out["stream"] = true
+    if let tools = out["tools"] {
+      out["tools"] = [
+        [
+          "type": "namespace", "name": .string(planNamespace),
+          "description": "The browser's tools: pages, tabs, memory and files.", "tools": tools,
+        ]
+      ]
+    }
+    out["input"] = .array(
+      (out["input"]?.array ?? []).map { item in
+        guard item["type"]?.string == "function_call", var call = item.object else { return item }
+        call["namespace"] = .string(planNamespace)
+        return .object(call)
+      })
+    return .object(out)
+  }
+
   // MARK: The one-shot reply
+
+  /// A whole stream's text (the plan has no other kind of reply), or why
+  /// there's none.
+  static func streamedReplyText(_ data: Data) -> OpenAIChat.Reply {
+    var parser = EventStreamParser(maxLine: 1 << 20)
+    var translator = StreamTranslator()
+    var text = ""
+    var ended = false
+    // The blank line that ends the last event may be missing.
+    for byte in data + Data("\n\n".utf8) {
+      for event in parser.feed(byte) {
+        for translated in translator.feed(event.data) {
+          let json = JSONValue.parse(translated.data)
+          if let part = json?["delta"]?["text"]?.string { text += part }
+          if json?["delta"]?["stop_reason"]?.string == "refusal" { return .refused }
+          if translated.name == "message_stop" { ended = true }
+        }
+      }
+    }
+    return ended && translator.error == nil ? .text(text) : .failed
+  }
 
   /// A Responses response's text, or why there's none.
   public static func replyText(_ data: Data) -> OpenAIChat.Reply {
@@ -181,7 +229,9 @@ public enum OpenAIResponses {
         let reason = event["response"]?["incomplete_details"]?["reason"]?.string
         return end(reason == "content_filter" ? "refusal" : "max_tokens")
       case "response.failed":
-        error = event["response"]?["error"]?["message"]?.string ?? String(localized: "The reply failed.", bundle: .module, comment: "Chat error when the AI provider reports a failure without a message.")
+        let failure = event["response"]?["error"]
+        // The ChatGPT plan's own errors say more by their code.
+        error = ChatGPTOAuth.planErrorMessage(failure?["code"]?.string) ?? failure?["message"]?.string ?? String(localized: "The reply failed.", bundle: .module, comment: "Chat error when the AI provider reports a failure without a message.")
         ended = true
         return []
       case "error":
@@ -236,14 +286,20 @@ extension AIProvider {
 /// The translation a provider other than Anthropic gets: the Responses API
 /// for OpenAI, Chat Completions for the others.
 public enum OpenAIEdge {
-  public static func request(from body: JSONValue, provider: AIProvider, jsonReply: Bool = false) -> JSONValue {
-    provider.usesResponsesAPI
-      ? OpenAIResponses.request(from: body, jsonReply: jsonReply)
-      : OpenAIChat.request(from: body, provider: provider, jsonReply: jsonReply)
+  /// `chatgpt`: OpenAI on the user's ChatGPT plan.
+  public static func request(
+    from body: JSONValue, provider: AIProvider, jsonReply: Bool = false, chatgpt: Bool = false
+  ) -> JSONValue {
+    guard provider.usesResponsesAPI else {
+      return OpenAIChat.request(from: body, provider: provider, jsonReply: jsonReply)
+    }
+    let request = OpenAIResponses.request(from: body, jsonReply: jsonReply)
+    return chatgpt ? OpenAIResponses.forPlan(request) : request
   }
 
-  public static func replyText(_ data: Data, provider: AIProvider) -> OpenAIChat.Reply {
-    provider.usesResponsesAPI ? OpenAIResponses.replyText(data) : OpenAIChat.replyText(data)
+  public static func replyText(_ data: Data, provider: AIProvider, chatgpt: Bool = false) -> OpenAIChat.Reply {
+    if chatgpt { return OpenAIResponses.streamedReplyText(data) }
+    return provider.usesResponsesAPI ? OpenAIResponses.replyText(data) : OpenAIChat.replyText(data)
   }
 
   /// A streamed reply's translator for `provider`.

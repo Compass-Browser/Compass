@@ -180,7 +180,18 @@ public enum OpenAIChat {
   /// `GET models`' list for `provider`: OpenAI's cut to chat models,
   /// Gemini's ids without `models/`. Nil if it isn't a list.
   public static func parseModels(_ data: Data, provider: AIProvider) -> [ClaudeModel]? {
-    guard let list = JSONValue.parse(data)?["data"]?.array else { return nil }
+    let json = JSONValue.parse(data)
+    if provider == .openAI, json?["data"] == nil, let plan = json?["models"]?.array {
+      // The ChatGPT plan's list: the listed ones, in the server's order.
+      return plan.compactMap { model in
+        guard let slug = model["slug"]?.string, !slug.isEmpty, (model["visibility"]?.string ?? "list") == "list" else {
+          return nil
+        }
+        let name = model["display_name"]?.string ?? ""
+        return ClaudeModel(id: slug, displayName: name.isEmpty ? slug : name)
+      }
+    }
+    guard let list = json?["data"]?.array else { return nil }
     let notChat = ["embedding", "tts", "whisper", "dall-e", "moderation", "image", "audio", "realtime", "transcribe", "search", "davinci", "babbage", "sora"]
     return list.compactMap { item in
       guard var id = item["id"]?.string, !id.isEmpty else { return nil }

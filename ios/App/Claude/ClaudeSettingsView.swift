@@ -21,6 +21,7 @@ struct ClaudeSettingsView: View {
   @State private var showingAdvanced = false
   @State private var pickingFolder = false
   @State private var folderError: String?
+  @State private var signOutNote: String?
 
   private var settings: ClaudeSettings { .shared }
 
@@ -47,10 +48,13 @@ struct ClaudeSettingsView: View {
         .onChange(of: settings.provider) {
           keyField = ""
           testResult = nil
+          signOutNote = nil
         }
       } footer: {
         Text(settings.provider.privacyNote)
       }
+
+      if settings.provider == .openAI { chatGPTPlan }
 
       if settings.provider == .compatible {
         Section {
@@ -74,6 +78,7 @@ struct ClaudeSettingsView: View {
       }
 
       Section {
+        // Kept, but not used while signed in with ChatGPT.
         if let hint = settings.keyHint {
           LabeledContent("API Key", value: hint)
           Button("Remove Key", role: .destructive) {
@@ -304,6 +309,37 @@ struct ClaudeSettingsView: View {
     }
   }
 
+  /// The user's ChatGPT plan instead of a key.
+  private var chatGPTPlan: some View {
+    Section {
+      if settings.chatGPT.isSignedIn {
+        LabeledContent("Signed In") { Text(settings.chatGPT.email) }
+          .accessibilityIdentifier("ChatGPTAccount")
+        Button("Sign Out", role: .destructive) {
+          testResult = nil
+          Task {
+            signOutNote =
+              await settings.signOutOfChatGPT()
+              ? nil
+              : String(
+                localized:
+                  "Signed out of Compass. OpenAI didn't confirm revoking the sign-in: you can disconnect Compass in ChatGPT's settings.",
+                comment: "Settings → AI: after signing out of ChatGPT, when OpenAI didn't confirm it.")
+          }
+        }
+      } else {
+        ChatGPTSignInButton()
+        if let signOutNote { Text(signOutNote).font(.callout).foregroundStyle(.secondary) }
+      }
+    } header: {
+      Text("ChatGPT Plan")
+    } footer: {
+      Text(
+        "Sign in with your ChatGPT account to use your ChatGPT plan instead of an API key: its usage limits apply, shared with your other apps, and you can see or cap what Compass uses in ChatGPT's settings. While you're signed in, the key below isn't used."
+      )
+    }
+  }
+
   private var keyFooter: String {
     switch settings.provider {
     case .anthropic:
@@ -314,7 +350,7 @@ struct ClaudeSettingsView: View {
     case .openAI:
       return String(
         localized:
-          "An OpenAI API key from platform.openai.com (a ChatGPT subscription can't be used). It stays in this device's Keychain. Compass's prompts and tools are made for Claude: other models may use the browser less well.",
+          "An OpenAI API key from platform.openai.com, or sign in with ChatGPT above. It stays in this device's Keychain. Compass's prompts and tools are made for Claude: other models may use the browser less well.",
         comment: "Settings → AI: footer under the API Key field.")
     case .gemini:
       return String(

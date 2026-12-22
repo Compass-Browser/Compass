@@ -211,10 +211,18 @@ public final class ClaudeQuick {
     // Another provider: Chat Completions, asking for one JSON object
     // (docs/design/ai-providers.md).
     let openAI = endpoint.provider.usesOpenAIFormat
-    let body = openAI ? OpenAIEdge.request(from: messages, provider: endpoint.provider, jsonReply: true) : messages
+    let body =
+      openAI
+      ? OpenAIEdge.request(
+        from: messages, provider: endpoint.provider, jsonReply: true, chatgpt: endpoint.usesChatGPT) : messages
+    guard case .success(let endpoint) = await endpoint.withToken() else {
+      record(.failure(.failed))
+      return .failure(.failed)
+    }
     var urlRequest = endpoint.request(endpoint.chatPath, body: body.encoded())
     urlRequest.timeoutInterval = timeout
-    let result = await Self.send(urlRequest, transport: transport, timeout: timeout, openAI: openAI ? endpoint.provider : nil)
+    let result = await Self.send(urlRequest, transport: transport, timeout: timeout, openAI: openAI ? endpoint.provider : nil,
+      chatgpt: endpoint.usesChatGPT)
     record(result)
     return result
   }
@@ -285,13 +293,14 @@ public final class ClaudeQuick {
 
   /// One request through `transport`, given up after `timeout`.
   nonisolated static func send(
-    _ request: URLRequest, transport: @escaping Transport, timeout: TimeInterval, openAI: AIProvider? = nil
+    _ request: URLRequest, transport: @escaping Transport, timeout: TimeInterval, openAI: AIProvider? = nil,
+    chatgpt: Bool = false
   ) async -> Result<[String: JSONValue], Failure> {
     await withTaskGroup(of: Result<[String: JSONValue], Failure>.self) { group in
       group.addTask {
         do {
           let (data, status) = try await transport(request)
-          return openAI.map { parseOpenAIResponse(data, status: status, provider: $0) } ?? parseResponse(data, status: status)
+          return openAI.map { parseOpenAIResponse(data, status: status, provider: $0, chatgpt: chatgpt) } ?? parseResponse(data, status: status)
         } catch {
           return .failure(Task.isCancelled ? .timeout : .failed)
         }
@@ -324,10 +333,10 @@ public final class ClaudeQuick {
   /// A Chat Completions (or, for OpenAI, Responses) response as this client takes it, as
   /// `parseResponse`.
   nonisolated static func parseOpenAIResponse(
-    _ data: Data, status: Int, provider: AIProvider = .gemini
+    _ data: Data, status: Int, provider: AIProvider = .gemini, chatgpt: Bool = false
   ) -> Result<[String: JSONValue], Failure> {
     guard status == 200 else { return .failure(.failed) }
-    switch OpenAIEdge.replyText(data, provider: provider) {
+    switch OpenAIEdge.replyText(data, provider: provider, chatgpt: chatgpt) {
     case .failed: return .failure(.failed)
     case .refused: return .failure(.refused)
     case .text(let text):

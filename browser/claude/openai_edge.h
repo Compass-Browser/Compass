@@ -55,10 +55,15 @@ base::DictValue ChatCompletionsRequest(const base::DictValue& body,
 // The same as a Responses API body (OpenAI), stateless (store: false).
 base::DictValue ResponsesRequest(const base::DictValue& body, bool json_reply);
 
-// The one |provider| gets.
+// The namespace the tools go in on a ChatGPT plan.
+inline constexpr char kPlanNamespace[] = "compass";
+
+// The one |provider| gets. |chatgpt|: OpenAI on the user's ChatGPT plan,
+// which only takes function tools grouped in a namespace.
 base::DictValue TranslateRequest(const base::DictValue& body,
                                  AIProvider provider,
-                                 bool json_reply);
+                                 bool json_reply,
+                                 bool chatgpt = false);
 
 // Turns a Chat Completions stream's chunks into the Messages API's events.
 class ChatStream {

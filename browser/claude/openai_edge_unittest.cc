@@ -208,6 +208,32 @@ TEST(OpenAIEdgeTest, ResponsesRequest) {
   EXPECT_EQ(*quick.FindString("instructions"), "Name it.");
 }
 
+// The ChatGPT plan takes function tools only in a namespace.
+TEST(OpenAIEdgeTest, PlanToolsAreInANamespace) {
+  const base::DictValue chat = ChatBody("gpt-6.1-terra");
+  base::DictValue key = TranslateRequest(chat, AIProvider::kOpenAI, false);
+  base::DictValue plan =
+      TranslateRequest(chat, AIProvider::kOpenAI, false, /*chatgpt=*/true);
+  ASSERT_EQ(plan.FindList("tools")->size(), 1u);
+  const base::DictValue& group = plan.FindList("tools")->front().GetDict();
+  EXPECT_EQ(*group.FindString("type"), "namespace");
+  EXPECT_EQ(*group.FindString("name"), kPlanNamespace);
+  EXPECT_TRUE(group.FindString("description"));
+  EXPECT_EQ(*group.FindList("tools"), *key.FindList("tools"));
+  EXPECT_EQ(plan.FindBool("stream"), true);
+  EXPECT_EQ(plan.FindBool("store"), false);
+  // The calls sent back say which namespace they're from.
+  const base::DictValue& call = (*plan.FindList("input"))[2].GetDict();
+  EXPECT_EQ(*call.FindString("type"), "function_call");
+  EXPECT_EQ(*call.FindString("namespace"), kPlanNamespace);
+  EXPECT_FALSE((*key.FindList("input"))[2].GetDict().Find("namespace"));
+
+  // Without tools, no group.
+  EXPECT_FALSE(TranslateRequest(QuickBody("gpt-6-luna"), AIProvider::kOpenAI,
+                                true, /*chatgpt=*/true)
+                   .Find("tools"));
+}
+
 // A reply put together from Messages events, as the chat page does.
 struct Reply {
   std::map<int, base::DictValue> blocks;

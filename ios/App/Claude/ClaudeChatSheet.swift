@@ -67,11 +67,12 @@ struct ClaudeChatSheet: View {
 
   private var noKey: some View {
     ContentUnavailableView {
-      Label("Add an API Key", unavailableIcon: "icon.key")
+      Label("Set Up AI", unavailableIcon: "icon.key")
     } description: {
-      Text("The AI needs an API key, or a compatible server. Compass doesn't come with one.")
+      Text("Sign in with ChatGPT to use your plan, or add an API key from Anthropic, OpenAI or Google in settings.")
     } actions: {
-      Button("Open AI Settings") { showingSettings = true }.buttonStyle(.borderedProminent)
+      ChatGPTSignInButton().buttonStyle(.borderedProminent)
+      Button("Open AI Settings") { showingSettings = true }
     }
   }
 

@@ -19,10 +19,18 @@ enum ClaudeClient {
   /// event, a network failure, or a stream that ended without
   /// `message_stop`.
   static func stream(
-    _ request: ChatRequest, endpoint: ClaudeEndpoint, onEvent: @MainActor (String, String) -> Void
+    _ request: ChatRequest, endpoint unsigned: ClaudeEndpoint, onEvent: @MainActor (String, String) -> Void
   ) async -> String? {
-    let openAI = endpoint.provider.usesOpenAIFormat
-    let body = openAI ? OpenAIEdge.request(from: request.body, provider: endpoint.provider) : request.body
+    let openAI = unsigned.provider.usesOpenAIFormat
+    let body =
+      openAI
+      ? OpenAIEdge.request(from: request.body, provider: unsigned.provider, chatgpt: unsigned.usesChatGPT)
+      : request.body
+    let endpoint: ClaudeEndpoint
+    switch await unsigned.withToken() {
+    case .success(let signed): endpoint = signed
+    case .failure(let error): return Task.isCancelled ? nil : error.message
+    }
     var urlRequest = endpoint.request(endpoint.chatPath, body: body.encoded(), betas: openAI ? [] : request.betas)
     urlRequest.setValue("text/event-stream", forHTTPHeaderField: "accept")
     // A long reply streams for minutes; only silence counts.
@@ -80,7 +88,12 @@ enum ClaudeClient {
   }
 
   /// `GET /v1/models`: what the key can use ("Test connection").
-  static func models(endpoint: ClaudeEndpoint) async -> Result<[ClaudeModel], ClaudeError> {
+  static func models(endpoint unsigned: ClaudeEndpoint) async -> Result<[ClaudeModel], ClaudeError> {
+    let endpoint: ClaudeEndpoint
+    switch await unsigned.withToken() {
+    case .success(let signed): endpoint = signed
+    case .failure(let error): return .failure(ClaudeError(error.message))
+    }
     do {
       let (data, response) = try await URLSession.shared.data(for: endpoint.request(endpoint.modelsPath))
       let status = (response as? HTTPURLResponse)?.statusCode ?? 0

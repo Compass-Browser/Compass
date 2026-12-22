@@ -255,9 +255,12 @@ disconnects it under Security, Login connections.
 (`UsesChatGPT()`), `ClaudeCredentials::GetApiKey()` gives a fresh access
 token instead of the key (`ChatGPTAccount::GetAccessToken()`), and
 `EndpointFromPrefs()` gives `https://api.openai.com/v1` whatever base URL
-was set (`Endpoint::chatgpt`). Nothing else changes: the chat, the sidebar
-and Ask already send what the plan takes (Responses, `store: false`,
-`stream: true`, `instructions`, function tools, no `max_output_tokens`).
+was set (`Endpoint::chatgpt`). The chat, the sidebar and Ask already send
+most of what the plan takes (Responses, `store: false`, `stream: true`,
+`instructions`, no `max_output_tokens`). Its function tools must be grouped
+in a namespace (OpenAI's "Preview limitations"), so `TranslateRequest()`
+puts them in one, `compass`, and names it in the calls sent back; with a key
+they stay as they were.
 The plan's model list (`GET /v1/models`) is `{"models": [{"slug",
 "display_name", "visibility"}]}`: `ParseModelList()` keeps the listed ones,
 in its order.
@@ -294,9 +297,30 @@ chat and the sidebar's features hear of a sign-in or sign-out. Android: the Clau
 settings; the sign-in opens in a Compass tab (the loopback server is the
 same, in the browser process).
 
-**Not yet:** iOS (`ASWebAuthenticationSession` wants a URL scheme, and the
-docs only offer loopback redirects); signature checks of the ID token
-against OpenAI's JWKS; `earliest_refresh_at`.
+**iOS** has the same flow in `CompassClaude`: `ChatGPTOAuth` (the protocol),
+`ChatGPTAccount` (the sign-in, the tokens and their refresh) and
+`LoopbackServer`, with the session, the client and the host id in the
+Keychain, on this device only.
+- The page opens in an `SFSafariViewController` over the app
+  (`ChatGPTSignInButton`), since `ASWebAuthenticationSession` wants a URL
+  scheme and the docs only offer loopback redirects: Compass has to keep
+  running to answer on its port. Away from the app (a code in the mail) it
+  asks for background time, and once suspended it listens again on the same
+  port when back. The page closes by itself; closing it cancels.
+- `ClaudeEndpoint.chatGPT` carries the account's `accessToken()`, which
+  `ClaudeClient` and `ClaudeQuick` ask just before a request
+  (`withToken()`). `ClaudeQuick` streams on the plan, which has no other
+  kind of reply (`OpenAIResponses.streamedReplyText()`).
+- "Continue with ChatGPT" is in Settings → AI for OpenAI, and in the chat
+  before it's set up, where it makes OpenAI the provider. The plan's models
+  are listed after signing in.
+- A debug build takes another server with `-CompassChatGPTServer`.
+
+OpenAI's docs describe the flow for open-source and locally run apps, and
+don't say whether phones are included.
+
+**Not yet:** signature checks of the ID token against OpenAI's JWKS;
+`earliest_refresh_at`.
 
 ## Privacy
 
@@ -368,7 +392,7 @@ at once (the loop already runs them one after the other).
 | P3 | Desktop and Android: the C++ translation and tests; settings on both. Done 2026-11-19 (`ai_provider`, `openai_edge`, `OpenAIEdgeTest`); not yet tried with real keys |
 | P4 | Names (above) and privacy text on every platform |
 | C1 | Sign in with ChatGPT on desktop and Android (above). Done 2026-11-22 (`chatgpt_oauth`, `ChatGPTAccount`, `ChatGPTOAuthTest`); not yet tried against OpenAI |
-| C2 | Sign in with ChatGPT on iOS |
+| C2 | Sign in with ChatGPT on iOS. Done 2026-12-22 (`ChatGPTOAuth`, `ChatGPTAccount`, `ChatGPTTests`); not yet tried against OpenAI |
 
 ## Verification
 

@@ -924,6 +924,17 @@
         }
       }
     },
+    "An OpenAI API key from platform.openai.com, or sign in with ChatGPT above. It stays in this device's Keychain. Compass's prompts and tools are made for Claude: other models may use the browser less well." : {
+      "comment" : "Settings → AI: footer under the API Key field.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una chiave API di OpenAI da platform.openai.com, oppure accedi con ChatGPT qui sopra. Resta nel portachiavi di questo dispositivo. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene."
+          }
+        }
+      }
+    },
     "And the images you added, as a JPEG, without the place or time they were taken." : {
       "localizations" : {
         "it" : {
@@ -1082,16 +1093,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi uno screenshot di questa pagina"
-          }
-        }
-      }
-    },
-    "Add an API Key" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi una chiave API"
           }
         }
       }
@@ -1446,17 +1447,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una chiave API di Anthropic da console.anthropic.com, o una chiave per l’endpoint in Avanzate. Resta nel portachiavi di questo dispositivo. Un token di `claude setup-token` usa il tuo abbonamento Claude, solo se accetti i rischi qui sotto."
-          }
-        }
-      }
-    },
-    "An OpenAI API key from platform.openai.com (a ChatGPT subscription can't be used). It stays in this device's Keychain. Compass's prompts and tools are made for Claude: other models may use the browser less well." : {
-      "comment" : "Settings → AI: footer under the API Key field.",
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una chiave API di OpenAI da platform.openai.com (non si può usare un abbonamento ChatGPT). Resta nel portachiavi di questo dispositivo. I prompt e gli strumenti di Compass sono pensati per Claude: altri modelli potrebbero usare il browser meno bene."
           }
         }
       }
@@ -1943,6 +1933,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bug"
+          }
+        }
+      }
+    },
+    "ChatGPT Plan" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piano ChatGPT"
+          }
+        }
+      }
+    },
+    "Continue with ChatGPT" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua con ChatGPT"
           }
         }
       }
@@ -8468,6 +8478,16 @@
         }
       }
     },
+    "Set Up AI" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura l’AI"
+          }
+        }
+      }
+    },
     "Set Up AI…" : {
       "comment" : "Onboarding: button that opens Settings › AI.",
       "localizations" : {
@@ -9103,12 +9123,42 @@
         }
       }
     },
+    "Sign in with ChatGPT to use your plan, or add an API key from Anthropic, OpenAI or Google in settings." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi con ChatGPT per usare il tuo piano, oppure aggiungi una chiave API di Anthropic, OpenAI o Google nelle impostazioni."
+          }
+        }
+      }
+    },
     "Sign in with Cloudflare" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accedi con Cloudflare"
+          }
+        }
+      }
+    },
+    "Sign in with your ChatGPT account to use your ChatGPT plan instead of an API key: its usage limits apply, shared with your other apps, and you can see or cap what Compass uses in ChatGPT's settings. While you're signed in, the key below isn't used." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi con il tuo account ChatGPT per usare il tuo piano ChatGPT invece di una chiave API: si applicano i suoi limiti di utilizzo, condivisi con le tue altre app, e puoi vedere o limitare l’uso di Compass nelle impostazioni di ChatGPT. Finché hai eseguito l’accesso, la chiave qui sotto non viene usata."
+          }
+        }
+      }
+    },
+    "Sign Out" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci"
           }
         }
       }
@@ -9146,12 +9196,33 @@
         }
       }
     },
+    "Signed In" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso effettuato"
+          }
+        }
+      }
+    },
     "Signed in as" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accesso eseguito come"
+          }
+        }
+      }
+    },
+    "Signed out of Compass. OpenAI didn't confirm revoking the sign-in: you can disconnect Compass in ChatGPT's settings." : {
+      "comment" : "Settings → AI: after signing out of ChatGPT, when OpenAI didn't confirm it.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uscita da Compass effettuata. OpenAI non ha confermato la revoca dell’accesso: puoi scollegare Compass nelle impostazioni di ChatGPT."
           }
         }
       }
@@ -9995,16 +10066,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’AI dà un nome alle cartelle che raccolgono i link di una pagina, in base ai titoli e ai siti delle schede, e i menu delle cartelle offrono “Suggerisci un nome”. Ogni nuovo nome si può annullare dal menu della cartella."
-          }
-        }
-      }
-    },
-    "The AI needs an API key, or a compatible server. Compass doesn't come with one." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’AI ha bisogno di una chiave API o di un server compatibile. Compass non ne include una."
           }
         }
       }

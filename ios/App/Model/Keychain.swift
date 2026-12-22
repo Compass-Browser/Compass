@@ -20,13 +20,15 @@ enum Keychain {
     return result as? Data
   }
 
-  static func set(_ data: Data?, _ account: String) {
-    SecItemDelete(base(account) as CFDictionary)
-    guard let data else { return }
+  /// Whether it was kept (or, with nil, is gone).
+  @discardableResult
+  static func set(_ data: Data?, _ account: String) -> Bool {
+    let deleted = SecItemDelete(base(account) as CFDictionary)
+    guard let data else { return deleted == errSecSuccess || deleted == errSecItemNotFound }
     var query = base(account)
     query[kSecValueData as String] = data
     query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-    SecItemAdd(query as CFDictionary, nil)
+    return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
   }
 
   private static func base(_ account: String) -> [String: Any] {

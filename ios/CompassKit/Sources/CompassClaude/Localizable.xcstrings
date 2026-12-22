@@ -45,6 +45,160 @@
         }
       }
     },
+    "ChatGPT answered for another registration than Compass's. Try signing in again." : {
+      "comment" : "Error signing in with ChatGPT: the reply was for another app registration.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha risposto per una registrazione diversa da quella di Compass. Prova ad accedere di nuovo."
+          }
+        }
+      }
+    },
+    "ChatGPT didn't accept your sign-in. If you disconnected Compass in ChatGPT's settings, sign in again." : {
+      "comment" : "Error in the chat: ChatGPT didn't accept the sign-in.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT non ha accettato il tuo accesso. Se hai scollegato Compass nelle impostazioni di ChatGPT, accedi di nuovo."
+          }
+        }
+      }
+    },
+    "ChatGPT didn't finish registering Compass. Try signing in again." : {
+      "comment" : "Error signing in with ChatGPT: Compass's app registration didn't finish.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT non ha completato la registrazione di Compass. Prova ad accedere di nuovo."
+          }
+        }
+      }
+    },
+    "ChatGPT didn't give Compass a lasting sign-in. Try again." : {
+      "comment" : "Error signing in with ChatGPT: no long-lived sign-in came back.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT non ha fornito a Compass un accesso duraturo. Riprova."
+          }
+        }
+      }
+    },
+    "ChatGPT doesn't know Compass's registration any more. Sign in again." : {
+      "comment" : "Error: ChatGPT no longer knows Compass's app registration.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT non riconosce più la registrazione di Compass. Accedi di nuovo."
+          }
+        }
+      }
+    },
+    "ChatGPT plan usage is unavailable right now. Try again in a moment." : {
+      "comment" : "Error in the chat: ChatGPT plan usage is temporarily unavailable.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’utilizzo del piano ChatGPT non è al momento disponibile. Riprova tra un momento."
+          }
+        }
+      }
+    },
+    "ChatGPT refused the request (%@). Try signing in with ChatGPT again." : {
+      "comment" : "Error in the chat: ChatGPT refused the request. The argument is a technical error code.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha rifiutato la richiesta (%@). Prova ad accedere di nuovo con ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT refused the sign-in (%@)." : {
+      "comment" : "Error signing in with ChatGPT. The argument is a technical error code, like server_error or HTTP 400.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha rifiutato l’accesso (%@)."
+          }
+        }
+      }
+    },
+    "ChatGPT signed you in, but didn't let Compass use your plan. Sign in again and allow it, or check that your plan includes using it in other apps." : {
+      "comment" : "Error signing in with ChatGPT: the user's ChatGPT plan can't be used by Compass.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha effettuato l’accesso, ma non ha consentito a Compass di usare il tuo piano. Accedi di nuovo e consentilo, oppure verifica che il tuo piano includa l’uso in altre app."
+          }
+        }
+      }
+    },
+    "ChatGPT's answer had no sign-in code. Try again." : {
+      "comment" : "Error signing in with ChatGPT: its reply had no authorization code.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La risposta di ChatGPT non conteneva un codice di accesso. Riprova."
+          }
+        }
+      }
+    },
+    "ChatGPT's sign-in is unavailable right now. Try again in a moment." : {
+      "comment" : "Error: ChatGPT's sign-in service is down.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso a ChatGPT non è al momento disponibile. Riprova tra un momento."
+          }
+        }
+      }
+    },
+    "ChatGPT's sign-in reply couldn't be read." : {
+      "comment" : "Error signing in with ChatGPT.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere la risposta di accesso di ChatGPT."
+          }
+        }
+      }
+    },
+    "ChatGPT's sign-in reply has expired. Check this device's clock, then try again." : {
+      "comment" : "Error signing in with ChatGPT.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La risposta di accesso di ChatGPT è scaduta. Controlla l’orologio di questo dispositivo, poi riprova."
+          }
+        }
+      }
+    },
+    "ChatGPT's sign-in reply wasn't for this sign-in. Try again." : {
+      "comment" : "Error signing in with ChatGPT.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La risposta di ChatGPT non era per questo accesso. Riprova."
+          }
+        }
+      }
+    },
     "Chats and the sidebar's requests go to Anthropic, or the endpoint under Advanced." : {
       "comment" : "Settings → AI: privacy note for the Anthropic provider.",
       "localizations" : {
@@ -96,6 +250,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude è sovraccarico (529). Riprova tra un momento."
+          }
+        }
+      }
+    },
+    "Compass can now use your ChatGPT plan." : {
+      "comment" : "Shown on the page ChatGPT's sign-in returns to, after signing in.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora Compass può usare il tuo piano ChatGPT."
+          }
+        }
+      }
+    },
+    "Compass couldn't listen for ChatGPT's answer on this device." : {
+      "comment" : "Error signing in with ChatGPT: Compass couldn't open a local port for the sign-in reply.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass non è riuscito a ricevere la risposta di ChatGPT su questo dispositivo."
+          }
+        }
+      }
+    },
+    "Couldn't reach ChatGPT. Check the connection." : {
+      "comment" : "Error: ChatGPT's servers couldn't be reached.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile raggiungere ChatGPT. Controlla la connessione."
           }
         }
       }
@@ -199,6 +386,28 @@
         }
       }
     },
+    "Sign in with ChatGPT in Compass's AI settings." : {
+      "comment" : "Error in the chat when using a ChatGPT plan without being signed in.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi con ChatGPT nelle impostazioni AI di Compass."
+          }
+        }
+      }
+    },
+    "Sign-in didn't work" : {
+      "comment" : "Heading of the page ChatGPT's sign-in returns to, when signing in failed.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso non riuscito"
+          }
+        }
+      }
+    },
     "The AI found nothing to group." : {
       "comment" : "Sidebar toast: Tidy Today made no folders.",
       "localizations" : {
@@ -287,6 +496,39 @@
         }
       }
     },
+    "The sign-in code was refused. Try again." : {
+      "comment" : "Error signing in with ChatGPT: the authorization code was refused.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice di accesso è stato rifiutato. Riprova."
+          }
+        }
+      }
+    },
+    "The sign-in couldn't be stored: the system's secure storage refused it." : {
+      "comment" : "Error signing in with ChatGPT: the Keychain refused to store it.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare l’accesso: l’archivio sicuro del sistema l’ha rifiutato."
+          }
+        }
+      }
+    },
+    "The sign-in timed out. Try again." : {
+      "comment" : "Error when signing in with a ChatGPT account in Settings.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo per l’accesso scaduto. Riprova."
+          }
+        }
+      }
+    },
     "This is a token from `claude setup-token`, which uses your Claude subscription. To use it, turn on “Accept the Risks of Subscription Tokens” in Settings → AI." : {
       "comment" : "Chat error and Settings → AI test result, for a subscription token the user hasn't accepted the risks of.",
       "localizations" : {
@@ -294,6 +536,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo è un token di `claude setup-token`, che usa il tuo abbonamento a Claude. Per usarlo, attiva “Accetta i rischi dei token di abbonamento” in Impostazioni → AI."
+          }
+        }
+      }
+    },
+    "This page isn't from Compass's current sign-in. Go back to Compass and try again." : {
+      "comment" : "Shown on the page ChatGPT's sign-in returns to, when it's from an old sign-in attempt.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa pagina non appartiene all’accesso in corso in Compass. Torna a Compass e riprova."
+          }
+        }
+      }
+    },
+    "This request uses something your ChatGPT plan doesn't support here. Try another model, or an API key." : {
+      "comment" : "Error in the chat: the request uses a feature the ChatGPT plan doesn't support.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa richiesta usa una funzione che il tuo piano ChatGPT non supporta qui. Prova un altro modello o una chiave API."
           }
         }
       }
@@ -346,6 +610,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Troppe richieste (429). Attendi un momento e riprova."
+          }
+        }
+      }
+    },
+    "You didn't allow Compass to use ChatGPT." : {
+      "comment" : "Error signing in with ChatGPT: the user denied access.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai autorizzato Compass a usare ChatGPT."
+          }
+        }
+      }
+    },
+    "You're signed in" : {
+      "comment" : "Heading of the page ChatGPT's sign-in returns to, after signing in.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso effettuato"
+          }
+        }
+      }
+    },
+    "You've reached your ChatGPT plan's usage limit (or the limit you set for Compass). See %@, or use an API key instead." : {
+      "comment" : "Error in the chat: the user's ChatGPT plan reached its usage limit. The argument is the page showing usage.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai raggiunto il limite di utilizzo del tuo piano ChatGPT (o il limite che hai impostato per Compass). Vedi %@ oppure usa una chiave API."
+          }
+        }
+      }
+    },
+    "Your ChatGPT plan can't be used in other apps. Use an OpenAI API key instead." : {
+      "comment" : "Error in the chat: the user's ChatGPT plan can't be used outside ChatGPT.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano ChatGPT non può essere usato in altre app. Usa invece una chiave API di OpenAI."
+          }
+        }
+      }
+    },
+    "Your ChatGPT sign-in has ended. Sign in again in Compass's AI settings." : {
+      "comment" : "Error in the chat: the ChatGPT sign-in expired or was revoked.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo accesso a ChatGPT è terminato. Accedi di nuovo nelle impostazioni AI di Compass."
+          }
+        }
+      }
+    },
+    "Your ChatGPT sign-in has ended. Sign in again." : {
+      "comment" : "Error: the ChatGPT sign-in expired or was revoked.",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo accesso a ChatGPT è terminato. Accedi di nuovo."
           }
         }
       }
