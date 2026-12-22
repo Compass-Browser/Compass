@@ -44,7 +44,9 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
+#include "chrome/browser/ui/views/frame/app_menu_button.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
@@ -2232,6 +2234,121 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AddSpaceSitsAtTheEnd) {
       };
       check();
     }))"));
+}
+
+// The app menu's button mirrors "+", before the spaces; upstream's is kept
+// under it, unseen, and has the menu, the bubbles and the keyboard's focus
+// (docs/design/command-bar.md, "The app menu's button").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AppMenuIsBeforeTheSpaces) {
+  content::WebContents* contents = sidebar_contents();
+  // How far the button is from where it should be: the row's start, on
+  // "+"'s line; and where it is in the page.
+  constexpr char kPlace[] = R"(
+    new Promise(resolve => {
+      const check = () => {
+        const root = document.querySelector('compass-sidebar-app').shadowRoot;
+        const menu = root.querySelector('#appMenu');
+        const space = root.querySelector('.space');
+        if (!menu || !space || !menu.getBoundingClientRect().width) {
+          setTimeout(check, 50);
+          return;
+        }
+        const m = menu.getBoundingClientRect();
+        const b = root.querySelector('#spaces').getBoundingClientRect();
+        const a = root.querySelector('#addSpace').getBoundingClientRect();
+        resolve(Math.abs(m.left - b.left) <= 1 && Math.abs(m.top - a.top) <= 1
+                && m.right <= space.getBoundingClientRect().left &&
+                !!menu.querySelector('compass-icon'));
+      };
+      check();
+    }))";
+  EXPECT_EQ(true, content::EvalJs(contents, kPlace));
+
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  auto* button = views::AsViewClass<AppMenuButton>(
+      browser_view->GetViewByID(VIEW_ID_APP_MENU));
+  ASSERT_TRUE(button);
+  auto page_bounds = [&] {
+    const base::ListValue rect =
+        content::EvalJs(contents, R"((() => {
+          const root = document.querySelector('compass-sidebar-app').shadowRoot;
+          const m = root.querySelector('#appMenu').getBoundingClientRect();
+          const b = root.querySelector('#spaces').getBoundingClientRect();
+          return [m.left, m.top, b.width, m.height].map(Math.round);
+        })())")
+            .ExtractList()
+            .Clone();
+    return gfx::Rect(rect[0].GetInt(), rect[1].GetInt(), rect[2].GetInt(),
+                     rect[3].GetInt()) +
+           sidebar()->GetBoundsInScreen().OffsetFromOrigin();
+  };
+  auto lines_up = [&] {
+    browser_view->GetWidget()->LayoutRootViewIfNecessary();
+    return button->GetBoundsInScreen() == page_bounds();
+  };
+  EXPECT_TRUE(base::test::RunUntil(lines_up))
+      << button->GetBoundsInScreen().ToString() << " "
+      << page_bounds().ToString();
+  EXPECT_EQ(button->parent()->layer()->opacity(), 0.f);
+
+  // The window's height changes, and the button follows the page's.
+  gfx::Rect window = browser_view->GetWidget()->GetWindowBoundsInScreen();
+  window.set_height(window.height() - 80);
+  browser_view->GetWidget()->SetBounds(window);
+  EXPECT_TRUE(base::test::RunUntil(lines_up));
+
+  auto has = [&](const std::string& attribute) {
+    return content::EvalJs(
+               contents,
+               content::JsReplace(
+                   "document.querySelector('compass-sidebar-app').shadowRoot"
+                   ".querySelector('#appMenu').hasAttribute($1)",
+                   attribute))
+        .ExtractBool();
+  };
+  // A click opens upstream's menu, and the button shows it.
+  EXPECT_FALSE(has("open"));
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    document.querySelector('compass-sidebar-app').shadowRoot
+        .querySelector('#appMenu').click();)"));
+  EXPECT_TRUE(base::test::RunUntil([&] { return button->IsMenuShowing(); }));
+  EXPECT_TRUE(base::test::RunUntil([&] { return has("open"); }));
+  // With the hover's background, the top buttons' color and size.
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    (async () => {
+      const menu = document.querySelector('compass-sidebar-app').shadowRoot
+                       .querySelector('#appMenu');
+      await Promise.all(menu.getAnimations().map(a => a.finished));
+      const probe = document.createElement('div');
+      probe.style.background = 'var(--color-toolbar-ink-drop-hover)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color !== 'rgba(0, 0, 0, 0)' &&
+          getComputedStyle(menu).backgroundColor === color &&
+          menu.offsetWidth === 32 && menu.offsetHeight === 32;
+    })())"));
+  button->CloseMenu();
+  EXPECT_TRUE(base::test::RunUntil([&] { return !has("open"); }));
+
+  // The keyboard's focus (F10) is upstream's button's; the page's shows it.
+  chrome::ExecuteCommand(browser(), IDC_FOCUS_MENU_BAR);
+  EXPECT_TRUE(button->HasFocus());
+  EXPECT_TRUE(base::test::RunUntil([&] { return has("focused"); }));
+
+  // The toolbar has the menu while it shows.
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(contents, R"(
+      !document.querySelector('compass-sidebar-app').shadowRoot
+          .querySelector('#appMenu'))")
+        .ExtractBool();
+  }));
+  EXPECT_TRUE(browser_view->toolbar()->Contains(button));
+  prefs->SetBoolean(prefs::kShowToolbar, false);
+  EXPECT_EQ(true, content::EvalJs(contents, kPlace));
+  EXPECT_TRUE(base::test::RunUntil(lines_up));
 }
 
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SwitchesSpaces) {

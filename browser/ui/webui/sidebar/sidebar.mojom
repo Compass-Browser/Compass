@@ -505,6 +505,13 @@ interface PageHandler {
   // button's corner), with New Space, New Folder, New Live Folder and New
   // Easel (docs/design/sidebar.md, "The + menu").
   ShowNewMenu(int32 x, int32 y);
+  // The menu button before the spaces: opens the app menu
+  // (docs/design/command-bar.md, "The app menu's button").
+  ShowAppMenu();
+  // Where that button is in the page, |width| reaching to the end of the
+  // spaces' row: the app menu opens there, and so do the bubbles that point
+  // at its button. Sent whenever it moves.
+  AppMenuButtonMoved(int32 x, int32 y, int32 width, int32 height);
   // Folds the window's space's Pinned away, or brings it back (a click on
   // the space's name). Saved; every window showing the space follows.
   SetPinnedCollapsed(bool collapsed);
@@ -682,6 +689,12 @@ interface Page {
   // prefs::kCompactFavorites). Sent when the page binds and whenever it
   // changes.
   SetCompactFavorites(bool compact);
+  // Whether the menu button shows: not while the toolbar has it
+  // (prefs::kShowToolbar). Sent when the page binds and on changes.
+  SetAppMenuShown(bool shown);
+  // Whether upstream's app menu button, which the page's stands for, has
+  // the keyboard's focus, and whether its menu (or a bubble of its) is open.
+  SetAppMenuState(bool focused, bool open);
   // How many favorites share a row: 0 as many as fit, else 2 to 4 (#50,
   // prefs::kFavoritesPerRow). Sent when the page binds and on changes.
   SetFavoritesPerRow(int32 per_row);

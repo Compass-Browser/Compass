@@ -209,6 +209,9 @@ export class CompassSidebarAppElement extends CrLitElement {
       compactFavorites_: {type: Boolean},
       favoritesPerRow_: {type: Number},
       whatsNewLead_: {type: String},
+      appMenuShown_: {type: Boolean},
+      appMenuFocused_: {type: Boolean},
+      appMenuOpen_: {type: Boolean},
       previews_: {type: Array},
       tidyAvailable_: {type: Boolean},
       tidyBusy_: {type: Boolean},
@@ -260,6 +263,15 @@ export class CompassSidebarAppElement extends CrLitElement {
   protected accessor favoritesPerRow_: number = 0;
   // The "Compass updated" card's line, or null when it doesn't show.
   protected accessor whatsNewLead_: string|null = null;
+  // The menu button before the spaces: whether it shows, and the state of
+  // upstream's button it stands for.
+  protected accessor appMenuShown_: boolean = false;
+  protected accessor appMenuFocused_: boolean = false;
+  protected accessor appMenuOpen_: boolean = false;
+  // Where the browser was last told it is.
+  private appMenuBounds_: string = '';
+  private appMenuObserver_: ResizeObserver =
+      new ResizeObserver(() => this.reportAppMenuBounds_());
   // Tidy Today (docs/design/ai-sidebar.md): offered in Today's header, and
   // waiting for Claude.
   protected accessor tidyAvailable_: boolean = false;
@@ -442,6 +454,18 @@ export class CompassSidebarAppElement extends CrLitElement {
           (lead: string|null) => this.whatsNewLead_ = lead),
       router.setCompactFavorites.addListener(
           (compact: boolean) => this.compactFavorites_ = compact),
+      router.setAppMenuShown.addListener(
+          (shown: boolean) => {
+            this.appMenuShown_ = shown;
+            // Also what a page that moved to another window hears first: that
+            // window doesn't know where the button is.
+            this.appMenuBounds_ = '';
+            this.requestUpdate();
+          }),
+      router.setAppMenuState.addListener((focused: boolean, open: boolean) => {
+        this.appMenuFocused_ = focused;
+        this.appMenuOpen_ = open;
+      }),
       router.setFavoritesPerRow.addListener(
           (perRow: number) => this.favoritesPerRow_ = perRow),
       router.swipe.addListener(this.onSwipe_.bind(this)),
@@ -460,6 +484,7 @@ export class CompassSidebarAppElement extends CrLitElement {
     // Diffs that arrive before the tree are about nodes the page doesn't know
     // yet, and the lookups below drop them. The tree already has them.
     this.browserProxy_.handler.requestTree();
+    this.appMenuObserver_.observe(document.documentElement);
     document.addEventListener('dragover', this.onDocumentDragover_);
     document.addEventListener('drop', this.onDocumentDrop_);
     document.addEventListener('dragleave', this.onDocumentDragleave_);
@@ -471,6 +496,7 @@ export class CompassSidebarAppElement extends CrLitElement {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.appMenuObserver_.disconnect();
     this.hideHoverCard_();
     this.hideToast_();
     document.removeEventListener('dragover', this.onDocumentDragover_);
@@ -499,6 +525,12 @@ export class CompassSidebarAppElement extends CrLitElement {
   override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed);
     this.pruneSelection_();
+  }
+
+  // After each render: the spaces may wrap onto more or fewer rows.
+  override updated(changed: PropertyValues<this>) {
+    super.updated(changed);
+    this.reportAppMenuBounds_();
   }
 
   protected getActiveSpaceName_(): string {
@@ -711,6 +743,38 @@ export class CompassSidebarAppElement extends CrLitElement {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     this.browserProxy_.handler.showNewMenu(
         Math.round(rect.left), Math.round(rect.top));
+  }
+
+  protected onAppMenuClick_() {
+    this.reportAppMenuBounds_();
+    this.browserProxy_.handler.showAppMenu();
+  }
+
+  // The app menu opens from upstream's button, which the browser keeps,
+  // unseen, where the page's is. As wide as the spaces' row: the menu ends
+  // with it rather than with the button, which would put it off the window.
+  private reportAppMenuBounds_() {
+    const button = this.shadowRoot.querySelector('#appMenu');
+    if (!button) {
+      this.appMenuBounds_ = '';
+      return;
+    }
+    const at = button.getBoundingClientRect();
+    const row = this.shadowRoot.querySelector('#spaces')!
+                    .getBoundingClientRect();
+    if (!row.width || !at.height) {
+      return;
+    }
+    const bounds = [
+      Math.round(row.left),
+      Math.round(at.top),
+      Math.round(row.width),
+      Math.round(at.height),
+    ] as const;
+    if (bounds.join() !== this.appMenuBounds_) {
+      this.appMenuBounds_ = bounds.join();
+      this.browserProxy_.handler.appMenuButtonMoved(...bounds);
+    }
   }
 
   // Entries dragged onto another space's button move there, but not to

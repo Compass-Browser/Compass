@@ -37,6 +37,7 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
 #include "chrome/browser/ui/view_ids.h"
+#include "chrome/browser/ui/views/frame/app_menu_button.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
@@ -82,6 +83,7 @@
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/translate/translation_tab_state.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/ui/views/toolbar/icon_container_layout.h"
 #include "compass/browser/ui/views/translate/translate_pill_menu.h"
@@ -164,6 +166,13 @@ constexpr base::TimeDelta kContinueDuration = base::Milliseconds(280);
 
 // Space between the nav buttons, and between them and their neighbors.
 constexpr int kButtonGap = 2;
+// The top row's buttons (the sidebar's toggle, back, forward, reload) shrink
+// to stay on one row in a narrow sidebar, down to this width; then reload
+// goes (docs/design/command-bar.md, "Layout").
+constexpr int kMinRowButtonWidth = 19;
+// Narrower than this they are less tall as well, and their icons smaller.
+constexpr int kFullIconRowButtonWidth = 30;
+constexpr int kSmallRowButtonHeight = 28;
 // Rounded rectangles, as the sidebar's rows (resources/sidebar/app.css):
 // the pill, and the hover of the toolbar buttons the header holds
 // (GetSidebarHeaderButtonCornerRadius()). The buttons inside the pill are
@@ -427,6 +436,18 @@ class AddressButtonsSlot : public views::View {
 BEGIN_METADATA(AddressButtonsSlot)
 END_METADATA
 
+CompassSidebarView* FindSidebarPage(views::View* view) {
+  if (auto* page = views::AsViewClass<CompassSidebarView>(view)) {
+    return page;
+  }
+  for (views::View* child : view->children()) {
+    if (CompassSidebarView* page = FindSidebarPage(child)) {
+      return page;
+    }
+  }
+  return nullptr;
+}
+
 std::unique_ptr<views::View> CreateSlot() {
   auto slot = std::make_unique<views::View>();
   slot->SetLayoutManager(std::make_unique<views::FillLayout>());
@@ -570,6 +591,102 @@ void RegisterTranslationCallbacks() {
 
 }  // namespace
 
+// The icon of a button of the top row |width| wide.
+int GetRowIconSize(int width) {
+  return width >= kFullIconRowButtonWidth ? 20 : width >= 24 ? 18 : 16;
+}
+
+// Back, forward or reload, whose icon and padding fit the size the header
+// gives them. |Button| is a ToolbarButton.
+template <typename Button>
+class RowButton : public Button {
+ public:
+  using Button::Button;
+
+  // Button:
+  int GetIconSize() const override {
+    return icon_size_.value_or(Button::GetIconSize());
+  }
+  void OnBoundsChanged(const gfx::Rect& previous_bounds) override {
+    const gfx::Size size = this->size();
+    if (size != previous_bounds.size() && !size.IsEmpty()) {
+      const bool full = size.width() >= kFullIconRowButtonWidth;
+      const std::optional<int> icon_size =
+          full ? std::nullopt : std::optional(GetRowIconSize(size.width()));
+      if (icon_size != icon_size_) {
+        icon_size_ = icon_size;
+        this->UpdateIcon();
+      }
+      // Centered; upstream's own padding at the full size.
+      std::optional<gfx::Insets> insets;
+      const int full_size =
+          GetLayoutConstant(LayoutConstant::kToolbarButtonHeight);
+      if (size != gfx::Size(full_size, full_size)) {
+        const int icon = GetIconSize();
+        const int x = std::max(0, size.width() - icon);
+        const int y = std::max(0, size.height() - icon);
+        insets = gfx::Insets::TLBR(y / 2, x / 2, y - y / 2, x - x / 2);
+      }
+      this->SetLayoutInsets(insets);
+    }
+    Button::OnBoundsChanged(previous_bounds);
+  }
+
+ private:
+  // None at the full size: upstream's.
+  std::optional<int> icon_size_;
+};
+
+// The same for the sidebar's toggle, upstream's button, which puts its icon
+// back at the full size whenever it updates it.
+class SidebarHeader::CollapseIconFitter : public views::ViewObserver {
+ public:
+  explicit CollapseIconFitter(views::LabelButton* button) : button_(button) {
+    // The icon is centered, and the button's size its own.
+    button_->SetBorder(nullptr);
+    button_->SetHorizontalAlignment(gfx::ALIGN_CENTER);
+    observation_.Observe(button);
+  }
+
+  // views::ViewObserver:
+  void OnViewBoundsChanged(views::View* observed_view) override { Fit(); }
+  void OnViewPreferredSizeChanged(views::View* observed_view) override {
+    Fit();
+  }
+  void OnViewIsDeleting(views::View* observed_view) override {
+    observation_.Reset();
+    button_ = nullptr;
+  }
+
+ private:
+  void Fit() {
+    if (fitting_ || button_->size().IsEmpty()) {
+      return;
+    }
+    base::AutoReset<bool> fitting(&fitting_, true);
+    const int size = GetRowIconSize(button_->width());
+    for (views::Button::ButtonState state :
+         {views::Button::STATE_NORMAL, views::Button::STATE_HOVERED,
+          views::Button::STATE_PRESSED, views::Button::STATE_DISABLED}) {
+      const std::optional<ui::ImageModel> image = button_->GetImageModel(state);
+      if (!image || !image->IsVectorIcon()) {
+        continue;
+      }
+      const ui::VectorIconModel icon = image->GetVectorIcon();
+      if (icon.icon_size() != size) {
+        button_->SetImageModel(
+            state, ui::ImageModel::FromVectorIcon(*icon.vector_icon(),
+                                                  icon.color(), size));
+      }
+    }
+  }
+
+  raw_ptr<views::LabelButton> button_;
+  bool fitting_ = false;
+  base::ScopedObservation<views::View, views::ViewObserver> observation_{
+      this};
+};
+
 // Tells the header where its collapse button is laid out, for the
 // toolbar's expand button (SidebarHeader::RecordToggleCenter()).
 class CollapseButtonWatcher : public views::ViewObserver {
@@ -590,6 +707,27 @@ class CollapseButtonWatcher : public views::ViewObserver {
 
  private:
   base::RepeatingClosure on_bounds_changed_;
+  base::ScopedObservation<views::View, views::ViewObserver> observation_{
+      this};
+};
+
+// Tells the header when upstream's app menu button gains or loses focus.
+class SidebarHeader::AppMenuFocusWatcher : public views::ViewObserver {
+ public:
+  AppMenuFocusWatcher(views::View* button, base::RepeatingClosure changed)
+      : changed_(std::move(changed)) {
+    observation_.Observe(button);
+  }
+
+  // views::ViewObserver:
+  void OnViewFocused(views::View* observed_view) override { changed_.Run(); }
+  void OnViewBlurred(views::View* observed_view) override { changed_.Run(); }
+  void OnViewIsDeleting(views::View* observed_view) override {
+    observation_.Reset();
+  }
+
+ private:
+  base::RepeatingClosure changed_;
   base::ScopedObservation<views::View, views::ViewObserver> observation_{
       this};
 };
@@ -819,17 +957,17 @@ SidebarHeader::SidebarHeader(
       actions_root_(root_action_item),
       scoped_data_holder_(browser->GetUnownedUserDataHost(), *this) {
   // In reading order, after upstream's buttons.
-  back_ = AddChildView(std::make_unique<BackForwardButton>(
+  back_ = AddChildView<BackForwardButton>(std::make_unique<RowButton<BackForwardButton>>(
       BackForwardButton::Direction::kBack,
       base::BindRepeating(&ExecuteNavCommand, browser_, IDC_BACK), browser_));
-  forward_ = AddChildView(std::make_unique<BackForwardButton>(
+  forward_ = AddChildView<BackForwardButton>(std::make_unique<RowButton<BackForwardButton>>(
       BackForwardButton::Direction::kForward,
       base::BindRepeating(&ExecuteNavCommand, browser_, IDC_FORWARD),
       browser_));
   // Upstream's reload button (stop while loading, its menu and modifiers)
   // after forward. No window metrics manager: the toolbar's reload button
   // reports those.
-  reload_ = AddChildView(std::make_unique<ReloadButton>(
+  reload_ = AddChildView<ReloadButton>(std::make_unique<RowButton<ReloadButton>>(
       browser_->GetProfile(), chrome::BrowserCommandController::From(browser_),
       /*window_metrics_manager=*/nullptr));
 
@@ -938,12 +1076,21 @@ SidebarHeader::SidebarHeader(
                            : nullptr;
           },
           base::Unretained(this)));
+  // Unseen, and out of the pointer's way: the page's button stands for it.
   app_menu_slot_ = AddChildView(CreateSlot());
+  app_menu_slot_->SetPaintToLayer();
+  app_menu_slot_->layer()->SetFillsBoundsOpaquely(false);
+  app_menu_slot_->layer()->SetOpacity(0.f);
+  app_menu_slot_->SetCanProcessEventsWithinSubtree(false);
   WatchButtons(nullptr);
 
   mode_subscription_ = state_controller_->RegisterOnModeChanged(
       base::BindRepeating(&SidebarHeader::OnModeChanged,
                           base::Unretained(this)));
+  if (auto* collapse =
+          views::AsViewClass<views::LabelButton>(collapse_button_.get())) {
+    collapse_icon_fitter_ = std::make_unique<CollapseIconFitter>(collapse);
+  }
   if (collapse_button_) {
     collapse_button_watcher_ = std::make_unique<CollapseButtonWatcher>(
         collapse_button_,
@@ -1075,18 +1222,9 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
                               pinned_actions_slot_.get()}) {
       layout.child_layouts.emplace_back(view, false, gfx::Rect());
     }
-    // The app menu stays reachable, in a row of its own.
-    const gfx::Size size = GetSlotSize(app_menu_slot_);
-    const bool show_menu = !size.IsEmpty();
-    gfx::Rect bounds;
-    if (show_menu) {
-      bounds = gfx::Rect((width - size.width()) / 2, bottom + kButtonGap,
-                         size.width(), size.height());
-      layout.host_size.set_height(bounds.bottom() + kButtonGap);
-    }
-    layout.child_layouts.emplace_back(app_menu_slot_.get(), show_menu,
-                                      bounds);
-    // The content setting icons stay as indicators, in a column under it
+    layout.child_layouts.emplace_back(app_menu_slot_.get(), true,
+                                      app_menu_bounds_);
+    // The content setting icons stay as indicators, in a column
     // (UpdateContentSettingsOrientation()).
     const gfx::Size icons_size = content_settings_->GetPreferredSize();
     const bool show_icons = icons_size.height() > 0;
@@ -1172,22 +1310,16 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   }
 
   // The nav buttons (back, forward, reload) end the top row, left of the
-  // combo button if any of it shows, centered on the collapse button; the
-  // app menu comes right before back (GitHub #35, item 2: the menu at the
-  // top, by the nav buttons).
-  const gfx::Size menu_size = GetSlotSize(app_menu_slot_);
-  const bool show_menu = !menu_size.IsEmpty();
-  int buttons_width = -kButtonGap;
-  int buttons_height = 0;
-  if (show_menu) {
-    buttons_width += menu_size.width() + kButtonGap;
-    buttons_height = menu_size.height();
-  }
-  for (views::View* view : buttons) {
-    const gfx::Size size = view->GetPreferredSize();
-    buttons_width += size.width() + kButtonGap;
-    buttons_height = std::max(buttons_height, size.height());
-  }
+  // combo button if any of it shows, centered on the collapse button. The
+  // app menu is under the sidebar's page, before the spaces.
+  layout.child_layouts.emplace_back(app_menu_slot_.get(), true,
+                                    app_menu_bounds_);
+  // Not their preferred size, which follows the one they have (RowButton).
+  const int full_size = GetLayoutConstant(LayoutConstant::kToolbarButtonHeight);
+  gfx::Size button_size(full_size, full_size);
+  int button_gap = kButtonGap;
+  int buttons_width =
+      static_cast<int>(buttons.size()) * (full_size + kButtonGap) - kButtonGap;
   const views::ChildLayout* collapse =
       FindChildLayout(layout, collapse_button_);
   const views::ChildLayout* combo = FindChildLayout(layout, combo_button_);
@@ -1214,15 +1346,43 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   }
   bool show_reload = true;
   if (right - left - 2 * kButtonGap < buttons_width) {
-    // No room: a row of their own.
-    right = column_end;
-    center_y = bottom + buttons_height / 2;
-    bottom += buttons_height;
-    // Not even there, at the narrowest widths: reload goes (⌘R and the
-    // app menu still reload).
-    if (buttons_width > right) {
+    // No room: they and the sidebar's toggle shrink, side by side. Reload
+    // goes when they'd be too narrow (⌘R and the app menu still reload).
+    if (combo_shown) {
+      right -= kButtonGap;
+    }
+    const int row_x = collapse && collapse->visible ? collapse->bounds.x() : 0;
+    const int shown_collapse = collapse && collapse->visible ? 1 : 0;
+    int shown = static_cast<int>(buttons.size());
+    int each = (right - row_x) / (shown + shown_collapse);
+    if (each < kMinRowButtonWidth) {
       show_reload = false;
-      buttons_width -= reload_->GetPreferredSize().width() + kButtonGap;
+      --shown;
+      each = (right - row_x) / (shown + shown_collapse);
+    }
+    if (each >= kMinRowButtonWidth) {
+      each = std::min(each, kPillHeight);
+      button_size = gfx::Size(each, each >= kFullIconRowButtonWidth
+                                        ? full_size
+                                        : kSmallRowButtonHeight);
+      button_gap = 0;
+      buttons_width = shown * each;
+      for (views::ChildLayout& child : layout.child_layouts) {
+        if (shown_collapse && child.child_view == collapse_button_) {
+          child.bounds.set_width(std::min(each, child.bounds.width()));
+        }
+      }
+    } else {
+      // The caption buttons leave no room at all (Windows and Linux, with
+      // the sidebar on the right): a row of their own, at their full size.
+      show_reload = true;
+      right = column_end;
+      center_y = bottom + full_size / 2;
+      bottom += full_size;
+      if (buttons_width > right) {
+        show_reload = false;
+        buttons_width -= full_size + kButtonGap;
+      }
     }
   } else if (combo_shown) {
     right -= kButtonGap;
@@ -1232,25 +1392,16 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
   // with the page's section buttons (.section-header in
   // resources/sidebar/app.css).
   int x = right - buttons_width;
-  layout.child_layouts.emplace_back(
-      app_menu_slot_.get(), show_menu,
-      show_menu ? gfx::Rect(x, center_y - menu_size.height() / 2,
-                            menu_size.width(), menu_size.height())
-                : gfx::Rect());
-  if (show_menu) {
-    x += menu_size.width() + kButtonGap;
-  }
   for (views::View* view : buttons) {
     if (view == reload_ && !show_reload) {
       layout.child_layouts.emplace_back(view, false, gfx::Rect());
       continue;
     }
-    const gfx::Size size = view->GetPreferredSize();
     layout.child_layouts.emplace_back(
         view, true,
-        gfx::Rect(x, center_y - size.height() / 2, size.width(),
-                  size.height()));
-    x += size.width() + kButtonGap;
+        gfx::Rect(gfx::Point(x, center_y - button_size.height() / 2),
+                  button_size));
+    x += button_size.width() + button_gap;
   }
 
   // The pill's row: the pill alone; the extensions and pinned actions
@@ -1461,6 +1612,7 @@ void SidebarHeader::AnimationEnded(const gfx::Animation* animation) {
 void SidebarHeader::OnBoundsChanged(const gfx::Rect& previous_bounds) {
   VerticalTabStripTopContainer::OnBoundsChanged(previous_bounds);
   UpdateContentSettingsOrientation();
+  PlaceAppMenu();
   if (width() != previous_bounds.width()) {
     UpdateCopyLinkButton();
     UpdateShieldButton();
@@ -1478,7 +1630,7 @@ bool SidebarHeader::IsPositionInWindowCaption(const gfx::Point& point) {
         static_cast<views::View*>(shield_),
         static_cast<views::View*>(translate_),
         static_cast<views::View*>(content_settings_), extensions_slot_.get(),
-        pinned_actions_slot_.get(), app_menu_slot_.get()}) {
+        pinned_actions_slot_.get()}) {
     if (view->parent() == this && view->GetVisible() &&
         view->bounds().Contains(point)) {
       return false;
@@ -1673,6 +1825,66 @@ bool SidebarHeader::FocusAppMenu() {
   return SetPaneFocus(app_menu_slot_->children().front());
 }
 
+void SidebarHeader::ShowAppMenu() {
+  if (!HoldsToolbarControls() || app_menu_slot_->children().empty()) {
+    return;
+  }
+  if (auto* button = views::AsViewClass<AppMenuButton>(
+          app_menu_slot_->children().front())) {
+    button->ShowMenu();
+  }
+}
+
+void SidebarHeader::SetAppMenuBounds(const gfx::Rect& bounds_in_page) {
+  app_menu_bounds_in_page_ = bounds_in_page;
+  PlaceAppMenu();
+}
+
+void SidebarHeader::PlaceAppMenu() {
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
+  views::View* page = browser_view && browser_view->tab_strip_view()
+                          ? FindSidebarPage(browser_view->tab_strip_view())
+                          : nullptr;
+  if (!page || app_menu_bounds_in_page_.IsEmpty()) {
+    return;
+  }
+  if (!sidebar_page_watcher_) {
+    sidebar_page_watcher_ = std::make_unique<CollapseButtonWatcher>(
+        page, base::BindRepeating(&SidebarHeader::PlaceAppMenu,
+                                  base::Unretained(this)));
+  }
+  app_menu_bounds_ = GetMirroredRect(
+      views::View::ConvertRectToTarget(page, this, app_menu_bounds_in_page_));
+  // Not a new layout: this runs during the region's.
+  app_menu_slot_->SetBoundsRect(app_menu_bounds_);
+}
+
+base::CallbackListSubscription SidebarHeader::AddAppMenuStateCallback(
+    AppMenuStateCallback callback) {
+  return app_menu_state_callbacks_.Add(std::move(callback));
+}
+
+void SidebarHeader::NotifyAppMenuState() {
+  const views::Button* button =
+      app_menu_slot_->children().empty()
+          ? nullptr
+          : views::Button::AsButton(app_menu_slot_->children().front());
+  const bool focused = button && button->HasFocus();
+  // Its menu holds it pressed; a bubble is anchored to it.
+  const bool open =
+      button &&
+      (button->GetState() == views::Button::STATE_PRESSED ||
+       std::ranges::any_of(watched_buttons_, [&](const auto& watched) {
+         return watched->button == button && watched->anchored;
+       }));
+  if (focused == app_menu_focused_ && open == app_menu_open_) {
+    return;
+  }
+  app_menu_focused_ = focused;
+  app_menu_open_ = open;
+  app_menu_state_callbacks_.Notify(focused, open);
+}
+
 bool SidebarHeader::IsLaidOutCollapsed(int width) const {
   // Expanded on hover (or held expanded for a bubble), the region is
   // collapsed but as wide as expanded: lay out as expanded, as the page does.
@@ -1739,6 +1951,7 @@ void SidebarHeader::OnAnchorCountChanged(WatchedButton* watched,
                                          size_t count) {
   watched->anchored = count > 0;
   UpdateExpandLock();
+  NotifyAppMenuState();
 }
 
 void SidebarHeader::UpdateExpandLock() {
@@ -2184,6 +2397,18 @@ void SidebarHeader::TakeToolbarControls() {
   if (ExtensionsToolbarDesktop* extensions = GetExtensionsToolbar()) {
     extensions->UpdateContainerVisibility();
   }
+  if (!app_menu_slot_->children().empty()) {
+    app_menu_focus_watcher_ = std::make_unique<AppMenuFocusWatcher>(
+        app_menu_slot_->children().front(),
+        base::BindRepeating(&SidebarHeader::NotifyAppMenuState,
+                            base::Unretained(this)));
+    if (auto* button =
+            views::Button::AsButton(app_menu_slot_->children().front())) {
+      app_menu_pressed_subscription_ = button->AddStateChangedCallback(
+          base::BindRepeating(&SidebarHeader::NotifyAppMenuState,
+                              base::Unretained(this)));
+    }
+  }
   UpdateExtensionsLook();
   // No separator after the pinned actions: in their own row, nothing follows
   // them. Their layout shows and hides the divider, so it takes no room
@@ -2222,6 +2447,8 @@ void SidebarHeader::ReturnToolbarControls() {
   if (!toolbar_ || !HoldsToolbarControls()) {
     return;
   }
+  app_menu_focus_watcher_.reset();
+  app_menu_pressed_subscription_ = {};
   // In reverse, so each index is the one the view had.
   for (auto it = moved_views_.rbegin(); it != moved_views_.rend(); ++it) {
     toolbar_->AddChildViewAt(

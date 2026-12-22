@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -226,6 +227,11 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void SwitchSpace(const std::string& id) override;
   void AddSpace() override;
   void ShowNewMenu(int32_t x, int32_t y) override;
+  void ShowAppMenu() override;
+  void AppMenuButtonMoved(int32_t x,
+                          int32_t y,
+                          int32_t width,
+                          int32_t height) override;
   void SetPinnedCollapsed(bool collapsed) override;
   void RenameSpace(const std::string& id, const std::string& name) override;
   void SetSpaceColor(const std::string& id,
@@ -434,6 +440,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void SendUpdateReady();
   // The "Compass updated" card (docs/design/whats-new.md).
   void SendCompactFavorites();
+  // The page's menu button: Page.SetAppMenuShown() and SetAppMenuState().
+  void SendAppMenuShown();
+  void SendAppMenuState(bool focused, bool open);
   void SendWhatsNew();
   // Both cards, which follow the same switch on the About page.
   void SendUpdateCards();
@@ -511,6 +520,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   PrefChangeRegistrar tidy_prefs_;
   // prefs::kCompactFavorites and kFavoritesPerRow, sent to the page.
   PrefChangeRegistrar look_prefs_;
+  base::CallbackListSubscription app_menu_subscription_;
   // The active node the page last heard of (the tree, or
   // Page.ActiveNodeChanged()).
   std::optional<std::string> sent_active_id_;

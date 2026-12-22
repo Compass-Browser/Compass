@@ -172,6 +172,13 @@ export function getHtml(this: CompassSidebarAppElement) {
 </compass-whats-new-notice>
 <compass-now-playing .items="${this.nowPlaying_}"></compass-now-playing>
 <div id="spaces" role="tablist" aria-label="${i18n('sidebarSpaces')}">
+  ${this.appMenuShown_ ? html`
+    <button id="appMenu" aria-hidden="true" tabindex="-1"
+        title="${i18n('sidebarAppMenu')}"
+        ?focused="${this.appMenuFocused_}" ?open="${this.appMenuOpen_}"
+        @click="${this.onAppMenuClick_}">
+      <compass-icon name="menu"></compass-icon>
+    </button>` : nothing}
   ${repeat(this.spaces_, (space: Space) => space.id, (space: Space) => html`
     <button class="space" role="tab" data-space-id="${space.id}"
         data-flip="space-${space.id}" draggable="true"

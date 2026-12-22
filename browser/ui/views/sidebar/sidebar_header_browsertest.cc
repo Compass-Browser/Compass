@@ -277,22 +277,16 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, ShowsNavButtonsAndPill) {
     EXPECT_TRUE(view->GetVisible());
     EXPECT_FALSE(view->bounds().IsEmpty());
   }
-  // One row, in order, on the collapse button's line: the app menu, back,
-  // forward and reload (#35, item 2); the pill under it, the header's
-  // width.
-  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
-  ASSERT_TRUE(app_menu);
-  const gfx::Rect menu = app_menu->GetBoundsInScreen();
+  // One row, in order, on the collapse button's line: back, forward and
+  // reload; the pill under it, the header's width.
   const int row_center =
       header()->GetCollapseButton()->bounds().CenterPoint().y();
   EXPECT_EQ(back->bounds().CenterPoint().y(), row_center);
-  EXPECT_EQ(menu.CenterPoint().y(), back->GetBoundsInScreen().CenterPoint().y());
-  EXPECT_LT(menu.right(), back->GetBoundsInScreen().x());
   EXPECT_LT(back->bounds().right(), forward->bounds().x());
   EXPECT_LT(forward->bounds().right(), reload->bounds().x());
   EXPECT_EQ(reload->bounds().CenterPoint().y(), row_center);
   // At the default width, with room to spare (window-frame.md, "Width").
-  EXPECT_GE(menu.x() -
+  EXPECT_GE(back->GetBoundsInScreen().x() -
                 header()->GetCollapseButton()->GetBoundsInScreen().right(),
             12);
   EXPECT_GE(pill->y(), forward->bounds().bottom());
@@ -330,7 +324,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, NoComboButton) {
 }
 
 // At the narrowest width (#35), the header's controls stay inside it, apart:
-// the nav buttons go to a row of their own.
+// the top row's buttons shrink to fit after the traffic lights.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
@@ -348,15 +342,18 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   // Shield's switch in page info.
   EXPECT_FALSE(header()->copy_link_button_for_testing()->GetVisible());
   EXPECT_FALSE(header()->shield_button_for_testing()->GetVisible());
-  // The nav row holds the app menu, back and forward; reload doesn't fit.
+  // Reload doesn't fit in the row.
   EXPECT_FALSE(header()->reload_button_for_testing()->GetVisible());
   // The trailing column overhangs the header's edge by the rest of its
   // buttons' hover (CalculateProposedLayout()).
   gfx::Rect allowed = header()->GetLocalBounds();
   allowed.Inset(gfx::Insets::TLBR(0, 0, 0, -2));
   std::vector<views::View*> shown;
+  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
   for (views::View* child : header()->children()) {
-    if (child->GetVisible() && !child->bounds().IsEmpty()) {
+    // The app menu's is over the page, by the spaces.
+    if (child->GetVisible() && !child->bounds().IsEmpty() &&
+        !child->Contains(app_menu)) {
       EXPECT_TRUE(allowed.Contains(child->bounds()))
           << child->GetClassName() << " " << child->bounds().ToString()
           << " in " << header()->GetLocalBounds().ToString();
@@ -379,17 +376,73 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   EXPECT_GE(pill->GetContentsBounds().width(), 40);
 }
 
+// As the sidebar narrows, the top row's buttons shrink instead of wrapping:
+// one line, in order, apart, their icons whole, and back at their full size
+// when there's room again.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, TopRowShrinksInsteadOfWrapping) {
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  views::View* collapse = header()->GetCollapseButton();
+  views::View* back = header()->back_button_for_testing();
+  views::View* forward = header()->forward_button_for_testing();
+  views::View* reload = header()->reload_button_for_testing();
+  const int full_width = back->width();
+  int last_width = full_width;
+  for (int width : {280, 260, 240, 220, 200, 180, 172, 160,
+                    tabs::kVerticalTabStripUncollapsedMinWidth, 280}) {
+    SCOPED_TRACE(width);
+    region->OnResize(width - region->width(), /*done_resizing=*/true);
+    ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                                [&] { return region->width() == width; }));
+    std::vector<views::View*> row = {collapse, back, forward};
+    if (reload->GetVisible()) {
+      row.push_back(reload);
+    }
+#if BUILDFLAG(IS_MAC)
+    EXPECT_EQ(reload->GetVisible(), width >= 172);
+#endif
+    int right = 0;
+    for (views::View* view : row) {
+      EXPECT_EQ(view->bounds().CenterPoint().y(),
+                collapse->bounds().CenterPoint().y());
+      EXPECT_GE(view->x(), right);
+      EXPECT_GE(view->width(), 19);
+      right = view->bounds().right();
+      auto* icon = FindDescendant<views::ImageView>(view);
+      ASSERT_TRUE(icon);
+      const gfx::Rect image = icon->GetBoundsInScreen();
+      EXPECT_GE(image.width(), 16);
+      EXPECT_TRUE(view->GetBoundsInScreen().Contains(image))
+          << view->GetClassName() << " " << view->bounds().ToString() << " "
+          << image.ToString();
+      EXPECT_NEAR(image.CenterPoint().x(),
+                  view->GetBoundsInScreen().CenterPoint().x(), 1);
+      // Not squeezed: drawn at its own size.
+      const std::optional<ui::ImageModel> model =
+          views::AsViewClass<views::LabelButton>(view)->GetImageModel(
+              views::Button::STATE_NORMAL);
+      ASSERT_TRUE(model && model->IsVectorIcon());
+      EXPECT_EQ(model->GetVectorIcon().icon_size(), image.width());
+    }
+    EXPECT_LE(right, header()->width() + 2);
+    EXPECT_GE(header()->pill_for_testing()->y(), back->bounds().bottom());
+    if (reload->GetVisible() && width != 280) {
+      EXPECT_LE(back->width(), last_width);
+    }
+    last_width = back->width();
+  }
+  EXPECT_EQ(back->width(), full_width);
+}
+
 // The top row and the traffic lights are centered on one line: macOS centers
 // the lights in the title bar height the window reports.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, RowLinesUpWithTrafficLights) {
   ASSERT_TRUE(header());
   views::View* collapse = header()->GetCollapseButton();
   views::View* back = header()->back_button_for_testing();
-  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
-  ASSERT_TRUE(app_menu);
   ASSERT_TRUE(RunUntilLaidOut(browser_view(),
                               [&] { return !back->bounds().IsEmpty(); }));
-  for (views::View* view : {collapse, back, app_menu}) {
+  for (views::View* view : {collapse, back}) {
     gfx::Point center = view->GetLocalBounds().CenterPoint();
     views::View::ConvertPointToWidget(view, &center);
     EXPECT_EQ(center.y(), kCaptionButtonsCenterY);
@@ -549,14 +602,12 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {
                   view->parent()->bounds().IsEmpty());
     }
   }
-  // On the top row, right before back (#35, item 2), above the pill.
+  // Under the header, by the spaces (CompassSidebarBrowserTest.AppMenu*).
   views::View* pill = header()->pill_for_testing();
-  views::View* back = header()->back_button_for_testing();
-  gfx::Rect menu_bounds = app_menu->GetBoundsInScreen();
-  EXPECT_LT(menu_bounds.right(), back->GetBoundsInScreen().x());
-  EXPECT_EQ(menu_bounds.CenterPoint().y(),
-            back->GetBoundsInScreen().CenterPoint().y());
-  EXPECT_LE(menu_bounds.bottom(), pill->GetBoundsInScreen().y());
+  EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return app_menu->GetBoundsInScreen().y() >
+           header()->GetBoundsInScreen().bottom();
+  }));
   // The extensions and pinned actions in a row under the pill, however wide
   // the sidebar is.
   for (views::View* view : {toolbar_controls()[0], toolbar_controls()[1]}) {
@@ -943,8 +994,7 @@ class SidebarHeaderRowAlignmentBrowserTest
 
 IN_PROC_BROWSER_TEST_P(SidebarHeaderRowAlignmentBrowserTest,
                        LastButtonLinesUpWithReload) {
-  // Reload ends the top row, at the trailing column (the app menu is
-  // before back, #35 item 2).
+  // Reload ends the top row, at the trailing column.
   views::View* app_menu = header()->reload_button_for_testing();
   auto* pinned = views::AsViewClass<PinnedToolbarActionsContainer>(
       toolbar_controls()[1]);
@@ -1000,24 +1050,21 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest,
                        ReloadIsANavButtonAndButtonsAreRoundedRects) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
-  views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
   ReloadButton* reload = header()->reload_button_for_testing();
   views::View* pill = header()->pill_for_testing();
   ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
-    return app_menu->IsDrawn() && reload->IsDrawn();
+    return reload->IsDrawn();
   }));
   // Not in the pill: above it, the size of back and forward.
   EXPECT_FALSE(
       pill->GetBoundsInScreen().Intersects(reload->GetBoundsInScreen()));
   EXPECT_EQ(reload->size(), header()->back_button_for_testing()->size());
 
-  auto* menu_button = views::AsViewClass<ToolbarButton>(app_menu);
-  ASSERT_TRUE(menu_button);
   auto* back = views::AsViewClass<ToolbarButton>(
       header()->back_button_for_testing());
   ASSERT_TRUE(back);
   for (ToolbarButton* button :
-       std::initializer_list<ToolbarButton*>{back, reload, menu_button}) {
+       std::initializer_list<ToolbarButton*>{back, reload}) {
     const float radius =
         button->GetCornerRadiusFor(ToolbarButton::Edge::kTopLeft);
     EXPECT_GT(radius, 0);

@@ -408,8 +408,7 @@ to views.
   stop mode and menu), wired as `ToolbarView` wires them: back and forward
   run `IDC_BACK`/`IDC_FORWARD`, and the header observes the commands'
   enabled state. Reload switches to stop while the active tab loads.
-  Since GitHub #35 (item 2) the app menu is in the top row, before back;
-  reload is after forward ("Layout").
+  Reload is after forward ("Layout").
 - **URL pill**: a full-width button under the row showing the active tab's
   host (`www.` dropped), or its full URL for schemes without a host, and
   "Search or enter URL" for a new tab page. Clicking it opens the command
@@ -425,7 +424,13 @@ sidebar (window-frame.md). Expanded:
 - The nav buttons sit at the right end of the top row, centered on the
   collapse button's center, to the left of the combo button if that has
   any visible part. If they don't fit between the collapse button and that
-  edge, they move to a row of their own under upstream's layout.
+  edge, they and the collapse button shrink, icons too (20, 18, then 16),
+  staying on one row (`RowButton`, `CollapseIconFitter`). At 19 DIP each
+  they'd get too small to click, so reload goes instead (⌘R and the app menu
+  still reload), on macOS in a sidebar narrower than about 170. They only
+  wrap where the window's own buttons leave no room (Windows and Linux with
+  the sidebar on the right). Test:
+  `SidebarHeaderBrowserTest.TopRowShrinksInsteadOfWrapping`.
 - The pill takes a row under everything else, with the region's horizontal
   padding.
 - At the pill's right end, on web and file pages, a link button copies the
@@ -477,7 +482,7 @@ appear in the sidebar with no further change:
 |---|---|---|
 | Extensions container (pinned extensions and the extensions button) | `kToolbarExtensionsContainerElementId` | a row under the pill |
 | Pinned toolbar actions (downloads while there are any, actions the user pinned) | `kPinnedToolbarActionsContainerElementId` | next to the extensions, without upstream's divider after them |
-| App menu button | `VIEW_ID_APP_MENU` | the top row, right before back |
+| App menu button | `VIEW_ID_APP_MENU` | under the sidebar's page, before the spaces, unseen ("The app menu's button") |
 
 The profile menu is a submenu of the app menu, so the avatar button stays in
 the hidden toolbar. Everything else in the toolbar (home, the split tabs
@@ -496,6 +501,27 @@ header listens to `RegisterOnModeChanged()`), and at the start of
 `~BrowserView()` through `compass::DetachToolbar()` (patch). The latter is
 needed because `BrowserView` deletes the top container (and the toolbar,
 which has members that use these views) before the vertical region.
+
+### The app menu's button
+
+The sidebar page draws it (`#appMenu` in `resources/sidebar/app.html.ts`):
+three lines (Solar's hamburger menu) before the spaces, mirroring "+" at the
+row's other end. It was three dots in the top row, before back (GitHub #35,
+item 2), until 2026-12-22.
+
+Upstream's button stays, in the header's slot, for its menu, the bubbles that
+point at it and the keyboard. It can't be seen (its slot's layer is
+transparent) or clicked, and lies where the page's is
+(`PageHandler.AppMenuButtonMoved()`, `SidebarHeader::SetAppMenuBounds()`), as
+wide as the spaces' row: upstream aligns the menu's right edge with the
+button's, which at a button's width would put the menu off the window. The
+page's button (and "+") hovers as the top row's: a 32 DIP rounded square in
+`kColorToolbarInkDropHover`. It opens the menu with `ShowAppMenu()`, and shows upstream's focus
+and open menu (`Page.SetAppMenuState()`). It's hidden from assistive
+technology, which has upstream's. With the toolbar shown ("Toolbar on top")
+the menu is there, and the page's button goes.
+
+Test: `CompassSidebarBrowserTest.AppMenuIsBeforeTheSpaces`.
 
 ### Site info
 
@@ -574,13 +600,9 @@ Collapsed, the header isn't drawn, so neither works (window-frame.md).
 
 ### Layout
 
-Expanded: the top row ends `[app menu][back][forward][reload]` (GitHub
-#35, item 2: the menu at the top, by the nav buttons), reload at the
+Expanded: the top row ends `[back][forward][reload]`, reload at the
 trailing column: upstream's `ReloadButton` (stop while loading, its menu
-and modifiers). It was at the pill's right end for a while; it's back by
-the nav buttons, and the default width grew from 260 to 280 so the four
-fit after the caption buttons and the collapse button (they fit from 271;
-window-frame.md, "Width"). The pill's right end has copy link, the
+and modifiers). The pill's right end has copy link, the
 Shield, Reader and Translate. The pill row is the pill alone, and the extensions and pinned
 actions (downloads among them) always have a row of their own under it,
 aligned right; without any, there's no row. The pinned actions' divider,
@@ -589,7 +611,7 @@ header holds them (their layout shows and hides it) and given back its size
 and margins with the toolbar.
 Collapsed, the region hides the header (window-frame.md); while it narrows
 toward that, below `kCollapseSnapWidth`, the header lays out collapsed:
-only the app menu, centered in a row under upstream's layout, and under it
+only, under upstream's layout,
 the content setting icons that show, in a centered column (their
 container's `BoxLayout` turns vertical when the header's bounds say it lays
 out collapsed, which lays it out again).

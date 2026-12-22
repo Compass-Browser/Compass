@@ -907,6 +907,9 @@
   <message name="IDS_COMPASS_SIDEBAR_NEW_MENU" desc="Tooltip and accessible name of the + button under the spaces, which opens a menu to create a space, a folder or an Easel (a board of notes, images and links; a feature name).">
     New space, folder or Easel
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_APP_MENU" desc="Tooltip of the button before the spaces, at the bottom of the sidebar, that opens the browser's main menu (history, downloads, settings, help).">
+    Compass menu
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_SPACE_LOCAL_ONLY" desc="Tooltip of a space that isn't synced to the user's other devices.">
     <ph name="SPACE_NAME">$1<ex>Work</ex></ph> · On this device only
   </message>

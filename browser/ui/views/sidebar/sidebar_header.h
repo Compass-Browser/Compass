@@ -213,6 +213,20 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // toolbar's app menu does. False if it can't take focus.
   bool FocusAppMenu();
 
+  // The app menu's button (docs/design/command-bar.md, "The app menu's
+  // button"): the sidebar's page draws it, before the spaces, and upstream's
+  // is kept unseen where that is, for its menu, its bubbles and the
+  // keyboard. Opens the menu, unless the toolbar has it.
+  void ShowAppMenu();
+  // Where the page drew it, in the page.
+  void SetAppMenuBounds(const gfx::Rect& bounds_in_page);
+  // Runs |callback| when upstream's button gains or loses focus, or opens
+  // or closes its menu or a bubble.
+  using AppMenuStateCallback =
+      base::RepeatingCallback<void(bool focused, bool open)>;
+  base::CallbackListSubscription AddAppMenuStateCallback(
+      AppMenuStateCallback callback);
+
   BackForwardButton* back_button_for_testing() { return back_; }
   BackForwardButton* forward_button_for_testing() { return forward_; }
   ReloadButton* reload_button_for_testing() { return reload_; }
@@ -471,6 +485,20 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   raw_ptr<views::View> extensions_slot_ = nullptr;
   raw_ptr<views::View> pinned_actions_slot_ = nullptr;
   raw_ptr<views::View> app_menu_slot_ = nullptr;
+  // Where the app menu's slot goes, over the sidebar's page: outside the
+  // header (SetAppMenuBounds()).
+  gfx::Rect app_menu_bounds_;
+  // The same in the page, and what follows the page as it moves.
+  gfx::Rect app_menu_bounds_in_page_;
+  std::unique_ptr<CollapseButtonWatcher> sidebar_page_watcher_;
+  void PlaceAppMenu();
+  class AppMenuFocusWatcher;
+  std::unique_ptr<AppMenuFocusWatcher> app_menu_focus_watcher_;
+  base::CallbackListSubscription app_menu_pressed_subscription_;
+  void NotifyAppMenuState();
+  bool app_menu_focused_ = false;
+  bool app_menu_open_ = false;
+  base::RepeatingCallbackList<void(bool, bool)> app_menu_state_callbacks_;
 
   // ContinueFrom(): the height it grows from, while |continue_animation_|
   // runs.
@@ -509,6 +537,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   std::optional<int> toggle_center_x_;
   bool in_toolbar_layout_ = false;
   std::unique_ptr<CollapseButtonWatcher> collapse_button_watcher_;
+  class CollapseIconFitter;
+  std::unique_ptr<CollapseIconFitter> collapse_icon_fitter_;
   // Upstream's actions, for the expand button's.
   raw_ptr<actions::ActionItem> actions_root_ = nullptr;
   std::array<gfx::Size, 2> toolbar_divider_sizes_;

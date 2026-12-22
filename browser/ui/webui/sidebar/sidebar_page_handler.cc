@@ -69,6 +69,7 @@
 #include "compass/browser/ui/views/live_folder_editor_bubble/live_folder_editor_bubble.h"
 #include "compass/browser/ui/views/share_bubble/share_bubble.h"
 #include "compass/browser/ui/views/sidebar/sidebar_context_menu.h"
+#include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/sidebar/sidebar_hover_card.h"
 #include "compass/browser/ui/views/sidebar/space_icon_image.h"
 #include "compass/browser/ui/views/space_editor_bubble/space_editor_bubble.h"
@@ -719,8 +720,17 @@ SidebarPageHandler::SidebarPageHandler(
       prefs::kFavoritesPerRow,
       base::BindRepeating(&SidebarPageHandler::SendCompactFavorites,
                           base::Unretained(this)));
+  look_prefs_.Add(prefs::kShowToolbar,
+                  base::BindRepeating(&SidebarPageHandler::SendAppMenuShown,
+                                      base::Unretained(this)));
   SendCompactFavorites();
+  SendAppMenuShown();
   if (page_contents_) {
+    if (SidebarHeader* header = SidebarHeader::From(browser_)) {
+      app_menu_subscription_ = header->AddAppMenuStateCallback(
+          base::BindRepeating(&SidebarPageHandler::SendAppMenuState,
+                              base::Unretained(this)));
+    }
     now_playing_ = std::make_unique<NowPlayingTracker>(
         browser_, base::BindRepeating(&SidebarPageHandler::SendNowPlaying,
                                       base::Unretained(this)));
@@ -759,6 +769,7 @@ void SidebarPageHandler::StopObserving() {
   observed_space_->RemoveObserver(this);
   observed_space_ = nullptr;
   tab_strip_model()->RemoveObserver(this);
+  app_menu_subscription_ = {};
   now_playing_.reset();
   update_notice_.reset();
   whats_new_observation_.Reset();
@@ -1089,6 +1100,23 @@ void SidebarPageHandler::ShowNewMenu(int32_t x, int32_t y) {
   }
   HideHoverCard();
   menu->Show(CreateNewMenu(), gfx::Point(x, y));
+}
+
+void SidebarPageHandler::ShowAppMenu() {
+  HideHoverCard();
+  if (SidebarHeader* header = SidebarHeader::From(browser_)) {
+    header->ShowAppMenu();
+  }
+}
+
+void SidebarPageHandler::AppMenuButtonMoved(int32_t x,
+                                            int32_t y,
+                                            int32_t width,
+                                            int32_t height) {
+  if (SidebarHeader* header = SidebarHeader::From(browser_)) {
+    header->SetAppMenuBounds(
+        gfx::Rect(x, y, std::max(width, 0), std::max(height, 0)));
+  }
 }
 
 void SidebarPageHandler::SetPinnedCollapsed(bool collapsed) {
@@ -2693,6 +2721,15 @@ void SidebarPageHandler::SendCompactFavorites() {
   page_->SetCompactFavorites(prefs->GetBoolean(prefs::kCompactFavorites));
   const int per_row = prefs->GetInteger(prefs::kFavoritesPerRow);
   page_->SetFavoritesPerRow(per_row >= 2 && per_row <= 4 ? per_row : 0);
+}
+
+void SidebarPageHandler::SendAppMenuShown() {
+  page_->SetAppMenuShown(
+      !browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kShowToolbar));
+}
+
+void SidebarPageHandler::SendAppMenuState(bool focused, bool open) {
+  page_->SetAppMenuState(focused, open);
 }
 
 void SidebarPageHandler::SendWhatsNew() {

@@ -340,6 +340,7 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
       {"sidebarNewFolderName", IDS_COMPASS_SIDEBAR_NEW_FOLDER_NAME},
       {"sidebarNewLiveFolder", IDS_COMPASS_SIDEBAR_NEW_LIVE_FOLDER},
       {"sidebarNewMenu", IDS_COMPASS_SIDEBAR_NEW_MENU},
+      {"sidebarAppMenu", IDS_COMPASS_SIDEBAR_APP_MENU},
       {"sidebarNewNotifications", IDS_COMPASS_SIDEBAR_NEW_NOTIFICATIONS},
       {"sidebarNewTab", IDS_COMPASS_SIDEBAR_NEW_TAB},
       {"sidebarNewTodayFolder", IDS_COMPASS_SIDEBAR_NEW_TODAY_FOLDER},

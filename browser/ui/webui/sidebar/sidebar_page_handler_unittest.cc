@@ -221,6 +221,9 @@ class FakePage : public sidebar::mojom::Page {
   // Nor an update notice: see update_notice_browsertest.cc.
   void SetUpdateReady(bool ready) override {}
   void SetWhatsNew(const std::optional<std::string>& lead) override {}
+  // Nor an app menu: see compass_sidebar_browsertest.cc.
+  void SetAppMenuShown(bool shown) override {}
+  void SetAppMenuState(bool focused, bool open) override {}
   void SetCompactFavorites(bool compact) override {
     events_.push_back(std::string("compact favorites ") +
                       (compact ? "on" : "off"));

@@ -367,26 +367,72 @@ compass-sidebar-preview[side='next'] {
 }
 
 /* The space switcher, under everything else. */
-/* The spaces centered under the sidebar; "+" at its trailing edge, on the
- * first row. The same room on both sides keeps the spaces centered. */
+/* The spaces centered under the sidebar; the app menu at its leading edge and
+ * "+" at its trailing one, on the first row. The same room on both sides keeps
+ * the spaces centered. */
 #spaces {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   justify-content: center;
-  padding: 6px 30px 4px;
+  padding: 6px 38px 4px;
   position: relative;
+}
+
+/* Hovered as the buttons over the address (upstream's, in SidebarHeader): the
+ * same 32px rounded square, in the same color, centered on the spaces' first
+ * row. Only the icon is dimmed, not what's behind it. */
+#addSpace,
+#appMenu {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  top: 2px;
+  transition: background-color 200ms;
+  width: 32px;
+}
+
+#addSpace compass-icon,
+#appMenu compass-icon {
+  opacity: 0.55;
+  transition: opacity 200ms;
+}
+
+#addSpace:hover,
+#appMenu:hover,
+#appMenu[open] {
+  background: var(--color-toolbar-ink-drop-hover, rgba(128, 128, 128, 0.2));
+}
+
+#addSpace:active,
+#appMenu:active {
+  background: var(--color-toolbar-ink-drop-ripple, rgba(128, 128, 128, 0.3));
+}
+
+#addSpace:hover compass-icon,
+#appMenu:is(:hover, [focused], [open]) compass-icon {
+  opacity: 1;
 }
 
 #addSpace {
   inset-inline-end: 0;
-  position: absolute;
-  top: 6px;
 }
 
-.space,
-#addSpace {
+#appMenu {
+  inset-inline-start: 0;
+}
+
+/* Just the icon, emoji or letter: the window's own space at full opacity,
+ * the others dimmed (the user, 2026-10-31: no circle or background). */
+.space {
   align-items: center;
   background: none;
   border: none;
@@ -400,19 +446,13 @@ compass-sidebar-preview[side='next'] {
   justify-content: center;
   opacity: 0.55;
   padding: 0;
+  position: relative;
   transition: background-color 200ms, opacity 200ms, transform 100ms;
   width: 24px;
 }
 
-.space:active,
-#addSpace:active {
+.space:active {
   transform: scale(0.92);
-}
-
-/* Just the icon, emoji or letter: the window's own space at full opacity,
- * the others dimmed (the user, 2026-10-31: no circle or background). */
-.space {
-  position: relative;
 }
 
 .space[dragging] {
@@ -446,9 +486,13 @@ compass-sidebar-preview[side='next'] {
   outline-offset: 2px;
 }
 
-.space:hover,
-#addSpace:hover {
+.space:hover {
   opacity: 0.85;
+}
+
+/* The focus is upstream's button's, which isn't seen (SidebarHeader). */
+#appMenu[focused] {
+  outline: 2px solid var(--color-sys-primary, #8ab4f8);
 }
 
 .space[active] {
