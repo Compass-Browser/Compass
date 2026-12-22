@@ -915,9 +915,13 @@
   <string name="compass_feedback_idea_placeholder">What would make Compass better for you?</string>
   <string name="compass_feedback_contact">Email, only if you\'d like an answer</string>
   <string name="compass_feedback_screenshot">Add a picture of this page</string>
+  <string name="compass_feedback_add_images">Add images…</string>
+  <string name="compass_feedback_remove_image">Remove image</string>
+  <string name="compass_feedback_image_failed">Couldn\'t read that image. Try a PNG or a JPEG.</string>
   <string name="compass_feedback_system">Add system info (device, processor, memory, graphics, displays)</string>
   <string name="compass_feedback_privacy_note">Sent without your address or anything that identifies you. We read every report, and some become public issues on GitHub, never with your email.</string>
   <string name="compass_feedback_whats_sent_picture">And the picture of the page above, as a JPEG.</string>
+  <string name="compass_feedback_whats_sent_images">And the images you added, as a JPEG, without the place or time they were taken.</string>
   <string name="compass_feedback_send">Send</string>
   <string name="compass_feedback_sending">Sending…</string>
   <string name="compass_feedback_dont_send">Don\'t send</string>

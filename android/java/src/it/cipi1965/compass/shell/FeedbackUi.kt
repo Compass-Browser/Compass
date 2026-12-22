@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,7 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
@@ -60,6 +63,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.LifecycleOwner
@@ -103,6 +107,9 @@ object FeedbackUi {
 
         fun onSend()
 
+        /** "Add images…": the photo picker, whose images come to State.addImages(). */
+        fun onAddImages()
+
         /** Cancel, Don't send, Close, or the sheet swiped away: nothing more is sent. */
         fun onDismiss()
     }
@@ -118,6 +125,10 @@ object FeedbackUi {
         /** The page's picture, taken as the form opened; null when there's none to offer. */
         var screenshot by mutableStateOf<ImageBitmap?>(null)
         var addScreenshot by mutableStateOf(false)
+        /** The user's own images. */
+        var images by mutableStateOf<List<ImageBitmap>>(emptyList())
+        var readingImages by mutableStateOf(false)
+        var imageFailed by mutableStateOf(false)
         /** System info starts ticked; the picture doesn't. */
         var addSystem by mutableStateOf(true)
         var crashes by mutableStateOf<List<Crash>>(emptyList())
@@ -136,11 +147,28 @@ object FeedbackUi {
             screenshot = bitmap?.asImageBitmap()
         }
 
+        fun screenshotBitmap(): Bitmap? = screenshot?.asAndroidBitmap()
+
+        fun imageBitmaps(): List<Bitmap> = images.map { it.asAndroidBitmap() }
+
+        /** Images just read; |failed| if one couldn't be. */
+        fun addImages(added: List<Bitmap>, failed: Boolean) {
+            images = (images + added.map { it.asImageBitmap() }).take(FeedbackPictures.MAX_IMAGES)
+            imageFailed = failed
+            readingImages = false
+        }
+
+        fun clearImages() {
+            images = emptyList()
+            imageFailed = false
+            readingImages = false
+        }
+
         /** Send can go: text for feedback, a ticked crash for the prompt. */
         val canSend: Boolean
             get() =
                 phase != Phase.SENDING &&
-                    if (mode == Mode.FEEDBACK) text.text.isNotBlank() else ticked.isNotEmpty()
+                    if (mode == Mode.FEEDBACK) text.text.isNotBlank() && !readingImages else ticked.isNotEmpty()
 
         /** A fresh form or prompt. */
         fun reset(mode: Mode) {
@@ -151,6 +179,7 @@ object FeedbackUi {
             contact.clearText()
             screenshot = null
             addScreenshot = false
+            clearImages()
             addSystem = true
             crashes = emptyList()
             ticked = emptySet()
@@ -219,7 +248,7 @@ private fun FeedbackSheet(state: FeedbackUi.State, listener: FeedbackUi.Listener
             stringResource(if (crashes) R.string.compass_feedback_crash_title else R.string.compass_feedback_title)
         )
         val editing = state.phase != FeedbackUi.Phase.SENDING
-        if (crashes) CrashForm(state, editing) else FeedbackForm(state, editing)
+        if (crashes) CrashForm(state, editing) else FeedbackForm(state, editing, listener)
         WhatsSent(state, listener)
         if (state.phase == FeedbackUi.Phase.FAILED) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -259,7 +288,7 @@ private fun Heading(text: String) {
 
 /** Bug or idea, the text, an optional email, then the picture (unticked) and system info (ticked). */
 @Composable
-private fun FeedbackForm(state: FeedbackUi.State, editing: Boolean) {
+private fun FeedbackForm(state: FeedbackUi.State, editing: Boolean, listener: FeedbackUi.Listener) {
     val kindLabel = stringResource(R.string.compass_feedback_kind)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = kindLabel }) {
         val kinds = listOf("bug" to R.string.compass_feedback_bug, "idea" to R.string.compass_feedback_idea)
@@ -308,6 +337,7 @@ private fun FeedbackForm(state: FeedbackUi.State, editing: Boolean) {
             )
         }
     }
+    OwnImages(state, editing, listener)
     CheckRow(stringResource(R.string.compass_feedback_system), state.addSystem, editing) { state.addSystem = it }
     Text(
         stringResource(R.string.compass_feedback_privacy_note),
@@ -315,6 +345,66 @@ private fun FeedbackForm(state: FeedbackUi.State, editing: Boolean) {
         lineHeight = 18.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** "Add images…", and the ones added, each with its button to take it out. */
+@Composable
+private fun OwnImages(state: FeedbackUi.State, editing: Boolean, listener: FeedbackUi.Listener) {
+    val remove = stringResource(R.string.compass_feedback_remove_image)
+    if (state.images.isNotEmpty()) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            for (image in state.images) {
+                Box {
+                    Image(
+                        image,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(88.dp).clip(RoundedCornerShape(12.dp)),
+                    )
+                    // 40 dp to touch, a smaller circle to see.
+                    Box(
+                        Modifier.align(Alignment.TopEnd)
+                            .size(40.dp)
+                            .clickable(enabled = editing, role = Role.Button, onClickLabel = remove) {
+                                state.images = state.images.filter { it !== image }
+                            }
+                            .semantics { contentDescription = remove },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "\u00D7",
+                            Modifier.size(24.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.Black.copy(alpha = 0.6f)),
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            lineHeight = 24.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+    }
+    if (state.images.size < FeedbackPictures.MAX_IMAGES) {
+        TextButton(onClick = listener::onAddImages, enabled = editing && !state.readingImages) {
+            if (state.readingImages) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.size(8.dp))
+            }
+            Text(stringResource(R.string.compass_feedback_add_images))
+        }
+    }
+    if (state.imageFailed) {
+        Text(
+            stringResource(R.string.compass_feedback_image_failed),
+            color = MaterialTheme.colorScheme.error,
+            fontSize = 14.sp,
+        )
+    }
 }
 
 /** The crashes, each unticked, an optional note, and what a dump can hold. */
@@ -355,6 +445,13 @@ private fun WhatsSent(state: FeedbackUi.State, listener: FeedbackUi.Listener) {
     if (state.mode == FeedbackUi.Mode.FEEDBACK && state.addScreenshot && state.screenshot != null) {
         Text(
             stringResource(R.string.compass_feedback_whats_sent_picture),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (state.mode == FeedbackUi.Mode.FEEDBACK && state.images.isNotEmpty()) {
+        Text(
+            stringResource(R.string.compass_feedback_whats_sent_images),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

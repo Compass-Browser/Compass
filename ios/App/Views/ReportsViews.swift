@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassReports
+import PhotosUI
 import SwiftUI
 import UIKit
 import WebKit
@@ -126,6 +127,11 @@ struct FeedbackView: View {
   /// System info starts ticked; the picture doesn't.
   @State private var addSystem = true
   @State private var screenshot: FeedbackScreenshot?
+  /// The user's own, and those just picked, being read.
+  @State private var images: [FeedbackImage] = []
+  @State private var picked: [PhotosPickerItem] = []
+  @State private var imageFailed = false
+  @State private var appeared = false
   @State private var phase = Phase.editing
   @FocusState private var textFocused: Bool
 
@@ -190,6 +196,7 @@ struct FeedbackView: View {
               }
             }
           }
+          imageRows
           Toggle(isOn: $addSystem) {
             VStack(alignment: .leading, spacing: 2) {
               Text("Add system info")
@@ -204,6 +211,10 @@ struct FeedbackView: View {
             SentJSON(json: Reports.text(report))
             if addScreenshot, let screenshot {
               Text("And the screenshot, \(screenshot.description).")
+                .font(.caption).foregroundStyle(.secondary)
+            }
+            if !images.isEmpty {
+              Text("And the images you added, as a JPEG, without the place or time they were taken.")
                 .font(.caption).foregroundStyle(.secondary)
             }
           }
@@ -223,7 +234,7 @@ struct FeedbackView: View {
           } else {
             Button("Send") { send() }
               .fontWeight(.semibold)
-              .disabled(!report.isValid || (addScreenshot && screenshot == nil))
+              .disabled(!report.isValid || (addScreenshot && screenshot == nil) || !picked.isEmpty)
               .accessibilityIdentifier("FeedbackSend")
           }
         }
@@ -238,8 +249,81 @@ struct FeedbackView: View {
       .onChange(of: addScreenshot) { _, on in
         if on, screenshot == nil { Task { await takeScreenshot() } }
       }
-      .onAppear { textFocused = true }
+      .onChange(of: picked) { _, items in
+        textFocused = false
+        if !items.isEmpty { Task { await read(items) } }
+      }
+      .onAppear {
+        // Not again as the photo picker closes: the keyboard would cover
+        // the images.
+        if !appeared { textFocused = true }
+        appeared = true
+      }
     }
+  }
+
+  /// "Add Images…", and the ones added, each with its button to take it out.
+  @ViewBuilder private var imageRows: some View {
+    if !images.isEmpty {
+      ScrollView(.horizontal) {
+        HStack(spacing: 10) {
+          ForEach(images) { image in
+            Image(uiImage: image.preview)
+              .resizable()
+              .scaledToFill()
+              .frame(width: 84, height: 84)
+              .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+              .accessibilityLabel("Added image")
+              .overlay(alignment: .topTrailing) {
+                Button {
+                  images.removeAll { $0.id == image.id }
+                } label: {
+                  Icon("icon.close")
+                    .font(.caption2.bold())
+                    .foregroundStyle(.white)
+                    .frame(width: 24, height: 24)
+                    .background(.black.opacity(0.6), in: Circle())
+                    .padding(4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Remove image")
+              }
+          }
+        }
+      }
+      .scrollIndicators(.hidden)
+    }
+    if images.count < ReportPictures.maxImages {
+      let reading = !picked.isEmpty
+      PhotosPicker(
+        selection: $picked, maxSelectionCount: ReportPictures.maxImages - images.count, matching: .images
+      ) {
+        HStack {
+          Text("Add Images…")
+          if reading { ProgressView() }
+        }
+      }
+      .disabled(reading)
+      .accessibilityIdentifier("FeedbackAddImages")
+    }
+    if imageFailed {
+      Text("Couldn't read that image. Try a PNG or a JPEG.").font(.caption).foregroundStyle(.red)
+    }
+  }
+
+  private func read(_ items: [PhotosPickerItem]) async {
+    imageFailed = false
+    for item in items {
+      let file = try? await item.loadTransferable(type: Data.self)
+      let image = await Task.detached { file.flatMap(FeedbackImage.init) }.value
+      if let image, images.count < ReportPictures.maxImages {
+        images.append(image)
+      } else {
+        imageFailed = true
+      }
+    }
+    picked = []
   }
 
   private var sentView: some View {
@@ -257,9 +341,20 @@ struct FeedbackView: View {
     let report = report
     guard report.isValid else { return }
     let shot = addScreenshot ? screenshot.map { (data: $0.data, mimeType: $0.mimeType) } : nil
+    let own = images.map(\.data)
     phase = .sending
     Task {
-      phase = await reports.send(report, screenshot: shot) ? .sent : .failed
+      var picture = shot
+      if !own.isEmpty {
+        // One a report: the page's first, then the user's under it.
+        let all = (shot.map { [$0.data] } ?? []) + own
+        guard let joined = await Task.detached(operation: { ReportPictures.join(all) }).value else {
+          phase = .failed
+          return
+        }
+        picture = (data: joined, mimeType: "image/jpeg")
+      }
+      phase = await reports.send(report, screenshot: picture) ? .sent : .failed
     }
   }
 
@@ -270,6 +365,19 @@ struct FeedbackView: View {
     }
     screenshot = await Task.detached { FeedbackScreenshot(image) }.value
     if screenshot == nil { addScreenshot = false }
+  }
+}
+
+/// An image the user added: a small JPEG, without the file's metadata.
+struct FeedbackImage: Identifiable, @unchecked Sendable {
+  let id = UUID()
+  let preview: UIImage
+  let data: Data
+
+  init?(file: Data) {
+    guard let data = ReportPictures.read(file), let preview = UIImage(data: data) else { return nil }
+    self.data = data
+    self.preview = preview
   }
 }
 

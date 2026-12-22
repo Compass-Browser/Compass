@@ -169,7 +169,10 @@ final class ReportsBridge {
                 .previewFeedback(profile, kind, text, contact, system, displays);
     }
 
-    /** Sends it, with the screenshot if |screenshot|; the callback says whether it went. */
+    /**
+     * Sends it, with |picture| (a JPEG), or when that's empty the screenshot if |screenshot|; the
+     * callback says whether it went.
+     */
     static void sendFeedback(
             @Nullable Profile profile,
             String kind,
@@ -178,10 +181,19 @@ final class ReportsBridge {
             boolean system,
             int displays,
             boolean screenshot,
+            byte[] picture,
             Callback<Boolean> callback) {
         ReportsBridgeJni.get()
                 .sendFeedback(
-                        profile, kind, text, contact, system, displays, screenshot, callback);
+                        profile,
+                        kind,
+                        text,
+                        contact,
+                        system,
+                        displays,
+                        screenshot,
+                        picture,
+                        callback);
     }
 
     /**
@@ -254,6 +266,7 @@ final class ReportsBridge {
                 boolean system,
                 int displays,
                 boolean screenshot,
+                @JniType("std::vector<uint8_t>") byte[] picture,
                 Callback<Boolean> callback);
 
         void checkCrashes(Callback<String> callback);

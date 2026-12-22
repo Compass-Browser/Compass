@@ -864,6 +864,26 @@
         }
       }
     },
+    "Add Images…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi immagini…"
+          }
+        }
+      }
+    },
+    "Added image" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immagine aggiunta"
+          }
+        }
+      }
+    },
     "AI" : {
       "localizations" : {
         "it" : {
@@ -900,6 +920,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI nella barra laterale"
+          }
+        }
+      }
+    },
+    "And the images you added, as a JPEG, without the place or time they were taken." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E le immagini che hai aggiunto, in JPEG, senza il luogo o l’ora in cui sono state scattate."
           }
         }
       }
@@ -1913,6 +1943,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bug"
+          }
+        }
+      }
+    },
+    "Couldn't read that image. Try a PNG or a JPEG." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere l’immagine. Prova con un PNG o un JPEG."
           }
         }
       }
@@ -7593,6 +7633,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rimuovere %@?"
+          }
+        }
+      }
+    },
+    "Remove image" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi immagine"
           }
         }
       }

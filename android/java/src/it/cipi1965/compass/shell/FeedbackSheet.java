@@ -8,10 +8,14 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.hardware.display.DisplayManager;
+import android.net.Uri;
 import android.text.format.DateUtils;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import it.cipi1965.compass.R;
@@ -20,6 +24,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import org.chromium.base.task.AsyncTask;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.profiles.Profile;
@@ -40,11 +45,20 @@ public class FeedbackSheet implements FeedbackUi.Listener {
     private final View mView;
     // Bumped by each form opened or closed: a late screenshot or reply for an older one is dropped.
     private int mGeneration;
+    // The system's photo picker, for "Add images…".
+    private final ActivityResultLauncher<PickVisualMediaRequest> mPicker;
 
     public FeedbackSheet(ChromeTabbedActivity activity, ViewGroup parent) {
         mActivity = activity;
         mView = FeedbackUi.createView(activity, activity, activity, activity, mState, this);
         mView.setVisibility(View.GONE);
+        mPicker =
+                activity.getActivityResultRegistry()
+                        .register(
+                                "compass_feedback_images",
+                                new ActivityResultContracts.PickMultipleVisualMedia(
+                                        FeedbackPictures.MAX_IMAGES),
+                                this::onImagesPicked);
         parent.addView(
                 mView,
                 new CoordinatorLayout.LayoutParams(
@@ -142,7 +156,54 @@ public class FeedbackSheet implements FeedbackUi.Listener {
         return mState.getAddScreenshot() && mState.getScreenshot() != null;
     }
 
+    /** The picked images, read in the background; those past the limit are left out. */
+    private void onImagesPicked(List<Uri> uris) {
+        if (uris.isEmpty() || !mState.getOpen()) return;
+        int generation = mGeneration;
+        mState.setReadingImages(true);
+        AsyncTask.THREAD_POOL_EXECUTOR.execute(
+                () -> {
+                    List<Bitmap> read = new ArrayList<>();
+                    for (Uri uri : uris) {
+                        if (read.size() == FeedbackPictures.MAX_IMAGES) break;
+                        Bitmap image = FeedbackPictures.read(mActivity.getContentResolver(), uri);
+                        if (image != null) read.add(image);
+                    }
+                    boolean failed =
+                            read.size() < Math.min(uris.size(), FeedbackPictures.MAX_IMAGES);
+                    mView.post(
+                            () -> {
+                                if (generation != mGeneration) return;
+                                mState.addImages(read, failed);
+                            });
+                });
+    }
+
+    /** Sends |picture| (or, when null, the page's if it's ticked) with the report. */
+    private void sendFeedback(
+            byte @Nullable [] picture, org.chromium.base.Callback<Boolean> done) {
+        ReportsBridge.sendFeedback(
+                profile(),
+                mState.getKind(),
+                mState.textValue(),
+                mState.contactValue(),
+                mState.getAddSystem(),
+                displays(),
+                screenshotTicked(),
+                picture == null ? new byte[0] : picture,
+                done);
+    }
+
     // FeedbackUi.Listener:
+
+    @Override
+    public void onAddImages() {
+        mPicker.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+    }
 
     @Override
     public String previewFeedback() {
@@ -182,17 +243,31 @@ public class FeedbackSheet implements FeedbackUi.Listener {
                 if (mState.getTicked().contains(crash.id)) ids.add(crash.id);
             }
             ReportsBridge.sendCrashes(ids.toArray(new String[0]), mState.noteValue(), done);
-        } else {
-            ReportsBridge.sendFeedback(
-                    profile(),
-                    mState.getKind(),
-                    mState.textValue(),
-                    mState.contactValue(),
-                    mState.getAddSystem(),
-                    displays(),
-                    screenshotTicked(),
-                    done);
+            return;
         }
+        List<Bitmap> own = mState.imageBitmaps();
+        if (own.isEmpty()) {
+            sendFeedback(null, done);
+            return;
+        }
+        // One a report: the page's first, then the user's under it.
+        List<Bitmap> pictures = new ArrayList<>();
+        Bitmap page = screenshotTicked() ? mState.screenshotBitmap() : null;
+        if (page != null) pictures.add(page);
+        pictures.addAll(own);
+        AsyncTask.THREAD_POOL_EXECUTOR.execute(
+                () -> {
+                    byte[] joined = FeedbackPictures.join(pictures);
+                    mView.post(
+                            () -> {
+                                if (generation != mGeneration) return;
+                                if (joined == null) {
+                                    done.onResult(false);
+                                } else {
+                                    sendFeedback(joined, done);
+                                }
+                            });
+                });
     }
 
     @Override
@@ -200,6 +275,7 @@ public class FeedbackSheet implements FeedbackUi.Listener {
         ++mGeneration;
         mState.setOpen(false);
         mState.setScreenshotBitmap(null);
+        mState.clearImages();
         ReportsBridge.clearScreenshot();
         mView.postDelayed(
                 () -> {

@@ -26,7 +26,7 @@ anyone. Decisions:
 | Report | When | What |
 |---|---|---|
 | Ping | Once a UTC day at most, 2 to 10 minutes after launch then checked hourly, while analytics is on | Platform, OS major version, Compass version and channel, UI language; spaces, profiles and boosts on now; how many times Peek, the command bar, the AI sidebar, a split view and Little Window were opened and pages translated; sync, ad blocker and default browser on or off; how many crashes. Then three groups, each only when it has something: **uses** (day counts of Reader, find in page, the Ctrl+Tab switcher, picture in picture, screenshots, text from an image, protected (DRM) media, AI chat messages, command bar answers, Tidy Today runs, AI names and shorter titles, MCP tool calls), **states** (the AI provider's kind, AI memory, MCP clients, god mode, toolbar, translucency, theme, sidebar side, auto-archive hours, link routing rules, live folders), **settings** (the settings opened, each pane shown, and the changes made in each pane; never which setting) |
-| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; system info (architecture, memory, GPU name, display and extension counts) unless unticked; a picture of the window (desktop) or page (phones) only if ticked, and the images they add (desktop) |
+| Feedback | The user presses Send | Bug or idea, their text, an email only if they typed one, the same client fields; system info (architecture, memory, GPU name, display and extension counts) unless unticked; a picture of the window (desktop) or page (phones) only if ticked, and the images they add |
 | Crash | The user ticks a crash in the prompt and presses Send | The minidump, the crashed process's type, an optional note, the client fields |
 
 **Where they're counted (desktop).** Uses: `ReaderMode::Toggle()` on
@@ -115,8 +115,7 @@ that proves.
   included: a copy of the widget's layer from its own compositor, so no
   screen recording permission (JPEG, at most 1600 px). Bug or idea, text,
   optional email, then "Add a picture of this window" (unticked), up to
-  four images of the user's own ("Add images…", pasted or dropped; not on
-  phones yet) and system info (ticked). The server keeps one picture a
+  four images of the user's own ("Add images…", pasted or dropped) and system info (ticked). The server keeps one picture a
   report, so the page joins them, the window's first, one under the other
   in one JPEG (`feedback/pictures.ts`: at most 1600 px a side each, without
   the files' metadata); "See what's sent" follows the form. Opened from
@@ -138,7 +137,8 @@ that proves.
 
 `ios/CompassKit/Sources/CompassReports/` with the same schema and
 endpoints; the welcome step and the once-only question, Settings, the
-feedback sheet (Settings and the page menu), and crash reports from
+feedback sheet (Settings and the page menu; the user's own images from the
+photo picker, joined as on the desktop, `ReportPictures`), and crash reports from
 MetricKit's `MXCrashDiagnostic`, asked about at the next launch. Skip
 Setup shows the analytics step first, as on the desktop. The version is
 the build number (`compass ios archive`'s date and time, like the other
@@ -251,9 +251,12 @@ shell's own UI.
   or idea, text (≤ 5000), optional email, then "Add a picture of this page"
   (the tab's surface as JPEG, at most 1600 px, taken as the sheet opens;
   offered only for an http(s) page, never in Incognito, and previewed when
-  ticked; unticked to start) and "Add system info" (architecture, memory, device model, GPU,
+  ticked; unticked to start), up to four images of the user's own ("Add
+  images…", the system's photo picker) and "Add system info" (architecture, memory, device model, GPU,
   displays, extensions), ticked; "See what's sent" follows the form.
-  Send shows progress, then thanks or the failure.
+  Send shows progress, then thanks or the failure. The images are joined
+  with the page's picture as on the desktop (`FeedbackPictures`), and go to
+  `ReportsBridge.sendFeedback()` as one JPEG.
 - **Crashes:** at the process's first window (not with the onboarding or the
   question, as on the desktop), `ReportsBridge.checkCrashes()` reads
   Crashpad's database on a blocking thread (`FindCrashes()`, since

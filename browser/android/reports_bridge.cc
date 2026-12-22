@@ -589,6 +589,7 @@ static void JNI_ReportsBridge_SendFeedback(JNIEnv* env,
                                            bool system,
                                            int displays,
                                            bool screenshot,
+                                           const std::vector<uint8_t>& own,
                                            const JavaRef<jobject>& j_callback) {
   ScopedJavaGlobalRef<jobject> callback(j_callback);
   std::optional<base::DictValue> report =
@@ -598,8 +599,9 @@ static void JNI_ReportsBridge_SendFeedback(JNIEnv* env,
     return;
   }
   ReportsAndroid& reports = ReportsAndroid::Get();
-  std::vector<uint8_t> picture;
-  if (screenshot) {
+  // The user's images, joined (with the page's, if ticked), or the page's.
+  std::vector<uint8_t> picture = own;
+  if (picture.empty() && screenshot) {
     picture = reports.screenshot();
   }
   reports.uploader().SendReport(
