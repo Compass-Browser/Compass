@@ -2,164 +2,1084 @@
   "format": "chromium",
   "out": "ui/solar_icons/chromium",
   "icons": {
+    "account_add_chrome_refresh_old": "user-plus-linear",
+    "account_box": "user-id-linear",
+    "account_box_old": "user-id-linear",
+    "account_child_circle_old": "user-circle-bold",
     "account_circle": "user-circle-linear",
+    "account_circle_chrome_refresh_old": "user-circle-linear",
+    "account_circle_off_chrome_refresh_old": "user-cross-linear",
+    "account_circle_old": "user-circle-linear",
+    "account_manage_chrome_refresh_old": "user-cog-linear",
+    "acute": "clock-circle-linear",
     "ad_off": "shield-cross-linear",
     "add": "add-linear",
     "add_2": "add-linear",
+    "add_chrome_refresh_old": {
+      "solar": "add-linear",
+      "scale": 0.7
+    },
     "add_circle": "add-circle-linear",
+    "add_circle_old": "add-circle-linear",
+    "add_link_old": "link-circle-linear",
+    "add_old": "add-linear",
+    "add_photo_alternate_old": "gallery-plus-linear",
+    "ads_chrome_refresh_old": "megaphone-linear",
     "ads_click": "cursor-linear",
+    "ads_off_chrome_refresh_old": "megaphone-off-linear",
+    "ads_old": "megaphone-linear",
+    "answer_calculator_old": "calculator-minimalistic-linear",
+    "answer_currency_chrome_refresh_old": "dollar-linear",
+    "answer_dictionary_chrome_refresh_old": "book-2-linear",
+    "answer_finance_chrome_refresh_old": "graph-up-linear",
+    "answer_sunrise_chrome_refresh_old": "sunrise-linear",
+    "answer_translation_chrome_refresh_old": "translate-linear",
     "arrow_back": "arrow-left-linear",
+    "arrow_back_chrome_refresh_old": "arrow-left-linear",
+    "arrow_back_old": "arrow-left-linear",
+    "arrow_downward": "arrow-down-linear",
+    "arrow_downward_alt": {
+      "solar": "arrow-down-linear",
+      "scale": 0.7
+    },
+    "arrow_downward_old": "arrow-down-linear",
+    "arrow_drop_down": {
+      "solar": "alt-arrow-down-linear",
+      "scale": 0.55
+    },
+    "arrow_drop_down_old": {
+      "solar": "alt-arrow-down-linear",
+      "scale": 0.6
+    },
+    "arrow_drop_up": {
+      "solar": "alt-arrow-up-linear",
+      "scale": 0.55
+    },
     "arrow_forward": "arrow-right-linear",
+    "arrow_forward_old": {
+      "solar": "arrow-right-linear",
+      "size": 20
+    },
+    "arrow_right_alt_old": "arrow-right-linear",
     "arrow_right_flippable": "alt-arrow-right-linear",
+    "arrow_upward_old": "arrow-up-linear",
+    "attach_file_old": "paperclip-linear",
+    "autorenew_old": "refresh-linear",
     "back_arrow_chrome_refresh_old": "arrow-left-linear",
+    "back_arrow_old": "arrow-left-linear",
+    "back_arrow_touch_old": "arrow-left-linear",
+    "back_to_tab_chrome_refresh_old": "quit-pip-linear",
+    "battery_saver_refresh_custom": "battery-half-linear",
     "bluetooth": "bluetooth-linear",
+    "bluetooth_chrome_refresh_old": "bluetooth-linear",
+    "bluetooth_connected_old": "bluetooth-circle-linear",
+    "bluetooth_off_chrome_refresh_old": "bluetooth-off-linear",
+    "bluetooth_old": "bluetooth-linear",
+    "bluetooth_scanning_chrome_refresh_old": "bluetooth-wave-linear",
+    "bluetooth_scanning_old": "bluetooth-wave-linear",
+    "bolt_old": "bolt-linear",
+    "bookmark_all_tabs_chrome_refresh_old": "bookmark-plus-linear",
+    "bookmark_chrome_refresh_old": "bookmark-linear",
     "bookmark_manager": "bookmark-linear",
+    "bookmarkbar_overflow_refresh_old": "double-alt-arrow-right-linear",
+    "bookmarks_lists_menu_old": "bookmark-square-linear",
+    "bookmarks_manager_old": {
+      "solar": "bookmark-linear",
+      "size": 20
+    },
+    "bookmarks_side_panel_old": "bookmark-linear",
+    "bookmarks_side_panel_refresh_old": "bookmark-linear",
+    "bottom_panel_close_old": "panel-bottom-close-linear",
     "browser_tools_chrome_refresh_old": {
       "solar": "menu-dots-vertical-linear",
       "scale": 0.75
     },
+    "browser_tools_error_old": "danger-circle-linear",
+    "browser_tools_old": {
+      "solar": "menu-dots-vertical-linear",
+      "scale": 0.75
+    },
+    "browser_tools_touch_old": {
+      "solar": "menu-dots-vertical-linear",
+      "scale": 0.75
+    },
+    "browser_tools_update_chrome_refresh_old": "refresh-circle-linear",
     "business_chrome_refresh_old": "case-linear",
+    "business_old": "case-linear",
+    "button_magic": "magic-stick-2-linear",
+    "calculator_chrome_refresh_old": "calculator-minimalistic-linear",
+    "calendar_today_old": "calendar-linear",
+    "call_end_old": {
+      "solar": "end-call-rounded-bold",
+      "scale": 0.75
+    },
+    "call_old": "phone-linear",
+    "camera_old": "camera-linear",
+    "cancel_chrome_refresh_old": "close-circle-linear",
+    "capture_old": "screencast-2-linear",
+    "car_spark": "car-linear",
+    "cardboard_old": "glasses-linear",
+    "caret_down_old": "alt-arrow-down-linear",
+    "caret_up_old": "alt-arrow-up-linear",
     "cast": "screencast-linear",
     "cast_chrome_refresh_old": "screencast-linear",
+    "cast_connected": "screencast-linear",
+    "cast_old": "screencast-linear",
+    "cast_pause": "pause-circle-linear",
+    "cast_warning": "danger-triangle-linear",
+    "cast_warning_old": "danger-triangle-linear",
+    "celebration_old": "confetti-minimalistic-linear",
+    "certificate_off_old": {
+      "solar": "diploma-linear",
+      "slash": true
+    },
+    "certificate_old": "diploma-linear",
+    "chat": "chat-round-dots-linear",
+    "chat_old": "chat-round-dots-linear",
+    "chat_spark": "chat-round-line-linear",
+    "chat_spark_old": "chat-round-line-linear",
     "check": "check-circle-linear",
+    "check_circle_old": "check-circle-linear",
+    "check_old": "check-linear",
+    "checklist_old": "checklist-minimalistic-linear",
     "chevron_right": "alt-arrow-right-linear",
+    "chevron_right_chrome_refresh_old": {
+      "solar": "alt-arrow-right-linear",
+      "scale": 0.8,
+      "size": 20
+    },
+    "chevron_right_old": "alt-arrow-right-linear",
+    "chrome_extension": {
+      "solar": "puzzle-linear",
+      "size": 20
+    },
+    "chrome_extension_check": "puzzle-linear",
+    "chrome_extension_off": {
+      "solar": "puzzle-linear",
+      "slash": true
+    },
+    "chromium_minimize_old": "minus-linear",
+    "clear_old": "close-linear",
     "close": "close-linear",
+    "close_chrome_refresh_old": {
+      "solar": "close-linear",
+      "size": 20
+    },
+    "close_group_refresh_old": "close-circle-linear",
+    "close_old": "close-linear",
+    "close_rounded_old": "close-linear",
+    "close_small_old": {
+      "solar": "close-linear",
+      "scale": 0.6
+    },
+    "close_tab_chrome_refresh_old": {
+      "solar": "close-linear",
+      "scale": 0.75
+    },
     "code": "code-linear",
+    "code_chrome_refresh_old": "code-linear",
+    "code_off_chrome_refresh_old": {
+      "solar": "code-linear",
+      "slash": true
+    },
+    "code_old": "code-linear",
     "content_copy": "copy-linear",
+    "content_copy_old": "copy-linear",
     "content_cut": "scissors-linear",
     "content_paste": "clipboard-linear",
+    "content_paste_off_old": "clipboard-x-linear",
+    "content_paste_old": "clipboard-linear",
     "contract": "quit-full-screen-linear",
+    "conversion_path": "routing-2-linear",
     "cookie": "cookie-linear",
+    "cookie_chrome_refresh_old": "cookie-linear",
+    "copy_menu_old": "copy-linear",
+    "copy_old": "copy-linear",
+    "crashed_tab_old": "sad-square-linear",
+    "create_new_tab_group_old": {
+      "solar": "add-folder-linear",
+      "size": 20
+    },
     "credit_card": "card-linear",
+    "credit_card_chrome_refresh_old": {
+      "solar": "card-linear",
+      "size": 20
+    },
+    "credit_card_old": "card-linear",
+    "credit_card_spark": "card-linear",
+    "crop_free": "full-screen-linear",
+    "crop_free_old": "full-screen-linear",
+    "cursor_spark": "cursor-linear",
+    "cut_menu_old": "scissors-linear",
+    "dangerous_chrome_refresh_old": "danger-linear",
+    "dangerous_filled": "danger-bold",
+    "dangerous_old": "danger-linear",
     "database": "database-linear",
+    "database_off_old": "database-x-linear",
+    "database_old": "database-linear",
     "delete": "trash-bin-trash-linear",
+    "delete_old": "trash-bin-trash-linear",
+    "description_old": "document-text-linear",
+    "desktop_access_disabled_old": "monitor-off-linear",
     "desktop_windows": "monitor-linear",
+    "desktop_windows_chrome_refresh_old": "monitor-linear",
+    "desktop_windows_old": "monitor-linear",
+    "developer_tools_old": "code-square-linear",
     "devices": "devices-linear",
     "devices_chrome_refresh_old": "devices-linear",
+    "devices_off_old": {
+      "solar": "devices-linear",
+      "slash": true
+    },
+    "devices_old": "devices-linear",
+    "directions_car_old": "car-linear",
+    "dock_to_left_old": "panel-left-linear",
+    "dock_to_left_spark_custom": "panel-left-linear",
+    "dock_to_right_old": "panel-right-linear",
+    "dock_to_right_spark_custom": "panel-right-linear",
+    "document_scanner_old": "scanner-linear",
+    "dogfood_old": "paw-linear",
     "domain": "buildings-2-linear",
     "download": "download-minimalistic-linear",
+    "download_in_progress_chrome_refresh_old": {
+      "solar": "download-minimalistic-linear",
+      "scale": 0.6
+    },
+    "download_in_progress_touch_old": {
+      "solar": "download-minimalistic-linear",
+      "scale": 0.7
+    },
+    "download_menu_old": "download-minimalistic-linear",
     "download_toolbar_button_chrome_refresh_old": "download-minimalistic-linear",
+    "download_toolbar_button_old": "download-minimalistic-linear",
+    "download_toolbar_button_touch_old": "download-minimalistic-linear",
+    "download_warning_old": "danger-triangle-linear",
+    "draft": {
+      "solar": "document-linear",
+      "size": 24
+    },
+    "draft_spark_old": "document-text-linear",
+    "drag_general_selection_custom": "square-dashed-linear",
     "edit": "pen-linear",
+    "edit_chrome_refresh_old": "pen-linear",
     "edit_filled": "pen-bold",
+    "edit_old": "pen-linear",
+    "edit_square_old": "pen-new-square-linear",
+    "email_old": "letter-linear",
+    "email_outline_old": {
+      "solar": "letter-linear",
+      "size": 24
+    },
+    "enterprise_old": "buildings-2-linear",
+    "equal": "equal-linear",
     "error": "danger-circle-linear",
+    "error_old": "danger-circle-linear",
+    "error_outline_old": {
+      "solar": "danger-circle-linear",
+      "size": 24
+    },
+    "exit_menu_old": "logout-2-linear",
     "exit_to_app": "logout-2-linear",
+    "expand_more_old": "alt-arrow-down-linear",
+    "explore": "compass-linear",
+    "extension_app_old": "puzzle-linear",
     "extension_chrome_refresh_old": "puzzle-linear",
+    "extension_filled": "puzzle-bold",
+    "extension_off_old": {
+      "solar": "puzzle-linear",
+      "slash": true
+    },
+    "extension_old": "puzzle-linear",
+    "extension_on_old": "puzzle-bold",
+    "eye_crossed_old": "eye-closed-linear",
+    "eye_crossed_refresh_old": "eye-closed-linear",
+    "eye_old": "eye-linear",
+    "eye_refresh_old": "eye-linear",
+    "family_link_old": {
+      "solar": "users-group-rounded-linear",
+      "size": 20
+    },
     "feedback": "chat-round-dots-linear",
+    "feedback_old": "chat-round-dots-linear",
     "file_download_chrome_refresh_old": "download-minimalistic-linear",
-    "file_download_off": "download-minimalistic-linear",
+    "file_download_off": {
+      "solar": "download-minimalistic-linear",
+      "slash": true
+    },
+    "file_download_off_chrome_refresh_old": {
+      "solar": "download-minimalistic-linear",
+      "slash": true
+    },
+    "file_download_old": "download-minimalistic-linear",
     "file_save": "diskette-linear",
     "file_save_chrome_refresh_old": "diskette-linear",
-    "find_in_page": "document-text-linear",
+    "file_save_off_chrome_refresh_old": {
+      "solar": "diskette-linear",
+      "slash": true
+    },
+    "file_save_old": "diskette-linear",
+    "filter_old": "tuning-2-linear",
+    "filter_tilt_shift": {
+      "solar": "target-linear",
+      "size": 20
+    },
+    "find_in_page": "file-search-linear",
+    "find_in_page_chrome_refresh_old": {
+      "solar": "file-search-linear",
+      "size": 20
+    },
+    "fingerprint_old": "fingerprint-linear",
+    "flight_old": "airplane-linear",
+    "flight_spark": "airplane-linear",
     "folder": "folder-linear",
+    "folder_chrome_refresh_old": {
+      "solar": "folder-linear",
+      "flips": true,
+      "size": 20
+    },
     "folder_filled": "folder-bold",
+    "folder_managed_refresh_old": {
+      "solar": "folder-cog-linear",
+      "flips": true
+    },
+    "folder_old": "folder-linear",
+    "folder_open_old": "folder-open-linear",
     "font_download": "text-square-linear",
+    "font_download_chrome_refresh_old": "text-square-linear",
+    "font_download_off_chrome_refresh_old": {
+      "solar": "text-square-linear",
+      "slash": true
+    },
+    "font_download_old": "text-square-linear",
+    "forward_10_old": "rewind-10-seconds-forward-linear",
     "forward_arrow_chrome_refresh_old": "arrow-right-linear",
+    "forward_arrow_old": "arrow-right-linear",
+    "forward_arrow_touch_old": "arrow-right-linear",
     "fullscreen": "full-screen-linear",
+    "fullscreen_old": {
+      "solar": "full-screen-linear",
+      "scale": 0.65
+    },
+    "fullscreen_refresh_old": "full-screen-linear",
     "g_translate": "translate-linear",
+    "generic_stop_old": "stop-linear",
     "globe": "global-linear",
+    "globe_old": "global-linear",
+    "gpp_maybe_old": "shield-warning-linear",
+    "guardian_old": "shield-user-linear",
     "hand_gesture": "hand-shake-linear",
+    "hand_gesture_off_old": {
+      "solar": "hand-shake-linear",
+      "slash": true
+    },
+    "hand_gesture_old": "hand-shake-linear",
+    "hardware_computer_old": "laptop-minimalistic-linear",
+    "hardware_computer_small_custom": {
+      "solar": "laptop-minimalistic-linear",
+      "scale": 0.7
+    },
+    "hardware_smartphone_old": "smartphone-linear",
+    "headset_old": "headphones-round-linear",
     "help_custom": "question-circle-linear",
+    "help_menu_old": "question-circle-linear",
+    "help_outline_old": "question-circle-linear",
     "history": "history-linear",
+    "history_chrome_refresh_old": {
+      "solar": "history-linear",
+      "size": 20
+    },
+    "history_old": "history-linear",
+    "home": {
+      "solar": "home-2-linear",
+      "size": 24
+    },
+    "home_old": "home-2-linear",
+    "hotel_class": {
+      "solar": "star-linear",
+      "size": 20
+    },
+    "hourglass_old": "hourglass-linear",
+    "http_chrome_refresh_old": "info-circle-linear",
+    "http_old": "info-circle-linear",
+    "https_valid_old": "lock-keyhole-minimalistic-linear",
+    "ic_close_old": "close-linear",
     "id_card": "user-id-linear",
+    "id_card_2": "user-id-linear",
+    "id_card_2_spark": "user-id-linear",
+    "id_card_old": "user-id-linear",
+    "id_card_spark": "user-id-linear",
+    "iframe_off_old": {
+      "solar": "window-frame-linear",
+      "slash": true
+    },
+    "iframe_old": "window-frame-linear",
     "image": "gallery-linear",
+    "image_create": "gallery-plus-linear",
+    "image_search": "gallery-linear",
+    "image_search_old": "gallery-linear",
     "incognito": "incognito-linear",
+    "incognito_cr2023_old": "incognito-linear",
+    "incognito_old": "incognito-linear",
+    "incognito_refresh_menu_old": "incognito-linear",
     "info": "info-circle-linear",
+    "info_chrome_refresh_old": "info-circle-linear",
+    "info_old": "info-circle-linear",
+    "info_outline_old": "info-circle-linear",
+    "info_refresh_old": "info-circle-linear",
+    "input_old": "login-2-linear",
+    "insert_drive_file_outline_old": {
+      "solar": "document-linear",
+      "size": 24
+    },
     "install_desktop": "monitor-smartphone-linear",
+    "install_desktop_chrome_refresh_old": "monitor-smartphone-linear",
+    "install_desktop_off_custom": {
+      "solar": "monitor-smartphone-linear",
+      "slash": true
+    },
+    "install_desktop_old": "monitor-smartphone-linear",
     "ios_share": "upload-minimalistic-linear",
+    "journeys_chrome_refresh_old": "history-2-linear",
+    "journeys_old": "history-2-linear",
     "keep": "pin-linear",
     "keep_filled": "pin-bold",
     "keep_off": "pin-off-linear",
+    "keep_off_old": "pin-off-linear",
+    "keep_old": {
+      "solar": "pin-linear",
+      "size": 20
+    },
+    "key_old": "key-minimalistic-linear",
     "keyboard": "keyboard-linear",
     "keyboard_arrow_down": "alt-arrow-down-linear",
+    "keyboard_arrow_down_chrome_refresh_old": {
+      "solar": "alt-arrow-down-linear",
+      "scale": 0.8
+    },
+    "keyboard_arrow_down_old": {
+      "solar": "alt-arrow-down-linear",
+      "scale": 0.75
+    },
+    "keyboard_arrow_left": {
+      "solar": "alt-arrow-left-linear",
+      "scale": 0.75
+    },
+    "keyboard_arrow_right": {
+      "solar": "alt-arrow-right-linear",
+      "scale": 0.75
+    },
     "keyboard_arrow_right_flippable": "alt-arrow-right-linear",
     "keyboard_arrow_up": "alt-arrow-up-linear",
+    "keyboard_arrow_up_chrome_refresh_old": {
+      "solar": "alt-arrow-up-linear",
+      "scale": 0.8
+    },
+    "keyboard_arrow_up_old": {
+      "solar": "alt-arrow-up-linear",
+      "scale": 0.75
+    },
+    "keyboard_double_arrow_down": "double-alt-arrow-down-linear",
     "keyboard_double_arrow_right": "double-alt-arrow-right-linear",
+    "keyboard_double_arrow_up": "double-alt-arrow-up-linear",
     "keyboard_lock": "keyboard-linear",
+    "keyboard_lock_off_old": "keyboard-off-linear",
+    "keyboard_lock_old": "keyboard-linear",
+    "keyboard_old": "keyboard-linear",
+    "laptop_old": "laptop-minimalistic-linear",
     "launch_chrome_refresh_old": "square-arrow-right-up-linear",
+    "launch_off_chrome_refresh_old": {
+      "solar": "square-arrow-right-up-linear",
+      "slash": true
+    },
+    "launch_old": {
+      "solar": "square-arrow-right-up-linear",
+      "flips": true,
+      "scale": 0.75,
+      "size": 18
+    },
+    "leading_scroll_old": "alt-arrow-left-linear",
+    "left_panel_close_old": {
+      "solar": "panel-left-close-linear",
+      "flips": true
+    },
+    "lightbulb": "lightbulb-minimalistic-linear",
+    "lightbulb_outline_chrome_refresh_old": "lightbulb-minimalistic-linear",
     "link": "link-minimalistic-2-linear",
     "link_chrome_refresh_old": "link-minimalistic-2-linear",
-    "location_off": "map-point-linear",
+    "list_alt": {
+      "solar": "document-text-linear",
+      "size": 20
+    },
+    "live_caption_on_old": "subtitles-linear",
+    "local_shipping": "truck-linear",
+    "local_shipping_spark": "truck-linear",
+    "location_off": "map-point-off-linear",
+    "location_off_chrome_refresh_old": "map-point-off-linear",
     "location_on": "map-point-linear",
+    "location_on_chrome_refresh_old": "map-point-linear",
+    "location_on_old": "map-point-linear",
+    "location_on_spark": "map-point-linear",
     "lock": "lock-keyhole-minimalistic-linear",
+    "lock_old": "lock-keyhole-minimalistic-linear",
+    "logout_old": "logout-2-linear",
+    "loyalty_programs": "medal-star-linear",
+    "loyalty_programs_spark": "medal-star-linear",
+    "magic_button_old": "magic-stick-2-linear",
+    "mail_asterisk": {
+      "solar": "letter-unread-linear",
+      "size": 24
+    },
     "manage_accounts": "user-cog-linear",
+    "manage_search": {
+      "solar": "magnifier-linear",
+      "size": 24
+    },
+    "mark_email_read": "letter-opened-linear",
+    "mark_email_read_old": "letter-opened-linear",
+    "match_case": {
+      "solar": "text-format-linear",
+      "size": 20
+    },
+    "media_cast_start_old": "screencast-linear",
+    "media_cast_stop_old": "screencast-2-linear",
+    "media_enter_pip_old": "to-pip-linear",
+    "media_exit_pip_old": "quit-pip-linear",
+    "media_next_track_old": {
+      "solar": "skip-next-bold",
+      "scale": 0.6
+    },
+    "media_previous_track_old": {
+      "solar": "skip-previous-bold",
+      "scale": 0.6
+    },
+    "media_router_active_chrome_refresh_old": "screencast-bold",
+    "media_router_error_custom": {
+      "solar": "screencast-linear",
+      "slash": true
+    },
+    "media_router_idle_chrome_refresh_old": "screencast-linear",
+    "media_router_idle_old": "screencast-linear",
+    "media_router_paused_old": "pause-circle-linear",
+    "media_router_warning_chrome_refresh_old": "danger-triangle-linear",
+    "media_toolbar_button_chrome_refresh_old": "music-library-2-linear",
+    "media_toolbar_button_touch_old": "music-library-2-linear",
     "menu_book": "book-minimalistic-linear",
     "menu_book_chrome_refresh_old": "book-minimalistic-linear",
+    "menu_check_old": "check-linear",
+    "menu_close_custom": "panel-left-linear",
+    "menu_open_old": "panel-left-linear",
     "mic": "microphone-linear",
+    "mic_chrome_refresh_old": "microphone-linear",
+    "mic_filled": "microphone-bold",
     "mic_off": "microphone-off-linear",
+    "mic_off_chrome_refresh_old": "microphone-off-linear",
+    "mic_old": "microphone-linear",
     "midi_chrome_refresh_old": "music-note-linear",
+    "midi_off_chrome_refresh_old": {
+      "solar": "music-note-linear",
+      "slash": true
+    },
+    "midi_old": "music-note-linear",
     "mobile": "smartphone-linear",
+    "more_tools_menu_old": "toolbox-linear",
     "more_vert": {
       "solar": "menu-dots-vertical-linear",
       "scale": 0.75
     },
     "mouse_lock": "mouse-linear",
+    "move_group_to_new_window_refresh_old": "square-arrow-right-up-linear",
+    "my_location_old": "gps-linear",
+    "name_window_old": "tag-linear",
+    "navigate_home_chrome_refresh_old": {
+      "solar": "home-2-linear",
+      "size": 20
+    },
+    "navigate_home_touch_old": "home-2-linear",
     "navigate_stop_chrome_refresh_old": "close-linear",
+    "navigate_stop_touch_old": "close-linear",
+    "new_tab_in_group_refresh_old": "add-square-linear",
+    "new_tab_mac_touchbar_old": "add-linear",
     "new_tab_refresh_old": "add-square-linear",
     "new_window": "window-frame-linear",
+    "new_window_old": "window-frame-linear",
+    "no_encryption": "lock-keyhole-minimalistic-unlocked-linear",
+    "no_encryption_old": "lock-keyhole-minimalistic-unlocked-linear",
+    "not_secure_warning_chrome_refresh_old": "danger-triangle-linear",
+    "not_secure_warning_off_chrome_refresh_old": {
+      "solar": "danger-triangle-linear",
+      "slash": true
+    },
+    "not_secure_warning_old": "danger-triangle-linear",
+    "not_uploaded_old": "cloud-x-linear",
+    "notes_old": "notes-linear",
+    "notes_spark": "notes-linear",
+    "notes_spark_old": "notes-linear",
+    "notification_close_button_old": "close-linear",
+    "notification_expand_less_old": "alt-arrow-up-linear",
+    "notification_expand_more_old": "alt-arrow-down-linear",
+    "notification_inline_reply_old": "plain-linear",
+    "notification_settings_button_old": "settings-linear",
+    "notification_snooze_button_old": "alarm-sleep-linear",
     "notifications": "bell-linear",
-    "notifications_off": "bell-off-linear",
+    "notifications_chrome_refresh_old": "bell-linear",
+    "notifications_off": {
+      "solar": "bell-linear",
+      "slash": true
+    },
+    "notifications_off_chrome_refresh_old": {
+      "solar": "bell-linear",
+      "slash": true
+    },
+    "notifications_old": "bell-linear",
+    "offline_pin_old": "check-circle-linear",
+    "open_in_browser_old": "window-frame-linear",
     "open_in_full": "maximize-linear",
+    "open_in_full_old": "maximize-linear",
     "open_in_new": "square-arrow-right-up-linear",
+    "open_in_new_chrome_refresh_old": "square-arrow-right-up-linear",
     "open_in_new_flippable": "square-arrow-right-up-linear",
+    "open_in_new_off_chrome_refresh_old": {
+      "solar": "square-arrow-right-up-linear",
+      "slash": true
+    },
+    "open_in_new_old": "square-arrow-right-up-linear",
+    "overflow_button_old": "double-alt-arrow-right-linear",
+    "overflow_button_touch_old": "double-alt-arrow-right-linear",
+    "page_chrome_refresh_old": "global-linear",
+    "page_info_content_paste_old": "clipboard-linear",
     "page_info_custom": "tuning-2-linear",
+    "paintbrush_old": "palette-round-linear",
+    "passkey": {
+      "solar": "key-square-linear",
+      "size": 24
+    },
+    "passkey_old": {
+      "solar": "key-square-linear",
+      "size": 24
+    },
+    "passport_old": "passport-minimalistic-linear",
+    "passport_spark": "passport-minimalistic-linear",
     "password_manager": "key-minimalistic-square-linear",
+    "password_manager_off_old": {
+      "solar": "key-minimalistic-square-linear",
+      "slash": true
+    },
+    "password_manager_old": "key-minimalistic-square-linear",
+    "paste_menu_old": "clipboard-linear",
+    "pause_chrome_refresh_old": {
+      "solar": "pause-linear",
+      "scale": 0.7
+    },
+    "pause_circle": "pause-circle-linear",
+    "pause_old": {
+      "solar": "pause-bold",
+      "scale": 0.75
+    },
+    "payments_old": "wallet-money-linear",
+    "people_group_old": "users-group-rounded-linear",
+    "performance_old": "speedometer-middle-linear",
+    "performance_speedometer_old": {
+      "solar": "speedometer-middle-linear",
+      "size": 20
+    },
     "person_add": "user-plus-linear",
+    "person_check_old": "user-check-linear",
+    "person_filled": {
+      "solar": "user-bold",
+      "scale": 0.7
+    },
+    "person_filled_padded_small_old": {
+      "solar": "user-bold",
+      "scale": 0.7,
+      "size": 20
+    },
+    "person_text_old": "user-speak-linear",
     "photo": "gallery-linear",
     "photo_camera": "camera-linear",
+    "photo_chrome_refresh_old": "gallery-linear",
+    "photo_off_chrome_refresh_old": "gallery-off-linear",
+    "photo_old": {
+      "solar": "gallery-linear",
+      "scale": 0.75
+    },
+    "photo_spark": "gallery-linear",
     "piano": "music-note-linear",
     "picture_in_picture": "pip-linear",
     "picture_in_picture_alt": "pip-linear",
+    "picture_in_picture_alt_old": "pip-linear",
+    "picture_in_picture_old": "pip-linear",
+    "pin_old": "pin-linear",
     "pip_exit": "quit-pip-linear",
+    "pip_exit_old": "quit-pip-linear",
     "play_arrow": "play-linear",
+    "play_arrow_chrome_refresh_old": {
+      "solar": "play-linear",
+      "scale": 0.65,
+      "size": 20
+    },
     "play_arrow_filled_flippable": "play-bold",
+    "play_arrow_old": {
+      "solar": "play-bold",
+      "scale": 0.75
+    },
     "play_circle": "play-circle-linear",
+    "pointer_lock_off_old": {
+      "solar": "cursor-linear",
+      "slash": true
+    },
+    "pointer_lock_old": "cursor-linear",
+    "price_tracking_disabled_old": {
+      "solar": "bell-linear",
+      "slash": true,
+      "size": 24
+    },
     "print": "printer-linear",
+    "print_menu_old": "printer-minimalistic-linear",
+    "printer_old": "printer-minimalistic-linear",
+    "privacy_tip_old": "shield-warning-linear",
+    "prompt_suggestion": "forward-linear",
     "protected_content_custom": "shield-keyhole-linear",
+    "protocol_handler_chrome_refresh_old": "link-circle-linear",
+    "protocol_handler_off_chrome_refresh_old": "unlink-linear",
+    "protocol_handler_old": "link-circle-linear",
+    "public": "global-linear",
+    "pwa_install_arrow_custom": "arrow-right-linear",
     "qr_code": "qr-code-bold",
     "qr_code_chrome_refresh_old": "qr-code-bold",
+    "qrcode_generator_custom": "qr-code-bold",
+    "radio_button_checked_old": "circle-dot-linear",
+    "read_later_add_old": "bookmark-plus-linear",
+    "reading_list_old": {
+      "solar": "list-check-linear",
+      "size": 20
+    },
+    "receipt_long_old": "bill-list-linear",
     "refresh": "restart-linear",
     "release_alert": "danger-triangle-linear",
+    "release_alert_old": "verified-check-linear",
     "reload_chrome_refresh_old": "restart-linear",
+    "reload_touch_old": "restart-linear",
     "remove": "minus-circle-linear",
+    "remove_old": "minus-linear",
+    "replay_10_old": "rewind-10-seconds-back-linear",
+    "replay_old": "restart-linear",
+    "reply_rotated180_custom": "reply-linear",
+    "report_old": "chat-round-warning-linear",
+    "request_mobile_site_checked_old": "smartphone-bold",
+    "request_mobile_site_unchecked_old": "smartphone-linear",
+    "right_panel_close_old": {
+      "solar": "panel-right-close-linear",
+      "flips": true
+    },
+    "router_off_old": "wi-fi-off-linear",
+    "router_old": "wi-fi-router-linear",
+    "sad_tab_old": "sad-square-linear",
+    "safety_check_old": "shield-check-linear",
+    "save_cloud_old": "cloud-upload-linear",
+    "save_page_old": "diskette-linear",
+    "saved_tab_group_bar_everything_old": "widget-linear",
     "schedule": "clock-circle-linear",
+    "science": {
+      "solar": "flask-linear",
+      "size": 24
+    },
+    "science_old": "flask-linear",
     "screen_record": "videocamera-record-linear",
+    "screen_record_old": "circle-dot-linear",
+    "screen_share": "screen-share-linear",
+    "screen_share_old": "screen-share-linear",
+    "screen_share_old_old": "screen-share-linear",
+    "screensaver_auto": "monitor-linear",
     "screenshot_region": "crop-minimalistic-linear",
     "search": "magnifier-linear",
+    "search_chrome_refresh_old": {
+      "solar": "magnifier-linear",
+      "size": 20
+    },
+    "search_menu_old": "magnifier-linear",
+    "search_old": "magnifier-linear",
+    "search_spark": {
+      "solar": "magnifier-linear",
+      "size": 24
+    },
+    "search_spark_old": "magnifier-linear",
+    "secure_page_info_chrome_refresh_old": "tuning-2-linear",
     "security": "shield-check-linear",
+    "security_old": "shield-check-linear",
     "select_window": "window-frame-linear",
+    "select_window_chrome_refresh_old": "window-frame-linear",
+    "select_window_off_chrome_refresh_old": {
+      "solar": "window-frame-linear",
+      "slash": true
+    },
+    "select_window_old": "window-frame-linear",
+    "sell": "tag-price-linear",
+    "send_old": {
+      "solar": "plain-linear",
+      "size": 20
+    },
     "sensors": "soundwave-linear",
+    "sensors_chrome_refresh_old": "soundwave-linear",
+    "sensors_off_chrome_refresh_old": {
+      "solar": "soundwave-linear",
+      "slash": true
+    },
+    "sensors_old": "soundwave-linear",
     "serial_port_chrome_refresh_old": "plug-circle-linear",
+    "serial_port_off_chrome_refresh_old": {
+      "solar": "cpu-linear",
+      "slash": true
+    },
+    "serial_port_old": "cpu-linear",
     "settings": "settings-linear",
     "settings_chrome_refresh_old": "settings-linear",
+    "settings_filled": {
+      "solar": "settings-bold",
+      "size": 16
+    },
+    "settings_menu_old": "settings-linear",
+    "settings_old": "settings-linear",
+    "settings_outline_old": "settings-linear",
     "share": "share-linear",
+    "share_chrome_refresh_old": "share-linear",
+    "share_mac_chrome_refresh_old": "upload-minimalistic-linear",
     "share_windows": "share-linear",
+    "sharing_hub_screenshot_old": {
+      "solar": "camera-square-linear",
+      "size": 18
+    },
     "shield": "shield-linear",
+    "shield_question": "shield-warning-linear",
+    "shopping_bag": {
+      "solar": "bag-4-linear",
+      "size": 20
+    },
+    "shopping_bag_old": "bag-4-linear",
+    "shopping_bag_refresh_old": {
+      "solar": "bag-4-linear",
+      "size": 20
+    },
+    "shopping_bag_spark": "bag-4-linear",
+    "shoppingmode": {
+      "solar": "tag-price-linear",
+      "size": 20
+    },
+    "shoppingmode_old": {
+      "solar": "tag-price-linear",
+      "size": 20
+    },
+    "skip_next_old": {
+      "solar": "skip-next-bold",
+      "scale": 0.75
+    },
+    "skip_previous_old": {
+      "solar": "skip-previous-bold",
+      "scale": 0.75
+    },
+    "smart_card_reader_old": "sim-card-minimalistic-linear",
+    "smartphone_old": "smartphone-linear",
+    "smartphone_refresh_old": "smartphone-linear",
+    "sms_old": {
+      "solar": "chat-round-dots-linear",
+      "size": 24
+    },
+    "spark": "stars-linear",
+    "speaker_group_old": "speaker-linear",
+    "speaker_old": "speaker-linear",
     "speed": "speedometer-middle-linear",
     "split_scene": "widget-2-linear",
+    "split_scene_2": "columns-2-linear",
+    "split_scene_down": "panel-bottom-linear",
+    "split_scene_down_old": "panel-bottom-linear",
+    "split_scene_left": "panel-left-linear",
+    "split_scene_left_old": "panel-left-linear",
+    "split_scene_old": {
+      "solar": "columns-2-linear",
+      "size": 24
+    },
+    "split_scene_right": "panel-right-linear",
+    "split_scene_right_old": "panel-right-linear",
+    "split_scene_up": "panel-top-linear",
+    "split_scene_up_old": "panel-top-linear",
     "star": "star-linear",
+    "star_active_chrome_refresh_old": {
+      "solar": "star-bold",
+      "size": 20
+    },
+    "star_chrome_refresh_old": {
+      "solar": "star-linear",
+      "size": 20
+    },
     "star_filled": "star-bold",
+    "sticky_note_2_old": "notes-linear",
     "stop_circle": "stop-circle-linear",
+    "stop_circle_old": "stop-circle-linear",
+    "storage_access_off_old": "database-x-linear",
+    "storage_access_old": "database-linear",
+    "storefront": "shop-linear",
+    "storefront_old": "shop-linear",
+    "subdirectory_arrow_right": "arrow-to-down-left-linear",
+    "subdirectory_arrow_right_old": "arrow-to-down-left-linear",
     "submenu_arrow_chrome_refresh_old": "alt-arrow-right-linear",
+    "submenu_arrow_old": {
+      "solar": "alt-arrow-right-linear",
+      "flips": true,
+      "size": 8,
+      "scale": 1.3
+    },
+    "summarize_auto_old": "text-align-left-linear",
+    "supervisor_account_circle_old": "user-circle-bold",
+    "switch_cr2023_old": "square-arrow-right-linear",
     "sync": "refresh-circle-linear",
     "sync_chrome_refresh_old": "refresh-circle-linear",
+    "sync_circle_custom": "refresh-circle-bold",
+    "sync_error_circle_custom": "danger-circle-bold",
+    "sync_off_chrome_refresh_old": "refresh-off-linear",
+    "sync_old": "refresh-linear",
+    "sync_paused_circle_custom": "pause-circle-bold",
+    "sync_refresh_old": {
+      "solar": "refresh-linear",
+      "scale": 0.7
+    },
+    "sync_saved_locally_off_old": {
+      "solar": "monitor-check-linear",
+      "slash": true
+    },
+    "sync_saved_locally_old": "monitor-check-linear",
     "tab": "window-frame-linear",
+    "tab_close_normal_old": {
+      "solar": "close-linear",
+      "scale": 0.65
+    },
+    "tab_group_sharing_old": "users-group-rounded-linear",
+    "tab_groups_sync_old": "refresh-linear",
+    "tab_move": "square-arrow-right-linear",
+    "tab_old": "window-frame-linear",
+    "tab_search_tab_strip_old": {
+      "solar": "magnifier-linear",
+      "size": 24
+    },
+    "tab_usb_connected_old": {
+      "solar": "usb-linear",
+      "scale": 0.75
+    },
+    "table_chart": "table-linear",
+    "tablet_old": "tablet-linear",
+    "task_spark_old": "checklist-minimalistic-linear",
+    "tenancy_old": "structure-linear",
+    "text_analysis": "document-text-linear",
+    "text_analysis_old": "document-text-linear",
     "text_select_end": "text-selection-linear",
+    "thumb_down_filled_old": "dislike-bold",
+    "thumb_down_old": "dislike-linear",
+    "thumb_up_filled_old": "like-bold",
+    "thumb_up_old": "like-linear",
+    "timer_old": "stopwatch-linear",
+    "toolbar": "panel-top-linear",
+    "toolbar_chrome_refresh_old": "panel-top-linear",
+    "toolbar_old": "panel-top-linear",
+    "top_panel_close_old": "panel-top-close-linear",
     "touchpad_mouse": "mouse-linear",
+    "touchpad_mouse_off_old": "mouse-off-linear",
+    "touchpad_mouse_old": "mouse-minimalistic-linear",
+    "trailing_scroll_old": "alt-arrow-right-linear",
     "translate_old": "translate-linear",
+    "trash_can_old": "trash-bin-trash-linear",
+    "trash_can_refresh_old": "trash-bin-trash-linear",
+    "travel_explore_old": "global-linear",
+    "trending_up": "graph-up-linear",
+    "trending_up_chrome_refresh_old": "graph-up-linear",
+    "trip_old": "suitcase-linear",
     "tune": "tuning-2-linear",
+    "tv_old": "tv-linear",
     "undo": "undo-left-linear",
+    "undo_old": "undo-left-linear",
+    "unfold_more": "chevrons-up-down-linear",
+    "ungroup_refresh_old": "remove-folder-linear",
+    "unpin_old": "pin-off-linear",
     "usb": "usb-linear",
+    "usb_chrome_refresh_old": "usb-linear",
+    "usb_off_chrome_refresh_old": {
+      "solar": "usb-linear",
+      "slash": true
+    },
+    "usb_old": "usb-linear",
+    "usb_security_key_old": "flash-drive-linear",
+    "user_account_avatar_old": "user-circle-linear",
+    "user_account_avatar_refresh_old": "user-circle-linear",
+    "video_frame_save": "gallery-download-linear",
     "video_library": "video-library-linear",
+    "video_library_old": "video-library-linear",
     "videocam": "videocamera-linear",
+    "videocam_chrome_refresh_old": "videocamera-linear",
     "videocam_off": "videocamera-off-linear",
+    "videocam_off_chrome_refresh_old": "videocamera-off-linear",
+    "videocam_old": "videocamera-linear",
     "videogame_asset": "gamepad-linear",
+    "videogame_asset_chrome_refresh_old": "gamepad-linear",
+    "videogame_asset_off_chrome_refresh_old": {
+      "solar": "gamepad-linear",
+      "slash": true
+    },
+    "videogame_asset_old": "gamepad-linear",
     "view_in_ar": "box-minimalistic-linear",
+    "view_in_ar_chrome_refresh_old": "augmented-reality-linear",
+    "view_in_ar_off_chrome_refresh_old": {
+      "solar": "augmented-reality-linear",
+      "slash": true
+    },
+    "view_list_old": "list-linear",
+    "visibility": "eye-linear",
+    "visibility_off": "eye-closed-linear",
+    "visibility_off_old": "eye-closed-linear",
+    "visibility_old": "eye-linear",
     "volume_off": "volume-cross-linear",
+    "volume_off_chrome_refresh_old": "volume-cross-linear",
     "volume_up": "volume-loud-linear",
+    "volume_up_chrome_refresh_old": "volume-loud-linear",
+    "volume_up_old": "volume-loud-linear",
     "vr_headset_chrome_refresh_old": "glasses-linear",
+    "vr_headset_off_chrome_refresh_old": {
+      "solar": "glasses-linear",
+      "slash": true
+    },
+    "vr_headset_old": "glasses-linear",
+    "wallet": {
+      "solar": "wallet-linear",
+      "size": 24
+    },
+    "warning": "danger-triangle-linear",
     "warning_filled": "danger-triangle-bold",
+    "warning_old": "danger-triangle-linear",
+    "wb_incandescent": "lightbulb-minimalistic-linear",
     "web_asset": "window-frame-linear",
-    "zoom_in": "magnifier-zoom-in-linear"
+    "web_old": "window-frame-linear",
+    "webid_arrow_old": "transfer-horizontal-linear",
+    "webid_globe_old": "global-linear",
+    "work_old": "case-linear",
+    "zoom_in": "magnifier-zoom-in-linear",
+    "zoom_in_old": "magnifier-zoom-in-linear",
+    "zoom_minus_chrome_refresh_old": {
+      "solar": "magnifier-zoom-out-linear",
+      "size": 20
+    },
+    "zoom_minus_menu_refresh_old": {
+      "solar": "minus-linear",
+      "scale": 0.7
+    },
+    "zoom_minus_old": "magnifier-zoom-out-linear",
+    "zoom_out": {
+      "solar": "magnifier-zoom-out-linear",
+      "size": 24
+    },
+    "zoom_plus_chrome_refresh_old": {
+      "solar": "magnifier-zoom-in-linear",
+      "size": 20
+    },
+    "zoom_plus_menu_refresh_old": {
+      "solar": "add-linear",
+      "scale": 0.7
+    }
   },
   "space_glyphs": {
     "table": "browser/ui/views/sidebar/space_glyphs_table.h"

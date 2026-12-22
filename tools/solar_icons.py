@@ -24,7 +24,10 @@ bodies), android (vector drawables) or ios (asset catalog image sets). An
 icon's value is a Solar name ("settings-linear") or an object with "solar"
 and the format's options (android: "size", "color", "tint",
 "autoMirrored"; chromium: "scale", the drawing shrunk about the center, its
-lines as thick, for an icon that looks bigger than the others).
+lines as thick, for an icon that looks bigger than the others; "slash", Solar's
+diagonal line over it, for an "off" icon Solar doesn't have; "flips", mirrored
+in right-to-left languages; "size", its size where the code gives none, when
+that isn't 16).
 """
 
 import argparse
@@ -434,13 +437,20 @@ def scaled_shapes(shapes, factor):
     return result
 
 
-def chromium_icon(name, solar, body, map_name, scale=1):
-    """A Chromium .icon file: one representation per size."""
+def chromium_icon(name, solar, body, map_name, scale=1, slash=False,
+                  flips=False, size=None):
+    """A Chromium .icon file: one representation per size, none smaller than
+    |size|, the icon's size where the code gives none."""
     shapes = shapes_for(body)
+    if slash:
+        shapes.append(Shape([('M', 2, 2), ('L', 22, 22)], 1.5, 'round',
+                            'round'))
     if scale != 1:
         shapes = scaled_shapes(shapes, scale)
     stroked = any(s.stroked for s in shapes)
     sizes = sorted(CHROMIUM_STROKE_WIDTHS, reverse=True) if stroked else [24]
+    if size:
+        sizes = [s for s in sizes if s > size] + [size]
     lines = [
         '// Copyright 2026 The Compass Authors',
         '// Use of this source code is governed by a BSD-style license that '
@@ -450,10 +460,20 @@ def chromium_icon(name, solar, body, map_name, scale=1):
         f'// Solar "{solar}" (third_party/solar, CC BY 4.0), for {name}.',
         '',
     ]
-    for size in sizes:
-        lines += chromium_rep(shapes, size, CHROMIUM_STROKE_WIDTHS.get(size))
+    for canvas in sizes:
+        rep = chromium_rep(shapes, canvas, chromium_stroke_width(canvas))
+        if flips:
+            rep.insert(1, 'FLIPS_IN_RTL,')
+        lines += rep
         lines.append('')
     return '\n'.join(lines).rstrip('\n') + '\n'
+
+
+def chromium_stroke_width(size):
+    """How wide a Linear icon's strokes are at |size|."""
+    if size in CHROMIUM_STROKE_WIDTHS:
+        return CHROMIUM_STROKE_WIDTHS[size]
+    return 1.35 if size < 20 else 1.5 * size / 24
 
 
 def chromium_rep(shapes, size, stroke_width):
@@ -596,7 +616,8 @@ def outputs(maps, bodies):
                 if kind == 'chromium':
                     files[f'{out}/{name}.icon'] = chromium_icon(
                         name, solar, bodies[solar], map_name,
-                        options.get('scale', 1))
+                        options.get('scale', 1), options.get('slash', False),
+                        options.get('flips', False), options.get('size'))
                 elif kind == 'android':
                     files[f'{out}/{name}.xml'] = android_drawable(
                         name, options, bodies[solar], map_name)

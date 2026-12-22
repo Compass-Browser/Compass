@@ -48,16 +48,28 @@ name that's in several targets is replaced in all of them.
   representation; Chromium scales it.
 - **Joins.** Chromium's vector icons had miter joins; Solar's are round, so
   `paint_vector_icon.cc` (patch) draws every stroked path with round joins.
-- **Which icons.** What's on screen: the header (back, forward, reload,
-  the app menu, extensions, downloads), the app menu, page info and its
-  permissions, the tab and page context menus, find, share, cast,
-  picture in picture, and every upstream icon Compass's own views use.
-  Upstream's `...Old` and `ChromeRefreshOld` variants are mapped where the
-  current UI still draws them. Brand marks (Google, Chrome Web Store) stay.
+- **Which icons.** Every upstream icon Compass's desktop code can draw, in
+  all the names it goes by: upstream's `...Old` ones are what the UI draws
+  (`features::IsRoundedIconsEnabled()` is off), the newer names where code
+  uses them directly. The sidebar button is one icon (`menu_open_old`,
+  `menu_close_custom`), open or collapsed. Not replaced: brand marks
+  (Google, Drive, Apple, Windows Hello, Compass's own), the illustrations at
+  the top of dialogs (passkeys, secure payment), the star rating, the
+  colored badge on blocked content, a tab group's dot, and what's part of a
+  control (check marks and radio buttons, text selection handles, the title
+  bar's buttons on Windows and Linux).
+- **Off icons.** A blocked or turned off icon must not look like the allowed
+  one. Where Solar has no "off" version, `"slash"` draws Solar's diagonal
+  line over the icon (`usb_off_chrome_refresh_old`).
+- **Sizes the code leaves out.** Code that gives an icon no size gets its
+  smallest representation's, so an entry's `"size"` says what upstream's was
+  when it isn't 16. `"flips"` mirrors an icon in right-to-left languages, as
+  upstream's `FLIPS_IN_RTL`.
 - **Optical size.** An entry's `"scale"` shrinks the drawing about the
   grid's center, lines as thick: Solar's vertical dots fill the whole grid
   and looked bigger than back and forward beside them, so the app menu's
-  (`browser_tools_chrome_refresh_old`, `more_vert`) are at 0.75.
+  (`browser_tools_chrome_refresh_old`, `more_vert`) are at 0.75. So are
+  picture in picture's Bold icons, which fill the grid as well.
 - Compass's own vector icons that aren't upstream's (dark mode's moon and
   sun, its tile in site info, `dark_mode_page_info.cc`) are the converter's
   output pasted in.

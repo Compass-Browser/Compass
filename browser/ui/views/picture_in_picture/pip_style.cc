@@ -316,8 +316,8 @@ void PipStyle::LayOutBottomRow(VideoOverlayWindowViews* window,
   // gave it (OnUpdateControlsBounds()) or, for the labels, as placed below.
   // Not the buttons' preferred sizes: a hidden previous or next track
   // button is 0x0, and SimpleOverlayWindowImageButton then asks for its
-  // icon at size 0, which ImageModel takes as the icon's own canvas (960
-  // for the old skip icons), so it prefers 968x968.
+  // icon at size 0, which ImageModel takes as the icon's own canvas, so it
+  // prefers more than nothing.
   views::View* const row[] = {
       window->previous_track_controls_view_.get(),
       window->progress_view_.get(),

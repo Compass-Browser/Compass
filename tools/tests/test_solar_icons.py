@@ -52,6 +52,29 @@ class FormatTest(unittest.TestCase):
         self.assertIn('MOVE_TO, 10.5f, 6.75f,', rep)
         self.assertIn('ARC_TO, 1.5f, 1.5f,', rep)
 
+    def test_slash_flips_and_size(self):
+        text = solar_icons.chromium_icon('usb_off', 'x-linear', LINEAR, 'm',
+                                         slash=True)
+        rep = text.split('CANVAS_DIMENSIONS, 24,')[1].split('CANVAS')[0]
+        self.assertTrue(rep.rstrip().endswith(
+            'NEW_PATH,\nSTROKE, 1.5f,\nMOVE_TO, 2, 2,\nLINE_TO, 22, 22,'))
+
+        text = solar_icons.chromium_icon('launch', 'x-linear', LINEAR, 'm',
+                                         flips=True)
+        self.assertEqual(text.count('FLIPS_IN_RTL,'), 3)
+        self.assertIn('CANVAS_DIMENSIONS, 24,\nFLIPS_IN_RTL,', text)
+
+        # The smallest, last representation is the icon's default size.
+        def sizes(body, size):
+            text = solar_icons.chromium_icon('x', 'x', body, 'm', size=size)
+            return [int(line.split()[1].rstrip(','))
+                    for line in text.splitlines()
+                    if line.startswith('CANVAS_DIMENSIONS')]
+        self.assertEqual(sizes(LINEAR, 20), [24, 20])
+        self.assertEqual(sizes(LINEAR, 18), [24, 20, 18])
+        self.assertEqual(sizes(LINEAR, 8), [24, 20, 16, 8])
+        self.assertEqual(sizes(BOLD, 20), [24, 20])
+
     def test_linear_icons_are_stroked_at_every_size(self):
         text = solar_icons.chromium_icon('arrow_back', 'x-linear', LINEAR,
                                          'map.json')
