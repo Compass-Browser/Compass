@@ -75,6 +75,24 @@
               }
             }
           }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld guia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld guias"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -94,6 +112,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora"
@@ -121,6 +145,12 @@
             "state" : "translated",
             "value" : "Crepuscolo"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crepúsculo"
+          }
         }
       }
     },
@@ -143,6 +173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brace"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brasa"
           }
         }
       }
@@ -167,6 +203,12 @@
             "state" : "translated",
             "value" : "Laguna"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagoa"
+          }
         }
       }
     },
@@ -189,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
           }
         }
       }
@@ -213,6 +261,12 @@
             "state" : "translated",
             "value" : "Prato"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campina"
+          }
         }
       }
     },
@@ -236,6 +290,12 @@
             "state" : "translated",
             "value" : "Nuova cartella"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova pasta"
+          }
         }
       }
     },
@@ -255,6 +315,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceano"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oceano"
@@ -282,6 +348,12 @@
             "state" : "translated",
             "value" : "Pesca"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pêssego"
+          }
         }
       }
     },
@@ -305,6 +377,12 @@
             "state" : "translated",
             "value" : "Sabbia"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Areia"
+          }
         }
       }
     },
@@ -327,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardesia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardósia"
           }
         }
       }

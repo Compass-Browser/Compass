@@ -7,6 +7,7 @@
    "label": {
     "en": "Places",
     "it": "Luoghi",
+    "pt-BR": "Lugares",
     "es": "Lugares",
     "fr": "Lieux"
    }
@@ -16,6 +17,7 @@
    "label": {
     "en": "Work & study",
     "it": "Lavoro e studio",
+    "pt-BR": "Trabalho e estudo",
     "es": "Trabajo y estudios",
     "fr": "Travail et études"
    }
@@ -25,6 +27,7 @@
    "label": {
     "en": "People",
     "it": "Persone",
+    "pt-BR": "Pessoas",
     "es": "Personas",
     "fr": "Personnes"
    }
@@ -34,6 +37,7 @@
    "label": {
     "en": "Media & games",
     "it": "Media e giochi",
+    "pt-BR": "Mídia e jogos",
     "es": "Multimedia y juegos",
     "fr": "Médias et jeux"
    }
@@ -43,6 +47,7 @@
    "label": {
     "en": "Creative",
     "it": "Creatività",
+    "pt-BR": "Criatividade",
     "es": "Creatividad",
     "fr": "Création"
    }
@@ -52,6 +57,7 @@
    "label": {
     "en": "Technology",
     "it": "Tecnologia",
+    "pt-BR": "Tecnologia",
     "es": "Tecnología",
     "fr": "Technologie"
    }
@@ -61,6 +67,7 @@
    "label": {
     "en": "Money & shopping",
     "it": "Soldi e acquisti",
+    "pt-BR": "Dinheiro e compras",
     "es": "Dinero y compras",
     "fr": "Argent et achats"
    }
@@ -70,6 +77,7 @@
    "label": {
     "en": "Travel",
     "it": "Viaggi",
+    "pt-BR": "Viagem",
     "es": "Viajes",
     "fr": "Voyages"
    }
@@ -79,6 +87,7 @@
    "label": {
     "en": "Nature & weather",
     "it": "Natura e meteo",
+    "pt-BR": "Natureza e clima",
     "es": "Naturaleza y tiempo",
     "fr": "Nature et météo"
    }
@@ -88,6 +97,7 @@
    "label": {
     "en": "Food & drink",
     "it": "Cibo e bevande",
+    "pt-BR": "Comida e bebida",
     "es": "Comida y bebida",
     "fr": "Nourriture et boissons"
    }
@@ -97,6 +107,7 @@
    "label": {
     "en": "Health & sport",
     "it": "Salute e sport",
+    "pt-BR": "Saúde e esporte",
     "es": "Salud y deporte",
     "fr": "Santé et sport"
    }
@@ -106,6 +117,7 @@
    "label": {
     "en": "Time",
     "it": "Tempo",
+    "pt-BR": "Tempo",
     "es": "Hora y fecha",
     "fr": "Temps"
    }
@@ -115,6 +127,7 @@
    "label": {
     "en": "Objects",
     "it": "Oggetti",
+    "pt-BR": "Objetos",
     "es": "Objetos",
     "fr": "Objets"
    }
@@ -124,6 +137,7 @@
    "label": {
     "en": "Symbols",
     "it": "Simboli",
+    "pt-BR": "Símbolos",
     "es": "Símbolos",
     "fr": "Symboles"
    }
@@ -137,6 +151,7 @@
    "label": {
     "en": "Home",
     "it": "Casa",
+    "pt-BR": "Início",
     "es": "Hogar",
     "fr": "Accueil"
    }
@@ -148,6 +163,7 @@
    "label": {
     "en": "Work",
     "it": "Lavoro",
+    "pt-BR": "Trabalho",
     "es": "Trabajo",
     "fr": "Travail"
    }
@@ -159,6 +175,7 @@
    "label": {
     "en": "Personal",
     "it": "Personale",
+    "pt-BR": "Pessoal",
     "es": "Personal",
     "fr": "Personnel"
    }
@@ -170,6 +187,7 @@
    "label": {
     "en": "Code",
     "it": "Codice",
+    "pt-BR": "Código",
     "es": "Código",
     "fr": "Code"
    }
@@ -181,6 +199,7 @@
    "label": {
     "en": "Database",
     "it": "Database",
+    "pt-BR": "Banco de dados",
     "es": "Base de datos",
     "fr": "Base de données"
    }
@@ -192,6 +211,7 @@
    "label": {
     "en": "Tools",
     "it": "Strumenti",
+    "pt-BR": "Ferramentas",
     "es": "Herramientas",
     "fr": "Outils"
    }
@@ -203,6 +223,7 @@
    "label": {
     "en": "School",
     "it": "Scuola",
+    "pt-BR": "Escola",
     "es": "Estudios",
     "fr": "École"
    }
@@ -214,6 +235,7 @@
    "label": {
     "en": "Book",
     "it": "Libro",
+    "pt-BR": "Livro",
     "es": "Libro",
     "fr": "Livre"
    }
@@ -225,6 +247,7 @@
    "label": {
     "en": "Idea",
     "it": "Idea",
+    "pt-BR": "Ideia",
     "es": "Idea",
     "fr": "Idée"
    }
@@ -236,6 +259,7 @@
    "label": {
     "en": "Art",
     "it": "Arte",
+    "pt-BR": "Arte",
     "es": "Arte",
     "fr": "Art"
    }
@@ -247,6 +271,7 @@
    "label": {
     "en": "Photos",
     "it": "Foto",
+    "pt-BR": "Fotos",
     "es": "Fotos",
     "fr": "Photos"
    }
@@ -258,6 +283,7 @@
    "label": {
     "en": "Music",
     "it": "Musica",
+    "pt-BR": "Música",
     "es": "Música",
     "fr": "Musique"
    }
@@ -269,6 +295,7 @@
    "label": {
     "en": "Podcast",
     "it": "Podcast",
+    "pt-BR": "Podcast",
     "es": "Pódcast",
     "fr": "Podcast"
    }
@@ -280,6 +307,7 @@
    "label": {
     "en": "Video",
     "it": "Video",
+    "pt-BR": "Vídeo",
     "es": "Vídeo",
     "fr": "Vidéo"
    }
@@ -291,6 +319,7 @@
    "label": {
     "en": "Games",
     "it": "Giochi",
+    "pt-BR": "Jogos",
     "es": "Juegos",
     "fr": "Jeux"
    }
@@ -302,6 +331,7 @@
    "label": {
     "en": "Travel",
     "it": "Viaggi",
+    "pt-BR": "Viagem",
     "es": "Viajes",
     "fr": "Voyage"
    }
@@ -313,6 +343,7 @@
    "label": {
     "en": "World",
     "it": "Mondo",
+    "pt-BR": "Mundo",
     "es": "Mundo",
     "fr": "Monde"
    }
@@ -324,6 +355,7 @@
    "label": {
     "en": "Compass",
     "it": "Bussola",
+    "pt-BR": "Bússola",
     "es": "Brújula",
     "fr": "Boussole"
    }
@@ -335,6 +367,7 @@
    "label": {
     "en": "Car",
     "it": "Auto",
+    "pt-BR": "Carro",
     "es": "Coche",
     "fr": "Voiture"
    }
@@ -346,6 +379,7 @@
    "label": {
     "en": "Shopping",
     "it": "Acquisti",
+    "pt-BR": "Compras",
     "es": "Compras",
     "fr": "Shopping"
    }
@@ -357,6 +391,7 @@
    "label": {
     "en": "Wallet",
     "it": "Portafoglio",
+    "pt-BR": "Carteira",
     "es": "Cartera",
     "fr": "Portefeuille"
    }
@@ -368,6 +403,7 @@
    "label": {
     "en": "Finance",
     "it": "Finanza",
+    "pt-BR": "Finanças",
     "es": "Finanzas",
     "fr": "Finance"
    }
@@ -379,6 +415,7 @@
    "label": {
     "en": "Science",
     "it": "Scienza",
+    "pt-BR": "Ciência",
     "es": "Ciencia",
     "fr": "Science"
    }
@@ -390,6 +427,7 @@
    "label": {
     "en": "Law",
     "it": "Legge",
+    "pt-BR": "Direito",
     "es": "Derecho",
     "fr": "Droit"
    }
@@ -401,6 +439,7 @@
    "label": {
     "en": "Security",
     "it": "Sicurezza",
+    "pt-BR": "Segurança",
     "es": "Seguridad",
     "fr": "Sécurité"
    }
@@ -412,6 +451,7 @@
    "label": {
     "en": "Private",
     "it": "Privato",
+    "pt-BR": "Privado",
     "es": "Privado",
     "fr": "Privé"
    }
@@ -423,6 +463,7 @@
    "label": {
     "en": "Party",
     "it": "Festa",
+    "pt-BR": "Festa",
     "es": "Fiesta",
     "fr": "Fête"
    }
@@ -434,6 +475,7 @@
    "label": {
     "en": "Energy",
     "it": "Energia",
+    "pt-BR": "Energia",
     "es": "Energía",
     "fr": "Énergie"
    }
@@ -445,6 +487,7 @@
    "label": {
     "en": "House",
     "it": "Abitazione",
+    "pt-BR": "Casa",
     "es": "Casa",
     "fr": "Maison"
    }
@@ -456,6 +499,7 @@
    "label": {
     "en": "Happy home",
     "it": "Casa felice",
+    "pt-BR": "Lar feliz",
     "es": "Hogar feliz",
     "fr": "Foyer heureux"
    }
@@ -467,6 +511,7 @@
    "label": {
     "en": "Buildings",
     "it": "Edifici",
+    "pt-BR": "Prédios",
     "es": "Edificios",
     "fr": "Immeubles"
    }
@@ -478,6 +523,7 @@
    "label": {
     "en": "City",
     "it": "Città",
+    "pt-BR": "Cidade",
     "es": "Ciudad",
     "fr": "Ville"
    }
@@ -489,6 +535,7 @@
    "label": {
     "en": "Shop",
     "it": "Negozio",
+    "pt-BR": "Loja",
     "es": "Tienda",
     "fr": "Boutique"
    }
@@ -500,6 +547,7 @@
    "label": {
     "en": "Hospital",
     "it": "Ospedale",
+    "pt-BR": "Hospital",
     "es": "Hospital",
     "fr": "Hôpital"
    }
@@ -511,6 +559,7 @@
    "label": {
     "en": "Classroom",
     "it": "Aula",
+    "pt-BR": "Sala de aula",
     "es": "Aula",
     "fr": "Salle de classe"
    }
@@ -522,6 +571,7 @@
    "label": {
     "en": "Library",
     "it": "Biblioteca",
+    "pt-BR": "Biblioteca",
     "es": "Biblioteca",
     "fr": "Bibliothèque"
    }
@@ -533,6 +583,7 @@
    "label": {
     "en": "Map",
     "it": "Mappa",
+    "pt-BR": "Mapa",
     "es": "Mapa",
     "fr": "Carte"
    }
@@ -544,6 +595,7 @@
    "label": {
     "en": "Place",
     "it": "Luogo",
+    "pt-BR": "Lugar",
     "es": "Lugar",
     "fr": "Lieu"
    }
@@ -555,6 +607,7 @@
    "label": {
     "en": "Flag",
     "it": "Bandiera",
+    "pt-BR": "Bandeira",
     "es": "Bandera",
     "fr": "Drapeau"
    }
@@ -566,6 +619,7 @@
    "label": {
     "en": "Garage",
     "it": "Garage",
+    "pt-BR": "Garagem",
     "es": "Garaje",
     "fr": "Garage"
    }
@@ -577,6 +631,7 @@
    "label": {
     "en": "Living room",
     "it": "Soggiorno",
+    "pt-BR": "Sala de estar",
     "es": "Salón",
     "fr": "Salon"
    }
@@ -588,6 +643,7 @@
    "label": {
     "en": "Bedroom",
     "it": "Camera da letto",
+    "pt-BR": "Quarto",
     "es": "Dormitorio",
     "fr": "Chambre"
    }
@@ -599,6 +655,7 @@
    "label": {
     "en": "Armchair",
     "it": "Poltrona",
+    "pt-BR": "Poltrona",
     "es": "Sillón",
     "fr": "Fauteuil"
    }
@@ -610,6 +667,7 @@
    "label": {
     "en": "Lamp",
     "it": "Lampada",
+    "pt-BR": "Luminária",
     "es": "Lámpara",
     "fr": "Lampe"
    }
@@ -621,6 +679,7 @@
    "label": {
     "en": "Door",
     "it": "Porta",
+    "pt-BR": "Porta",
     "es": "Puerta",
     "fr": "Porte"
    }
@@ -632,6 +691,7 @@
    "label": {
     "en": "Key",
     "it": "Chiave",
+    "pt-BR": "Chave",
     "es": "Llave",
     "fr": "Clé"
    }
@@ -643,6 +703,7 @@
    "label": {
     "en": "Smart home",
     "it": "Casa intelligente",
+    "pt-BR": "Casa inteligente",
     "es": "Casa inteligente",
     "fr": "Maison connectée"
    }
@@ -654,6 +715,7 @@
    "label": {
     "en": "Chandelier",
     "it": "Lampadario",
+    "pt-BR": "Lustre",
     "es": "Lámpara de araña",
     "fr": "Lustre"
    }
@@ -665,6 +727,7 @@
    "label": {
     "en": "Briefcase",
     "it": "Valigetta",
+    "pt-BR": "Maleta",
     "es": "Maletín",
     "fr": "Mallette"
    }
@@ -676,6 +739,7 @@
    "label": {
     "en": "Calendar",
     "it": "Calendario",
+    "pt-BR": "Calendário",
     "es": "Calendario",
     "fr": "Calendrier"
    }
@@ -687,6 +751,7 @@
    "label": {
     "en": "Checklist",
     "it": "Lista di controllo",
+    "pt-BR": "Lista de verificação",
     "es": "Lista de control",
     "fr": "Liste de contrôle"
    }
@@ -698,6 +763,7 @@
    "label": {
     "en": "Tasks",
     "it": "Attività",
+    "pt-BR": "Tarefas",
     "es": "Tareas",
     "fr": "Tâches"
    }
@@ -709,6 +775,7 @@
    "label": {
     "en": "Document",
     "it": "Documento",
+    "pt-BR": "Documento",
     "es": "Documento",
     "fr": "Document"
    }
@@ -720,6 +787,7 @@
    "label": {
     "en": "Documents",
     "it": "Documenti",
+    "pt-BR": "Documentos",
     "es": "Documentos",
     "fr": "Documents"
    }
@@ -731,6 +799,7 @@
    "label": {
     "en": "Folder",
     "it": "Cartella",
+    "pt-BR": "Pasta",
     "es": "Carpeta",
     "fr": "Dossier"
    }
@@ -742,6 +811,7 @@
    "label": {
     "en": "Archive",
     "it": "Archivio",
+    "pt-BR": "Arquivo",
     "es": "Archivo",
     "fr": "Archive"
    }
@@ -753,6 +823,7 @@
    "label": {
     "en": "Notebook",
     "it": "Quaderno",
+    "pt-BR": "Caderno",
     "es": "Cuaderno",
     "fr": "Carnet"
    }
@@ -764,6 +835,7 @@
    "label": {
     "en": "Pen",
     "it": "Penna",
+    "pt-BR": "Caneta",
     "es": "Bolígrafo",
     "fr": "Stylo"
    }
@@ -775,6 +847,7 @@
    "label": {
     "en": "Writing",
     "it": "Scrittura",
+    "pt-BR": "Escrita",
     "es": "Escritura",
     "fr": "Écriture"
    }
@@ -786,6 +859,7 @@
    "label": {
     "en": "Presentation",
     "it": "Presentazione",
+    "pt-BR": "Apresentação",
     "es": "Presentación",
     "fr": "Présentation"
    }
@@ -797,6 +871,7 @@
    "label": {
     "en": "Chart",
     "it": "Grafico",
+    "pt-BR": "Gráfico",
     "es": "Gráfico",
     "fr": "Graphique"
    }
@@ -808,6 +883,7 @@
    "label": {
     "en": "Pie chart",
     "it": "Grafico a torta",
+    "pt-BR": "Gráfico de pizza",
     "es": "Gráfico circular",
     "fr": "Camembert"
    }
@@ -819,6 +895,7 @@
    "label": {
     "en": "Growth",
     "it": "Crescita",
+    "pt-BR": "Crescimento",
     "es": "Crecimiento",
     "fr": "Croissance"
    }
@@ -830,6 +907,7 @@
    "label": {
     "en": "Goal",
     "it": "Obiettivo",
+    "pt-BR": "Meta",
     "es": "Objetivo",
     "fr": "Objectif"
    }
@@ -841,6 +919,7 @@
    "label": {
     "en": "Inbox",
     "it": "Posta in arrivo",
+    "pt-BR": "Caixa de entrada",
     "es": "Bandeja de entrada",
     "fr": "Boîte de réception"
    }
@@ -852,6 +931,7 @@
    "label": {
     "en": "Mail",
     "it": "Posta",
+    "pt-BR": "E-mail",
     "es": "Correo",
     "fr": "E-mail"
    }
@@ -863,6 +943,7 @@
    "label": {
     "en": "Printer",
     "it": "Stampante",
+    "pt-BR": "Impressora",
     "es": "Impresora",
     "fr": "Imprimante"
    }
@@ -874,6 +955,7 @@
    "label": {
     "en": "Attachment",
     "it": "Allegato",
+    "pt-BR": "Anexo",
     "es": "Adjunto",
     "fr": "Pièce jointe"
    }
@@ -885,6 +967,7 @@
    "label": {
     "en": "Design",
     "it": "Progettazione",
+    "pt-BR": "Design",
     "es": "Diseño",
     "fr": "Design"
    }
@@ -896,6 +979,7 @@
    "label": {
     "en": "Diploma",
     "it": "Diploma",
+    "pt-BR": "Diploma",
     "es": "Diploma",
     "fr": "Diplôme"
    }
@@ -907,6 +991,7 @@
    "label": {
     "en": "Reading",
     "it": "Lettura",
+    "pt-BR": "Leitura",
     "es": "Lectura",
     "fr": "Lecture"
    }
@@ -918,6 +1003,7 @@
    "label": {
     "en": "Bookmark",
     "it": "Segnalibro",
+    "pt-BR": "Marcador",
     "es": "Marcador",
     "fr": "Signet"
    }
@@ -929,6 +1015,7 @@
    "label": {
     "en": "Notes",
     "it": "Appunti",
+    "pt-BR": "Anotações",
     "es": "Notas",
     "fr": "Notes"
    }
@@ -940,6 +1027,7 @@
    "label": {
     "en": "Sticky note",
     "it": "Post-it",
+    "pt-BR": "Nota adesiva",
     "es": "Nota adhesiva",
     "fr": "Pense-bête"
    }
@@ -951,6 +1039,7 @@
    "label": {
     "en": "Board",
     "it": "Bacheca",
+    "pt-BR": "Quadro",
     "es": "Tablero",
     "fr": "Tableau"
    }
@@ -962,6 +1051,7 @@
    "label": {
     "en": "Topic",
     "it": "Argomento",
+    "pt-BR": "Tópico",
     "es": "Tema",
     "fr": "Sujet"
    }
@@ -973,6 +1063,7 @@
    "label": {
     "en": "Group",
     "it": "Gruppo",
+    "pt-BR": "Grupo",
     "es": "Grupo",
     "fr": "Groupe"
    }
@@ -984,6 +1075,7 @@
    "label": {
     "en": "Loved one",
     "it": "Persona cara",
+    "pt-BR": "Pessoa querida",
     "es": "Ser querido",
     "fr": "Être cher"
    }
@@ -995,6 +1087,7 @@
    "label": {
     "en": "Profile",
     "it": "Profilo",
+    "pt-BR": "Perfil",
     "es": "Perfil",
     "fr": "Profil"
    }
@@ -1006,6 +1099,7 @@
    "label": {
     "en": "Partnership",
     "it": "Collaborazione",
+    "pt-BR": "Parceria",
     "es": "Colaboración",
     "fr": "Partenariat"
    }
@@ -1017,6 +1111,7 @@
    "label": {
     "en": "Charity",
     "it": "Beneficenza",
+    "pt-BR": "Caridade",
     "es": "Solidaridad",
     "fr": "Solidarité"
    }
@@ -1028,6 +1123,7 @@
    "label": {
     "en": "Heart",
     "it": "Cuore",
+    "pt-BR": "Coração",
     "es": "Corazón",
     "fr": "Cœur"
    }
@@ -1039,6 +1135,7 @@
    "label": {
     "en": "Smile",
     "it": "Sorriso",
+    "pt-BR": "Sorriso",
     "es": "Sonrisa",
     "fr": "Sourire"
    }
@@ -1050,6 +1147,7 @@
    "label": {
     "en": "Surprise",
     "it": "Sorpresa",
+    "pt-BR": "Surpresa",
     "es": "Sorpresa",
     "fr": "Surprise"
    }
@@ -1061,6 +1159,7 @@
    "label": {
     "en": "Family",
     "it": "Famiglia",
+    "pt-BR": "Família",
     "es": "Familia",
     "fr": "Famille"
    }
@@ -1072,6 +1171,7 @@
    "label": {
     "en": "Clothes",
     "it": "Vestiti",
+    "pt-BR": "Roupas",
     "es": "Ropa",
     "fr": "Vêtements"
    }
@@ -1083,6 +1183,7 @@
    "label": {
     "en": "Crown",
     "it": "Corona",
+    "pt-BR": "Coroa",
     "es": "Corona",
     "fr": "Couronne"
    }
@@ -1094,6 +1195,7 @@
    "label": {
     "en": "Award",
     "it": "Premio",
+    "pt-BR": "Prêmio",
     "es": "Premio",
     "fr": "Récompense"
    }
@@ -1105,6 +1207,7 @@
    "label": {
     "en": "Trophy",
     "it": "Trofeo",
+    "pt-BR": "Troféu",
     "es": "Trofeo",
     "fr": "Trophée"
    }
@@ -1116,6 +1219,7 @@
    "label": {
     "en": "Chat",
     "it": "Chat",
+    "pt-BR": "Chat",
     "es": "Chat",
     "fr": "Discussion"
    }
@@ -1127,6 +1231,7 @@
    "label": {
     "en": "Feedback",
     "it": "Opinioni",
+    "pt-BR": "Feedback",
     "es": "Comentarios",
     "fr": "Commentaires"
    }
@@ -1138,6 +1243,7 @@
    "label": {
     "en": "Call",
     "it": "Chiamata",
+    "pt-BR": "Ligação",
     "es": "Llamada",
     "fr": "Appel"
    }
@@ -1149,6 +1255,7 @@
    "label": {
     "en": "Conversation",
     "it": "Conversazione",
+    "pt-BR": "Conversa",
     "es": "Conversación",
     "fr": "Conversation"
    }
@@ -1160,6 +1267,7 @@
    "label": {
     "en": "Mailbox",
     "it": "Cassetta postale",
+    "pt-BR": "Caixa de correio",
     "es": "Buzón",
     "fr": "Boîte aux lettres"
    }
@@ -1171,6 +1279,7 @@
    "label": {
     "en": "Gift",
     "it": "Regalo",
+    "pt-BR": "Presente",
     "es": "Regalo",
     "fr": "Cadeau"
    }
@@ -1182,6 +1291,7 @@
    "label": {
     "en": "Balloon",
     "it": "Palloncino",
+    "pt-BR": "Balão",
     "es": "Globo",
     "fr": "Ballon"
    }
@@ -1193,6 +1303,7 @@
    "label": {
     "en": "Headphones",
     "it": "Cuffie",
+    "pt-BR": "Fones de ouvido",
     "es": "Auriculares",
     "fr": "Casque audio"
    }
@@ -1204,6 +1315,7 @@
    "label": {
     "en": "Radio",
     "it": "Radio",
+    "pt-BR": "Rádio",
     "es": "Radio",
     "fr": "Radio"
    }
@@ -1215,6 +1327,7 @@
    "label": {
     "en": "Play",
     "it": "Riproduci",
+    "pt-BR": "Reproduzir",
     "es": "Reproducir",
     "fr": "Lire"
    }
@@ -1226,6 +1339,7 @@
    "label": {
     "en": "Movies",
     "it": "Film",
+    "pt-BR": "Filmes",
     "es": "Cine",
     "fr": "Cinéma"
    }
@@ -1237,6 +1351,7 @@
    "label": {
     "en": "TV",
     "it": "TV",
+    "pt-BR": "TV",
     "es": "TV",
     "fr": "Télé"
    }
@@ -1248,6 +1363,7 @@
    "label": {
     "en": "Playlist",
     "it": "Playlist",
+    "pt-BR": "Playlist",
     "es": "Lista de reproducción",
     "fr": "Playlist"
    }
@@ -1259,6 +1375,7 @@
    "label": {
     "en": "Music library",
     "it": "Libreria musicale",
+    "pt-BR": "Biblioteca de músicas",
     "es": "Biblioteca musical",
     "fr": "Bibliothèque musicale"
    }
@@ -1270,6 +1387,7 @@
    "label": {
     "en": "Vinyl",
     "it": "Vinile",
+    "pt-BR": "Vinil",
     "es": "Vinilo",
     "fr": "Vinyle"
    }
@@ -1281,6 +1399,7 @@
    "label": {
     "en": "Camera",
     "it": "Fotocamera",
+    "pt-BR": "Câmera",
     "es": "Cámara",
     "fr": "Appareil photo"
    }
@@ -1292,6 +1411,7 @@
    "label": {
     "en": "Panorama",
     "it": "Panorama",
+    "pt-BR": "Panorama",
     "es": "Panorama",
     "fr": "Panorama"
    }
@@ -1303,6 +1423,7 @@
    "label": {
     "en": "Tickets",
     "it": "Biglietti",
+    "pt-BR": "Ingressos",
     "es": "Entradas",
     "fr": "Billets"
    }
@@ -1314,6 +1435,7 @@
    "label": {
     "en": "Controller",
     "it": "Controller",
+    "pt-BR": "Controle",
     "es": "Mando",
     "fr": "Manette"
    }
@@ -1325,6 +1447,7 @@
    "label": {
     "en": "Board games",
     "it": "Giochi da tavolo",
+    "pt-BR": "Jogos de tabuleiro",
     "es": "Juegos de mesa",
     "fr": "Jeux de société"
    }
@@ -1336,6 +1459,7 @@
    "label": {
     "en": "Puzzle",
     "it": "Puzzle",
+    "pt-BR": "Quebra-cabeça",
     "es": "Rompecabezas",
     "fr": "Puzzle"
    }
@@ -1347,6 +1471,7 @@
    "label": {
     "en": "Broadcast",
     "it": "Trasmissione",
+    "pt-BR": "Transmissão",
     "es": "Emisión",
     "fr": "Diffusion"
    }
@@ -1358,6 +1483,7 @@
    "label": {
     "en": "Streaming",
     "it": "Streaming",
+    "pt-BR": "Streaming",
     "es": "Streaming",
     "fr": "Streaming"
    }
@@ -1369,6 +1495,7 @@
    "label": {
     "en": "Studio",
     "it": "Studio",
+    "pt-BR": "Estúdio",
     "es": "Estudio",
     "fr": "Studio"
    }
@@ -1380,6 +1507,7 @@
    "label": {
     "en": "Turntable",
     "it": "Giradischi",
+    "pt-BR": "Toca-discos",
     "es": "Tocadiscos",
     "fr": "Platine"
    }
@@ -1391,6 +1519,7 @@
    "label": {
     "en": "Theatre",
     "it": "Teatro",
+    "pt-BR": "Teatro",
     "es": "Teatro",
     "fr": "Théâtre"
    }
@@ -1402,6 +1531,7 @@
    "label": {
     "en": "Magic",
     "it": "Magia",
+    "pt-BR": "Mágica",
     "es": "Magia",
     "fr": "Magie"
    }
@@ -1413,6 +1543,7 @@
    "label": {
     "en": "Brush",
     "it": "Pennello",
+    "pt-BR": "Pincel",
     "es": "Pincel",
     "fr": "Pinceau"
    }
@@ -1424,6 +1555,7 @@
    "label": {
     "en": "Colors",
     "it": "Colori",
+    "pt-BR": "Cores",
     "es": "Colores",
     "fr": "Couleurs"
    }
@@ -1435,6 +1567,7 @@
    "label": {
     "en": "Color picker",
     "it": "Contagocce",
+    "pt-BR": "Conta-gotas",
     "es": "Cuentagotas",
     "fr": "Pipette"
    }
@@ -1446,6 +1579,7 @@
    "label": {
     "en": "Drawing",
     "it": "Disegno",
+    "pt-BR": "Desenho",
     "es": "Dibujo",
     "fr": "Dessin"
    }
@@ -1457,6 +1591,7 @@
    "label": {
     "en": "Crafts",
     "it": "Fai da te",
+    "pt-BR": "Artesanato",
     "es": "Manualidades",
     "fr": "Loisirs créatifs"
    }
@@ -1468,6 +1603,7 @@
    "label": {
     "en": "Layers",
     "it": "Livelli",
+    "pt-BR": "Camadas",
     "es": "Capas",
     "fr": "Calques"
    }
@@ -1479,6 +1615,7 @@
    "label": {
     "en": "Crop",
     "it": "Ritaglio",
+    "pt-BR": "Recorte",
     "es": "Recortar",
     "fr": "Recadrage"
    }
@@ -1490,6 +1627,7 @@
    "label": {
     "en": "Prototype",
     "it": "Prototipo",
+    "pt-BR": "Protótipo",
     "es": "Prototipo",
     "fr": "Prototype"
    }
@@ -1501,6 +1639,7 @@
    "label": {
     "en": "Typography",
     "it": "Tipografia",
+    "pt-BR": "Tipografia",
     "es": "Tipografía",
     "fr": "Typographie"
    }
@@ -1512,6 +1651,7 @@
    "label": {
     "en": "Sketch",
     "it": "Schizzo",
+    "pt-BR": "Esboço",
     "es": "Boceto",
     "fr": "Croquis"
    }
@@ -1523,6 +1663,7 @@
    "label": {
     "en": "Sparkle",
     "it": "Scintille",
+    "pt-BR": "Brilho",
     "es": "Destellos",
     "fr": "Éclat"
    }
@@ -1534,6 +1675,7 @@
    "label": {
     "en": "Wand",
     "it": "Bacchetta",
+    "pt-BR": "Varinha",
     "es": "Varita",
     "fr": "Baguette magique"
    }
@@ -1545,6 +1687,7 @@
    "label": {
     "en": "Photography",
     "it": "Fotografia",
+    "pt-BR": "Fotografia",
     "es": "Fotografía",
     "fr": "Photographie"
    }
@@ -1556,6 +1699,7 @@
    "label": {
     "en": "Video editing",
     "it": "Montaggio video",
+    "pt-BR": "Edição de vídeo",
     "es": "Edición de vídeo",
     "fr": "Montage vidéo"
    }
@@ -1567,6 +1711,7 @@
    "label": {
     "en": "Frame",
     "it": "Cornice",
+    "pt-BR": "Moldura",
     "es": "Marco",
     "fr": "Cadre"
    }
@@ -1578,6 +1723,7 @@
    "label": {
     "en": "Decorating",
     "it": "Decorazione",
+    "pt-BR": "Decoração",
     "es": "Decoración",
     "fr": "Décoration"
    }
@@ -1589,6 +1735,7 @@
    "label": {
     "en": "Layout",
     "it": "Impaginazione",
+    "pt-BR": "Layout",
     "es": "Disposición",
     "fr": "Mise en page"
    }
@@ -1600,6 +1747,7 @@
    "label": {
     "en": "Fashion",
     "it": "Moda",
+    "pt-BR": "Moda",
     "es": "Moda",
     "fr": "Mode"
    }
@@ -1611,6 +1759,7 @@
    "label": {
     "en": "Programming",
     "it": "Programmazione",
+    "pt-BR": "Programação",
     "es": "Programación",
     "fr": "Programmation"
    }
@@ -1622,6 +1771,7 @@
    "label": {
     "en": "Terminal",
     "it": "Terminale",
+    "pt-BR": "Terminal",
     "es": "Terminal",
     "fr": "Terminal"
    }
@@ -1633,6 +1783,7 @@
    "label": {
     "en": "Server",
     "it": "Server",
+    "pt-BR": "Servidor",
     "es": "Servidor",
     "fr": "Serveur"
    }
@@ -1644,6 +1795,7 @@
    "label": {
     "en": "Cloud",
     "it": "Cloud",
+    "pt-BR": "Nuvem",
     "es": "Nube",
     "fr": "Cloud"
    }
@@ -1655,6 +1807,7 @@
    "label": {
     "en": "Chip",
     "it": "Chip",
+    "pt-BR": "Chip",
     "es": "Chip",
     "fr": "Puce"
    }
@@ -1666,6 +1819,7 @@
    "label": {
     "en": "Computer",
     "it": "Computer",
+    "pt-BR": "Computador",
     "es": "Ordenador",
     "fr": "Ordinateur"
    }
@@ -1677,6 +1831,7 @@
    "label": {
     "en": "Laptop",
     "it": "Portatile",
+    "pt-BR": "Notebook",
     "es": "Portátil",
     "fr": "Ordinateur portable"
    }
@@ -1688,6 +1843,7 @@
    "label": {
     "en": "Phone",
     "it": "Smartphone",
+    "pt-BR": "Celular",
     "es": "Teléfono",
     "fr": "Téléphone"
    }
@@ -1699,6 +1855,7 @@
    "label": {
     "en": "Tablet",
     "it": "Tablet",
+    "pt-BR": "Tablet",
     "es": "Tableta",
     "fr": "Tablette"
    }
@@ -1710,6 +1867,7 @@
    "label": {
     "en": "Keyboard",
     "it": "Tastiera",
+    "pt-BR": "Teclado",
     "es": "Teclado",
     "fr": "Clavier"
    }
@@ -1721,6 +1879,7 @@
    "label": {
     "en": "Mouse",
     "it": "Mouse",
+    "pt-BR": "Mouse",
     "es": "Ratón",
     "fr": "Souris"
    }
@@ -1732,6 +1891,7 @@
    "label": {
     "en": "Bug",
     "it": "Bug",
+    "pt-BR": "Bug",
     "es": "Error",
     "fr": "Bug"
    }
@@ -1743,6 +1903,7 @@
    "label": {
     "en": "Git",
     "it": "Git",
+    "pt-BR": "Git",
     "es": "Git",
     "fr": "Git"
    }
@@ -1754,6 +1915,7 @@
    "label": {
     "en": "Branches",
     "it": "Rami",
+    "pt-BR": "Ramificações",
     "es": "Ramas",
     "fr": "Branches"
    }
@@ -1765,6 +1927,7 @@
    "label": {
     "en": "Plug-in",
     "it": "Plug-in",
+    "pt-BR": "Plug-in",
     "es": "Complemento",
     "fr": "Plugin"
    }
@@ -1776,6 +1939,7 @@
    "label": {
     "en": "Network",
     "it": "Rete",
+    "pt-BR": "Rede",
     "es": "Red",
     "fr": "Réseau"
    }
@@ -1787,6 +1951,7 @@
    "label": {
     "en": "Spooky",
     "it": "Spettrale",
+    "pt-BR": "Assustador",
     "es": "Escalofriante",
     "fr": "Effrayant"
    }
@@ -1798,6 +1963,7 @@
    "label": {
     "en": "SIM",
     "it": "SIM",
+    "pt-BR": "SIM",
     "es": "SIM",
     "fr": "SIM"
    }
@@ -1809,6 +1975,7 @@
    "label": {
     "en": "Storage",
     "it": "Archiviazione",
+    "pt-BR": "Armazenamento",
     "es": "Almacenamiento",
     "fr": "Stockage"
    }
@@ -1820,6 +1987,7 @@
    "label": {
     "en": "Battery",
     "it": "Batteria",
+    "pt-BR": "Bateria",
     "es": "Batería",
     "fr": "Batterie"
    }
@@ -1831,6 +1999,7 @@
    "label": {
     "en": "USB",
     "it": "USB",
+    "pt-BR": "USB",
     "es": "USB",
     "fr": "USB"
    }
@@ -1842,6 +2011,7 @@
    "label": {
     "en": "Merge",
     "it": "Unione",
+    "pt-BR": "Mesclagem",
     "es": "Fusión",
     "fr": "Fusion"
    }
@@ -1853,6 +2023,7 @@
    "label": {
     "en": "Command",
     "it": "Comando",
+    "pt-BR": "Comando",
     "es": "Comando",
     "fr": "Commande"
    }
@@ -1864,6 +2035,7 @@
    "label": {
     "en": "Settings",
     "it": "Impostazioni",
+    "pt-BR": "Configurações",
     "es": "Ajustes",
     "fr": "Paramètres"
    }
@@ -1875,6 +2047,7 @@
    "label": {
     "en": "Atom",
     "it": "Atomo",
+    "pt-BR": "Átomo",
     "es": "Átomo",
     "fr": "Atome"
    }
@@ -1886,6 +2059,7 @@
    "label": {
     "en": "Satellite",
     "it": "Satellite",
+    "pt-BR": "Satélite",
     "es": "Satélite",
     "fr": "Satellite"
    }
@@ -1897,6 +2071,7 @@
    "label": {
     "en": "Antenna",
     "it": "Antenna",
+    "pt-BR": "Antena",
     "es": "Antena",
     "fr": "Antenne"
    }
@@ -1908,6 +2083,7 @@
    "label": {
     "en": "Data center",
     "it": "Data center",
+    "pt-BR": "Data center",
     "es": "Centro de datos",
     "fr": "Centre de données"
    }
@@ -1919,6 +2095,7 @@
    "label": {
     "en": "Card",
     "it": "Carta",
+    "pt-BR": "Cartão",
     "es": "Tarjeta",
     "fr": "Carte bancaire"
    }
@@ -1930,6 +2107,7 @@
    "label": {
     "en": "Cash",
     "it": "Contanti",
+    "pt-BR": "Dinheiro",
     "es": "Efectivo",
     "fr": "Espèces"
    }
@@ -1941,6 +2119,7 @@
    "label": {
     "en": "Dollar",
     "it": "Dollaro",
+    "pt-BR": "Dólar",
     "es": "Dólar",
     "fr": "Dollar"
    }
@@ -1952,6 +2131,7 @@
    "label": {
     "en": "Euro",
     "it": "Euro",
+    "pt-BR": "Euro",
     "es": "Euro",
     "fr": "Euro"
    }
@@ -1963,6 +2143,7 @@
    "label": {
     "en": "Bills",
     "it": "Bollette",
+    "pt-BR": "Contas",
     "es": "Facturas",
     "fr": "Factures"
    }
@@ -1974,6 +2155,7 @@
    "label": {
     "en": "Savings",
     "it": "Risparmi",
+    "pt-BR": "Poupança",
     "es": "Ahorros",
     "fr": "Épargne"
    }
@@ -1985,6 +2167,7 @@
    "label": {
     "en": "Budget",
     "it": "Budget",
+    "pt-BR": "Orçamento",
     "es": "Presupuesto",
     "fr": "Budget"
    }
@@ -1996,6 +2179,7 @@
    "label": {
     "en": "Price",
     "it": "Prezzo",
+    "pt-BR": "Preço",
     "es": "Precio",
     "fr": "Prix"
    }
@@ -2007,6 +2191,7 @@
    "label": {
     "en": "Shopping bag",
     "it": "Borsa della spesa",
+    "pt-BR": "Sacola de compras",
     "es": "Bolsa de la compra",
     "fr": "Sac de shopping"
    }
@@ -2018,6 +2203,7 @@
    "label": {
     "en": "Cart",
     "it": "Carrello",
+    "pt-BR": "Carrinho",
     "es": "Carrito",
     "fr": "Panier"
    }
@@ -2029,6 +2215,7 @@
    "label": {
     "en": "Groceries",
     "it": "Spesa",
+    "pt-BR": "Supermercado",
     "es": "Supermercado",
     "fr": "Courses"
    }
@@ -2040,6 +2227,7 @@
    "label": {
     "en": "Sale",
     "it": "Saldi",
+    "pt-BR": "Promoção",
     "es": "Oferta",
     "fr": "Soldes"
    }
@@ -2051,6 +2239,7 @@
    "label": {
     "en": "Stocks",
     "it": "Borsa",
+    "pt-BR": "Ações",
     "es": "Bolsa de valores",
     "fr": "Bourse"
    }
@@ -2062,6 +2251,7 @@
    "label": {
     "en": "Trends",
     "it": "Andamento",
+    "pt-BR": "Tendências",
     "es": "Tendencias",
     "fr": "Tendances"
    }
@@ -2073,6 +2263,7 @@
    "label": {
     "en": "Crypto",
     "it": "Cripto",
+    "pt-BR": "Cripto",
     "es": "Criptomonedas",
     "fr": "Crypto"
    }
@@ -2084,6 +2275,7 @@
    "label": {
     "en": "Currency",
     "it": "Valuta",
+    "pt-BR": "Moeda",
     "es": "Divisas",
     "fr": "Devise"
    }
@@ -2095,6 +2287,7 @@
    "label": {
     "en": "Package",
     "it": "Pacco",
+    "pt-BR": "Pacote",
     "es": "Paquete",
     "fr": "Colis"
    }
@@ -2106,6 +2299,7 @@
    "label": {
     "en": "Delivery",
     "it": "Consegna",
+    "pt-BR": "Entrega",
     "es": "Reparto",
     "fr": "Livraison"
    }
@@ -2117,6 +2311,7 @@
    "label": {
     "en": "Balance",
     "it": "Bilancia",
+    "pt-BR": "Balança",
     "es": "Balance",
     "fr": "Équilibre"
    }
@@ -2128,6 +2323,7 @@
    "label": {
     "en": "Payment",
     "it": "Pagamento",
+    "pt-BR": "Pagamento",
     "es": "Pago",
     "fr": "Paiement"
    }
@@ -2139,6 +2335,7 @@
    "label": {
     "en": "Send",
     "it": "Invia",
+    "pt-BR": "Enviar",
     "es": "Enviar",
     "fr": "Envoyer"
    }
@@ -2150,6 +2347,7 @@
    "label": {
     "en": "Bus",
     "it": "Autobus",
+    "pt-BR": "Ônibus",
     "es": "Autobús",
     "fr": "Bus"
    }
@@ -2161,6 +2359,7 @@
    "label": {
     "en": "Train",
     "it": "Treno",
+    "pt-BR": "Trem",
     "es": "Tren",
     "fr": "Train"
    }
@@ -2172,6 +2371,7 @@
    "label": {
     "en": "Bike",
     "it": "Bici",
+    "pt-BR": "Bicicleta",
     "es": "Bicicleta",
     "fr": "Vélo"
    }
@@ -2183,6 +2383,7 @@
    "label": {
     "en": "Scooter",
     "it": "Monopattino",
+    "pt-BR": "Patinete",
     "es": "Patinete",
     "fr": "Scooter"
    }
@@ -2194,6 +2395,7 @@
    "label": {
     "en": "Ship",
     "it": "Nave",
+    "pt-BR": "Navio",
     "es": "Barco",
     "fr": "Bateau"
    }
@@ -2205,6 +2407,7 @@
    "label": {
     "en": "Luggage",
     "it": "Bagagli",
+    "pt-BR": "Bagagem",
     "es": "Equipaje",
     "fr": "Bagages"
    }
@@ -2216,6 +2419,7 @@
    "label": {
     "en": "Passport",
     "it": "Passaporto",
+    "pt-BR": "Passaporte",
     "es": "Pasaporte",
     "fr": "Passeport"
    }
@@ -2227,6 +2431,7 @@
    "label": {
     "en": "Route",
     "it": "Percorso",
+    "pt-BR": "Rota",
     "es": "Ruta",
     "fr": "Itinéraire"
    }
@@ -2238,6 +2443,7 @@
    "label": {
     "en": "Explore",
     "it": "Esplora",
+    "pt-BR": "Explorar",
     "es": "Explorar",
     "fr": "Explorer"
    }
@@ -2249,6 +2455,7 @@
    "label": {
     "en": "Visited",
     "it": "Visitati",
+    "pt-BR": "Visitados",
     "es": "Visitado",
     "fr": "Visité"
    }
@@ -2260,6 +2467,7 @@
    "label": {
     "en": "Wardrobe",
     "it": "Armadio",
+    "pt-BR": "Guarda-roupa",
     "es": "Armario",
     "fr": "Garde-robe"
    }
@@ -2271,6 +2479,7 @@
    "label": {
     "en": "Mountains",
     "it": "Montagna",
+    "pt-BR": "Montanhas",
     "es": "Montañas",
     "fr": "Montagnes"
    }
@@ -2282,6 +2491,7 @@
    "label": {
     "en": "Beach",
     "it": "Spiaggia",
+    "pt-BR": "Praia",
     "es": "Playa",
     "fr": "Plage"
    }
@@ -2293,6 +2503,7 @@
    "label": {
     "en": "Hotel",
     "it": "Hotel",
+    "pt-BR": "Hotel",
     "es": "Hotel",
     "fr": "Hôtel"
    }
@@ -2304,6 +2515,7 @@
    "label": {
     "en": "Streets",
     "it": "Strade",
+    "pt-BR": "Ruas",
     "es": "Calles",
     "fr": "Rues"
    }
@@ -2315,6 +2527,7 @@
    "label": {
     "en": "Fuel",
     "it": "Carburante",
+    "pt-BR": "Combustível",
     "es": "Combustible",
     "fr": "Carburant"
    }
@@ -2326,6 +2539,7 @@
    "label": {
     "en": "Directions",
     "it": "Indicazioni",
+    "pt-BR": "Direções",
     "es": "Indicaciones",
     "fr": "Direction"
    }
@@ -2337,6 +2551,7 @@
    "label": {
     "en": "EV charging",
     "it": "Ricarica elettrica",
+    "pt-BR": "Recarga elétrica",
     "es": "Carga eléctrica",
     "fr": "Recharge électrique"
    }
@@ -2348,6 +2563,7 @@
    "label": {
     "en": "Walking",
     "it": "Camminata",
+    "pt-BR": "Caminhada",
     "es": "Caminar",
     "fr": "Marche"
    }
@@ -2359,6 +2575,7 @@
    "label": {
     "en": "Sun",
     "it": "Sole",
+    "pt-BR": "Sol",
     "es": "Sol",
     "fr": "Soleil"
    }
@@ -2370,6 +2587,7 @@
    "label": {
     "en": "Moon",
     "it": "Luna",
+    "pt-BR": "Lua",
     "es": "Luna",
     "fr": "Lune"
    }
@@ -2381,6 +2599,7 @@
    "label": {
     "en": "Rain",
     "it": "Pioggia",
+    "pt-BR": "Chuva",
     "es": "Lluvia",
     "fr": "Pluie"
    }
@@ -2392,6 +2611,7 @@
    "label": {
     "en": "Snow",
     "it": "Neve",
+    "pt-BR": "Neve",
     "es": "Nieve",
     "fr": "Neige"
    }
@@ -2403,6 +2623,7 @@
    "label": {
     "en": "Storm",
     "it": "Temporale",
+    "pt-BR": "Tempestade",
     "es": "Tormenta",
     "fr": "Orage"
    }
@@ -2414,6 +2635,7 @@
    "label": {
     "en": "Wind",
     "it": "Vento",
+    "pt-BR": "Vento",
     "es": "Viento",
     "fr": "Vent"
    }
@@ -2425,6 +2647,7 @@
    "label": {
     "en": "Water",
     "it": "Acqua",
+    "pt-BR": "Água",
     "es": "Agua",
     "fr": "Eau"
    }
@@ -2436,6 +2659,7 @@
    "label": {
     "en": "Fire",
     "it": "Fuoco",
+    "pt-BR": "Fogo",
     "es": "Fuego",
     "fr": "Feu"
    }
@@ -2447,6 +2671,7 @@
    "label": {
     "en": "Leaf",
     "it": "Foglia",
+    "pt-BR": "Folha",
     "es": "Hoja",
     "fr": "Feuille"
    }
@@ -2458,6 +2683,7 @@
    "label": {
     "en": "Tree",
     "it": "Albero",
+    "pt-BR": "Árvore",
     "es": "Árbol",
     "fr": "Arbre"
    }
@@ -2469,6 +2695,7 @@
    "label": {
     "en": "Flower",
     "it": "Fiore",
+    "pt-BR": "Flor",
     "es": "Flor",
     "fr": "Fleur"
    }
@@ -2480,6 +2707,7 @@
    "label": {
     "en": "Cat",
     "it": "Gatto",
+    "pt-BR": "Gato",
     "es": "Gato",
     "fr": "Chat"
    }
@@ -2491,6 +2719,7 @@
    "label": {
     "en": "Dog",
     "it": "Cane",
+    "pt-BR": "Cachorro",
     "es": "Perro",
     "fr": "Chien"
    }
@@ -2502,6 +2731,7 @@
    "label": {
     "en": "Pet",
     "it": "Animale domestico",
+    "pt-BR": "Animal de estimação",
     "es": "Mascota",
     "fr": "Animal de compagnie"
    }
@@ -2513,6 +2743,7 @@
    "label": {
     "en": "Planet",
     "it": "Pianeta",
+    "pt-BR": "Planeta",
     "es": "Planeta",
     "fr": "Planète"
    }
@@ -2524,6 +2755,7 @@
    "label": {
     "en": "Star",
     "it": "Stella",
+    "pt-BR": "Estrela",
     "es": "Estrella",
     "fr": "Étoile"
    }
@@ -2535,6 +2767,7 @@
    "label": {
     "en": "Winter",
     "it": "Inverno",
+    "pt-BR": "Inverno",
     "es": "Invierno",
     "fr": "Hiver"
    }
@@ -2546,6 +2779,7 @@
    "label": {
     "en": "Temperature",
     "it": "Temperatura",
+    "pt-BR": "Temperatura",
     "es": "Temperatura",
     "fr": "Température"
    }
@@ -2557,6 +2791,7 @@
    "label": {
     "en": "Sunrise",
     "it": "Alba",
+    "pt-BR": "Nascer do sol",
     "es": "Amanecer",
     "fr": "Lever du soleil"
    }
@@ -2568,6 +2803,7 @@
    "label": {
     "en": "Earth",
     "it": "Terra",
+    "pt-BR": "Terra",
     "es": "Tierra",
     "fr": "Terre"
    }
@@ -2579,6 +2815,7 @@
    "label": {
     "en": "Coffee",
     "it": "Caffè",
+    "pt-BR": "Café",
     "es": "Café",
     "fr": "Café"
    }
@@ -2590,6 +2827,7 @@
    "label": {
     "en": "Tea",
     "it": "Tè",
+    "pt-BR": "Chá",
     "es": "Té",
     "fr": "Thé"
    }
@@ -2601,6 +2839,7 @@
    "label": {
     "en": "Wine",
     "it": "Vino",
+    "pt-BR": "Vinho",
     "es": "Vino",
     "fr": "Vin"
    }
@@ -2612,6 +2851,7 @@
    "label": {
     "en": "Bottle",
     "it": "Bottiglia",
+    "pt-BR": "Garrafa",
     "es": "Botella",
     "fr": "Bouteille"
    }
@@ -2623,6 +2863,7 @@
    "label": {
     "en": "Cooking",
     "it": "Cucina",
+    "pt-BR": "Culinária",
     "es": "Cocina",
     "fr": "Cuisine"
    }
@@ -2634,6 +2875,7 @@
    "label": {
     "en": "Treats",
     "it": "Dolci",
+    "pt-BR": "Doces",
     "es": "Dulces",
     "fr": "Gourmandises"
    }
@@ -2645,6 +2887,7 @@
    "label": {
     "en": "Ice cream",
     "it": "Gelato",
+    "pt-BR": "Sorvete",
     "es": "Helado",
     "fr": "Glace"
    }
@@ -2656,6 +2899,7 @@
    "label": {
     "en": "Cake",
     "it": "Torta",
+    "pt-BR": "Bolo",
     "es": "Tarta",
     "fr": "Gâteau"
    }
@@ -2667,6 +2911,7 @@
    "label": {
     "en": "Home cooking",
     "it": "Cucina di casa",
+    "pt-BR": "Comida caseira",
     "es": "Cocina casera",
     "fr": "Cuisine maison"
    }
@@ -2678,6 +2923,7 @@
    "label": {
     "en": "Cookie",
     "it": "Biscotto",
+    "pt-BR": "Cookie",
     "es": "Galleta",
     "fr": "Biscuit"
    }
@@ -2689,6 +2935,7 @@
    "label": {
     "en": "Fridge",
     "it": "Frigorifero",
+    "pt-BR": "Geladeira",
     "es": "Frigorífico",
     "fr": "Réfrigérateur"
    }
@@ -2700,6 +2947,7 @@
    "label": {
     "en": "Dinner",
     "it": "Cena",
+    "pt-BR": "Jantar",
     "es": "Cena",
     "fr": "Dîner"
    }
@@ -2711,6 +2959,7 @@
    "label": {
     "en": "Takeaway",
     "it": "Da asporto",
+    "pt-BR": "Para viagem",
     "es": "Para llevar",
     "fr": "À emporter"
    }
@@ -2722,6 +2971,7 @@
    "label": {
     "en": "Restaurant",
     "it": "Ristorante",
+    "pt-BR": "Restaurante",
     "es": "Restaurante",
     "fr": "Restaurant"
    }
@@ -2733,6 +2983,7 @@
    "label": {
     "en": "Snack",
     "it": "Spuntino",
+    "pt-BR": "Lanche",
     "es": "Tentempié",
     "fr": "En-cas"
    }
@@ -2744,6 +2995,7 @@
    "label": {
     "en": "Pizza",
     "it": "Pizza",
+    "pt-BR": "Pizza",
     "es": "Pizza",
     "fr": "Pizza"
    }
@@ -2755,6 +3007,7 @@
    "label": {
     "en": "Health",
     "it": "Salute",
+    "pt-BR": "Saúde",
     "es": "Salud",
     "fr": "Santé"
    }
@@ -2766,6 +3019,7 @@
    "label": {
     "en": "Heart rate",
     "it": "Battito cardiaco",
+    "pt-BR": "Batimentos cardíacos",
     "es": "Frecuencia cardíaca",
     "fr": "Rythme cardiaque"
    }
@@ -2777,6 +3031,7 @@
    "label": {
     "en": "Medicine",
     "it": "Medicine",
+    "pt-BR": "Remédios",
     "es": "Medicamentos",
     "fr": "Médicaments"
    }
@@ -2788,6 +3043,7 @@
    "label": {
     "en": "Doctor",
     "it": "Medico",
+    "pt-BR": "Médico",
     "es": "Médico",
     "fr": "Médecin"
    }
@@ -2799,6 +3055,7 @@
    "label": {
     "en": "Gym",
     "it": "Palestra",
+    "pt-BR": "Academia",
     "es": "Gimnasio",
     "fr": "Salle de sport"
    }
@@ -2810,6 +3067,7 @@
    "label": {
     "en": "Running",
     "it": "Corsa",
+    "pt-BR": "Corrida",
     "es": "Correr",
     "fr": "Course à pied"
    }
@@ -2821,6 +3079,7 @@
    "label": {
     "en": "Swimming",
     "it": "Nuoto",
+    "pt-BR": "Natação",
     "es": "Natación",
     "fr": "Natation"
    }
@@ -2832,6 +3091,7 @@
    "label": {
     "en": "Football",
     "it": "Calcio",
+    "pt-BR": "Futebol",
     "es": "Fútbol",
     "fr": "Football"
    }
@@ -2843,6 +3103,7 @@
    "label": {
     "en": "Basketball",
     "it": "Pallacanestro",
+    "pt-BR": "Basquete",
     "es": "Baloncesto",
     "fr": "Basket-ball"
    }
@@ -2854,6 +3115,7 @@
    "label": {
     "en": "Tennis",
     "it": "Tennis",
+    "pt-BR": "Tênis",
     "es": "Tenis",
     "fr": "Tennis"
    }
@@ -2865,6 +3127,7 @@
    "label": {
     "en": "Golf",
     "it": "Golf",
+    "pt-BR": "Golfe",
     "es": "Golf",
     "fr": "Golf"
    }
@@ -2876,6 +3139,7 @@
    "label": {
     "en": "Table tennis",
     "it": "Ping pong",
+    "pt-BR": "Tênis de mesa",
     "es": "Tenis de mesa",
     "fr": "Tennis de table"
    }
@@ -2887,6 +3151,7 @@
    "label": {
     "en": "Meditation",
     "it": "Meditazione",
+    "pt-BR": "Meditação",
     "es": "Meditación",
     "fr": "Méditation"
    }
@@ -2898,6 +3163,7 @@
    "label": {
     "en": "Sleep",
     "it": "Sonno",
+    "pt-BR": "Sono",
     "es": "Sueño",
     "fr": "Sommeil"
    }
@@ -2909,6 +3175,7 @@
    "label": {
     "en": "Strength",
     "it": "Forza",
+    "pt-BR": "Força",
     "es": "Fuerza",
     "fr": "Force"
    }
@@ -2920,6 +3187,7 @@
    "label": {
     "en": "First aid",
     "it": "Pronto soccorso",
+    "pt-BR": "Primeiros socorros",
     "es": "Primeros auxilios",
     "fr": "Premiers secours"
    }
@@ -2931,6 +3199,7 @@
    "label": {
     "en": "Pharmacy",
     "it": "Farmacia",
+    "pt-BR": "Farmácia",
     "es": "Farmacia",
     "fr": "Pharmacie"
    }
@@ -2942,6 +3211,7 @@
    "label": {
     "en": "Cycling",
     "it": "Ciclismo",
+    "pt-BR": "Ciclismo",
     "es": "Ciclismo",
     "fr": "Cyclisme"
    }
@@ -2953,6 +3223,7 @@
    "label": {
     "en": "Clock",
     "it": "Orologio",
+    "pt-BR": "Relógio",
     "es": "Reloj",
     "fr": "Horloge"
    }
@@ -2964,6 +3235,7 @@
    "label": {
     "en": "Alarm",
     "it": "Sveglia",
+    "pt-BR": "Alarme",
     "es": "Alarma",
     "fr": "Réveil"
    }
@@ -2975,6 +3247,7 @@
    "label": {
     "en": "Hourglass",
     "it": "Clessidra",
+    "pt-BR": "Ampulheta",
     "es": "Reloj de arena",
     "fr": "Sablier"
    }
@@ -2986,6 +3259,7 @@
    "label": {
     "en": "Stopwatch",
     "it": "Cronometro",
+    "pt-BR": "Cronômetro",
     "es": "Cronómetro",
     "fr": "Chronomètre"
    }
@@ -2997,6 +3271,7 @@
    "label": {
     "en": "Event",
     "it": "Evento",
+    "pt-BR": "Evento",
     "es": "Evento",
     "fr": "Événement"
    }
@@ -3008,6 +3283,7 @@
    "label": {
     "en": "History",
     "it": "Cronologia",
+    "pt-BR": "Histórico",
     "es": "Historial",
     "fr": "Historique"
    }
@@ -3019,6 +3295,7 @@
    "label": {
     "en": "Reminder",
     "it": "Promemoria",
+    "pt-BR": "Lembrete",
     "es": "Recordatorio",
     "fr": "Rappel"
    }
@@ -3030,6 +3307,7 @@
    "label": {
     "en": "Watch",
     "it": "Orologio da polso",
+    "pt-BR": "Relógio de pulso",
     "es": "Reloj de pulsera",
     "fr": "Montre"
    }
@@ -3041,6 +3319,7 @@
    "label": {
     "en": "Hammer",
     "it": "Martello",
+    "pt-BR": "Martelo",
     "es": "Martillo",
     "fr": "Marteau"
    }
@@ -3052,6 +3331,7 @@
    "label": {
     "en": "Toolbox",
     "it": "Cassetta degli attrezzi",
+    "pt-BR": "Caixa de ferramentas",
     "es": "Caja de herramientas",
     "fr": "Boîte à outils"
    }
@@ -3063,6 +3343,7 @@
    "label": {
     "en": "Box",
     "it": "Scatola",
+    "pt-BR": "Caixa",
     "es": "Caja",
     "fr": "Boîte"
    }
@@ -3074,6 +3355,7 @@
    "label": {
     "en": "Bright idea",
     "it": "Lampo di genio",
+    "pt-BR": "Ideia brilhante",
     "es": "Idea brillante",
     "fr": "Idée brillante"
    }
@@ -3085,6 +3367,7 @@
    "label": {
     "en": "Magnet",
     "it": "Magnete",
+    "pt-BR": "Ímã",
     "es": "Imán",
     "fr": "Aimant"
    }
@@ -3096,6 +3379,7 @@
    "label": {
     "en": "Flashlight",
     "it": "Torcia",
+    "pt-BR": "Lanterna",
     "es": "Linterna",
     "fr": "Lampe torche"
    }
@@ -3107,6 +3391,7 @@
    "label": {
     "en": "Glasses",
     "it": "Occhiali",
+    "pt-BR": "Óculos",
     "es": "Gafas",
     "fr": "Lunettes"
    }
@@ -3118,6 +3403,7 @@
    "label": {
     "en": "Umbrella",
     "it": "Ombrello",
+    "pt-BR": "Guarda-chuva",
     "es": "Paraguas",
     "fr": "Parapluie"
    }
@@ -3129,6 +3415,7 @@
    "label": {
     "en": "Wishlist",
     "it": "Lista dei desideri",
+    "pt-BR": "Lista de desejos",
     "es": "Lista de deseos",
     "fr": "Liste d’envies"
    }
@@ -3140,6 +3427,7 @@
    "label": {
     "en": "Backpack",
     "it": "Zaino",
+    "pt-BR": "Mochila",
     "es": "Mochila",
     "fr": "Sac à dos"
    }
@@ -3151,6 +3439,7 @@
    "label": {
     "en": "Trash",
     "it": "Cestino",
+    "pt-BR": "Lixeira",
     "es": "Papelera",
     "fr": "Corbeille"
    }
@@ -3162,6 +3451,7 @@
    "label": {
     "en": "Saved",
     "it": "Salvati",
+    "pt-BR": "Salvos",
     "es": "Guardado",
     "fr": "Enregistré"
    }
@@ -3173,6 +3463,7 @@
    "label": {
     "en": "Paint",
     "it": "Vernice",
+    "pt-BR": "Tinta",
     "es": "Pintura",
     "fr": "Peinture"
    }
@@ -3184,6 +3475,7 @@
    "label": {
     "en": "Cleaning",
     "it": "Pulizie",
+    "pt-BR": "Limpeza",
     "es": "Limpieza",
     "fr": "Ménage"
    }
@@ -3195,6 +3487,7 @@
    "label": {
     "en": "Laundry",
     "it": "Bucato",
+    "pt-BR": "Lavanderia",
     "es": "Colada",
     "fr": "Lessive"
    }
@@ -3206,6 +3499,7 @@
    "label": {
     "en": "Justice",
     "it": "Giustizia",
+    "pt-BR": "Justiça",
     "es": "Justicia",
     "fr": "Justice"
    }
@@ -3217,6 +3511,7 @@
    "label": {
     "en": "Lab",
     "it": "Laboratorio",
+    "pt-BR": "Laboratório",
     "es": "Laboratorio",
     "fr": "Laboratoire"
    }
@@ -3228,6 +3523,7 @@
    "label": {
     "en": "Chemistry",
     "it": "Chimica",
+    "pt-BR": "Química",
     "es": "Química",
     "fr": "Chimie"
    }
@@ -3239,6 +3535,7 @@
    "label": {
     "en": "Astronomy",
     "it": "Astronomia",
+    "pt-BR": "Astronomia",
     "es": "Astronomía",
     "fr": "Astronomie"
    }
@@ -3250,6 +3547,7 @@
    "label": {
     "en": "Launch",
     "it": "Lancio",
+    "pt-BR": "Lançamento",
     "es": "Lanzamiento",
     "fr": "Lancement"
    }
@@ -3261,6 +3559,7 @@
    "label": {
     "en": "Circle",
     "it": "Cerchio",
+    "pt-BR": "Círculo",
     "es": "Círculo",
     "fr": "Cercle"
    }
@@ -3272,6 +3571,7 @@
    "label": {
     "en": "Square",
     "it": "Quadrato",
+    "pt-BR": "Quadrado",
     "es": "Cuadrado",
     "fr": "Carré"
    }
@@ -3283,6 +3583,7 @@
    "label": {
     "en": "Diamond",
     "it": "Diamante",
+    "pt-BR": "Diamante",
     "es": "Rombo",
     "fr": "Losange"
    }
@@ -3294,6 +3595,7 @@
    "label": {
     "en": "Infinity",
     "it": "Infinito",
+    "pt-BR": "Infinito",
     "es": "Infinito",
     "fr": "Infini"
    }
@@ -3305,6 +3607,7 @@
    "label": {
     "en": "Question",
     "it": "Domanda",
+    "pt-BR": "Pergunta",
     "es": "Pregunta",
     "fr": "Question"
    }
@@ -3316,6 +3619,7 @@
    "label": {
     "en": "Warning",
     "it": "Avviso",
+    "pt-BR": "Aviso",
     "es": "Advertencia",
     "fr": "Avertissement"
    }
@@ -3327,6 +3631,7 @@
    "label": {
     "en": "Done",
     "it": "Fatto",
+    "pt-BR": "Concluído",
     "es": "Hecho",
     "fr": "Terminé"
    }
@@ -3338,6 +3643,7 @@
    "label": {
     "en": "Like",
     "it": "Mi piace",
+    "pt-BR": "Curtir",
     "es": "Me gusta",
     "fr": "J’aime"
    }
@@ -3349,6 +3655,7 @@
    "label": {
     "en": "Favorite",
     "it": "Preferito",
+    "pt-BR": "Favorito",
     "es": "Favorito",
     "fr": "Favori"
    }
@@ -3360,6 +3667,7 @@
    "label": {
     "en": "Protection",
     "it": "Protezione",
+    "pt-BR": "Proteção",
     "es": "Protección",
     "fr": "Protection"
    }
@@ -3371,6 +3679,7 @@
    "label": {
     "en": "Watching",
     "it": "Da guardare",
+    "pt-BR": "Acompanhando",
     "es": "En seguimiento",
     "fr": "À suivre"
    }
@@ -3382,6 +3691,7 @@
    "label": {
     "en": "Done archive",
     "it": "Archivio completato",
+    "pt-BR": "Arquivo concluído",
     "es": "Archivo completado",
     "fr": "Archive terminée"
    }
@@ -3393,6 +3703,7 @@
    "label": {
     "en": "Incoming",
     "it": "In arrivo",
+    "pt-BR": "Recebidos",
     "es": "Entrante",
     "fr": "Entrant"
    }
@@ -3404,6 +3715,7 @@
    "label": {
     "en": "Links",
     "it": "Link",
+    "pt-BR": "Links",
     "es": "Enlaces",
     "fr": "Liens"
    }
@@ -3415,6 +3727,7 @@
    "label": {
     "en": "Pinned",
     "it": "Fissati",
+    "pt-BR": "Fixado",
     "es": "Fijado",
     "fr": "Épinglé"
    }
@@ -3426,6 +3739,7 @@
    "label": {
     "en": "Label",
     "it": "Etichetta",
+    "pt-BR": "Etiqueta",
     "es": "Etiqueta",
     "fr": "Étiquette"
    }
@@ -3437,6 +3751,7 @@
    "label": {
     "en": "UFO",
     "it": "UFO",
+    "pt-BR": "OVNI",
     "es": "Ovni",
     "fr": "OVNI"
    }
@@ -3448,6 +3763,7 @@
    "label": {
     "en": "Ghost",
     "it": "Fantasmino",
+    "pt-BR": "Fantasma",
     "es": "Fantasma",
     "fr": "Fantôme"
    }
@@ -3459,6 +3775,7 @@
    "label": {
     "en": "Spark",
     "it": "Scintilla",
+    "pt-BR": "Faísca",
     "es": "Chispa",
     "fr": "Étincelle"
    }
@@ -3470,6 +3787,7 @@
    "label": {
     "en": "Hot",
     "it": "Di tendenza",
+    "pt-BR": "Em alta",
     "es": "Candente",
     "fr": "Brûlant"
    }

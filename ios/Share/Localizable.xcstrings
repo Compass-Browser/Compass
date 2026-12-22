@@ -20,6 +20,12 @@
             "state" : "translated",
             "value" : "Azione"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ação"
+          }
         }
       }
     },
@@ -41,6 +47,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar"
           }
         }
       }
@@ -65,6 +77,12 @@
             "state" : "translated",
             "value" : "Aggiungi alle Fissate"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar às Fixadas"
+          }
         }
       }
     },
@@ -88,6 +106,12 @@
             "state" : "translated",
             "value" : "Aggiunto a %@"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionado a %@"
+          }
         }
       }
     },
@@ -110,6 +134,12 @@
             "state" : "translated",
             "value" : "Annulla"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
         }
       }
     },
@@ -128,6 +158,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -155,6 +191,12 @@
             "state" : "translated",
             "value" : "Impossibile salvare il link."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o link."
+          }
         }
       }
     },
@@ -177,6 +219,12 @@
             "state" : "translated",
             "value" : "Cartella"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta"
+          }
         }
       }
     },
@@ -198,6 +246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessun link"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum link"
           }
         }
       }
@@ -222,6 +276,12 @@
             "state" : "translated",
             "value" : "Apri"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
         }
       }
     },
@@ -243,6 +303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si apre in una nuova scheda. Apri Compass una volta per scegliere gli spazi e fissare da qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre em uma nova guia. Abra o Compass uma vez para escolher espaços e fixar a partir daqui."
           }
         }
       }
@@ -267,6 +333,12 @@
             "state" : "translated",
             "value" : "Fissate"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixadas"
+          }
         }
       }
     },
@@ -289,6 +361,12 @@
             "state" : "translated",
             "value" : "Spazio"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço"
+          }
         }
       }
     },
@@ -310,6 +388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non c’è nessun link web da condividere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há link da Web para compartilhar."
           }
         }
       }

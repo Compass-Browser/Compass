@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "Questa pagina non contiene un articolo."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página não tem um artigo."
+          }
         }
       }
     }

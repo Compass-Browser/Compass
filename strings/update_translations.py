@@ -40,6 +40,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REGIONAL_COPIES = {
     'es': ['es-419'],
     'fr': ['fr-CA'],
+    'pt-BR': ['pt-PT'],
 }
 
 _TRANSLATION = re.compile(r'<translation id="(\d+)">(.*?)</translation>', re.S)

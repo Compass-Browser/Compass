@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "%@ non è impostato"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: não definido"
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna risposta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma resposta"
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "Nessun risultato dopo %lld ms"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum resultado após %lld ms"
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I plugin si installano da un indirizzo https://."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os plug-ins são instalados a partir de um endereço https://."
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "Il reindirizzamento a %@ non è consentito"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O redirecionamento para %@ não é permitido"
+          }
         }
       }
     },
@@ -135,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La risposta di %@ è troppo grande"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A resposta de %@ é grande demais"
           }
         }
       }
@@ -159,6 +195,12 @@
             "state" : "translated",
             "value" : "Non è il manifest di un plugin per cartelle live: %@."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não é o manifesto de um plug-in de pasta dinâmica: %@."
+          }
         }
       }
     },
@@ -181,6 +223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile avviare il plugin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O plug-in não consegue iniciar"
           }
         }
       }
@@ -205,6 +253,12 @@
             "state" : "translated",
             "value" : "Impossibile scaricare il manifest del plugin."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar o manifesto do plug-in."
+          }
         }
       }
     },
@@ -227,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile scaricare lo script del plugin."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar o script do plug-in."
           }
         }
       }
@@ -251,6 +311,12 @@
             "state" : "translated",
             "value" : "Lo script del plugin non è testo UTF-8."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O script do plug-in não é texto UTF-8."
+          }
         }
       }
     },
@@ -273,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il risultato non è in formato JSON"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O resultado não é JSON"
           }
         }
       }
@@ -297,6 +369,12 @@
             "state" : "translated",
             "value" : "La risposta del server è troppo grande"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A resposta do servidor é grande demais"
+          }
         }
       }
     },
@@ -319,6 +397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Troppi reindirizzamenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redirecionamentos demais"
           }
         }
       }

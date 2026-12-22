@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "Un Boost deve avere un nome."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um Boost precisa de um nome."
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CSS e JavaScript di un Boost possono occupare al massimo %lld KB in tutto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O CSS e o JavaScript de um Boost têm no máximo %lld KB juntos."
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "Il nome di un Boost può avere al massimo %lld caratteri."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nome de um Boost tem no máximo %lld caracteres."
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ci sono già %lld Boost. Eliminane prima uno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já existem %lld Boosts. Exclua um primeiro."
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "Questo Boost non contiene CSS o JavaScript."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost não tem CSS nem JavaScript."
+          }
         }
       }
     },
@@ -135,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo Boost è troppo grande per essere aggiunto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost é grande demais para adicionar."
           }
         }
       }
@@ -159,6 +195,12 @@
             "state" : "translated",
             "value" : "Questo Boost è stato creato con una versione più recente di Compass. Aggiorna Compass per aggiungerlo."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost foi criado em um Compass mais recente. Atualize o Compass para adicioná-lo."
+          }
         }
       }
     },
@@ -181,6 +223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo link o file non contiene un Boost."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link ou arquivo não contém um Boost."
           }
         }
       }
@@ -205,6 +253,12 @@
             "state" : "translated",
             "value" : "Questo link o file non contiene un Boost. Potrebbe essere stato troncato durante la copia."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link ou arquivo não contém um Boost. Ele pode ter sido cortado ao ser copiado."
+          }
         }
       }
     },
@@ -227,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” non è un modello di sito valido. Usa un host (“example.com”, che include anche www.) oppure “*.example.com” per il dominio e tutti i suoi sottodomini, seguiti facoltativamente dall’inizio di un percorso (“github.com/settings”)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não é um padrão de site. Use um host (“example.com”, que também abrange www.), “*.example.com” para o domínio e todos os subdomínios dele, opcionalmente seguido de um prefixo de caminho (“github.com/settings”)."
           }
         }
       }

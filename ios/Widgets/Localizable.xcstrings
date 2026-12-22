@@ -20,6 +20,12 @@
             "state" : "translated",
             "value" : "%@"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
         }
       }
     },
@@ -97,6 +103,24 @@
               }
             }
           }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mais %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mais %lld"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -119,6 +143,12 @@
             "state" : "translated",
             "value" : "I preferiti e le schede fissate di uno spazio."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os favoritos e as guias fixadas de um espaço."
+          }
         }
       }
     },
@@ -140,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le schede più recenti di uno spazio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As guias mais recentes de um espaço."
           }
         }
       }
@@ -164,6 +200,12 @@
             "state" : "translated",
             "value" : "Calendario"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendário"
+          }
         }
       }
     },
@@ -186,6 +228,12 @@
             "state" : "translated",
             "value" : "Annulla download"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar download"
+          }
         }
       }
     },
@@ -204,6 +252,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass"
@@ -231,6 +285,12 @@
             "state" : "translated",
             "value" : "Documenti"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos"
+          }
         }
       }
     },
@@ -252,6 +312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixar"
           }
         }
       }
@@ -275,6 +341,12 @@
             "state" : "translated",
             "value" : "Download non riuscito"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falha no download"
+          }
         }
       }
     },
@@ -296,6 +368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scaricato · %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixado · %@"
           }
         }
       }
@@ -320,6 +398,12 @@
             "state" : "translated",
             "value" : "Download in background · %@"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixando em segundo plano · %@"
+          }
         }
       }
     },
@@ -343,6 +427,12 @@
             "state" : "translated",
             "value" : "Casa"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início"
+          }
         }
       }
     },
@@ -361,6 +451,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link"
@@ -388,6 +484,12 @@
             "state" : "translated",
             "value" : "MacBook"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacBook"
+          }
         }
       }
     },
@@ -410,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
           }
         }
       }
@@ -434,6 +542,12 @@
             "state" : "translated",
             "value" : "Mappe"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapas"
+          }
         }
       }
     },
@@ -457,6 +571,12 @@
             "state" : "translated",
             "value" : "Musica"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música"
+          }
         }
       }
     },
@@ -475,6 +595,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome"
@@ -501,6 +627,12 @@
             "state" : "translated",
             "value" : "Nuova scheda di Compass"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova guia do Compass"
+          }
         }
       }
     },
@@ -523,6 +655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuova scheda"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova guia"
           }
         }
       }
@@ -547,6 +685,12 @@
             "state" : "translated",
             "value" : "Notizie"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notícias"
+          }
         }
       }
     },
@@ -570,6 +714,12 @@
             "state" : "translated",
             "value" : "Nessuna scheda aperta sugli altri dispositivi."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma guia aberta nos seus outros dispositivos."
+          }
         }
       }
     },
@@ -591,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuna scheda oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma guia hoje"
           }
         }
       }
@@ -614,6 +770,12 @@
             "state" : "translated",
             "value" : "Ancora niente di fissato"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada fixado ainda"
+          }
         }
       }
     },
@@ -635,6 +797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri link di Compass"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir link do Compass"
           }
         }
       }
@@ -659,6 +827,12 @@
             "state" : "translated",
             "value" : "Apri Compass per configurare i tuoi spazi."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Compass para configurar seus espaços."
+          }
         }
       }
     },
@@ -680,6 +854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri spazio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir espaço"
           }
         }
       }
@@ -703,6 +883,12 @@
             "state" : "translated",
             "value" : "Apre Compass su una nuova scheda."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o Compass em uma nova guia."
+          }
         }
       }
     },
@@ -725,6 +911,12 @@
             "state" : "translated",
             "value" : "Apre Compass sulla barra laterale di uno spazio."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o Compass na barra lateral de um espaço."
+          }
         }
       }
     },
@@ -746,6 +938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altri dispositivi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros dispositivos"
           }
         }
       }
@@ -770,6 +968,12 @@
             "state" : "translated",
             "value" : "In pausa · apri Compass per completare"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa · abra o Compass para concluir"
+          }
         }
       }
     },
@@ -791,6 +995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azioni rapide"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ações rápidas"
           }
         }
       }
@@ -814,6 +1024,12 @@
             "state" : "translated",
             "value" : "Cerca"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar"
+          }
         }
       }
     },
@@ -835,6 +1051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca in Compass"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar no Compass"
           }
         }
       }
@@ -858,6 +1080,12 @@
             "state" : "translated",
             "value" : "Cerca o inserisci indirizzo"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquise ou digite o endereço"
+          }
         }
       }
     },
@@ -879,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cerca, apri una nuova scheda o vai al tuo spazio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquise, abra uma nova guia ou vá para seu espaço."
           }
         }
       }
@@ -902,6 +1136,12 @@
             "state" : "translated",
             "value" : "Spazio"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço"
+          }
         }
       }
     },
@@ -923,6 +1163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo spazio mostrato da questo widget."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O espaço que este widget mostra."
           }
         }
       }
@@ -946,6 +1192,12 @@
             "state" : "translated",
             "value" : "Le schede aperte sul Mac e sugli altri dispositivi."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As guias abertas no seu Mac e em outros dispositivos."
+          }
         }
       }
     },
@@ -967,6 +1219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
           }
         }
       }
@@ -990,6 +1248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attiva la sincronizzazione in Compass per vedere le schede degli altri dispositivi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative a sincronização no Compass para ver as guias dos seus outros dispositivos."
           }
         }
       }

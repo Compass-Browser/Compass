@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "Manca un’immagine dell’oggetto."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta uma imagem do objeto."
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gli Easel possono contenere 64 MB di immagini e lo spazio è esaurito. Elimina prima alcune immagini."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os Easels comportam 64 MB de imagens, e esse espaço acabou. Exclua algumas imagens primeiro."
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "Puoi aggiungere solo immagini PNG, JPEG e WebP."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só é possível adicionar imagens PNG, JPEG e WebP."
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo Easel esiste già."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse Easel já existe."
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "L’immagine della cattura manca."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem da captura está ausente."
+          }
         }
       }
     },
@@ -135,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile codificare l’immagine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível codificar a imagem."
           }
         }
       }
@@ -159,6 +195,12 @@
             "state" : "translated",
             "value" : "Impossibile leggere l’immagine."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler a imagem."
+          }
         }
       }
     },
@@ -181,6 +223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’immagine manca."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem está ausente."
           }
         }
       }
@@ -205,6 +253,12 @@
             "state" : "translated",
             "value" : "L’immagine è troppo grande."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem é grande demais."
+          }
         }
       }
     },
@@ -227,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ci sono già 200 Easel. Eliminane prima uno che non ti serve più."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já existem 200 Easels. Exclua primeiro um que não seja mais necessário."
           }
         }
       }
@@ -251,6 +311,12 @@
             "state" : "translated",
             "value" : "Questo Easel non esiste."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse Easel não existe."
+          }
         }
       }
     },
@@ -273,6 +339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo Easel è pieno (1.000 oggetti). Eliminane prima alcuni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Easel está cheio (1.000 objetos). Exclua alguns primeiro."
           }
         }
       }

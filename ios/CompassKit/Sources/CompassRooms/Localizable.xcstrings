@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "Impossibile raggiungere il server (%@)."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível acessar o servidor (%@)."
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile creare l’elemento condiviso. Riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível criar o item compartilhado. Tente de novo."
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "%@ non valido."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inválido: %@."
+          }
         }
       }
     },
@@ -90,6 +108,12 @@
             "state" : "translated",
             "value" : "Per invitare tramite email serve un server con accesso aziendale."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para convidar por e-mail, é preciso um servidor com login da empresa."
+          }
         }
       }
     },
@@ -109,6 +133,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membro %@"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Membro %@"
@@ -136,6 +166,12 @@
             "state" : "translated",
             "value" : "Spazio condiviso"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço compartilhado"
+          }
         }
       }
     },
@@ -158,6 +194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prima accedi a questo server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro faça login neste servidor."
           }
         }
       }
@@ -182,6 +224,12 @@
             "state" : "translated",
             "value" : "Qualcuno"
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguém"
+          }
         }
       }
     },
@@ -204,6 +252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qualcun altro l’ha modificato nello stesso momento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra pessoa alterou isto ao mesmo tempo."
           }
         }
       }
@@ -228,6 +282,12 @@
             "state" : "translated",
             "value" : "Questo account non può ancora essere invitato. Riprova più tardi."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa conta ainda não pode ser convidada. Tente de novo mais tarde."
+          }
         }
       }
     },
@@ -250,6 +310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questa persona non ha ancora effettuato l’accesso a Compass su questo server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa pessoa ainda não fez login no Compass neste servidor."
           }
         }
       }
@@ -274,6 +340,12 @@
             "state" : "translated",
             "value" : "Questa persona è già un membro."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa pessoa já é membro."
+          }
         }
       }
     },
@@ -296,6 +368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nel frattempo i membri sono cambiati. Riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros mudaram nesse meio-tempo. Tente de novo."
           }
         }
       }
@@ -320,6 +398,12 @@
             "state" : "translated",
             "value" : "Il proprietario non può uscire. Eliminalo invece per tutti."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O proprietário não pode sair. Em vez disso, exclua-o para todos."
+          }
         }
       }
     },
@@ -342,6 +426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo spazio del proprietario sul server è pieno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento do proprietário no servidor está cheio."
           }
         }
       }
@@ -366,6 +456,12 @@
             "state" : "translated",
             "value" : "La chiave dell’elemento condiviso è cambiata. Riprova."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave do item compartilhado mudou. Tente de novo."
+          }
         }
       }
     },
@@ -388,6 +484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il server ha rifiutato (%@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor recusou (%@)."
           }
         }
       }
@@ -412,6 +514,12 @@
             "state" : "translated",
             "value" : "Il server ha rifiutato."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor recusou."
+          }
         }
       }
     },
@@ -434,6 +542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile leggere la risposta del server."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler a resposta do servidor."
           }
         }
       }
@@ -458,6 +572,12 @@
             "state" : "translated",
             "value" : "Questo link di invito è già stato usato il numero massimo di volte."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link de convite já atingiu o limite de usos."
+          }
         }
       }
     },
@@ -480,6 +600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo link di invito è scaduto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link de convite expirou."
           }
         }
       }
@@ -504,6 +630,12 @@
             "state" : "translated",
             "value" : "Questo link di invito non è valido."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link de convite não é válido."
+          }
         }
       }
     },
@@ -526,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo link di invito è stato disattivato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este link de convite foi desativado."
           }
         }
       }
@@ -550,6 +688,12 @@
             "state" : "translated",
             "value" : "Questo server non consente il tuo account."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor não permite sua conta."
+          }
         }
       }
     },
@@ -572,6 +716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo elemento condiviso ha già il numero massimo di membri."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este item compartilhado já tem o máximo de membros possível."
           }
         }
       }
@@ -596,6 +746,12 @@
             "state" : "translated",
             "value" : "Questo elemento condiviso non esiste più."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este item compartilhado não existe mais."
+          }
         }
       }
     },
@@ -618,6 +774,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sei stato rimosso da “%@”. La tua copia resta su questo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você foi removido de “%@”. Sua cópia fica neste dispositivo."
           }
         }
       }
@@ -642,6 +804,12 @@
             "state" : "translated",
             "value" : "Non sei più un membro."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não é mais membro."
+          }
         }
       }
     },
@@ -665,6 +833,12 @@
             "state" : "translated",
             "value" : "Il tuo ruolo non lo consente."
           }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua função não permite isso."
+          }
         }
       }
     },
@@ -687,6 +861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” non è più condiviso. La tua copia resta su questo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não está mais compartilhado. Sua cópia fica neste dispositivo."
           }
         }
       }
