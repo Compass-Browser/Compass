@@ -16,6 +16,10 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "chrome/browser/ui/views/permissions/chip/chip_controller.h"
+#include "chrome/browser/ui/views/permissions/chip/permission_chip_interface.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -119,6 +123,25 @@ IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, AppMenuLeavesOut) {
 
 // Google Lens is off: the page's menu has no "Search with Google Lens"
 // either (feature_overrides.cc).
+// Upstream updates every tab's native view, which Compass doesn't make, when
+// the permission chip in the address shows or hides. That crashed on blocking a
+// prompt that had no chip: the chip then shows, to confirm.
+IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest,
+                       PermissionChipNeedsNoTabView) {
+  PermissionChipInterface* chip =
+      BrowserView::GetBrowserViewForBrowser(browser())
+          ->toolbar()
+          ->location_bar()
+          ->GetChipController()
+          ->chip();
+  ASSERT_TRUE(chip);
+  ASSERT_FALSE(chip->GetVisible());
+  chip->SetVisible(true);
+  EXPECT_TRUE(chip->GetVisible());
+  chip->SetVisible(false);
+  EXPECT_FALSE(chip->GetVisible());
+}
+
 IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, NoGoogleLens) {
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensOverlay));
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensStandalone));

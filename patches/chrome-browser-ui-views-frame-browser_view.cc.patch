@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 0dabb7764594611945a317120e64a8cfa50f2751..1031adace3a00b3df6bf74dfc5967cd055310f48 100644
+index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f62d23147 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -4,6 +4,11 @@
@@ -159,3 +159,15 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..1031adace3a00b3df6bf74dfc5967cd0
      multi_contents_view_->ShowSplitView(*split_data->visual_data());
    } else if (current_state != updated_state) {
      multi_contents_view_->CloseSplitView();
+@@ -6236,7 +6284,10 @@ void BrowserView::UpdateAccessibleNameForTabAt(int index) {
+       tabs::GetAccessibleTabLabel(tab_interface, /*is_for_tab=*/true);
+   views::View* tab =
+       tab_strip_view()->GetTabAnchorView(tab_interface->GetHandle());
+-  CHECK(tab);
++  // Compass: the sidebar shows the tabs, so they have no native views.
++  if (!tab) {
++    return;
++  }
+   if (accessible_title.empty()) {
+     // Under the right conditions GetAccessibleTabLabel can return an empty
+     // string.

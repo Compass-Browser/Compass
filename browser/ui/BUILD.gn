@@ -843,6 +843,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui/views/frame:top_container_view",
     "//chrome/browser/ui/views/location_bar",
     "//chrome/browser/ui/views/page_info",
+    "//chrome/browser/ui/views/permissions/chip",
     "//chrome/browser/ui/views/tabs/hovercard",
     "//chrome/browser/ui/views/tabs/shared",
     "//chrome/browser/ui/views/toolbar",

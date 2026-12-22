@@ -532,6 +532,7 @@ horizontal, so the horizontal strip still works if someone switches back.
 | `GetTabData()` for accessible tab and window titles read the tab view | `TabData::FromTabInterface()`, from the tab itself |
 | Active-tab changes came through the node tree | `compass::ActiveTabWatcher`: the window's active-tab callback, plus null as soon as that tab leaves. A closing window closes its tabs without changing the active one, and the region observes the active tab's `OmniboxTabHelper`, so without that it kept a destroyed helper (a use-after-free at window close). The omnibox popup still keeps an expanded-on-hover region collapsed |
 | Native tab drags (`GetTabDragTarget()`) | No drag handler, so no native drag targets; there are no native tabs to drag |
+| `BrowserView::UpdateAccessibleNameForTabAt()` `CHECK`ed the tab's view, when the permission chip shows or hides and when a split changes | Returns without one: blocking a permission prompt crashed |
 | Link drops: the region was the drop target while the strip existed | The sidebar page takes them (below) |
 
 Everything else in `BaseTabStripRegionView` already handled a missing node
