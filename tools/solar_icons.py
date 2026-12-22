@@ -668,7 +668,22 @@ def _label(text):
 SPACE_GLYPH_HEADER = (
     'The space glyphs (docs/design/spaces.md, "Space icons"), from '
     'ui/space_glyphs/space_glyphs.json: a space saves and syncs "symbol:" and '
-    'the name. Labels are English and Italian, Compass\'s languages.')
+    'the name. Labels are in Compass\'s languages.')
+
+# The languages of the catalog's labels, as Chromium names them: Compass's
+# (strings/translations/). English first, the fallback.
+GLYPH_LANGUAGES = ('en', 'it')
+
+
+def _labels(label):
+    """|label|'s texts in GLYPH_LANGUAGES' order, as string literals."""
+    return ', '.join(_label(label[language]) for language in GLYPH_LANGUAGES)
+
+
+def _webui_labels(label):
+    return '{' + ', '.join(
+        (f"'{language}'" if '-' in language else language) +
+        f': {_label(label[language])}' for language in GLYPH_LANGUAGES) + '}'
 
 
 def space_glyph_table(kind, config, catalog, bodies):
@@ -692,8 +707,8 @@ def space_glyph_table(kind, config, catalog, bodies):
             "import type {IconName} from './compass_icon.js';",
             '',
             'export interface SpaceGlyphLabel {',
-            '  en: string;',
-            '  it: string;',
+            *(f"  '{language}': string;" if '-' in language else
+              f'  {language}: string;' for language in GLYPH_LANGUAGES),
             '}',
             '',
             'export interface SpaceGlyphCategory {',
@@ -713,9 +728,12 @@ def space_glyph_table(kind, config, catalog, bodies):
             'export const SPACE_GLYPH_CATEGORIES: SpaceGlyphCategory[] = [',
         ]
         for c in categories:
-            lines.append(f"  {{id: '{c['id']}', label: {{en: "
-                         f"{_label(c['label']['en'])}, it: "
-                         f"{_label(c['label']['it'])}}}}},")
+            lines += [
+                '  {',
+                f"    id: '{c['id']}',",
+                f"    label: {_webui_labels(c['label'])},",
+                '  },',
+            ]
         lines += ['];', '', 'export const SPACE_GLYPHS: SpaceGlyph[] = [']
         for g in glyphs:
             linear = config['linear'].format(name=g['name'])
@@ -724,8 +742,7 @@ def space_glyph_table(kind, config, catalog, bodies):
                 '  {',
                 f"    name: '{g['name']}',",
                 f"    category: '{g['category']}',",
-                f"    label: {{en: {_label(g['label']['en'])}, it: "
-                f"{_label(g['label']['it'])}}},",
+                f"    label: {_webui_labels(g['label'])},",
                 f"    icon: '{linear}',",
                 f"    filledIcon: '{bold}',",
                 '  },',
@@ -746,34 +763,42 @@ def space_glyph_table(kind, config, catalog, bodies):
             '',
             f'/** {SPACE_GLYPH_HEADER} */',
             'internal object SpaceSymbols {',
-            '    private fun italian(): Boolean = Locale.getDefault().language == "it"',
+            '    /** The labels\' languages: ' + ', '.join(GLYPH_LANGUAGES) + '. */',
+            '    private fun language(): Int {',
+            '        val locale = Locale.getDefault()',
+            '        return when (locale.language) {',
+            *(f'            "{language.split("-")[0]}" -> {i}'
+              for i, language in enumerate(GLYPH_LANGUAGES)
+              if language != 'en'),
+            '            else -> 0',
+            '        }',
+            '    }',
             '',
-            '    class Category(val id: String, val en: String, val it: String) {',
-            '        val label: String get() = if (italian()) it else en',
+            '    class Category(val id: String, private vararg val labels: String) {',
+            '        val en: String get() = labels[0]',
+            '        val label: String get() = labels[language()]',
             '    }',
             '',
             '    class Symbol(',
             '        val name: String,',
             '        @DrawableRes val icon: Int,',
             '        val category: String,',
-            '        val en: String,',
-            '        val it: String,',
+            '        private vararg val labels: String,',
             '    ) {',
-            '        val label: String get() = if (italian()) it else en',
+            '        val en: String get() = labels[0]',
+            '        val label: String get() = labels[language()]',
             '    }',
             '',
             '    val CATEGORIES: List<Category> = listOf(',
         ]
         for c in categories:
             lines.append(f'        Category("{c["id"]}", '
-                         f'{_label(c["label"]["en"])}, '
-                         f'{_label(c["label"]["it"])}),')
+                         f'{_labels(c["label"])}),')
         lines += ['    )', '', '    val ALL: List<Symbol> = listOf(']
         for g in glyphs:
             drawable = config['linear'].format(name=g['name'])
             lines.append(f'        Symbol("{g["name"]}", R.drawable.{drawable}, '
-                         f'"{g["category"]}", {_label(g["label"]["en"])}, '
-                         f'{_label(g["label"]["it"])}),')
+                         f'"{g["category"]}", {_labels(g["label"])}),')
         lines += [
             '    )',
             '',
@@ -794,15 +819,19 @@ def space_glyph_table(kind, config, catalog, bodies):
             '',
             f'/// {SPACE_GLYPH_HEADER}',
             'enum SpaceGlyphs {',
-            '  private static var italian: Bool {',
-            '    Locale.preferredLanguages.first?.hasPrefix("it") ?? false',
-            '  }',
+            '  /// The labels\' languages, as the app\'s String Catalog names them.',
+            '  private static let languages = [' + ', '.join(
+                _label(language) for language in GLYPH_LANGUAGES) + ']',
+            '',
+            '  /// The app\'s language\'s place in `languages`.',
+            '  private static let language: Int = Bundle.main.preferredLocalizations.first',
+            '    .flatMap { languages.firstIndex(of: $0) } ?? 0',
             '',
             '  struct Category: Identifiable, Hashable {',
             '    let id: String',
-            '    let en: String',
-            '    let it: String',
-            '    var label: String { SpaceGlyphs.italian ? it : en }',
+            '    let labels: [String]',
+            '    var en: String { labels[0] }',
+            '    var label: String { labels[SpaceGlyphs.language] }',
             '  }',
             '',
             '  struct Glyph: Identifiable, Hashable {',
@@ -810,25 +839,23 @@ def space_glyph_table(kind, config, catalog, bodies):
             '    /// The asset (a template image, Solar Linear).',
             '    let asset: String',
             '    let category: String',
-            '    let en: String',
-            '    let it: String',
+            '    let labels: [String]',
             '    var id: String { name }',
-            '    var label: String { SpaceGlyphs.italian ? it : en }',
+            '    var en: String { labels[0] }',
+            '    var label: String { labels[SpaceGlyphs.language] }',
             '  }',
             '',
             '  static let categories: [Category] = [',
         ]
         for c in categories:
             lines.append(f'    Category(id: "{c["id"]}", '
-                         f'en: {_label(c["label"]["en"])}, '
-                         f'it: {_label(c["label"]["it"])}),')
+                         f'labels: [{_labels(c["label"])}]),')
         lines += ['  ]', '', '  static let all: [Glyph] = [']
         for g in glyphs:
             asset = config['linear'].format(name=g['name'])
             lines.append(f'    Glyph(name: "{g["name"]}", asset: "{asset}", '
                          f'category: "{g["category"]}", '
-                         f'en: {_label(g["label"]["en"])}, '
-                         f'it: {_label(g["label"]["it"])}),')
+                         f'labels: [{_labels(g["label"])}]),')
         lines += [
             '  ]',
             '',

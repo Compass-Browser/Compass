@@ -13,6 +13,8 @@
 // filled attribute of <compass-icon>). Native menus draw them from
 // browser/ui/views/sidebar/space_glyphs_table.h.
 
+import {loadTimeData} from '//resources/js/load_time_data.js';
+
 import {SPACE_GLYPHS} from './space_glyphs.js';
 import type {SpaceGlyph, SpaceGlyphLabel} from './space_glyphs.js';
 
@@ -27,13 +29,21 @@ export function findSpaceGlyph(name: string): SpaceGlyph|null {
   return glyphsByName.get(name) ?? null;
 }
 
-// Whether the page is in Italian: its <html lang> (every page sets it from
-// loadTimeData's "language").
-export function isItalianPage(): boolean {
-  return document.documentElement.lang.toLowerCase().split('-')[0] === 'it';
+// The UI's language among the labels' (common_strings.cc's "uiLocale":
+// <html lang> has no region): English for one Compass isn't in.
+export function glyphLanguage(): keyof SpaceGlyphLabel {
+  const lang = loadTimeData.valueExists('uiLocale') ?
+      loadTimeData.getString('uiLocale').toLowerCase() :
+      'en';
+  switch (lang.split('-')[0]) {
+    case 'it':
+      return 'it';
+    default:
+      return 'en';
+  }
 }
 
-// |label| in the page's language: Italian, or English for any other.
+// |label| in the UI's language.
 export function glyphLabel(label: SpaceGlyphLabel): string {
-  return isItalianPage() ? label.it : label.en;
+  return label[glyphLanguage()];
 }

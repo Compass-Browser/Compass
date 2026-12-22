@@ -128,7 +128,9 @@ noun's gender; the same English that needs two translations gets a
   Pages use `$i18n{}` in markup and `i18n()`, `i18nF()` and `i18nPlural()`
   (`resources/sidebar/i18n.ts`, Easel's own copy) in code. A key that isn't
   registered, or `$N` in a `$i18n{}` message, hits a CHECK.
-- **Translations:** Italian, `strings/translations/compass_strings_it.xtb`.
+- **Translations:** Italian,
+  `strings/translations/compass_strings_<lang>.xtb` (`it`), each
+  listed in `strings/compass_strings.grd`.
   IDs are grit's fingerprints of the English, so changing a message's text
   needs a new translation. `strings/update_translations.py --xtb <xtb>
   <tsv>` (from `src/`) merges `NAME<TAB>translation` lines, checks
@@ -136,7 +138,7 @@ noun's gender; the same English that needs two translations gets a
   (`tools/tests/test_update_translations.py`). Terms are the same on every
   platform: docs/design/android.md and ios.md list them.
 - **Adding a string:** a message in the area's part, a row in its table
-  for WebUI, the Italian through the tool. Without a translation grit falls
+  for WebUI, each translation through the tool. Without a translation grit falls
   back to English (`fallback_to_english`).
 - **Stays English:** what goes to the model (prompts, tool results),
   logs, emoji names and keywords (Compass UI's `emoji_data.ts`; search

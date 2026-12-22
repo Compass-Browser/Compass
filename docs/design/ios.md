@@ -436,7 +436,7 @@ The phone sets up a free server in the user's own Cloudflare account, joins a fr
 
 ### Space icons
 
-- A space's icon is "symbol:<name>", "emoji:<emoji>" or none (the name's initial), as on the desktop (spaces.md, "Space icons"). The names are the space glyphs of `ui/space_glyphs/space_glyphs.json` (304, Solar, in 14 categories; the first 28 are the desktop's symbols of old under their names, so older spaces keep their icon). `python3 tools/solar_icons.py generate --only ios.json` writes their image sets (`space.<name>`, Linear, template) to a catalog of their own, `App/SpaceGlyphs.xcassets`, and `App/Views/SpaceGlyphs.swift`: the categories and glyphs with their labels, English or Italian by the preferred language, and `SpaceGlyphs.named(_:)`. Neither is edited by hand. A name this version doesn't know shows the initial.
+- A space's icon is "symbol:<name>", "emoji:<emoji>" or none (the name's initial), as on the desktop (spaces.md, "Space icons"). The names are the space glyphs of `ui/space_glyphs/space_glyphs.json` (304, Solar, in 14 categories; the first 28 are the desktop's symbols of old under their names, so older spaces keep their icon). `python3 tools/solar_icons.py generate --only ios.json` writes their image sets (`space.<name>`, Linear, template) to a catalog of their own, `App/SpaceGlyphs.xcassets`, and `App/Views/SpaceGlyphs.swift`: the categories and glyphs with their labels, in the app's language, and `SpaceGlyphs.named(_:)`. Neither is edited by hand. A name this version doesn't know shows the initial.
 - `SpaceIcon` (`Theme.swift`) draws the glyph with `Icon`, tinted as before; `SpaceIcon.parse` gives the glyph, Peek's "Open in space" menu shows its image, and the snapshot carries its asset name (`SpaceGlyph.symbol("space.<name>")`) for the widgets and the Share extension, which build `App/SpaceGlyphs.xcassets` (only the space glyphs, not the app's other icons) into their own bundles (project.yml) to draw it. The Home Screen's space quick actions take it as `UIApplicationShortcutIcon(templateImageName:)`, which reads only the app's catalog.
 - Picking: the onboarding's space step has the quick row (no icon, then the 28 old symbols, `SpaceIcon.quickGlyphs`) and, after "no icon", a glyph button (… or, when the space's glyph isn't in the row, that glyph, chosen) that opens `SpaceGlyphPicker`: a sheet (medium and large) with a search field and the categories as sections of a `LazyVGrid`, scrolled to the chosen glyph, which is filled with the space's accent. A glyph shows when every word typed starts a word of its label in the current language or in English, its name or its category's label, case and accents ignored (`GlyphSearch`, CompassModel); "No Symbols Found" when none does. Each cell's VoiceOver label is the glyph's label. Picking sets the icon (`SpaceStore.setIcon`, synced) and closes the sheet. iOS has no emoji picker yet, and no way to change the icon after onboarding.
 - **Tests:** `GlyphSearchTests` (CompassModel).
@@ -986,7 +986,8 @@ Design and the desktop and server parts: [send-tab.md](send-tab.md).
 
 ## Localization
 
-English and Italian (`developmentLanguage: en`; the project's
+English and Italian
+(`en`, `it`; `developmentLanguage: en`; the project's
 `knownRegions`, which XcodeGen reads from the catalogs).
 
 - **String Catalogs per bundle:** `Localizable.xcstrings` in App, Widgets,
@@ -1013,7 +1014,7 @@ English and Italian (`developmentLanguage: en`; the project's
   in.
 - **Updating catalogs:** a build in Xcode does; from the command line, build
   with `SWIFT_EMIT_LOC_STRINGS=YES` and run `xcrun xcstringstool sync` with
-  each target's `.stringsdata`. Every key needs an `it` value. Terms match
+  each target's `.stringsdata`. Every key needs a value in each language. Terms match
   Android's and the desktop's (Fissate, Oggi, Preferiti, codice di
   associazione…).
 

@@ -10,22 +10,30 @@ import androidx.annotation.DrawableRes
 import it.cipi1965.compass.R
 import java.util.Locale
 
-/** The space glyphs (docs/design/spaces.md, "Space icons"), from ui/space_glyphs/space_glyphs.json: a space saves and syncs "symbol:" and the name. Labels are English and Italian, Compass's languages. */
+/** The space glyphs (docs/design/spaces.md, "Space icons"), from ui/space_glyphs/space_glyphs.json: a space saves and syncs "symbol:" and the name. Labels are in Compass's languages. */
 internal object SpaceSymbols {
-    private fun italian(): Boolean = Locale.getDefault().language == "it"
+    /** The labels' languages: en, it. */
+    private fun language(): Int {
+        val locale = Locale.getDefault()
+        return when (locale.language) {
+            "it" -> 1
+            else -> 0
+        }
+    }
 
-    class Category(val id: String, val en: String, val it: String) {
-        val label: String get() = if (italian()) it else en
+    class Category(val id: String, private vararg val labels: String) {
+        val en: String get() = labels[0]
+        val label: String get() = labels[language()]
     }
 
     class Symbol(
         val name: String,
         @DrawableRes val icon: Int,
         val category: String,
-        val en: String,
-        val it: String,
+        private vararg val labels: String,
     ) {
-        val label: String get() = if (italian()) it else en
+        val en: String get() = labels[0]
+        val label: String get() = labels[language()]
     }
 
     val CATEGORIES: List<Category> = listOf(

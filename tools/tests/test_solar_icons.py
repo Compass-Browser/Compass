@@ -154,8 +154,13 @@ class SpaceGlyphTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for g in glyphs:
             self.assertRegex(g['name'], r'^[a-z][a-z0-9_]*$')
-            self.assertTrue(g['label']['en'] and g['label']['it'], g['name'])
-        for language in ('en', 'it'):
+            self.assertEqual(
+                set(g['label']), set(solar_icons.GLYPH_LANGUAGES), g['name'])
+            self.assertTrue(all(g['label'].values()), g['name'])
+        for c in self.catalog['categories']:
+            self.assertEqual(
+                set(c['label']), set(solar_icons.GLYPH_LANGUAGES), c['id'])
+        for language in solar_icons.GLYPH_LANGUAGES:
             labels = [g['label'][language] for g in glyphs]
             self.assertEqual(len(labels), len(set(labels)), language)
 

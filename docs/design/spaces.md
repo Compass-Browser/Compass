@@ -522,8 +522,9 @@ nearest glyph of the row above or below (Up from the first row back to
 the search), Home and End, Enter or Space picks. Enter in the search picks
 the first result; Esc clears the search, then goes back. The chosen glyph
 is Bold and scrolled into view. It fires `glyph-pick` with `{name}`; the
-hosts set the icon. Labels are the catalog's: Italian on an Italian page
-(`<html lang>`), English otherwise.
+hosts set the icon. Labels are the catalog's, in the UI's language
+(`uiLocale` in `loadTimeData`), English for one Compass isn't translated into. The search
+also takes English words.
 
 The emoji picker (`<compass-emoji-picker>`, Compass UI's
 `web/emoji_picker.ts`, served as `/compass_ui/emoji_picker.js`) has a
@@ -559,8 +560,8 @@ Mojo: `union SpaceIcon { string emoji; string symbol; }`, `Space.icon`,
 `SetSpaceIcon(id, icon?)`. Moving a space to another profile keeps it.
 
 The symbols are Compass's glyph catalog, `ui/space_glyphs/
-space_glyphs.json` (name, Solar icon, category, English and Italian
-label), from which `tools/solar_icons.py` generates each platform's table
+space_glyphs.json` (name, Solar icon, category, and a label in each of
+Compass's languages), from which `tools/solar_icons.py` generates each platform's table
 ([icons.md](icons.md)): `SPACE_GLYPHS` and `SPACE_GLYPH_CATEGORIES` in
 `resources/sidebar/space_glyphs.ts` for the pages (looked up through
 `space_icons.ts`: `findSpaceGlyph()`, `QUICK_SPACE_GLYPHS`,

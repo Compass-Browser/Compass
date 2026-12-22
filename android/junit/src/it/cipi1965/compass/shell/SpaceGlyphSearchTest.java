@@ -90,6 +90,14 @@ public class SpaceGlyphSearchTest {
     }
 
     @Test
+    public void labelsFollowTheLocale() {
+        assertEquals("Casa", SpaceSymbols.INSTANCE.find("home").getLabel());
+        // German has no translation.
+        Locale.setDefault(Locale.GERMAN);
+        assertEquals("Home", SpaceSymbols.INSTANCE.find("home").getLabel());
+    }
+
+    @Test
     public void theQuickRowIsTheOldSymbols() {
         assertEquals(28, SpaceGlyphSearch.INSTANCE.getQUICK().size());
         assertEquals("home", SpaceGlyphSearch.INSTANCE.getQUICK().get(0).getName());

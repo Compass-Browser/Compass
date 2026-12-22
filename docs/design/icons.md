@@ -93,8 +93,8 @@ name that's in several targets is replaced in all of them.
 ## Space glyphs
 
 The icons a space can have are a catalog, `ui/space_glyphs/
-space_glyphs.json`: 304 glyphs (name, Solar icon, category, English and
-Italian label) in 14 categories, the first 28 the symbols spaces had
+space_glyphs.json`: 304 glyphs (name, Solar icon, category, and a label in
+each of Compass's languages) in 14 categories, the first 28 the symbols spaces had
 before it, under their old names. Names are saved and synced
 (`"symbol:<name>"`), so they never change; a client that doesn't know a
 name shows no icon. `tools/solar_icons.py` writes each platform's table

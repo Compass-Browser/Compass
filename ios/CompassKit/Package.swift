@@ -12,7 +12,7 @@ import PackageDescription
 let package = Package(
   name: "CompassKit",
   // User-facing strings: String(localized:bundle: .module) and each target's
-  // Localizable.xcstrings (English and Italian).
+  // Localizable.xcstrings (docs/design/ios.md, "Localization").
   defaultLocalization: "en",
   platforms: [.iOS(.v17), .macOS(.v14)],
   products: [

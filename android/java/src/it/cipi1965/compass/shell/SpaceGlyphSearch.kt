@@ -9,9 +9,8 @@ import java.util.Locale
 
 /**
  * The space glyph picker's search (docs/design/android.md, "Space icons"): every word typed must
- * start a word of the glyph's label (in English or Italian, Compass's languages), its name or its
- * category's label, ignoring case and accents. Results keep SpaceSymbols' order, in their
- * categories.
+ * start a word of the glyph's label (in the UI's language or English), its name or its category's
+ * label, ignoring case and accents. Results keep SpaceSymbols' order, in their categories.
  */
 internal object SpaceGlyphSearch {
     /** The first glyphs, the old space symbols: the pickers' quick row. */
@@ -32,15 +31,15 @@ internal object SpaceGlyphSearch {
     /** Whether every word of |query| starts one of |words|; a blank query matches all. */
     fun matches(words: List<String>, query: String): Boolean = words(query).all { q -> words.any { it.startsWith(q) } }
 
-    /** |symbol|'s searchable words: its labels in both languages, its name, its category's labels. */
+    /** |symbol|'s searchable words: its labels in the UI's language and English, its name, its category's labels. */
     fun searchWords(symbol: SpaceSymbols.Symbol): List<String> {
         val category = CATEGORY_BY_ID[symbol.category]
         return words(
             listOfNotNull(
-                symbol.it,
+                symbol.label,
                 symbol.en,
                 symbol.name,
-                category?.it,
+                category?.label,
                 category?.en,
             ).joinToString(" ")
         ).distinct()

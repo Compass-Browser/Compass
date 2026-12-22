@@ -11,7 +11,7 @@ import {getCss} from './glyph_picker.css.js';
 import {getHtml} from './glyph_picker.html.js';
 import {SPACE_GLYPH_CATEGORIES, SPACE_GLYPHS} from './space_glyphs.js';
 import type {SpaceGlyph, SpaceGlyphCategory} from './space_glyphs.js';
-import {glyphLabel, isItalianPage} from './space_icons.js';
+import {glyphLabel} from './space_icons.js';
 
 // A category with the glyphs shown in it.
 export interface GlyphSection {
@@ -36,15 +36,14 @@ let searchWords: Map<string, string[]>|null = null;
 function getSearchWords(glyph: SpaceGlyph): string[] {
   if (!searchWords) {
     const categories = new Map(SPACE_GLYPH_CATEGORIES.map(c => [c.id, c]));
-    const italian = isItalianPage();
     searchWords = new Map(SPACE_GLYPHS.map(g => {
       const category = categories.get(g.category);
       const texts = [
         g.label.en,
-        italian ? g.label.it : '',
+        glyphLabel(g.label),
         g.name,
         category?.label.en ?? '',
-        italian ? (category?.label.it ?? '') : '',
+        category ? glyphLabel(category.label) : '',
       ];
       return [g.name, wordsOf(texts.join(' '))];
     }));

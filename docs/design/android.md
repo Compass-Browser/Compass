@@ -1126,8 +1126,8 @@ It costs:
     (`SpacesBridge::SetSpaceIcon()`, saved and synced as
     `symbol:<name>`). The glyphs are Solar Linear
     (`res_symbols/drawable/compass_space_<name>.xml`, white, 24 dp, tinted)
-    and `SpaceSymbols.kt` (`CATEGORIES`, `ALL`, `find()`; labels in English
-    or Italian by the locale), both written by `tools/solar_icons.py
+    and `SpaceSymbols.kt` (`CATEGORIES`, `ALL`, `find()`; labels in the
+    locale's language), both written by `tools/solar_icons.py
     generate --only android.json` from `ui/space_glyphs/space_glyphs.json`
     (icons.md); never edit them by hand. A name this version doesn't know
     shows the initial. The emoji are Compass UI's
@@ -1461,13 +1461,13 @@ controls that count are the bottom ones, where Compass's bar is
   strings, `common`, `browser:url_handler`, `browser:feature_overrides`,
   `browser/prefs` and `browser/updates:hooks`.
 - **Strings.** The shell's text is in `res_strings/values/strings.xml`
-  (English) and `res_strings/values-it/strings.xml` (Italian), in the
+  (English) and `res_strings/values-<lang>/strings.xml` (`it`), in the
   `:strings_resources` target (`res/` can't hold them: a resource directory
   belongs to one target, and `res/` is `:icon_resources`'s). Every name
   starts with `compass_` so it can't override an upstream string. Chrome's
   APK template keeps the locales in `platform_pak_locales`
-  (`aapt_locale_allowlist`), so a `values-<lang>` directory is all a new
-  language needs. `:base_java` has resources too (`resources_package
+  (`aapt_locale_allowlist`), so a `values-<lang>` directory, listed in
+  `android/BUILD.gn`, is all a new language needs. `:base_java` has resources too (`resources_package
   it.cipi1965.compass`) for the autofill service's label. Text that comes
   from shared C++ over JNI (sync, sharing, Claude, ad blocker errors) is
   localized on the C++ side, not here. Sentences that name a kind

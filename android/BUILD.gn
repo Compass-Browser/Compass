@@ -311,9 +311,9 @@ android_resources("icon_resources") {
 }
 
 # The shell's user-facing strings: English in res_strings/values,
-# translations in res_strings/values-<locale> (Italian). Chrome's APK and
+# translations in res_strings/values-<locale>. Chrome's APK and
 # bundle templates keep the locales in platform_pak_locales
-# (aapt_locale_allowlist), "it" among them. A res directory belongs to one
+# (aapt_locale_allowlist), these among them. A res directory belongs to one
 # target, so these aren't in res/ with the icon.
 android_resources("strings_resources") {
   sources = [

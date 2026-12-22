@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/webui/localized_strings/localized_strings.h"
 
+#include "base/i18n/rtl.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "ui/base/webui/web_ui_util.h"
@@ -21,6 +22,8 @@ void AddCommonLocalizedStrings(content::WebUIDataSource *source) {
       {"save", IDS_COMPASS_SAVE},         {"tryAgain", IDS_COMPASS_TRY_AGAIN},
   };
   source->AddLocalizedStrings(kStrings);
+  // The UI's locale with its region ("zh-CN"), which "language" leaves out.
+  source->AddString("uiLocale", base::i18n::GetConfiguredLocale());
 }
 
 void AddSidebarPakLocalizedStrings(content::WebUIDataSource *source) {
