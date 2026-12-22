@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/files/file_util.h"
 #include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
 #include "base/strings/string_number_conversions.h"
@@ -34,6 +35,8 @@
 #include "components/sync_device_info/remote_device_info.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
+#include "content/public/browser/restore_type.h"
 #include "content/public/browser/web_contents.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -439,6 +442,72 @@ TEST_F(SidebarPageHandlerTest, ActivatesNode) {
 
   EXPECT_EQ(tab_strip_model()->active_index(), 1);
   EXPECT_THAT(page_.TakeEvents(), ElementsAre("active b.test"));
+}
+
+// A window's empty tab that goes to a page gets its entry then, while it's
+// already the active tab.
+TEST_F(SidebarPageHandlerTest, AnEmptyTabsNewEntryIsActive) {
+  handler_remote_->CloseNode(TodayId(1));
+  handler_remote_->CloseNode(TodayId(0));
+  Settle();
+  ASSERT_EQ(tab_strip_model()->count(), 1);
+  ASSERT_THAT(space_model().today_root()->children(), IsEmpty());
+  page_.TakeEvents();
+
+  NavigateAndCommitActiveTab(GURL("https://z.test/"));
+  Settle();
+
+  ASSERT_EQ(space_model().today_root()->children().size(), 1u);
+  // Its URL, which names it here, comes a moment later.
+  EXPECT_THAT(page_.TakeEvents(), Contains("active "));
+  EXPECT_EQ(GetTree()->active_id, TodayId(0));
+}
+
+// Session restore can bring the tabs before the sidebar's file is read: the
+// active one gets an entry, shown, then the saved one instead.
+TEST_F(SidebarPageHandlerTest, ARestoredTabsSavedEntryIsActive) {
+  TestingProfile* other = profile_manager()->CreateTestingProfile("other");
+  ASSERT_TRUE(base::WriteFile(
+      other->GetPath().AppendASCII("Compass Sidebar.json"), R"({
+        "version": 1,
+        "today": [{"type": "tab", "title": "A", "url": "https://r.test/"}]
+      })"));
+  std::unique_ptr<BrowserWindowInterface> window = CreateBrowser(
+      other, BrowserWindowInterface::TYPE_NORMAL, /*hosted_app=*/false);
+  std::unique_ptr<content::WebContents> contents = content::WebContents::Create(
+      content::WebContents::CreateParams(other));
+  std::vector<std::unique_ptr<content::NavigationEntry>> entries;
+  entries.push_back(content::NavigationController::CreateNavigationEntry(
+      GURL("https://r.test/"), content::Referrer(), std::nullopt, std::nullopt,
+      ui::PAGE_TRANSITION_LINK, /*is_renderer_initiated=*/false, std::string(),
+      other, nullptr));
+  contents->GetController().Restore(0, content::RestoreType::kRestored,
+                                    &entries);
+  window->GetTabStripModel()->AppendWebContents(std::move(contents),
+                                                /*foreground=*/true);
+  FakePage page;
+  mojo::Remote<sidebar::mojom::PageHandler> remote;
+  auto handler = std::make_unique<SidebarPageHandler>(
+      remote.BindNewPipeAndPassReceiver(), page.BindAndPassRemote(),
+      window.get());
+  handler->RequestTree();
+  const std::string temporary = WindowFeatures::From(window.get())
+                                    ->space_model()
+                                    .today_root()
+                                    ->children()[0]
+                                    ->id()
+                                    .AsLowercaseString();
+  Settle();
+
+  SpaceModel& model = WindowFeatures::From(window.get())->space_model();
+  ASSERT_EQ(model.today_root()->children().size(), 1u);
+  ASSERT_NE(model.today_root()->children()[0]->id().AsLowercaseString(),
+            temporary);
+  EXPECT_THAT(page.TakeEvents(), Contains("active r.test"));
+
+  handler.reset();
+  window->GetTabStripModel()->CloseAllTabs();
+  window.reset();
 }
 
 TEST_F(SidebarPageHandlerTest, ClosesNode) {

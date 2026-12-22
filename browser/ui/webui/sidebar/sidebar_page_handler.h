@@ -458,6 +458,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
 
   // The node of the window's active tab, as an ID for the page.
   std::optional<std::string> GetActiveNodeId();
+  // Tells the page, if it's another than the last one sent.
+  void SendActiveNode();
 
   // Closes |tab_node|'s live tab through the strip of the window that has it,
   // or removes the node if it has none. Recorded for Cmd+Z, unless
@@ -509,6 +511,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   PrefChangeRegistrar tidy_prefs_;
   // prefs::kCompactFavorites and kFavoritesPerRow, sent to the page.
   PrefChangeRegistrar look_prefs_;
+  // The active node the page last heard of (the tree, or
+  // Page.ActiveNodeChanged()).
+  std::optional<std::string> sent_active_id_;
   // What Page.TidyChanged() last said: available, busy.
   std::optional<std::pair<bool, bool>> tidy_state_;
   // The window's now playing widgets. Only with a page: unit tests have no

@@ -773,7 +773,8 @@ void SidebarPageHandler::RequestTree() {
   tree->today = ToMojo(*space_model().today_root());
   tree->has_pinned = space_model().has_pinned();
   tree->pinned_collapsed = space_model().pinned_collapsed();
-  tree->active_id = GetActiveNodeId();
+  sent_active_id_ = GetActiveNodeId();
+  tree->active_id = sent_active_id_;
   page_->SetTree(std::move(tree));
   // Live folders' refreshing and errors.
   std::vector<base::Uuid> live_folders;
@@ -2528,6 +2529,21 @@ SidebarPageHandler::TakePipes() {
 
 void SidebarPageHandler::OnNodeLiveChanged(const SidebarNode& node, bool live) {
   page_->NodeLiveChanged(node.id().AsLowercaseString(), live);
+  // The active tab can get another entry while it stays active: the empty
+  // tab that goes to a page, or a restored tab that takes over its saved
+  // entry. Without this no row was highlighted until the next switch.
+  if (live && !features_->is_switching() && tab_strip_model() &&
+      registry().GetTab(&node) == tab_strip_model()->GetActiveTab()) {
+    SendActiveNode();
+  }
+}
+
+void SidebarPageHandler::SendActiveNode() {
+  std::optional<std::string> id = GetActiveNodeId();
+  if (id != sent_active_id_) {
+    sent_active_id_ = id;
+    page_->ActiveNodeChanged(id);
+  }
 }
 
 void SidebarPageHandler::OnClaudeActingChanged(
@@ -2592,7 +2608,7 @@ void SidebarPageHandler::OnTabStripModelChanged(
   // The bridge observed the strip first, so a new tab already has its node.
   // A switch sends the whole tree when it's done.
   if (selection.active_tab_changed() && !features_->is_switching()) {
-    page_->ActiveNodeChanged(GetActiveNodeId());
+    SendActiveNode();
   }
 }
 

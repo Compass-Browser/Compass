@@ -195,7 +195,7 @@ NodeAdded(parent_id, index, Node node)
 NodeMoved(id, new_parent_id, index)
 NodeChanged(id, title, url)
 NodeRemoved(id)
-ActiveNodeChanged(id?)
+ActiveNodeChanged(id?)                    // another tab, or another entry of the same one
 ```
 
 Node IDs are the model's UUIDs as strings. Which node is active is per window,
