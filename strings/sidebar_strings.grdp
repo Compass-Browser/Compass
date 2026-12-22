@@ -907,6 +907,15 @@
   <message name="IDS_COMPASS_SIDEBAR_NEW_MENU" desc="Tooltip and accessible name of the + button under the spaces, which opens a menu to create a space, a folder or an Easel (a board of notes, images and links; a feature name).">
     New space, folder or Easel
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_COLLAPSE" desc="Tooltip and accessible name of the button at the top of the sidebar that hides it.">
+    Collapse sidebar
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_EXPAND" desc="Tooltip and accessible name of the button that shows the hidden sidebar again.">
+    Expand sidebar
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_WITH_SHORTCUT" desc="Tooltip of a button in the sidebar: its name, then its keyboard shortcut in parentheses.">
+    <ph name="LABEL">$1<ex>Collapse sidebar</ex></ph> (<ph name="SHORTCUT">$2<ex>Ctrl+S</ex></ph>)
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_APP_MENU" desc="Tooltip of the button before the spaces, at the bottom of the sidebar, that opens the browser's main menu (history, downloads, settings, help).">
     Compass menu
   </message>

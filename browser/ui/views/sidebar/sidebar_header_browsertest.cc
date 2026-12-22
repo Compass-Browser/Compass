@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/ui/views/corner_radius.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 
@@ -589,6 +590,45 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CollapsingHidesTheHeader) {
 
   Collapse(region, false);
   EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] { return pill->IsDrawn(); }));
+}
+
+// The collapse button says what it does to the sidebar, with the shortcut
+// that does it: Compass's, then the user's.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CollapseButtonTooltip) {
+  views::View* button = header()->collapse_button_for_testing();
+  ASSERT_TRUE(button);
+  auto with_keys = [](std::u16string text, ui::KeyboardCode key,
+                      int modifiers) {
+    return text + u" (" + ui::Accelerator(key, modifiers).GetShortcutText() +
+           u")";
+  };
+  auto tooltip = [&] {
+    return button->GetRenderedTooltipText(gfx::Point());
+  };
+  EXPECT_EQ(tooltip(), with_keys(u"Collapse sidebar", ui::VKEY_S,
+                                 ui::EF_PLATFORM_ACCELERATOR));
+  // Read out as shown.
+  EXPECT_EQ(button->GetViewAccessibility().GetCachedName(), tooltip());
+
+  ShortcutSettings& settings = ShortcutSettings::Get();
+  settings.SetCustom(
+      "toggle-sidebar",
+      ui::Accelerator(ui::VKEY_K,
+                      ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR));
+  EXPECT_EQ(tooltip(),
+            with_keys(u"Collapse sidebar", ui::VKEY_K,
+                      ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR));
+  // No shortcut.
+  settings.SetCustom("toggle-sidebar", ui::Accelerator());
+  EXPECT_EQ(tooltip(), u"Collapse sidebar");
+  settings.SetCustom("toggle-sidebar", std::nullopt);
+
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_VERTICAL_TABS_COLLAPSE);
+  EXPECT_EQ(tooltip(), with_keys(u"Expand sidebar", ui::VKEY_S,
+                                 ui::EF_PLATFORM_ACCELERATOR));
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_VERTICAL_TABS_COLLAPSE);
+  EXPECT_EQ(tooltip(), with_keys(u"Collapse sidebar", ui::VKEY_S,
+                                 ui::EF_PLATFORM_ACCELERATOR));
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, HoldsTheToolbarControls) {

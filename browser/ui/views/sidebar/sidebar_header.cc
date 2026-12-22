@@ -18,6 +18,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/auto_reset.h"
 #include "base/trace_event/trace_event.h"
+#include "build/build_config.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -144,6 +145,12 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_delegate.h"
 #include "url/url_constants.h"
+
+#if BUILDFLAG(IS_MAC)
+#include "compass/browser/ui/cocoa/shortcuts_mac.h"
+#elif BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "compass/browser/shortcuts/shortcuts_table.h"
+#endif
 
 // patches/chrome-browser-ui-tabs-vertical_tab_strip_state.h.patch sets the
 // collapsed width to this, without depending on //compass.
@@ -1101,6 +1108,14 @@ SidebarHeader::SidebarHeader(
       base::IgnoreArgs<tabs::VerticalTabStripCollapseState>(
           base::BindRepeating(&SidebarHeader::UpdateToolbarExpandButton,
                               base::Unretained(this))));
+  if (actions::ActionItem* action = actions::ActionManager::Get().FindAction(
+          kActionToggleCollapseVertical, actions_root_)) {
+    collapse_action_subscription_ =
+        action->AddActionChangedCallback(base::BindRepeating(
+            &SidebarHeader::OnCollapseActionChanged, base::Unretained(this)));
+  }
+  shortcuts_observation_.Observe(&ShortcutSettings::Get());
+  UpdateCollapseAction();
   pref_change_registrar_.Init(browser_->GetProfile()->GetPrefs());
   pref_change_registrar_.Add(
       prefs::kToolbarActionsInSiteInfo,
@@ -2178,6 +2193,44 @@ void SidebarHeader::UpdateToolbarStyle() {
   }
 }
 
+void SidebarHeader::OnCollapseActionChanged() {
+  if (updating_collapse_action_) {
+    return;
+  }
+  UpdateCollapseAction();
+  UpdateToolbarExpandButton();
+}
+
+void SidebarHeader::OnShortcutsChanged() {
+  UpdateCollapseAction();
+  UpdateToolbarExpandButton();
+}
+
+void SidebarHeader::UpdateCollapseAction() {
+  actions::ActionItem* action = actions::ActionManager::Get().FindAction(
+      kActionToggleCollapseVertical, actions_root_);
+  if (!action) {
+    return;
+  }
+  const base::AutoReset<bool> updating(&updating_collapse_action_, true);
+  // As upstream's UpdateCollapseActionItem() reads it.
+  const bool collapsed = state_controller_->GetCollapseState() !=
+                         tabs::VerticalTabStripCollapseState::kExpanded;
+  const std::u16string text = l10n_util::GetStringUTF16(
+      collapsed ? IDS_COMPASS_SIDEBAR_EXPAND : IDS_COMPASS_SIDEBAR_COLLAPSE);
+  const std::vector<ui::Accelerator> accelerators =
+      ::compass::GetAccelerators(IDC_TOGGLE_VERTICAL_TABS_COLLAPSE);
+  const ui::Accelerator accelerator =
+      accelerators.empty() ? ui::Accelerator() : accelerators.front();
+  action->SetAccelerator(accelerator);
+  action->SetText(text);
+  action->SetTooltipText(
+      accelerators.empty()
+          ? text
+          : l10n_util::GetStringFUTF16(IDS_COMPASS_SIDEBAR_WITH_SHORTCUT, text,
+                                       accelerator.GetShortcutText()));
+}
+
 void SidebarHeader::UpdateToolbarExpandButton() {
   RecordToggleCenter();
   if (!toolbar_expand_) {
@@ -2185,15 +2238,10 @@ void SidebarHeader::UpdateToolbarExpandButton() {
   }
   const bool shown = ToolbarExpandButtonFits();
   // The action's icon and text say "expand" while collapsed; upstream
-  // updates them after the collapse callbacks, so this follows the action.
+  // updates them after the collapse callbacks, so this follows the action
+  // (OnCollapseActionChanged()).
   if (actions::ActionItem* action = actions::ActionManager::Get().FindAction(
           kActionToggleCollapseVertical, actions_root_)) {
-    if (!collapse_action_subscription_) {
-      collapse_action_subscription_ =
-          action->AddActionChangedCallback(base::BindRepeating(
-              &SidebarHeader::UpdateToolbarExpandButton,
-              base::Unretained(this)));
-    }
     toolbar_expand_->SetImageModel(views::Button::STATE_NORMAL,
                                    action->GetImage());
     toolbar_expand_->SetTooltipText(std::u16string(action->GetTooltipText()));

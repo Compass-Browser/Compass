@@ -228,6 +228,10 @@ the page shows them in the UI language.
   on a change every window unregisters its accelerators, clears its table
   and loads it again; while the page records keys, the windows register
   none, so every key (Ctrl+T, Ctrl+W) reaches the page.
+- **The sidebar button's tooltip** ("Collapse sidebar (Ctrl+S)", all
+  desktops) is Compass's: upstream's action has its own Ctrl+Shift+L and
+  says "tabs". `SidebarHeader::UpdateCollapseAction()` puts the name and the
+  shortcut in force over them, again on every change of either.
 - **Keys taken by upstream commands that aren't listed** (Ctrl+W, ...) are
   refused ("Already used by another browser shortcut").
 - **Spaces** work as on macOS (Ctrl+Shift+1–9). **Click-through** too on

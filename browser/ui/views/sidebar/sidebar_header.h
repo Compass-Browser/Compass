@@ -14,12 +14,14 @@
 #include "base/callback_list.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/scoped_observation.h"
 #include "chrome/browser/command_observer.h"
 #include "chrome/browser/ui/content_settings/content_setting_image_view_delegate.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
 #include "chrome/browser/ui/views/location_bar/icon_label_bubble_view.h"
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h"
+#include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/ui/views/site_actions/address_actions.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "third_party/skia/include/core/SkColor.h"
@@ -93,7 +95,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
                       public CommandObserver,
                       public TabStripModelObserver,
                       public IconLabelBubbleView::Delegate,
-                      public ContentSettingImageViewDelegate {
+                      public ContentSettingImageViewDelegate,
+                      public ShortcutSettings::Observer {
   METADATA_HEADER(SidebarHeader, VerticalTabStripTopContainer)
 
  public:
@@ -235,8 +238,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
 
   // The toolbar's button that expands the collapsed sidebar, at its start:
   // shown while it's styled and the card covers the collapse button's
-  // place, as the same button (its icon and tooltip are upstream's collapse
-  // action's, which say "expand" then).
+  // place, as the same button (its icon and tooltip are the collapse
+  // action's, which say "expand" then: UpdateCollapseAction()).
   void UpdateToolbarExpandButton();
   // The toolbar's leading inset that puts it where the collapse button is
   // centered, while it shows; none otherwise.
@@ -295,6 +298,9 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   // IconLabelBubbleView::Delegate:
   SkColor GetIconLabelBubbleSurroundingForegroundColor() const override;
   SkColor GetIconLabelBubbleBackgroundColor() const override;
+
+  // ShortcutSettings::Observer:
+  void OnShortcutsChanged() override;
 
   // ContentSettingImageViewDelegate:
   bool ShouldHideContentSettingImage() override;
@@ -532,6 +538,16 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   raw_ptr<views::LabelButton> toolbar_expand_ = nullptr;
   base::CallbackListSubscription collapse_subscription_;
   base::CallbackListSubscription collapse_action_subscription_;
+  // The collapse action changed: Compass's text goes over upstream's, and
+  // the toolbar's button follows.
+  void OnCollapseActionChanged();
+  // Names the collapse action for the sidebar ("Collapse sidebar (Ctrl+S)")
+  // with the shortcut in force, Compass's or the user's: upstream's says
+  // "tabs" and its own Ctrl+Shift+L.
+  void UpdateCollapseAction();
+  bool updating_collapse_action_ = false;
+  base::ScopedObservation<ShortcutSettings, ShortcutSettings::Observer>
+      shortcuts_observation_{this};
   // The collapse button's center from the window's leading edge, laid out
   // open with the toolbar (RecordToggleCenter()).
   std::optional<int> toggle_center_x_;
