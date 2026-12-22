@@ -324,7 +324,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, NoComboButton) {
 }
 
 // At the narrowest width (#35), the header's controls stay inside it, apart:
-// the top row's buttons shrink to fit after the traffic lights.
+// the top row's buttons shrink to fit, on macOS after the traffic lights.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
@@ -342,12 +342,20 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
   // Shield's switch in page info.
   EXPECT_FALSE(header()->copy_link_button_for_testing()->GetVisible());
   EXPECT_FALSE(header()->shield_button_for_testing()->GetVisible());
-  // Reload doesn't fit in the row.
+  // Reload fits in the row only without the traffic lights.
+#if BUILDFLAG(IS_MAC)
   EXPECT_FALSE(header()->reload_button_for_testing()->GetVisible());
+#else
+  EXPECT_TRUE(header()->reload_button_for_testing()->GetVisible());
+#endif
   // The trailing column overhangs the header's edge by the rest of its
-  // buttons' hover (CalculateProposedLayout()).
+  // buttons' hover (CalculateProposedLayout()). Off macOS the top row is
+  // upstream's, 2 less tall than the buttons.
   gfx::Rect allowed = header()->GetLocalBounds();
   allowed.Inset(gfx::Insets::TLBR(0, 0, 0, -2));
+#if !BUILDFLAG(IS_MAC)
+  allowed.Inset(gfx::Insets::TLBR(-1, 0, 0, 0));
+#endif
   std::vector<views::View*> shown;
   views::View* app_menu = browser_view()->GetViewByID(VIEW_ID_APP_MENU);
   for (views::View* child : header()->children()) {
@@ -434,6 +442,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, TopRowShrinksInsteadOfWrapping)
   EXPECT_EQ(back->width(), full_width);
 }
 
+#if BUILDFLAG(IS_MAC)
 // The top row and the traffic lights are centered on one line: macOS centers
 // the lights in the title bar height the window reports.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, RowLinesUpWithTrafficLights) {
@@ -451,6 +460,7 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, RowLinesUpWithTrafficLights) {
             2 * kCaptionButtonsCenterY);
   EXPECT_GE(header()->pill_for_testing()->y(), back->bounds().bottom());
 }
+#endif  // BUILDFLAG(IS_MAC)
 
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, BackAndForward) {
   const GURL first = embedded_test_server()->GetURL("/title1.html");
