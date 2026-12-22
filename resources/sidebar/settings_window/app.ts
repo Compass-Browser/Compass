@@ -38,9 +38,6 @@ import type {LayoutGroup} from '/compass_ui/layout.js';
 import type {PageRow, PagePart, SettingsPage, SettingsSection, UrlRow} from './panes.js';
 import {pagePath, PROFILES_SECTION, resolvePath, SEARCH_ROWS, searchRowPath, SECTIONS, setProfilePages} from './panes.js';
 
-// The toolbar's height (window.css, #toolbar), which the window adds to the
-// page's to take the height it needs (SettingsWindow::SetContentHeight()).
-const TOOLBAR_HEIGHT = 78;
 
 // The page the window opens at with no path: the last one shown.
 const LAST_PAGE_KEY = 'lastPane';
@@ -316,17 +313,31 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     const scroller = this.querySelector<HTMLElement>('#scroller')!;
     const toolbar = this.querySelector<HTMLElement>('#toolbar')!;
     scroller.addEventListener('scroll', () => {
-      toolbar.toggleAttribute('scrolled', scroller.scrollTop > 0);
+      // Past the pixel a pane that fits has (window.css, [bounces]).
+      toolbar.toggleAttribute('scrolled', scroller.scrollTop > 1);
     }, {passive: true});
+    // Over the toolbar, the pane scrolls: not the page behind them both.
+    toolbar.addEventListener('wheel', e => {
+      if (e.ctrlKey) {
+        return;  // A pinch.
+      }
+      e.preventDefault();
+      const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 :
+          e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? scroller.clientHeight :
+                                                      1;
+      scroller.scrollBy({top: e.deltaY * unit, behavior: 'instant'});
+    }, {passive: false});
   }
 
-  // The window takes the height the page needs, within the screen.
+  // The window takes the height the page and the toolbar need, within the
+  // screen (SettingsWindow::SetContentHeight()).
   private reportHeight_() {
     const body = this.querySelector<HTMLElement>('#body');
-    if (!body) {
+    const toolbar = this.querySelector<HTMLElement>('#toolbar');
+    if (!body || !toolbar) {
       return;
     }
-    const height = Math.ceil(TOOLBAR_HEIGHT + body.offsetHeight);
+    const height = Math.ceil(toolbar.offsetHeight + body.offsetHeight);
     if (height !== this.reportedHeight_) {
       this.reportedHeight_ = height;
       this.proxy_.handler.setContentHeight(height);

@@ -41,7 +41,9 @@ the window's, Chrome's included, and nothing shows upstream's settings page.
   sections and rows across panes, and picking one (or Enter for the first)
   goes there and highlights it.
 - The window is as tall as the pane needs, up to 85% of the screen; a taller
-  pane scrolls. It animates between panes on macOS. **Esc** (with nothing
+  pane scrolls. Only the pane scrolls, over the toolbar too, never the page
+  behind it (`#scroller`, `contain`), and on macOS it bounces even when it
+  fits. The window animates between panes on macOS. **Esc** (with nothing
   focused) and **Cmd+W** close it.
 - Links in it (Learn more, a page an upstream row opens) open as tabs in the
   last active window.

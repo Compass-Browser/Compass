@@ -41,6 +41,8 @@ compass-settings-icon {
   position: fixed;
   right: 0;
   top: 0;
+  /* A finger here doesn't move the page either (app.ts has the wheel). */
+  touch-action: none;
   transition: box-shadow 150ms;
   z-index: 1;
 }
@@ -177,12 +179,28 @@ compass-settings-icon {
   bottom: 0;
   left: 0;
   overflow-y: auto;
+  /* The page behind never scrolls or bounces in its place (#toolbar's wheel
+   * comes here too: app.ts). Not `none` on the page to stop that: the
+   * compositor reads the page's value for this one's bounce. */
+  overscroll-behavior: contain;
   /* A scrollbar coming or going doesn't change the content's width, so its
    * height (which the window takes) doesn't change with it. */
   scrollbar-gutter: stable;
   position: fixed;
   right: 0;
   top: var(--toolbar-height);
+}
+
+/* macOS: a pane that fits bounces too, as native ones do, which takes
+ * something to scroll. Out of #body, whose height the window takes. */
+#scroller[bounces]::after {
+  content: '';
+  height: calc(100% + 1px);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 1px;
 }
 
 #content {

@@ -406,6 +406,7 @@ void SettingsWindow::SetContentHeight(int height) {
   if (!widget_ || widget_->IsClosed() || height <= 0) {
     return;
   }
+  content_height_ = height;
   const gfx::Rect current = widget_->GetWindowBoundsInScreen();
   const gfx::Rect area =
       display::Screen::Get()->GetDisplayMatching(current).work_area();

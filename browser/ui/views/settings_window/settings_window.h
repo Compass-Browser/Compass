@@ -98,6 +98,9 @@ class SettingsWindow : public content::WebContentsDelegate,
 
   Profile* profile() { return profile_; }
   content::WebContents* web_contents() { return contents_.get(); }
+
+  // What the page last asked for: a headless Mac doesn't run the resize.
+  int content_height_for_testing() const { return content_height_; }
   views::Widget* widget() { return widget_.get(); }
 
   // content::WebContentsDelegate:
@@ -146,6 +149,7 @@ class SettingsWindow : public content::WebContentsDelegate,
 
   const raw_ptr<Profile> profile_;
   std::unique_ptr<content::WebContents> contents_;
+  int content_height_ = 0;
   std::unique_ptr<views::WidgetDelegate> widget_delegate_;
   std::unique_ptr<views::Widget> widget_;
   // Whether the window has its backdrop (SetTranslucent()).

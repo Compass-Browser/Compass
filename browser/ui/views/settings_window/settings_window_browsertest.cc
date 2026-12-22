@@ -406,6 +406,66 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, RowsAndPictures) {
             "48px 12px");
 }
 
+// The window is asked to be just as tall as the pane and the toolbar.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TheWindowFitsThePane) {
+  chrome::ShowSettingsSubPage(browser(), "design/addressBar");
+  ASSERT_TRUE(window());
+  content::WebContents* contents = window()->web_contents();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  ASSERT_EQ(WaitFor("!!document.querySelector('.row[data-pic]')"), true);
+  // #scroller's top is where the pane starts, whatever the toolbar's height.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(contents,
+                           "document.querySelector('#scroller').offsetTop + "
+                           "document.querySelector('#body').offsetHeight") ==
+           window()->content_height_for_testing();
+  }));
+}
+
+// A scroll is always the pane's, never the page's behind it: at its end, over
+// the toolbar and, on macOS, where it bounces, when the pane fits.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, OnlyThePaneScrolls) {
+  chrome::ShowSettingsSubPage(browser(), "design/sidebar");
+  ASSERT_TRUE(window());
+  content::WebContents* contents = window()->web_contents();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  ASSERT_EQ(WaitFor("!!document.querySelector('.row[data-pic]')"), true);
+  EXPECT_EQ(content::EvalJs(contents,
+                            "getComputedStyle(document.querySelector("
+                            "'#scroller')).overscrollBehaviorY"),
+            "contain");
+  // The page's own would turn off the pane's bounce.
+  EXPECT_EQ(content::EvalJs(contents,
+                            "getComputedStyle(document.documentElement)"
+                            ".overscrollBehaviorY + ' ' + "
+                            "getComputedStyle(document.body)"
+                            ".overscrollBehaviorY"),
+            "auto auto");
+#if BUILDFLAG(IS_MAC)
+  // Shorter than the pane's box, there's still something to scroll.
+  EXPECT_EQ(content::EvalJs(contents, R"((() => {
+      const scroller = document.querySelector('#scroller');
+      const body = document.querySelector('#body');
+      body.style.height = '50px';
+      body.style.overflow = 'hidden';
+      const range = scroller.scrollHeight - scroller.clientHeight;
+      body.style.height = body.style.overflow = '';
+      return range;
+    })())"),
+            1);
+#endif
+  EXPECT_EQ(content::EvalJs(contents, R"((() => {
+      const scroller = document.querySelector('#scroller');
+      document.querySelector('#body').style.minHeight = '3000px';
+      scroller.scrollTop = 0;
+      const wheel = new WheelEvent(
+          'wheel', {deltaY: 40, bubbles: true, cancelable: true});
+      document.querySelector('#title').dispatchEvent(wheel);
+      return scroller.scrollTop + ' ' + wheel.defaultPrevented;
+    })())"),
+            "40 true");
+}
+
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, GeneralPaneWritesPrefs) {
   PrefService* prefs = profile()->GetPrefs();
   prefs->SetBoolean(::prefs::kPromptForDownload, false);

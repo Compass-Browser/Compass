@@ -7,6 +7,7 @@ import {html, nothing} from '//resources/lit/v3_0/lit.rollup.js';
 import {i18n, i18nF} from '../i18n.js';
 
 import type {CompassSettingsWindowAppElement} from './app.js';
+import {IS_MAC} from './panes.js';
 
 export function getHtml(this: CompassSettingsWindowAppElement) {
   // clang-format off
@@ -34,7 +35,7 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
       </button>`)}
   </nav>
 </header>
-<main id="scroller">
+<main id="scroller" ?bounces="${IS_MAC}">
   <div id="body" ?data-list="${this.showsPageList_()}">
     ${this.showsPageList_() ? html`
       <nav id="pageList" aria-label="${this.section_.label}">
