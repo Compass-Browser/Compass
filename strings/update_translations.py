@@ -22,6 +22,10 @@ Run from the Chromium checkout's src/, which has grit:
       --xtb compass/strings/translations/compass_strings_it.xtb it.tsv
   python3 compass/strings/update_translations.py \\
       --xtb compass/strings/translations/compass_strings_it.xtb --missing
+
+A language's regional variants without a translation of their own get a copy
+of its .xtb (REGIONAL_COPIES), written with it: Chromium has a pak for each,
+which would show English.
 """
 
 import argparse
@@ -31,6 +35,12 @@ import sys
 import xml.etree.ElementTree as ElementTree
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
+
+# {language: the variants its .xtb is copied for}.
+REGIONAL_COPIES = {
+    'es': ['es-419'],
+}
+
 _TRANSLATION = re.compile(r'<translation id="(\d+)">(.*?)</translation>', re.S)
 _PLACEHOLDER = re.compile(r'<ph name="([A-Z0-9_]+)"\s*/>')
 
@@ -71,6 +81,15 @@ def write_xtb(path, lang, translations):
   lines.append('</translationbundle>')
   with open(path, 'w', encoding='utf-8', newline='\n') as f:
     f.write('\n'.join(lines) + '\n')
+
+
+def write_copies(path, lang, translations):
+  """Writes |lang|'s REGIONAL_COPIES beside its .xtb."""
+  suffix = '_%s.xtb' % lang
+  if not path.endswith(suffix):
+    return
+  for copy in REGIONAL_COPIES.get(lang, []):
+    write_xtb(path[:-len(suffix)] + '_%s.xtb' % copy, copy, translations)
 
 
 def check_text(name, text, placeholders):
@@ -142,6 +161,7 @@ def main():
     with open(args.xtb, encoding='utf-8') as f:
       lang = re.search(r'<translationbundle lang="([^"]+)"', f.read()).group(1)
   write_xtb(args.xtb, lang, translations)
+  write_copies(args.xtb, lang, translations)
 
   if args.missing:
     for name, (id_, _) in sorted(messages.items()):

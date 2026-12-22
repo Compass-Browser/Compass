@@ -38,6 +38,8 @@ export function glyphLanguage(): keyof SpaceGlyphLabel {
   switch (lang.split('-')[0]) {
     case 'it':
       return 'it';
+    case 'es':
+      return 'es';
     default:
       return 'en';
   }

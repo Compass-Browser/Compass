@@ -4,6 +4,12 @@
     "This page has no article." : {
       "comment" : "Reader: the page has no article to show.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página no tiene ningún artículo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

@@ -3,6 +3,12 @@
   "strings" : {
     "%@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32,6 +38,24 @@
             }
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld más"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -54,6 +78,12 @@
     },
     "A space's favorites and pinned tabs." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los favoritos y las pestañas fijadas de un espacio."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64,6 +94,12 @@
     },
     "A space's most recent tabs." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las pestañas más recientes de un espacio."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75,6 +111,12 @@
     "Calendar" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +127,12 @@
     },
     "Cancel Download" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar descarga"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +143,12 @@
     },
     "Compass" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106,6 +160,12 @@
     "Docs" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -116,6 +176,12 @@
     },
     "Download" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -126,6 +192,12 @@
     },
     "Download failed" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descarga ha fallado"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +208,12 @@
     },
     "Downloaded · %@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargado · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +225,12 @@
     "Downloading in the background · %@" : {
       "comment" : "Download Live Activity: the system downloads on; the argument is the progress and size, e.g. “45% · 12 MB”.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando en segundo plano · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +242,12 @@
     "Home" : {
       "comment" : "Sample space name in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casa"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -168,6 +258,12 @@
     },
     "Link" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -179,6 +275,12 @@
     "MacBook" : {
       "comment" : "Sample device name in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacBook"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +292,12 @@
     "Mail" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +309,12 @@
     "Maps" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapas"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -212,6 +326,12 @@
     "Music" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Música"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -222,6 +342,12 @@
     },
     "Name" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -232,6 +358,12 @@
     },
     "New Compass Tab" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva pestaña de Compass"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +375,12 @@
     "New Tab" : {
       "comment" : "Quick Actions widget button.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva pestaña"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -254,6 +392,12 @@
     "News" : {
       "comment" : "Sample tab title in the widget gallery.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noticias"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -265,6 +409,12 @@
     "No tabs open on your other devices." : {
       "comment" : "Other Devices widget, empty.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay pestañas abiertas en tus otros dispositivos."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +425,12 @@
     },
     "No tabs today" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay pestañas hoy"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,6 +441,12 @@
     },
     "Nothing pinned yet" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada fijado"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +457,12 @@
     },
     "Open Compass Link" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir enlace de Compass"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -306,6 +474,12 @@
     "Open Compass to set up your spaces." : {
       "comment" : "Widget shown before the app has run.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Compass para configurar tus espacios."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +490,12 @@
     },
     "Open Space" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir espacio"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -326,6 +506,12 @@
     },
     "Opens Compass on a new tab." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Compass en una pestaña nueva."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -336,6 +522,12 @@
     },
     "Opens Compass on a space's sidebar." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Compass en la barra lateral de un espacio."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346,6 +538,12 @@
     },
     "Other Devices" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros dispositivos"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -357,6 +555,12 @@
     "Paused · open Compass to finish" : {
       "comment" : "Download Live Activity: the app was suspended mid-download.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa · abre Compass para terminar"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +571,12 @@
     },
     "Quick Actions" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones rápidas"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -377,6 +587,12 @@
     },
     "Search" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +603,12 @@
     },
     "Search Compass" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en Compass"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +619,12 @@
     },
     "Search or enter address" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca o escribe una dirección"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +635,12 @@
     },
     "Search, open a new tab, or go to your space." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca, abre una pestaña nueva o ve a tu espacio."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -417,6 +651,12 @@
     },
     "Space" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,6 +667,12 @@
     },
     "The space this widget shows." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El espacio que muestra este widget."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +683,12 @@
     },
     "The tabs open on your Mac and other devices." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las pestañas abiertas en tu Mac y otros dispositivos."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +699,12 @@
     },
     "Today" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -458,6 +716,12 @@
     "Turn on sync in Compass to see your other devices' tabs." : {
       "comment" : "Other Devices widget when sync is off.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa la sincronización en Compass para ver las pestañas de tus otros dispositivos."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

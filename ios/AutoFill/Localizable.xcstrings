@@ -4,6 +4,12 @@
     "All passwords" : {
       "comment" : "AutoFill: the section of every saved password.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las contraseñas"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14,6 +20,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24,6 +36,12 @@
     },
     "Compass" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35,6 +53,12 @@
     "Profile" : {
       "comment" : "AutoFill: section of a profile with no known name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -45,6 +69,12 @@
     },
     "Suggested" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerencias"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

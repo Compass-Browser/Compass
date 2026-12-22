@@ -1461,7 +1461,7 @@ controls that count are the bottom ones, where Compass's bar is
   strings, `common`, `browser:url_handler`, `browser:feature_overrides`,
   `browser/prefs` and `browser/updates:hooks`.
 - **Strings.** The shell's text is in `res_strings/values/strings.xml`
-  (English) and `res_strings/values-<lang>/strings.xml` (`it`), in the
+  (English) and `res_strings/values-<lang>/strings.xml` (`it`, `es`), in the
   `:strings_resources` target (`res/` can't hold them: a resource directory
   belongs to one target, and `res/` is `:icon_resources`'s). Every name
   starts with `compass_` so it can't override an upstream string. Chrome's

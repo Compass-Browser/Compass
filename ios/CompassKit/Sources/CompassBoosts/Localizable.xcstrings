@@ -4,6 +4,12 @@
     "A Boost needs a name." : {
       "comment" : "Boost editor: error saving.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un Boost necesita un nombre."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "A Boost's CSS and JavaScript are at most %lld KB together." : {
       "comment" : "Boost editor: error saving. The argument is a number of kilobytes.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El CSS y el JavaScript de un Boost ocupan como máximo %lld KB en total."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "A Boost's name is at most %lld characters." : {
       "comment" : "Boost editor: error saving. The argument is a number.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de un Boost tiene como máximo %lld caracteres."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "There are already %lld Boosts. Delete one first." : {
       "comment" : "Boost editor: error saving. The argument is the maximum number of Boosts.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay %lld Boosts. Elimina uno primero."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "This Boost has no CSS or JavaScript." : {
       "comment" : "Adding a shared Boost: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost no tiene CSS ni JavaScript."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "This Boost is too large to add." : {
       "comment" : "Adding a shared Boost: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost es demasiado grande para añadirlo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "This Boost was made by a newer Compass. Update Compass to add it." : {
       "comment" : "Adding a shared Boost: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Boost se creó con una versión más reciente de Compass. Actualiza Compass para añadirlo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "This link or file doesn't hold a Boost." : {
       "comment" : "Adding a shared Boost: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace o archivo no contiene ningún Boost."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "This link or file doesn't hold a Boost. It may have been cut short when it was copied." : {
       "comment" : "Adding a shared Boost: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace o archivo no contiene ningún Boost. Puede que se haya cortado al copiarlo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "“%@” isn't a site pattern. Use a host (“example.com”, which also covers www.), “*.example.com” for the domain and all its subdomains, optionally followed by a path prefix (“github.com/settings”)." : {
       "comment" : "Boost editor: error saving. The argument is what the user typed as the site.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” no es un patrón de sitio. Usa un host (“example.com”, que también incluye www.), “*.example.com” para el dominio y todos sus subdominios, seguido si quieres de un prefijo de ruta (“github.com/settings”)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

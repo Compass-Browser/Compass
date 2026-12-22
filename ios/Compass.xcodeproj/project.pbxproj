@@ -1275,6 +1275,7 @@
 			knownRegions = (
 				Base,
 				en,
+				es,
 				it,
 			);
 			mainGroup = C6DD3C1D2CFB12FABAF3C401;

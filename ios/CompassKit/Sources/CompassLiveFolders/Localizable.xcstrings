@@ -4,6 +4,12 @@
     "%@ is not set" : {
       "comment" : "Live folder error, shown under the folder: a setting the plugin needs (such as an API key) is empty. The argument is its label.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta configurar: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "No response" : {
       "comment" : "Live folder error, shown under the folder.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "No result after %lld ms" : {
       "comment" : "Live folder error, shown under the folder: the plugin timed out. The argument is milliseconds.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin resultado después de %lld ms"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "Plugins install from an https:// address." : {
       "comment" : "Error installing a live folder plugin.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los plugins se instalan desde una dirección https://."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "Redirect to %@ is not allowed" : {
       "comment" : "Live folder error, shown under the folder. The argument is a host name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se permite la redirección a %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "Response from %@ is too large" : {
       "comment" : "Live folder error, shown under the folder. The argument is a host name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta de %@ es demasiado grande"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "That isn't a live folder plugin's manifest: %@." : {
       "comment" : "Error installing a live folder plugin. The argument is a technical detail, in English.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es el manifiesto de un plugin de carpeta dinámica: %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "The plugin can't start" : {
       "comment" : "Live folder error, shown under the folder.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plugin no puede iniciarse"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "The plugin's manifest couldn't be downloaded." : {
       "comment" : "Error installing a live folder plugin.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar el manifiesto del plugin."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "The plugin's script couldn't be downloaded." : {
       "comment" : "Error installing a live folder plugin.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido descargar el script del plugin."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -114,6 +174,12 @@
     "The plugin's script isn't UTF-8 text." : {
       "comment" : "Error installing a live folder plugin.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El script del plugin no es texto UTF-8."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +191,12 @@
     "The result isn't JSON" : {
       "comment" : "Live folder error, shown under the folder.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El resultado no es JSON"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +208,12 @@
     "The server's response is too large" : {
       "comment" : "Live folder error, shown under the folder.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta del servidor es demasiado grande"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +225,12 @@
     "Too many redirects" : {
       "comment" : "Live folder error, shown under the folder.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas redirecciones"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

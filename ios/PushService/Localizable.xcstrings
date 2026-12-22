@@ -4,6 +4,12 @@
     "A tab was sent to another of your devices." : {
       "comment" : "Notification body when the sent tab couldn't be read.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha enviado una pestaña a otro de tus dispositivos."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "Tab from %@" : {
       "comment" : "Notification title: a tab sent from the named device.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pestaña de %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "Tab from another device" : {
       "comment" : "Notification title: a tab sent from a device with no name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pestaña de otro dispositivo"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "Tab sent" : {
       "comment" : "Notification title when the sent tab couldn't be read.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pestaña enviada"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

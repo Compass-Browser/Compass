@@ -672,7 +672,7 @@ SPACE_GLYPH_HEADER = (
 
 # The languages of the catalog's labels, as Chromium names them: Compass's
 # (strings/translations/). English first, the fallback.
-GLYPH_LANGUAGES = ('en', 'it')
+GLYPH_LANGUAGES = ('en', 'it', 'es')
 
 
 def _labels(label):

@@ -4,6 +4,12 @@
     "Can't reach the server (%@)." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede acceder al servidor (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "Couldn't create the shared item. Try again." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido crear el elemento compartido. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "Invalid %@." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No válido: %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "Inviting by email needs a server with company sign-in." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para invitar por correo hace falta un servidor con inicio de sesión de empresa."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "Member %@" : {
       "comment" : "Sharing: a member with no name or email; the argument is a short ID.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembro %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "Shared Space" : {
       "comment" : "Name of a shared space that has none.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio compartido"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "Sign in to this server first." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero inicia sesión en este servidor."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "Someone" : {
       "comment" : "Sharing: who sent an invitation, when their name is unknown.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "Someone else changed this at the same time." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona ha cambiado esto al mismo tiempo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "That account can't be invited yet. Try again later." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se puede invitar a esa cuenta. Inténtalo de nuevo más tarde."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -114,6 +174,12 @@
     "That person hasn't signed in to Compass on this server yet." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa persona aún no ha iniciado sesión en Compass en este servidor."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +191,12 @@
     "That person is already a member." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa persona ya es miembro."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +208,12 @@
     "The members changed meanwhile. Try again." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros han cambiado mientras tanto. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +225,12 @@
     "The owner can't leave. Delete it for everyone instead." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El propietario no puede salir. Elimínalo para todos en su lugar."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +242,12 @@
     "The owner's storage on the server is full." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento del propietario en el servidor está lleno."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +259,12 @@
     "The room's key changed. Try again." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave del elemento compartido ha cambiado. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +276,12 @@
     "The server refused (%@)." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error. The argument is the server's error code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor lo ha rechazado (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -191,6 +293,12 @@
     "The server refused." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor lo ha rechazado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -202,6 +310,12 @@
     "The server's answer couldn't be read." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido leer la respuesta del servidor."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +327,12 @@
     "This invite link has been used up." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace de invitación ya se ha usado el máximo de veces."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -224,6 +344,12 @@
     "This invite link has expired." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace de invitación ha caducado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +361,12 @@
     "This invite link isn't valid." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace de invitación no es válido."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +378,12 @@
     "This invite link was turned off." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace de invitación se ha desactivado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +395,12 @@
     "This server doesn't allow your account." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor no permite tu cuenta."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268,6 +412,12 @@
     "This shared item has the most members it can have." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento compartido tiene el máximo de miembros posible."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +429,12 @@
     "This shared item no longer exists." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento compartido ya no existe."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,6 +446,12 @@
     "You were removed from “%@”. Your copy stays on this device." : {
       "comment" : "Sidebar banner: the user was removed from a shared space, folder or Easel. The argument is its name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te han quitado de “%@”. Tu copia se queda en este dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -301,6 +463,12 @@
     "You're no longer a member." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no eres miembro."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +480,12 @@
     "Your role doesn't allow that." : {
       "comment" : "Sharing (shared spaces, folders and Easels): error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rol no lo permite."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +497,12 @@
     "“%@” is no longer shared. Your copy stays on this device." : {
       "comment" : "Sidebar banner: a shared space, folder or Easel was deleted by its owner. The argument is its name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ya no se comparte. Tu copia se queda en este dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

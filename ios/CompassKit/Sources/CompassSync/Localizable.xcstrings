@@ -4,6 +4,12 @@
     "Can't reach the sync server (%@)." : {
       "comment" : "Settings → Sync: error removing a device. The argument is the system's network error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede acceder al servidor de sincronización (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "Checking your Cloudflare account…" : {
       "comment" : "Progress while setting up a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando tu cuenta de Cloudflare…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "Cloudflare didn't accept the token. Check that it's complete and can edit Workers." : {
       "comment" : "Setting up a sync server on Cloudflare: the API token was refused.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare no ha aceptado el token. Comprueba que está completo y que puede editar Workers."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "Cloudflare refused to set up the server." : {
       "comment" : "Setting up a sync server on Cloudflare: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare se ha negado a configurar el servidor."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "Cloudflare refused: %@" : {
       "comment" : "Setting up a sync server on Cloudflare: error. The argument is Cloudflare's own message (English).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloudflare lo ha rechazado: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "Couldn't reach Cloudflare. Check your connection and try again." : {
       "comment" : "Setting up a sync server on Cloudflare: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido acceder a Cloudflare. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "Couldn't reach the sync server. Try again." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido acceder al servidor de sincronización. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "Finding your server on Cloudflare…" : {
       "comment" : "Progress while updating a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando tu servidor en Cloudflare…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "Making your workers.dev address…" : {
       "comment" : "Progress while setting up a sync server on Cloudflare (workers.dev is Cloudflare's domain).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando tu dirección workers.dev…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "No device has started sync on this chain yet." : {
       "comment" : "Settings → Sync: no device has started the sync chain (the set of devices syncing together).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún dispositivo ha iniciado aún la sincronización en esta cadena."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -114,6 +174,12 @@
     "Only the server's owner can do that." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el propietario del servidor puede hacer eso."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +191,12 @@
     "Space" : {
       "comment" : "Name of a synced space that has none.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +208,12 @@
     "The server has too many invites or people. Remove some first." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor tiene demasiadas invitaciones o personas. Quita algunas primero."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +225,12 @@
     "The server is set up but doesn't answer yet. Try again in a few minutes." : {
       "comment" : "Setting up a sync server on Cloudflare: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor está configurado, pero aún no responde. Inténtalo de nuevo en unos minutos."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +242,12 @@
     "The server refused this device." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha rechazado este dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +259,12 @@
     "The sync server asks you to sign in. Sign in on a computer, then try again." : {
       "comment" : "Settings → Sync: error removing a device.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de sincronización pide que inicies sesión. Inicia sesión en un ordenador e inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +276,12 @@
     "The sync server didn't accept this device's key." : {
       "comment" : "Settings → Sync: error removing a device (HTTP 401).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de sincronización no ha aceptado la clave de este dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -191,6 +293,12 @@
     "The sync server refused (HTTP %lld)." : {
       "comment" : "Settings → Sync: error removing a device. The argument is an HTTP status code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de sincronización lo ha rechazado (HTTP %lld)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -202,6 +310,12 @@
     "The sync server refused this device's chain (it may serve only invited people). Ask the server's owner to allow it." : {
       "comment" : "Settings → Sync: the server refused this device's sync chain (its set of devices).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de sincronización ha rechazado la cadena de este dispositivo (puede que solo admita a personas invitadas). Pide al propietario del servidor que la permita."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +327,12 @@
     "The sync server refused this profile (it may serve only invited people). Ask the server's owner to allow it." : {
       "comment" : "Settings → Sync: the server refused a profile's account.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de sincronización ha rechazado este perfil (puede que solo admita a personas invitadas). Pide al propietario del servidor que lo permita."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -224,6 +344,12 @@
     "The sync server's reply wasn't understood." : {
       "comment" : "Settings → Sync: error removing a device.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha entendido la respuesta del servidor de sincronización."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +361,12 @@
     "The token can't use any Cloudflare account." : {
       "comment" : "Setting up a sync server on Cloudflare: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El token no puede usar ninguna cuenta de Cloudflare."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +378,12 @@
     "This device was removed from sync on another device." : {
       "comment" : "Settings → Sync: error removing a device.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo se quitó de la sincronización desde otro dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +395,12 @@
     "This invite doesn't exist. Check the link." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación no existe. Comprueba el enlace."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268,6 +412,12 @@
     "This invite was used or has expired. Ask for a new one." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación ya se ha usado o ha caducado. Pide una nueva."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +429,12 @@
     "This server doesn't take invites." : {
       "comment" : "Sync server invites: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor no admite invitaciones."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,6 +446,12 @@
     "To stop syncing this device, use Leave Sync." : {
       "comment" : "Settings → Sync: error removing a device, when it's this one.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dejar de sincronizar este dispositivo, usa “Salir de la sincronización”."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -301,6 +463,12 @@
     "Uploading the new version…" : {
       "comment" : "Progress while updating a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subiendo la nueva versión…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +480,12 @@
     "Uploading the sync server…" : {
       "comment" : "Progress while setting up a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subiendo el servidor de sincronización…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +497,12 @@
     "Waiting for the Mac to start syncing this profile." : {
       "comment" : "Settings → Sync: a synced profile no device has started yet.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que el Mac empiece a sincronizar este perfil."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -334,6 +514,12 @@
     "Waiting for the new version to answer…" : {
       "comment" : "Progress while updating a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que responda la nueva versión…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +531,12 @@
     "Waiting for the server to come online…" : {
       "comment" : "Progress while setting up a sync server on Cloudflare.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que el servidor esté en línea…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -356,6 +548,12 @@
     "Your server isn't in the Cloudflare account you signed in with. Sign in with the account it was set up in." : {
       "comment" : "Updating a sync server on Cloudflare: error.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no está en la cuenta de Cloudflare con la que has iniciado sesión. Inicia sesión con la cuenta en la que se configuró."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

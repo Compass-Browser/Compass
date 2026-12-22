@@ -11,6 +11,12 @@
             "value": "Open in Compass"
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en Compass"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -27,6 +33,12 @@
           "stringUnit": {
             "state": "new",
             "value": "Open in Compass"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en Compass"
           }
         },
         "it": {

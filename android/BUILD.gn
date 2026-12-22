@@ -317,6 +317,7 @@ android_resources("icon_resources") {
 # target, so these aren't in res/ with the icon.
 android_resources("strings_resources") {
   sources = [
+    "res_strings/values-es/strings.xml",
     "res_strings/values-it/strings.xml",
     "res_strings/values/strings.xml",
   ]

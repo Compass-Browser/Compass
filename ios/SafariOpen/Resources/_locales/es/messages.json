@@ -1,0 +1,32 @@
+{
+  "extension_name": {
+    "message": "Abrir en Compass"
+  },
+  "extension_description": {
+    "message": "Abre en Compass la página en la que estás o la fija en un espacio."
+  },
+  "open_button": {
+    "message": "Abrir en Compass",
+    "description": "The popup's main button."
+  },
+  "pin_label": {
+    "message": "Fijar en un espacio",
+    "description": "Above the list of spaces."
+  },
+  "only_web_pages": {
+    "message": "Solo se pueden enviar páginas web a Compass."
+  },
+  "page_not_taken": {
+    "message": "Compass no ha podido recibir la página."
+  },
+  "pinned_in": {
+    "message": "Fijada en $SPACE$.",
+    "description": "After pinning the page; SPACE is the space's name.",
+    "placeholders": {
+      "space": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  }
+}

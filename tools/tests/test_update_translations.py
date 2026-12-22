@@ -54,6 +54,18 @@ class XtbTest(unittest.TestCase):
           '10': 'Dieci',
       })
 
+  def test_copies_for_the_regional_variants(self):
+    with tempfile.TemporaryDirectory() as d:
+      update_translations.write_copies(str(Path(d, 'x_es.xtb')), 'es',
+                                       {'1': 'Uno'})
+      copy = Path(d, 'x_es-419.xtb')
+      self.assertIn('<translationbundle lang="es-419">',
+                    copy.read_text(encoding='utf-8'))
+      self.assertEqual(update_translations.read_xtb(str(copy)), {'1': 'Uno'})
+      update_translations.write_copies(str(Path(d, 'x_it.xtb')), 'it',
+                                       {'1': 'Uno'})
+      self.assertEqual(len(list(Path(d).iterdir())), 1)
+
   def test_missing_xtb_reads_empty(self):
     self.assertEqual(update_translations.read_xtb('/nonexistent/x.xtb'), {})
 

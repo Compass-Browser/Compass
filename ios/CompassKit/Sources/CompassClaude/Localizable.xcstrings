@@ -4,6 +4,12 @@
     "Ask %@" : {
       "comment" : "Command bar row, page menu and chat field: Ask Claude, Ask GPT, Ask Gemini. The argument is the assistant's name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar a %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "Ask AI" : {
       "comment" : "Command bar row, page menu and chat field, for an assistant with no name of its own (an OpenAI-compatible server).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar a la IA"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "Chat with %@" : {
       "comment" : "Command bar command that opens the chat: Chat with Claude, Chat with GPT, Chat with Gemini. The argument is the assistant's name.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chatear con %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "Chat with AI" : {
       "comment" : "Command bar command that opens the chat, for an assistant with no name of its own (an OpenAI-compatible server).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chatear con la IA"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "ChatGPT answered for another registration than Compass's. Try signing in again." : {
       "comment" : "Error signing in with ChatGPT: the reply was for another app registration.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha respondido para un registro distinto del de Compass. Prueba a iniciar sesión de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "ChatGPT didn't accept your sign-in. If you disconnected Compass in ChatGPT's settings, sign in again." : {
       "comment" : "Error in the chat: ChatGPT didn't accept the sign-in.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT no ha aceptado tu inicio de sesión. Si desconectaste Compass en los ajustes de ChatGPT, vuelve a iniciar sesión."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "ChatGPT didn't finish registering Compass. Try signing in again." : {
       "comment" : "Error signing in with ChatGPT: Compass's app registration didn't finish.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT no ha terminado de registrar Compass. Prueba a iniciar sesión de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "ChatGPT didn't give Compass a lasting sign-in. Try again." : {
       "comment" : "Error signing in with ChatGPT: no long-lived sign-in came back.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT no ha dado a Compass un inicio de sesión duradero. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "ChatGPT doesn't know Compass's registration any more. Sign in again." : {
       "comment" : "Error: ChatGPT no longer knows Compass's app registration.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ya no reconoce el registro de Compass. Vuelve a iniciar sesión."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "ChatGPT plan usage is unavailable right now. Try again in a moment." : {
       "comment" : "Error in the chat: ChatGPT plan usage is temporarily unavailable.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El uso del plan de ChatGPT no está disponible en este momento. Inténtalo de nuevo en un momento."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -114,6 +174,12 @@
     "ChatGPT refused the request (%@). Try signing in with ChatGPT again." : {
       "comment" : "Error in the chat: ChatGPT refused the request. The argument is a technical error code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha rechazado la solicitud (%@). Prueba a iniciar sesión con ChatGPT de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +191,12 @@
     "ChatGPT refused the sign-in (%@)." : {
       "comment" : "Error signing in with ChatGPT. The argument is a technical error code, like server_error or HTTP 400.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha rechazado el inicio de sesión (%@)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,6 +208,12 @@
     "ChatGPT signed you in, but didn't let Compass use your plan. Sign in again and allow it, or check that your plan includes using it in other apps." : {
       "comment" : "Error signing in with ChatGPT: the user's ChatGPT plan can't be used by Compass.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT ha iniciado tu sesión, pero no ha permitido que Compass use tu plan. Vuelve a iniciar sesión y autorízalo, o comprueba que tu plan incluye el uso en otras aplicaciones."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -147,6 +225,12 @@
     "ChatGPT's answer had no sign-in code. Try again." : {
       "comment" : "Error signing in with ChatGPT: its reply had no authorization code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta de ChatGPT no incluía ningún código de inicio de sesión. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +242,12 @@
     "ChatGPT's sign-in is unavailable right now. Try again in a moment." : {
       "comment" : "Error: ChatGPT's sign-in service is down.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de ChatGPT no está disponible en este momento. Inténtalo de nuevo en un momento."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -169,6 +259,12 @@
     "ChatGPT's sign-in reply couldn't be read." : {
       "comment" : "Error signing in with ChatGPT.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido leer la respuesta de inicio de sesión de ChatGPT."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -180,6 +276,12 @@
     "ChatGPT's sign-in reply has expired. Check this device's clock, then try again." : {
       "comment" : "Error signing in with ChatGPT.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta de inicio de sesión de ChatGPT ha caducado. Comprueba el reloj de este dispositivo e inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -191,6 +293,12 @@
     "ChatGPT's sign-in reply wasn't for this sign-in. Try again." : {
       "comment" : "Error signing in with ChatGPT.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta de inicio de sesión de ChatGPT no era para este inicio de sesión. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -202,6 +310,12 @@
     "Chats and the sidebar's requests go to Anthropic, or the endpoint under Advanced." : {
       "comment" : "Settings → AI: privacy note for the Anthropic provider.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats y las peticiones de la barra lateral van a Anthropic o al endpoint indicado en Avanzado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +327,12 @@
     "Chats and the sidebar's requests go to Google, under the Gemini API's terms, instead of Anthropic." : {
       "comment" : "Settings → AI: privacy note for the Google Gemini provider.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats y las peticiones de la barra lateral van a Google, según las condiciones de la API de Gemini, en lugar de a Anthropic."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -224,6 +344,12 @@
     "Chats and the sidebar's requests go to OpenAI, under its terms, instead of Anthropic." : {
       "comment" : "Settings → AI: privacy note for the OpenAI provider.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats y las peticiones de la barra lateral van a OpenAI, según sus condiciones, en lugar de a Anthropic."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +361,12 @@
     "Chats and the sidebar's requests go to the server below, instead of Anthropic." : {
       "comment" : "Settings → AI: privacy note for an OpenAI-compatible server.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los chats y las peticiones de la barra lateral van al servidor de abajo, en lugar de a Anthropic."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +378,12 @@
     "Claude is overloaded (529). Try again in a moment." : {
       "comment" : "AI request error: HTTP 529 from Anthropic.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude está sobrecargado (529). Inténtalo de nuevo en un momento."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +395,12 @@
     "Compass can now use your ChatGPT plan." : {
       "comment" : "Shown on the page ChatGPT's sign-in returns to, after signing in.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass ya puede usar tu plan de ChatGPT."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -268,6 +412,12 @@
     "Compass couldn't listen for ChatGPT's answer on this device." : {
       "comment" : "Error signing in with ChatGPT: Compass couldn't open a local port for the sign-in reply.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compass no ha podido esperar la respuesta de ChatGPT en este dispositivo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +429,12 @@
     "Couldn't reach ChatGPT. Check the connection." : {
       "comment" : "Error: ChatGPT's servers couldn't be reached.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido acceder a ChatGPT. Comprueba la conexión."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,6 +446,12 @@
     "Couldn't reach the server. Check the connection and the endpoint URL." : {
       "comment" : "AI request error (chat, Settings → AI test).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido acceder al servidor. Comprueba la conexión y la URL del endpoint."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -301,6 +463,12 @@
     "Couldn't tidy Today." : {
       "comment" : "Sidebar toast after Tidy Today failed.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido ordenar Hoy."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +480,12 @@
     "Couldn't tidy Today: the AI couldn't be reached." : {
       "comment" : "Sidebar toast after Tidy Today failed to connect.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido ordenar Hoy: no se ha podido acceder a la IA."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +497,12 @@
     "Couldn't tidy Today: the AI isn't set up." : {
       "comment" : "Sidebar toast after Tidy Today (Today = the sidebar's section of today's tabs).",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido ordenar Hoy: la IA no está configurada."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -334,6 +514,12 @@
     "Couldn't tidy Today: the AI took too long." : {
       "comment" : "Sidebar toast after Tidy Today timed out.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido ordenar Hoy: la IA ha tardado demasiado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345,6 +531,12 @@
     "Key (if the server needs one)" : {
       "comment" : "Placeholder of the API key field in Settings → AI, for an OpenAI-compatible server.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave (si el servidor la necesita)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -356,6 +548,12 @@
     "No answer came." : {
       "comment" : "Command bar: the question's answer came back empty.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ha llegado ninguna respuesta."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,6 +565,12 @@
     "Nothing answers at that URL (404). Check the endpoint URL." : {
       "comment" : "AI request error: HTTP 404.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada responde en esa URL (404). Comprueba la URL del endpoint."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -378,6 +582,12 @@
     "Other (OpenAI-Compatible)" : {
       "comment" : "AI provider choice in Settings → AI: any server speaking OpenAI's API.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro (compatible con OpenAI)"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +599,12 @@
     "Sign in with ChatGPT in Compass's AI settings." : {
       "comment" : "Error in the chat when using a ChatGPT plan without being signed in.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión con ChatGPT en los ajustes de IA de Compass."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -400,6 +616,12 @@
     "Sign-in didn't work" : {
       "comment" : "Heading of the page ChatGPT's sign-in returns to, when signing in failed.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido iniciar sesión"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +633,12 @@
     "The AI found nothing to group." : {
       "comment" : "Sidebar toast: Tidy Today made no folders.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La IA no ha encontrado nada que agrupar."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -422,6 +650,12 @@
     "The AI took too long." : {
       "comment" : "Command bar: the question's answer timed out.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La IA ha tardado demasiado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +667,12 @@
     "The key isn't allowed to do this (403)." : {
       "comment" : "AI request error: HTTP 403.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave no tiene permiso para hacer esto (403)."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +684,12 @@
     "The key was refused (401). Check it, and the auth style. A token from `claude setup-token` may have expired: make a new one." : {
       "comment" : "AI request error: HTTP 401 from Anthropic.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave se ha rechazado (401). Compruébala, así como el tipo de autenticación. Un token de `claude setup-token` puede haber caducado: crea uno nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +701,12 @@
     "The key was refused (401). Check it." : {
       "comment" : "AI request error: HTTP 401 from a non-Anthropic provider.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave se ha rechazado (401). Compruébala."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -466,6 +718,12 @@
     "The reply failed." : {
       "comment" : "Chat error when the AI provider reports a failure without a message.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta ha fallado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -477,6 +735,12 @@
     "The server answered with HTTP %lld." : {
       "comment" : "AI request error: any other HTTP status. The argument is the status code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor ha respondido con HTTP %lld."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -488,6 +752,12 @@
     "The server is overloaded (%lld). Try again in a moment." : {
       "comment" : "AI request error: HTTP 503 or 529. The argument is the status code.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor está sobrecargado (%lld). Inténtalo de nuevo en un momento."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -499,6 +769,12 @@
     "The sign-in code was refused. Try again." : {
       "comment" : "Error signing in with ChatGPT: the authorization code was refused.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha rechazado el código de inicio de sesión. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -510,6 +786,12 @@
     "The sign-in couldn't be stored: the system's secure storage refused it." : {
       "comment" : "Error signing in with ChatGPT: the Keychain refused to store it.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el inicio de sesión: el almacenamiento seguro del sistema lo ha rechazado."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +803,12 @@
     "The sign-in timed out. Try again." : {
       "comment" : "Error when signing in with a ChatGPT account in Settings.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha agotado el tiempo para iniciar sesión. Inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -532,6 +820,12 @@
     "This is a token from `claude setup-token`, which uses your Claude subscription. To use it, turn on “Accept the Risks of Subscription Tokens” in Settings → AI." : {
       "comment" : "Chat error and Settings → AI test result, for a subscription token the user hasn't accepted the risks of.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este es un token de `claude setup-token`, que usa tu suscripción a Claude. Para usarlo, activa “Aceptar los riesgos de los tokens de suscripción” en Ajustes → IA."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +837,12 @@
     "This page isn't from Compass's current sign-in. Go back to Compass and try again." : {
       "comment" : "Shown on the page ChatGPT's sign-in returns to, when it's from an old sign-in attempt.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta página no es del inicio de sesión actual de Compass. Vuelve a Compass e inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -554,6 +854,12 @@
     "This request uses something your ChatGPT plan doesn't support here. Try another model, or an API key." : {
       "comment" : "Error in the chat: the request uses a feature the ChatGPT plan doesn't support.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud usa algo que tu plan de ChatGPT no admite aquí. Prueba con otro modelo o con una clave de API."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +889,24 @@
             }
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ordenadas en %lld carpeta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ordenadas en %lld carpetas"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -606,6 +930,12 @@
     "Too many requests (429). Wait a moment and try again." : {
       "comment" : "AI request error: HTTP 429.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes (429). Espera un momento e inténtalo de nuevo."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +947,12 @@
     "You didn't allow Compass to use ChatGPT." : {
       "comment" : "Error signing in with ChatGPT: the user denied access.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No has autorizado a Compass a usar ChatGPT."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -628,6 +964,12 @@
     "You're signed in" : {
       "comment" : "Heading of the page ChatGPT's sign-in returns to, after signing in.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has iniciado sesión"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +981,12 @@
     "You've reached your ChatGPT plan's usage limit (or the limit you set for Compass). See %@, or use an API key instead." : {
       "comment" : "Error in the chat: the user's ChatGPT plan reached its usage limit. The argument is the page showing usage.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has alcanzado el límite de uso de tu plan de ChatGPT (o el límite que has fijado para Compass). Consulta %@ o usa una clave de API en su lugar."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -650,6 +998,12 @@
     "Your ChatGPT plan can't be used in other apps. Use an OpenAI API key instead." : {
       "comment" : "Error in the chat: the user's ChatGPT plan can't be used outside ChatGPT.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan de ChatGPT no se puede usar en otras aplicaciones. Usa una clave de API de OpenAI en su lugar."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +1015,12 @@
     "Your ChatGPT sign-in has ended. Sign in again in Compass's AI settings." : {
       "comment" : "Error in the chat: the ChatGPT sign-in expired or was revoked.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión de ChatGPT ha finalizado. Vuelve a iniciar sesión en los ajustes de IA de Compass."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -672,6 +1032,12 @@
     "Your ChatGPT sign-in has ended. Sign in again." : {
       "comment" : "Error: the ChatGPT sign-in expired or was revoked.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión de ChatGPT ha finalizado. Vuelve a iniciar sesión."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",

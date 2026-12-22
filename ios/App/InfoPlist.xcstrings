@@ -11,6 +11,12 @@
             "value": "Compass scans the pairing code shown on your Mac, and lets websites you allow use the camera."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass escanea el código de vinculación que muestra tu Mac y permite que los sitios web que autorices usen la cámara."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -29,6 +35,12 @@
             "value": "Compass asks for Face ID before showing your recovery code."
           }
         },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass pide Face ID antes de mostrar tu código de recuperación."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -45,6 +57,12 @@
           "stringUnit": {
             "state": "new",
             "value": "Compass lets websites you allow use the microphone, for calls and recordings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass permite que los sitios web que autorices usen el micrófono, para llamadas y grabaciones."
           }
         },
         "it": {

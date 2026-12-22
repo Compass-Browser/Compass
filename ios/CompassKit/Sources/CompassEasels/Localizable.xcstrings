@@ -4,6 +4,12 @@
     "An image of the object is missing." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta una imagen del objeto."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15,6 +21,12 @@
     "Easels hold 64 MB of images, which is used up. Delete some images first." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los Easels admiten 64 MB de imágenes y ya se han usado. Elimina algunas imágenes primero."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +38,12 @@
     "Only PNG, JPEG and WebP images can be added." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se pueden añadir imágenes PNG, JPEG y WebP."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +55,12 @@
     "That Easel already exists." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese Easel ya existe."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +72,12 @@
     "The capture's image is missing." : {
       "comment" : "Easel error, shown in an alert or toast. A capture is a live snapshot of part of a web page.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la imagen de la captura."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +89,12 @@
     "The image couldn't be encoded." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido codificar la imagen."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +106,12 @@
     "The image couldn't be read." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido leer la imagen."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +123,12 @@
     "The image is missing." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta la imagen."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92,6 +140,12 @@
     "The image is too large." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen es demasiado grande."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,12 @@
     "There are already 200 Easels. Delete one that's no longer needed first." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay 200 Easels. Elimina primero alguno que ya no necesites."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -114,6 +174,12 @@
     "There's no such Easel." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese Easel no existe."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +191,12 @@
     "This Easel is full (1,000 objects). Delete some first." : {
       "comment" : "Easel error, shown in an alert or toast.",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Easel está lleno (1000 objetos). Elimina algunos primero."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
