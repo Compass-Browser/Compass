@@ -11,6 +11,8 @@ final class DownloadsTests: XCTestCase {
     let name = "compass-ui-\(Int.random(in: 1000...9999)).txt"
     let app = XCUIApplication()
     app.launchArguments = [
+      // The analytics question would cover the menu.
+      "-CompassAnalyticsAsked", "YES",
       "-CompassOpenURL",
       "https://httpbin.org/response-headers?Content-Disposition=attachment%3B%20filename%3D\(name)",
     ]
