@@ -227,9 +227,11 @@ IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, RefreshTakesItAgain) {
   ASSERT_TRUE(saved.has_value()) << saved.error();
   EXPECT_EQ(500, saved->capture().scroll_y());
 
-  base::test::TestFuture<std::string> refreshed;
-  RefreshCapture(browser()->GetProfile(), saved->uuid(), refreshed.GetCallback());
-  EXPECT_EQ("", refreshed.Take());
+  // Made here: on its own too.
+  base::test::TestFuture<std::string, std::string> refreshed;
+  RefreshCapture(browser()->GetProfile(), saved->uuid(), /*automatic=*/true,
+                 std::string(), refreshed.GetCallback());
+  EXPECT_EQ(std::make_tuple("", ""), refreshed.Take());
 
   const sync_pb::CompassEaselObject* object = store()->FindObject(saved->uuid());
   ASSERT_TRUE(object);
@@ -244,10 +246,62 @@ IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, RefreshTakesItAgain) {
 }
 
 IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, RefreshOfNothingSaysSo) {
-  base::test::TestFuture<std::string> refreshed;
+  base::test::TestFuture<std::string, std::string> refreshed;
   RefreshCapture(browser()->GetProfile(), "no-such-object",
-                 refreshed.GetCallback());
-  EXPECT_FALSE(refreshed.Take().empty());
+                 /*automatic=*/false, std::string(), refreshed.GetCallback());
+  EXPECT_FALSE(refreshed.Get<0>().empty());
+}
+
+// A capture from elsewhere (a shared board's other members, sync) never opens
+// its page on its own; asked for, the user agrees to that page first.
+IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, RefreshOfOthersCapturesAsks) {
+  auto easel = store()->CreateEasel("Shared");
+  ASSERT_TRUE(easel.has_value());
+  const std::string url = embedded_test_server()->GetURL("/color").spec();
+  sync_pb::CompassEaselObject theirs;
+  theirs.set_uuid("11111111-1111-4111-8111-111111111111");
+  theirs.set_easel_uuid(easel->uuid());
+  theirs.set_width(80);
+  theirs.set_height(40);
+  theirs.set_update_time(1);
+  theirs.mutable_capture()->set_url(url);
+  theirs.mutable_capture()->set_region_width(80);
+  theirs.mutable_capture()->set_region_height(40);
+  auto apply = [&] {
+    theirs.set_update_time(theirs.update_time() + 1);
+    EaselStore::Entities changed;
+    changed.objects.push_back(theirs);
+    store()->ApplyRemote(std::move(changed), {});
+  };
+  auto refresh = [&](bool automatic, const std::string& confirmed_url) {
+    base::test::TestFuture<std::string, std::string> future;
+    RefreshCapture(browser()->GetProfile(), theirs.uuid(), automatic,
+                   confirmed_url, future.GetCallback());
+    return future.Take();
+  };
+  apply();
+  const int loads = loads_;
+
+  // Neither on its own, nor before the user agreed, nor to another page.
+  EXPECT_FALSE(std::get<0>(refresh(true, "")).empty());
+  EXPECT_FALSE(std::get<0>(refresh(true, url)).empty());
+  EXPECT_EQ(std::make_tuple("", url), refresh(false, ""));
+  EXPECT_EQ(std::make_tuple("", url), refresh(false, "https://other.example/"));
+  EXPECT_EQ(loads, loads_);
+
+  // A file never, even agreed to.
+  theirs.mutable_capture()->set_url("file:///etc/hosts");
+  apply();
+  const auto [error, confirm_url] = refresh(false, "file:///etc/hosts");
+  EXPECT_FALSE(error.empty());
+  EXPECT_EQ("", confirm_url);
+
+  theirs.mutable_capture()->set_url(url);
+  apply();
+  EXPECT_EQ(std::make_tuple("", ""), refresh(false, url));
+  EXPECT_EQ(loads + 1, loads_);
+  // From then on as one made here.
+  EXPECT_TRUE(store()->IsCaptureMadeHere(theirs.uuid()));
 }
 
 IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, OverlayDragAndPick) {

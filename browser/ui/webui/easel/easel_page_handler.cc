@@ -280,12 +280,15 @@ void EaselPageHandler::OpenUrl(const std::string& url) {
 }
 
 void EaselPageHandler::RefreshCapture(const std::string& object_uuid,
+                                      bool automatic,
+                                      const std::string& confirmed_url,
                                       RefreshCaptureCallback callback) {
   easels::RefreshCapture(
-      profile_, object_uuid,
+      profile_, object_uuid, automatic, confirmed_url,
       base::BindOnce(
-          [](RefreshCaptureCallback callback, std::string error) {
-            std::move(callback).Run(error);
+          [](RefreshCaptureCallback callback, std::string error,
+             std::string confirm_url) {
+            std::move(callback).Run(error, confirm_url);
           },
           std::move(callback)));
 }

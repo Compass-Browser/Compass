@@ -2680,6 +2680,14 @@ outer room's model leaves it and what's in it out of its records, never
 applies records of it, and doesn't count it for view-only
 (`RoomModel::set_excluded()`, every other room's root and joined-easel tab).
 
+**Tabs' URLs.** A room's records are other people's, and a tab's URL loads as
+if the user had typed it, so only web pages (http, https) and boards
+(`chrome://easel/<uuid>`) go through a room (`IsShareableUrl()`). A record
+with another URL applies without it: the tab is there with its title and no
+page, and the room's record keeps the URL as it was (leaving the tab out would
+delete it for everyone). This device's own settings page or file in a shared
+folder stays as it is here, and its address isn't written to the room.
+
 **RoomSync's cycle.** `GET /rooms/{id}` (role, epoch, envelopes opened with
 the identity key into the mount's keys), then the changes feed as a long
 poll (`wait=25`, `since` = the cursor): each record past what's known is

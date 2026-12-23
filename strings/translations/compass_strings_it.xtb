@@ -1171,6 +1171,7 @@
 <translation id="57707952022152662">Reimpostare la sincronizzazione?</translation>
 <translation id="577327212967415802">È stato copiato, ma non è stato possibile aprire il nuovo profilo.</translation>
 <translation id="5777059813491079176">Impossibile raggiungere il server di sincronizzazione. Riprova.</translation>
+<translation id="578180459319016015">Aggiornare questa acquisizione?</translation>
 <translation id="5783576826352426436">Il server non è riuscito ad avviare l’accesso.</translation>
 <translation id="57838592816432529">Disattiva audio</translation>
 <translation id="5785772070112558048">L’aggiornamento non ha superato i controlli.</translation>
@@ -1257,6 +1258,7 @@
 <translation id="6128513088256706824">{COUNT, plural, =1 {1 spazio} other {# spazi}}</translation>
 <translation id="6129953537138746214">Spazio</translation>
 <translation id="6130015186368062148">Chatta con un’AI della pagina in cui ti trovi.</translation>
+<translation id="6131628758046561915">Questa acquisizione non è stata creata su questo dispositivo. La pagina si apre con i tuoi accessi e tutte le persone su questa lavagna vedono la nuova immagine.</translation>
 <translation id="6145458724465049102">Condividi Compass con un amico</translation>
 <translation id="6146810956837506962">Impossibile salvare l’accesso: l’archivio sicuro del sistema l’ha rifiutato.</translation>
 <translation id="6147638175553010786">Queste funzioni richiedono una chiave API (o quella di un gateway) qui sopra. La modalità Claude Code non le supporta ancora.</translation>

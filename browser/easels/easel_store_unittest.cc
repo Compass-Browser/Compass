@@ -199,6 +199,67 @@ TEST_F(EaselStoreTest, RemoteImagesMustMatchTheirHash) {
   EXPECT_FALSE(store_->FindAsset(bad.sha256()));
 }
 
+TEST_F(EaselStoreTest, ImageDataIsToldByItsBytes) {
+  EXPECT_TRUE(IsImageData("\x89PNG\r\n\x1a\n..."));
+  EXPECT_TRUE(IsImageData("\xff\xd8\xff\xe0..."));
+  EXPECT_TRUE(IsImageData("RIFF1234WEBPVP8 "));
+  EXPECT_FALSE(IsImageData(""));
+  EXPECT_FALSE(IsImageData("RIFF1234WAVE"));
+  EXPECT_FALSE(IsImageData("alert(1)"));
+  EXPECT_FALSE(IsImageData("<!doctype html><script src=x></script>"));
+  EXPECT_FALSE(IsImageData("<svg xmlns='http://www.w3.org/2000/svg'/>"));
+}
+
+// Only a capture made here refreshes without asking, and only as it was
+// made: another member can edit it, not what it takes a picture of.
+TEST_F(EaselStoreTest, CapturesMadeHere) {
+  auto easel = store_->CreateEasel("B");
+  auto sha = store_->AddAsset("png-bytes", "image/png");
+  ASSERT_TRUE(sha.has_value());
+  sync_pb::CompassEaselObject object = Text(easel->uuid(), "");
+  object.clear_text();
+  object.mutable_capture()->set_url("https://a.example/");
+  object.mutable_capture()->set_image_asset(*sha);
+  object.mutable_capture()->set_region_width(100);
+  object.mutable_capture()->set_region_height(40);
+  auto saved = store_->SaveObject(object);
+  ASSERT_TRUE(saved.has_value()) << saved.error();
+  const std::string uuid = saved->uuid();
+  EXPECT_FALSE(store_->IsCaptureMadeHere(uuid));
+  EXPECT_FALSE(store_->IsCaptureMadeHere("no-such-object"));
+
+  store_->SetCaptureMadeHere(uuid);
+  EXPECT_TRUE(store_->IsCaptureMadeHere(uuid));
+  task_environment_.RunUntilIdle();
+  Reopen();
+  EXPECT_TRUE(store_->IsCaptureMadeHere(uuid));
+
+  int64_t time = store_->FindObject(uuid)->update_time();
+  auto remote = [&](auto change) {
+    sync_pb::CompassEaselObject edited = *store_->FindObject(uuid);
+    change(edited);
+    edited.set_update_time(++time);
+    EaselStore::Entities changed;
+    changed.objects.push_back(edited);
+    store_->ApplyRemote(std::move(changed), {});
+  };
+  // Moved, or with a new picture: still the same.
+  remote([](auto& o) {
+    o.set_x(500);
+    o.mutable_capture()->set_capture_time(1);
+    o.mutable_capture()->set_title("New");
+  });
+  EXPECT_EQ(500, store_->FindObject(uuid)->x());
+  EXPECT_TRUE(store_->IsCaptureMadeHere(uuid));
+  // More of the page, or another page: not.
+  remote([](auto& o) { o.mutable_capture()->set_region_height(4000); });
+  EXPECT_FALSE(store_->IsCaptureMadeHere(uuid));
+  remote([](auto& o) { o.mutable_capture()->set_region_height(40); });
+  EXPECT_TRUE(store_->IsCaptureMadeHere(uuid));
+  remote([](auto& o) { o.mutable_capture()->set_url("https://b.example/"); });
+  EXPECT_FALSE(store_->IsCaptureMadeHere(uuid));
+}
+
 TEST_F(EaselStoreTest, UnknownContentFromSyncIsKept) {
   auto easel = store_->CreateEasel("B");
   // A content kind from a newer version: field 99, a length-delimited

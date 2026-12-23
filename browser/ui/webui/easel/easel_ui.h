@@ -33,7 +33,7 @@ class EaselUIConfig : public content::DefaultWebUIConfig<EaselUI> {
 
 // chrome://easel/ lists the profile's Easels; chrome://easel/<uuid> is a
 // board's editor (docs/design/easels.md, "Editor"), on the desktop and on
-// Android. chrome://easel/asset/<sha256> serves the boards' images from
+// Android. chrome://easel/asset/<sha256>.png serves the boards' images from
 // the store.
 class EaselUI : public ui::MojoWebUIController,
                 public mojom::PageHandlerFactory {

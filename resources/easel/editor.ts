@@ -224,7 +224,8 @@ export class Editor {
         }
         tried.add(object.uuid);
         // A failure (offline, the page gone) waits for the next check.
-        await this.proxy_.handler.refreshCapture(object.uuid);
+        // The browser takes only those made on this device.
+        await this.proxy_.handler.refreshCapture(object.uuid, true, '');
       }
     } finally {
       this.liveRunning_ = false;
@@ -1489,11 +1490,38 @@ export class Editor {
     }
   }
 
-  private async refreshCapture_(uuid: string) {
+  private async refreshCapture_(uuid: string, confirmedUrl = '') {
     toast(i18n('easelRefreshing'));
-    const {error} = await this.proxy_.handler.refreshCapture(uuid);
+    const {error, confirmUrl} =
+        await this.proxy_.handler.refreshCapture(uuid, false, confirmedUrl);
+    if (confirmUrl) {
+      this.confirmRefresh_(uuid, confirmUrl);
+      return;
+    }
     toast(error || i18n('easelRefreshed'));
     this.scheduleRefresh_(0);
+  }
+
+  // Before taking again a capture that wasn't made on this device: its page
+  // opens as the user, and everyone on the board sees the picture.
+  private confirmRefresh_(uuid: string, url: string) {
+    const dialog = el('dialog', {className: 'confirm'});
+    dialog.append(
+        el('p', {text: i18n('easelRefreshQuestion')}),
+        el('p', {className: 'url', text: url}),
+        el('p', {className: 'detail', text: i18n('easelRefreshDetail')}),
+        el('div', {className: 'buttons'}, [
+          button(i18n('easelCancel'), 'text-button', () => dialog.close()),
+          button(i18n('easelMenuRefresh'), 'primary', () => {
+            dialog.close();
+            void this.refreshCapture_(uuid, url);
+          }),
+        ]));
+    // The board's shortcuts aren't the dialog's.
+    dialog.addEventListener('keydown', e => e.stopPropagation());
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.appendChild(dialog);
+    dialog.showModal();
   }
 
   // ---------------------------------------------------------------------

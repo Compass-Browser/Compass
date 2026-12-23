@@ -62,6 +62,11 @@ std::string AssetUuid(std::string_view sha256);
 // SHA-256 of |data| as lowercase hex.
 std::string Sha256Hex(std::string_view data);
 
+// Whether |data| starts as a PNG, JPEG or WebP file: the only bytes the
+// boards' page serves (an image that came from sync or a room can be
+// anything).
+bool IsImageData(std::string_view data);
+
 // Microseconds since the Windows epoch, as the sync messages keep times.
 int64_t ToSyncTime(base::Time time);
 base::Time FromSyncTime(int64_t micros);
@@ -148,6 +153,15 @@ class EaselStore : public KeyedService,
   base::expected<std::string, std::string> AddAsset(std::string data,
                                                     std::string mime_type);
 
+  // Which captures may refresh without asking (docs/design/easels.md,
+  // "Captures"): the ones made on this device, or that the user refreshed
+  // here and agreed to. A refresh opens the page with the user's cookies and
+  // puts its picture where every member of a shared board sees it, so what
+  // came from elsewhere, or what someone changed since (the page, the region
+  // of it, the board), doesn't count. Kept on this device only, never synced.
+  void SetCaptureMadeHere(std::string_view uuid);
+  bool IsCaptureMadeHere(std::string_view uuid) const;
+
   // Sync. Entities() is everything (nullopt until loaded). ApplyRemote():
   // |changed| replace or add by uuid unless the local one was updated later
   // (images are kept once, they never change); |deleted| are client tags of
@@ -188,6 +202,8 @@ class EaselStore : public KeyedService,
   std::map<std::string, sync_pb::CompassEaselObject> objects_;
   // By SHA-256.
   std::map<std::string, sync_pb::CompassEaselAsset> assets_;
+  // Captures made here: object uuid to CaptureFingerprint().
+  std::map<std::string, std::string> made_here_;
   base::ObserverList<Observer> observers_;
   SEQUENCE_CHECKER(sequence_checker_);
   base::WeakPtrFactory<EaselStore> weak_factory_{this};

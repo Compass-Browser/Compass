@@ -20,6 +20,7 @@
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "url/gurl.h"
+#include "url/url_constants.h"
 
 // Must come after the class declaration.
 #include "compass/android/jni_headers/SpacesBridge_jni.h"
@@ -543,7 +544,9 @@ void SpacesBridge::UseCurrentPageAsSavedUrl(JNIEnv* env,
 std::string SpacesBridge::BackToSavedUrl(JNIEnv* env,
                                          const std::string& node_id) {
   SidebarNode* node = spaces_->FindNode(base::Uuid::ParseLowercase(node_id));
-  if (!node || !node->saved_url().is_valid()) {
+  if (!node || !node->saved_url().is_valid() ||
+      // Sync's and rooms' too: it would run in the page the tab shows.
+      node->saved_url().SchemeIs(url::kJavaScriptScheme)) {
     return std::string();
   }
   // With no tab, the entry itself goes back; an open tab is loaded there by

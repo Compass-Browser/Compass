@@ -17,9 +17,12 @@ namespace compass::easels {
 // is the desktop's.
 void RefreshCapture(Profile* profile,
                     const std::string& object_uuid,
-                    base::OnceCallback<void(std::string error)> done) {
+                    bool automatic,
+                    const std::string& confirmed_url,
+                    RefreshCallback done) {
   std::move(done).Run(
-      l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_ANDROID));
+      l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_ANDROID),
+      std::string());
 }
 
 }  // namespace compass::easels

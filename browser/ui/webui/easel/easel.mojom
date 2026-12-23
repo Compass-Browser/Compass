@@ -58,7 +58,7 @@ struct ShapeContent {
 };
 
 struct ImageContent {
-  // SHA-256 of the image: chrome://easel/asset/<sha256>.
+  // SHA-256 of the image: chrome://easel/asset/<sha256>.png.
   string asset;
   int32 pixel_width;
   int32 pixel_height;
@@ -152,8 +152,12 @@ interface PageHandler {
 
   // In a new foreground tab next to this one (http and https only).
   OpenUrl(string url);
-  // Takes a capture again (docs/design/easels.md, "Captures"); "" when done.
-  RefreshCapture(string object_uuid) => (string error);
+  // Takes a capture again (docs/design/easels.md, "Captures"); |error| is ""
+  // when done. One that wasn't made on this device isn't taken when
+  // |automatic|; else |confirm_url| is its page, to ask the user about and
+  // pass back as |confirmed_url| ("" at first).
+  RefreshCapture(string object_uuid, bool automatic, string confirmed_url)
+      => (string error, string confirm_url);
 };
 
 // Implemented by the page.

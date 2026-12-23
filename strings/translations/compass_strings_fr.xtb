@@ -1171,6 +1171,7 @@
 <translation id="57707952022152662">Réinitialiser la synchronisation ?</translation>
 <translation id="577327212967415802">Il a été copié, mais le nouveau profil n’a pas pu être ouvert.</translation>
 <translation id="5777059813491079176">Impossible de joindre le serveur de synchronisation. Réessayez.</translation>
+<translation id="578180459319016015">Actualiser cette capture ?</translation>
 <translation id="5783576826352426436">Le serveur n’a pas pu démarrer la connexion.</translation>
 <translation id="57838592816432529">Couper le son</translation>
 <translation id="5785772070112558048">La mise à jour n’a pas passé les vérifications.</translation>
@@ -1257,6 +1258,7 @@
 <translation id="6128513088256706824">{COUNT, plural, =1 {1 espace} other {# espaces}}</translation>
 <translation id="6129953537138746214">Espace</translation>
 <translation id="6130015186368062148">Discutez avec une IA de la page que vous consultez.</translation>
+<translation id="6131628758046561915">Cette capture n’a pas été faite sur cet appareil. La page s’ouvre avec vos sessions, et toutes les personnes de ce tableau voient la nouvelle image.</translation>
 <translation id="6145458724465049102">Partager Compass avec un proche</translation>
 <translation id="6146810956837506962">Impossible de stocker la connexion : le stockage sécurisé du système l’a refusée.</translation>
 <translation id="6147638175553010786">Ces tâches nécessitent une clé API (ou celle d’une passerelle) ci-dessus. Le mode Claude Code ne les prend pas encore en charge.</translation>

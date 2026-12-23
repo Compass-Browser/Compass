@@ -152,6 +152,12 @@
   <message name="IDS_COMPASS_EASEL_IMAGE_NOT_COPIED" desc="Message shown briefly when the picture of an image or a capture on a board couldn't be put on the clipboard.">
     Couldn't copy the image
   </message>
+  <message name="IDS_COMPASS_EASEL_REFRESH_DETAIL" desc="Detail in the dialog asking whether to refresh a live capture on a board that wasn't made on this device; the web page's address is shown above it.">
+    This capture wasn't made on this device. The page opens with your sign-ins, and everyone on this board sees the new picture.
+  </message>
+  <message name="IDS_COMPASS_EASEL_REFRESH_QUESTION" desc="Question in the dialog asking whether to refresh a live capture (a picture of a web page) on a board.">
+    Refresh this capture?
+  </message>
   <message name="IDS_COMPASS_EASEL_REFRESHED" desc="Message shown briefly when a live capture on a board has a new picture of its web page.">
     Refreshed
   </message>

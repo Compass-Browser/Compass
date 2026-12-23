@@ -111,8 +111,9 @@ export function hostOf(url: string): string {
   }
 }
 
+// Always .png, whatever the image is: easel_ui.cc serves no other name.
 export function assetUrl(sha256: string): string {
-  return `/asset/${sha256}`;
+  return `/asset/${sha256}.png`;
 }
 
 // Kinds the editor turns (the rotate handle, Rotate Left and Right): images

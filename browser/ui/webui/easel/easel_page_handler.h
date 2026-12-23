@@ -64,6 +64,8 @@ class EaselPageHandler : public mojom::PageHandler,
   void AddLink(const std::string& url, AddLinkCallback callback) override;
   void OpenUrl(const std::string& url) override;
   void RefreshCapture(const std::string& object_uuid,
+                      bool automatic,
+                      const std::string& confirmed_url,
                       RefreshCaptureCallback callback) override;
 
   // easels::EaselStore::Observer:

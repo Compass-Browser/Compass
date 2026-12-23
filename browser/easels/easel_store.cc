@@ -13,7 +13,9 @@
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
@@ -32,6 +34,8 @@ constexpr base::TimeDelta kCommitInterval = base::Seconds(1);
 constexpr char kDirName[] = "Compass Easels";
 constexpr char kFileName[] = "easels.pb";
 constexpr char kAssetsDir[] = "assets";
+// "<object uuid> <fingerprint>" lines: SetCaptureMadeHere().
+constexpr char kMadeHereFileName[] = "captures_made_here";
 constexpr std::string_view kEaselUrlPrefixes[] = {
     "compass://easel/", "chrome://easel/"};
 
@@ -140,12 +144,26 @@ void AppendRecord(std::string& out,
   out += bytes;
 }
 
+// What a refresh of |object| would show, and where: its page, the region and
+// scroll offset, and its board. Not its picture, which a refresh replaces.
+std::string CaptureFingerprint(const sync_pb::CompassEaselObject& object) {
+  sync_pb::CompassEaselObject shown;
+  shown.set_easel_uuid(object.easel_uuid());
+  *shown.mutable_capture() = object.capture();
+  shown.mutable_capture()->clear_title();
+  shown.mutable_capture()->clear_image_asset();
+  shown.mutable_capture()->clear_favicon_asset();
+  shown.mutable_capture()->clear_capture_time();
+  return Sha256Hex(shown.SerializeAsString());
+}
+
 }  // namespace
 
 struct EaselStore::ReadResult {
   std::vector<sync_pb::CompassEasel> easels;
   std::vector<sync_pb::CompassEaselObject> objects;
   std::vector<sync_pb::CompassEaselAsset> assets;
+  std::map<std::string, std::string> made_here;
 };
 
 namespace {
@@ -154,6 +172,16 @@ std::unique_ptr<EaselStore::ReadResult> ReadStore(const base::FilePath& dir) {
   auto result = std::make_unique<EaselStore::ReadResult>();
   // The writer doesn't make the folder.
   base::CreateDirectory(dir);
+  std::string made_here;
+  if (base::ReadFileToString(dir.AppendASCII(kMadeHereFileName), &made_here)) {
+    base::StringPairs pairs;
+    base::SplitStringIntoKeyValuePairs(made_here, ' ', '\n', &pairs);
+    for (auto& [uuid, fingerprint] : pairs) {
+      if (IsLowerUuid(uuid) && IsSha256Hex(fingerprint)) {
+        result->made_here[uuid] = std::move(fingerprint);
+      }
+    }
+  }
   std::string contents;
   if (!base::ReadFileToString(dir.AppendASCII(kFileName), &contents)) {
     return result;
@@ -204,6 +232,11 @@ void WriteAsset(const base::FilePath& dir,
   }
 }
 
+void WriteMadeHere(const base::FilePath& dir, const std::string& contents) {
+  base::ImportantFileWriter::WriteFileAtomically(
+      dir.AppendASCII(kMadeHereFileName), contents, "CompassEaselMadeHere");
+}
+
 void DeleteAssetFiles(const base::FilePath& dir,
                       const std::vector<std::string>& sha256s) {
   for (const std::string& sha : sha256s) {
@@ -246,6 +279,13 @@ std::string AssetUuid(std::string_view sha256) {
   const std::string hex = base::HexEncodeLower(b);
   return hex.substr(0, 8) + "-" + hex.substr(8, 4) + "-" + hex.substr(12, 4) +
          "-" + hex.substr(16, 4) + "-" + hex.substr(20, 12);
+}
+
+bool IsImageData(std::string_view data) {
+  return data.starts_with("\x89PNG\r\n\x1a\n") ||
+         data.starts_with("\xff\xd8\xff") ||
+         (data.starts_with("RIFF") && data.size() >= 12 &&
+          data.substr(8, 4) == "WEBP");
 }
 
 int64_t ToSyncTime(base::Time time) {
@@ -370,6 +410,7 @@ void EaselStore::OnRead(std::unique_ptr<ReadResult> result) {
   for (sync_pb::CompassEaselAsset& asset : result->assets) {
     assets_[asset.sha256()] = std::move(asset);
   }
+  made_here_ = std::move(result->made_here);
   loaded_ = true;
   DropUnusedAssets();
   std::vector<base::OnceClosure> callbacks = std::move(when_loaded_);
@@ -657,6 +698,39 @@ std::optional<EaselStore::Entities> EaselStore::GetEntities() const {
     entity.set_create_time(asset.create_time());
   }
   return entities;
+}
+
+void EaselStore::SetCaptureMadeHere(std::string_view uuid) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  const sync_pb::CompassEaselObject* object = FindObject(uuid);
+  if (!loaded_ || !object || !object->has_capture()) {
+    return;
+  }
+  std::string fingerprint = CaptureFingerprint(*object);
+  std::string& known = made_here_[object->uuid()];
+  if (known == fingerprint) {
+    return;
+  }
+  known = std::move(fingerprint);
+  std::erase_if(made_here_, [this](const auto& entry) {
+    return !objects_.contains(entry.first);
+  });
+  std::string contents;
+  for (const auto& [key, value] : made_here_) {
+    base::StrAppend(&contents, {key, " ", value, "\n"});
+  }
+  file_task_runner_->PostTask(
+      FROM_HERE, base::BindOnce(&WriteMadeHere, dir_, std::move(contents)));
+}
+
+bool EaselStore::IsCaptureMadeHere(std::string_view uuid) const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  const sync_pb::CompassEaselObject* object = FindObject(uuid);
+  if (!object || !object->has_capture()) {
+    return false;
+  }
+  auto it = made_here_.find(object->uuid());
+  return it != made_here_.end() && it->second == CaptureFingerprint(*object);
 }
 
 void EaselStore::ApplyRemote(Entities changed,

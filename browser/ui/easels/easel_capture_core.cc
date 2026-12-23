@@ -118,6 +118,7 @@ void Save(std::unique_ptr<CaptureState> state, std::string favicon_sha) {
   base::expected<sync_pb::CompassEaselObject, std::string> saved =
       store->SaveObject(std::move(object));
   if (saved.has_value()) {
+    store->SetCaptureMadeHere(saved->uuid());
     SetLastUsedEasel(state->profile, easel_uuid);
   }
   std::move(state->done).Run(std::move(saved));

@@ -43,6 +43,50 @@ SidebarNode* FindInList(SpaceList& list, const base::Uuid& id) {
   return nullptr;
 }
 
+// |node| has a tab's URLs as they are here. What isn't for others (a settings
+// page, a file) isn't written: the room's own URL stays, or none.
+void KeepShareableUrls(const sync_pb::CompassNode& before,
+                       sync_pb::CompassNode& node) {
+  if (!IsShareableUrl(GURL(node.url()))) {
+    if (before.has_url()) {
+      node.set_url(before.url());
+    } else {
+      node.clear_url();
+    }
+  }
+  if (!IsShareableUrl(GURL(node.saved_url()))) {
+    if (before.has_saved_url()) {
+      node.set_saved_url(before.saved_url());
+    } else {
+      node.clear_saved_url();
+    }
+    if (before.has_saved_title()) {
+      node.set_saved_title(before.saved_title());
+    } else {
+      node.clear_saved_title();
+    }
+  }
+}
+
+// |remote| as it may apply to |node| (null: new). A tab whose URL isn't
+// shareable comes without it, rather than not at all: a record missing here
+// is deleted for everyone. This device's own such URL stays.
+sync_pb::CompassNode WithShareableUrls(sync_pb::CompassNode remote,
+                                       const SidebarNode* node) {
+  if (!IsShareableUrl(GURL(remote.url()))) {
+    if (node && !node->url().is_empty() && !IsShareableUrl(node->url())) {
+      remote.set_url(node->url().possibly_invalid_spec());
+    } else {
+      remote.clear_url();
+    }
+  }
+  if (!IsShareableUrl(GURL(remote.saved_url()))) {
+    remote.clear_saved_url();
+    remote.clear_saved_title();
+  }
+  return remote;
+}
+
 void CollectEasels(const SidebarNode& parent, std::set<std::string>& out) {
   for (const auto& child : parent.children()) {
     if (child->type() == Type::kTab) {
@@ -110,7 +154,11 @@ void AddTree(const SidebarNode& parent,
     }
     node.set_section(sync::kSectionPinned);
     node.set_type(util::NodeTypeToProto(placed[i]->type()));
+    const sync_pb::CompassNode before = node;
     util::FillNodeContent(*placed[i], node);
+    if (placed[i]->type() == Type::kTab) {
+      KeepShareableUrls(before, node);
+    }
     // Personal, as Today's: never shared.
     node.clear_last_active_time();
     node.clear_archived_time();
@@ -177,13 +225,15 @@ void ApplyTree(SpaceModel& model,
         it == mirror.end() || !it->second.has_node()) {
       continue;
     }
-    const sync_pb::CompassNode& remote = it->second.node();
-    const std::optional<Type> type = util::NodeTypeFromProto(remote.type());
+    const std::optional<Type> type =
+        util::NodeTypeFromProto(it->second.node().type());
     const base::Uuid id = ParseKey(key);
     if (!type || !id.is_valid()) {
       continue;
     }
     SidebarNode* node = model.FindById(id);
+    const sync_pb::CompassNode remote =
+        WithShareableUrls(it->second.node(), node);
     if (node && !container->Contains(node)) {
       // Here, but outside the shared item: left alone.
       continue;
@@ -715,6 +765,11 @@ class EaselRoomModel : public RoomModel {
 
 std::string EaselTabUrl(const std::string& easel_uuid) {
   return easels::EaselUrl(easel_uuid);
+}
+
+bool IsShareableUrl(const GURL& url) {
+  return url.is_valid() && (url.SchemeIsHTTPOrHTTPS() ||
+                            !easels::EaselUuidFromUrl(url.spec()).empty());
 }
 
 std::string EaselOfTab(const SidebarNode& node) {

@@ -436,12 +436,59 @@ IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ServesAssets) {
       const image = new Image();
       image.onload = () => resolve(image.naturalWidth);
       image.onerror = () => resolve(-1);
-      image.src = '/asset/' + $1;
+      image.src = '/asset/' + $1 + '.png';
     }))js";
   EXPECT_EQ(1, content::EvalJs(contents(), content::JsReplace(kLoad, *sha256)));
   // One it doesn't have fails.
   EXPECT_EQ(-1, content::EvalJs(contents(),
                                 content::JsReplace(kLoad, std::string(64, '0'))));
+}
+
+// What a shared board's other members put in as an image is served as one or
+// not at all: never as a script or a page of chrome://easel.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ServesNothingButImages) {
+  ASSERT_TRUE(store());
+  auto add = [&](const std::string& data) {
+    sync_pb::CompassEaselAsset asset;
+    asset.set_sha256(easels::Sha256Hex(data));
+    asset.set_uuid(easels::AssetUuid(asset.sha256()));
+    asset.set_mime_type("image/png");
+    asset.set_data(data);
+    // Used by no board, but new: kept.
+    asset.set_create_time(easels::ToSyncTime(base::Time::Now()));
+    easels::EaselStore::Entities changed;
+    changed.assets.push_back(asset);
+    store()->ApplyRemote(std::move(changed), {});
+    EXPECT_TRUE(store()->FindAsset(asset.sha256()));
+    return asset.sha256();
+  };
+  const std::string script = add("window.ran = true;");
+  // Starts as a JPEG, and is a script too.
+  const std::string both = add("\xff\xd8\xff=1;window.ran = true;");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://easel/")));
+  constexpr char kRun[] = R"js(
+    new Promise(resolve => {
+      window.testPolicy ??= trustedTypes.createPolicy(
+          'static-types', {createScriptURL: u => u});
+      const script = document.createElement('script');
+      script.onload = () => resolve('loaded');
+      script.onerror = () => resolve('failed');
+      script.src = window.testPolicy.createScriptURL($1);
+      document.body.append(script);
+    }))js";
+  // The page's own scripts do load this way.
+  ASSERT_EQ("loaded", content::EvalJs(contents(),
+                                      content::JsReplace(kRun, "/app.js")));
+  for (const std::string& sha256 : {script, both}) {
+    for (const char* suffix : {"", ".js", ".png", ".png?a.js", ".png.js"}) {
+      SCOPED_TRACE(sha256 + suffix);
+      EXPECT_EQ("failed",
+                content::EvalJs(contents(),
+                                content::JsReplace(
+                                    kRun, "/asset/" + sha256 + suffix)));
+      EXPECT_EQ(false, content::EvalJs(contents(), "window.ran === true"));
+    }
+  }
 }
 
 }  // namespace

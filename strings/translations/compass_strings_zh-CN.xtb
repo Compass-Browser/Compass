@@ -1171,6 +1171,7 @@
 <translation id="57707952022152662">要重置同步吗？</translation>
 <translation id="577327212967415802">已复制，但无法打开新的个人资料。</translation>
 <translation id="5777059813491079176">无法连接同步服务器。请重试。</translation>
+<translation id="578180459319016015">要刷新此截图吗？</translation>
 <translation id="5783576826352426436">服务器无法开始登录。</translation>
 <translation id="57838592816432529">静音</translation>
 <translation id="5785772070112558048">更新未通过校验。</translation>
@@ -1257,6 +1258,7 @@
 <translation id="6128513088256706824">{COUNT, plural, other {# 个空间}}</translation>
 <translation id="6129953537138746214">空间</translation>
 <translation id="6130015186368062148">与 AI 聊聊您正在浏览的页面。</translation>
+<translation id="6131628758046561915">此截图不是在这台设备上创建的。页面将以你的登录状态打开，此画板上的所有人都会看到新图片。</translation>
 <translation id="6145458724465049102">将 Compass 分享给朋友</translation>
 <translation id="6146810956837506962">无法存储登录信息：系统的安全存储拒绝了请求。</translation>
 <translation id="6147638175553010786">这些功能需要在上方设置 API 密钥（或网关的密钥）。Claude Code 模式暂不支持。</translation>

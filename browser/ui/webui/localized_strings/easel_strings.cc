@@ -62,6 +62,8 @@ void AddEaselLocalizedStrings(content::WebUIDataSource *source) {
       {"easelPaletteGrid", IDS_COMPASS_EASEL_PALETTE_GRID},
       {"easelPalettePaper", IDS_COMPASS_EASEL_PALETTE_PAPER},
       {"easelRedo", IDS_COMPASS_EASEL_REDO},
+      {"easelRefreshDetail", IDS_COMPASS_EASEL_REFRESH_DETAIL},
+      {"easelRefreshQuestion", IDS_COMPASS_EASEL_REFRESH_QUESTION},
       {"easelRefreshed", IDS_COMPASS_EASEL_REFRESHED},
       {"easelRefreshing", IDS_COMPASS_EASEL_REFRESHING},
       {"easelRename", IDS_COMPASS_EASEL_RENAME},

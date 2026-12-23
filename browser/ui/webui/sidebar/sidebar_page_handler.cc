@@ -113,6 +113,7 @@
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view_utils.h"
+#include "url/url_constants.h"
 
 namespace compass {
 
@@ -931,7 +932,9 @@ void SidebarPageHandler::SetNodeMuted(const std::string& id, bool muted) {
 void SidebarPageHandler::BackToSavedUrl(const std::string& id) {
   SidebarNode* node = FindNode(id);
   if (!node || node->type() != SidebarNode::Type::kTab ||
-      node->saved_url().is_empty()) {
+      node->saved_url().is_empty() ||
+      // Sync's and rooms' too: it would run in the page the tab shows.
+      node->saved_url().SchemeIs(url::kJavaScriptScheme)) {
     return;
   }
   if (tabs::TabInterface* tab = registry().GetTab(node)) {

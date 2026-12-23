@@ -306,27 +306,48 @@ class RefreshJob : public content::WebContentsObserver,
 
 void RefreshCapture(Profile* profile,
                     const std::string& object_uuid,
-                    base::OnceCallback<void(std::string error)> done) {
+                    bool automatic,
+                    const std::string& confirmed_url,
+                    RefreshCallback done) {
   EaselStore* store = profile ? EaselStore::Get(profile) : nullptr;
   if (!store) {
-    std::move(done).Run(
-        l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_UNAVAILABLE));
+    std::move(done).Run(l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_UNAVAILABLE),
+                        std::string());
     return;
   }
   const sync_pb::CompassEaselObject* object = store->FindObject(object_uuid);
   if (!object || !object->has_capture()) {
     std::move(done).Run(
-        l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_NO_CAPTURE));
+        l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_NO_CAPTURE),
+        std::string());
     return;
   }
   const GURL url(object->capture().url());
-  if (!url.is_valid() || !(url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile())) {
+  const bool made_here = store->IsCaptureMadeHere(object_uuid);
+  if (!url.is_valid() ||
+      !(url.SchemeIsHTTPOrHTTPS() || (url.SchemeIsFile() && made_here)) ||
+      (automatic && !made_here)) {
     std::move(done).Run(
-        l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_NOT_REFRESHABLE));
+        l10n_util::GetStringUTF8(IDS_COMPASS_EASEL_REFRESH_NOT_REFRESHABLE),
+        std::string());
     return;
   }
+  if (!made_here) {
+    // The page may have changed since it was asked about: asked again.
+    if (confirmed_url != url.spec()) {
+      std::move(done).Run(std::string(), url.spec());
+      return;
+    }
+    store->SetCaptureMadeHere(object_uuid);
+  }
   // Owned by itself until it's done.
-  (new RefreshJob(profile, store, *object, std::move(done)))->Start();
+  (new RefreshJob(profile, store, *object,
+                  base::BindOnce(
+                      [](RefreshCallback done, std::string error) {
+                        std::move(done).Run(std::move(error), std::string());
+                      },
+                      std::move(done))))
+      ->Start();
 }
 
 }  // namespace compass::easels

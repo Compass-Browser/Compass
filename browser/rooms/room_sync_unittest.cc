@@ -380,5 +380,86 @@ TEST_F(RoomSyncTest, NestedRoomsAreLeftOut) {
   EXPECT_EQ(sub_->title(), u"Sub");
 }
 
+TEST_F(RoomSyncTest, ShareableUrls) {
+  EXPECT_TRUE(IsShareableUrl(GURL("https://a.example/x?y#z")));
+  EXPECT_TRUE(IsShareableUrl(GURL("http://a.example/")));
+  const std::string easel = "11111111-1111-4111-8111-111111111111";
+  EXPECT_TRUE(IsShareableUrl(GURL("compass://easel/" + easel)));
+  EXPECT_TRUE(IsShareableUrl(GURL("chrome://easel/" + easel)));
+  for (const char* url :
+       {"", "nonsense", "javascript:alert(1)", "data:text/html,x",
+        "file:///etc/passwd", "chrome://settings/", "chrome://easel/",
+        "chrome://easel/asset/00.js", "compass://settings/", "about:blank",
+        "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x.html",
+        "view-source:https://a.example/", "blob:https://a.example/1"}) {
+    EXPECT_FALSE(IsShareableUrl(GURL(url))) << url;
+  }
+}
+
+// A member's record with a URL that isn't for others comes without it, and
+// isn't deleted or rewritten for the rest of the room.
+TEST_F(RoomSyncTest, OtherUrlsDontApply) {
+  FillOwner();
+  std::unique_ptr<RoomModel> model = CreateFolderRoomModel(
+      &owner_, nullptr, folder_id_.AsLowercaseString(),
+      base::BindRepeating([] { return Placement(); }));
+  Records mirror = *model->GetLocal({});
+  SidebarNode* a = folder_->children()[0].get();
+  const std::string a_key = a->id().AsLowercaseString();
+  const base::Uuid new_id = base::Uuid::GenerateRandomV4();
+  const std::string new_key = new_id.AsLowercaseString();
+
+  // One that was here, and a new one.
+  sync_pb::CompassNode& edited = *mirror[a_key].mutable_node();
+  edited.set_url("chrome://settings/");
+  edited.set_saved_url("javascript:alert(1)");
+  mirror[new_key] = mirror[a_key];
+  mirror[new_key].mutable_node()->set_uuid(new_key);
+  mirror[new_key].mutable_node()->set_title("New");
+  model->Apply(mirror, {a_key, new_key}, {});
+
+  EXPECT_TRUE(a->url().is_empty());
+  EXPECT_EQ(a->saved_url(), GURL("https://a.example/"));
+  SidebarNode* added = owner_.spaces()[0]->FindById(new_id);
+  ASSERT_TRUE(added);
+  EXPECT_EQ(Title(*added), u"New");
+  EXPECT_TRUE(added->url().is_empty());
+  EXPECT_TRUE(added->saved_url().is_empty());
+
+  std::optional<Records> local = model->GetLocal(mirror);
+  ASSERT_TRUE(local);
+  ASSERT_TRUE(local->contains(new_key));
+  EXPECT_EQ(local->at(a_key).node().url(), "chrome://settings/");
+  EXPECT_EQ(local->at(new_key).node().url(), "chrome://settings/");
+  EXPECT_EQ(local->at(new_key).node().saved_url(), "javascript:alert(1)");
+
+  // Once it's on a web page here, that's the room's.
+  owner_.spaces()[0]->SetUrl(added, GURL("https://new.example/"));
+  EXPECT_EQ(model->GetLocal(mirror)->at(new_key).node().url(),
+            "https://new.example/");
+}
+
+// This device's own settings page or file in a shared folder stays here, and
+// its address isn't given to the others.
+TEST_F(RoomSyncTest, OwnOtherUrlsStayHere) {
+  FillOwner();
+  SidebarNode* file = owner_.spaces()[0]->AddTab(
+      folder_, 0, GURL("file:///Users/me/notes.html"), u"Notes");
+  std::unique_ptr<RoomModel> model = CreateFolderRoomModel(
+      &owner_, nullptr, folder_id_.AsLowercaseString(),
+      base::BindRepeating([] { return Placement(); }));
+  const std::string key = file->id().AsLowercaseString();
+  Records mirror = *model->GetLocal({});
+  ASSERT_TRUE(mirror.contains(key));
+  EXPECT_FALSE(mirror[key].node().has_url());
+  EXPECT_FALSE(mirror[key].node().has_saved_url());
+
+  // Renamed by another member: the page here stays.
+  mirror[key].mutable_node()->set_custom_title("Renamed");
+  model->Apply(mirror, {key}, {});
+  EXPECT_EQ(file->custom_title(), u"Renamed");
+  EXPECT_EQ(file->url(), GURL("file:///Users/me/notes.html"));
+}
+
 }  // namespace
 }  // namespace compass::rooms

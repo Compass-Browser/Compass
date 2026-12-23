@@ -1171,6 +1171,7 @@
 <translation id="57707952022152662">Redefinir sincronização?</translation>
 <translation id="577327212967415802">Ele foi copiado, mas não foi possível abrir o novo perfil.</translation>
 <translation id="5777059813491079176">Não foi possível acessar o servidor de sincronização. Tente de novo.</translation>
+<translation id="578180459319016015">Atualizar esta captura?</translation>
 <translation id="5783576826352426436">O servidor não conseguiu iniciar o login.</translation>
 <translation id="57838592816432529">Desativar som</translation>
 <translation id="5785772070112558048">A atualização não passou nas verificações.</translation>
@@ -1257,6 +1258,7 @@
 <translation id="6128513088256706824">{COUNT, plural, =1 {1 espaço} other {# espaços}}</translation>
 <translation id="6129953537138746214">Espaço</translation>
 <translation id="6130015186368062148">Converse com uma IA sobre a página em que você está.</translation>
+<translation id="6131628758046561915">Esta captura não foi feita neste dispositivo. A página é aberta com suas contas conectadas, e todas as pessoas neste quadro veem a nova imagem.</translation>
 <translation id="6145458724465049102">Compartilhe o Compass com amigos</translation>
 <translation id="6146810956837506962">Não foi possível armazenar o login: o armazenamento seguro do sistema o recusou.</translation>
 <translation id="6147638175553010786">Estas precisam de uma chave de API (ou da chave de um gateway) acima. O modo Claude Code ainda não as faz.</translation>

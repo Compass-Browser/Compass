@@ -27,25 +27,29 @@ namespace compass::easel {
 namespace {
 
 constexpr std::string_view kAssetPrefix = "asset/";
+constexpr std::string_view kAssetSuffix = ".png";
 
 bool IsAssetRequest(const std::string& path) {
   return path.starts_with(kAssetPrefix);
 }
 
-// "asset/<sha256>", maybe with a query or an extension the page added.
+// Exactly "asset/<sha256>.png". The bytes may be another person's (a shared
+// board), and the data source names types by extension: any other name would
+// let the page's own origin load them as a script or a document. JPEG and WebP
+// go as image/png too; <img> reads images by their bytes.
 void ServeAsset(base::WeakPtr<easels::EaselStore> store,
                 const std::string& path,
                 content::WebUIDataSource::GotDataCallback callback) {
   std::string_view sha256 = std::string_view(path).substr(kAssetPrefix.size());
-  sha256 = sha256.substr(0, sha256.find_first_of("?#."));
   const sync_pb::CompassEaselAsset* asset =
-      store ? store->FindAsset(sha256) : nullptr;
-  if (!asset) {
+      store && sha256.ends_with(kAssetSuffix)
+          ? store->FindAsset(
+                sha256.substr(0, sha256.size() - kAssetSuffix.size()))
+          : nullptr;
+  if (!asset || !easels::IsImageData(asset->data())) {
     std::move(callback).Run(nullptr);
     return;
   }
-  // The data source names types by extension, so this goes as text/html;
-  // <img> reads images by their bytes, and nosniff doesn't apply to them.
   std::move(callback).Run(
       base::MakeRefCounted<base::RefCountedString>(asset->data()));
 }

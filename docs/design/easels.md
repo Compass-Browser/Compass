@@ -131,7 +131,10 @@ resource pack so Android ships it too):
 - Each object in the page carries its full stored message, so what the page
   doesn't understand (captures' fields, unknown kinds, a newer version's
   fields) is saved back unchanged.
-- Images are served at `chrome://easel/asset/<sha256>`.
+- Images are served at `chrome://easel/asset/<sha256>.png`, by that exact
+  name and only if the bytes start as a PNG, JPEG or WebP
+  (`IsImageData()`): a shared board's images are other people's, and any
+  other name would have the page's origin load them as a script or a page.
 - Link cards: the page is fetched without cookies, its first 1 MB, for its
   Open Graph, then Twitter, then `<title>`/description tags and preview
   image; a failed fetch still gives a card with the URL.
@@ -171,13 +174,24 @@ view attached to a window. Pages that
 need the user's session work, because the hidden page uses the profile's
 cookies.
 
+For the same reason a capture that came from elsewhere (another member of a
+shared board, another device) doesn't open its page by itself: whoever wrote
+it would choose a page to photograph as this user, for everyone on the board
+to see. `EaselStore::SetCaptureMadeHere()` keeps, on this device only
+(`Compass Easels/captures_made_here`), which captures were made here, with a
+fingerprint of their page, region, scroll offset and board. Any other one, or
+one changed since, asks first, with the page's address; agreeing makes it
+count as made here. A `file:` page is only ever taken for a capture made here.
+Captures from before 2026-12-23 ask once.
+
 ### Live captures
 
 On the desktop, captures keep themselves current while their board is
 open: when the editor loads, every 5 minutes after (`LIVE_CHECK_MS`) and
 whenever the page shows again, it refreshes each capture taken more than an
 hour ago (`LIVE_STALE_MS`, by `capture_time`), one at a time and without
-toasts, through the same `RefreshCapture()` as the menu's Refresh. A
+toasts, through the same `RefreshCapture()` as the menu's Refresh; only
+captures made on this device ("Captures"). A
 refresh that fails waits for the next check. Boards the profile only views
 aren't refreshed (their captures are the owner's), and neither are hidden
 pages. Because `capture_time` syncs, another device with the board open

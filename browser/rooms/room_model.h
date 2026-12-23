@@ -17,6 +17,8 @@
 #include "compass/components/sync/protocol/compass_spaces_specifics.pb.h"
 #include "components/sync/base/unique_position.h"
 
+class GURL;
+
 namespace compass {
 class SidebarNode;
 class SpaceList;
@@ -36,6 +38,11 @@ using Records = std::map<std::string, sync_pb::CompassSpacesSpecifics>;
 // Exposed for tests.
 std::string EaselTabUrl(const std::string& easel_uuid);
 std::string EaselOfTab(const SidebarNode& node);
+
+// Whether a tab's URL is one members of a room give each other: a web page or
+// a board. A room's records are other people's, and a tab's URL is loaded as
+// if the user had typed it.
+bool IsShareableUrl(const GURL& url);
 
 // The profile's Easels as entities (EaselStore through easel_sync.h; a fake
 // in tests).

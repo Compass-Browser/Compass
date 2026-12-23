@@ -1171,6 +1171,7 @@
 <translation id="57707952022152662">¿Restablecer la sincronización?</translation>
 <translation id="577327212967415802">Se ha copiado, pero no se ha podido abrir el nuevo perfil.</translation>
 <translation id="5777059813491079176">No se ha podido acceder al servidor de sincronización. Inténtalo de nuevo.</translation>
+<translation id="578180459319016015">¿Actualizar esta captura?</translation>
 <translation id="5783576826352426436">El servidor no ha podido empezar el inicio de sesión.</translation>
 <translation id="57838592816432529">Silenciar</translation>
 <translation id="5785772070112558048">La actualización no ha superado las comprobaciones.</translation>
@@ -1257,6 +1258,7 @@
 <translation id="6128513088256706824">{COUNT, plural, =1 {1 espacio} other {# espacios}}</translation>
 <translation id="6129953537138746214">Espacio</translation>
 <translation id="6130015186368062148">Habla con una IA sobre la página en la que estás.</translation>
+<translation id="6131628758046561915">Esta captura no se hizo en este dispositivo. La página se abre con tus sesiones iniciadas y todas las personas de este tablero ven la nueva imagen.</translation>
 <translation id="6145458724465049102">Comparte Compass con un amigo</translation>
 <translation id="6146810956837506962">No se ha podido guardar el inicio de sesión: el almacenamiento seguro del sistema lo ha rechazado.</translation>
 <translation id="6147638175553010786">Estas funciones necesitan una clave de API (o la de una pasarela) arriba. El modo Claude Code aún no las hace.</translation>
