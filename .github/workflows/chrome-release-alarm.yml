@@ -1,0 +1,47 @@
+# Says on Discord when a released Compass lacks security fixes that Chrome
+# stable has (tools/chrome_release_alarm.py; docs/rebasing.md, "The release
+# alarm"). Without the CHROME_ALARM_WEBHOOK secret it only prints. A run fails
+# when a feed can't be read, not when Compass is behind.
+name: chrome-release-alarm
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, so that two runs don't send the same message.
+concurrency:
+  group: chrome-release-alarm
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Compass-Browser/Compass' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/chrome_release_alarm.py
+          sparse-checkout-cone-mode: false
+      # What was last sent. A cache can't be overwritten, so each run saves
+      # its own and restores the newest.
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25  # v5.1.0
+        with:
+          path: chrome-release-alarm.json
+          key: chrome-release-alarm-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: chrome-release-alarm-
+      - name: Compare Compass with Chrome stable
+        env:
+          CHROME_ALARM_WEBHOOK: ${{ secrets.CHROME_ALARM_WEBHOOK }}
+        run: python3 tools/chrome_release_alarm.py --send --state chrome-release-alarm.json
+      # Also when a feed failed: the other messages may have been sent.
+      - if: always() && hashFiles('chrome-release-alarm.json') != ''
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25  # v5.1.0
+        with:
+          path: chrome-release-alarm.json
+          key: chrome-release-alarm-${{ github.run_id }}-${{ github.run_attempt }}

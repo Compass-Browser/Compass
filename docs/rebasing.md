@@ -46,3 +46,24 @@ Then:
   auto-PiP). When they change, fix our code rather than patching theirs back.
 - Major version updates are best done in a branch with CI building all three
   platforms before merge.
+
+## The release alarm
+
+`tools/chrome_release_alarm.py` compares the Chromium version of each
+released Compass (`releases.json`, per channel and platform) with Chrome's
+stable releases, and says when one lacks security fixes: 3 days after the
+first such Chrome release (`--days`), or at once when a missing fix is for a
+bug known to be exploited (the Chrome Releases blog or CISA's KEV catalog).
+Run it with no arguments to see where we stand; it only prints.
+
+`.github/workflows/chrome-release-alarm.yml` runs it every hour and posts to
+the Discord webhook in the repository secret `CHROME_ALARM_WEBHOOK`. It
+repeats itself only for a new Chrome version, a new channel or platform past
+the limit, a newly exploited bug, and once a day. What it last sent is kept
+in the Actions cache; losing it costs one extra message. A run that fails
+means a feed couldn't be read or changed its format: fix the script, since
+nothing else says that Compass is up to date.
+
+It doesn't cover Linux and Android (not in `releases.json`) or iOS (the
+system's WebKit). It compares version numbers, so it can't see a fix that
+Chrome put in an older milestone after our newer one was cut.
