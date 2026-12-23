@@ -205,7 +205,7 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_APPEARANCE" desc="Title of the General pane's group of appearance settings.">
     Appearance
   </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR" desc="Windows setting (also macOS with the sidebar on the right): hide the strip with the window's buttons above the page until the pointer reaches the window's top edge.">
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR" desc="Windows and Linux setting (also macOS with the sidebar on the right): hide the strip with the window's buttons above the page until the pointer reaches the window's top edge.">
     Auto-hide the title bar
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_AUTO_HIDE_TITLE_BAR_DETAIL" desc="Explains the auto-hide title bar setting.">

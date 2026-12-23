@@ -1,0 +1,45 @@
+diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
+index 474b8356afdbaf6bc5b059820893b8504751a90d..6f4070c7874af4dbee35c9803e7deb691572c380 100644
+--- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
+@@ -8,6 +8,8 @@
+ #include "chrome/browser/ui/views/chrome_layout_provider.h"
+ #include "chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "compass/browser/ui/views/frame/content_frame.h"
++#include "compass/browser/ui/views/frame/window_frame.h"
+ #include "ui/base/hit_test.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/gfx/geometry/insets_f.h"
+@@ -157,6 +159,13 @@ BrowserLayoutParams BrowserFrameViewLinux::GetBrowserLayoutParams() const {
+ 
+   auto* const provider = views::WindowButtonOrderProvider::GetInstance();
+ 
++  // Compass: nor for the ones that auto-hide, on the page's side; they show
++  // over the page.
++  const bool auto_hidden = compass::IsTitleBarAutoHidden(GetBrowserView());
++  const bool auto_hidden_leading =
++      auto_hidden && compass::IsSidebarOnOtherSide(GetBrowserView());
++  const bool auto_hidden_trailing = auto_hidden && !auto_hidden_leading;
++
+   gfx::Rect leading_bounds;
+   for (auto button : provider->leading_buttons()) {
+     if (auto* const button_view = layout_->GetFrameButton(button);
+@@ -164,7 +173,7 @@ BrowserLayoutParams BrowserFrameViewLinux::GetBrowserLayoutParams() const {
+       leading_bounds.Union(button_view->bounds());
+     }
+   }
+-  if (!leading_bounds.IsEmpty()) {
++  if (!leading_bounds.IsEmpty() && !auto_hidden_leading) {
+     params.leading_exclusion.content =
+         gfx::SizeF(leading_bounds.right() - params.visual_client_area.x(),
+                    leading_bounds.bottom() - params.visual_client_area.y());
+@@ -178,7 +187,7 @@ BrowserLayoutParams BrowserFrameViewLinux::GetBrowserLayoutParams() const {
+       trailing_bounds.Union(button_view->bounds());
+     }
+   }
+-  if (!trailing_bounds.IsEmpty()) {
++  if (!trailing_bounds.IsEmpty() && !auto_hidden_trailing) {
+     params.trailing_exclusion.content =
+         gfx::SizeF(params.visual_client_area.right() - trailing_bounds.x(),
+                    trailing_bounds.bottom() - params.visual_client_area.y());

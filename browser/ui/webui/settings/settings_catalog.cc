@@ -98,7 +98,7 @@ constexpr CatalogPref kCatalog[] = {
      "macOS: play protected video (FairPlay sites) with WebKit. Windows: "
      "protected video sites present as Edge and use PlayReady."},
     {compass::prefs::kAutoHideTitleBar, Type::BOOLEAN, false,
-     "Windows, and macOS with the sidebar on the right: hide the title "
+     "Windows, Linux, and macOS with the sidebar on the right: hide the title "
      "bar's buttons until the pointer is at the top edge."},
     {compass::prefs::kFrameWidth, Type::INTEGER, false,
      "How far the page is from the window's edges, in DIP: 0 (none), 2, 4, 8 "

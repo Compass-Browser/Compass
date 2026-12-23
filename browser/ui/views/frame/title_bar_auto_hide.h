@@ -6,6 +6,7 @@
 #define COMPASS_BROWSER_UI_VIEWS_FRAME_TITLE_BAR_AUTO_HIDE_H_
 
 #include <memory>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -24,6 +25,10 @@ namespace gfx {
 class Point;
 }  // namespace gfx
 
+namespace ui {
+class Layer;
+}  // namespace ui
+
 namespace views {
 class EventMonitor;
 class View;
@@ -31,9 +36,9 @@ class View;
 
 namespace compass {
 
-// "Auto-hide the title bar" (prefs::kAutoHideTitleBar): Windows, and macOS
-// with the sidebar on the right, where the traffic lights are over the card
-// too. The page's card goes up to the frame's top edge, where the strip
+// "Auto-hide the title bar" (prefs::kAutoHideTitleBar): Windows, Linux (the
+// buttons on the page's side of the window), and macOS with the sidebar on
+// the right, where the traffic lights are over the card too. The page's card goes up to the frame's top edge, where the strip
 // under the caption buttons was, and the buttons hide; at the window's top
 // edge, beside the sidebar, they fade in over the card's top corner on a
 // panel of the frame's color, as the collapsed sidebar shows on hover over
@@ -58,7 +63,9 @@ class TitleBarAutoHide : public ui::EventObserver,
   // on, only while revealed (or fading out).
   bool AreCaptionButtonsShown() const;
 
-  // Windows: gives the frame view's button container the panel (with the
+  // Linux: places the panel under the frame view's buttons and gives them
+  // layers (with the setting on), and hides them while hidden. Windows: gives
+  // the frame view's button container the panel (with the
   // setting on) or none, and its opacity while hidden, if it doesn't have
   // them yet: the frame view may make it after this attaches. macOS: places
   // the panel under the traffic lights, and hides both while hidden. Cheap;
@@ -73,6 +80,9 @@ class TitleBarAutoHide : public ui::EventObserver,
   void OnEvent(const ui::Event& event) override;
 
   // views::ViewObserver:
+#if BUILDFLAG(IS_LINUX)
+  void OnViewBoundsChanged(views::View* observed_view) override;
+#endif
   void OnViewAddedToWidget(views::View* observed_view) override;
   void OnViewRemovedFromWidget(views::View* observed_view) override;
   void OnViewIsDeleting(views::View* observed_view) override;
@@ -104,10 +114,22 @@ class TitleBarAutoHide : public ui::EventObserver,
   // The upstream frame view's caption button container, in |widget_|.
   views::View* GetCaptionButtonContainer() const;
 
-  // What fades: the container (Windows) or the panel (macOS).
+  // What fades: the container (Windows) or the panel (macOS, Linux).
   views::View* GetFadeView() const;
+  // Its layer, and on Linux the buttons'.
+  std::vector<ui::Layer*> GetFadeLayers() const;
 
-#if BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_LINUX)
+  // The frame view's caption buttons over the page: at the window's trailing
+  // edge, or its leading one with the sidebar on the other side. The desktop
+  // chooses which buttons are on which edge; those beside the sidebar's
+  // header take nothing from the page, and stay.
+  std::vector<views::View*> GetPageSideButtons() const;
+  // Gives them layers, over the page's, or with |enabled| off takes them.
+  void SetUpButtons(bool enabled);
+#endif
+
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   // UpdateContainer().
   void UpdatePanel();
 #endif
@@ -126,10 +148,17 @@ class TitleBarAutoHide : public ui::EventObserver,
   bool revealed_ = false;
   // Polls since the pointer left the zone.
   int polls_outside_ = 0;
-#if BUILDFLAG(IS_MAC)
-  // Under the traffic lights while they show, in the browser view (the
-  // system draws them over the window's views).
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+  // Under the buttons while they show, in the browser view: the system draws
+  // the traffic lights over the window's views, and Linux's buttons are the
+  // frame view's, over the browser view.
   raw_ptr<views::View> panel_ = nullptr;
+#endif
+#if BUILDFLAG(IS_LINUX)
+  // The side of the panel's rounded corner.
+  bool panel_page_on_left_ = true;
+#endif
+#if BUILDFLAG(IS_MAC)
   // Whether the traffic lights were left hidden, for the WindowFrame to set
   // again once the setting no longer applies.
   bool hid_caption_buttons_ = false;

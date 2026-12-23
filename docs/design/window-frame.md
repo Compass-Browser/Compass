@@ -289,7 +289,8 @@ isn't fixed yet.
 
 ## Auto-hiding the title bar
 
-Windows, and macOS with the sidebar on the right (see below): General ›
+Windows, Linux (issue #68), and macOS with the sidebar on the right (see
+below): General ›
 Appearance › "Auto-hide the title bar"
 (`compass.window.auto_hide_title_bar`, profile pref, off). With it on, the
 card goes up to the frame's top edge (8 DIP), with no strip under the
@@ -314,6 +315,17 @@ event). Not in fullscreen, where upstream hides them anyway.
   container out hidden while they're hidden, doesn't hit-test it then, and
   hit-tests it before the browser view while it shows over the page (the
   page's `HTCLIENT` would take the clicks otherwise).
+- **Linux.** Upstream draws the buttons as separate children of its frame
+  view, under the browser view, and the desktop's settings say which side
+  each is on. `TitleBarAutoHide` gives the ones on the page's side
+  (`views::WindowButtonOrderProvider`) layers of their own over the page,
+  and puts the panel behind them in the browser view, as on macOS.
+  `BrowserFrameViewLinux` leaves that side's exclusion out, and
+  `OpaqueBrowserFrameView` hit-tests the shown buttons before the page and
+  not the hidden ones (patches). Buttons on the sidebar's side of the window
+  stay, over the sidebar; with the sidebar collapsed they still keep their
+  strip. With the system's title bar there are no buttons of Compass's to
+  hide, and the setting does nothing.
 
 ## Toasts
 

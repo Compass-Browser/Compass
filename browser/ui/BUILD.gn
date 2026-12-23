@@ -558,7 +558,7 @@ source_set("ui") {
       "views/tab_switcher/switcher_keys_aura.cc",
     ]
   }
-  if (is_mac || is_win) {
+  if (is_mac || is_win || is_linux) {
     sources += [
       "views/frame/title_bar_auto_hide.cc",
       "views/frame/title_bar_auto_hide.h",

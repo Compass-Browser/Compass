@@ -61,7 +61,7 @@ class WindowFrame : public views::ViewObserver {
 
   // Windows, and macOS: the caption buttons' auto-hiding (null elsewhere).
   TitleBarAutoHide *title_bar_auto_hide() {
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
     return title_bar_auto_hide_.get();
 #else
     return nullptr;
@@ -100,7 +100,7 @@ class WindowFrame : public views::ViewObserver {
   std::unique_ptr<FrameWidth> frame_width_;
   // Follows the sidebar's side ("Sidebar position").
   std::unique_ptr<SidebarSide> sidebar_side_;
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   // Hides the caption buttons until the pointer is at the top edge, with the
   // setting on (macOS: with the sidebar on the right).
   std::unique_ptr<TitleBarAutoHide> title_bar_auto_hide_;
@@ -141,20 +141,21 @@ inline constexpr gfx::Size kCompactCaptionButtonSize(36, 24);
 std::optional<gfx::Size> GetCompactCaptionButtonSize(
     views::View* browser_view);
 
-// Windows, and macOS with the sidebar on the right: whether |browser_view|'s
-// window auto-hides its caption buttons now ("Auto-hide the title bar",
+// Windows, Linux, and macOS with the sidebar on the right: whether
+// |browser_view|'s window auto-hides its caption buttons now ("Auto-hide the
+// title bar",
 // prefs::kAutoHideTitleBar; not in fullscreen): the card goes up to the
 // frame's top edge, with no strip under the buttons, which show over its top
 // corner only while the pointer is at the top (docs/design/window-frame.md,
-// "Auto-hiding the title bar"). Upstream's frame view (Windows) or layout
-// delegate (macOS) leaves the buttons out of the layout's exclusions
+// "Auto-hiding the title bar"). Upstream's frame view (Windows, Linux) or
+// layout delegate (macOS) leaves the buttons out of the layout's exclusions
 // (patches). False without the frame and on other platforms.
 bool IsTitleBarAutoHidden(const views::View *browser_view);
 
 // Whether the caption buttons of |browser_view|'s window show: not while
 // they're auto-hidden and the pointer is away from the top. Upstream's frame
-// view lays them out hidden then, and doesn't hit-test them (patch). True on
-// other platforms.
+// view lays them out hidden then (Windows; on Linux TitleBarAutoHide makes
+// them clear), and doesn't hit-test them (patch). True on other platforms.
 bool AreCaptionButtonsShown(const views::View *browser_view);
 
 // Whether |point| (in |browser_view|'s coordinates) is on the frame around

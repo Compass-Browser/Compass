@@ -1,0 +1,40 @@
+diff --git a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+index f826f627b27191aae87146f827eeb25ad9ac538a..a5ab28e6343fcec2ef01ea6059b46cedb4fe0685 100644
+--- a/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
++++ b/chrome/browser/ui/views/frame/opaque_browser_frame_view.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/ui/web_applications/app_browser_controller.h"
+ #include "chrome/grit/generated_resources.h"
+ #include "chrome/grit/theme_resources.h"
++#include "compass/browser/ui/views/frame/window_frame.h"
+ #include "components/strings/grit/components_strings.h"
+ #include "content/public/browser/web_contents.h"
+ #include "third_party/skia/include/core/SkPath.h"
+@@ -119,7 +120,10 @@ class CaptionButtonBackgroundImageSource : public gfx::CanvasImageSource {
+ };
+ 
+ bool HitTestCaptionButton(views::Button* button, const gfx::Point& point) {
++  // Compass: nor while auto-hidden (compass/browser/ui/views/frame/
++  // title_bar_auto_hide.h), when they take no events.
+   return button && button->GetVisible() &&
++         button->GetCanProcessEventsWithinSubtree() &&
+          button->GetMirroredBounds().Contains(point);
+ }
+ 
+@@ -376,7 +380,15 @@ int OpaqueBrowserFrameView::NonClientHitTest(const gfx::Point& point) {
+     }
+   }
+ 
+-  if (frame_component != HTNOWHERE) {
++  // Compass: auto-hidden caption buttons show over the page, whose hit test
++  // would take them.
++  const bool on_auto_hidden_button =
++      compass::IsTitleBarAutoHidden(GetBrowserView()) &&
++      (HitTestCaptionButton(minimize_button_, point) ||
++       HitTestCaptionButton(maximize_button_, point) ||
++       HitTestCaptionButton(restore_button_, point) ||
++       HitTestCaptionButton(close_button_, point));
++  if (frame_component != HTNOWHERE && !on_auto_hidden_button) {
+     return frame_component;
+   }
+ 

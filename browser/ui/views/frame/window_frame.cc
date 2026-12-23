@@ -31,7 +31,7 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/non_client_view.h"
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 #include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
 #endif
 
@@ -115,7 +115,7 @@ WindowFrame::WindowFrame(views::View* region, BrowserWindowInterface* browser)
       region, browser,
       base::BindRepeating(&WindowFrame::RelayoutCaptionButtons,
                           base::Unretained(this)));
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   title_bar_auto_hide_ = std::make_unique<TitleBarAutoHide>(region, browser);
 #endif
   region_observation_.Observe(region);
@@ -169,7 +169,7 @@ void WindowFrame::UpdateCaptionButtons() {
     }
   }
 #endif
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   if (title_bar_auto_hide_) {
     title_bar_auto_hide_->UpdateContainer();
   }
@@ -225,7 +225,7 @@ bool HasWindowFrame(views::View* browser_view) {
   });
 }
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 TitleBarAutoHide *GetTitleBarAutoHide(const views::View *browser_view) {
   if (!browser_view) {
     return nullptr;
@@ -267,7 +267,7 @@ std::optional<gfx::Size> GetCompactCaptionButtonSize(
 }
 
 bool IsTitleBarAutoHidden(const views::View *browser_view) {
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
   return auto_hide && auto_hide->IsEnabled();
 #else
@@ -276,7 +276,7 @@ bool IsTitleBarAutoHidden(const views::View *browser_view) {
 }
 
 bool AreCaptionButtonsShown(const views::View *browser_view) {
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   TitleBarAutoHide *auto_hide = GetTitleBarAutoHide(browser_view);
   return !auto_hide || auto_hide->AreCaptionButtonsShown();
 #else

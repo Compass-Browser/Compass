@@ -72,9 +72,7 @@
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/blink/public/common/input/web_mouse_wheel_event.h"
 #include "third_party/blink/public/common/page/page_zoom.h"
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 #include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
-#endif
 #if BUILDFLAG(IS_WIN)
 #include "ui/aura/window.h"
 #endif
@@ -1489,7 +1487,7 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NoFrameInFullScreen) {
       [&] { return browser_view()->width() - layout().right() == 12; }));
 }
 
-#if BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 // "Auto-hide the title bar": the card goes up to the frame's edge and the
 // caption buttons hide; shown, they're over the card and take its clicks.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AutoHidesTitleBar) {

@@ -768,6 +768,11 @@
     "manual": "On Windows the taskbar/Alt+Tab icon is the plain app icon, not badged with the profile avatar."
   },
   "patches/chrome-browser-ui-views-frame-browser_desktop_window_tree_host_win.h.patch": "build",
+  "patches/chrome-browser-ui-views-frame-browser_frame_view_linux.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.AutoHidesTitleBar"
+    ]
+  },
   "patches/chrome-browser-ui-views-frame-browser_frame_view_mac.mm.patch": {
     "manual": "On macOS a translucent space shows the desktop backdrop through the window frame."
   },
@@ -838,6 +843,11 @@
   "patches/chrome-browser-ui-views-frame-multi_contents_view_mini_toolbar.h.patch": {
     "tests": [
       "CompassSidebarBrowserTest.DraggingAPaneMovesIt"
+    ]
+  },
+  "patches/chrome-browser-ui-views-frame-opaque_browser_frame_view.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.AutoHidesTitleBar"
     ]
   },
   "patches/chrome-browser-ui-views-frame-picture_in_picture_browser_frame_view.cc.patch": {

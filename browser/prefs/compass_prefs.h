@@ -283,7 +283,8 @@ enum class CommandBarCentering {
   kWindow = 1,
 };
 
-// Windows: whether the caption buttons (minimize, maximize, close) hide until
+// Windows and Linux (and macOS with the sidebar on the right): whether the
+// caption buttons (minimize, maximize, close) hide until
 // the pointer is at the window's top edge, so the page goes up to the frame's
 // top (compass::TitleBarAutoHide; docs/design/window-frame.md, "Auto-hiding
 // the title bar"). Default off.

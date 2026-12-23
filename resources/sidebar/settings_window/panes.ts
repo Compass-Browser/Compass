@@ -18,7 +18,6 @@ import type {LayoutGroup} from '/compass_ui/layout.js';
 
 // Rows only Windows has: the title bar's auto-hiding (macOS has its traffic
 // lights in the sidebar).
-export const IS_WINDOWS = navigator.userAgent.includes('Windows');
 export const IS_MAC = navigator.userAgent.includes('Mac OS X');
 // macOS with FairPlay through the WebKit player on
 // (docs/design/webkit-player.md): CompassSettingsUI says so.
@@ -899,12 +898,11 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('generalPaneShowReaderButton'),
     keywords: 'reader reading mode article address button',
   },
-  ...(IS_WINDOWS || IS_MAC ? [{
+  {
     id: 'autoHideTitleBar',
     label: i18n('generalPaneAutoHideTitleBar'),
     keywords: 'window buttons minimize maximize close caption',
-  }] :
-                             []),
+  },
   {
     id: 'profileName',
     label: i18n('settingsWindowSearchProfileName'),
