@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 87b2cca2a37cf11275148f49e8cde0125aaeb566..9bb01984b53b6d730a30a3352aec42feaef5d070 100644
+index 87b2cca2a37cf11275148f49e8cde0125aaeb566..a172994207c203335cadfd8c58320a8c633490a1 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -4,6 +4,8 @@
@@ -228,18 +228,21 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..9bb01984b53b6d730a30a3352aec42fe
  
    // Want to cut the vertical tabstrip and its decorations out of the top
    // container in transparency mode.
-@@ -1647,6 +1742,26 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1647,6 +1742,29 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            (1.0 - flyover_background_base_opacity) * frame_color.opacity +
            flyover_background_base_opacity * flyover_panel_opacity);
        vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
 +    } else if (compass::IsFrameTranslucent(views().browser_view)) {
 +      // Compass: a translucent frame, as glass: the region and the card's
 +      // corners clear, so the frame's tint and the window's backdrop show,
-+      // but the region opaque again as it shows on hover over the page.
++      // but the region painted again as it shows on hover over the page,
++      // which shows through it blurred.
 +      frame_color.opacity = 0.0f;
 +      auto vertical_tabs_background_color = frame_color;
-+      vertical_tabs_background_color.opacity = static_cast<float>(
-+          layout_data_->vertical_tabs_background_base_opacity());
++      vertical_tabs_background_color.opacity = compass::UpdateHoverMaterial(
++          views().vertical_tab_strip_region_view,
++          static_cast<float>(
++              layout_data_->vertical_tabs_background_base_opacity()));
 +      vertical_tabs_background->SetPrimaryColor(vertical_tabs_background_color);
 +    } else if (compass::GetContentFrameInset(views().browser_view) <
 +               compass::kCollapsedSidebarWidth) {
@@ -255,16 +258,23 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..9bb01984b53b6d730a30a3352aec42fe
      } else {
        vertical_tabs_background->SetPrimaryColor(frame_color);
      }
-@@ -1691,6 +1806,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1691,7 +1809,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
            vertical_tabs_bottom_corner_size;
      }
  
 +    // Compass: the region and the frame around the page are one surface.
 +    vertical_tabs_corners[CornerOrientation::kTopTrailing] = {};
      vertical_tabs_background->SetCorners(vertical_tabs_corners);
++    if (compass::IsFrameTranslucent(views().browser_view)) {
++      compass::UpdateHoverMaterialShape(
++          views().vertical_tab_strip_region_view);
++    } else {
++      compass::ClearHoverMaterial(views().vertical_tab_strip_region_view);
++    }
  
      // Apply shadow for expand-on-hover.
-@@ -1726,6 +1843,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+     auto* const shadow_frame =
+@@ -1726,6 +1852,10 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
      if (animation.expand_on_hover_width > 0.0) {
        vertical_tabs_outline.bottom = true;
      }
@@ -275,7 +285,7 @@ index 87b2cca2a37cf11275148f49e8cde0125aaeb566..9bb01984b53b6d730a30a3352aec42fe
      vertical_tabs_background->SetOutline(vertical_tabs_outline);
  
      // Cut the vertical tab strip out of the top container.
-@@ -1890,6 +2011,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
+@@ -1890,6 +2020,15 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
          toolbar_corners[CornerOrientation::kTopTrailing] =
              toolbar_background->GetWindowCorner(/*upper=*/true);
        }

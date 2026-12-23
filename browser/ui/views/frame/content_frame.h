@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_UI_VIEWS_FRAME_CONTENT_FRAME_H_
 #define COMPASS_BROWSER_UI_VIEWS_FRAME_CONTENT_FRAME_H_
 
+#include <optional>
+
 #include "ui/gfx/geometry/insets.h"
 
 namespace views {
@@ -96,6 +98,24 @@ int GetContentsTopBarHeight(const views::View* container);
 // backdrop. Not in fullscreen. Upstream's layout and frame views ask (see
 // patches/); defined with the window frame, in //compass/browser/ui.
 bool IsFrameTranslucent(const views::View* browser_view);
+
+// The sidebar shown on hover over the page, with a translucent frame: the
+// page shows through |region| (the vertical tab strip region), blurred, as
+// the window's backdrop does through the docked sidebar (docs/design/
+// spaces.md, "Translucency"). |shown| is how far it is from the docked
+// sidebar (0) to the one over the page (1). Returns the opacity of the
+// region's background. Upstream's layout calls it after setting the region's
+// corners (patch).
+float UpdateHoverMaterial(views::View* region, float shown);
+// How strong the space's colors are over |region|'s background: as |shown|
+// was, though the background itself is translucent. Nullopt without a
+// material: as opaque as the background.
+std::optional<float> GetHoverTintOpacity(const views::View* region);
+// Takes the material off: the frame isn't translucent.
+void ClearHoverMaterial(views::View* region);
+// The blur ends at the sidebar's rounded corners: called once the layout has
+// set them on |region|'s background.
+void UpdateHoverMaterialShape(views::View* region);
 
 // Whether |browser_view|'s toolbar shows as the top of the card ("Show the
 // toolbar", docs/design/command-bar.md "Toolbar on top"): it takes the

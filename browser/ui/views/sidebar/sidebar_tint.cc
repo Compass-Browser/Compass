@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/custom_corners_background.h"
 #include "chrome/browser/ui/views/frame/themed_background.h"
+#include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/space_service.h"
@@ -368,10 +369,14 @@ void SidebarTint::OnPaint(gfx::Canvas* canvas) {
                           [](SkColor stop) { return !SkColorGetA(stop); })) {
     return;
   }
+  // Shown on hover over the page, the region's background lets the page
+  // through, but the space's colors stay as strong, as over the backdrop.
+  const float tint_opacity =
+      corners ? GetHoverTintOpacity(parent()).value_or(opacity) : opacity;
   std::array<SkColor4f, kMaxSpaceGradientColors> colors;
   for (size_t i = 0; i < colors.size(); ++i) {
     colors[i] = SkColor4f::FromColor(stops[i]);
-    colors[i].fA *= opacity;
+    colors[i].fA *= tint_opacity;
   }
   // Across the whole window, from its top left corner to its bottom right
   // one, whichever view paints it.
@@ -499,7 +504,16 @@ void SidebarTint::AnimationProgressed(const gfx::Animation* animation) {
   }
   look_ = look;
   UpdateTranslucency(target.translucency);
+  UpdateHoverMaterialOpacity();
   SchedulePaint();
+}
+
+void SidebarTint::UpdateHoverMaterialOpacity() {
+  // The sidebar shown on hover takes its background's opacity from this
+  // look, as the browser view lays out.
+  if (window_frame_ && translucent_ && parent()) {
+    parent()->InvalidateLayout();
+  }
 }
 
 void SidebarTint::OnWidgetBoundsChanged(views::Widget* widget,
@@ -670,6 +684,7 @@ void SidebarTint::UpdateColor(bool animate) {
   }
   look_ = target;
   UpdateTranslucency(target.translucency);
+  UpdateHoverMaterialOpacity();
   SchedulePaint();
 }
 

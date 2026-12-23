@@ -400,11 +400,18 @@ ignored, for any space, grey too. Saved as `"translucency"` only when above
   layout clears the region's background and the card's corners as its own
   glass frame does (`frame_color.opacity` 0, layout patch), so the region's
   tint, scaled by its background's opacity, paints nothing and the frame's
-  shows through; the sidebar shown on hover over the page is opaque again,
-  as upstream's expand-on-hover makes it. The macOS frame view skips its
+  shows through. The macOS frame view skips its
   fill, and the Windows one its title bar's; on Windows the browser's
   window tree host asks the compositor to clear to transparent
   (`ShouldWindowContentsBeTransparent()`).
+- The sidebar shown on hover (collapsed, over the page) lies on the page,
+  not on the window's backdrop, so it can't show the system's material: the
+  page shows through it instead, blurred as Acrylic does
+  (`UpdateHoverMaterial()`, window_frame.cc, from the layout patch: the
+  region's layer gets a 30 DIP background blur, clipped to its rounded
+  corners, and its frame color goes down to 60 % at full translucency, so
+  text reads over any page). The space's colors stay as strong
+  (`GetHoverTintOpacity()`). On macOS too (issue #74).
 - The amount is part of the tint's look, so it fades with the colors on a
   space switch and follows a swipe. The window turns translucent as soon
   as it paints or fades toward any, and opaque once it's at 0: the frame is

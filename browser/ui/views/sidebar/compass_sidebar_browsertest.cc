@@ -63,6 +63,8 @@
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/performance_manager/public/user_tuning/prefs.h"
+#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+#include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_expand_on_hover_lock.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/host_zoom_map.h"
 #include "content/public/browser/web_contents_delegate.h"
@@ -749,6 +751,51 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, TranslucentSpaceShowsTheBackdr
   // until then).
   ASSERT_TRUE(base::test::RunUntil([&] { return !window->GetTransparent(); }));
 #endif
+}
+
+// The sidebar shown on hover over the page, in a translucent space: the page
+// shows through it, blurred (#74). In an opaque one it's opaque.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       SidebarOnHoverShowsThePageBlurred) {
+  if (!IsWindowBackdropSupported()) {
+    GTEST_SKIP() << "no window backdrop on this system";
+  }
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  SpaceModel& home = WindowFeatures::From(browser())->space_model();
+  home.SetColor(SpaceColor::kBlue);
+  home.SetTranslucency(1);
+  auto* controller = tabs::VerticalTabStripStateController::From(browser());
+  controller->SetExpandOnHoverEnabled(true);
+  controller->RequestCollapse(true);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return controller->IsCollapsed(); }));
+  EXPECT_EQ(region->layer()->background_blur(), 0);
+
+  auto lock =
+      region->GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepExpanded);
+  ASSERT_TRUE(region->is_expanded_on_hover());
+  auto opacity = [&] {
+    views::test::RunScheduledLayout(browser_view());
+    return region->background()
+        ->AsA<CustomCornersBackground>()
+        ->primary_color()
+        .opacity;
+  };
+  // Once fully shown: some of the page, and the space's own tint as strong
+  // as before.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    opacity();
+    return GetHoverTintOpacity(region) == 1.f;
+  }));
+  EXPECT_FLOAT_EQ(opacity(), 0.6f);
+  EXPECT_GT(region->layer()->background_blur(), 0);
+
+  // Opaque: no material.
+  home.SetTranslucency(0);
+  EXPECT_TRUE(base::test::RunUntil([&] { return opacity() == 1.f; }));
+  EXPECT_EQ(region->layer()->background_blur(), 0);
+  EXPECT_EQ(GetHoverTintOpacity(region), std::nullopt);
 }
 
 // The space color seeds the window's theme: its frame color follows the

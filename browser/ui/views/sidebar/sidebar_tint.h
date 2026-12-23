@@ -150,6 +150,9 @@ class SidebarTint : public views::View,
   // same for a plain color, transparent for none.
   using Stops = std::array<SkColor, kMaxSpaceGradientColors>;
 
+  // How much of the frame color is left out now, 0 to 1.
+  float translucency() const { return look_.translucency; }
+
   std::optional<SkColor> GetTintForTesting() const;
   const Stops& GetStopsForTesting() const { return look_.stops; }
   // The grain's strength now, 0 to 1.
@@ -213,6 +216,9 @@ class SidebarTint : public views::View,
   // The frame's tint: makes the window translucent while it paints or fades
   // toward any translucency, opaque once it doesn't.
   void UpdateTranslucency(float target);
+  // The sidebar shown on hover follows the translucency (content_frame.h,
+  // UpdateHoverMaterial()).
+  void UpdateHoverMaterialOpacity();
   // The opaque frame is on screen: the backdrop can go.
   void OnOpaqueFramePresented(const viz::FrameTimingDetails& details);
   // The frame color the window's theme gives |space| (UpdateWindowTheme()),

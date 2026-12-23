@@ -14,6 +14,7 @@
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
+#include "chrome/browser/ui/views/frame/custom_corners_background.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "compass/browser/ui/views/find_bar/find_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
@@ -24,6 +25,7 @@
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "ui/base/class_property.h"
+#include "ui/compositor/layer.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/widget/widget.h"
@@ -43,6 +45,15 @@ DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(WindowFrame, kWindowFrameKey)
 
 // On the browser view while its frame is translucent.
 DEFINE_UI_CLASS_PROPERTY_KEY(bool, kFrameTranslucentKey, false)
+
+// On the region: GetHoverTintOpacity(); below 0 without a material.
+DEFINE_UI_CLASS_PROPERTY_KEY(float, kHoverTintOpacityKey, -1.f)
+
+// The blur of the page under the sidebar shown on hover (a sigma, in DIP),
+// about Acrylic's.
+constexpr float kHoverMaterialBlur = 30.f;
+// How much of the frame color is left out there at full translucency.
+constexpr float kMaxHoverTranslucency = 0.4f;
 
 #if BUILDFLAG(IS_WIN)
 void InvalidateCaptionButtons(views::View* view) {
@@ -354,6 +365,61 @@ bool IsFrameTranslucent(const views::View* browser_view) {
   return browser_view && browser_view->GetProperty(kFrameTranslucentKey) &&
          browser_view->GetWidget() &&
          !browser_view->GetWidget()->IsFullscreen();
+}
+
+float UpdateHoverMaterial(views::View* region, float shown) {
+  region->SetProperty(kHoverTintOpacityKey, shown);
+  ui::Layer* layer = region->layer();
+  const auto* background =
+      region->background()
+          ? region->background()->AsA<CustomCornersBackground>()
+          : nullptr;
+  if (shown <= 0.f || !layer || !background) {
+    if (layer && layer->background_blur() > 0) {
+      layer->SetBackgroundBlur(0);
+      layer->ClearBackdropFilterBounds();
+    }
+    return shown;
+  }
+  if (layer->background_blur() != kHoverMaterialBlur) {
+    layer->SetBackgroundBlur(kHoverMaterialBlur);
+  }
+  // As much of the frame color left out as the space asks, up to where text
+  // still reads over any page: it lies on the page itself, without the tint
+  // of its own the system's material has.
+  float translucency = 0;
+  if (const views::View* browser_view = region->parent()) {
+    for (const views::View* child : browser_view->children()) {
+      if (const auto* tint = views::AsViewClass<SidebarTint>(child)) {
+        translucency = tint->translucency();
+        break;
+      }
+    }
+  }
+  return shown * (1.f - translucency * kMaxHoverTranslucency);
+}
+
+void UpdateHoverMaterialShape(views::View* region) {
+  ui::Layer* layer = region->layer();
+  const auto* background =
+      region->background()
+          ? region->background()->AsA<CustomCornersBackground>()
+          : nullptr;
+  if (layer && background && layer->background_blur() > 0) {
+    layer->SetBackdropFilterBounds(background->GetBackgroundPath());
+  }
+}
+
+std::optional<float> GetHoverTintOpacity(const views::View* region) {
+  const float opacity = region->GetProperty(kHoverTintOpacityKey);
+  return opacity < 0 ? std::nullopt : std::make_optional(opacity);
+}
+
+void ClearHoverMaterial(views::View* region) {
+  if (region->GetProperty(kHoverTintOpacityKey) >= 0) {
+    UpdateHoverMaterial(region, 0);
+    region->SetProperty(kHoverTintOpacityKey, -1.f);
+  }
 }
 
 void SetFrameTranslucent(views::View* browser_view, bool translucent) {

@@ -813,7 +813,8 @@
   "patches/chrome-browser-ui-views-frame-layout-browser_view_tabbed_layout_impl.cc.patch": {
     "tests": [
       "CompassSidebarBrowserTest.WindowFrame",
-      "CompassSidebarBrowserTest.CollapsesAndResizes"
+      "CompassSidebarBrowserTest.CollapsesAndResizes",
+      "CompassSidebarBrowserTest.SidebarOnHoverShowsThePageBlurred"
     ]
   },
   "patches/chrome-browser-ui-views-frame-multi_contents_view.cc.patch": {
