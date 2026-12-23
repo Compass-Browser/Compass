@@ -14,24 +14,20 @@
 namespace compass::claude {
 
 FilesConfig GetFilesConfig(Profile* profile) {
+  return GetFilesConfig(profile, base::Uuid());
+}
+
+FilesConfig GetFilesConfig(Profile* profile, const base::Uuid& space) {
   const PrefService* prefs = profile->GetPrefs();
   FilesConfig config;
-  switch (prefs->GetInteger(prefs::kFilesAccess)) {
-    case static_cast<int>(prefs::FilesAccess::kSave):
-      config.access = prefs::FilesAccess::kSave;
-      break;
-    case static_cast<int>(prefs::FilesAccess::kFolder):
-      config.access = prefs::FilesAccess::kFolder;
-      break;
-    default:
-      // God mode (docs/design/claude.md, "God mode"): "Save files", each
-      // still asking.
-      if (!prefs->GetBoolean(prefs::kGodMode)) {
-        config.access = prefs::FilesAccess::kOff;
-        return config;
-      }
-      config.access = prefs::FilesAccess::kSave;
-      break;
+  config.access = prefs::FilesAccessIn(*prefs, space);
+  if (config.access == prefs::FilesAccess::kOff) {
+    // God mode (docs/design/claude.md, "God mode"): "Save files", each
+    // still asking.
+    if (!prefs::SwitchOnIn(*prefs, space, prefs::kGodMode)) {
+      return config;
+    }
+    config.access = prefs::FilesAccess::kSave;
   }
   config.folder =
       base::FilePath::FromUTF8Unsafe(prefs->GetString(prefs::kFilesFolder));
@@ -45,7 +41,7 @@ base::FilePath DefaultSaveFolder(Profile* profile) {
   return DownloadPrefs::FromBrowserContext(profile)->DownloadPath();
 }
 
-bool ClaudeCodeOwnToolsOn(Profile* profile) {
+bool ClaudeCodeOwnToolsOn(Profile* profile, const base::Uuid& space) {
   const PrefService* prefs = profile->GetPrefs();
   // Claude Code mode is Anthropic's only (docs/design/ai-providers.md).
   if (prefs::CurrentProvider(*prefs) != AIProvider::kAnthropic ||
@@ -54,7 +50,7 @@ bool ClaudeCodeOwnToolsOn(Profile* profile) {
       !prefs->GetBoolean(prefs::kClaudeCodeOwnTools)) {
     return false;
   }
-  const FilesConfig config = GetFilesConfig(profile);
+  const FilesConfig config = GetFilesConfig(profile, space);
   return config.access == prefs::FilesAccess::kFolder &&
          !config.folder.empty();
 }

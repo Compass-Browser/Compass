@@ -86,9 +86,9 @@ constexpr base::FilePath::CharType kClaudeCodeDir[] =
 
 // Which of Compass's optional tools Claude Code lists: the developer tools
 // (1), god mode's (2).
-int ClaudeCodeTools(const PrefService& prefs) {
-  return (prefs::GroupOn(prefs, prefs::kDevTools) ? 1 : 0) |
-         (prefs.GetBoolean(prefs::kGodMode) ? 2 : 0);
+int ClaudeCodeTools(const PrefService& prefs, const base::Uuid& space) {
+  return (prefs::GroupOnIn(prefs, space, prefs::kDevTools) ? 1 : 0) |
+         (prefs::SwitchOnIn(prefs, space, prefs::kGodMode) ? 2 : 0);
 }
 
 std::optional<base::FilePath> FindAndPrepare(base::FilePath configured,
@@ -108,33 +108,50 @@ ClaudeChatPageHandler::ClaudeChatPageHandler(
       page_(std::move(page)),
       browser_(browser),
       controller_(controller),
-      tools_(std::make_unique<ClaudeTabs>(browser->GetProfile(), browser)) {
+      tools_([&] {
+        auto tabs =
+            std::make_unique<ClaudeTabs>(browser->GetProfile(), browser);
+        tabs_ = tabs.get();
+        return tabs;
+      }()) {
+  // Everything below goes by the space the task was asked in.
+  task_space_ = ShownSpace();
+  const base::RepeatingCallback<base::Uuid()> space = base::BindRepeating(
+      &ClaudeChatPageHandler::task_space, base::Unretained(this));
+  tabs_->SetSpaceGetter(space);
+  auto group = [&](const char* pref) {
+    return base::BindRepeating(
+        [](PrefService* prefs, const char* pref,
+           const base::RepeatingCallback<base::Uuid()>& space) {
+          return prefs::GroupOnIn(*prefs, space.Run(), pref);
+        },
+        browser_->GetProfile()->GetPrefs(), pref, space);
+  };
   tools_.SetMemory(ClaudeMemory::Get(browser_->GetProfile()),
                    base::BindRepeating(
-                       [](PrefService* prefs) {
-                         return prefs->GetBoolean(prefs::kMemoryEnabled) &&
-                                prefs->GetBoolean(prefs::kMemorySave);
+                       [](PrefService* prefs,
+                          const base::RepeatingCallback<base::Uuid()>& space) {
+                         return prefs::SwitchOnIn(*prefs, space.Run(),
+                                                  prefs::kMemoryEnabled) &&
+                                prefs::SwitchOnIn(*prefs, space.Run(),
+                                                  prefs::kMemorySave);
                        },
-                       browser_->GetProfile()->GetPrefs()));
+                       browser_->GetProfile()->GetPrefs(), space));
   tools_.SetFiles(
-      base::BindRepeating(&GetFilesConfig,
-                          base::Unretained(browser_->GetProfile())),
+      base::BindRepeating(
+          [](Profile* profile,
+             const base::RepeatingCallback<base::Uuid()>& space) {
+            return GetFilesConfig(profile, space.Run());
+          },
+          base::Unretained(browser_->GetProfile()), space),
       base::BindRepeating(&ClaudeChatPageHandler::AskApproval,
                           weak_factory_.GetWeakPtr()));
-  tools_.SetDevTools(base::BindRepeating(
-      [](PrefService* prefs) {
-        return prefs::GroupOn(*prefs, prefs::kDevTools);
-      },
-      browser_->GetProfile()->GetPrefs()));
+  tools_.SetDevTools(group(prefs::kDevTools));
   // Boosts (docs/design/boosts.md): Claude's changes apply to pages loaded
   // once the injector has them.
   tools_.SetBoosts(
       boosts::BoostStore::Get(browser_->GetProfile()),
-      base::BindRepeating(
-          [](PrefService* prefs) {
-            return prefs::GroupOn(*prefs, prefs::kBoosts);
-          },
-          browser_->GetProfile()->GetPrefs()),
+      group(prefs::kBoosts),
       base::BindRepeating(
           [](base::WeakPtr<Profile> profile, base::OnceClosure done) {
             boosts::BoostInjector* injector =
@@ -150,20 +167,14 @@ ClaudeChatPageHandler::ClaudeChatPageHandler(
   // previews'.
   tools_.SetPlugins(
       std::make_unique<ClaudePlugins>(browser_->GetProfile()),
-      base::BindRepeating(
-          [](PrefService* prefs) {
-            return prefs::GroupOn(*prefs, prefs::kPlugins);
-          },
-          browser_->GetProfile()->GetPrefs()));
+      group(prefs::kPlugins));
   // God mode (docs/design/claude.md, "God mode"): settings, extensions and
   // their code, in this window's profile.
   tools_.SetGod(
       std::make_unique<ClaudeGod>(base::BindRepeating(
           [](base::WeakPtr<Profile> profile) { return profile.get(); },
           browser_->GetProfile()->GetWeakPtr())),
-      base::BindRepeating(
-          [](PrefService* prefs) { return prefs->GetBoolean(prefs::kGodMode); },
-          browser_->GetProfile()->GetPrefs()));
+      group(prefs::kGodMode));
   pref_registrar_.Init(browser_->GetProfile()->GetPrefs());
   const base::RepeatingClosure changed = base::BindRepeating(
       &ClaudeChatPageHandler::OnSettingsChanged, base::Unretained(this));
@@ -181,6 +192,10 @@ ClaudeChatPageHandler::ClaudeChatPageHandler(
   pref_registrar_.Add(prefs::kBoosts, changed);
   pref_registrar_.Add(prefs::kPlugins, changed);
   pref_registrar_.Add(prefs::kGodMode, changed);
+  pref_registrar_.Add(prefs::kSpaces, changed);
+  if (WindowFeatures* features = WindowFeatures::From(browser_)) {
+    features_observation_.Observe(features);
+  }
   active_tab_subscription_ = browser_->RegisterActiveTabDidChange(
       base::BindRepeating(&ClaudeChatPageHandler::OnActiveTabChanged,
                           base::Unretained(this)));
@@ -231,6 +246,12 @@ void ClaudeChatPageHandler::GetActivePage(GetActivePageCallback callback) {
 
 void ClaudeChatPageHandler::ReadActivePage(ReadActivePageCallback callback) {
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
+  if (!AiOnInShownSpace()) {
+    std::move(callback).Run(
+        nullptr,
+        l10n_util::GetStringUTF8(IDS_COMPASS_CLAUDE_CHAT_OFF_IN_SPACE));
+    return;
+  }
   if (!tab) {
     std::move(callback).Run(
         nullptr, l10n_util::GetStringUTF8(IDS_COMPASS_CLAUDE_NO_TAB));
@@ -254,9 +275,30 @@ void ClaudeChatPageHandler::OnPageRead(
       std::string());
 }
 
+base::Uuid ClaudeChatPageHandler::ShownSpace() const {
+  WindowFeatures* features = WindowFeatures::From(browser_);
+  return features ? features->space_model().id() : base::Uuid();
+}
+
+bool ClaudeChatPageHandler::AiOnInShownSpace() const {
+  return prefs::AiOnIn(*browser_->GetProfile()->GetPrefs(), ShownSpace());
+}
+
+void ClaudeChatPageHandler::OnSpaceSwitched() {
+  OnSettingsChanged();
+}
+
 void ClaudeChatPageHandler::Send(const std::string& messages_json) {
   if (client_) {
     client_->Cancel();
+  }
+  if (!prefs::AiOnIn(*browser_->GetProfile()->GetPrefs(), task_space_)) {
+    // Turned off in the task's space since (the page doesn't send in one
+    // where it's off).
+    ++request_id_;
+    page_->OnStreamDone(
+        l10n_util::GetStringUTF8(IDS_COMPASS_CLAUDE_CHAT_OFF_IN_SPACE));
+    return;
   }
   if (UsesClaudeCode()) {
     ++request_id_;
@@ -319,7 +361,7 @@ void ClaudeChatPageHandler::OnKeyForSend(int request_id,
   }
   options.claude_api = endpoint.base_url == GURL(kDefaultBaseUrl);
   options.oauth_token = UsesOAuthToken(endpoint);
-  options.browser_scope = prefs::BrowserScopeOn(*prefs);
+  options.browser_scope = prefs::BrowserScopeOnIn(*prefs, task_space_);
   options.now = base::Time::Now();
   const ChatMemory& memory =
       FreezeMemory(/*new_chat=*/messages->GetList().size() == 1);
@@ -330,28 +372,29 @@ void ClaudeChatPageHandler::OnKeyForSend(int request_id,
   if (messages->GetList().size() == 1) {
     chat_devtools_ = false;
   }
-  options.devtools = prefs::GroupOn(*prefs, prefs::kDevTools);
+  options.devtools =
+      prefs::GroupOnIn(*prefs, task_space_, prefs::kDevTools);
   chat_devtools_ = chat_devtools_ || options.devtools;
   options.devtools_tools = chat_devtools_;
   // So do the Boost tools.
   if (messages->GetList().size() == 1) {
     chat_boosts_ = false;
   }
-  options.boosts = prefs::GroupOn(*prefs, prefs::kBoosts);
+  options.boosts = prefs::GroupOnIn(*prefs, task_space_, prefs::kBoosts);
   chat_boosts_ = chat_boosts_ || options.boosts;
   options.boosts_tools = chat_boosts_;
   // And the plugin tools.
   if (messages->GetList().size() == 1) {
     chat_plugins_ = false;
   }
-  options.plugins = prefs::GroupOn(*prefs, prefs::kPlugins);
+  options.plugins = prefs::GroupOnIn(*prefs, task_space_, prefs::kPlugins);
   chat_plugins_ = chat_plugins_ || options.plugins;
   options.plugins_tools = chat_plugins_;
   // And god mode's.
   if (messages->GetList().size() == 1) {
     chat_god_ = false;
   }
-  options.god = prefs->GetBoolean(prefs::kGodMode);
+  options.god = prefs::SwitchOnIn(*prefs, task_space_, prefs::kGodMode);
   chat_god_ = chat_god_ || options.god;
   options.god_tools = chat_god_;
   // A gateway that adds cache breakpoints of its own refused the usual ones
@@ -394,9 +437,10 @@ const ClaudeChatPageHandler::ChatMemory& ClaudeChatPageHandler::FreezeMemory(
   const PrefService* prefs = profile->GetPrefs();
   ChatMemory memory;
   ClaudeMemory* store = ClaudeMemory::Get(profile);
-  if (store && prefs->GetBoolean(prefs::kMemoryEnabled)) {
+  if (store && prefs::SwitchOnIn(*prefs, task_space_, prefs::kMemoryEnabled)) {
     memory.block = FormatMemoryBlock(store->entries());
-    memory.tools = prefs->GetBoolean(prefs::kMemorySave);
+    memory.tools =
+        prefs::SwitchOnIn(*prefs, task_space_, prefs::kMemorySave);
   }
   chat_memory_ = std::move(memory);
   return *chat_memory_;
@@ -569,20 +613,19 @@ void ClaudeChatPageHandler::SendRetry(int request_id, ChatRequest request) {
 }
 
 void ClaudeChatPageHandler::GetContext(GetContextCallback callback) {
+  // The message about to be sent, in the space shown.
+  const base::Uuid space = ShownSpace();
+  const PrefService& prefs = *browser_->GetProfile()->GetPrefs();
   ChatOptions options;
-  options.browser_scope =
-      prefs::BrowserScopeOn(*browser_->GetProfile()->GetPrefs());
+  options.browser_scope = prefs::BrowserScopeOnIn(prefs, space);
   options.now = base::Time::Now();
-  options.files = GetFilesConfig(browser_->GetProfile());
+  options.files = GetFilesConfig(browser_->GetProfile(), space);
   options.claude_code_own_tools =
-      UsesClaudeCode() && ClaudeCodeOwnToolsOn(browser_->GetProfile());
-  options.devtools =
-      prefs::GroupOn(*browser_->GetProfile()->GetPrefs(), prefs::kDevTools);
-  options.boosts =
-      prefs::GroupOn(*browser_->GetProfile()->GetPrefs(), prefs::kBoosts);
-  options.plugins =
-      prefs::GroupOn(*browser_->GetProfile()->GetPrefs(), prefs::kPlugins);
-  options.god = browser_->GetProfile()->GetPrefs()->GetBoolean(prefs::kGodMode);
+      UsesClaudeCode() && ClaudeCodeOwnToolsOn(browser_->GetProfile(), space);
+  options.devtools = prefs::GroupOnIn(prefs, space, prefs::kDevTools);
+  options.boosts = prefs::GroupOnIn(prefs, space, prefs::kBoosts);
+  options.plugins = prefs::GroupOnIn(prefs, space, prefs::kPlugins);
+  options.god = prefs::SwitchOnIn(prefs, space, prefs::kGodMode);
   options.window_tabs = WindowTabs();
   options.locale = g_browser_process->GetApplicationLocale();
   std::move(callback).Run(BuildMessageContext(options));
@@ -591,6 +634,7 @@ void ClaudeChatPageHandler::GetContext(GetContextCallback callback) {
 void ClaudeChatPageHandler::StartTask() {
   // The page starts a task with each message the user sends.
   CountFeatureUse(reports::kUseAiMessages);
+  task_space_ = ShownSpace();
   tabs::TabInterface* tab = browser_->GetActiveTabInterface();
   tools_.SetTarget(tab ? tab->GetContents() : nullptr);
 }
@@ -653,9 +697,10 @@ void ClaudeChatPageHandler::SendToClaudeCode(base::ListValue messages) {
   }
   const PrefService* prefs = browser_->GetProfile()->GetPrefs();
   Profile* profile = browser_->GetProfile();
-  const bool own_tools = ClaudeCodeOwnToolsOn(profile);
+  const bool own_tools = ClaudeCodeOwnToolsOn(profile, task_space_);
   const base::FilePath folder =
-      own_tools ? GetFilesConfig(profile).folder : base::FilePath();
+      own_tools ? GetFilesConfig(profile, task_space_).folder
+                : base::FilePath();
   if (messages.size() == 1) {
     // The conversation's first message: a new one (New chat, or the first
     // message Retried).
@@ -668,7 +713,7 @@ void ClaudeChatPageHandler::SendToClaudeCode(base::ListValue messages) {
     // so a new one starts (the page keeps showing the conversation).
     EndClaudeCode(/*forget=*/true);
   } else if (claude_code_ &&
-             claude_code_tools_ != ClaudeCodeTools(*prefs)) {
+             claude_code_tools_ != ClaudeCodeTools(*prefs, task_space_)) {
     // The developer tools or god mode came or went: Claude Code lists
     // Compass's tools as it starts, so the conversation goes on in a new
     // process.
@@ -730,8 +775,12 @@ void ClaudeChatPageHandler::OnClaudeCodeFound(
   McpBridge* bridge = McpBridge::Get();
   if (chat_token_.empty()) {
     chat_token_ = bridge->RegisterChat(
-        profile, base::BindRepeating(&ClaudeChatPageHandler::RunChatTool,
-                                     weak_factory_.GetWeakPtr()));
+        profile,
+        base::BindRepeating(&ClaudeChatPageHandler::RunChatTool,
+                            weak_factory_.GetWeakPtr()),
+        // The handler unregisters the chat as it goes.
+        base::BindRepeating(&ClaudeChatPageHandler::task_space,
+                            base::Unretained(this)));
   }
   base::FilePath exe_dir;
   base::PathService::Get(base::DIR_EXE, &exe_dir);
@@ -741,11 +790,12 @@ void ClaudeChatPageHandler::OnClaudeCodeFound(
 #endif
   // With its own tools it works in the user's folder; without, in an empty
   // one of the profile's.
-  options.own_tools = ClaudeCodeOwnToolsOn(profile);
+  options.own_tools = ClaudeCodeOwnToolsOn(profile, task_space_);
   claude_code_own_tools_ = options.own_tools;
-  claude_code_tools_ = ClaudeCodeTools(*profile->GetPrefs());
-  claude_code_folder_ = options.own_tools ? GetFilesConfig(profile).folder
-                                          : base::FilePath();
+  claude_code_tools_ = ClaudeCodeTools(*profile->GetPrefs(), task_space_);
+  claude_code_folder_ = options.own_tools
+                            ? GetFilesConfig(profile, task_space_).folder
+                            : base::FilePath();
   claude_code_model_ = options.model;
   ++claude_code_generation_;
   claude_code_ = ClaudeCodeProcess::Start(
@@ -1051,7 +1101,7 @@ chat::mojom::SetupPtr ClaudeChatPageHandler::MakeSetup() {
       claude_code || ClaudeCredentials::IsSetUp(*prefs), claude_code,
       std::string(ProviderId(prefs::CurrentProvider(*prefs))),
       prefs->GetString(prefs::CurrentPref(*prefs, prefs::kModel)),
-      prefs::BrowserScopeOn(*prefs));
+      prefs::BrowserScopeOnIn(*prefs, ShownSpace()), !AiOnInShownSpace());
 }
 
 chat::mojom::ActivePagePtr ClaudeChatPageHandler::MakeActivePage() {
@@ -1063,9 +1113,9 @@ chat::mojom::ActivePagePtr ClaudeChatPageHandler::MakeActivePage() {
   const GURL& url = contents->GetLastCommittedURL();
   return chat::mojom::ActivePage::New(
       url.spec(), base::UTF16ToUTF8(contents->GetTitle()),
-      CanUsePage(url, /*extension_pages=*/browser_->GetProfile()
-                          ->GetPrefs()
-                          ->GetBoolean(prefs::kGodMode)));
+      CanUsePage(url, /*extension_pages=*/prefs::SwitchOnIn(
+                          *browser_->GetProfile()->GetPrefs(), ShownSpace(),
+                          prefs::kGodMode)));
 }
 
 void ClaudeChatPageHandler::OnSettingsChanged() {

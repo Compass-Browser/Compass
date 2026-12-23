@@ -34,6 +34,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/common/webui_url_constants.h"
+#include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_serializer.h"
 #include "compass/browser/sidebar/sidebar_store.h"
@@ -1024,6 +1025,9 @@ void MoveSpaceToProfile(Profile* from,
   moved.SetIcon(space.icon());
   moved.SetArchiveAfter(space.archive_after());
   moved.SetSynced(space.synced());
+  // Its AI settings (docs/design/claude.md, "Per space"): off stays off.
+  claude::prefs::MoveSpace(from->GetPrefs(), space.id(), to->GetPrefs(),
+                           moved.id());
   for (const ArchivedEntry& entry : space.archive()) {
     moved.AddArchived(entry);
   }

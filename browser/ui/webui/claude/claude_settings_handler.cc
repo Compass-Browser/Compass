@@ -17,6 +17,8 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
+#include "base/uuid.h"
+#include "base/values.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
@@ -32,6 +34,7 @@
 #include "compass/browser/claude/claude_quick.h"
 #include "compass/browser/claude/mcp_apps.h"
 #include "compass/browser/ui/claude/claude_files_config.h"
+#include "compass/browser/ui/claude/sidebar_spaces.h"
 #include "compass/browser/ui/webui/claude/chatgpt_sign_in.h"
 #include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -86,6 +89,30 @@ McpServer McpServerSpec() {
     server.args.push_back("--user-data-dir=" + user_data.AsUTF8Unsafe());
   }
   return server;
+}
+
+mojom::FilesAccess ToMojo(prefs::FilesAccess access) {
+  switch (access) {
+    case prefs::FilesAccess::kSave:
+      return mojom::FilesAccess::kSave;
+    case prefs::FilesAccess::kFolder:
+      return mojom::FilesAccess::kFolder;
+    case prefs::FilesAccess::kOff:
+      break;
+  }
+  return mojom::FilesAccess::kOff;
+}
+
+prefs::FilesAccess FromMojo(mojom::FilesAccess access) {
+  switch (access) {
+    case mojom::FilesAccess::kSave:
+      return prefs::FilesAccess::kSave;
+    case mojom::FilesAccess::kFolder:
+      return prefs::FilesAccess::kFolder;
+    case mojom::FilesAccess::kOff:
+      break;
+  }
+  return prefs::FilesAccess::kOff;
 }
 
 // GetMcpApps(), off the UI thread (file checks).
@@ -231,17 +258,7 @@ void ClaudeSettingsHandler::GetState(GetStateCallback callback) {
   state->memory_supported = ClaudeMemory::Get(profile_) != nullptr;
   state->memory_enabled = prefs->GetBoolean(prefs::kMemoryEnabled);
   state->memory_save = prefs->GetBoolean(prefs::kMemorySave);
-  switch (GetFilesConfig(profile_).access) {
-    case prefs::FilesAccess::kOff:
-      state->files_access = mojom::FilesAccess::kOff;
-      break;
-    case prefs::FilesAccess::kSave:
-      state->files_access = mojom::FilesAccess::kSave;
-      break;
-    case prefs::FilesAccess::kFolder:
-      state->files_access = mojom::FilesAccess::kFolder;
-      break;
-  }
+  state->files_access = ToMojo(GetFilesConfig(profile_).access);
   state->files_folder = prefs->GetString(prefs::kFilesFolder);
   state->default_save_folder = DefaultSaveFolder(profile_).AsUTF8Unsafe();
   state->claude_code_own_tools = prefs->GetBoolean(prefs::kClaudeCodeOwnTools);
@@ -445,6 +462,100 @@ void ClaudeSettingsHandler::ForgetGodModeAnswers() {
   profile_->GetPrefs()->ClearPref(prefs::kGodModeAlwaysAllowed);
 }
 
+void ClaudeSettingsHandler::GetSpaces(GetSpacesCallback callback) {
+  std::vector<mojom::SpaceSettingsPtr> result;
+  SidebarSpaces* spaces = SidebarSpaces::Get(profile_);
+  if (!spaces) {
+    std::move(callback).Run(std::move(result));
+    return;
+  }
+  const PrefService& prefs = *profile_->GetPrefs();
+  for (const auto& space : spaces->space_list().spaces()) {
+    const base::Uuid& id = space->id();
+    auto on = [&](const char* pref) {
+      return prefs::GetSpaceValue(prefs, id, pref).GetBool();
+    };
+    auto settings = mojom::SpaceSettings::New();
+    settings->id = id.AsLowercaseString();
+    settings->name = base::UTF16ToUTF8(space->name());
+    switch (prefs::GetSpaceMode(prefs, id)) {
+      case prefs::SpaceMode::kProfile:
+        settings->mode = mojom::SpaceMode::kProfile;
+        break;
+      case prefs::SpaceMode::kOwn:
+        settings->mode = mojom::SpaceMode::kOwn;
+        break;
+      case prefs::SpaceMode::kOff:
+        settings->mode = mojom::SpaceMode::kOff;
+        break;
+    }
+    settings->god_mode = on(prefs::kGodMode);
+    settings->browser_scope = on(prefs::kBrowserScope);
+    settings->devtools = on(prefs::kDevTools);
+    settings->boosts = on(prefs::kBoosts);
+    settings->plugins = on(prefs::kPlugins);
+    settings->memory_enabled = on(prefs::kMemoryEnabled);
+    settings->memory_save = on(prefs::kMemorySave);
+    settings->files_access = ToMojo(static_cast<prefs::FilesAccess>(
+        prefs::GetSpaceValue(prefs, id, prefs::kFilesAccess).GetInt()));
+    result.push_back(std::move(settings));
+  }
+  std::move(callback).Run(std::move(result));
+}
+
+void ClaudeSettingsHandler::SetSpaceMode(const std::string& id,
+                                         mojom::SpaceMode mode) {
+  CountAiSettingChange();
+  prefs::SpaceMode value = prefs::SpaceMode::kProfile;
+  if (mode == mojom::SpaceMode::kOwn) {
+    value = prefs::SpaceMode::kOwn;
+  } else if (mode == mojom::SpaceMode::kOff) {
+    value = prefs::SpaceMode::kOff;
+  }
+  prefs::SetSpaceMode(profile_->GetPrefs(), base::Uuid::ParseLowercase(id),
+                      value);
+}
+
+void ClaudeSettingsHandler::SetSpaceSwitch(const std::string& id,
+                                           mojom::SpaceSwitch which,
+                                           bool enabled) {
+  CountAiSettingChange();
+  const char* pref = nullptr;
+  switch (which) {
+    case mojom::SpaceSwitch::kGodMode:
+      pref = prefs::kGodMode;
+      break;
+    case mojom::SpaceSwitch::kBrowserScope:
+      pref = prefs::kBrowserScope;
+      break;
+    case mojom::SpaceSwitch::kDevTools:
+      pref = prefs::kDevTools;
+      break;
+    case mojom::SpaceSwitch::kBoosts:
+      pref = prefs::kBoosts;
+      break;
+    case mojom::SpaceSwitch::kPlugins:
+      pref = prefs::kPlugins;
+      break;
+    case mojom::SpaceSwitch::kMemoryEnabled:
+      pref = prefs::kMemoryEnabled;
+      break;
+    case mojom::SpaceSwitch::kMemorySave:
+      pref = prefs::kMemorySave;
+      break;
+  }
+  prefs::SetSpaceValue(profile_->GetPrefs(), base::Uuid::ParseLowercase(id),
+                       pref, base::Value(enabled));
+}
+
+void ClaudeSettingsHandler::SetSpaceFilesAccess(const std::string& id,
+                                                mojom::FilesAccess access) {
+  CountAiSettingChange();
+  prefs::SetSpaceValue(profile_->GetPrefs(), base::Uuid::ParseLowercase(id),
+                       prefs::kFilesAccess,
+                       base::Value(static_cast<int>(FromMojo(access))));
+}
+
 void ClaudeSettingsHandler::SetNameLinkFolders(bool enabled) {
   CountAiSettingChange();
   profile_->GetPrefs()->SetBoolean(prefs::kNameLinkFolders, enabled);
@@ -521,14 +632,8 @@ void ClaudeSettingsHandler::SetProviderModel(const char* name,
 
 void ClaudeSettingsHandler::SetFilesAccess(mojom::FilesAccess access) {
   CountAiSettingChange();
-  prefs::FilesAccess value = prefs::FilesAccess::kOff;
-  if (access == mojom::FilesAccess::kSave) {
-    value = prefs::FilesAccess::kSave;
-  } else if (access == mojom::FilesAccess::kFolder) {
-    value = prefs::FilesAccess::kFolder;
-  }
   profile_->GetPrefs()->SetInteger(prefs::kFilesAccess,
-                                   static_cast<int>(value));
+                                   static_cast<int>(FromMojo(access)));
 }
 
 void ClaudeSettingsHandler::ChooseFilesFolder(

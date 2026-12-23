@@ -7,9 +7,11 @@
 
 #include <string>
 
+#include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/task/cancelable_task_tracker.h"
+#include "base/uuid.h"
 #include "compass/browser/claude/claude_tools.h"
 
 class BrowserWindowInterface;
@@ -44,6 +46,7 @@ class ClaudeTabs : public TabsDelegate {
       const std::string& id) override;
   content::WebContents* OpenTab(const GURL& url, bool active) override;
   std::string IdOf(content::WebContents* contents) override;
+  bool TabAllowed(content::WebContents* contents) override;
   void RunTool(const std::string& name,
                base::DictValue input,
                const Context& context,
@@ -53,6 +56,16 @@ class ClaudeTabs : public TabsDelegate {
   // shows, in place of "[shown in the user's window]": with several
   // profiles listed, only the front one's window is the user's.
   std::string ListTabs(const Context& context, const std::string& home_mark);
+
+  // The space whose settings (docs/design/claude.md, "Per space") the
+  // session goes by: a chat's, whichever it was sent in. Without one, as an
+  // MCP client, the profile's.
+  using SpaceGetter = base::RepeatingCallback<base::Uuid()>;
+  void SetSpaceGetter(SpaceGetter getter);
+
+  // The space |contents|, a tab of |profile|, is in; an invalid id for a
+  // favorite, or a tab outside the sidebar.
+  static base::Uuid SpaceOf(Profile* profile, content::WebContents* contents);
 
   // Whether |id|, a tab, split or folder id from list_tabs, is this
   // profile's. McpTabs routes a call by it.
@@ -67,9 +80,17 @@ class ClaudeTabs : public TabsDelegate {
 
  private:
   BrowserWindowInterface* Home();
+  base::Uuid SettingsSpace() const;
+  // Whether |space|'s tabs are out of the session's reach: AI is off there,
+  // or it's another space than the session's and doesn't let AI use the
+  // whole browser.
+  bool IsClosed(const SpaceModel& space) const;
   // The sidebar node |id| names, in any of the profile's spaces or its
   // favorites, or null; |space| gets its space.
-  SidebarNode* FindNode(const std::string& id, SpaceModel** space = nullptr);
+  // Not in a closed space (IsClosed()), unless |even_closed|.
+  SidebarNode* FindNode(const std::string& id,
+                        SpaceModel** space = nullptr,
+                        bool even_closed = false);
   // The window showing |space|, or null.
   BrowserWindowInterface* WindowShowing(const SpaceModel& space);
   // A new tab of |window|'s space.
@@ -94,6 +115,7 @@ class ClaudeTabs : public TabsDelegate {
   const raw_ptr<Profile> profile_;
   // Compared, never used, once its window is gone.
   const raw_ptr<BrowserWindowInterface, DisableDanglingPtrDetection> home_;
+  SpaceGetter space_getter_;
   base::CancelableTaskTracker history_tracker_;
   base::WeakPtrFactory<ClaudeTabs> weak_factory_{this};
 };

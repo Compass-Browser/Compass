@@ -348,6 +348,18 @@
       <compass-settings-icon class="row-trail" name="chevron">
       </compass-settings-icon>
     </button>
+    <button class="row" id="spacesRow" data-row="spacesRow"
+        data-open-view="spaces">
+      <span class="tile" data-color="green">
+        <compass-settings-icon name="spaces"></compass-settings-icon>
+      </span>
+      <span class="row-text">
+        <span class="row-label">$i18n{claudePageSpaces}</span>
+        <span class="row-detail" id="spacesRowDetail"></span>
+      </span>
+      <compass-settings-icon class="row-trail" name="chevron">
+      </compass-settings-icon>
+    </button>
     <button class="row" id="agentsRow" data-row="agentsRow"
         data-open-view="agents">
       <span class="tile" data-color="indigo">
@@ -583,6 +595,12 @@
   <div id="sidebarFeatureRows"></div>
 </section>
 </div>
+</div>
+
+<!-- AI per space (docs/design/claude.md, "Per space"): a group per space,
+     made by claude_page.ts. -->
+<div class="window-rows" data-page-view="spaces" data-title="$i18n{claudePageSpaces}" hidden>
+<div id="spacesList"></div>
 </div>
 
 <div data-page-view="files" data-title="$i18n{claudePageFilesAndMemory}" hidden>

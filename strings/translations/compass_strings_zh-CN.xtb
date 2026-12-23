@@ -59,6 +59,7 @@
 <translation id="1227843080523991673">移除…</translation>
 <translation id="1229409852304332503">ChatGPT 未接受您的登录。如果您在 ChatGPT 的设置中断开了与 Compass 的连接，请重新登录。</translation>
 <translation id="1232569758102978740">无标题</translation>
+<translation id="1238900146967374867">所有空间相同</translation>
 <translation id="1239905499208563226">Cookie 和跟踪</translation>
 <translation id="1241131978124823237">开启后，它可以以您的身份向 <ph name="SITE"/> 发出请求，以获取页面未显示的内容（或在标签页未加载时获取内容）。</translation>
 <translation id="124580507225612819">已开启 · 出了点问题</translation>
@@ -550,6 +551,7 @@
 <translation id="3175067642577044620">正文</translation>
 <translation id="3176685912354794601">匿名报告问题或提出想法。</translation>
 <translation id="3176760661765170031">文字、缩放以及阅读内容周围的边框。</translation>
+<translation id="3177161020856640450">AI 设置</translation>
 <translation id="3177464037403376872">有更新已就绪：请重新启动 Compass 以安装。</translation>
 <translation id="3179003069759963478">{COUNT, plural, other {# 项权限}}</translation>
 <translation id="318592923264896016">独立保存，包含其 Cookie、历史记录、密码、扩展程序和设置：您会保持网站登录状态。</translation>
@@ -596,6 +598,7 @@
 <translation id="3372613189777276988">双击可返回固定的网址</translation>
 <translation id="3377642479079205807">细</translation>
 <translation id="3381641607663174390">在 <ph name="FOLDER"/> 中</translation>
+<translation id="3382389440301567784">此空间已关闭 AI。</translation>
 <translation id="338933939216479625">正在启动：正在连接同步服务器…</translation>
 <translation id="3408919886384412254">打开网络面板</translation>
 <translation id="3415540129166659161">已无法读取您的 ChatGPT 登录信息。请在 Compass 的 AI 设置中重新登录。</translation>
@@ -609,6 +612,7 @@
 <translation id="3447959677935026021">AI 未找到可分组的内容。</translation>
 <translation id="3463732822246431385">自定义</translation>
 <translation id="3463995061235686694">从<ph name="LANGUAGE"/>翻译</translation>
+<translation id="3465686834850833635">空间会沿用此个人资料的 AI 设置，除非您为其单独设置。如果某个空间关闭了 AI 或“使用整个浏览器”，其他空间中的聊天也无法看到该空间的标签页。历史记录、书签和下载内容属于整个个人资料。</translation>
 <translation id="3466804934534685134">要停止共享此空间并从其他所有人那里移除吗？您会保留它。</translation>
 <translation id="3469641531337589611">要退出此 Easel 吗？您会保留一份副本，但看不到新的更改。</translation>
 <translation id="3469883420924901622">尚无网站。</translation>
@@ -885,6 +889,7 @@
 <translation id="4614553573508312799">在固定的标签页和收藏中，指向其他网站的链接会在新标签页中打开。</translation>
 <translation id="4622370597999539882">测试实时文件夹插件</translation>
 <translation id="4625319959752035852">作为标签页打开 (⌘O)</translation>
+<translation id="4627477572716938982">与个人资料相同</translation>
 <translation id="4628757576491864469">设备</translation>
 <translation id="4632483769545853758">取消标签页静音</translation>
 <translation id="4632889395592666446">正在启动…</translation>
@@ -1032,6 +1037,7 @@
 <translation id="5210365745912300556">关闭标签页</translation>
 <translation id="5216285980882802727">同步内容</translation>
 <translation id="5222252957535140080">无法使用共享功能。</translation>
+<translation id="5225318302836161356">关闭 AI</translation>
 <translation id="5226748147203303714">此 Boost 链接已损坏：可能缺少部分内容。</translation>
 <translation id="5228051383996045259">仅限查看</translation>
 <translation id="5234764350956374838">关闭</translation>
@@ -1429,6 +1435,7 @@
 <translation id="6816952623588724244">停止模拟</translation>
 <translation id="6831043979455480757">翻译</translation>
 <translation id="6832161975595729950">{COUNT, plural, other {已将 # 个扩展程序因有害而关闭。}}</translation>
+<translation id="6835636926725902713">单独设置</translation>
 <translation id="6836892567407643211">适用于您未自行缩放的网站。</translation>
 <translation id="6840263428186727651">点击即可更改</translation>
 <translation id="6846298663435243399">正在加载…</translation>
@@ -2059,6 +2066,7 @@
 <translation id="945522503751344254">发送反馈</translation>
 <translation id="948276827484905248">创建二维码</translation>
 <translation id="953528549361617206">页面在加载时停止运行。</translation>
+<translation id="959734673649236087">各空间的 AI</translation>
 <translation id="970001844932067105">在命令栏中输入它即可在该处搜索。</translation>
 <translation id="976728743571063168">聊天和侧边栏的请求会根据 OpenAI 的条款发送到 OpenAI，而不是 Anthropic。</translation>
 <translation id="979777051149545690">请选择此计算机上其他个人资料的同步方式。</translation>

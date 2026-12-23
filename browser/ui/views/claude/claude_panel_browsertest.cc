@@ -16,6 +16,7 @@
 #include "base/json/json_reader.h"
 #include "base/strings/string_util.h"
 #include "base/synchronization/lock.h"
+#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
@@ -36,6 +37,10 @@
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/claude/claude_request.h"
 #include "compass/browser/ui/compass_command_ids.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/sidebar/space_list.h"
+#include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -611,6 +616,36 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, RunsToolsAndSendsResults) {
                                           "'.tool-label')?.textContent)"
                                           ".filter(Boolean).join()"),
             "Read the page's text");
+}
+
+// AI off in the space (docs/design/claude.md, "Per space"): the panel says
+// so and sends nothing, and in another space it works.
+IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, OffInASpace) {
+  SetUpClaude();
+  WindowFeatures* features = WindowFeatures::From(browser());
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs::SetSpaceMode(prefs, features->space_model().id(),
+                      prefs::SpaceMode::kOff);
+  content::WebContents* contents = Open();
+  ASSERT_TRUE(contents);
+  auto off = [&] {
+    return content::EvalJs(contents,
+                           std::string("(root => !!root.querySelector("
+                                       "'#offInSpace') && root.querySelector("
+                                       "'#input').disabled)(") +
+                               kRoot + ")")
+        .ExtractBool();
+  };
+  EXPECT_TRUE(base::test::RunUntil([&] { return off(); }));
+  panel()->Ask("What is this page about?");
+  base::RunLoop().RunUntilIdle();
+  EXPECT_TRUE(Bodies().empty());
+
+  SpaceModel* work = features->service().space_list().AddSpace(1, u"Work");
+  features->SwitchToSpace(*work);
+  EXPECT_TRUE(base::test::RunUntil([&] { return !off(); }));
+  panel()->Ask("Hello?");
+  EXPECT_TRUE(base::test::RunUntil([&] { return !Bodies().empty(); }));
 }
 
 // save_file asks in the panel first: Allow for this chat stops the

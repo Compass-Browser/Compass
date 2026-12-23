@@ -150,6 +150,10 @@ constexpr char kNotPermitted[] =
     "browser\" (Compass settings, Claude). Without it, Claude can only use "
     "the tab the chat is about. Tell the user if the task needs more.";
 
+constexpr char kSpaceClosed[] =
+    "Not permitted: the user's settings keep AI out of this tab's space "
+    "(Compass settings, AI, Spaces). Tell the user if the task needs it.";
+
 // tools.json's entries for this platform, parsed once.
 // Where this build runs, as tools.json's "platforms" name it.
 #if BUILDFLAG(IS_ANDROID)
@@ -249,6 +253,10 @@ std::string FolderName(const base::FilePath& folder) {
 }
 
 }  // namespace
+
+bool TabsDelegate::TabAllowed(content::WebContents* contents) {
+  return true;
+}
 
 TabsDelegate::Result::Result() = default;
 TabsDelegate::Result::Result(Result&&) = default;
@@ -646,6 +654,10 @@ void ClaudeTools::Run(const std::string& name,
     if (contents != task_tab_.get() &&
         !(tabs_ && tabs_->BrowserScopeAllowed())) {
       Finish(ToolResult::Error(kNotPermitted));
+      return;
+    }
+    if (tabs_ && !tabs_->TabAllowed(contents)) {
+      Finish(ToolResult::Error(kSpaceClosed));
       return;
     }
     if (name != "navigate" &&

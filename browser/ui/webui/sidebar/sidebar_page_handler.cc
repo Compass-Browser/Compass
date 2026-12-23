@@ -706,6 +706,7 @@ SidebarPageHandler::SidebarPageHandler(
           /*force=*/false);
       tidy_prefs_.Add(claude::prefs::kTidyToday, send);
       tidy_prefs_.Add(claude::prefs::kSidebarOnDevice, send);
+      tidy_prefs_.Add(claude::prefs::kSpaces, send);
       claude::prefs::ObserveProviderPrefs(
           tidy_prefs_, {claude::prefs::kApiKey, claude::prefs::kBaseUrl},
           send);
@@ -2439,7 +2440,7 @@ void SidebarPageHandler::SendTidyState(bool force) {
     return;
   }
   TodayTidier* tidier = tidier_observation_.GetSource();
-  const bool available = tidier && tidier->IsEnabled() &&
+  const bool available = tidier && tidier->IsEnabledIn(space_model()) &&
                          space_model().kind() == SpaceModel::Kind::kSpace;
   const bool busy = tidier && tidier->IsBusy(space_model().id());
   const std::pair<bool, bool> state(available, busy);
@@ -2463,7 +2464,8 @@ bool SidebarPageHandler::CanSuggestNames() {
     return false;
   }
   claude::ClaudeQuick* quick = claude::ClaudeQuick::Get(profile);
-  return quick && quick->IsEnabled(claude::prefs::kNameLinkFolders);
+  return quick && quick->IsEnabled(claude::prefs::kNameLinkFolders) &&
+         claude::prefs::AiOnIn(*profile->GetPrefs(), space_model().id());
 }
 
 void SidebarPageHandler::OnNodeWillBeRemoved(const SidebarNode& node) {

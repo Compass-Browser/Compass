@@ -136,6 +136,40 @@ struct SettingsState {
 };
 
 // A fact Claude saved about the user.
+// AI in a space (docs/design/claude.md, "Per space"): prefs::SpaceMode.
+enum SpaceMode {
+  kProfile,
+  kOwn,
+  kOff,
+};
+
+// A space's own switches, as SettingsState's.
+enum SpaceSwitch {
+  kGodMode,
+  kBrowserScope,
+  kDevTools,
+  kBoosts,
+  kPlugins,
+  kMemoryEnabled,
+  kMemorySave,
+};
+
+// A space of the profile, and what the AI may do there. The values are what
+// the space has now: its own, or the profile's.
+struct SpaceSettings {
+  string id;
+  string name;
+  SpaceMode mode;
+  bool god_mode;
+  bool browser_scope;
+  bool devtools;
+  bool boosts;
+  bool plugins;
+  bool memory_enabled;
+  bool memory_save;
+  FilesAccess files_access;
+};
+
 struct Memory {
   string id;
   string text;
@@ -233,6 +267,13 @@ interface SettingsHandler {
   SetBoosts(bool enabled);
   SetPlugins(bool enabled);
   SetGodMode(bool enabled);
+  // The profile's spaces, in the switcher's order.
+  GetSpaces() => (array<SpaceSettings> spaces);
+  // Own settings start as the profile's.
+  SetSpaceMode(string id, SpaceMode mode);
+  // The two below only change a space with its own settings.
+  SetSpaceSwitch(string id, SpaceSwitch which, bool enabled);
+  SetSpaceFilesAccess(string id, FilesAccess access);
   // Forgets the "Don't ask again" answers: each asks again.
   ForgetGodModeAnswers();
   SetNameLinkFolders(bool enabled);

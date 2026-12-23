@@ -134,8 +134,14 @@ McpSession::McpSession(ProfilesGetter profiles,
   tools_.SetDevTools(base::BindRepeating(
       [](McpSession* self) {
         Profile* profile = self->mcp_tabs_->current();
+        // The tab's space may have its own answer (docs/design/claude.md,
+        // "Per space").
+        content::WebContents* target = self->tools_.target();
         return profile &&
-               prefs::GroupOn(*profile->GetPrefs(), prefs::kDevTools);
+               prefs::GroupOnIn(*profile->GetPrefs(),
+                                target ? ClaudeTabs::SpaceOf(profile, target)
+                                       : base::Uuid(),
+                                prefs::kDevTools);
       },
       base::Unretained(this)));
   // God mode (docs/design/claude.md, "God mode"), in the profile the call
@@ -185,10 +191,12 @@ void McpSession::AskTool(ApprovalRequest request,
 
 McpSession::McpSession(Profile* profile,
                        SendCallback send,
-                       ChatToolRunner chat)
+                       ChatToolRunner chat,
+                       ClaudeTabs::SpaceGetter space)
     : chat_profile_(profile),
       send_(std::move(send)),
       chat_(std::move(chat)),
+      chat_space_(std::move(space)),
       client_name_("Claude Code"),
       tools_(std::make_unique<ClaudeTabs>(profile, nullptr)) {}
 
@@ -299,18 +307,22 @@ void McpSession::ListTools(const base::Value& id) {
   bool devtools = false;
   // God mode's tools likewise (docs/design/claude.md, "God mode").
   bool god = false;
+  base::Uuid space;
   if (chat) {
-    devtools = prefs::GroupOn(*chat_profile_->GetPrefs(), prefs::kDevTools);
-    god = GodModeOn(chat_profile_);
+    const PrefService& prefs = *chat_profile_->GetPrefs();
+    space = chat_space_.Run();
+    devtools = prefs::GroupOnIn(prefs, space, prefs::kDevTools);
+    god = prefs::SwitchOnIn(prefs, space, prefs::kGodMode);
   } else {
     for (Profile* profile : profiles_.Run()) {
-      devtools |= prefs::GroupOn(*profile->GetPrefs(), prefs::kDevTools);
+      devtools |=
+          prefs::GroupOnAnywhere(*profile->GetPrefs(), prefs::kDevTools);
       god |= GodModeOn(profile);
     }
   }
   for (base::Value& definition : ClaudeTools::Definitions(
            /*memory=*/chat,
-           /*files=*/chat && !ClaudeCodeOwnToolsOn(chat_profile_),
+           /*files=*/chat && !ClaudeCodeOwnToolsOn(chat_profile_, space),
            /*devtools=*/devtools, /*boosts=*/false, /*plugins=*/false,
            god)) {
     base::DictValue& dict = definition.GetDict();

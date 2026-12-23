@@ -123,8 +123,13 @@ bool TodayTidier::IsEnabled() const {
   return quick_->IsEnabled(claude::prefs::kTidyToday);
 }
 
+bool TodayTidier::IsEnabledIn(const SpaceModel& space) const {
+  return IsEnabled() &&
+         claude::prefs::AiOnIn(*profile_->GetPrefs(), space.id());
+}
+
 bool TodayTidier::CanTidy(const SpaceModel& space) const {
-  return IsEnabled() && space.kind() == SpaceModel::Kind::kSpace &&
+  return IsEnabledIn(space) && space.kind() == SpaceModel::Kind::kSpace &&
          !IsBusy(space.id()) && LooseEntries(space).size() >= kMinEntries;
 }
 
@@ -204,7 +209,7 @@ void TodayTidier::OnReply(const base::Uuid& space_id,
     return;
   }
   // Turned off while Claude thought: nothing changes.
-  if (!IsEnabled()) {
+  if (!IsEnabledIn(*space)) {
     return;
   }
   Apply(*space, ids, *result);

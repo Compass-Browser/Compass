@@ -75,6 +75,9 @@ class TodayTidier : public KeyedService {
 
   // Whether "Tidy" is offered at all ("Tidy Today" on, and Claude set up).
   bool IsEnabled() const;
+  // The same for |space|, where AI may be off (docs/design/claude.md, "Per
+  // space").
+  bool IsEnabledIn(const SpaceModel& space) const;
   // Whether |space| can be tidied now: IsEnabled(), a space (not
   // Favorites) with kMinEntries loose entries or more, not IsBusy().
   bool CanTidy(const SpaceModel& space) const;

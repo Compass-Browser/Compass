@@ -286,6 +286,24 @@
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MAKE_PLUGINS_DETAIL" desc="Explains the &quot;Make plugins&quot; switch.">
     Write plugins for live folders and tab previews, and save them on this computer.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACES" desc="Row and heading of the view where each space gets its own AI settings. A space is a set of tabs in the sidebar.">
+    AI in each space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACES_ALL_SAME" desc="Status of the 'AI in each space' row: no space has its own AI settings.">
+    The same in every space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACES_HINT" desc="Explains the 'AI in each space' view. The quoted name is the switch's.">
+    A space follows this profile's AI settings unless you give it its own. Where AI or “Use the whole browser” is off, chats in other spaces can't see the space's tabs either. History, bookmarks and downloads belong to the whole profile.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACE_SAME" desc="Menu item: the space follows the profile's AI settings.">
+    Same as the profile
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACE_OWN" desc="Menu item: the space has AI settings of its own, shown below.">
+    Its own settings
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_CLAUDE_SPACE_OFF" desc="Menu item: no AI in the space.">
+    AI off
+  </message>
   <message name="IDS_COMPASS_SETTINGS_CLAUDE_MCP_ALWAYS_ALLOWED" desc="Heading of the MCP apps the user always allowed.">
     Always allowed:
   </message>

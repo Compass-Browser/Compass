@@ -319,6 +319,10 @@ class TabsDelegate {
   virtual content::WebContents* OpenTab(const GURL& url, bool active) = 0;
   // |contents|' list_tabs id.
   virtual std::string IdOf(content::WebContents* contents) = 0;
+  // Whether the tools may act on |contents| now: not where AI is off, or,
+  // for another space's tab, where it may not use the whole browser
+  // (docs/design/claude.md, "Per space").
+  virtual bool TabAllowed(content::WebContents* contents);
   // The other browser tools: close_tab, activate_tab, move_tab, rename_tab,
   // create_folder, mute_tab, split_tabs, switch_space, create_space,
   // search_history, list_downloads, send_tab_to_device.

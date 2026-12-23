@@ -447,6 +447,47 @@ warning.
   - A chat's Claude Code session uses the chat's approvals. Claude Code
     restarts when god mode changes, since it lists tools as it starts.
 
+### Per space
+
+Desktop only (issue #72, which asked for it per profile: each profile has
+its own AI settings already). A space follows its profile's settings, has
+its own, or has AI off: settings window › AI › "AI in each space".
+
+- **Stored** in the profile's `compass.claude.spaces` (`prefs::kSpaces`), by
+  space id: a mode and the space's own values. Not synced, as the settings
+  it stands in for. No entry: the profile's settings. Own values start as
+  the profile's, and stay while AI is off. The entry goes along when the
+  space moves to another profile (`prefs::MoveSpace()`), and stays when the
+  space is deleted, since sync can bring it back.
+- **What a space can have its own of** (`prefs::kSpacePrefs`): god mode, the
+  whole browser, developer tools, Boosts, plugins, memory, saving memories
+  and the files' access. The provider, key, model, files' folder and the
+  sidebar's switches are the profile's. Read them through
+  `prefs::GroupOnIn()`, `SwitchOnIn()`, `BrowserScopeOnIn()` and
+  `FilesAccessIn()`, never the pref alone.
+- **A chat** goes by the space its message was sent in, to the end of that
+  task (`ClaudeChatPageHandler::task_space_`, set by `StartTask()`):
+  switching space meanwhile gives it nothing more. The conversation is the
+  window's, so it goes along to the next space, with the memories it started
+  with. Where AI is off, the panel says so, its field is disabled and the
+  browser refuses to send.
+- **Another space's tabs** are closed to a chat unless that space lets AI
+  use the whole browser too (`ClaudeTabs::IsClosed()`): not listed (only how
+  many spaces are closed), not found by id, not acted on
+  (`TabsDelegate::TabAllowed()`, checked for every page tool). The tab in
+  front of the user stays usable while AI is on in its space.
+- **MCP clients** have no space: they go by the profile's settings, and by
+  the same closed spaces. Developer tools go by the space of the tab they
+  act on.
+- **The sidebar's features** (names, Tidy, short titles, Ask in the command
+  bar) stop where AI is off; short titles there go.
+- **Not per space:** history, downloads and favorites, which every space of
+  a profile shares. A chat that may use the whole browser can find a closed
+  space's pages in the history. A profile of its own is the way to keep
+  those apart.
+- **Tests:** `ClaudeSpacePrefsTest`, `ClaudeSettingsHandlerBrowserTest.SpaceSettings`,
+  `ClaudePanelBrowserTest.OffInASpace`, `McpBridgeBrowserTest.ClosedSpace`.
+
 ### Browser tools
 
 Claude may use every feature of the browser: it may close, move and rename

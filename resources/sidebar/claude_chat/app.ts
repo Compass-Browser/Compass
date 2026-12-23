@@ -106,6 +106,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
       attachPage_: {type: Boolean},
       claudeCode_: {type: Boolean},
       hasKey_: {type: Boolean},
+      offInSpace_: {type: Boolean},
       model_: {type: String},
       provider_: {type: String},
       pageReadable_: {type: Boolean},
@@ -126,6 +127,9 @@ export class CompassClaudeChatAppElement extends CrLitElement {
   protected accessor attachPage_: boolean = true;
   protected accessor claudeCode_: boolean = false;
   protected accessor hasKey_: boolean = true;
+  // AI is off in the space the window shows (docs/design/claude.md, "Per
+  // space"): the conversation stays, and nothing more is sent.
+  protected accessor offInSpace_: boolean = false;
   protected accessor model_: string = '';
   // How signing in with ChatGPT goes, before the chat is set up.
   protected accessor signInNote_: string = '';
@@ -280,6 +284,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   private applySetup_(setup: Setup) {
     this.hasKey_ = setup.hasKey;
+    this.offInSpace_ = setup.offInSpace;
     this.claudeCode_ = setup.claudeCode;
     this.provider_ = setup.provider;
     this.model_ = setup.model;
@@ -313,14 +318,19 @@ export class CompassClaudeChatAppElement extends CrLitElement {
     this.browserProxy_.handler.setModel(model);
   }
 
+  // Set up, and AI isn't off in this space.
+  protected canAsk_(): boolean {
+    return this.hasKey_ && !this.offInSpace_;
+  }
+
   protected canSend_(): boolean {
-    return this.hasKey_ && !this.streaming_ &&
+    return this.canAsk_() && !this.streaming_ &&
         (this.text_.trim() !== '' || this.queued_.length > 0);
   }
 
   // While Claude replies, Enter queues what's in the field.
   protected canQueue_(): boolean {
-    return this.hasKey_ && this.streaming_ && this.text_.trim() !== '';
+    return this.canAsk_() && this.streaming_ && this.text_.trim() !== '';
   }
 
   // The queue's label. It waits for the reply; with none, it waits for the
@@ -368,7 +378,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   private async send_(text: string) {
     text = text.trim();
-    if (!text || this.streaming_ || !this.hasKey_) {
+    if (!text || this.streaming_ || !this.canAsk_()) {
       return;
     }
     this.streaming_ = true;
@@ -460,7 +470,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
   private submit_() {
     const text = this.input_.value.trim();
     if (this.streaming_) {
-      if (this.hasKey_ && text) {
+      if (this.canAsk_() && text) {
         this.queue_(text);
         this.setInput_('');
       }
@@ -475,7 +485,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   private sendQueued_() {
     const next = this.queued_[0];
-    if (!next || this.streaming_ || !this.hasKey_) {
+    if (!next || this.streaming_ || !this.canAsk_()) {
       return;
     }
     this.queued_ = this.queued_.slice(1);

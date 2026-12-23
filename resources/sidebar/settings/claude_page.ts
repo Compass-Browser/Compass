@@ -4,8 +4,8 @@
 
 import '../settings_window/icon.js';
 
-import type {Memory, Model, SettingsHandlerRemote, SettingsState} from '../claude.mojom-webui.js';
-import {AuthStyle, Backend, FilesAccess, McpApp, SettingsHandler} from '../claude.mojom-webui.js';
+import type {Memory, Model, SettingsHandlerRemote, SettingsState, SpaceSettings} from '../claude.mojom-webui.js';
+import {AuthStyle, Backend, FilesAccess, McpApp, SettingsHandler, SpaceMode, SpaceSwitch} from '../claude.mojom-webui.js';
 import type {KnownModel} from '../claude_models.js';
 import {knownModels} from '../claude_models.js';
 import {i18n, i18nF, i18nPlural} from '../i18n.js';
@@ -36,6 +36,69 @@ interface SidebarFeature {
   // Apple Intelligence can answer it ("Answer with").
   onDevice?: boolean;
 }
+
+// What a space can have its own switch for (docs/design/claude.md, "Per
+// space"), as the profile's switches.
+interface SpaceSwitchRow {
+  which: SpaceSwitch;
+  id: string;
+  name: string;
+  on: (space: SpaceSettings) => boolean;
+  // God mode turns it on.
+  inGodMode?: boolean;
+  memory?: boolean;
+}
+
+const SPACE_SWITCHES: SpaceSwitchRow[] = [
+  {
+    which: SpaceSwitch.kGodMode,
+    id: 'godMode',
+    name: i18n('claudePageGodMode'),
+    on: space => space.godMode,
+  },
+  {
+    which: SpaceSwitch.kBrowserScope,
+    id: 'browserScope',
+    name: i18n('claudePageWholeBrowser'),
+    on: space => space.browserScope,
+    inGodMode: true,
+  },
+  {
+    which: SpaceSwitch.kDevTools,
+    id: 'devtools',
+    name: i18n('claudePageDevTools'),
+    on: space => space.devtools,
+    inGodMode: true,
+  },
+  {
+    which: SpaceSwitch.kBoosts,
+    id: 'boosts',
+    name: i18n('claudePageMakeBoosts'),
+    on: space => space.boosts,
+    inGodMode: true,
+  },
+  {
+    which: SpaceSwitch.kPlugins,
+    id: 'plugins',
+    name: i18n('claudePageMakePlugins'),
+    on: space => space.plugins,
+    inGodMode: true,
+  },
+  {
+    which: SpaceSwitch.kMemoryEnabled,
+    id: 'memoryEnabled',
+    name: i18n('claudePageUseMemory'),
+    on: space => space.memoryEnabled,
+    memory: true,
+  },
+  {
+    which: SpaceSwitch.kMemorySave,
+    id: 'memorySave',
+    name: i18n('claudePageLetClaudeSave'),
+    on: space => space.memorySave,
+    memory: true,
+  },
+];
 
 const SIDEBAR_FEATURES: SidebarFeature[] = [
   {
@@ -356,6 +419,111 @@ export class CompassClaudePageElement extends CompassSettingsPage {
       await this.refreshMemories_();
     }
     this.renderRows_(state);
+    await this.refreshSpaces_();
+  }
+
+  // AI per space (docs/design/claude.md, "Per space").
+  private async refreshSpaces_() {
+    const {spaces} = await this.handler_.getSpaces();
+    const own = spaces.filter(space => space.mode !== SpaceMode.kProfile);
+    this.$('spacesRow').hidden = spaces.length === 0;
+    this.$('spacesRowDetail').textContent = own.length ?
+        own.map(space => space.name).join(', ') :
+        i18n('claudePageSpacesAllSame');
+    // Rebuilt as a whole: what had the focus keeps it.
+    const list = this.$('spacesList');
+    const focused = list.contains(document.activeElement) ?
+        document.activeElement!.id :
+        '';
+    list.replaceChildren(...spaces.map(space => this.spaceGroup_(space)));
+    if (focused) {
+      document.getElementById(focused)?.focus();
+    }
+  }
+
+  // A space: what it goes by and, with its own settings, each of them.
+  private spaceGroup_(space: SpaceSettings): HTMLElement {
+    const group = document.createElement('div');
+    group.className = 'group';
+    group.dataset['space'] = space.id;
+    group.append(this.spaceSelectRow_(
+        space, 'mode', space.name,
+        [
+          [SpaceMode.kProfile, i18n('claudePageSpaceSame')],
+          [SpaceMode.kOwn, i18n('claudePageSpaceOwn')],
+          [SpaceMode.kOff, i18n('claudePageSpaceOff')],
+        ],
+        space.mode, mode => this.handler_.setSpaceMode(space.id, mode)));
+    if (space.mode === SpaceMode.kOwn) {
+      for (const row of SPACE_SWITCHES) {
+        if (!row.memory || this.state_?.memorySupported) {
+          group.append(this.spaceSwitchRow_(space, row));
+        }
+      }
+      group.append(this.spaceSelectRow_(
+          space, 'files', i18n('claudePageFiles'),
+          [
+            [FilesAccess.kOff, i18n('claudePageOff')],
+            [FilesAccess.kSave, i18n('claudePageSaveFiles')],
+            [FilesAccess.kFolder, i18n('claudePageUseFolder')],
+          ],
+          space.filesAccess,
+          access => this.handler_.setSpaceFilesAccess(space.id, access)));
+    }
+    const section = document.createElement('section');
+    section.className = 'row-group';
+    section.append(group);
+    return section;
+  }
+
+  private spaceRow_(label: string, control: HTMLElement): HTMLElement {
+    const row = document.createElement('label');
+    row.className = 'row control-row';
+    const text = document.createElement('span');
+    text.className = 'row-text';
+    const name = document.createElement('span');
+    name.className = 'row-label';
+    name.textContent = label;
+    text.append(name);
+    row.append(text, control);
+    return row;
+  }
+
+  private spaceSwitchRow_(space: SpaceSettings, row: SpaceSwitchRow):
+      HTMLElement {
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'switch';
+    input.id = `space-${space.id}-${row.id}`;
+    const forced = !!row.inGodMode && space.godMode;
+    input.checked = forced || row.on(space);
+    input.disabled = forced ||
+        (row.which === SpaceSwitch.kMemorySave && !space.memoryEnabled);
+    input.addEventListener('change', async () => {
+      this.handler_.setSpaceSwitch(space.id, row.which, input.checked);
+      await this.refreshSpaces_();
+    });
+    return this.spaceRow_(row.name, input);
+  }
+
+  private spaceSelectRow_<T extends number>(
+      space: SpaceSettings, id: string, label: string,
+      choices: Array<[T, string]>, value: T,
+      set: (value: T) => void): HTMLElement {
+    const select = document.createElement('select');
+    select.id = `space-${space.id}-${id}`;
+    select.append(...choices.map(([choice, name]) => {
+      const option = document.createElement('option');
+      option.value = String(choice);
+      option.textContent = name;
+      return option;
+    }));
+    select.value = String(value);
+    select.addEventListener('change', async () => {
+      set(Number(select.value) as T);
+      await this.refreshSpaces_();
+    });
+    return this.spaceRow_(label, select);
   }
 
   // The main view's rows: what each view has, in a few words.

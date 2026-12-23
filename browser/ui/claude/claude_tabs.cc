@@ -127,8 +127,64 @@ ClaudeTabs::ClaudeTabs(Profile* profile, BrowserWindowInterface* home)
 
 ClaudeTabs::~ClaudeTabs() = default;
 
+void ClaudeTabs::SetSpaceGetter(SpaceGetter getter) {
+  space_getter_ = std::move(getter);
+}
+
+base::Uuid ClaudeTabs::SettingsSpace() const {
+  return space_getter_ ? space_getter_.Run() : base::Uuid();
+}
+
+// static
+base::Uuid ClaudeTabs::SpaceOf(Profile* profile,
+                               content::WebContents* contents) {
+  SpaceService* service = SpaceService::Get(profile);
+  const tabs::TabInterface* tab =
+      tabs::TabInterface::MaybeGetFromContents(contents);
+  const SidebarNode* node =
+      service && tab ? service->registry().GetNode(tab) : nullptr;
+  const SpaceModel* space =
+      node ? service->space_list().FindSpaceOf(node) : nullptr;
+  return space && space != &service->space_list().favorites() ? space->id()
+                                                              : base::Uuid();
+}
+
+bool ClaudeTabs::IsClosed(const SpaceModel& space) const {
+  SpaceService* service = SpaceService::Get(profile_);
+  if (service && &space == &service->space_list().favorites()) {
+    // Every space's.
+    return false;
+  }
+  const PrefService& prefs = *profile_->GetPrefs();
+  return space.id() == SettingsSpace()
+             ? !prefs::AiOnIn(prefs, space.id())
+             : !prefs::BrowserScopeOnIn(prefs, space.id());
+}
+
+bool ClaudeTabs::TabAllowed(content::WebContents* contents) {
+  const base::Uuid space = SpaceOf(profile_, contents);
+  const PrefService& prefs = *profile_->GetPrefs();
+  if (!space.is_valid() || space == SettingsSpace()) {
+    return prefs::AiOnIn(prefs, space);
+  }
+  // The profile's settings were checked for the call (ClaudeTools::Run()).
+  if (prefs::GetSpaceMode(prefs, space) == prefs::SpaceMode::kProfile ||
+      prefs::BrowserScopeOnIn(prefs, space)) {
+    return true;
+  }
+  // Without the whole browser there, still the tab in front of the user,
+  // which is what an MCP client acts on.
+  if (!prefs::AiOnIn(prefs, space)) {
+    return false;
+  }
+  const tabs::TabInterface* tab =
+      tabs::TabInterface::MaybeGetFromContents(contents);
+  return tab && tab->IsActivated();
+}
+
 bool ClaudeTabs::BrowserScopeAllowed() {
-  return prefs::BrowserScopeOn(*profile_->GetPrefs());
+  // An invalid space (an MCP client): the profile's setting.
+  return prefs::BrowserScopeOnIn(*profile_->GetPrefs(), SettingsSpace());
 }
 
 BrowserWindowInterface* ClaudeTabs::Home() {
@@ -176,7 +232,9 @@ BrowserWindowInterface* ClaudeTabs::WindowShowing(const SpaceModel& space) {
   return found;
 }
 
-SidebarNode* ClaudeTabs::FindNode(const std::string& id, SpaceModel** space) {
+SidebarNode* ClaudeTabs::FindNode(const std::string& id,
+                                  SpaceModel** space,
+                                  bool even_closed) {
   SpaceService* service = SpaceService::Get(profile_);
   if (!service || !id.starts_with(kNodePrefix)) {
     return nullptr;
@@ -202,7 +260,9 @@ SidebarNode* ClaudeTabs::FindNode(const std::string& id, SpaceModel** space) {
   };
   search(service->space_list().favorites());
   for (const auto& model : service->space_list().spaces()) {
-    search(*model);
+    if (even_closed || !IsClosed(*model)) {
+      search(*model);
+    }
   }
   if (space) {
     *space = found_space;
@@ -218,8 +278,9 @@ SpaceModel* ClaudeTabs::FindSpace(const std::string& name_or_id) {
   const std::u16string wanted =
       base::i18n::ToLower(base::UTF8ToUTF16(name_or_id));
   for (const auto& space : service->space_list().spaces()) {
-    if (SpaceId(*space) == name_or_id ||
-        base::i18n::ToLower(space->name()) == wanted) {
+    if (!IsClosed(*space) &&
+        (SpaceId(*space) == name_or_id ||
+         base::i18n::ToLower(space->name()) == wanted)) {
       return space.get();
     }
   }
@@ -314,7 +375,13 @@ std::string ClaudeTabs::ListTabs(const Context& context,
     text += "Favorites (every space):\n";
     entries(entries, *favorites.pinned_root(), 1);
   }
+  int closed = 0;
   for (const auto& space : service->space_list().spaces()) {
+    if (IsClosed(*space)) {
+      // Not its name either.
+      ++closed;
+      continue;
+    }
     text += base::StrCat({"\nSpace \"", Utf8(space->name()), "\" (",
                           SpaceId(*space), ")"});
     if (home_features && &home_features->space_model() == space.get()) {
@@ -330,6 +397,12 @@ std::string ClaudeTabs::ListTabs(const Context& context,
     }
     text += "  Today:\n";
     entries(entries, *space->today_root(), 2);
+  }
+
+  if (closed > 0) {
+    base::StrAppend(&text, {"\n", base::NumberToString(closed),
+                            " more spaces are closed to you: the user's "
+                            "settings keep AI out of them.\n"});
   }
 
   // Tabs outside the sidebar: popups, app windows.
@@ -372,6 +445,14 @@ content::WebContents* ClaudeTabs::FindLiveTab(const std::string& id) {
     if (!tab || !tab->GetContents() ||
         Profile::FromBrowserContext(tab->GetContents()->GetBrowserContext()) !=
             profile_) {
+      return nullptr;
+    }
+    // A sidebar tab goes by its space.
+    const base::Uuid space = SpaceOf(profile_, tab->GetContents());
+    SpaceService* service = SpaceService::Get(profile_);
+    SpaceModel* model =
+        space.is_valid() ? service->space_list().FindSpace(space) : nullptr;
+    if (model && IsClosed(*model)) {
       return nullptr;
     }
     return tab->GetContents();
@@ -450,7 +531,8 @@ content::WebContents* ClaudeTabs::OpenTabIn(BrowserWindowInterface* window,
 }
 
 bool ClaudeTabs::Owns(const std::string& id) {
-  return FindLiveTab(id) || FindNode(id);
+  // A closed space's too: the call goes to this profile, which refuses it.
+  return FindNode(id, nullptr, /*even_closed=*/true) || FindLiveTab(id);
 }
 
 std::string ClaudeTabs::IdOf(content::WebContents* contents) {

@@ -2061,6 +2061,44 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyAtAGlance) {
   EXPECT_EQ(WaitFor("location.pathname === '/privacy/tracking'"), true);
 }
 
+// AI in each space (docs/design/claude.md, "Per space"): a space's menu, and
+// its switches once it has its own settings.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, AiSpacesPage) {
+  chrome::ShowSettingsSubPage(browser(), "ai/aiSpaces");
+  ASSERT_TRUE(window());
+  content::WebContents* page = window()->web_contents();
+  ASSERT_TRUE(content::WaitForLoadStop(page));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#spacesList select')"
+                    ".length === 1 && document.querySelectorAll("
+                    "'#spacesList .switch').length === 0"),
+            true);
+  auto pick = [&](int mode) {
+    return content::ExecJs(
+        page, content::JsReplace("(() => { const select = document"
+                                 ".querySelector('#spacesList select');"
+                                 "select.value = $1; select.dispatchEvent("
+                                 "new Event('change')); })()",
+                                 mode));
+  };
+  // Its own settings.
+  ASSERT_TRUE(pick(1));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#spacesList .switch')"
+                    ".length === 7"),
+            true);
+  // God mode turns the four under it on.
+  ASSERT_TRUE(content::ExecJs(
+      page, "document.querySelector('#spacesList .switch').click()"));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#spacesList "
+                    ".switch:disabled:checked').length === 4"),
+            true);
+  // AI off.
+  ASSERT_TRUE(pick(2));
+  EXPECT_EQ(WaitFor("document.querySelectorAll('#spacesList .switch')"
+                    ".length === 0 && document.querySelector("
+                    "'#spacesList select').value === '2'"),
+            true);
+}
+
 // AI: Chat and Agents have the design's banner; Agents has the MCP switch,
 // the apps to connect and the configuration for another app, and Files and
 // memory are one page.

@@ -128,11 +128,13 @@ void McpBridge::SetProfileEnabled(Profile* profile, bool enabled) {
 }
 
 std::string McpBridge::RegisterChat(Profile* profile,
-                                    McpSession::ChatToolRunner runner) {
+                                    McpSession::ChatToolRunner runner,
+                                    ClaudeTabs::SpaceGetter space) {
   std::string token = base::HexEncodeLower(base::RandBytesAsVector(16));
   Chat chat;
   chat.profile = profile;
   chat.runner = std::move(runner);
+  chat.space = std::move(space);
   chats_.emplace(token, std::move(chat));
   UpdateListener();
   return token;
@@ -217,7 +219,7 @@ void McpBridge::StartSession(int id, const std::string& first_line) {
     connection.session = std::make_unique<McpSession>(
         chat->second.profile,
         base::BindRepeating(&McpBridge::Send, weak_factory_.GetWeakPtr(), id),
-        chat->second.runner);
+        chat->second.runner, chat->second.space);
     return;
   }
   if (profiles_.empty()) {

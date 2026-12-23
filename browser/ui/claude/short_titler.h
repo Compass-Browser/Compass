@@ -78,6 +78,9 @@ class ShortTitler : public KeyedService,
   // Whether |tab| of |space| should show a short title: a tab of a space
   // (not Favorites) without a custom title, whose title NeedsShortTitle().
   static bool IsEligible(const SpaceModel& space, const SidebarNode& tab);
+  // Whether |space|'s titles are shortened: IsEnabled(), and AI isn't off
+  // there (docs/design/claude.md, "Per space").
+  bool IsEnabledIn(const SpaceModel& space) const;
 
   // Follows |space|'s tabs (the profile's spaces, once they load). Public
   // for tests, which follow a space of their own.

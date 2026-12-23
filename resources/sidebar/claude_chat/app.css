@@ -328,6 +328,23 @@ footer {
 }
 
 /* Messages written while Claude replies, sent one by one after it. */
+.off-in-space {
+  align-items: center;
+  color: var(--fg-dim);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.off-in-space button {
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  flex: none;
+  padding: 4px 12px;
+}
+
 .queued {
   display: flex;
   flex-direction: column;

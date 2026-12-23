@@ -123,9 +123,16 @@ export function getHtml(this: CompassClaudeChatAppElement) {
           </button>
         </div>`)}
     </div>` : nothing}
+  ${this.hasKey_ && this.offInSpace_ ? html`
+    <div class="off-in-space" id="offInSpace" role="status">
+      <span>${i18n('claudeChatOffInSpace')}</span>
+      <button id="openSpaceSettings" @click="${this.onOpenSettingsClick_}">
+        ${i18n('claudeChatOffInSpaceSettings')}
+      </button>
+    </div>` : nothing}
   <div class="composer">
     <textarea id="input" rows="1" placeholder="${this.getPlaceholder_()}"
-        aria-label="${i18n('claudeChatMessage')}" ?disabled="${!this.hasKey_}"
+        aria-label="${i18n('claudeChatMessage')}" ?disabled="${!this.canAsk_()}"
         @input="${this.onInputInput_}"
         @keydown="${this.onInputKeydown_}"></textarea>
     ${this.canQueue_() ? html`

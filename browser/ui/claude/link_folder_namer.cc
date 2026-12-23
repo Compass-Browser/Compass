@@ -206,7 +206,8 @@ bool LinkFolderNamer::IsEligible(const SidebarNode& folder) const {
   }
   for (const auto& space : space_service_->space_list().spaces()) {
     if (space->today_root()->Contains(&folder)) {
-      return true;
+      // Not where AI is off (docs/design/claude.md, "Per space").
+      return claude::prefs::AiOnIn(*profile_->GetPrefs(), space->id());
     }
   }
   return false;
@@ -262,8 +263,10 @@ void LinkFolderNamer::OnWaited(const base::Uuid& folder_id) {
 }
 
 void LinkFolderNamer::Ask(const base::Uuid& folder_id, bool background) {
-  SidebarNode* folder = FindFolder(folder_id, nullptr);
-  if (!folder || asking_.contains(folder_id)) {
+  SpaceModel* space = nullptr;
+  SidebarNode* folder = FindFolder(folder_id, &space);
+  if (!folder || asking_.contains(folder_id) ||
+      !claude::prefs::AiOnIn(*profile_->GetPrefs(), space->id())) {
     return;
   }
   claude::QuickRequest request;

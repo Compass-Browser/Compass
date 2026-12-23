@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
@@ -18,6 +19,8 @@
 #include "compass/browser/claude/claude_code.h"
 #include "compass/browser/claude/claude_credentials.h"
 #include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -203,6 +206,45 @@ IN_PROC_BROWSER_TEST_F(ClaudeSettingsHandlerBrowserTest, GodModeSetting) {
   EXPECT_EQ(State()->god_mode_always_allowed, 0);
   remote_->SetGodMode(false);
   EXPECT_FALSE(State()->god_mode);
+}
+
+// AI per space (docs/design/claude.md, "Per space"): a space follows the
+// profile until it gets its own settings, which start as the profile's.
+IN_PROC_BROWSER_TEST_F(ClaudeSettingsHandlerBrowserTest, SpaceSettings) {
+  auto spaces = [&] {
+    base::test::TestFuture<std::vector<mojom::SpaceSettingsPtr>> result;
+    remote_->GetSpaces(result.GetCallback());
+    return result.Take();
+  };
+  const SpaceModel& home =
+      WindowFeatures::From(browser())->space_model();
+  const std::string id = home.id().AsLowercaseString();
+  std::vector<mojom::SpaceSettingsPtr> list = spaces();
+  ASSERT_EQ(list.size(), 1u);
+  EXPECT_EQ(list[0]->id, id);
+  EXPECT_EQ(list[0]->mode, mojom::SpaceMode::kProfile);
+
+  remote_->SetBrowserScope(true);
+  remote_->SetSpaceSwitch(id, mojom::SpaceSwitch::kDevTools, true);
+  EXPECT_TRUE(spaces()[0]->browser_scope);
+  EXPECT_FALSE(spaces()[0]->devtools);
+
+  remote_->SetSpaceMode(id, mojom::SpaceMode::kOwn);
+  remote_->SetSpaceSwitch(id, mojom::SpaceSwitch::kBrowserScope, false);
+  remote_->SetSpaceSwitch(id, mojom::SpaceSwitch::kDevTools, true);
+  remote_->SetSpaceFilesAccess(id, mojom::FilesAccess::kSave);
+  list = spaces();
+  EXPECT_EQ(list[0]->mode, mojom::SpaceMode::kOwn);
+  EXPECT_FALSE(list[0]->browser_scope);
+  EXPECT_TRUE(list[0]->devtools);
+  EXPECT_EQ(list[0]->files_access, mojom::FilesAccess::kSave);
+  // The profile's stay.
+  EXPECT_TRUE(State()->browser_scope);
+  EXPECT_FALSE(State()->devtools);
+
+  remote_->SetSpaceMode(id, mojom::SpaceMode::kOff);
+  EXPECT_EQ(spaces()[0]->mode, mojom::SpaceMode::kOff);
+  EXPECT_FALSE(prefs::AiOnIn(*prefs(), home.id()));
 }
 
 // Claude in the sidebar (docs/design/ai-sidebar.md): "Name Link Folders",

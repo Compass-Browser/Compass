@@ -57,6 +57,7 @@ ShortTitler::ShortTitler(PrefService* prefs,
       &ShortTitler::OnSettingsChanged, base::Unretained(this));
   registrar_.Add(claude::prefs::kShortTabTitles, changed);
   registrar_.Add(claude::prefs::kSidebarOnDevice, changed);
+  registrar_.Add(claude::prefs::kSpaces, changed);
   claude::prefs::ObserveProviderPrefs(
       registrar_, {claude::prefs::kApiKey, claude::prefs::kBaseUrl}, changed);
 }
@@ -85,6 +86,10 @@ std::string ShortTitler::DescribeTitles(
 
 bool ShortTitler::IsEnabled() const {
   return quick_->IsEnabled(claude::prefs::kShortTabTitles);
+}
+
+bool ShortTitler::IsEnabledIn(const SpaceModel& space) const {
+  return enabled_ && claude::prefs::AiOnIn(*prefs_, space.id());
 }
 
 // static
@@ -197,7 +202,7 @@ void ShortTitler::ConsiderTree(SpaceModel& space, const SidebarNode& node) {
 }
 
 void ShortTitler::Consider(SpaceModel& space, const SidebarNode& tab) {
-  if (!enabled_ || !IsEligible(space, tab)) {
+  if (!IsEnabledIn(space) || !IsEligible(space, tab)) {
     pending_.erase(tab.id());
     return;
   }
@@ -240,7 +245,7 @@ void ShortTitler::ApplyCachedToTab(const base::Uuid& tab_id) {
     if (!tab) {
       continue;
     }
-    if (!enabled_ || !IsEligible(*space, *tab)) {
+    if (!IsEnabledIn(*space) || !IsEligible(*space, *tab)) {
       return;
     }
     auto cached = cache_.find(KeyOf(*tab));
@@ -290,7 +295,7 @@ void ShortTitler::SendBatch() {
     pending_.erase(it);
     const SidebarNode* tab = space->FindById(id);
     // Closed, renamed or given a short title meanwhile.
-    if (!tab || !enabled_ || !IsEligible(*space, *tab)) {
+    if (!tab || !IsEnabledIn(*space) || !IsEligible(*space, *tab)) {
       continue;
     }
     const Key key = KeyOf(*tab);
@@ -384,7 +389,8 @@ void ShortTitler::ApplyCached(const Key& key) {
     std::vector<base::Uuid> matches;
     auto collect = [&](auto& self, const SidebarNode& node) -> void {
       if (node.type() == SidebarNode::Type::kTab) {
-        if (IsEligible(*space, node) && KeyOf(node) == key) {
+        if (IsEnabledIn(*space) && IsEligible(*space, node) &&
+            KeyOf(node) == key) {
           matches.push_back(node.id());
         }
         return;
@@ -404,20 +410,21 @@ void ShortTitler::ApplyCached(const Key& key) {
 }
 
 void ShortTitler::OnSettingsChanged() {
-  const bool enabled = IsEnabled();
-  if (enabled == enabled_) {
-    return;
-  }
-  enabled_ = enabled;
+  enabled_ = IsEnabled();
   if (enabled_) {
+    // Titles that have a short one, or are on their way, are left alone.
     ConsiderAll();
-    return;
+  } else {
+    timer_.Stop();
+    pending_.clear();
+    pending_order_.clear();
   }
-  // Off: every short title goes, and nothing more is asked.
-  timer_.Stop();
-  pending_.clear();
-  pending_order_.clear();
+  // Off, everywhere or in a space: its short titles go, and nothing more is
+  // asked.
   for (SpaceModel* space : spaces_) {
+    if (IsEnabledIn(*space)) {
+      continue;
+    }
     std::vector<base::Uuid> ids;
     auto collect = [&](auto& self, const SidebarNode& node) -> void {
       if (node.type() == SidebarNode::Type::kTab) {

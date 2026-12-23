@@ -51,10 +51,11 @@ class McpBridge {
   // A chat of the Claude panel in Claude Code mode: the bridge listens while
   // one is registered, whatever "Allow MCP clients" says, and a connection
   // whose first line is {"compass_chat": <the token>} (compass-mcp
-  // --chat=<token>) runs its calls through |runner|. Returns the token, 32
+  // --chat=<token>) runs its calls through |runner|, by the settings of |space|. Returns the token, 32
   // random hex digits.
   std::string RegisterChat(Profile* profile,
-                           McpSession::ChatToolRunner runner);
+                           McpSession::ChatToolRunner runner,
+                           ClaudeTabs::SpaceGetter space);
   // Closes the chat's connections.
   void UnregisterChat(const std::string& token);
 
@@ -106,6 +107,7 @@ class McpBridge {
     ~Chat();
     raw_ptr<Profile> profile;
     McpSession::ChatToolRunner runner;
+    ClaudeTabs::SpaceGetter space;
   };
   struct Connection {
     Connection();

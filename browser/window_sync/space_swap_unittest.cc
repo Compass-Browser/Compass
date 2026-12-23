@@ -17,6 +17,7 @@
 #include "chrome/test/base/testing_profile.h"
 #include "chrome/test/base/testing_profile_manager.h"
 #include "content/public/browser/web_contents.h"
+#include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/empty_tab.h"
@@ -26,6 +27,7 @@
 #include "compass/browser/window_sync/startup_space.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/test/compass_browser_window_test.h"
+#include "components/prefs/pref_service.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/mojom/window_show_state.mojom.h"
@@ -197,11 +199,17 @@ TEST_F(SpaceSwapTest, AMovedSpaceKeepsItsPlace) {
   ASSERT_THAT(Spaces(), ElementsAre(home, work, play, other_home_.get()));
   work->AddTab(work->pinned_root(), 0, GURL("https://w.test/"), u"W");
 
+  // AI off there stays off (docs/design/claude.md, "Per space").
+  claude::prefs::SetSpaceMode(profile()->GetPrefs(), work->id(),
+                              claude::prefs::SpaceMode::kOff);
+
   MoveSpaceToProfile(profile(), *work, other_profile_);
   Settle();
 
   std::vector<SpaceModel*> spaces = Spaces();
   ASSERT_EQ(spaces.size(), 4u);
+  EXPECT_FALSE(claude::prefs::AiOnIn(*other_profile_->GetPrefs(),
+                                     spaces[1]->id()));
   EXPECT_EQ(spaces[0], home);
   EXPECT_EQ(directory().FindSpace(spaces[1]->id()).profile,
             other_profile_.get());

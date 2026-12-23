@@ -37,7 +37,8 @@ acts without a visible result the user can undo.
   tab titles and hosts (never paths, query strings or page text). For Ask,
   the question, and the current tab's title and host when the user leaves
   "about this page" ticked.
-- **Never:** incognito tabs or windows, or a feature whose switch is off.
+- **Never:** incognito tabs or windows, a feature whose switch is off, or a
+  space where AI is off (claude.md, "Per space").
   Spaces that don't sync are included: nothing goes anywhere but the
   user's own Claude endpoint, which the chat already uses.
 - **Model:** each feature has its own, next to its switch

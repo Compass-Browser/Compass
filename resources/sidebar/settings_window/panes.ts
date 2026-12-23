@@ -378,6 +378,14 @@ export const SECTIONS: SettingsSection[] = [
         keywords: 'claude folder save memory remember facts',
       },
       {
+        id: 'aiSpaces',
+        label: i18n('claudePageSpaces'),
+        icon: 'spaces',
+        blurb: i18n('claudePageSpacesHint'),
+        parts: [{tag: CLAUDE, view: 'spaces'}],
+        keywords: 'claude per space turn off private permissions',
+      },
+      {
         id: 'agents',
         label: i18n('claudePageAgents'),
         icon: 'plug',

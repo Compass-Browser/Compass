@@ -16,6 +16,12 @@
   <message name="IDS_COMPASS_CLAUDE_CHAT_NO_KEY" desc="Claude chat, before an API key is set.">
     Sign in with ChatGPT to use your plan, or add an API key from Anthropic, OpenAI or Google in settings.
   </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_OFF_IN_SPACE" desc="AI chat: shown over the message field, and as an error, when the user turned AI off for the space the window shows. A space is a set of tabs in the sidebar.">
+    AI is off in this space.
+  </message>
+  <message name="IDS_COMPASS_CLAUDE_CHAT_OFF_IN_SPACE_SETTINGS" desc="AI chat: button next to 'AI is off in this space.' that opens the AI settings.">
+    AI settings
+  </message>
   <message name="IDS_COMPASS_CLAUDE_CHAT_ADD_KEY" desc="Claude chat: button that opens the settings to add an API key.">
     Add an API key
   </message>

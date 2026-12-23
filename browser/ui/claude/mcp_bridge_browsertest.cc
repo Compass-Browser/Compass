@@ -41,6 +41,8 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/claude/claude_prefs.h"
 #include "compass/browser/window_sync/space_directory.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/test/browser_test.h"
@@ -405,6 +407,38 @@ IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, ListsAndCallsTools) {
   EXPECT_TRUE(client->Read()->FindDict("result"));
   client->Request(7, "resources/list");
   EXPECT_EQ(client->Read()->FindIntByDottedPath("error.code"), -32601);
+}
+
+// A space that keeps AI out (docs/design/claude.md, "Per space"): its tabs
+// aren't listed, and nothing acts on them, in front of the user or not.
+IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, ClosedSpace) {
+  profile()->GetPrefs()->SetBoolean(prefs::kBrowserScope, true);
+  Enable();
+  std::unique_ptr<Client> client = Client::Connect(socket_path_);
+  ASSERT_TRUE(client);
+  Initialize(*client, "tester");
+  const std::string open = TextOf(Call(*client, 2, "list_tabs"));
+  const std::string id = IdIn(open, "/page.html");
+  ASSERT_FALSE(id.empty()) << open;
+
+  const base::Uuid home =
+      WindowFeatures::From(browser())->space_model().id();
+  prefs::SetSpaceMode(profile()->GetPrefs(), home, prefs::SpaceMode::kOff);
+  const std::string closed = TextOf(Call(*client, 3, "list_tabs"));
+  EXPECT_EQ(closed.find("/page.html"), std::string::npos) << closed;
+  EXPECT_EQ(IsError(Call(*client, 4, "get_page_text")), true);
+  EXPECT_EQ(IsError(Call(*client, 5, "close_tab",
+                         base::DictValue().Set("tab_id", id))),
+            true);
+
+  // Its own settings, without the whole browser: the tab in front only.
+  prefs::SetSpaceMode(profile()->GetPrefs(), home, prefs::SpaceMode::kOwn);
+  prefs::SetSpaceValue(profile()->GetPrefs(), home, prefs::kBrowserScope,
+                       base::Value(false));
+  EXPECT_EQ(TextOf(Call(*client, 6, "list_tabs")).find("/page.html"),
+            std::string::npos);
+  std::optional<base::DictValue> text = Call(*client, 7, "get_page_text");
+  EXPECT_EQ(IsError(text), false) << TextOf(text);
 }
 
 IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, DeniedAndAlwaysAllowed) {

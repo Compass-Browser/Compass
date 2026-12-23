@@ -512,7 +512,11 @@ bool CommandBarPageHandler::IsAskAvailable() const {
     return false;
   }
   claude::ClaudeQuick* quick = claude::ClaudeQuick::Get(profile);
-  return quick && quick->IsEnabled(claude::prefs::kCommandBarAsk);
+  WindowFeatures* features = WindowFeatures::From(browser_);
+  return quick && quick->IsEnabled(claude::prefs::kCommandBarAsk) &&
+         (!features ||
+          claude::prefs::AiOnIn(*profile->GetPrefs(),
+                                features->space_model().id()));
 }
 
 bool CommandBarPageHandler::GetAboutPage(std::string* title,

@@ -59,6 +59,7 @@
 <translation id="1227843080523991673">Quitar…</translation>
 <translation id="1229409852304332503">ChatGPT no ha aceptado tu inicio de sesión. Si desconectaste Compass en los ajustes de ChatGPT, vuelve a iniciar sesión.</translation>
 <translation id="1232569758102978740">Sin título</translation>
+<translation id="1238900146967374867">Igual en todos los espacios</translation>
 <translation id="1239905499208563226">Cookies y seguimiento</translation>
 <translation id="1241131978124823237">Con esto activado, puede hacer solicitudes a <ph name="SITE"/> en tu nombre para obtener lo que la página no muestra (o cuando la pestaña no está cargada).</translation>
 <translation id="124580507225612819">Activada · Algo ha ido mal</translation>
@@ -550,6 +551,7 @@
 <translation id="3175067642577044620">Cuerpo</translation>
 <translation id="3176685912354794601">Informa de un problema o sugiere una idea, de forma anónima.</translation>
 <translation id="3176760661765170031">Texto, zoom y el marco que rodea lo que lees.</translation>
+<translation id="3177161020856640450">Ajustes de IA</translation>
 <translation id="3177464037403376872">Hay una actualización lista: reinicia Compass para instalarla.</translation>
 <translation id="3179003069759963478">{COUNT, plural, =1 {1 permiso} other {# permisos}}</translation>
 <translation id="318592923264896016">Se mantiene aparte, con sus cookies, historial, contraseñas, extensiones y ajustes: conservas la sesión iniciada en los sitios.</translation>
@@ -596,6 +598,7 @@
 <translation id="3372613189777276988">Haz doble clic para volver a la URL fijada</translation>
 <translation id="3377642479079205807">Fino</translation>
 <translation id="3381641607663174390">En <ph name="FOLDER"/></translation>
+<translation id="3382389440301567784">La IA está desactivada en este espacio.</translation>
 <translation id="338933939216479625">Iniciando: conectando con el servidor de sincronización…</translation>
 <translation id="3408919886384412254">Abrir panel de red</translation>
 <translation id="3415540129166659161">Tu inicio de sesión de ChatGPT ya no se puede leer. Vuelve a iniciar sesión en los ajustes de IA de Compass.</translation>
@@ -609,6 +612,7 @@
 <translation id="3447959677935026021">La IA no ha encontrado nada que agrupar.</translation>
 <translation id="3463732822246431385">Personalizado</translation>
 <translation id="3463995061235686694">Traducir del <ph name="LANGUAGE"/></translation>
+<translation id="3465686834850833635">Un espacio sigue los ajustes de IA de este perfil, salvo que le des los suyos. Donde la IA o «Usar todo el navegador» están desactivados, los chats de otros espacios tampoco pueden ver sus pestañas. El historial, los marcadores y las descargas son de todo el perfil.</translation>
 <translation id="3466804934534685134">¿Dejar de compartir este espacio y quitárselo a los demás? Tú lo conservas.</translation>
 <translation id="3469641531337589611">¿Salir de este Easel? Conservas una copia, pero no verás los cambios nuevos.</translation>
 <translation id="3469883420924901622">Aún no hay sitios.</translation>
@@ -885,6 +889,7 @@
 <translation id="4614553573508312799">En las pestañas fijadas y los favoritos, los enlaces a otros sitios se abren en una pestaña nueva.</translation>
 <translation id="4622370597999539882">Probar un plugin de carpeta dinámica</translation>
 <translation id="4625319959752035852">Abrir como pestaña (⌘O)</translation>
+<translation id="4627477572716938982">Igual que el perfil</translation>
 <translation id="4628757576491864469">Dispositivos</translation>
 <translation id="4632483769545853758">Activar sonido de la pestaña</translation>
 <translation id="4632889395592666446">Iniciando…</translation>
@@ -1032,6 +1037,7 @@
 <translation id="5210365745912300556">Cerrar pestaña</translation>
 <translation id="5216285980882802727">Qué se sincroniza</translation>
 <translation id="5222252957535140080">No se puede compartir.</translation>
+<translation id="5225318302836161356">IA desactivada</translation>
 <translation id="5226748147203303714">Este enlace de Boost está dañado: puede que falte una parte.</translation>
 <translation id="5228051383996045259">Solo lectura</translation>
 <translation id="5234764350956374838">Descartar</translation>
@@ -1429,6 +1435,7 @@
 <translation id="6816952623588724244">Dejar de emular</translation>
 <translation id="6831043979455480757">Traducir</translation>
 <translation id="6832161975595729950">{COUNT, plural, =1 {1 desactivada por ser dañina.} other {# desactivadas por ser dañinas.}}</translation>
+<translation id="6835636926725902713">Ajustes propios</translation>
 <translation id="6836892567407643211">Para los sitios cuyo zoom no has cambiado tú.</translation>
 <translation id="6840263428186727651">Haz clic para cambiarla</translation>
 <translation id="6846298663435243399">Cargando…</translation>
@@ -2059,6 +2066,7 @@
 <translation id="945522503751344254">Enviar comentarios</translation>
 <translation id="948276827484905248">Crear código QR</translation>
 <translation id="953528549361617206">La página ha dejado de funcionar mientras se cargaba.</translation>
+<translation id="959734673649236087">IA en cada espacio</translation>
 <translation id="970001844932067105">Escríbelo en la barra de comandos para buscar ahí.</translation>
 <translation id="976728743571063168">Los chats y las peticiones de la barra lateral van a OpenAI, según sus condiciones, en lugar de a Anthropic.</translation>
 <translation id="979777051149545690">Elige cómo se sincronizan los demás perfiles de este ordenador.</translation>

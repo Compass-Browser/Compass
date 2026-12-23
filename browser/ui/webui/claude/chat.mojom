@@ -18,6 +18,9 @@ struct Setup {
   string provider;
   string model;
   bool browser_scope;
+  // AI is off in the space the window shows (docs/design/claude.md, "Per
+  // space"): nothing can be sent from it.
+  bool off_in_space;
 };
 
 // The tab the chat is about, or the one Claude is acting on.

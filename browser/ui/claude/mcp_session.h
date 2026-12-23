@@ -17,6 +17,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
 #include "compass/browser/claude/claude_tools.h"
+#include "compass/browser/ui/claude/claude_tabs.h"
 
 class BrowserWindowInterface;
 class Profile;
@@ -66,7 +67,11 @@ class McpSession {
   // A session for the Claude Code process a chat started (McpBridge::
   // RegisterChat()): its calls run as the chat's, with no question asked,
   // since the user started it from the panel.
-  McpSession(Profile* profile, SendCallback send, ChatToolRunner chat);
+  // |space| is the space whose settings the chat goes by.
+  McpSession(Profile* profile,
+             SendCallback send,
+             ChatToolRunner chat,
+             ClaudeTabs::SpaceGetter space);
   McpSession(const McpSession&) = delete;
   McpSession& operator=(const McpSession&) = delete;
   ~McpSession();
@@ -131,6 +136,7 @@ class McpSession {
   AskCallback ask_;
   ToolAskCallback tool_ask_;
   ChatToolRunner chat_;
+  ClaudeTabs::SpaceGetter chat_space_;
   std::string client_name_ = "An MCP client";
   // The user's answer, per profile; none yet is kUnknown.
   std::map<raw_ptr<Profile>, Approval> approvals_;

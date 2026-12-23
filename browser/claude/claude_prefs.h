@@ -5,8 +5,14 @@
 #ifndef COMPASS_BROWSER_CLAUDE_CLAUDE_PREFS_H_
 #define COMPASS_BROWSER_CLAUDE_CLAUDE_PREFS_H_
 
+#include "base/values.h"
+
 class PrefRegistrySimple;
 class PrefService;
+
+namespace base {
+class Uuid;
+}  // namespace base
 
 // The Claude settings of a profile (docs/design/claude.md, "Settings"). None
 // of them sync: a key belongs to the device it was typed on. (The memories
@@ -162,6 +168,66 @@ enum class FilesAccess {
 bool BrowserScopeOn(const PrefService& prefs);
 // Whether a tool group's switch is on: its own pref, or god mode.
 bool GroupOn(const PrefService& prefs, const char* pref);
+
+// AI per space (docs/design/claude.md, "Per space"): a space follows the
+// profile's settings above, unless it has its own or AI is off in it. A
+// dictionary by space id, of dictionaries: "mode" (SpaceMode), and the
+// space's own values by pref name (kSpacePrefs). Doesn't sync, as the
+// settings it stands in for.
+inline constexpr char kSpaces[] = "compass.claude.spaces";
+
+enum class SpaceMode {
+  // Follows the profile: no entry.
+  kProfile = 0,
+  // Its own values of kSpacePrefs.
+  kOwn = 1,
+  // No AI in the space: no chat, no tools on its tabs, no sidebar features.
+  kOff = 2,
+};
+
+// What a space can have its own value of: the switches, and kFilesAccess (the
+// folder stays the profile's).
+inline constexpr const char* kSpacePrefs[] = {
+    kBrowserScope, kDevTools, kBoosts,      kPlugins,
+    kGodMode,      kMemoryEnabled, kMemorySave, kFilesAccess,
+};
+
+SpaceMode GetSpaceMode(const PrefService& prefs, const base::Uuid& space);
+// To kOwn, a space without values of its own starts from the profile's; to
+// kOff, it keeps them for later; to kProfile, they go.
+void SetSpaceMode(PrefService* prefs, const base::Uuid& space, SpaceMode mode);
+// |pref|, one of kSpacePrefs, for |space|: its own value if it has any, else
+// the profile's. What the settings show; whether it applies, the functions
+// below say.
+const base::Value& GetSpaceValue(const PrefService& prefs,
+                                 const base::Uuid& space,
+                                 const char* pref);
+// Sets |space|'s own value of |pref|; nothing if it isn't kOwn.
+void SetSpaceValue(PrefService* prefs,
+                   const base::Uuid& space,
+                   const char* pref,
+                   base::Value value);
+// |space| moved to another profile (as |to_space|): its settings go with it.
+void MoveSpace(PrefService* from,
+               const base::Uuid& space,
+               PrefService* to,
+               const base::Uuid& to_space);
+
+// Whether AI may be used in |space|. An invalid id is no space: the
+// profile's settings.
+bool AiOnIn(const PrefService& prefs, const base::Uuid& space);
+// As above, in |space|; all false while AI is off there.
+bool SwitchOnIn(const PrefService& prefs,
+                const base::Uuid& space,
+                const char* pref);
+bool GroupOnIn(const PrefService& prefs,
+               const base::Uuid& space,
+               const char* pref);
+bool BrowserScopeOnIn(const PrefService& prefs, const base::Uuid& space);
+FilesAccess FilesAccessIn(const PrefService& prefs, const base::Uuid& space);
+// GroupOn() in the profile, or in any space with its own settings: what an
+// MCP client may find a tool group on in.
+bool GroupOnAnywhere(const PrefService& prefs, const char* pref);
 
 // Called by compass::RegisterCompassProfilePrefs().
 void RegisterProfilePrefs(PrefRegistrySimple* registry);

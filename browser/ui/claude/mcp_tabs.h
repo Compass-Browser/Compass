@@ -87,6 +87,7 @@ class McpTabs : public TabsDelegate {
       const std::string& id) override;
   content::WebContents* OpenTab(const GURL& url, bool active) override;
   std::string IdOf(content::WebContents* contents) override;
+  bool TabAllowed(content::WebContents* contents) override;
   void RunTool(const std::string& name,
                base::DictValue input,
                const Context& context,

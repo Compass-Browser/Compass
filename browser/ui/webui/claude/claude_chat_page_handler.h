@@ -16,12 +16,16 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/files/file_path.h"
+#include "base/scoped_observation.h"
 #include "base/types/expected.h"
+#include "base/uuid.h"
 #include "base/values.h"
 #include "compass/browser/claude/claude_request.h"
 #include "compass/browser/claude/page_reader.h"
 #include "compass/browser/claude/sse_parser.h"
 #include "compass/browser/ui/webui/claude/chat.mojom.h"
+#include "compass/browser/ui/claude/claude_tabs.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "url/gurl.h"
 #include "compass/browser/claude/claude_tools.h"
@@ -52,7 +56,8 @@ class ClaudeCodeProcess;
 // profile's key, which the page never sees. The page keeps the conversation.
 // See docs/design/claude.md, "Chat panel".
 class ClaudeChatPageHandler : public chat::mojom::PageHandler,
-                              public content::WebContentsObserver {
+                              public content::WebContentsObserver,
+                              public WindowFeatures::Observer {
  public:
   // |controller| shows and closes the page's view; null in tests.
   ClaudeChatPageHandler(
@@ -101,12 +106,19 @@ class ClaudeChatPageHandler : public chat::mojom::PageHandler,
                 const std::string& context,
                 const std::string& answer);
 
+  // WindowFeatures::Observer:
+  void OnSpaceSwitched() override;
+
   // content::WebContentsObserver (the active tab):
   void PrimaryPageChanged(content::Page& page) override;
   void TitleWasSet(content::NavigationEntry* entry) override;
 
  private:
   chat::mojom::SetupPtr MakeSetup();
+  // The space the window shows; an invalid id without one.
+  base::Uuid ShownSpace() const;
+  bool AiOnInShownSpace() const;
+  base::Uuid task_space() const { return task_space_; }
   // The window's tabs, titles and URLs, for the request's context.
   std::string WindowTabs();
   chat::mojom::ActivePagePtr MakeActivePage();
@@ -171,6 +183,8 @@ class ClaudeChatPageHandler : public chat::mojom::PageHandler,
   const raw_ptr<TopChromeWebUIController> controller_;
   scoped_refptr<network::SharedURLLoaderFactory> loader_factory_;
   std::unique_ptr<ClaudeClient> client_;
+  // |tools_|'s, set as it's made.
+  raw_ptr<ClaudeTabs> tabs_ = nullptr;
   ClaudeTools tools_;
   std::unique_ptr<ClaudeCodeProcess> claude_code_;
   // Claude Code's session, for --resume after Stop or another model.
@@ -211,6 +225,9 @@ class ClaudeChatPageHandler : public chat::mojom::PageHandler,
   // McpBridge::RegisterChat()'s token, while registered.
   std::string chat_token_;
   std::optional<ChatMemory> chat_memory_;
+  // The space the task was asked in, whose settings (docs/design/claude.md,
+  // "Per space") it goes by to its end, wherever the window goes meanwhile.
+  base::Uuid task_space_;
   // The chat has the developer tools (once on, they stay in it).
   bool chat_devtools_ = false;
   // The chat has the Boost tools, likewise.
@@ -243,6 +260,8 @@ class ClaudeChatPageHandler : public chat::mojom::PageHandler,
   GURL base_url_;
   PrefChangeRegistrar pref_registrar_;
   base::CallbackListSubscription active_tab_subscription_;
+  base::ScopedObservation<WindowFeatures, WindowFeatures::Observer>
+      features_observation_{this};
   base::WeakPtrFactory<ClaudeChatPageHandler> weak_factory_{this};
 };
 

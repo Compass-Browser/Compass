@@ -81,6 +81,13 @@ class ClaudeSettingsHandler : public mojom::SettingsHandler,
   void SetPlugins(bool enabled) override;
   void SetGodMode(bool enabled) override;
   void ForgetGodModeAnswers() override;
+  void GetSpaces(GetSpacesCallback callback) override;
+  void SetSpaceMode(const std::string& id, mojom::SpaceMode mode) override;
+  void SetSpaceSwitch(const std::string& id,
+                      mojom::SpaceSwitch which,
+                      bool enabled) override;
+  void SetSpaceFilesAccess(const std::string& id,
+                           mojom::FilesAccess access) override;
   void SetNameLinkFolders(bool enabled) override;
   void SetNameLinkFoldersModel(const std::string& model) override;
   void SetTidyToday(bool enabled) override;
