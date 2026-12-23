@@ -103,7 +103,8 @@ enum EaselImageCache {
   static func image(_ sha256: String) -> UIImage? {
     guard !sha256.isEmpty else { return nil }
     if let image = cache.object(forKey: sha256 as NSString) { return image }
-    guard let data = EaselStore.shared.assetData(sha256), let image = UIImage(data: data) else { return nil }
+    guard let data = EaselStore.shared.assetData(sha256), Easels.isImageData(data),
+      let image = UIImage(data: data) else { return nil }
     cache.setObject(image, forKey: sha256 as NSString)
     return image
   }
@@ -196,6 +197,23 @@ extension AppModel {
         object(20, 350, 260, 90) { $0.link.url = "https://en.wikipedia.org/wiki/Lisbon"; $0.link.title = "Lisbon - Wikipedia"; $0.link.description_p = "Capital of Portugal" },
       ]
       _ = easels.save(objects)
+      // A capture as if from another device: its Refresh asks first.
+      let picture = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20)).pngData { context in
+        UIColor.systemTeal.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 40, height: 20))
+      }
+      if let sha = try? easels.addAsset(picture, mimeType: "image/png").get() {
+        _ = easels.save(
+          object(20, 460, 260, 120) {
+            $0.capture.url = "https://example.com/"
+            $0.capture.title = "Example Domain"
+            $0.capture.imageAsset = sha
+            $0.capture.regionWidth = 260
+            $0.capture.regionHeight = 120
+            $0.capture.viewportWidth = 390
+            $0.capture.viewportHeight = 700
+          })
+      }
       if let tab = pinEasel(board) { show(tab) }
     }
   #endif
@@ -318,7 +336,8 @@ enum EaselCapture {
     object.height = size.height
     object.z = (store.objects(of: board).map(\.z).max() ?? 0) + 1
     switch store.save(object) {
-    case .success:
+    case .success(let saved):
+      store.setCaptureMadeHere(saved.uuid)
       UserDefaults.standard.set(board, forKey: lastBoardKey)
       return .success(())
     case .failure(let e): return .failure(e)
@@ -340,9 +359,19 @@ enum EaselCapture {
   /// Refresh: loads the capture's page in a hidden web view of the same
   /// viewport (the home profile's cookies), waits for the load and 1.5 s,
   /// scrolls where it was, and takes the region again.
-  static func refresh(_ object: EaselObject, tabs: TabManager) async -> Result<Void, EaselError> {
+  ///
+  /// One that wasn't made on this device needs `confirmed`: the user saw
+  /// the page's address and agreed (docs/design/easels.md, "Captures").
+  static func refresh(_ object: EaselObject, confirmed: Bool, tabs: TabManager) async -> Result<Void, EaselError> {
     let c = object.capture
-    guard let url = URL(string: c.url), let window = keyWindow else {
+    let fingerprint = Easels.captureFingerprint(object)
+    // As it's in the store now: someone may have changed it since.
+    guard let now = EaselStore.shared.object(object.uuid), Easels.captureFingerprint(now) == fingerprint,
+      confirmed || EaselStore.shared.isCaptureMadeHere(object.uuid)
+    else {
+      return .failure(EaselError(String(localized: "The page couldn't be captured.", comment: "Easel capture error.")))
+    }
+    guard let url = URL(string: c.url), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let window = keyWindow else {
       return .failure(EaselError(String(localized: "The page couldn't be loaded.", comment: "Easel capture refresh error.")))
     }
     if host == nil || host?.window !== window {
@@ -383,12 +412,16 @@ enum EaselCapture {
     guard var current = store.object(object.uuid), current.hasCapture else {
       return .failure(EaselError(String(localized: "The capture was deleted.", comment: "Easel capture refresh error: the object went away meanwhile.")))
     }
+    // Another page, region or board by now: this picture isn't for it.
+    guard Easels.captureFingerprint(current) == fingerprint else {
+      return .failure(EaselError(String(localized: "The page couldn't be captured.", comment: "Easel capture error.")))
+    }
     switch store.addAsset(fitted.data, mimeType: fitted.mimeType) {
     case .success(let sha):
       current.capture.imageAsset = sha
       current.capture.captureTime = Easels.syncTime(Date())
       if let title = view.title, !title.isEmpty { current.capture.title = title }
-      return store.save(current).map { _ in () }
+      return store.save(current).map { store.setCaptureMadeHere($0.uuid) }
     case .failure(let e): return .failure(e)
     }
   }

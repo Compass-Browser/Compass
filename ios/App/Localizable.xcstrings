@@ -24964,6 +24964,41 @@
         }
       }
     },
+    "Refresh this capture?" : {
+      "comment" : "Title of an alert asking whether to refresh a live capture (a picture of a web page) on an Easel.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Actualizar esta captura?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualiser cette capture ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiornare questa acquisizione?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar esta captura?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刷新此截图吗？"
+          }
+        }
+      }
+    },
     "Reload" : {
       "comment" : "Command bar command.",
       "localizations" : {
@@ -34554,6 +34589,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此版本没有可供设置的同步服务器。"
+          }
+        }
+      }
+    },
+    "This capture wasn't made on this device. The page opens with your sign-ins, and everyone on this board sees the new picture." : {
+      "comment" : "Detail of the alert asking whether to refresh a live capture (a picture of a web page) on an Easel; the page's address is above it.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta captura no se hizo en este dispositivo. La página se abre con tus sesiones iniciadas y todas las personas de este tablero ven la nueva imagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette capture n’a pas été faite sur cet appareil. La page s’ouvre avec vos sessions, et toutes les personnes de ce tableau voient la nouvelle image."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa acquisizione non è stata creata su questo dispositivo. La pagina si apre con i tuoi accessi e tutte le persone su questa lavagna vedono la nuova immagine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta captura não foi feita neste dispositivo. A página é aberta com suas contas conectadas, e todas as pessoas neste quadro veem a nova imagem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此截图不是在这台设备上创建的。页面将以你的登录状态打开，此画板上的所有人都会看到新图片。"
           }
         }
       }

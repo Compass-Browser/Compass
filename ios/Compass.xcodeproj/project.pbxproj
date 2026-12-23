@@ -202,6 +202,7 @@
 		EA113997A31A4342A59BCA42 /* CompassEasels in Frameworks */ = {isa = PBXBuildFile; productRef = CF238BA3C44C00A2F24A8CED /* CompassEasels */; };
 		ED3133643D8AD5BE28B0DE8A /* HomeQuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219581ADF6A5C9ECE3159093 /* HomeQuickActions.swift */; };
 		EF878A901726400229527CA0 /* AutoFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7E7EB3C486245AA52EAADF2F /* AutoFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F040F52B186CB9AB90B829B1 /* EaselCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E291B56D96ED0FF27F574C1 /* EaselCaptureTests.swift */; };
 		F0892A9FD4DD224B6B58B454 /* CompassModel in Frameworks */ = {isa = PBXBuildFile; productRef = 8529FEBC80A94CC60F3F9BC7 /* CompassModel */; };
 		F3406C598B31BE9892367451 /* BrowserScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B2B8A168816D005B0C1644F /* BrowserScreen.swift */; };
 		F3F0081DEDB6744DFCFEAEE0 /* PasswordManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6EFFE57A9C1092082BA5478 /* PasswordManager.swift */; };
@@ -365,6 +366,7 @@
 		6794D1252E649F6B927EAEF2 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		6C26E8DD20C168CA5D31BE92 /* QuickWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickWidgets.swift; sourceTree = "<group>"; };
 		6CCC3D35B9B1625327C5E2A8 /* reader_view.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = reader_view.js; sourceTree = "<group>"; };
+		6E291B56D96ED0FF27F574C1 /* EaselCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EaselCaptureTests.swift; sourceTree = "<group>"; };
 		6E5F45F164FB346FCC2A5E35 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 		717D590ED19EB51A8B622101 /* Share.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = Share.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		71E0DA10C9C7101FC286EA17 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -624,6 +626,7 @@
 				726541D9BE66CA543B0C251A /* CollapseBarTests.swift */,
 				5503B813A562DF2DFAA58581 /* CommandBarCommandsTests.swift */,
 				D248EE47245F87391C4DDC09 /* DownloadsTests.swift */,
+				6E291B56D96ED0FF27F574C1 /* EaselCaptureTests.swift */,
 				48E5E4C521DD74CEBD175150 /* KeyboardShortcutsTests.swift */,
 				624E0261C6D1E934507BE3C7 /* PageMenuTests.swift */,
 				CFBDBBEE8F8A1C01341937F3 /* ReaderModeTests.swift */,
@@ -1551,6 +1554,7 @@
 				F4617C5B4269A2A19EB32B09 /* CollapseBarTests.swift in Sources */,
 				A55D2923B80226C25CC3F0CF /* CommandBarCommandsTests.swift in Sources */,
 				8DAFAAAC75CDF3AB68D09D02 /* DownloadsTests.swift in Sources */,
+				F040F52B186CB9AB90B829B1 /* EaselCaptureTests.swift in Sources */,
 				DC7CC89BA34E3FCF8F18A976 /* KeyboardShortcutsTests.swift in Sources */,
 				859F8C08EFB2E77F4C28339E /* PageMenuTests.swift in Sources */,
 				7598D44550B210AA7140D1F8 /* ReaderModeTests.swift in Sources */,

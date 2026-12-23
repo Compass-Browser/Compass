@@ -2682,7 +2682,8 @@ applies records of it, and doesn't count it for view-only
 
 **Tabs' URLs.** A room's records are other people's, and a tab's URL loads as
 if the user had typed it, so only web pages (http, https) and boards
-(`chrome://easel/<uuid>`) go through a room (`IsShareableUrl()`). A record
+(`chrome://easel/<uuid>`) go through a room (`IsShareableUrl()`;
+`RoomRecords.isShareable` on iOS). A record
 with another URL applies without it: the tab is there with its title and no
 page, and the room's record keeps the URL as it was (leaving the tab out would
 delete it for everyone). This device's own settings page or file in a shared

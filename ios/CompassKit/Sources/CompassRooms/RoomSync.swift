@@ -195,7 +195,7 @@ public final class RoomSync {
       guard let root = rootNode else { break }
       for node in root.subtree {
         guard var s = CompassSpacesBridge.nodeSpecifics(node, existing: mirror[node.id], store: store) else { continue }
-        var n = s.node
+        var n = RoomRecords.keepingShareableURLs(s.node, before: mirror[node.id]?.node)
         n.clearSpaceUuid()
         n.section = Section.pinned.rawValue
         if node === root {
@@ -209,7 +209,9 @@ public final class RoomSync {
       guard let space else { break }
       out[space.id] = CompassSpacesBridge.spaceSpecifics(space, existing: mirror[space.id])
       for node in space.pinned.children.flatMap(\.subtree) {
-        if let s = CompassSpacesBridge.nodeSpecifics(node, existing: mirror[node.id], store: store) { out[node.id] = s }
+        guard var s = CompassSpacesBridge.nodeSpecifics(node, existing: mirror[node.id], store: store) else { continue }
+        s.node = RoomRecords.keepingShareableURLs(s.node, before: mirror[node.id]?.node)
+        out[node.id] = s
       }
     case .easel:
       break
@@ -505,7 +507,8 @@ public final class RoomSync {
 
   func applyNodes(_ ids: [String]) {
     for id in ids {
-      guard let n = mirror[id]?.node, let type = NodeType(rawValue: n.type) else { continue }
+      guard let record = mirror[id]?.node, let type = NodeType(rawValue: record.type) else { continue }
+      let n = RoomRecords.withShareableURLs(record, over: store.node(id: id))
       let kind: SidebarNode.Kind =
         switch type {
         case .tab: .tab
@@ -551,7 +554,7 @@ public final class RoomSync {
   func place() {
     let entries = mirror.compactMap { id, s -> (SidebarNode, SyncPb_CompassNode)? in
       guard case .node(let n) = s.entity, let node = store.node(id: id) else { return nil }
-      return (node, n)
+      return (node, RoomRecords.withShareableURLs(n, over: node))
     }
     func depth(_ n: SyncPb_CompassNode) -> Int {
       var d = 0

@@ -77,6 +77,8 @@ struct EaselEditor: View {
   @State private var history = EaselHistory()
   @State private var photo: PhotosPickerItem?
   @State private var refreshing: Set<String> = []
+  /// A capture from elsewhere, before its page opens as the user.
+  @State private var confirmingRefresh: EaselObject?
 
   struct Pinch {
     var zoom: CGFloat
@@ -126,6 +128,18 @@ struct EaselEditor: View {
       }
     }
     .onDisappear { finishEditing() }
+    .alert(
+      "Refresh this capture?",
+      isPresented: Binding(get: { confirmingRefresh != nil }, set: { if !$0 { confirmingRefresh = nil } }),
+      presenting: confirmingRefresh
+    ) { o in
+      Button("Cancel", role: .cancel) {}
+      Button("Refresh") { refresh(o, confirmed: true) }
+    } message: { o in
+      // The site is at the start: a long address is cut at its end.
+      let url = o.capture.url.count > 200 ? o.capture.url.prefix(200) + "…" : o.capture.url
+      Text(verbatim: url + "\n\n" + String(localized: "This capture wasn't made on this device. The page opens with your sign-ins, and everyone on this board sees the new picture.", comment: "Detail of the alert asking whether to refresh a live capture (a picture of a web page) on an Easel; the page's address is above it."))
+    }
   }
 
   @FocusState private var editTitleFocused: Bool
@@ -708,10 +722,14 @@ struct EaselEditor: View {
     selection = selection.filter { store.object($0) != nil }
   }
 
-  private func refresh(_ o: EaselObject) {
+  private func refresh(_ o: EaselObject, confirmed: Bool = false) {
+    guard confirmed || store.isCaptureMadeHere(o.uuid) else {
+      confirmingRefresh = o
+      return
+    }
     refreshing.insert(o.uuid)
     Task {
-      let result = await EaselCapture.refresh(o, tabs: app.tabs)
+      let result = await EaselCapture.refresh(o, confirmed: confirmed, tabs: app.tabs)
       refreshing.remove(o.uuid)
       if case .failure(let error) = result { app.showMessage(error.message) }
     }

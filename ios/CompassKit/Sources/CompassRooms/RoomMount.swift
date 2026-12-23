@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import CompassCrypto
+import CompassEasels
 import CompassModel
 import CompassSync
 import CryptoKit
@@ -58,6 +59,46 @@ extension SyncPb_CompassRoomMount {
 ///
 /// Boards that tabs of a shared folder or space show are shared with it.
 public enum RoomRecords {
+  /// Whether a tab's URL is one members of a room give each other: a web page
+  /// or a board (docs/design/sync.md, "Tabs' URLs"). A room's records are
+  /// other people's, and a tab's URL is loaded as if the user had typed it.
+  static func isShareable(_ url: String) -> Bool {
+    if EaselURL.uuid(from: url) != nil { return true }
+    guard let parsed = URL(string: url), let scheme = parsed.scheme?.lowercased() else { return false }
+    return (scheme == "http" || scheme == "https") && !(parsed.host() ?? "").isEmpty
+  }
+
+  /// `node` has a tab's URLs as they are here. What isn't for others isn't
+  /// written: the room's own URL (`before`) stays, or none.
+  static func keepingShareableURLs(_ node: SyncPb_CompassNode, before: SyncPb_CompassNode?) -> SyncPb_CompassNode {
+    guard node.type == NodeType.tab.rawValue else { return node }
+    var n = node
+    if !isShareable(n.url) {
+      if let before, before.hasURL { n.url = before.url } else { n.clearURL() }
+    }
+    if !isShareable(n.savedURL) {
+      if let before, before.hasSavedURL { n.savedURL = before.savedURL } else { n.clearSavedURL() }
+      if let before, before.hasSavedTitle { n.savedTitle = before.savedTitle } else { n.clearSavedTitle() }
+    }
+    return n
+  }
+
+  /// `remote` as it may apply to `local` (nil: new). A tab whose URL isn't
+  /// shareable comes without it, rather than not at all: a record missing
+  /// here is deleted for everyone. This device's own such URL stays.
+  @MainActor
+  static func withShareableURLs(_ remote: SyncPb_CompassNode, over local: SidebarNode?) -> SyncPb_CompassNode {
+    var n = remote
+    if !isShareable(n.url) {
+      if let local, !local.url.isEmpty, !isShareable(local.url) { n.url = local.url } else { n.clearURL() }
+    }
+    if !isShareable(n.savedURL) {
+      n.clearSavedURL()
+      n.clearSavedTitle()
+    }
+    return n
+  }
+
   /// A shared easel's tab: UUID-shaped, from the room ID (the same on every
   /// device of the member, which never syncs it).
   public static func easelTabID(roomID: String) -> String {

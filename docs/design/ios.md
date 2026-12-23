@@ -747,7 +747,9 @@ Canvas boards ([easels.md](easels.md)), native on the phone.
   capture's menu or the selection bar) loads the URL in a hidden web view
   of the saved viewport size in the key window (the home profile's
   cookies), waits for the load and 1.5 s, scrolls back and takes the
-  region again (`EaselCapture.refresh`).
+  region again (`EaselCapture.refresh`). One that wasn't made on this
+  device asks first, with the page's address, as on the desktop
+  ([easels.md](easels.md), "Captures"; `EaselStore.setCaptureMadeHere`).
 - **Debug:** `-CompassEaselDemo YES` makes a board with one of each kind
   and shows it; `-CompassOpenURL compass://easel/` opens the list.
 

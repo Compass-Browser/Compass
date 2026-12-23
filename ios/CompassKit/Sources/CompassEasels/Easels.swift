@@ -108,6 +108,28 @@ public enum Easels {
     s.utf8.count == 64 && s.utf8.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102) }
   }
 
+  /// Whether `data` starts as a PNG, JPEG or WebP file: the only bytes shown
+  /// as a board's image (one that came from sync or a room can be anything).
+  public static func isImageData(_ data: Data) -> Bool {
+    let b = [UInt8](data.prefix(12))
+    return b.starts(with: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) || b.starts(with: [0xff, 0xd8, 0xff])
+      || (b.count == 12 && b.starts(with: Array("RIFF".utf8)) && b[8...].elementsEqual("WEBP".utf8))
+  }
+
+  /// What a refresh of a capture would show, and where: its page, the region
+  /// and scroll offset, and its board. Not its picture, which a refresh
+  /// replaces.
+  public static func captureFingerprint(_ o: EaselObject) -> String {
+    var shown = EaselObject()
+    shown.easelUuid = o.easelUuid
+    shown.capture = o.capture
+    shown.capture.clearTitle()
+    shown.capture.clearImageAsset()
+    shown.capture.clearFaviconAsset()
+    shown.capture.clearCaptureTime()
+    return sha256Hex((try? shown.serializedBytes() as Data) ?? Data())
+  }
+
   static func isKnownMime(_ mime: String) -> Bool {
     mime == "image/png" || mime == "image/jpeg" || mime == "image/webp"
   }

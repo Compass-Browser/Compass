@@ -55,6 +55,61 @@ final class EaselStoreTests {
     #expect(objects.first?.text.text == "Pack")
   }
 
+  @Test func imageDataIsToldByItsBytes() {
+    #expect(Easels.isImageData(Data([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1])))
+    #expect(Easels.isImageData(Data([0xff, 0xd8, 0xff, 0xe0])))
+    #expect(Easels.isImageData(Data("RIFF1234WEBPVP8 ".utf8)))
+    for other in ["", "RIFF1234WAVE", "RIFF", "GIF89a", "alert(1)", "<svg xmlns='http://www.w3.org/2000/svg'/>"] {
+      #expect(!Easels.isImageData(Data(other.utf8)), "\(other)")
+    }
+  }
+
+  /// Only a capture made here refreshes without asking, and only as it was
+  /// made: another member can edit it, not what it takes a picture of.
+  @Test func capturesMadeHere() throws {
+    let easel = try board("B")
+    let sha = try store.addAsset(Data("png-bytes".utf8), mimeType: "image/png").get()
+    var object = text(easel.uuid, "")
+    object.clearText()
+    object.capture.url = "https://a.example/"
+    object.capture.imageAsset = sha
+    object.capture.regionWidth = 100
+    object.capture.regionHeight = 40
+    let uuid = try store.save(object).get().uuid
+    #expect(!store.isCaptureMadeHere(uuid))
+    #expect(!store.isCaptureMadeHere("no-such-object"))
+    store.setCaptureMadeHere(uuid)
+    #expect(store.isCaptureMadeHere(uuid))
+    reopen()
+    #expect(store.isCaptureMadeHere(uuid))
+
+    func remote(_ change: (inout EaselObject) -> Void) {
+      var edited = store.object(uuid)!
+      change(&edited)
+      edited.updateTime += 1
+      store.applyRemote(EaselEntities(objects: [edited]), deleted: [])
+    }
+    // Moved, or with a new picture: still the same.
+    remote {
+      $0.x = 500
+      $0.capture.captureTime = 1
+      $0.capture.title = "New"
+    }
+    #expect(store.object(uuid)?.x == 500)
+    #expect(store.isCaptureMadeHere(uuid))
+    // More of the page, another page or another board: not.
+    remote { $0.capture.regionHeight = 4000 }
+    #expect(!store.isCaptureMadeHere(uuid))
+    remote { $0.capture.regionHeight = 40 }
+    #expect(store.isCaptureMadeHere(uuid))
+    remote { $0.capture.url = "https://b.example/" }
+    #expect(!store.isCaptureMadeHere(uuid))
+    remote { $0.capture.url = "https://a.example/" }
+    let other = try board("C")
+    remote { $0.easelUuid = other.uuid }
+    #expect(!store.isCaptureMadeHere(uuid))
+  }
+
   @Test func objectsNeedOneKindOfContentAndABoard() throws {
     let easel = try board("B")
     var none = text(easel.uuid, "x")

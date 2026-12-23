@@ -993,7 +993,9 @@ final class AppModel {
   /// "Back to Pinned URL": a live tab navigates there (its node follows),
   /// an unloaded one points back at it.
   func backToSavedURL(_ tab: SidebarNode) {
-    guard tab.isAwayFromSavedURL else { return }
+    // A saved URL can come from sync or a room: never a script to run in the
+    // page that's open.
+    guard tab.isAwayFromSavedURL, URL(string: tab.savedURL)?.scheme?.lowercased() != "javascript" else { return }
     if tabs.isLive(tab), let url = URL(string: tab.savedURL) {
       tabs.webView(for: tab).load(URLRequest(url: url))
     } else {

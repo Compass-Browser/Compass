@@ -212,6 +212,65 @@ struct RoomSyncTests {
     #expect(!b.rooms.canEdit(tab))
   }
 
+  @Test func shareableURLs() {
+    let easel = "11111111-1111-4111-8111-111111111111"
+    for url in ["https://a.example/x?y#z", "http://a.example/", "HTTPS://A.example", "compass://easel/" + easel, "chrome://easel/" + easel] {
+      #expect(RoomRecords.isShareable(url), "\(url)")
+    }
+    for url in [
+      "", "nonsense", "javascript:alert(1)", " javascript:alert(1)", "java\nscript:alert(1)", "data:text/html,x",
+      "file:///etc/passwd", "chrome://settings/", "chrome://easel/", "chrome://easel/asset/00.js", "compass://settings/",
+      "about:blank", "view-source:https://a.example/", "blob:https://a.example/1", "https:", "tel:123",
+    ] {
+      #expect(!RoomRecords.isShareable(url), "\(url)")
+    }
+  }
+
+  /// A member's record with a URL that isn't for others comes without it,
+  /// and isn't deleted or rewritten for the rest of the room.
+  @Test func otherURLsDontApply() throws {
+    let (a, team, _) = alice()
+    let room = a.rooms.start(folderMount(root: team.id, key: key, roomID: roomID, role: .owner), profile: "")
+    var records = room.desired()
+    let tab = team.children[0]
+    records[tab.id]!.node.url = "file:///etc/passwd"
+    records[tab.id]!.node.savedURL = "javascript:alert(1)"
+    let newID = UUID().uuidString.lowercased()
+    records[newID] = records[tab.id]
+    records[newID]!.node.uuid = newID
+    records[newID]!.node.title = "New"
+    let (changed, deleted) = room.ingest(sealed(records, key: key, roomID: roomID))
+    room.apply(changed: changed, deleted: deleted)
+    #expect(tab.url == "")
+    #expect(tab.savedURL == "https://a.example/")
+    let added = try #require(a.store.node(id: newID))
+    #expect(added.title == "New" && added.url == "" && added.savedURL == "")
+    // The new one is left as it was; no record is deleted or loses its URL.
+    let writes = room.pendingWrites()
+    #expect(!writes.contains { $0.id == newID || $0.specifics == nil })
+    #expect(room.desired()[tab.id]?.node.url == "file:///etc/passwd")
+    // Once it's on a web page here, that's the room's.
+    a.store.update(added, url: "https://new.example/")
+    #expect(room.desired()[newID]?.node.url == "https://new.example/")
+  }
+
+  /// This device's own such page in a shared folder stays here, and its
+  /// address isn't given to the others.
+  @Test func ownOtherURLsStayHere() throws {
+    let (a, team, _) = alice()
+    let file = try #require(a.store.addTab(url: "file:///private/notes.html", title: "Notes", to: team))
+    let room = a.rooms.start(folderMount(root: team.id, key: key, roomID: roomID, role: .owner), profile: "")
+    var records = room.desired()
+    let own = try #require(records[file.id]?.node)
+    #expect(!own.hasURL && !own.hasSavedURL)
+    records[file.id]!.node.customTitle = "Renamed"
+    let (changed, deleted) = room.ingest(sealed(records, key: key, roomID: roomID))
+    room.apply(changed: changed, deleted: deleted)
+    #expect(file.customTitle == "Renamed")
+    #expect(file.url == "file:///private/notes.html")
+    #expect(room.pendingWrites().isEmpty)
+  }
+
   @Test func sharedEaselsLeaveThePersonalSync() throws {
     let a = RoomDevice(chain: try Chain(seed: Chain.generateSeed()))
     a.store.addSpace(name: "Work")

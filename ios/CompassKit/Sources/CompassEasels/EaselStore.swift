@@ -34,6 +34,8 @@ public struct EaselEntities: Sendable, Equatable {
 public final class EaselStore {
   public static let fileName = "easels.pb"
   public static let assetsDirectory = "assets"
+  /// "<object uuid> <fingerprint>" lines: `setCaptureMadeHere`.
+  static let madeHereFileName = "captures_made_here"
 
   private(set) var easelsByID: [String: EaselBoard] = [:]
   private(set) var objectsByID: [String: EaselObject] = [:]
@@ -43,6 +45,8 @@ public final class EaselStore {
   /// Images' bytes: all of them without a directory (tests), else those
   /// read lately.
   @ObservationIgnored private var assetBytes: [String: Data] = [:]
+  /// Captures made here: object uuid to `Easels.captureFingerprint`.
+  @ObservationIgnored private var madeHere: [String: String] = [:]
   @ObservationIgnored private let directory: URL?
   @ObservationIgnored private var saveTask: Task<Void, Never>?
   /// After every change, local or remote: sync commits what differs.
@@ -220,6 +224,32 @@ public final class EaselStore {
     return true
   }
 
+  // MARK: Captures made here
+
+  /// Which captures may refresh without asking (docs/design/easels.md,
+  /// "Captures"): the ones made on this device, or that the user refreshed
+  /// here and agreed to. A refresh opens the page with the user's cookies and
+  /// puts its picture where every member of a shared board sees it, so what
+  /// came from elsewhere, or what someone changed since (the page, the region
+  /// of it, the board), doesn't count. Kept on this device only, never synced.
+  public func setCaptureMadeHere(_ uuid: String) {
+    guard let object = object(uuid), object.hasCapture else { return }
+    let fingerprint = Easels.captureFingerprint(object)
+    guard madeHere[object.uuid] != fingerprint else { return }
+    madeHere[object.uuid] = fingerprint
+    madeHere = madeHere.filter { objectsByID[$0.key] != nil }
+    guard let directory else { return }
+    let lines = madeHere.keys.sorted().map { "\($0) \(madeHere[$0]!)\n" }.joined()
+    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try? Data(lines.utf8).write(
+      to: directory.appendingPathComponent(Self.madeHereFileName), options: Self.writingOptions)
+  }
+
+  public func isCaptureMadeHere(_ uuid: String) -> Bool {
+    guard let object = object(uuid), object.hasCapture else { return false }
+    return madeHere[object.uuid] == Easels.captureFingerprint(object)
+  }
+
   // MARK: Images
 
   /// Keeps an image already fitted (`EaselImages.fit`): at most 512 KiB
@@ -333,6 +363,12 @@ public final class EaselStore {
 
   private func load(_ directory: URL) {
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    if let lines = try? String(contentsOf: directory.appendingPathComponent(Self.madeHereFileName), encoding: .utf8) {
+      for line in lines.split(separator: "\n") {
+        let pair = line.split(separator: " ").map(String.init)
+        if pair.count == 2, Easels.isLowerUUID(pair[0]), Easels.isSha256Hex(pair[1]) { madeHere[pair[0]] = pair[1] }
+      }
+    }
     guard let data = try? Data(contentsOf: directory.appendingPathComponent(Self.fileName)) else { return }
     for specifics in Self.records(data) {
       switch specifics.entity {
@@ -420,12 +456,15 @@ public final class EaselStore {
     saveTask = nil
     guard let directory else { return }
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try? serialized().write(to: directory.appendingPathComponent(Self.fileName), options: Self.writingOptions)
+  }
+
+  private static var writingOptions: Data.WritingOptions {
     #if os(iOS)
-      let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+      [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
     #else
-      let options: Data.WritingOptions = [.atomic]
+      [.atomic]
     #endif
-    try? serialized().write(to: directory.appendingPathComponent(Self.fileName), options: options)
   }
 
   /// A second after the last change, as the desktop's writer: a drag of
