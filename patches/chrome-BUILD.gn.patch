@@ -1,8 +1,8 @@
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593aca7fb31 100644
+index f36d478df172b25d39da15cfb788177b6da317d9..26e737074738cdce0b281fb243cd00c392505cb7 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -32,6 +32,8 @@ import("//tools/resources/generate_resource_allowlist.gni")
+@@ -33,6 +33,8 @@ import("//tools/resources/generate_resource_allowlist.gni")
  import("//tools/v8_context_snapshot/v8_context_snapshot.gni")
  import("//ui/gl/features.gni")
  import("//v8/gni/v8.gni")
@@ -11,7 +11,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
  
  assert(!is_fuchsia, "Fuchsia shouldn't use anything in //chrome")
  
-@@ -86,13 +88,14 @@ if (is_win) {
+@@ -87,13 +89,14 @@ if (is_win) {
  
      # initialexe/ is used so that the we can reorder imports and write back to
      # the final destination at $root_out_dir/.
@@ -30,7 +30,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      ]
      args = [
        "-i",
-@@ -101,6 +104,8 @@ if (is_win) {
+@@ -102,6 +105,8 @@ if (is_win) {
        rebase_path("$root_out_dir", root_build_dir),
        "-a",
        current_cpu,
@@ -39,7 +39,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      ]
      deps = [ ":chrome_initial" ]
    }
-@@ -155,7 +160,7 @@ if (!is_android && !is_mac) {
+@@ -156,7 +161,7 @@ if (!is_android && !is_mac) {
    }
  
    if (is_win) {
@@ -48,7 +48,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
    } else {
      _chrome_output_name = "chrome"
    }
-@@ -178,6 +183,13 @@ if (!is_android && !is_mac) {
+@@ -179,6 +184,13 @@ if (!is_android && !is_mac) {
      data = [ "$root_out_dir/resources.pak" ]
      data_deps = []
  
@@ -62,7 +62,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      if (is_win || is_linux || is_chromeos) {
        deps += [ "//components/webapps/isolated_web_apps:scheme" ]
      }
-@@ -246,6 +258,9 @@ if (!is_android && !is_mac) {
+@@ -251,6 +263,9 @@ if (!is_android && !is_mac) {
          "//chrome/notification_helper",
          "//chrome/windows_services/elevated_tracing_service",
          "//components/crash/win:chrome_wer",
@@ -72,7 +72,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
        ]
  
        if (is_chrome_branded) {
-@@ -540,10 +555,15 @@ if (is_win) {
+@@ -554,10 +569,15 @@ if (is_win) {
      }
    }
  
@@ -89,7 +89,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      extra_substitutions = [
        "CHROMIUM_BUNDLE_ID=$chrome_mac_bundle_id",
        "CHROMIUM_SHORT_NAME=$chrome_product_short_name",
-@@ -573,8 +593,23 @@ if (is_win) {
+@@ -587,8 +607,23 @@ if (is_win) {
        ":chrome_app_strings_bundle_data",
        ":chrome_resources",
        ":chrome_versioned_bundle_data",
@@ -113,7 +113,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      if (enable_updater) {
        bundle_deps += [ ":chromium_updater_privileged_helper" ]
      }
-@@ -689,12 +724,12 @@ if (is_win) {
+@@ -703,12 +738,12 @@ if (is_win) {
    }
  
    bundle_data("chrome_app_icon") {
@@ -128,7 +128,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      outputs = [ "{{bundle_resources_dir}}/{{source_file_part}}" ]
    }
  
-@@ -1423,6 +1458,10 @@ if (is_win) {
+@@ -1437,6 +1472,10 @@ if (is_win) {
  
      bundle_deps += [ ":vulkan_loader_binaries" ]
  
@@ -139,7 +139,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
      if (enable_separate_renderer_binary) {
        bundle_deps += [ ":chrome_renderer_library" ]
      }
-@@ -1723,9 +1762,11 @@ copy("visual_elements_resources") {
+@@ -1737,9 +1776,11 @@ copy("visual_elements_resources") {
    sources = [
      "//chrome/app/theme/$branding_path_component/win/tiles/Logo.png",
      "//chrome/app/theme/$branding_path_component/win/tiles/SmallLogo.png",
@@ -152,7 +152,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
    if (is_chrome_branded) {
      sources += [
        "//chrome/app/theme/$branding_path_component/win/tiles/LogoBeta.png",
-@@ -1740,6 +1781,12 @@ copy("visual_elements_resources") {
+@@ -1754,6 +1795,12 @@ copy("visual_elements_resources") {
    outputs = [ "$root_out_dir/{{source_file_part}}" ]
  }
  
@@ -165,7 +165,7 @@ index e7bfa73b4d0581e742f7e9e31192538e0df9d134..d979d5c454c64f4a24748a33cb79f593
  group("resources") {
    public_deps = [
      "//chrome/browser:resources",
-@@ -1877,7 +1924,9 @@ if (is_win && enable_resource_allowlist_generation) {
+@@ -1891,7 +1938,9 @@ if (is_win && enable_resource_allowlist_generation) {
  }
  
  if (is_linux || is_chromeos) {

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_element_identifiers.h b/chrome/browser/ui/browser_element_identifiers.h
-index 77f7d86c8fe403838c9e07bddce816927d1eeb58..fe1938ca745b03a42b08738c2ac4c248490141d0 100644
+index d3f5a785103037dd27e361d0c0610c124a4cfdc5..6713c8254a362f24a9e1415b92f724194906e9bc 100644
 --- a/chrome/browser/ui/browser_element_identifiers.h
 +++ b/chrome/browser/ui/browser_element_identifiers.h
-@@ -281,6 +281,9 @@ DECLARE_ELEMENT_IDENTIFIER_VALUE(kPageActionWalletReminderNoticeElementId);
+@@ -279,6 +279,9 @@ DECLARE_ELEMENT_IDENTIFIER_VALUE(kPageActionWalletReminderNoticeElementId);
  DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebAppUninstallButtonElementId);
  DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebUIIPHDemoElementIdentifier);
  DECLARE_ELEMENT_IDENTIFIER_VALUE(kWebUIToolbarElementIdentifier);

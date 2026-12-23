@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/toasts/toast_service.cc b/chrome/browser/ui/toasts/toast_service.cc
-index fbcae25566cf46409ebb358577586ae082b75a7a..9e4e5cb822b656f54987e8a1468d484bfd2c73db 100644
+index 8644192ce723027f972b4656d7e464fb7f5d089e..12ada283d1518d4632e9223c96c960d24ea05ec4 100644
 --- a/chrome/browser/ui/toasts/toast_service.cc
 +++ b/chrome/browser/ui/toasts/toast_service.cc
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index fbcae25566cf46409ebb358577586ae082b75a7a..9e4e5cb822b656f54987e8a1468d484b
  #include <memory>
  
  #include "base/feature_list.h"
-@@ -836,4 +838,7 @@ void ToastService::RegisterToasts() {
+@@ -852,4 +854,7 @@ void ToastService::RegisterToasts() {
                                    IDS_TAB_GROUP_FOCUS_EXITED_TOAST_BODY)
            .AddGlobalScoped()
            .Build());

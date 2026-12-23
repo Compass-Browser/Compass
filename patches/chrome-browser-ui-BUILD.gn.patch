@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
-index 9469400d339f8bedf5d60617fbd0b3a84d3305d8..3ac4615ec9e8b9ab5972b944c01bc0d958bf8ba4 100644
+index 8efc130eb69255aa36fa0ba4aa317ab60b539d81..598c7b7cd2336f952edf1c0ae796e763281f3dee 100644
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
 @@ -607,6 +607,8 @@ if (!is_android) {

@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/html/media/html_video_element.cc b/third_party/blink/renderer/core/html/media/html_video_element.cc
-index fe4120e07c0a46786baff1b812eda4234e0a79a7..cb96fa7dc5dd420fd564cbde3c279e34e0dfb346 100644
+index 20356630e6b251a82ddc9776409170ce0878a12a..1996a0a9be9ff3161df2160e68bf68d0da5dfff6 100644
 --- a/third_party/blink/renderer/core/html/media/html_video_element.cc
 +++ b/third_party/blink/renderer/core/html/media/html_video_element.cc
-@@ -1075,9 +1075,14 @@ void HTMLVideoElement::MediaRemotingStopped(int error_code) {
+@@ -1078,9 +1078,14 @@ void HTMLVideoElement::MediaRemotingStopped(int error_code) {
  }
  
  bool HTMLVideoElement::SupportsPictureInPicture() const {

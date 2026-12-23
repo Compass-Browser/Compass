@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908a72efc45 100644
+index 1289aceab092fc63029505440315fb241c4f5c1c..c1c6bf9e63183b2a559cf72d78c2046acf988b8c 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -254,6 +254,8 @@
@@ -11,7 +11,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908
  #include "components/autofill/core/common/autofill_features.h"
  #include "components/autofill/core/common/autofill_switches.h"
  #include "components/blocked_content/popup_blocker.h"
-@@ -4115,8 +4117,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
+@@ -4131,8 +4133,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
        !security_principal.IsWebUI()) {
      preferred_color_scheme = blink::mojom::PreferredColorScheme::kLight;
    } else {
@@ -24,7 +24,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908
        preferred_color_scheme = ToBlinkPreferredColorScheme(
            ui::NativeTheme::GetInstanceForWeb()->preferred_color_scheme());
      } else {
-@@ -4142,6 +4146,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
+@@ -4158,6 +4162,10 @@ GetPreferredColorScheme(const WebPreferences& web_prefs,
            web_contents->GetColorProvider().GetColor(kColorToolbar))
            ? blink::mojom::PreferredColorScheme::kDark
            : blink::mojom::PreferredColorScheme::kLight;
@@ -35,7 +35,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908
  #endif
  
  #if BUILDFLAG(ENABLE_GUEST_VIEW)
-@@ -5039,6 +5047,13 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+@@ -5055,6 +5063,13 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
        GetPreferredColorScheme(*web_prefs,
                                main_frame_site.GetSecurityPrincipal(),
                                web_contents, *profile);
@@ -49,7 +49,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908
  
    web_prefs->root_scrollbar_theme_color =
        GetRootScrollbarThemeColor(web_contents);
-@@ -5206,6 +5221,14 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
+@@ -5222,6 +5237,14 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
    }
  #endif
  
@@ -64,7 +64,7 @@ index 66fc9124dd5f7d90180c1711b8b6b7ed69afdb5b..97e5835a8e6863e8010afb6322c79908
    return prefs_changed;
  }
  
-@@ -5238,6 +5261,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
+@@ -5254,6 +5277,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
  
  void ChromeContentBrowserClient::BrowserURLHandlerCreated(
      BrowserURLHandler* handler) {

@@ -1,8 +1,8 @@
 diff --git a/ui/views/widget/widget.cc b/ui/views/widget/widget.cc
-index 27af22bbd9dfdb4212417e8cdf3185ae9e52e808..acfe3bd38fcece87d7fbbcce7697195cb7a34448 100644
+index ffeaab73573bdb9ec589df6f56735feabd4ab76e..4ced3039ad80701c07d343c2a3daca5eedfb3758 100644
 --- a/ui/views/widget/widget.cc
 +++ b/ui/views/widget/widget.cc
-@@ -1562,6 +1562,38 @@ void* Widget::GetNativeWindowProperty(const char* name) const {
+@@ -1566,6 +1566,38 @@ void* Widget::GetNativeWindowProperty(const char* name) const {
                          : nullptr;
  }
  
@@ -41,7 +41,7 @@ index 27af22bbd9dfdb4212417e8cdf3185ae9e52e808..acfe3bd38fcece87d7fbbcce7697195c
  void Widget::UpdateWindowTitle() {
    if (!native_widget_ || !non_client_view_) {
      return;
-@@ -2297,6 +2329,10 @@ void Widget::OnNativeWidgetPaint(const ui::PaintContext& context) {
+@@ -2301,6 +2333,10 @@ void Widget::OnNativeWidgetPaint(const ui::PaintContext& context) {
  }
  
  int Widget::GetNonClientComponent(const gfx::Point& point) {

@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/toasts/api/toast_id.h b/chrome/browser/ui/toasts/api/toast_id.h
-index a5391757e171bf1fe437ced97fd13df269fb0156..4c385d515d7f7cb60027c5f29fc4defcd004ad77 100644
+index 6a019e263cb19c2855d2650ebba46126070f2adb..58401612414834cc9728e45aa91c9db39833a20e 100644
 --- a/chrome/browser/ui/toasts/api/toast_id.h
 +++ b/chrome/browser/ui/toasts/api/toast_id.h
-@@ -87,7 +87,13 @@ enum class ToastId {
-   kEnterpriseCopyFailClosed = 64,
+@@ -88,7 +88,13 @@ enum class ToastId {
    kTtcInactivityTimeout = 65,
    kGlic = 66,
--  kMaxValue = kGlic,
+   kIndigoWebAndAppActivityOff = 73,
+-  kMaxValue = kIndigoWebAndAppActivityOff,
 +  // Compass's own toasts (compass/browser/ui/views/toast_look/
 +  // compass_toasts.h), well past upstream's.
 +  kCompassWebKitPlayer = 200,

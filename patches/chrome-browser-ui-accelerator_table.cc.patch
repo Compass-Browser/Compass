@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index f074c958b05748030fc9e16436e53ffa8f622cc6..bb1f15676eab3f30fe82beec12699b2775599378 100644
+index 894876ec16ae6c3361c12647f6f3dd256fe58531..1cb46e3759b0d65e8ac045d039690e9e51dfe4ad 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -17,6 +17,10 @@
@@ -27,7 +27,7 @@ index f074c958b05748030fc9e16436e53ffa8f622cc6..bb1f15676eab3f30fe82beec12699b27
  };
  #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_WIN)
  
-@@ -439,7 +448,25 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
+@@ -431,7 +440,25 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
      }
    }
  

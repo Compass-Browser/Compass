@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/policy/configuration_policy_handler_list_factory.cc b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
-index fcd09ba6ee775b805759eff970bd531449e04f7d..1df1ef94a64a46f94ba05c9a95e8a72c744ded22 100644
+index 341d7a449f9883fcc5ea04483d7c98f7cc3c3959..c7c2546e234585a44d076e8f817549947b99f533 100644
 --- a/chrome/browser/policy/configuration_policy_handler_list_factory.cc
 +++ b/chrome/browser/policy/configuration_policy_handler_list_factory.cc
-@@ -428,7 +428,8 @@ const PolicyToPreferenceMapEntry kSimplePolicyMap[] = {
+@@ -432,7 +432,8 @@ const PolicyToPreferenceMapEntry kSimplePolicyMap[] = {
    { key::kTranslateEnabled,
      translate::prefs::kOfferTranslateEnabled,
      base::Value::Type::BOOLEAN },

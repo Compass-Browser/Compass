@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
-index 2f64fe2e3b3dc24b456171a4632338b6131647ea..c3bf80ff8133a2b94c51b47661f69bf67465ec6d 100644
+index 9d4918a9b467134be8afc622858871c0821d0a21..047b5b951d59a84de67001c88960e39f46e9704f 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
-@@ -3071,6 +3071,11 @@ public class RootUiCoordinator
+@@ -3080,6 +3080,11 @@ public class RootUiCoordinator
          return mBottomControlsStacker;
      }
  

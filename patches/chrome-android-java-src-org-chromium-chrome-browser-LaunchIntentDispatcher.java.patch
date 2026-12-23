@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
-index d4da611bc9f521093e4336e31cc4a61429cfe112..1b526a962c336e0bbd7fd700bb635c8f5dd72267 100644
+index 721386615d0e4d6173e094d92c389f2bfe33a11c..96997e539e654ac85da04395a30e7cc5d372526b 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/LaunchIntentDispatcher.java
 @@ -26,6 +26,7 @@ import org.chromium.base.ApplicationStatus;
@@ -10,7 +10,7 @@ index d4da611bc9f521093e4336e31cc4a61429cfe112..1b526a962c336e0bbd7fd700bb635c8f
  import org.chromium.base.metrics.RecordHistogram;
  import org.chromium.base.metrics.RecordUserAction;
  import org.chromium.build.annotations.NullMarked;
-@@ -619,6 +620,19 @@ public class LaunchIntentDispatcher {
+@@ -616,6 +617,19 @@ public class LaunchIntentDispatcher {
              newIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
          }
  

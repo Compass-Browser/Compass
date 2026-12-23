@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.h b/chrome/browser/ui/views/frame/browser_widget.h
-index 9305b87522ecbd56b675aa3b92746c96ba3f2725..094b023a4b5f76e77a4277efa0ec79f5c37bc111 100644
+index fb8f10ea078b4a32baed3323baf7d47096deb4d8..7af7766ad15c08b27fc7d5622fb0da6ecf55be1e 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.h
 +++ b/chrome/browser/ui/views/frame/browser_widget.h
-@@ -55,6 +55,10 @@ enum class TabDragKind {
+@@ -56,6 +56,10 @@ enum class TabDragKind {
  };
  
  // This is a virtual interface that allows system specific browser widgets.
@@ -13,7 +13,7 @@ index 9305b87522ecbd56b675aa3b92746c96ba3f2725..094b023a4b5f76e77a4277efa0ec79f5
  class BrowserWidget : public views::Widget,
                        public views::ContextMenuController {
   public:
-@@ -138,6 +142,7 @@ class BrowserWidget : public views::Widget,
+@@ -146,6 +150,7 @@ class BrowserWidget : public views::Widget,
    ui::ColorProviderKey GetColorProviderKey() const override;
  
   private:

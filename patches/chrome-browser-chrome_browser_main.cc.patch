@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 41b28743dfe526afd45efe1dda643e3750b28a11..16d2d2b0f51d15e9f9b6f4b0063fd3ece3778fd8 100644
+index 41b28743dfe526afd45efe1dda643e3750b28a11..e0df353deec9e53b13390773b0eb1e1bc8d67a96 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
 @@ -4,6 +4,15 @@

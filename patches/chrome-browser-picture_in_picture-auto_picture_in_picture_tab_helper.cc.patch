@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/picture_in_picture/auto_picture_in_picture_tab_helper.cc b/chrome/browser/picture_in_picture/auto_picture_in_picture_tab_helper.cc
-index 3e5428108c2539bfcdf607681874535ad3a8f4ef..2d2be20b4d013e87fd14d3af606291c5d3df421e 100644
+index c74e4ade7367f0bdcfde1719b94e19e54a242739..5ebeaa945e2314d01132918b016d81628c567a53 100644
 --- a/chrome/browser/picture_in_picture/auto_picture_in_picture_tab_helper.cc
 +++ b/chrome/browser/picture_in_picture/auto_picture_in_picture_tab_helper.cc
 @@ -26,9 +26,12 @@
@@ -33,8 +33,8 @@ index 3e5428108c2539bfcdf607681874535ad3a8f4ef..2d2be20b4d013e87fd14d3af606291c5
          MaybeEnterAutoPictureInPicture();
          MaybeScheduleAsyncTasks();
        }
-@@ -509,9 +519,11 @@ void AutoPictureInPictureTabHelper::OnOcclusionStateChanged(
-       MaybeExitAutoPictureInPicture();
+@@ -521,9 +531,11 @@ void AutoPictureInPictureTabHelper::OnOcclusionStateChanged(
+       }
        break;
      case OcclusionState::kHidden:
 -      // Don't make any changes for a hidden state. If we're already in autopip
@@ -48,7 +48,7 @@ index 3e5428108c2539bfcdf607681874535ad3a8f4ef..2d2be20b4d013e87fd14d3af606291c5
        break;
    }
  }
-@@ -750,9 +762,16 @@ bool AutoPictureInPictureTabHelper::IsEligibleForAutoPictureInPicture(
+@@ -762,9 +774,16 @@ bool AutoPictureInPictureTabHelper::IsEligibleForAutoPictureInPicture(
    // tab switch, it should have closed already by now.  Either it received a
    // notification from its tab strip helper, or we notified it, depending on
    // which one of us was notified by our respective tab strip helper.
@@ -68,7 +68,7 @@ index 3e5428108c2539bfcdf607681874535ad3a8f4ef..2d2be20b4d013e87fd14d3af606291c5
    }
  
    // Since nobody has a pip window, we shouldn't think we do.
-@@ -951,7 +970,15 @@ AutoPictureInPictureTabHelper::GetPrimaryMainRoutedFrame() const {
+@@ -963,7 +982,15 @@ AutoPictureInPictureTabHelper::GetPrimaryMainRoutedFrame() const {
      rfh = web_contents()->GetPrimaryMainFrame();
    }
  

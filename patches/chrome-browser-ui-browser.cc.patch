@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser.cc b/chrome/browser/ui/browser.cc
-index f5fdcc49b43d1b946fb248091f29bccc2554a5f3..24831d103efddfa2303fbb7d898b13511e855272 100644
+index e3026ddbf5698cd7a36d96ec09e46b0549ebcf1a..8a8d87f8f740df64844ac498fec32903ae293fd9 100644
 --- a/chrome/browser/ui/browser.cc
 +++ b/chrome/browser/ui/browser.cc
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index f5fdcc49b43d1b946fb248091f29bccc2554a5f3..24831d103efddfa2303fbb7d898b1351
  #include <stddef.h>
  
  #include <algorithm>
-@@ -620,6 +622,14 @@ void Browser::TabStripEmpty() {
+@@ -622,6 +624,14 @@ void Browser::TabStripEmpty() {
      return;
    }
  

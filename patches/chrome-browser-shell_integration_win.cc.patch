@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/shell_integration_win.cc b/chrome/browser/shell_integration_win.cc
-index 9b0fc8d752ffdddb8b395f3112351c3e7c3f90e8..303d26a58fb7b83b33c8accc9372bea4f7d9fa47 100644
+index b602464c42c2bd75dc20a8e74f5f04961813794f..e1f47b4ea06fd6adf831e96525408d378dbb1297 100644
 --- a/chrome/browser/shell_integration_win.cc
 +++ b/chrome/browser/shell_integration_win.cc
-@@ -899,10 +899,12 @@ std::wstring GetAppUserModelIdForApp(const std::wstring& app_name,
+@@ -901,10 +901,12 @@ std::wstring GetAppUserModelIdForApp(const std::wstring& app_name,
  }
  
  std::wstring GetAppUserModelIdForBrowser(const base::FilePath& profile_path) {

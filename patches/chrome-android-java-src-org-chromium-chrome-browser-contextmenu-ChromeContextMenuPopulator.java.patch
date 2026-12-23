@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..7f8d8d497169023c2100674a3fa3ffa8dda1fafc 100644
+index e71d4a3e8f234fee75ff00c64174f6996c04dbbc..0cf954805425a47b46bbf2b78a11f6f381cae866 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-@@ -656,6 +656,12 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -665,6 +665,12 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      && !isEmptyUrl(mParams.getUrl())
                      && UrlUtilities.isAcceptedScheme(mParams.getUrl())) {
                  if (mMode == ContextMenuMode.NORMAL) {
@@ -15,7 +15,7 @@ index 44274b0b8f1d1aab2ce06f0eead39287da8bc3b6..7f8d8d497169023c2100674a3fa3ffa8
                      boolean isIncognitoForced = IncognitoUtils.isIncognitoModeForced(getProfile());
                      ListItem openInNewTabItem =
                              createManagedListItem(Item.OPEN_IN_NEW_TAB, isIncognitoForced);
-@@ -714,6 +720,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -723,6 +729,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
                      maybeRecordBooleanUkm("ContextMenuAndroid.Shown", "LinkWithInterestFor");
                  }
                  if ((mMode == ContextMenuMode.NORMAL

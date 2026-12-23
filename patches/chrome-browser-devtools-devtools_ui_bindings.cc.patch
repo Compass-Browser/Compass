@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/devtools_ui_bindings.cc b/chrome/browser/devtools/devtools_ui_bindings.cc
-index 833b788f58679673b80650b38ae772685fd7aea2..27f488ebced413f677164f172cccfebf74069ab9 100644
+index eac49f0f414d85504e78d02c909ecf437c98d22c..792f9c7f354d394055a1622c3b4d70908669a687 100644
 --- a/chrome/browser/devtools/devtools_ui_bindings.cc
 +++ b/chrome/browser/devtools/devtools_ui_bindings.cc
 @@ -46,6 +46,7 @@

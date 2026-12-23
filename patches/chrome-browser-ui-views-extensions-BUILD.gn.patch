@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index 2b7d71281a31934b890c933ea94aa0eb7cbbe2b2..201e468c1670cafb6f5137b3a6a3599530dd356f 100644
+index bd7c40c02973c453be3977cc67b73fc4ea9c7819..b7f0bedcc7f0db07365f252bac9dee52a60ce9f5 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
-@@ -690,6 +690,9 @@ source_set("extensions_menu_view") {
+@@ -695,6 +695,9 @@ source_set("extensions_menu_view") {
      "//chrome/browser/ui/views:bubble_menu_item_factory",
      "//chrome/browser/ui/views:layout_provider",
      "//chrome/browser/ui/views/controls",

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f62d23147 100644
+index bac0151e6196b9606e0fd5ddd58e67f81aea6662..4d43014ad0229f27d8860a00c8fb51a1b8e1992e 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -4,6 +4,11 @@
@@ -38,7 +38,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
      active_contents_view->SetWebContents(nullptr);
    }
  
-@@ -3134,6 +3147,11 @@ void BrowserView::DisableTabStripEditingForTesting() {
+@@ -3140,6 +3153,11 @@ void BrowserView::DisableTabStripEditingForTesting() {
  }
  
  bool BrowserView::IsToolbarVisible() const {
@@ -50,7 +50,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
  #if BUILDFLAG(IS_MAC)
    // Immersive full screen makes it possible to display the toolbar when
    // kShowFullscreenToolbar is not set.
-@@ -4411,6 +4429,8 @@ void BrowserView::ShowSplitView(bool focus_active_view) {
+@@ -4417,6 +4435,8 @@ void BrowserView::ShowSplitView(bool focus_active_view) {
  
    std::vector<tabs::TabInterface*> split_tabs = split_data->ListTabs();
  
@@ -59,7 +59,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
    for (size_t i = 0; tabs::TabInterface* tab : split_tabs) {
      multi_contents_view_->SetWebContentsAtIndex(tab->GetContents(), i++);
    }
-@@ -4459,19 +4479,25 @@ void BrowserView::UpdateActiveTabInSplitView() {
+@@ -4465,19 +4485,25 @@ void BrowserView::UpdateActiveTabInSplitView() {
    // When active tab changes inside a split, it's generally due to focus change.
    // However, there are cases where inactive tab can be activated without a
    // focus change e.g. using tab shortcuts and in these cases update focus.
@@ -88,7 +88,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
  }
  
  void BrowserView::UpdateTabModalDialogHost() {
-@@ -4519,10 +4545,14 @@ void BrowserView::MaybeUpdateStoredFocusForWebContents(
+@@ -4525,10 +4551,14 @@ void BrowserView::MaybeUpdateStoredFocusForWebContents(
  std::vector<ContentsWebView*> BrowserView::GetAllVisibleContentsWebViews() {
    std::vector<ContentsWebView*> contents_views;
    contents_views.push_back(multi_contents_view_->GetActiveContentsView());
@@ -106,7 +106,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
    }
    return contents_views;
  }
-@@ -4670,6 +4700,12 @@ views::CloseRequestResult BrowserView::OnWindowCloseRequested() {
+@@ -4676,6 +4706,12 @@ views::CloseRequestResult BrowserView::OnWindowCloseRequested() {
      return views::CloseRequestResult::kCannotClose;
    }
  
@@ -119,7 +119,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
    // Give beforeunload handlers, the user, or policy the chance to cancel the
    // close before we hide the window below.
    if (!UnloadController::From(browser_)->HandleBeforeClose()) {
-@@ -4821,6 +4857,10 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+@@ -4827,6 +4863,10 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
          // controls before finally falling back to HTCAPTION.
          return HTNOWHERE;
        }
@@ -130,7 +130,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
      }
    } else if (GetTabStripVisible()) {
      // Determine if the Horizontal TabStrip exists and is capable of being
-@@ -4879,6 +4919,11 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+@@ -4885,6 +4925,11 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
      }
    }
  
@@ -142,7 +142,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
    // If the point's y coordinate is below the top of the topmost view and
    // otherwise within the bounds of this view, the point is considered to be
    // within the client area.
-@@ -5126,6 +5171,7 @@ void BrowserView::AddedToWidget() {
+@@ -5132,6 +5177,7 @@ void BrowserView::AddedToWidget() {
  #endif
  
    toolbar_->Init();
@@ -150,7 +150,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
  
    if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
      // When the WebUI Omnibox is embedded directly in the `BrowserView` (instead
-@@ -5516,6 +5562,8 @@ bool BrowserView::MaybeUpdateSplitView(content::WebContents* contents) {
+@@ -5522,6 +5568,8 @@ bool BrowserView::MaybeUpdateSplitView(content::WebContents* contents) {
    if (updated_state) {
      split_tabs::SplitTabData* split_data =
          browser_->GetTabStripModel()->GetSplitData(new_tab->GetSplit().value());
@@ -159,7 +159,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..3c644f94b9f40f68fff4926550105a7f
      multi_contents_view_->ShowSplitView(*split_data->visual_data());
    } else if (current_state != updated_state) {
      multi_contents_view_->CloseSplitView();
-@@ -6236,7 +6284,10 @@ void BrowserView::UpdateAccessibleNameForTabAt(int index) {
+@@ -6249,7 +6297,10 @@ void BrowserView::UpdateAccessibleNameForTabAt(int index) {
        tabs::GetAccessibleTabLabel(tab_interface, /*is_for_tab=*/true);
    views::View* tab =
        tab_strip_view()->GetTabAnchorView(tab_interface->GetHandle());

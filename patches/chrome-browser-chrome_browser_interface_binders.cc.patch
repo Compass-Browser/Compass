@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_interface_binders.cc b/chrome/browser/chrome_browser_interface_binders.cc
-index 3a62cdaf365f4fb889522972160cf7d1aa49d210..996ebc4e432c9b45aca79fa246d3b511e320908f 100644
+index d2299aa672d6011c7a1a1216b386d4600e751d1d..761e43bfe7dc97ab321cc2c0a97735acc4655ec1 100644
 --- a/chrome/browser/chrome_browser_interface_binders.cc
 +++ b/chrome/browser/chrome_browser_interface_binders.cc
 @@ -4,6 +4,14 @@
@@ -17,7 +17,7 @@ index 3a62cdaf365f4fb889522972160cf7d1aa49d210..996ebc4e432c9b45aca79fa246d3b511
  #include <utility>
  
  #include "base/feature_list.h"
-@@ -578,6 +586,18 @@ void PopulateChromeFrameBinders(
+@@ -582,6 +590,18 @@ void PopulateChromeFrameBinders(
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_MAC)
    map->Add<blink::mojom::ShareService>(&ShareServiceImpl::Create);
  #endif

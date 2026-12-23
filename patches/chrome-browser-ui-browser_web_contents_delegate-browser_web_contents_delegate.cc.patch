@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index b89a449b1c201f2fd9108af8a0f663399e80ae1c..d0c35925fc632d8f32257f9e47897d18fed08bb8 100644
+index f36f7bd32829c68f1f10b84377b22f1412c0367e..d8977c21de5e046a3fa2c89f87227882c9a69cdc 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-@@ -114,6 +114,9 @@
+@@ -115,6 +115,9 @@
  #include "chrome/browser/ui/overscroll_pref_manager.h"
  #endif  // defined(USE_AURA)
  
@@ -12,7 +12,7 @@ index b89a449b1c201f2fd9108af8a0f663399e80ae1c..d0c35925fc632d8f32257f9e47897d18
  #if BUILDFLAG(IS_CHROMEOS)
  #include "chrome/browser/ui/settings_window_manager_chromeos.h"
  #endif
-@@ -615,6 +618,13 @@ content::WebContents* BrowserWebContentsDelegate::OpenURLFromTab(
+@@ -616,6 +619,13 @@ content::WebContents* BrowserWebContentsDelegate::OpenURLFromTab(
                                    std::move(navigation_handle_callback));
    }
  
@@ -26,7 +26,7 @@ index b89a449b1c201f2fd9108af8a0f663399e80ae1c..d0c35925fc632d8f32257f9e47897d18
    tabs::TabInterface* const source_tab =
        source ? tabs::TabInterface::MaybeGetFromContents(source) : nullptr;
    const bool is_already_split =
-@@ -798,6 +808,12 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
+@@ -799,6 +809,12 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
      return nullptr;
    }
  
@@ -39,7 +39,7 @@ index b89a449b1c201f2fd9108af8a0f663399e80ae1c..d0c35925fc632d8f32257f9e47897d18
    // If a backgrounded actor task triggered a new tab/popup, don't interrupt the
    // user.
    if (source && actor::IsRunningBackgroundActorTask(*source)) {
-@@ -816,6 +832,10 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
+@@ -817,6 +833,10 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
  
  void BrowserWebContentsDelegate::ActivateContents(
      content::WebContents* contents) {
