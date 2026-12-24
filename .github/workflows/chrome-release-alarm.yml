@@ -23,14 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: tools/chrome_release_alarm.py
           sparse-checkout-cone-mode: false
       # What was last sent. A cache can't be overwritten, so each run saves
       # its own and restores the newest.
-      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25  # v5.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: chrome-release-alarm.json
           key: chrome-release-alarm-${{ github.run_id }}-${{ github.run_attempt }}
@@ -41,7 +41,7 @@ jobs:
         run: python3 tools/chrome_release_alarm.py --send --state chrome-release-alarm.json
       # Also when a feed failed: the other messages may have been sent.
       - if: always() && hashFiles('chrome-release-alarm.json') != ''
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25  # v5.1.0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: chrome-release-alarm.json
           key: chrome-release-alarm-${{ github.run_id }}-${{ github.run_attempt }}
