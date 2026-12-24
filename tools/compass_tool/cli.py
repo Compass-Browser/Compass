@@ -353,18 +353,41 @@ def cmd_gen(layout: Layout, args) -> None:
       layout.src, env=layout.env())
 
 
+def require_package_host(layout: Layout, cpu: str | None,
+                         platform: str = sys.platform) -> None:
+  """Linux packages come from a Windows host (--cpu linux-x64) or from a Linux
+  one (--cpu x64, an out dir of its own)."""
+  on_linux = platform.startswith('linux')
+  if cpu != ('x64' if on_linux else 'linux-x64'):
+    raise CommandError('package makes Linux packages: pass --cpu linux-x64 on '
+                       'Windows, --cpu x64 on Linux')
+  if not on_linux:
+    require_linux_cross_host(layout, platform)
+    return
+  problems = checkout.out_of_sync(layout)
+  if problems:
+    raise CommandError(
+        'the checkout isn\'t what config/chromium_version pins:\n  ' +
+        '\n  '.join(problems[:20]) + '\nRun `compass sync` first.')
+
+
+def linux_strip_tool(layout: Layout, cpu: str) -> Path:
+  if cpu == 'linux-x64':
+    return layout.src / LINUX_TOOLCHAIN_DIR / 'bin' / 'llvm-strip.exe'
+  return (layout.src / 'third_party' / 'llvm-build' / 'Release+Asserts' /
+          'bin' / 'llvm-strip')
+
+
 def cmd_package(layout: Layout, args) -> None:
-  """Linux: the .tar.xz, and with --flatpak a Flatpak bundle made from it in
-  WSL (docs/building.md, "Linux packages")."""
-  if args.cpu != 'linux-x64':
-    raise CommandError('package makes Linux packages: pass --cpu linux-x64')
-  require_linux_cross_host(layout)
+  """Linux: the .tar.xz, and with --flatpak a Flatpak bundle made from it, in
+  WSL on Windows (docs/building.md, "Linux packages")."""
+  require_package_host(layout, args.cpu)
   out_dir = layout.out_dir(args.config, args.cpu)
   if args.build:
     build(layout, args.config, LINUX_PACKAGE_TARGETS, args.jobs,
           args.skip_patches, args.cpu)
   version = args.version or release.new_version()
-  strip_tool = layout.src / LINUX_TOOLCHAIN_DIR / 'bin' / 'llvm-strip.exe'
+  strip_tool = linux_strip_tool(layout, args.cpu)
   tarball = linux_package.make_tarball(
       layout.root, layout.src, out_dir, version,
       strip_tool if strip_tool.is_file() else None)
@@ -383,7 +406,8 @@ def cmd_package(layout: Layout, args) -> None:
     bundle, oci = linux_package.build_flatpak(
         stage, out_dir / linux_package.package_name(version, 'flatpak'),
         out_dir / linux_package.package_name(version, 'oci'),
-        args.wsl_distro, flatpak_remote.FLATPAK_BRANCHES[args.channel],
+        args.wsl_distro if args.cpu == 'linux-x64' else None,
+        flatpak_remote.FLATPAK_BRANCHES[args.channel],
         flatpak_remote.REMOTE_URL)
     info['bundle'] = bundle.name
     info['oci'] = oci.name
@@ -1766,7 +1790,8 @@ def parser() -> argparse.ArgumentParser:
   s.set_defaults(func=cmd_build)
 
   s = sub.add_parser('package', help='Linux: package a --cpu linux-x64 '
-                     'build as .tar.xz (and a Flatpak with --flatpak)')
+                     'build (x64 on a Linux host) as .tar.xz (and a Flatpak '
+                     'with --flatpak)')
   s.add_argument('-c', '--config', choices=sorted(CONFIGS), default='portable')
   add_cpu_argument(s)
   s.add_argument('--version',
@@ -1774,8 +1799,8 @@ def parser() -> argparse.ArgumentParser:
   s.add_argument('--build', action='store_true',
                  help='build chrome and chrome_sandbox first')
   s.add_argument('--flatpak', action='store_true',
-                 help='also build a Flatpak bundle, with flatpak-builder in '
-                 'WSL')
+                 help='also build a Flatpak bundle, with flatpak-builder (in '
+                 'WSL on Windows)')
   s.add_argument('--wsl-distro', default='Ubuntu-24.04',
                  help='the WSL distribution with flatpak-builder')
   s.add_argument('--channel', choices=release.CHANNELS, default='canary',

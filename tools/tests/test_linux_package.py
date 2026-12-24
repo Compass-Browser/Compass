@@ -2,11 +2,13 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import shutil
 import sys
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path, PureWindowsPath
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compass_tool import linux_package  # noqa: E402
@@ -168,6 +170,37 @@ class FlatpakTest(unittest.TestCase):
     self.assertIn('build-bundle --oci repo oci %s canary' %
                   linux_package.APP_ID, script)
     self.assertIn('cp -r oci "/mnt/c/o/C.oci"', script)
+    self.assertNotIn('--user', script)
+    self.assertIn('work="/var/tmp/compass-flatpak"\n', script)
+
+  def test_linux_host_builds_as_the_user_without_wsl(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      stage = Path(tmp) / 'flatpak'
+      bundle, oci = Path(tmp) / 'C.flatpak', Path(tmp) / 'C.oci'
+      stage.mkdir()
+
+      def fake_run(cmd, cwd):
+        self.assertEqual(('dbus-run-session', stage / 'build.sh')
+                         if no_bus else ('bash', stage / 'build.sh'),
+                         (cmd[0], cmd[-1]))
+        bundle.write_bytes(b'x')
+        oci.mkdir()
+        (oci / 'index.json').write_text('{}')
+
+      for no_bus in (True, False):
+        shutil.rmtree(oci, ignore_errors=True)
+        with mock.patch.object(linux_package, 'run', fake_run), \
+            mock.patch.object(linux_package, 'SYSTEM_BUS',
+                              Path(tmp) / 'none' if no_bus else stage):
+          linux_package.build_flatpak(stage, bundle, oci, None, 'beta',
+                                      'oci+https://example.test/')
+      script = (stage / 'build.sh').read_text()
+    self.assertIn('flatpak-builder --user --disable-rofiles-fuse '
+                  '--force-clean --install-deps-from=flathub '
+                  '--default-branch=beta --repo=repo build', script)
+    self.assertIn('cp -r "%s"/. ' % stage, script)
+    # Next to the packages, not in a container's own small disk.
+    self.assertIn('work="%s"\n' % (Path(tmp) / 'flatpak-work'), script)
 
 
 class PackageArgsTest(unittest.TestCase):

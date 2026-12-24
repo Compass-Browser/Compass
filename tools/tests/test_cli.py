@@ -13,8 +13,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compass_tool import cli  # noqa: E402
 from compass_tool.cli import (args_gn, browser_test_args,  # noqa: E402
-                              parser, require_buildable_layout,
-                              require_in_tree_init, require_linux_cross_host,
+                              linux_strip_tool, parser,
+                              require_buildable_layout, require_in_tree_init,
+                              require_linux_cross_host, require_package_host,
                               run_out_dir, stable_python, sync_cc_wrapper)
 from compass_tool.layout import (LINUX_TOOLCHAIN_DIR, Layout,  # noqa: E402
                                  detect, host_cpu, vs_toolchain_hash)
@@ -75,6 +76,30 @@ class LinuxCrossHostTest(unittest.TestCase):
       bin_dir.mkdir(parents=True)
       (bin_dir / 'clang++.exe').write_bytes(b'')
       require_linux_cross_host(layout, 'win32')
+
+
+class PackageHostTest(unittest.TestCase):
+
+  layout = Layout(Path('/w/compass'), Path('/w/compass-chromium'), False)
+
+  def test_each_host_has_its_cpu(self):
+    for cpu, platform in (('x64', 'win32'), (None, 'win32'),
+                          ('linux-x64', 'linux'), (None, 'linux'),
+                          ('x64', 'darwin'), ('linux-x64', 'darwin')):
+      with self.assertRaises(CommandError):
+        require_package_host(self.layout, cpu, platform)
+
+  def test_linux_needs_the_pinned_checkout(self):
+    with mock.patch.object(cli.checkout, 'out_of_sync', return_value=[]):
+      require_package_host(self.layout, 'x64', 'linux')
+    with mock.patch.object(cli.checkout, 'out_of_sync',
+                           return_value=['src/v8 isn\'t at 123']):
+      with self.assertRaisesRegex(CommandError, 'src/v8'):
+        require_package_host(self.layout, 'x64', 'linux')
+
+  def test_strip_tool(self):
+    for cpu, name in (('linux-x64', 'llvm-strip.exe'), ('x64', 'llvm-strip')):
+      self.assertEqual(name, linux_strip_tool(self.layout, cpu).name)
 
 
 class StablePythonTest(unittest.TestCase):

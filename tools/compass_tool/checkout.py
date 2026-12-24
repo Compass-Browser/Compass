@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
-from typing import List
+from typing import Dict, List
 
 from . import patches
 from .layout import Layout
@@ -89,6 +90,34 @@ def gclient_sync(layout: Layout) -> None:
   run([depot_tool('gclient'), 'sync', '--nohooks', '--no-history', '-D'],
       layout.chromium_dir, env=env)
   run([depot_tool('gclient'), 'runhooks'], layout.chromium_dir, env=env)
+
+
+def out_of_sync(layout: Layout) -> List[str]:
+  """What in the checkout isn't what config/chromium_version and its DEPS pin:
+  src on another version, or nested git checkouts at other revisions, as a
+  trial of an update or a sync that stopped leave them."""
+  version = layout.chromium_version()
+  head, tag = (git(['rev-parse', '--quiet', '--verify', rev + '^{commit}'],
+                   layout.src, check=False).stdout.strip()
+               for rev in ('HEAD', 'refs/tags/' + version))
+  if not tag or head != tag:
+    return ['src isn\'t on Chromium ' + version]
+  if git(['diff', '--quiet', 'HEAD', '--', 'DEPS'], layout.src,
+         check=False).returncode:
+    return ['src/DEPS has changes']
+
+  def revisions(*args) -> Dict[str, str]:
+    result = run([depot_tool('gclient'), 'revinfo', *args],
+                 layout.chromium_dir, env=layout.env(), capture=True,
+                 quiet=True)
+    found = (line.partition(': ') for line in result.stdout.splitlines())
+    return {name: url.strip() for name, _, url in found}
+
+  actual = revisions('-a')
+  # Only git checkouts have a commit here; the pinned src has none.
+  return ['%s isn\'t at %s' % (name, url.rpartition('@')[2])
+          for name, url in revisions().items()
+          if re.search(r'@[0-9a-f]{40}$', url) and actual.get(name) != url]
 
 
 def ensure_clean(layout: Layout) -> None:
