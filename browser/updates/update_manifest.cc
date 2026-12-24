@@ -46,6 +46,9 @@ std::optional<ManifestEntry> ParseChannelManifest(std::string_view json,
   out.version = *version;
   out.chromium = chromium ? *chromium : std::string();
   out.url = GURL(*url);
+  if (!out.url.is_valid()) {
+    return std::nullopt;
+  }
   out.size = static_cast<int64_t>(*size);
   out.sha256 = base::ToLowerASCII(*sha256);
   out.ed_signature = *signature;
