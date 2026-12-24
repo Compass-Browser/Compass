@@ -50,6 +50,16 @@ def wrapper_python(layout: Layout) -> str:
 PYTHON_LINK = 'compass-python'
 
 
+def links_to(link: Path, target: Path) -> bool:
+  """Whether |link| leads to |target|. Windows refuses to follow a junction
+  made without admin rights from some processes, an SSH session's say
+  (WinError 448, untrusted mount point): that's no."""
+  try:
+    return link.is_dir() and os.path.samefile(link, target)
+  except OSError:
+    return False
+
+
 def stable_python(layout: Layout) -> str:
   """wrapper_python, through a link whose path never changes. The real path
   has the version in it, and cc_wrapper is part of every compile command: with
@@ -61,7 +71,7 @@ def stable_python(layout: Layout) -> str:
   # The folder with bin/ in it: Windows' Python finds its library from there.
   target = python.parent.parent
   link = layout.chromium_dir / PYTHON_LINK
-  if not link.is_dir() or not os.path.samefile(link, target):
+  if not links_to(link, target):
     if sys.platform == 'win32':
       # A junction: symlinks need a privilege there.
       if os.path.lexists(link):
@@ -73,6 +83,13 @@ def stable_python(layout: Layout) -> str:
       new.unlink(missing_ok=True)
       new.symlink_to(target, target_is_directory=True)
       os.replace(new, link)
+    if not links_to(link, target):
+      # Every compile would fail through it. The real path would work, but
+      # recompile all of Chromium.
+      raise CommandError(
+          '%s was made again, but this process can\'t follow it. On Windows, '
+          'delete it (rmdir) and run this once as administrator, whose '
+          'junctions every process follows.' % link)
   return (link / python.relative_to(target)).as_posix()
 
 

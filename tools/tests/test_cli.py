@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import os
 import shutil
 import sys
 import tempfile
@@ -111,6 +112,21 @@ class StablePythonTest(unittest.TestCase):
     sync_cc_wrapper(self.layout, self.args)
     self.assertEqual('3', Path(path).read_text())
     self.assertEqual(before, self.args.stat().st_mtime_ns)
+
+  def test_a_link_windows_refuses_is_made_again(self):
+    self.install('2')
+    path = stable_python(self.layout)
+    refused = OSError(22, 'untrusted mount point')
+    real = os.path.samefile
+    # Refused once, then followed: made again, the same path.
+    with mock.patch('os.path.samefile', side_effect=[refused, True]):
+      self.assertEqual(path, stable_python(self.layout))
+    self.assertTrue(real(self.link / 'bin' / self.exe, path))
+    # Refused still: it says so, before any compile fails on it.
+    with mock.patch('os.path.samefile', side_effect=refused):
+      with self.assertRaises(CommandError) as raised:
+        stable_python(self.layout)
+    self.assertIn('administrator', str(raised.exception))
 
   def test_a_versioned_path_stays_while_it_works(self):
     old = self.install('2')
