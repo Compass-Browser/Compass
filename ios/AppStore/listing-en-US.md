@@ -21,13 +21,13 @@ Spaces, private sync and AI
 ## Promotional text (170 characters at most; changes without a review)
 
 ```
-Spaces keep work, home and projects apart. Sync with your Mac, PC and Android, end-to-end encrypted and without an account. Ask AI about any page.
+Spaces keep work, home and projects apart. Sync with your other devices, end-to-end encrypted and without an account. Ask AI about any page.
 ```
 
 ## Description (4000 characters at most)
 
 ```
-Compass is a browser that keeps your tabs in order. It's the Compass you may use on your Mac, Windows PC or Android device, on iPhone and iPad.
+Compass is a browser that keeps your tabs in order. It's the Compass you may use on your other devices, on iPhone and iPad.
 
 SPACES
 • Keep work, home and projects apart: each space has its own pinned tabs, folders, colors and theme.
@@ -113,10 +113,22 @@ are the open web, and AI goes to the user's own key.
 Compass Browser is a web browser. No account is needed and nothing is required to try it: open the app and browse.
 
 - Sync is optional and has no accounts: devices pair with a code shown by Compass on another device. Data is end-to-end encrypted before it leaves the device.
-- AI features are optional and use the user's own API key for Anthropic, OpenAI or Gemini (Settings > AI), or Apple Intelligence on the device; nothing is sent unless the user turns them on.
+- AI features are optional and use the user's own API key for Anthropic, OpenAI or Gemini (Settings > AI), their ChatGPT plan (signing in with OpenAI), or Apple Intelligence on the device; nothing is sent unless the user turns them on.
 - Web extensions (Settings > Extensions) run only in web content through WebKit's WKWebExtension API, as in other browsers on the App Store; they don't change the app's own code (guideline 2.5.2).
 - Copy Link removes tracking parameters using Firefox's public list, bundled in the app.
+- Usage counts are anonymous and off until the user turns them on; crash reports and feedback are sent only when the user chooses to (Settings).
+- Background audio (UIBackgroundModes): picture in picture. When you leave the app while a video plays with sound in the page, Compass moves it to a picture-in-picture window, where it keeps playing over the Home Screen (on by default; Settings has the switch). To see it: open a page with a video, play it with sound, then go to the Home Screen.
+- The app isn't available in mainland China.
 ```
+
+## Availability
+
+Every country but mainland China, since 2026-12-24: App Review wants a
+license there for apps with ChatGPT (guideline 5). Selling it there needs a
+version without OpenAI and ChatGPT, in the app and in these texts.
+
+Don't name other platforms (Android, Windows) in these texts: guideline
+2.3.10.
 
 ## Export compliance
 
@@ -143,13 +155,13 @@ Spazi, sync privata e AI
 ## Testo promozionale
 
 ```
-Gli spazi separano lavoro, casa e progetti. Sincronizza con Mac, PC e Android, cifrato end-to-end e senza account. Chiedi all'AI di qualsiasi pagina.
+Gli spazi separano lavoro, casa e progetti. Sincronizza con gli altri tuoi dispositivi, cifrato end-to-end e senza account. Chiedi all'AI di qualsiasi pagina.
 ```
 
 ## Descrizione
 
 ```
-Compass è un browser che tiene in ordine le tue schede. È il Compass che forse usi già sul Mac, sul PC Windows o su Android, ora su iPhone e iPad.
+Compass è un browser che tiene in ordine le tue schede. È il Compass che forse usi già sugli altri tuoi dispositivi, ora su iPhone e iPad.
 
 SPAZI
 • Tieni separati lavoro, casa e progetti: ogni spazio ha le sue schede fissate, cartelle, colori e tema.
