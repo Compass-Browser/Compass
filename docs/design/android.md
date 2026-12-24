@@ -985,6 +985,13 @@ It costs:
   native page) doesn't run under it: its edit button and drawing tools sit
   at its bottom, so the page gets a bottom padding as tall as what the bar
   covers (`CompassBar.keepPdfClear()`, issue #30).
+  - **The keyboard.** The bar goes while the keyboard is up, as Chrome's own
+    bottom toolbar does, and comes back as it closes. It used to float over
+    the keyboard, and the bottom safe area counted the keyboard with it
+    (399 CSS px in place of 63), though the page had already made room for
+    the keyboard: a page with its input at
+    `bottom: env(safe-area-inset-bottom)` moved it up twice, to under its
+    header. The safe area is 0 meanwhile, as in Chrome.
   - **Safe area.** As in Safari, a page that asks for
     `viewport-fit=cover` gets the bar in its bottom safe area while the
     bar shows: `env(safe-area-inset-bottom)` is how much of the window the

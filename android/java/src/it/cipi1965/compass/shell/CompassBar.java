@@ -56,6 +56,7 @@ import org.chromium.content_public.browser.GestureListenerManager;
 import org.chromium.content_public.browser.GestureStateListener;
 import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.content_public.browser.WebContents;
+import org.chromium.ui.KeyboardVisibilityDelegate;
 import org.chromium.url.GURL;
 import org.chromium.url.Origin;
 
@@ -117,9 +118,14 @@ public class CompassBar implements CompassBarUi.Actions {
     private final CompassBarState mState = new CompassBarState();
     private final int mHeightPx;
     private @Nullable View mView;
-    // The bar's frame, which slides away while the page scrolls down.
+    // The bar's frame, which slides away while the page scrolls down (|mBarHidden|) and while the
+    // keyboard is up. |mBarAway|: it's away, for either.
     private @Nullable FrameLayout mFrame;
     private boolean mBarHidden;
+    private boolean mKeyboardUp;
+    private boolean mBarAway;
+    private final KeyboardVisibilityDelegate.KeyboardVisibilityListener mKeyboardListener =
+            showing -> updateKeyboard();
     // The page the bar follows the scrolling of.
     private @Nullable WebContents mScrollContents;
     private final GestureStateListener mScrollListener =
@@ -245,6 +251,10 @@ public class CompassBar implements CompassBarUi.Actions {
         // bar would see them, so it reads the window's own as the coordinator lays out.
         coordinator.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> keepClearOfNavBar());
         keepClearOfNavBar();
+        mActivity
+                .getWindowAndroid()
+                .getKeyboardDelegate()
+                .addKeyboardVisibilityListener(mKeyboardListener);
         mView = view;
         mCommandBar = new CommandBar(mActivity, coordinator);
         Spaces spaces = new Spaces(mActivity, coordinator);
@@ -518,6 +528,10 @@ public class CompassBar implements CompassBarUi.Actions {
     // and the tab observers go with it.
     private void destroy() {
         sBars.remove(mActivity);
+        mActivity
+                .getWindowAndroid()
+                .getKeyboardDelegate()
+                .removeKeyboardVisibilityListener(mKeyboardListener);
         if (mTabObserver != null) mTabObserver.destroy();
         if (mTabs != null) mTabs.getTabCountSupplier().removeObserver(mTabCountObserver);
         watchScroll(null);
@@ -1120,7 +1134,23 @@ public class CompassBar implements CompassBarUi.Actions {
             params.bottomMargin = margin;
             mFrame.setLayoutParams(params);
         }
+        updateKeyboard();
         pushSafeArea();
+    }
+
+    // While the keyboard is up the bar goes, as Chrome's own bottom toolbar does. Over the keyboard
+    // it would cover what's left of the page, and the bottom safe area would count the keyboard
+    // too, which the page has already made room for: a page with its input at the bottom moved it
+    // up twice.
+    private void updateKeyboard() {
+        View content = mActivity.findViewById(android.R.id.content);
+        mKeyboardUp =
+                content != null
+                        && mActivity
+                                .getWindowAndroid()
+                                .getKeyboardDelegate()
+                                .isKeyboardObscuring(content);
+        updateBar();
     }
 
     /**
@@ -1142,7 +1172,7 @@ public class CompassBar implements CompassBarUi.Actions {
     private void pushSafeArea() {
         if (mFrame == null) return;
         int covered = 0;
-        if (!mBarHidden) {
+        if (!mBarAway) {
             int[] at = new int[2];
             mFrame.getLocationInWindow(at);
             // Where the bar's capsule ends at the top, without the slide's translation.
@@ -1172,14 +1202,21 @@ public class CompassBar implements CompassBarUi.Actions {
         }
     }
 
-    // Slides the bar away below the window's bottom, or back.
+    // The page scrolled down, or back.
     private void setBarHidden(boolean hidden) {
-        if (mFrame == null || hidden == mBarHidden) return;
         mBarHidden = hidden;
+        updateBar();
+    }
+
+    // Slides the bar away below the window's bottom, or back.
+    private void updateBar() {
+        boolean away = mBarHidden || mKeyboardUp;
+        if (mFrame == null || away == mBarAway) return;
+        mBarAway = away;
         pushSafeArea();
         mFrame.animate()
                 .translationY(
-                        hidden
+                        away
                                 ? mFrame.getHeight()
                                         + ((ViewGroup.MarginLayoutParams) mFrame.getLayoutParams())
                                                 .bottomMargin
