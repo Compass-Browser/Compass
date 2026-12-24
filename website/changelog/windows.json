@@ -2,6 +2,50 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261224.0134",
+   "channel": "stable",
+   "date": "2026-12-24",
+   "chromium": "159.0.8154.113",
+   "lead": "This month’s betas, now for everyone: redesigned settings, split layouts, new icons and six languages. Plus AI settings for each space, and Chromium’s latest security fixes.",
+   "items": [
+    {
+     "title": "Security",
+     "text": "Chromium 159.0.8154.113, with the security fixes Chrome has released since 159.0.8154.34.",
+     "glyph": "shield"
+    },
+    {
+     "title": "AI in each space",
+     "text": "In Settings › AI, a space can follow its profile’s AI settings, have its own, or have AI off. Chats can’t use the tabs of a space where AI is off.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Rooms and easels: Compass checks what others share more strictly before using it.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "The sidebar shown on hover is translucent in a translucent space.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "Blocking a site’s permission request no longer crashes Compass.",
+     "glyph": "bug"
+    },
+    {
+     "title": "",
+     "text": "Opening the window’s menu after switching profiles no longer crashes Compass.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "The command bar’s field is as tall as designed.",
+     "glyph": "search"
+    }
+   ]
+  },
+  {
    "version": "20261222.2244",
    "channel": "beta",
    "date": "2026-12-22",
@@ -1359,25 +1403,6 @@
      "title": "",
      "text": "Fixed: a device that left sync and joined again came back with its old identity.",
      "glyph": "sync"
-    }
-   ]
-  },
-  {
-   "version": "20261120.0052",
-   "channel": "canary",
-   "date": "2026-11-20",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Easels",
-     "text": "Boards of notes, shapes, drawings, images, link cards and captures of pages, in the sidebar like a tab. Make one with the Pinned header’s easel button or “New Easel” in the command bar. “Capture to Easel” (the command bar or a page’s right-click menu) lets you drag over part of a page and add it to a board; Refresh on a capture takes it again. Easels sync with your other devices.",
-     "glyph": "camera"
-    },
-    {
-     "title": "Manifest V2 extensions keep working",
-     "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
-     "glyph": "puzzle"
     }
    ]
   }

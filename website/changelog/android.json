@@ -2,6 +2,25 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261223.2346",
+   "channel": "beta",
+   "date": "2026-12-23",
+   "chromium": "159.0.8154.113",
+   "lead": "Chromium’s latest security fixes.",
+   "items": [
+    {
+     "title": "Security",
+     "text": "Chromium 159.0.8154.113, with the security fixes Chrome has released since 159.0.8154.34.",
+     "glyph": "shield"
+    },
+    {
+     "title": "",
+     "text": "Rooms and easels: Compass checks what others share more strictly before using it.",
+     "glyph": "share"
+    }
+   ]
+  },
+  {
    "version": "20261222.2244",
    "channel": "beta",
    "date": "2026-12-22",
