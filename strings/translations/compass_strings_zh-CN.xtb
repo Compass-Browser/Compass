@@ -222,6 +222,7 @@
 <translation id="1809939268435598390">删除文件夹</translation>
 <translation id="1814073927992818146">发送时不包含您的地址或任何可识别您身份的信息。我们会阅读每一份报告，其中一些会成为 GitHub 上的公开问题，但绝不会附上您的电子邮件地址。</translation>
 <translation id="1823768272150895732">字体</translation>
+<translation id="1826642842438939161">每个播放器一行，与标签页同高。</translation>
 <translation id="182750013231624820">字幕、焦点和键盘。</translation>
 <translation id="1829244130665387512">在页面中查找</translation>
 <translation id="1829456251447107656">独立的登录信息、历史记录、同步和密码。</translation>
@@ -371,6 +372,7 @@
 <translation id="2362420074692259285">按下 <ph name="KEYS"/></translation>
 <translation id="2374010965365592951">为此网站创建 Boost…</translation>
 <translation id="2375674793772170160">半透明度</translation>
+<translation id="2378809453090692315">在侧边栏显示控件，用于控制其他标签页中播放的音乐和视频。</translation>
 <translation id="2390259820148791805">通过电子邮件邀请</translation>
 <translation id="2391419135980381625">标准字体</translation>
 <translation id="2391762656119864333">撤消</translation>
@@ -446,6 +448,7 @@
 <translation id="2644773890821360680">正在导入… 请稍候。</translation>
 <translation id="2663729932539936894">请在 Compass 的 AI 设置中输入模型 ID。</translation>
 <translation id="2665647207431876759">已过期</translation>
+<translation id="2666092431469916601">顶部</translation>
 <translation id="2671347274617297424">回复失败。</translation>
 <translation id="2677748264148917807">退出</translation>
 <translation id="2682705112898089360">新建实时文件夹…</translation>
@@ -537,6 +540,7 @@
 <translation id="3045204060076997112">将此页面用作固定网址</translation>
 <translation id="3056720590588772262">端点</translation>
 <translation id="3077915257558072391">同步到您的其他设备</translation>
+<translation id="3087734570205094154">底部</translation>
 <translation id="3088771486248127518">同步已设置完毕。</translation>
 <translation id="3093004810561729002">某人</translation>
 <translation id="3094768441198570165">来自 platform.openai.com 的 OpenAI API 密钥，或在上方使用 ChatGPT 登录。仅以加密形式存储在此设备上；绝不会同步，网页也绝不会看到。Compass 的提示词和工具专为 Claude 设计：其他模型使用浏览器的效果可能较差。</translation>
@@ -552,11 +556,13 @@
 <translation id="3166038559744832897">墨色</translation>
 <translation id="3170553311539067604">更矮的工具栏，按钮和地址栏也更小。</translation>
 <translation id="3173397526570909331">停止同步</translation>
+<translation id="3174444847474476955">当前标签页</translation>
 <translation id="3175067642577044620">正文</translation>
 <translation id="3176685912354794601">匿名报告问题或提出想法。</translation>
 <translation id="3176760661765170031">文字、缩放以及阅读内容周围的边框。</translation>
 <translation id="3177161020856640450">AI 设置</translation>
 <translation id="3177464037403376872">有更新已就绪：请重新启动 Compass 以安装。</translation>
+<translation id="3178823235254931966">“柔和”会透出空间的颜色，“纯色”为白底深色文字。</translation>
 <translation id="3179003069759963478">{COUNT, plural, other {# 项权限}}</translation>
 <translation id="318592923264896016">独立保存，包含其 Cookie、历史记录、密码、扩展程序和设置：您会保持网站登录状态。</translation>
 <translation id="3187543081707553986">为所有人删除</translation>
@@ -915,6 +921,7 @@
 <translation id="4699172675775169585">缓存的图片和文件</translation>
 <translation id="4700803878546696529">Claude 过载 (529)。请稍后重试。</translation>
 <translation id="4701296799843092271">空间已删除：将在小窗口中打开</translation>
+<translation id="4714809004538770210">点击可返回收藏的网址</translation>
 <translation id="4716015704700888133">开启同步后才能共享。共享通过您的同步服务器进行。</translation>
 <translation id="4717236143279177140">上次发送的报告：</translation>
 <translation id="4718744418333922569">在 Compass 中打开</translation>
@@ -937,6 +944,7 @@
 <translation id="4775517702092036538">Compass 菜单</translation>
 <translation id="4782839041323781532">来自 <ph name="SOURCE"/></translation>
 <translation id="4792486454355884467">请求过多 (429)。请稍候再试。</translation>
+<translation id="4798591728702428495">迷你播放器位置</translation>
 <translation id="4802389841249135272">适用于不属于您首选语言的页面。</translation>
 <translation id="4803244020153364404">标准安全浏览</translation>
 <translation id="480354335278563427">要使用其他服务器，请退出同步，然后使用新服务器重新加入。</translation>
@@ -962,6 +970,7 @@
 <translation id="4896320978860084010">选择由哪个应用或窗口打开指定网站的链接。</translation>
 <translation id="4902389902722737380">来自插件文件夹：移除其文件夹即可移除插件</translation>
 <translation id="4905602899512927174">在所有网站上启用，除非您在网站信息或其权限（广告）中为某个网站关闭。</translation>
+<translation id="4909345747046737532">位于收藏上方或空间上方。</translation>
 <translation id="491448776290667375">由 AI 创建</translation>
 <translation id="4918844574251943176">图片已复制</translation>
 <translation id="4922806180807147926">在 iPhone 上，请使用相机扫描此二维码，或在 Compass 中输入下方的代码。</translation>
@@ -1243,6 +1252,7 @@
 <translation id="6036139592521056820">广告拦截器设置</translation>
 <translation id="6036724727856350822">网站会将 Compass 识别为支持 FairPlay 的 Safari。重新加载即可生效</translation>
 <translation id="6040143037577758943">关闭</translation>
+<translation id="604124094241169006">自动</translation>
 <translation id="6042308850641462728">更多</translation>
 <translation id="60456597590501509">Bang 搜索</translation>
 <translation id="6059925163896151826">USB 设备</translation>
@@ -1345,6 +1355,7 @@
 <translation id="6446874423847070541">已同步（历史记录已满）</translation>
 <translation id="6447777339539975269">ChatGPT 套餐</translation>
 <translation id="6450867671997742789">从其他浏览器导入</translation>
+<translation id="6452212955424744272">紧凑迷你播放器</translation>
 <translation id="6461319642584297393">新的个人资料</translation>
 <translation id="6464825623202322042">此设备</translation>
 <translation id="6466938629278113267">发送您在 <ph name="SITES"/> 的 Cookie，让它能看到您登录后看到的内容</translation>
@@ -1540,6 +1551,7 @@
 <translation id="7199775805030822672">无标题 Easel</translation>
 <translation id="7206553773030500953">仅限您选择的网站</translation>
 <translation id="720711081406491594">Compass 在此计算机上发现了其他浏览器。导入其书签、打开的标签页、历史记录和密码。</translation>
+<translation id="7211530425653262144">纯色</translation>
 <translation id="7215893123789531173">此服务器要求使用 <ph name="PROVIDER"/> 登录。</translation>
 <translation id="7217255557533336121">读取“<ph name="FILE"/>”</translation>
 <translation id="7217323268296324003">删除空间…</translation>
@@ -1623,6 +1635,7 @@
 <translation id="7483887492353119400"><ph name="BROWSER"/> 已打开。请退出后再从中导入。</translation>
 <translation id="7486154820050725584">突出显示获得焦点的对象</translation>
 <translation id="7499034446907987365">连接方式</translation>
+<translation id="7503385091416076152">柔和</translation>
 <translation id="7507604095951736240">表情符号</translation>
 <translation id="7514365320538308">下载</translation>
 <translation id="7518044788376258799">此计算机上您自己的 Claude Code，使用您的 Claude 订阅登录。Compass 会为每次聊天运行它，并且仅提供 Compass 的工具。</translation>
@@ -1639,7 +1652,6 @@
 <translation id="7551887455303282491">{COUNT, plural, other {项新变化}}</translation>
 <translation id="7554791636758816595">新标签页</translation>
 <translation id="7558699022767696369">保持标签页活跃</translation>
-<translation id="7559106492087099330">在侧边栏底部显示控件，用于控制其他标签页中播放的音乐和视频。</translation>
 <translation id="7561196759112975576">始终</translation>
 <translation id="7563346045159503571">已更新插件 <ph name="PLUGIN"/></translation>
 <translation id="7577843574270491439">要移除 <ph name="PLUGIN"/> 吗？</translation>
@@ -2059,6 +2071,7 @@
 <translation id="9184717099298555218">要停止共享此文件夹并从其他所有人那里移除吗？您会保留它。</translation>
 <translation id="9188721853700323394">将书签、打开的标签页、历史记录和密码导入 Compass。选择一个浏览器即可查看可导入的内容。</translation>
 <translation id="9190759836923321259">展平标签页</translation>
+<translation id="9193358561666151450">点击可返回固定的网址</translation>
 <translation id="9195969872938728258">请在另一台设备上输入此代码。</translation>
 <translation id="9201618910683146432">此 Easel 已满（1,000 个对象）。请先删除一些。</translation>
 <translation id="920304563499053307">上次查看时间：<ph name="TIME"/></translation>

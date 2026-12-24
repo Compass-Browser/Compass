@@ -324,9 +324,10 @@ across the window, and without dithering each level showed as a band 50-100
 DIP wide.
 The little window's frame keeps the space's color only. The space editor's
 theme chip shows the same three stops, diagonally (`--space-color`,
-`--space-color-2`, `--space-color-3`). The switcher's buttons show no color
-(no circle or background): just the icon,
-emoji or letter, the window's space at full opacity, the others dimmed.
+`--space-color-2`, `--space-color-3`). The switcher's buttons show no color:
+just the icon, emoji or letter, dimmed, the window's space at full opacity on
+a soft rounded square of the text color. (Until December 2026 it had no
+background, and was hard to tell apart among similar icons: Discord #ideas.)
 Symbols are 18px, letters 14px and emoji 11px (nudged up half a pixel),
 which look about as big; even sizes sit on whole pixels in the 24px
 buttons. The + is drawn (a "+" character sat 1.25px below the others).

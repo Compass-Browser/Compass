@@ -382,11 +382,44 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_FAVORITES_DETAIL" desc="Explains the Compact favorites setting.">
     Smaller tiles and icons, so more fit in a row.
   </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS" desc="Setting in Design › Sidebar: small media players at the bottom of the sidebar, for tabs that play music or video in the background.">
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS" desc="Setting in Design › Sidebar: small media players in the sidebar, for tabs that play music or video in the background.">
     Mini players
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_DETAIL" desc="Explains the 'Mini players' setting.">
-    Controls at the bottom of the sidebar for music and videos playing in other tabs.
+    Controls in the sidebar for music and videos playing in other tabs.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_MINI_PLAYERS" desc="Setting in Design › Sidebar, shown while 'Mini players' is on: a switch that makes the players one line each.">
+    Compact mini players
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_MINI_PLAYERS_DETAIL" desc="Explains the 'Compact mini players' setting.">
+    One line per player, as tall as a tab.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_POSITION" desc="Setting in Design › Sidebar, shown while 'Mini players' is on: a menu choosing whether the players are at the top or the bottom of the sidebar.">
+    Mini players position
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_POSITION_DETAIL" desc="Explains the 'Mini players position' setting: 'favorites' are the tiles at the top of the sidebar, and spaces are switched at its bottom.">
+    Above your favorites or above your spaces.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_POSITION_BOTTOM" desc="Option of the 'Mini players position' menu: at the bottom of the sidebar.">
+    Bottom
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_POSITION_TOP" desc="Option of the 'Mini players position' menu: at the top of the sidebar.">
+    Top
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_ACTIVE_TAB" desc="Setting in Design › Sidebar: a menu choosing how the sidebar highlights the tab the window shows.">
+    Active tab
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_ACTIVE_TAB_DETAIL" desc="Explains the 'Active tab' setting and its options 'Soft' and 'Solid'.">
+    Soft lets the space’s color through. Solid is white with dark text.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_ACTIVE_TAB_AUTOMATIC" desc="Option of the 'Active tab' menu: solid in light mode, soft in dark mode.">
+    Automatic
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_ACTIVE_TAB_SOFT" desc="Option of the 'Active tab' menu: the highlight is translucent, so the space's color comes through.">
+    Soft
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_ACTIVE_TAB_SOLID" desc="Option of the 'Active tab' menu: the highlight is white, with dark text.">
+    Solid
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_SPACE" desc="Setting in Design › Sidebar: a switch. On, a space can have favorites (the tiles at the top of the sidebar) that other spaces don't show.">
     Separate favorites for each space

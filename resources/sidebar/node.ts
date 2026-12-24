@@ -16,6 +16,9 @@ import {AudioState, NodeType} from './sidebar.mojom-webui.js';
 // Cmd selects on macOS, Ctrl elsewhere (as the settings window's keys).
 const IS_MAC = navigator.userAgent.includes('Mac OS X');
 
+// A double click right after a favicon's click went back is part of it.
+export const WENT_BACK_MS = 1000;
+
 // A node with its live folder's state, which comes apart from the tree
 // (Page.LiveFolderStateChanged()).
 export type LiveNode = Node&{liveState?: LiveFolderState};
@@ -115,6 +118,8 @@ export class CompassSidebarNodeElement extends CrLitElement {
   // removes it.
   protected accessor armedCloseId_: string|null = null;
   private disarmTimer_: number|null = null;
+  // The tab whose favicon last went back to its pinned URL, and when.
+  private wentBack_: {id: string, time: number}|null = null;
 
   override disconnectedCallback() {
     super.disconnectedCallback();
@@ -415,22 +420,47 @@ export class CompassSidebarNodeElement extends CrLitElement {
   }
 
   // A pinned tab on another page than its pinned URL says, over its
-  // favicon, that a double click there goes back (sidebar.md, "Pinned
-  // URL"). Others keep the row's tooltip.
+  // favicon, that a click there goes back (sidebar.md, "Pinned URL"): two
+  // while another tab shows, as the first one shows it. Others keep the
+  // row's tooltip.
   protected getFaviconTitle_(node: Node): string|undefined {
-    return this.isAwayFromSavedUrl_(node) ? i18n('nodeBackToPinnedUrl') :
-                                            undefined;
+    if (!this.isAwayFromSavedUrl_(node)) {
+      return undefined;
+    }
+    return this.isActive_(node) ? i18n('nodeClickBackToPinnedUrl') :
+                                  i18n('nodeBackToPinnedUrl');
   }
 
-  // As in Arc, double-clicking the favicon of a pinned tab that left its
-  // pinned URL goes back there. Elsewhere, or at its pinned URL, the double
-  // click names the tab, as on the rest of the row.
-  protected onFaviconDblclick_(e: Event) {
+  // The favicon of the shown tab, a pinned one that left its pinned URL, goes
+  // back there (#39). Any other click is the row's: it shows the tab, or
+  // selects it.
+  protected onFaviconClick_(e: MouseEvent) {
     const id = this.getNodeId_(e);
+    const node = this.findNode_(id);
+    if (!node || !this.isActive_(node) || !this.isAwayFromSavedUrl_(node) ||
+        e.shiftKey || e.metaKey || e.ctrlKey) {
+      return;
+    }
+    e.stopPropagation();
+    this.wentBack_ = {id, time: e.timeStamp};
+    SidebarBrowserProxy.getInstance().handler.backToSavedUrl(id);
+  }
+
+  // A double click there was one click or two of the above, and doesn't also
+  // name the tab. Elsewhere, or at its pinned URL, it does, as on the rest
+  // of the row.
+  protected onFaviconDblclick_(e: MouseEvent) {
+    const id = this.getNodeId_(e);
+    if (this.wentBack_?.id === id &&
+        e.timeStamp - this.wentBack_.time < WENT_BACK_MS) {
+      e.stopPropagation();
+      return;
+    }
     const node = this.findNode_(id);
     if (!node || !this.isAwayFromSavedUrl_(node)) {
       return;
     }
+    // The browser hasn't said yet that the first click showed the tab.
     e.stopPropagation();
     SidebarBrowserProxy.getInstance().handler.backToSavedUrl(id);
   }

@@ -188,6 +188,25 @@ inline constexpr char kFavoritesPerSpace[] =
 // Whether the sidebar shows a player for each tab that plays media and isn't
 // on screen (docs/design/sidebar.md, "Now playing"). On by default.
 inline constexpr char kMiniPlayers[] = "compass.sidebar.mini_players";
+// Whether those players are one line each, as tall as a tab. Off by default.
+inline constexpr char kCompactMiniPlayers[] =
+    "compass.sidebar.compact_mini_players";
+// Whether they're at the top of the sidebar, over the favorites, instead of
+// at its bottom. Off by default.
+inline constexpr char kMiniPlayersOnTop[] =
+    "compass.sidebar.mini_players_on_top";
+
+// How the sidebar shows the tab or favorite the window shows (an
+// ActiveTabLook; docs/design/sidebar.md, "The active tab's look").
+inline constexpr char kActiveTabLook[] = "compass.sidebar.active_tab";
+enum class ActiveTabLook {
+  // Near-white in light mode, translucent in dark mode (the default).
+  kAutomatic = 0,
+  // Translucent: the space's color comes through.
+  kSoft = 1,
+  // White with dark text.
+  kSolid = 2,
+};
 
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from

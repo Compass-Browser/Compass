@@ -31,6 +31,49 @@
   position: relative;
 }
 
+/* Over the favorites: room for the pill at the first card's corner, and for
+ * the favorites under the last one. */
+:host([on-top]) .card:first-of-type {
+  margin-top: 6px;
+}
+
+:host([on-top]) .card:last-of-type {
+  margin-bottom: 6px;
+}
+
+/* Compact: one line, as tall as a tab. No site, no meter, smaller buttons;
+ * the volume still slides open under it. */
+:host([compact]) {
+  gap: 4px;
+}
+
+:host([compact]) .card {
+  border-radius: var(--radius-sm);
+  padding: 4px 3px 4px 5px;
+}
+
+:host([compact]) .row {
+  gap: 0;
+}
+
+:host([compact]) :is(.site, .meter) {
+  display: none;
+}
+
+:host([compact]) .text {
+  padding: 0 4px 0 3px;
+}
+
+:host([compact]) .row button {
+  height: 24px;
+  width: 24px;
+}
+
+:host([compact]) .show-tab img {
+  height: 16px;
+  width: 16px;
+}
+
 /* The icon, the title and the controls. */
 .row {
   align-items: center;

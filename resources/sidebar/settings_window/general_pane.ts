@@ -54,6 +54,12 @@ export const PREF_FAVORITES_PER_SPACE =
     'compass.sidebar.favorites_per_space';
 // compass::prefs::kMiniPlayers.
 export const PREF_MINI_PLAYERS = 'compass.sidebar.mini_players';
+// compass::prefs::kCompactMiniPlayers and kMiniPlayersOnTop.
+export const PREF_COMPACT_MINI_PLAYERS =
+    'compass.sidebar.compact_mini_players';
+export const PREF_MINI_PLAYERS_ON_TOP = 'compass.sidebar.mini_players_on_top';
+// compass::prefs::kActiveTabLook: 0 automatic, 1 soft, 2 solid.
+export const PREF_ACTIVE_TAB = 'compass.sidebar.active_tab';
 // compass::prefs::kCompactToolbar.
 export const PREF_COMPACT_TOOLBAR = 'compass.toolbar.compact';
 // compass::prefs::kToolbarColor: 0 the space's, 1 the page's.
@@ -107,7 +113,8 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'favoritesPerRow',
-      'favoritesPerSpace', 'miniPlayers',
+      'activeTab', 'favoritesPerSpace', 'miniPlayers', 'compactMiniPlayers',
+      'miniPlayersPosition',
       'compactToolbar', 'toolbarColor', 'showReaderButton',
       'autoHideTitleBar',
     ],
@@ -169,6 +176,9 @@ const ALL_PREFS = [
   PREF_FAVORITES_PER_ROW,
   PREF_FAVORITES_PER_SPACE,
   PREF_MINI_PLAYERS,
+  PREF_COMPACT_MINI_PLAYERS,
+  PREF_MINI_PLAYERS_ON_TOP,
+  PREF_ACTIVE_TAB,
   PREF_COMPACT_TOOLBAR,
   PREF_TOOLBAR_COLOR,
   PREF_COMMAND_BAR_CENTERING,
@@ -493,6 +503,11 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected onSidebarPositionChange_(e: Event) {
     const select = e.target as HTMLSelectElement;
     prefs.set(PREF_SIDEBAR_ON_RIGHT, select.value === 'right');
+  }
+
+  protected onMiniPlayersPositionChange_(e: Event) {
+    const select = e.target as HTMLSelectElement;
+    prefs.set(PREF_MINI_PLAYERS_ON_TOP, select.value === 'top');
   }
 
   // A select bound to a number pref (data-pref).

@@ -269,14 +269,21 @@ clears it when the tab leaves; moves within Pinned keep it.
   (`Node.off_saved_site`: another registrable domain, or host where there
   is none, so mail.google.com and docs.google.com are one site), that
   site's icon sits in the tile's bottom corner, ringed like the badge, and
-  the tooltip's second line says "Now on <host>". Away from its favorite
-  URL, double-clicking the tile goes back, as the menu item does (a
-  double click on its speaker doesn't); the tooltip's last line says so.
-- As in Arc, double-clicking such a pinned tab's favicon goes back too
-  (`PageHandler.BackToSavedUrl()`, issue #15). While the tab is away, the
-  favicon says so in its tooltip and shows the hover background × has. At
-  its pinned URL, or in Today, the double click names the tab, as on the
-  rest of the row.
+  the tooltip's second line says "Now on <host>".
+- **One click goes back** (#39; two until December 2026, #15): away from its
+  pinned URL, the shown tab's favicon is a button that goes back there, as
+  the menu item does (`PageHandler.BackToSavedUrl()`). Under the pointer it
+  turns into an arrow with the hover background × has, and its tooltip says
+  so. Another tab's favicon stays part of its row, so that showing a tab
+  never loses its page: the first click shows it, a second goes back
+  (its tooltip says "Double-click"). Clicks that select (Shift, Cmd or Ctrl)
+  are the row's too.
+  - A favorite's tile is all icon, so the whole tile does the same (its
+    speaker doesn't).
+  - A double click that went back doesn't also name the tab
+    (`WENT_BACK_MS`). At its pinned URL, or in Today, a double click on the
+    favicon names the tab, as on the rest of the row.
+  - Test: `CompassSidebarBrowserTest.FaviconClickGoesBack`.
 - Saved in the sidebar file (`saved_url`, `saved_title`; a file from before
   gives each pinned tab the page it had) and synced
   (`CompassNode.saved_url`/`saved_title`; a node without them, from an older
@@ -1271,6 +1278,22 @@ palette's colors (blue, purple, pink, red, orange, yellow, green), or none.
   `SidebarPageHandlerTest.FolderColors`; iOS `FolderColorTests`,
   `FolderColorSyncTests`; Android `SidebarStateTest.readsFolderColors`.
 
+## The active tab's look
+
+Design › Sidebar › **Active tab** (`compass.sidebar.active_tab`,
+`prefs::ActiveTabLook`; Discord #ideas): how the tab or favorite the window
+shows stands out.
+
+- **Automatic** (0, the default): near-white in light mode, a translucent
+  white in dark mode, as it was before the setting.
+- **Soft** (1): translucent in both, so the space's color comes through.
+- **Solid** (2): white with dark text in both.
+
+`Page.SetActiveTabLook()` sets it as the page's `active-tab` attribute, and
+on a swipe's previews (`app.css`). Tests:
+`CompassSidebarBrowserTest.ActiveTabLook`,
+`SidebarPageHandlerTest.ActiveTabAndMiniPlayersLook`.
+
 ## Now playing
 
 Goal: as in Arc, a tab that plays media (or paused it) and isn't on screen
@@ -1326,6 +1349,13 @@ while muted. The speaker mutes, as before.
   `prefs::kMiniPlayers`, on by default) turns them off: the tracker then
   finds no session eligible, and the media plays on. The speaker on a tab's
   row still shows and mutes it.
+- While it's on, two more (Discord #ideas), sent with
+  `Page.SetMiniPlayersLook()`:
+  - **Compact mini players** (`compass.sidebar.compact_mini_players`, off):
+    one line each, as tall as a tab: the icon, the title and the buttons, no
+    site and no meter. The volume still slides open under it.
+  - **Mini players position** (`compass.sidebar.mini_players_on_top`, off:
+    bottom): over the favorites instead of above the spaces.
 - The page side is `compass-now-playing` (`now_playing.ts`).
 - Tests: `NowPlayingBrowserTest.*`.
 

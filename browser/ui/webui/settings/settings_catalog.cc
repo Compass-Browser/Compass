@@ -123,8 +123,16 @@ constexpr CatalogPref kCatalog[] = {
      "Separate favorites for each space: a favorite added now shows only in "
      "the space it's added in; off, every space shows them all."},
     {compass::prefs::kMiniPlayers, Type::BOOLEAN, false,
-     "Show players at the bottom of the sidebar for tabs that play media "
-     "and aren't on screen."},
+     "Show players in the sidebar for tabs that play media and aren't on "
+     "screen."},
+    {compass::prefs::kCompactMiniPlayers, Type::BOOLEAN, false,
+     "Smaller players in the sidebar: one line each."},
+    {compass::prefs::kMiniPlayersOnTop, Type::BOOLEAN, false,
+     "Show the players at the top of the sidebar instead of its bottom."},
+    {compass::prefs::kActiveTabLook, Type::INTEGER, false,
+     "How the sidebar highlights the active tab: 0 automatic (white in light "
+     "mode, translucent in dark mode), 1 soft (translucent), 2 solid (white "
+     "with dark text)."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
      "Show the Reader button in the sidebar's address on articles; Reader "
      "is always in the site information popup too."},
@@ -323,6 +331,7 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
            value.GetInt() == 365;
   }
   if (name == compass::prefs::kNewTabPage ||
+      name == compass::prefs::kActiveTabLook ||
       name == compass::prefs::kSidebarHoverReveal) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
   }

@@ -67,6 +67,9 @@ page, its right-click menu offers:
   keeps;
 - **Back to Pinned URL**, to go back to the page it was pinned with.
 
+One click on its icon goes back too: with the tab open, the icon turns into
+an arrow when you point at it.
+
 Favorites have the same items, as **Use This Page as Favorite URL** and
 **Back to Favorite URL**.
 
@@ -161,6 +164,17 @@ When a tab that's out of sight plays music or video, a small player appears
 at the bottom of the sidebar, above the space switcher, with play/pause,
 previous, next and mute. Click the tab's icon to go to it, or **×** to
 pause and hide the player.
+
+In **Settings › Design › Sidebar** you can turn the players off, make them
+one line each (**Compact mini players**), or move them to the top of the
+sidebar (**Mini players position**).
+
+## Make the active tab stand out
+
+**Settings › Design › Sidebar › Active tab** chooses how the sidebar shows
+the tab you're on: **Soft** lets the space's color through, **Solid** is
+white with dark text, and **Automatic** is solid in light mode and soft in
+dark mode.
 
 ## Keyboard
 

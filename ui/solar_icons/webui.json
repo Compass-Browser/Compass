@@ -120,6 +120,7 @@
     "translate": "translate-linear",
     "translucency": "opacity-linear",
     "trash": "trash-bin-minimalistic-linear",
+    "undo": "undo-left-round-linear",
     "update": "refresh-circle-linear",
     "video": "videocamera-linear",
     "volume": "volume-loud-linear",

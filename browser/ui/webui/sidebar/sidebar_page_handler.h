@@ -464,6 +464,9 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void SendUpdateReady();
   // The "Compass updated" card (docs/design/whats-new.md).
   void SendCompactFavorites();
+  // prefs::kActiveTabLook, kCompactMiniPlayers and kMiniPlayersOnTop.
+  void SendActiveTabLook();
+  void SendMiniPlayersLook();
   // The page's menu button: Page.SetAppMenuShown() and SetAppMenuState().
   void SendAppMenuShown();
   void SendAppMenuState(bool focused, bool open);

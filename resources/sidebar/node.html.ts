@@ -36,7 +36,11 @@ ${this.isTab_() ? html`
         data-node-id="${this.node!.id}"
         ?away="${this.isAwayFromSavedUrl_(this.node!)}"
         title="${this.getFaviconTitle_(this.node!) ?? nothing}"
+        @click="${this.onFaviconClick_}"
         @dblclick="${this.onFaviconDblclick_}">
+    ${this.isAwayFromSavedUrl_(this.node!) ? html`
+      <compass-icon class="favicon-back" name="undo"></compass-icon>` :
+      nothing}
     ${this.isEditing_(this.node!) ? html`
       <input class="title-input tab-title-input" spellcheck="false"
           autocomplete="off"
@@ -100,7 +104,11 @@ ${this.isSplit_() ? html`
         <img class="favicon" src="${this.getFaviconUrl_(pane)}" alt=""
             data-node-id="${pane.id}" ?away="${this.isAwayFromSavedUrl_(pane)}"
             title="${this.getFaviconTitle_(pane) ?? nothing}"
+            @click="${this.onFaviconClick_}"
             @dblclick="${this.onFaviconDblclick_}">
+        ${this.isAwayFromSavedUrl_(pane) ? html`
+          <compass-icon class="favicon-back" name="undo"></compass-icon>` :
+          nothing}
         ${this.isEditing_(pane) ? html`
           <input class="title-input tab-title-input" spellcheck="false"
           autocomplete="off"

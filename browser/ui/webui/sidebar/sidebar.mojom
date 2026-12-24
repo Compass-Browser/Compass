@@ -347,6 +347,9 @@ union SpaceIcon {
 // Mirrors compass::SpaceAppearance.
 enum SpaceAppearance { kAuto, kLight, kDark };
 
+// How the shown entry stands out: compass::prefs::ActiveTabLook's values.
+enum ActiveTabLook { kAutomatic, kSoft, kSolid };
+
 // A space, as the switcher shows it.
 struct Space {
   string id;
@@ -698,6 +701,13 @@ interface Page {
   // How many favorites share a row: 0 as many as fit, else 2 to 4 (#50,
   // prefs::kFavoritesPerRow). Sent when the page binds and on changes.
   SetFavoritesPerRow(int32 per_row);
+  // How the shown entry stands out (prefs::kActiveTabLook). Sent when the
+  // page binds and on changes.
+  SetActiveTabLook(ActiveTabLook look);
+  // Whether mini players are one line each, and whether they're over the
+  // favorites instead of above the spaces (prefs::kCompactMiniPlayers,
+  // kMiniPlayersOnTop). Sent when the page binds and on changes.
+  SetMiniPlayersLook(bool compact, bool on_top);
   // A two-finger swipe across the sidebar (docs/design/spaces.md,
   // "Swiping"), told by the browser so vertical scrolls never wait on the
   // page: kBegin, then kUpdate with how far the fingers moved right since

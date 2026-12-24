@@ -12,6 +12,9 @@ import type {Node, RoomNotice, Space} from './sidebar.mojom-webui.js';
 export function getHtml(this: CompassSidebarAppElement) {
   // clang-format off
   return html`<!--_html_template_start_-->
+${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
+  <compass-now-playing .items="${this.nowPlaying_}" on-top
+      ?compact="${this.compactMiniPlayers_}"></compass-now-playing>` : nothing}
 <div id="favorites" role="list" aria-label="${i18n('sidebarFavorites')}"
     ?empty="${this.isFavoritesEmpty_()}" ?dragging="${this.dragActive_}"
     ?compact="${this.compactFavorites_}"
@@ -41,6 +44,9 @@ export function getHtml(this: CompassSidebarAppElement) {
         @click="${this.onTileClick_}" @dblclick="${this.onTileDblclick_}">
       <img class="favicon" alt=""
           src="${this.getFaviconUrl_(node.savedUrl || node.url, 32)}">
+      ${this.isTileAway_(node) ? html`
+        <compass-icon class="favicon-back" name="undo"></compass-icon>` :
+        nothing}
       ${node.offSavedSite ? html`
         <img class="tile-site" alt=""
             src="${this.getFaviconUrl_(node.url, 16)}">` : nothing}
@@ -151,6 +157,7 @@ export function getHtml(this: CompassSidebarAppElement) {
   ${repeat(this.previews_, (preview: Preview) => preview.space.id,
            (preview: Preview) => html`
     <compass-sidebar-preview side="${preview.side}" aria-hidden="true"
+        active-tab="${this.activeTabLook_}"
         .space="${preview.space}" .tree="${preview.tree}"
         .entriesScrollTop="${preview.scrollTop}">
     </compass-sidebar-preview>`)}
@@ -170,7 +177,9 @@ export function getHtml(this: CompassSidebarAppElement) {
 <compass-update-notice .ready="${this.updateReady_}"></compass-update-notice>
 <compass-whats-new-notice .lead="${this.whatsNewLead_}">
 </compass-whats-new-notice>
-<compass-now-playing .items="${this.nowPlaying_}"></compass-now-playing>
+${!this.miniPlayersOnTop_ ? html`
+  <compass-now-playing .items="${this.nowPlaying_}"
+      ?compact="${this.compactMiniPlayers_}"></compass-now-playing>` : nothing}
 <div id="spaces" role="tablist" aria-label="${i18n('sidebarSpaces')}">
   ${this.appMenuShown_ ? html`
     <button id="appMenu" aria-hidden="true" tabindex="-1"

@@ -140,6 +140,26 @@ input {
   }
 }
 
+/* Settings › Design › Sidebar › Active tab (prefs::kActiveTabLook): the
+ * above is Automatic, near-white in light mode and translucent in dark. Soft
+ * lets the space's color through in light mode too; Solid is white with dark
+ * text in dark mode too. background-color, as the washes over it (selected,
+ * Claude's) are background images. */
+:host([active-tab='soft']) :is(.tile, .tab)[active] {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host([active-tab='soft']) :is(.tile, .tab)[active] {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+}
+
+:host([active-tab='solid']) :is(.tile, .tab)[active] {
+  background-color: #fff;
+  color: #1d1d1f;
+}
+
 /* Claude is acting in the tab (docs/design/claude.md, "Claude-is-acting
  * indicator"): a wash of Claude's orange over the row's own background,
  * breathing while it works. */
@@ -430,13 +450,14 @@ compass-sidebar-preview[side='next'] {
   inset-inline-start: 0;
 }
 
-/* Just the icon, emoji or letter: the window's own space at full opacity,
- * the others dimmed (the user, 2026-10-31: no circle or background). */
+/* Just the icon, emoji or letter, dimmed; the window's own space at full
+ * opacity on a soft square, which is what tells it apart in a row of similar
+ * icons (Discord #ideas, 2026-12-24). */
 .space {
   align-items: center;
   background: none;
   border: none;
-  border-radius: 50%;
+  border-radius: 7px;
   color: inherit;
   display: flex;
   font: inherit;
@@ -495,7 +516,10 @@ compass-sidebar-preview[side='next'] {
   outline: 2px solid var(--color-sys-primary, #8ab4f8);
 }
 
+/* A pixel more than the button all round, so the icon has some air. */
 .space[active] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
   opacity: 1;
 }
 
@@ -1231,12 +1255,52 @@ input.title-input {
   width: 16px;
 }
 
-/* A pinned tab away from its pinned URL: its favicon is a button that goes
-   back (double click), and hovering it shows that, as × does. */
-.tab .favicon[away]:hover {
+/* A pinned tab or favorite away from its pinned URL: its favicon is a button
+   that goes back, and hovering it shows that, as × does. The shown tab's
+   turns into an arrow, as one click does it (#39). */
+.tab .favicon[away]:hover,
+.tab[active] .favicon[away]:hover + .favicon-back {
   background: rgba(128, 128, 128, 0.2);
   border-radius: var(--radius-xs);
   box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.2);
+}
+
+.tab[active] .favicon[away]:hover {
+  opacity: 0;
+}
+
+/* Over the favicon, in no room of its own: the row's gap is 8px. */
+.favicon-back {
+  --icon-size: 16px;
+  --icon-stroke: 2;
+  flex-shrink: 0;
+  height: 16px;
+  margin-inline-start: -24px;
+  opacity: 0;
+  pointer-events: none;
+  width: 16px;
+}
+
+.tab[active] .favicon[away]:hover + .favicon-back {
+  opacity: 1;
+}
+
+.tile .favicon-back {
+  --icon-size: 20px;
+  height: 20px;
+  inset: 0;
+  margin: auto;
+  position: absolute;
+  width: 20px;
+}
+
+.tile[active][away]:hover .favicon,
+.tile[active][away]:hover .tile-site {
+  opacity: 0;
+}
+
+.tile[active][away]:hover .favicon-back {
+  opacity: 0.8;
 }
 
 .title {

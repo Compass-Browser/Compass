@@ -3601,6 +3601,135 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderColorsAndCompactFavorite
     }))"));
 }
 
+// Clicks the first element matching selector $1 in the sidebar page once it's
+// there, and returns its tooltip.
+constexpr char kClickAndGetTitle[] = R"(
+  new Promise(resolve => {
+    const look = () => {
+      const target = document.querySelector('compass-sidebar-app').shadowRoot
+          .querySelector($1);
+      if (!target) {
+        setTimeout(look, 20);
+        return;
+      }
+      const title = target.title;
+      target.dispatchEvent(
+          new MouseEvent('click', {bubbles: true, composed: true}));
+      resolve(title);
+    };
+    look();
+  }))";
+
+// One click on the favicon of the shown pinned tab, away from its pinned
+// URL, goes back there, and its tooltip says so (#39). Another tab's favicon
+// is part of its row: the click shows the tab where it is. A favorite's tile
+// is all icon.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FaviconClickGoesBack) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL page = embedded_test_server()->GetURL("/title1.html");
+  const GURL saved = embedded_test_server()->GetURL("/title2.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), page));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  tabs::TabInterface* tab = browser()->tab_strip_model()->GetActiveTab();
+  SidebarNode* node = features->tab_strip_bridge().GetShownNode(tab);
+  ASSERT_TRUE(node);
+  chrome::ExecuteCommand(browser(), IDC_WINDOW_PIN_TAB);
+  ASSERT_TRUE(model.pinned_root()->Contains(node));
+  model.SetSavedUrl(node, saved, u"Saved");
+  const std::string id = node->id().AsLowercaseString();
+  content::WebContents* contents = sidebar_contents();
+  auto click = [&](const std::string& selector) {
+    return content::EvalJs(contents,
+                           content::JsReplace(kClickAndGetTitle, selector));
+  };
+  auto url = [&] { return tab->GetContents()->GetLastCommittedURL(); };
+
+  // Not shown: the click shows it, still on its page.
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("data:text/html,<title>Other</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  ASSERT_NE(browser()->tab_strip_model()->GetActiveTab(), tab);
+  EXPECT_EQ("Double-click to go back to the pinned URL",
+            click(".tab:not([active]) .favicon[away][data-node-id=\"" + id +
+                  "\"]"));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return browser()->tab_strip_model()->GetActiveTab() == tab;
+  }));
+  EXPECT_EQ(url(), page);
+
+  // Shown: the click goes back.
+  EXPECT_EQ("Click to go back to the pinned URL",
+            click(".tab[active] .favicon[away][data-node-id=\"" + id +
+                  "\"]"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return url() == saved; }));
+
+  // As a favorite.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), page));
+  SpaceModel& favorites = features->service().space_list().favorites();
+  MoveEntry(browser()->GetProfile(), node, favorites, favorites.pinned_root(),
+            0);
+  node = features->tab_strip_bridge().GetShownNode(tab);
+  ASSERT_TRUE(node);
+  ASSERT_TRUE(favorites.pinned_root()->Contains(node));
+  favorites.SetSavedUrl(node, saved, u"Saved");
+  EXPECT_THAT(click(".tile[active][away]").ExtractString(),
+              testing::HasSubstr("\nClick to go back to the favorite URL"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return url() == saved; }));
+}
+
+// The active tab's look (Settings › Design › Sidebar › Active tab): solid is
+// white with dark text whatever the scheme, and the window's space stands on
+// a square of its own.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ActiveTabLook) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>One</title>")));
+  content::WebContents* contents = sidebar_contents();
+  ASSERT_EQ(true,
+            content::EvalJs(
+                contents, content::JsReplace(kWaitForTitles,
+                                             base::ListValue().Append("One"))));
+  constexpr char kWaitForLook[] = R"(
+    new Promise(resolve => {
+      const look = () => {
+        const app = document.querySelector('compass-sidebar-app');
+        const tab = app.shadowRoot.querySelector('.tab[active]');
+        // Its background fades to the new one.
+        if (app.getAttribute('active-tab') === $1 && tab &&
+            !tab.getAnimations().length) {
+          const style = getComputedStyle(tab);
+          resolve(style.backgroundColor + ' ' + style.color);
+        } else {
+          setTimeout(look, 20);
+        }
+      };
+      look();
+    }))";
+  const std::string automatic =
+      content::EvalJs(contents, content::JsReplace(kWaitForLook, "automatic"))
+          .ExtractString();
+  EXPECT_THAT(automatic, testing::StartsWith("rgba(255, 255, 255, 0."));
+
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetInteger(prefs::kActiveTabLook,
+                    static_cast<int>(prefs::ActiveTabLook::kSolid));
+  EXPECT_EQ("rgb(255, 255, 255) rgb(29, 29, 31)",
+            content::EvalJs(contents,
+                            content::JsReplace(kWaitForLook, "solid")));
+  prefs->SetInteger(prefs::kActiveTabLook,
+                    static_cast<int>(prefs::ActiveTabLook::kSoft));
+  EXPECT_THAT(
+      content::EvalJs(contents, content::JsReplace(kWaitForLook, "soft"))
+          .ExtractString(),
+      testing::StartsWith("rgba(255, 255, 255, 0."));
+
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    getComputedStyle(document.querySelector('compass-sidebar-app').shadowRoot
+        .querySelector('.space[active]')).backgroundColor !==
+            'rgba(0, 0, 0, 0)')"));
+}
+
 // Right-clicks the first element matching selector $1 in the sidebar page,
 // in its middle. Returns whether the page took the event (its own menu
 // doesn't show).

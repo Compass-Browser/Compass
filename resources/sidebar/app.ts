@@ -19,11 +19,18 @@ import type {CompassSidebarPreviewElement} from './preview.js';
 import './preview.js';
 import './compass_icon.js';
 import type {SpaceGlyph} from './space_glyphs.js';
-import {getShownPinned, isTabTree} from './node.js';
+import {getShownPinned, isTabTree, WENT_BACK_MS} from './node.js';
 import type {LiveNode} from './node.js';
 import {findSpaceGlyph} from './space_icons.js';
 import type {LiveFolder, LiveFolderState, Node, NowPlaying, RoomNotice, Space, Tree} from './sidebar.mojom-webui.js';
-import {AudioState, NodeType, SwipePhase} from './sidebar.mojom-webui.js';
+import {ActiveTabLook, AudioState, NodeType, SwipePhase} from './sidebar.mojom-webui.js';
+
+// The values of the page's active-tab attribute (app.css).
+const ACTIVE_TAB_LOOKS = new Map<ActiveTabLook, string>([
+  [ActiveTabLook.kAutomatic, 'automatic'],
+  [ActiveTabLook.kSoft, 'soft'],
+  [ActiveTabLook.kSolid, 'solid'],
+]);
 
 // Where a dragged entry, or a dropped link, would land: the slot |index| among |parent|'s
 // current children. |target| shows the drop indicator, as its `drop`
@@ -208,6 +215,13 @@ export class CompassSidebarAppElement extends CrLitElement {
       updateReady_: {type: Boolean},
       compactFavorites_: {type: Boolean},
       favoritesPerRow_: {type: Number},
+      activeTabLook_: {
+        type: String,
+        attribute: 'active-tab',
+        reflect: true,
+      },
+      compactMiniPlayers_: {type: Boolean},
+      miniPlayersOnTop_: {type: Boolean},
       whatsNewLead_: {type: String},
       appMenuShown_: {type: Boolean},
       appMenuFocused_: {type: Boolean},
@@ -261,6 +275,12 @@ export class CompassSidebarAppElement extends CrLitElement {
   // How many favorites share a row; 0 as many as fit (#50,
   // prefs::kFavoritesPerRow).
   protected accessor favoritesPerRow_: number = 0;
+  // How the shown entry stands out (prefs::kActiveTabLook): 'automatic',
+  // 'soft' or 'solid'.
+  protected accessor activeTabLook_: string = 'automatic';
+  // prefs::kCompactMiniPlayers and kMiniPlayersOnTop.
+  protected accessor compactMiniPlayers_: boolean = false;
+  protected accessor miniPlayersOnTop_: boolean = false;
   // The "Compass updated" card's line, or null when it doesn't show.
   protected accessor whatsNewLead_: string|null = null;
   // The menu button before the spaces: whether it shows, and the state of
@@ -328,6 +348,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   private scrollTops_: Map<string, number> = new Map();
   // The switch whose space's scroll position waits for its entries.
   private pendingScroll_: Slide|null = null;
+  // The favorite whose tile last went back to its favorite URL, and when.
+  private tileWentBack_: {id: string, time: number}|null = null;
   // Other spaces' trees, for the previews, by space ID. Refetched whenever
   // the window's space or the spaces change.
   private spaceTrees_: Map<string, Tree> = new Map();
@@ -468,6 +490,14 @@ export class CompassSidebarAppElement extends CrLitElement {
       }),
       router.setFavoritesPerRow.addListener(
           (perRow: number) => this.favoritesPerRow_ = perRow),
+      router.setActiveTabLook.addListener(
+          (look: ActiveTabLook) => this.activeTabLook_ =
+              ACTIVE_TAB_LOOKS.get(look) ?? 'automatic'),
+      router.setMiniPlayersLook.addListener(
+          (compact: boolean, onTop: boolean) => {
+            this.compactMiniPlayers_ = compact;
+            this.miniPlayersOnTop_ = onTop;
+          }),
       router.swipe.addListener(this.onSwipe_.bind(this)),
       router.startRename.addListener((id: string) => {
         this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);
@@ -631,7 +661,8 @@ export class CompassSidebarAppElement extends CrLitElement {
 
   // A favorite's name, the site it went to when that's another one than its
   // favorite URL's (its corner shows that site's icon), and, away from its
-  // favorite URL, that a double click goes back.
+  // favorite URL, that a click goes back: two while another tab shows, as
+  // the first one shows it.
   protected getTileTitle_(node: Node): string {
     const lines = [node.customTitle || node.title || node.url];
     if (node.offSavedSite) {
@@ -644,7 +675,9 @@ export class CompassSidebarAppElement extends CrLitElement {
       lines.push(i18nF('tileOnAnotherSite', site));
     }
     if (this.isTileAway_(node)) {
-      lines.push(i18n('tileBackToFavoriteUrl'));
+      lines.push(
+          this.isActive_(node) ? i18n('tileClickBackToFavoriteUrl') :
+                                 i18n('tileBackToFavoriteUrl'));
     }
     return lines.join('\n');
   }
@@ -1017,10 +1050,19 @@ export class CompassSidebarAppElement extends CrLitElement {
     return false;
   }
 
+  // A click shows the favorite. As a pinned tab's favicon does (node.ts),
+  // the shown one's goes back to its favorite URL when it's away from it
+  // (#39); the tile is all icon.
   protected onTileClick_(e: Event) {
     this.clearSelection_();
-    this.browserProxy_.handler.activateNode(
-        (e.currentTarget as HTMLElement).dataset['nodeId']!);
+    const id = (e.currentTarget as HTMLElement).dataset['nodeId']!;
+    const node = this.nodes_.get(id);
+    if (node && this.isActive_(node) && this.isTileAway_(node)) {
+      this.tileWentBack_ = {id, time: e.timeStamp};
+      this.browserProxy_.handler.backToSavedUrl(id);
+      return;
+    }
+    this.browserProxy_.handler.activateNode(id);
   }
 
   // A favorite on another page than its favorite URL.
@@ -1028,12 +1070,14 @@ export class CompassSidebarAppElement extends CrLitElement {
     return !!node.savedUrl && !!node.url && node.url !== node.savedUrl;
   }
 
-  // As a pinned tab's favicon does (node.ts), double-clicking a favorite
-  // away from its favorite URL goes back there; the tile is all icon.
+  // Two clicks before the browser said that the first one showed the
+  // favorite.
   protected onTileDblclick_(e: Event) {
     const id = (e.currentTarget as HTMLElement).dataset['nodeId']!;
     const node = this.nodes_.get(id);
-    if (node && this.isTileAway_(node)) {
+    const wentBack = this.tileWentBack_?.id === id &&
+        e.timeStamp - this.tileWentBack_.time < WENT_BACK_MS;
+    if (node && !wentBack && this.isTileAway_(node)) {
       this.browserProxy_.handler.backToSavedUrl(id);
     }
   }

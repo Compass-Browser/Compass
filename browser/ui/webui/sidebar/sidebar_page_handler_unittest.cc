@@ -232,6 +232,15 @@ class FakePage : public sidebar::mojom::Page {
   void SetFavoritesPerRow(int32_t per_row) override {
     events_.push_back("favorites per row " + base::NumberToString(per_row));
   }
+  void SetActiveTabLook(sidebar::mojom::ActiveTabLook look) override {
+    events_.push_back("active tab look " +
+                      base::NumberToString(static_cast<int>(look)));
+  }
+  void SetMiniPlayersLook(bool compact, bool on_top) override {
+    events_.push_back(std::string("mini players ") +
+                      (compact ? "compact " : "regular ") +
+                      (on_top ? "top" : "bottom"));
+  }
   void Swipe(sidebar::mojom::SwipePhase phase, float delta_x) override {}
 
   sidebar::mojom::TreePtr TakeTree() { return std::move(tree_); }
@@ -2207,6 +2216,27 @@ TEST_F(SidebarPageHandlerTest, FavoritesPerRow) {
   profile()->GetPrefs()->SetInteger(prefs::kFavoritesPerRow, 7);
   Settle();
   EXPECT_THAT(page_.TakeEvents(), Contains("favorites per row 0"));
+}
+
+// The active tab's look and the mini players' follow their settings (Discord
+// #ideas); an active tab look it doesn't know reads as automatic.
+TEST_F(SidebarPageHandlerTest, ActiveTabAndMiniPlayersLook) {
+  PrefService* prefs = profile()->GetPrefs();
+  page_.TakeEvents();
+  prefs->SetInteger(prefs::kActiveTabLook,
+                    static_cast<int>(prefs::ActiveTabLook::kSolid));
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("active tab look 2"));
+  prefs->SetInteger(prefs::kActiveTabLook, 9);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("active tab look 0"));
+
+  prefs->SetBoolean(prefs::kCompactMiniPlayers, true);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("mini players compact bottom"));
+  prefs->SetBoolean(prefs::kMiniPlayersOnTop, true);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("mini players compact top"));
 }
 
 TEST_F(SidebarPageHandlerTest, RenamesTabs) {

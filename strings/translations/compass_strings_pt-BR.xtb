@@ -222,6 +222,7 @@
 <translation id="1809939268435598390">Excluir pasta</translation>
 <translation id="1814073927992818146">Enviado sem seu endereço nem nada que identifique você. Lemos todos os relatos, e alguns viram issues públicas no GitHub, nunca com seu e-mail.</translation>
 <translation id="1823768272150895732">Fonte</translation>
+<translation id="1826642842438939161">Uma linha por player, da altura de uma guia.</translation>
 <translation id="182750013231624820">Legendas, foco e teclado.</translation>
 <translation id="1829244130665387512">Encontrar na página</translation>
 <translation id="1829456251447107656">Logins, histórico, sincronização e senhas próprios.</translation>
@@ -371,6 +372,7 @@
 <translation id="2362420074692259285">Pressionar <ph name="KEYS"/></translation>
 <translation id="2374010965365592951">Criar um Boost para este site…</translation>
 <translation id="2375674793772170160">Translucidez</translation>
+<translation id="2378809453090692315">Controles na barra lateral para músicas e vídeos em reprodução em outras guias.</translation>
 <translation id="2390259820148791805">Convidar por e-mail</translation>
 <translation id="2391419135980381625">Fonte padrão</translation>
 <translation id="2391762656119864333">Revogar</translation>
@@ -446,6 +448,7 @@
 <translation id="2644773890821360680">Importando… Isso leva um momento.</translation>
 <translation id="2663729932539936894">Digite um ID de modelo nas configurações de IA do Compass.</translation>
 <translation id="2665647207431876759">Expirado</translation>
+<translation id="2666092431469916601">Em cima</translation>
 <translation id="2671347274617297424">A resposta falhou.</translation>
 <translation id="2677748264148917807">Sair</translation>
 <translation id="2682705112898089360">Nova pasta dinâmica…</translation>
@@ -537,6 +540,7 @@
 <translation id="3045204060076997112">Usar esta página como URL fixado</translation>
 <translation id="3056720590588772262">Endpoint</translation>
 <translation id="3077915257558072391">Sincronizar com seus outros dispositivos</translation>
+<translation id="3087734570205094154">Embaixo</translation>
 <translation id="3088771486248127518">A sincronização já está configurada.</translation>
 <translation id="3093004810561729002">Alguém</translation>
 <translation id="3094768441198570165">Uma chave de API da OpenAI de platform.openai.com, ou faça login com o ChatGPT acima. Armazenada com criptografia só neste dispositivo; ela nunca é sincronizada, e as páginas nunca a veem. Os prompts e as ferramentas do Compass são feitos para o Claude: outros modelos podem usar o navegador não tão bem.</translation>
@@ -552,11 +556,13 @@
 <translation id="3166038559744832897">Tinta</translation>
 <translation id="3170553311539067604">Uma barra de ferramentas mais baixa, com botões e campo de endereço menores.</translation>
 <translation id="3173397526570909331">Parar de sincronizar</translation>
+<translation id="3174444847474476955">Guia ativa</translation>
 <translation id="3175067642577044620">Corpo</translation>
 <translation id="3176685912354794601">Relate um problema ou sugira uma ideia, anonimamente.</translation>
 <translation id="3176760661765170031">Texto, zoom e a moldura ao redor do que você lê.</translation>
 <translation id="3177161020856640450">Configurações de IA</translation>
 <translation id="3177464037403376872">Há uma atualização pronta: reinicie o Compass para instalá-la.</translation>
+<translation id="3178823235254931966">Suave deixa ver a cor do espaço. Sólido é branco com texto escuro.</translation>
 <translation id="3179003069759963478">{COUNT, plural, =1 {1 permissão} other {# permissões}}</translation>
 <translation id="318592923264896016">Mantido à parte, com seus cookies, histórico, senhas, extensões e configurações: você continua com login feito nos sites.</translation>
 <translation id="3187543081707553986">Excluir para todos</translation>
@@ -915,6 +921,7 @@
 <translation id="4699172675775169585">Imagens e arquivos armazenados em cache</translation>
 <translation id="4700803878546696529">O Claude está sobrecarregado (529). Tente de novo em instantes.</translation>
 <translation id="4701296799843092271">Espaço excluído: abre em uma minijanela</translation>
+<translation id="4714809004538770210">Clique para voltar ao URL do favorito</translation>
 <translation id="4716015704700888133">Ative a sincronização para compartilhar. O compartilhamento passa pelo seu servidor de sincronização.</translation>
 <translation id="4717236143279177140">O último enviado:</translation>
 <translation id="4718744418333922569">Abrir no Compass</translation>
@@ -937,6 +944,7 @@
 <translation id="4775517702092036538">Menu do Compass</translation>
 <translation id="4782839041323781532">De <ph name="SOURCE"/></translation>
 <translation id="4792486454355884467">Solicitações demais (429). Aguarde um momento e tente de novo.</translation>
+<translation id="4798591728702428495">Posição dos miniplayers</translation>
 <translation id="4802389841249135272">Nos idiomas que não estão entre seus preferidos.</translation>
 <translation id="4803244020153364404">Navegação segura padrão</translation>
 <translation id="480354335278563427">Para usar outro servidor, saia da sincronização e entre de novo com o novo.</translation>
@@ -962,6 +970,7 @@
 <translation id="4896320978860084010">Qual app ou janela abre os links dos sites que você escolher.</translation>
 <translation id="4902389902722737380">Da pasta de plug-ins: remova a pasta dele para removê-lo</translation>
 <translation id="4905602899512927174">Em todos os sites, a menos que você o desative para algum deles, nas informações do site ou nas permissões dele (Anúncios).</translation>
+<translation id="4909345747046737532">Acima dos favoritos ou acima dos espaços.</translation>
 <translation id="491448776290667375">por IA</translation>
 <translation id="4918844574251943176">Imagem copiada</translation>
 <translation id="4922806180807147926">Em um iPhone, leia isto com a câmera ou digite o código abaixo no Compass.</translation>
@@ -1243,6 +1252,7 @@
 <translation id="6036139592521056820">Configurações do bloqueador de anúncios</translation>
 <translation id="6036724727856350822">O site vê o Compass como Safari, com FairPlay. Recarregue para aplicar</translation>
 <translation id="6040143037577758943">Fechar</translation>
+<translation id="604124094241169006">Automático</translation>
 <translation id="6042308850641462728">Mais</translation>
 <translation id="60456597590501509">Bangs</translation>
 <translation id="6059925163896151826">Dispositivos USB</translation>
@@ -1345,6 +1355,7 @@
 <translation id="6446874423847070541">Sincronizado (histórico cheio)</translation>
 <translation id="6447777339539975269">Plano do ChatGPT</translation>
 <translation id="6450867671997742789">Importar de outro navegador</translation>
+<translation id="6452212955424744272">Miniplayers compactos</translation>
 <translation id="6461319642584297393">um novo perfil</translation>
 <translation id="6464825623202322042">Este dispositivo</translation>
 <translation id="6466938629278113267">Enviar seus cookies de <ph name="SITES"/>, para que ele veja o que você vê quando faz login</translation>
@@ -1540,6 +1551,7 @@
 <translation id="7199775805030822672">Easel sem título</translation>
 <translation id="7206553773030500953">Só os sites que você escolher</translation>
 <translation id="720711081406491594">O Compass encontrou outro navegador neste computador. Importe os marcadores, as guias abertas, o histórico e as senhas dele.</translation>
+<translation id="7211530425653262144">Sólido</translation>
 <translation id="7215893123789531173">Este servidor exige login com <ph name="PROVIDER"/>.</translation>
 <translation id="7217255557533336121">Ler “<ph name="FILE"/>”</translation>
 <translation id="7217323268296324003">Excluir espaço…</translation>
@@ -1623,6 +1635,7 @@
 <translation id="7483887492353119400">O <ph name="BROWSER"/> está aberto. Encerre-o para importar dele.</translation>
 <translation id="7486154820050725584">Destacar o objeto em foco</translation>
 <translation id="7499034446907987365">Conectar com</translation>
+<translation id="7503385091416076152">Suave</translation>
 <translation id="7507604095951736240">Emoji</translation>
 <translation id="7514365320538308">Baixar</translation>
 <translation id="7518044788376258799">Seu Claude Code neste computador, conectado com sua assinatura do Claude. O Compass o executa em cada chat, só com as ferramentas do Compass.</translation>
@@ -1639,7 +1652,6 @@
 <translation id="7551887455303282491">{COUNT, plural, =1 {novidade} other {novidades}}</translation>
 <translation id="7554791636758816595">Nova guia</translation>
 <translation id="7558699022767696369">Manter guia ativa</translation>
-<translation id="7559106492087099330">Controles na parte inferior da barra lateral para músicas e vídeos em reprodução em outras guias.</translation>
 <translation id="7561196759112975576">Sempre</translation>
 <translation id="7563346045159503571">Plug-in <ph name="PLUGIN"/> atualizado</translation>
 <translation id="7577843574270491439">Remover <ph name="PLUGIN"/>?</translation>
@@ -2059,6 +2071,7 @@
 <translation id="9184717099298555218">Parar de compartilhar esta pasta e removê-la para todas as outras pessoas? Você continua com ela.</translation>
 <translation id="9188721853700323394">Traga marcadores, guias abertas, histórico e senhas para o Compass. Escolha um navegador para ver o que pode vir.</translation>
 <translation id="9190759836923321259">Nivelar guias</translation>
+<translation id="9193358561666151450">Clique para voltar ao URL fixado</translation>
 <translation id="9195969872938728258">Digite este código no outro dispositivo.</translation>
 <translation id="9201618910683146432">Este Easel está cheio (1.000 objetos). Exclua alguns primeiro.</translation>
 <translation id="920304563499053307">Visto por último às <ph name="TIME"/></translation>

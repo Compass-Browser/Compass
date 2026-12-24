@@ -20,6 +20,7 @@
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/chrome_test_path_utils.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -27,6 +28,7 @@
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "content/public/browser/media_session.h"
@@ -34,6 +36,8 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/views/view.h"
+#include "ui/views/view_utils.h"
 #include "url/gurl.h"
 
 // The sidebar's now playing widgets: docs/design/sidebar.md, "Now playing".
@@ -42,6 +46,18 @@ namespace compass {
 namespace {
 
 using Action = NowPlayingTracker::Action;
+
+CompassSidebarView* FindSidebar(views::View* view) {
+  if (auto* sidebar = views::AsViewClass<CompassSidebarView>(view)) {
+    return sidebar;
+  }
+  for (views::View* child : view->children()) {
+    if (CompassSidebarView* sidebar = FindSidebar(child)) {
+      return sidebar;
+    }
+  }
+  return nullptr;
+}
 
 class NowPlayingBrowserTest : public InProcessBrowserTest {
  protected:
@@ -272,6 +288,49 @@ IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, TurnedOff) {
 
   prefs->SetBoolean(prefs::kMiniPlayers, true);
   EXPECT_TRUE(WaitForItem().playing);
+}
+
+// Settings › Sidebar: players of one line each, and over the favorites
+// instead of above the spaces.
+IN_PROC_BROWSER_TEST_F(NowPlayingBrowserTest, CompactAndOnTop) {
+  OpenPlayingVideo();
+  OpenBlankTab();
+  WaitForItem();
+  CompassSidebarView* view =
+      FindSidebar(BrowserView::GetBrowserViewForBrowser(browser()));
+  ASSERT_TRUE(view);
+  content::WebContents* sidebar = view->GetWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(sidebar));
+  // Where the players are, whether one is no taller than a tab's row, once
+  // they are where the setting says.
+  constexpr char kLook[] = R"(
+    new Promise(resolve => {
+      const look = () => {
+        const app = document.querySelector('compass-sidebar-app').shadowRoot;
+        const players = app.querySelector('compass-now-playing');
+        const card = players?.shadowRoot.querySelector('.card');
+        if (!card || players.compact !== $1 || players.onTop !== $2 ||
+            card.getAnimations().length) {
+          setTimeout(look, 20);
+          return;
+        }
+        const y = element => element.getBoundingClientRect().top;
+        resolve([
+          y(players) < y(app.querySelector('#stage')) ? 'top' : 'bottom',
+          card.offsetHeight <= 32 ? 'compact' : 'regular',
+        ].join(' '));
+      };
+      look();
+    }))";
+  EXPECT_EQ("bottom regular", content::EvalJs(sidebar, content::JsReplace(
+                                                            kLook, false, false)));
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kCompactMiniPlayers, true);
+  EXPECT_EQ("bottom compact",
+            content::EvalJs(sidebar, content::JsReplace(kLook, true, false)));
+  prefs->SetBoolean(prefs::kMiniPlayersOnTop, true);
+  EXPECT_EQ("top compact",
+            content::EvalJs(sidebar, content::JsReplace(kLook, true, true)));
 }
 
 // A video in picture-in-picture has no widget: its window is the control.

@@ -35,10 +35,16 @@ export class CompassNowPlayingElement extends CrLitElement {
   static override get properties() {
     return {
       items: {type: Array},
+      compact: {type: Boolean, reflect: true},
+      onTop: {type: Boolean, attribute: 'on-top', reflect: true},
     };
   }
 
   accessor items: NowPlaying[] = [];
+  // One line each, as tall as a tab (prefs::kCompactMiniPlayers).
+  accessor compact: boolean = false;
+  // Over the favorites instead of above the spaces (prefs::kMiniPlayersOnTop).
+  accessor onTop: boolean = false;
 
   // A card's volume (0-100) while its slider is dragged: what the browser
   // sends back lags behind, and mustn't pull the knob back.

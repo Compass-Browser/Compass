@@ -725,10 +725,21 @@ SidebarPageHandler::SidebarPageHandler(
       prefs::kFavoritesPerRow,
       base::BindRepeating(&SidebarPageHandler::SendCompactFavorites,
                           base::Unretained(this)));
+  look_prefs_.Add(prefs::kActiveTabLook,
+                  base::BindRepeating(&SidebarPageHandler::SendActiveTabLook,
+                                      base::Unretained(this)));
+  for (const char* pref :
+       {prefs::kCompactMiniPlayers, prefs::kMiniPlayersOnTop}) {
+    look_prefs_.Add(
+        pref, base::BindRepeating(&SidebarPageHandler::SendMiniPlayersLook,
+                                  base::Unretained(this)));
+  }
   look_prefs_.Add(prefs::kShowToolbar,
                   base::BindRepeating(&SidebarPageHandler::SendAppMenuShown,
                                       base::Unretained(this)));
   SendCompactFavorites();
+  SendActiveTabLook();
+  SendMiniPlayersLook();
   SendAppMenuShown();
   if (page_contents_) {
     if (SidebarHeader* header = SidebarHeader::From(browser_)) {
@@ -2874,6 +2885,21 @@ void SidebarPageHandler::SendCompactFavorites() {
   page_->SetCompactFavorites(prefs->GetBoolean(prefs::kCompactFavorites));
   const int per_row = prefs->GetInteger(prefs::kFavoritesPerRow);
   page_->SetFavoritesPerRow(per_row >= 2 && per_row <= 4 ? per_row : 0);
+}
+
+void SidebarPageHandler::SendActiveTabLook() {
+  // Its values are prefs::ActiveTabLook's; anything else is the default.
+  const auto look = static_cast<sidebar::mojom::ActiveTabLook>(
+      browser_->GetProfile()->GetPrefs()->GetInteger(prefs::kActiveTabLook));
+  page_->SetActiveTabLook(sidebar::mojom::IsKnownEnumValue(look)
+                              ? look
+                              : sidebar::mojom::ActiveTabLook::kAutomatic);
+}
+
+void SidebarPageHandler::SendMiniPlayersLook() {
+  const PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  page_->SetMiniPlayersLook(prefs->GetBoolean(prefs::kCompactMiniPlayers),
+                            prefs->GetBoolean(prefs::kMiniPlayersOnTop));
 }
 
 void SidebarPageHandler::SendAppMenuShown() {

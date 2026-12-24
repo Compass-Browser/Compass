@@ -188,10 +188,13 @@ export const SECTIONS: SettingsSection[] = [
             rows: [
               {id: 'sidebarPosition', pic: 'sidebar_position'},
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
+              {id: 'activeTab', pic: 'active_tab'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               {id: 'favoritesPerRow', pic: 'favorites_per_row'},
               {id: 'favoritesPerSpace', pic: 'favorites_per_space'},
               {id: 'miniPlayers', pic: 'mini_players'},
+              {id: 'compactMiniPlayers', pic: 'compact_mini_players'},
+              {id: 'miniPlayersPosition', pic: 'mini_players_position'},
               {id: 'autoHideTitleBar', pic: 'title_bar'},
             ],
           }],
@@ -919,6 +922,22 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'miniPlayers',
     label: i18n('generalPaneMiniPlayers'),
     keywords: 'media music video audio now playing player controls sidebar',
+  },
+  {
+    id: 'compactMiniPlayers',
+    label: i18n('generalPaneCompactMiniPlayers'),
+    keywords: 'media music video audio now playing player small bar line',
+  },
+  {
+    id: 'miniPlayersPosition',
+    label: i18n('generalPaneMiniPlayersPosition'),
+    keywords: 'media music video audio now playing player top bottom',
+  },
+  {
+    id: 'activeTab',
+    label: i18n('generalPaneActiveTab'),
+    keywords: 'selected current tab highlight color colour shade solid soft ' +
+        'white sidebar',
   },
   {
     id: 'showReaderButton',
