@@ -460,12 +460,16 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: it.cipi1965.compass.safari
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
-  # Real touches (gestures), checked from screenshots taken meanwhile.
+  # Real touches (gestures), checked from screenshots taken meanwhile, and
+  # what an extension package may write (ExtensionPackageTests).
   CompassUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: UITests
+      # ExtensionPackageTests runs these itself: they aren't in CompassKit.
+      - path: App/Extensions/ExtensionPackage.swift
+      - path: App/Extensions/ExtensionSource.swift
     dependencies:
       - target: Compass
     settings:
