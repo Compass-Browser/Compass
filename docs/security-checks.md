@@ -54,7 +54,7 @@ focus to another test's fail in the first pass; the second runs them alone.
 Restore the checkout before fuzzing in it. Exit codes: 0 fine, 1 problems, 2 it
 couldn't run, 3 the checkout is in use.
 
-**Dependencies.** `.github/dependabot.yml` covers Go, npm, Swift, Docker and
+**Dependencies.** `.github/dependabot.yml` covers Go, npm, Docker and
 Actions, which are pinned by commit. `tools/dependency_pins.py` covers what's
 pinned in our own scripts: Sparkle, BoringSSL, Bergamot and others. Run it
 locally for the details (`GITHUB_TOKEN=$(gh auth token)`, or GitHub's limit

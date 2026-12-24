@@ -5,7 +5,8 @@
 #
 # Not here: tools/dependency_pins.py checks what's pinned in our own scripts
 # (Sparkle, BoringSSL, Bergamot, ...), Chromium has the release alarm, and
-# third_party/compass_ui (a submodule) is our own.
+# third_party/compass_ui (a submodule) is our own. Nor the iOS package's Swift
+# library: Dependabot can't read that package, a script fetches a part of it.
 version: 2
 
 updates:
@@ -78,14 +79,3 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
-
-  # swift-protobuf: a new version also needs Sources/SyncProto generated
-  # again with the same protoc-gen-swift (ios/CompassKit/Package.swift).
-  - package-ecosystem: swift
-    directory: /ios/CompassKit
-    schedule:
-      interval: weekly
-      day: monday
-      time: "05:00"
-    cooldown:
-      default-days: 7
