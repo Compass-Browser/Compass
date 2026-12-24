@@ -1,0 +1,91 @@
+# Weekly pull requests for our dependencies, one per ecosystem, and one for
+# security fixes (as soon as they're out, once "Dependabot security updates"
+# is on in the repository's settings; Docker has none). Alerts are private to
+# the repository's admins; pull requests are public, as the advisories are.
+#
+# Not here: tools/dependency_pins.py checks what's pinned in our own scripts
+# (Sparkle, BoringSSL, Bergamot, ...), Chromium has the release alarm, and
+# third_party/compass_ui (a submodule) is our own.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    # Time for a hijacked release to be noticed. Security fixes don't wait.
+    cooldown:
+      default-days: 7
+    groups:
+      updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # The sync server.
+  - package-ecosystem: gomod
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7
+    groups:
+      updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # distroless has no versions to follow: a new image gets the newest.
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7
+
+  # The server on Cloudflare, and the help website.
+  - package-ecosystem: npm
+    directories: [/server/cloudflare, /help]
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7
+    groups:
+      updates:
+        applies-to: version-updates
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # swift-protobuf: a new version also needs Sources/SyncProto generated
+  # again with the same protoc-gen-swift (ios/CompassKit/Package.swift).
+  - package-ecosystem: swift
+    directory: /ios/CompassKit
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7

@@ -1,0 +1,30 @@
+# Looks up the dependencies pinned in our own scripts, which Dependabot can't
+# see, in public advisories (tools/dependency_pins.py). A run fails when one
+# has a known hole or a feed can't be read. This log is public, so it only
+# has counts: run the script on your own machine to see which.
+name: dependency-pins
+
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-pins
+
+jobs:
+  check:
+    if: github.repository == 'Compass-Browser/Compass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Look up the pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/dependency_pins.py --brief

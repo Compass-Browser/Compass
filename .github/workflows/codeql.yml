@@ -1,0 +1,63 @@
+# GitHub's code scanning for the server (Go), the pages and plugins
+# (TypeScript and JavaScript), the tools (Python) and these workflows. What
+# it finds is under Security > Code scanning, which only people with write
+# access can open; the log, public, has counts and file names at most. Not on
+# pull requests, where findings would be public comments.
+#
+# Not covered: C++ and Swift, which need a full build (Chromium, Xcode).
+name: codeql
+
+on:
+  schedule:
+    - cron: "29 3 * * 2"  # Tuesdays, 03:29 UTC.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: codeql
+
+jobs:
+  analyze:
+    if: github.repository == 'Compass-Browser/Compass' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: go
+            build-mode: autobuild
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: actions
+            build-mode: none
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          persist-credentials: false
+      - if: matrix.language == 'go'
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff  # v5.6.0
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+          # Copies of others' code, and what our own is built into.
+          config: |
+            paths-ignore:
+              - third_party
+              - common/reader/Readability*.js
+              - server/cloudflare/dist
+              - "**/node_modules"
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

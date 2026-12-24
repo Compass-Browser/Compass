@@ -1,0 +1,43 @@
+# Names the changed files that touch the sandbox, IPC, permissions, CSP,
+# navigation, network security or extensions' privileges, as a reminder to
+# review them with that in mind (tools/risky_patches.py). It warns and never
+# fails a change. The job's summary, public, has the categories and files.
+#
+# A pull request's own code never runs here: the script is the target
+# branch's, and the token can only read.
+name: risky-patches
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: risky-patches-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      SCRIPT_FROM: ${{ github.event.pull_request.base.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Look for risky files
+        run: |
+          script="$RUNNER_TEMP/risky_patches.py"
+          if ! git show "$SCRIPT_FROM:tools/risky_patches.py" > "$script"; then
+            echo "The target branch doesn't have the check yet."
+            exit 0
+          fi
+          python3 -I "$script" "$BASE" "$HEAD"
