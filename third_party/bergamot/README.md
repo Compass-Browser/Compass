@@ -18,7 +18,7 @@ script.
 | `marian/src/3rd_party/simd_utils/` | [browsermt/simd_utils](https://github.com/browsermt/simd_utils) | `d0793d86aea9036a5bc77b9ca7791dff024168ca` | BSD-2-Clause (sse2neon in it: MIT) |
 | `marian/src/3rd_party/onnxjs/` (the GEMM only) | [browsermt/onnxjs](https://github.com/browsermt/onnxjs) | `924924b08e9596b41aeebada4a172f026be95f5a` | MIT |
 | `ssplit/` | [browsermt/ssplit-cpp](https://github.com/browsermt/ssplit-cpp), the sentence splitter | `a311f9865ade34db1e8e080e6cc146f55dafb067` | Apache-2.0 |
-| `pcre2/` | [PCRE2](https://github.com/PCRE2Project/pcre2) 10.49, for ssplit | `388ef3c412ab5269b8f76101a6bef2d416974a15` | BSD-3-Clause with the PCRE2 exception (`LICENCE.md`) |
+| `pcre2/` | [PCRE2](https://github.com/PCRE2Project/pcre2) 10.50, for ssplit | `0553d50c83f3862d5100518110f83ff7f7fe3e49` | BSD-3-Clause with the PCRE2 exception (`LICENCE.md`) |
 
 Marian's own third-party code in `marian/src/3rd_party/`, at Marian's
 revision, each with its license file: CLI11, yaml-cpp, spdlog, Pathie,

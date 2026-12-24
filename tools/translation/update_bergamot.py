@@ -49,7 +49,7 @@ SOURCES = {
     'simd_utils': ('https://github.com/browsermt/simd_utils.git',
                    'd0793d86aea9036a5bc77b9ca7791dff024168ca'),
     'pcre2': ('https://github.com/PCRE2Project/pcre2.git',
-              '388ef3c412ab5269b8f76101a6bef2d416974a15'),  # pcre2-10.49
+              '0553d50c83f3862d5100518110f83ff7f7fe3e49'),  # pcre2-10.50
 }
 
 MARIAN = 'translations/inference/marian-fork'

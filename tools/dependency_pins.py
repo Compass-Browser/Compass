@@ -158,7 +158,19 @@ PINS = {
 }
 
 # pin name: {advisory id: why it doesn't reach Compass}.
-REVIEWED = {}
+REVIEWED = {
+    # Saving compiled patterns, which nothing here does.
+    'PCRE2': ('GHSA-q7rw-r7qq-2hx6',),
+    # Crashes on YAML made for it. Marian reads the settings Compass writes
+    # and the ones inside a translation model, whose SHA-256 is checked
+    # against the list Compass ships before it's installed.
+    'yaml-cpp (in Marian)': (
+        'CVE-2018-20573',
+        'CVE-2018-20574',
+        'CVE-2019-6285',
+        'CVE-2019-6292',
+    ),
+}
 
 
 class FeedError(Exception):

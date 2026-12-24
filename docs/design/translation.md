@@ -61,7 +61,7 @@ puts it back at once.
   pinned revision, copies what inference needs and applies
   `third_party/bergamot/patches/`. Its README lists each part, revision and
   license: Bergamot (MPL-2.0), Marian (MIT), intgemm, simd_utils, onnxjs's
-  GEMM, ssplit-cpp (Apache-2.0), PCRE2 10.49, and Marian's small
+  GEMM, ssplit-cpp (Apache-2.0), PCRE2 10.50, and Marian's small
   third-party code (CLI11, yaml-cpp, spdlog, Pathie, phf, mio, cnpy,
   half_float).
 - **Built with GN**, not CMake (`third_party/bergamot/BUILD.gn`), with
