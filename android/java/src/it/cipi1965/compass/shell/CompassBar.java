@@ -10,6 +10,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Gravity;
 import android.view.View;
@@ -28,6 +29,10 @@ import it.cipi1965.compass.extras.CompassIntents;
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.Callback;
+import org.chromium.base.ThreadUtils;
+import org.chromium.base.supplier.NonNullObservableSupplier;
+import org.chromium.base.supplier.ObservableSuppliers;
+import org.chromium.base.supplier.SettableNonNullObservableSupplier;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ActivityTabProvider;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
@@ -57,6 +62,7 @@ import org.chromium.content_public.browser.GestureStateListener;
 import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.KeyboardVisibilityDelegate;
+import org.chromium.ui.insets.InsetObserver;
 import org.chromium.url.GURL;
 import org.chromium.url.Origin;
 
@@ -88,10 +94,11 @@ public class CompassBar implements CompassBarUi.Actions {
                     return LayerScrollBehavior.NEVER_SCROLL_OFF;
                 }
 
-                // No height, the page runs under the bar; a split's bottom pane's when one shows.
+                // No height, the page runs under the bar; the bar's for a page that doesn't scroll
+                // (PageBottom), a split's bottom pane's when one shows.
                 @Override
                 public int getHeight() {
-                    return mSplitHeight;
+                    return Math.max(mSplitHeight, mPageBottomHeight);
                 }
 
                 @Override
@@ -118,14 +125,37 @@ public class CompassBar implements CompassBarUi.Actions {
     private final CompassBarState mState = new CompassBarState();
     private final int mHeightPx;
     private @Nullable View mView;
-    // The bar's frame, which slides away while the page scrolls down (|mBarHidden|) and while the
-    // keyboard is up. |mBarAway|: it's away, for either.
+    // The bar's frame, which slides away while the page scrolls down (|mBarHidden|), while the
+    // keyboard is up and while a page is fullscreen. |mBarAway|: it's away, for any of them.
     private @Nullable FrameLayout mFrame;
     private boolean mBarHidden;
     private boolean mKeyboardUp;
+    private boolean mFullscreen;
     private boolean mBarAway;
     private final KeyboardVisibilityDelegate.KeyboardVisibilityListener mKeyboardListener =
             showing -> updateKeyboard();
+    // What the keyboard covers of the page (px), for Chrome's visual viewport: less than of the
+    // window when the page ended above the bar as it came up, by |mBelowPage|.
+    private final SettableNonNullObservableSupplier<Integer> mPageKeyboardInset =
+            ObservableSuppliers.createNonNull(0);
+    private int mBelowPage;
+    private @Nullable NonNullObservableSupplier<Integer> mKeyboardInset;
+    private final Callback<Integer> mKeyboardInsetObserver =
+            inset -> {
+                updateKeyboard();
+                updatePageKeyboardInset();
+            };
+    private final Callback<Boolean> mFullscreenObserver = this::onFullscreenChanged;
+    // The page on screen ends above the bar (PageBottom), and how far it scrolls all the same
+    // (dp). |mPageBottomHeight|: the bar's layer's height for it.
+    private boolean mEndsAboveBar;
+    private double mPageScroll;
+    private int mPageBottomHeight;
+    // Each page's last answer, for when its tab shows again.
+    private final Map<WebContents, Boolean> mEndsAboveBarIn = new WeakHashMap<>();
+    private final Runnable mAskPageBottom = this::askPageBottom;
+    private final Runnable mAskPageBottomAgain = this::askPageBottom;
+    private int mLastScrollOffset;
     // The page the bar follows the scrolling of.
     private @Nullable WebContents mScrollContents;
     private final GestureStateListener mScrollListener =
@@ -146,10 +176,17 @@ public class CompassBar implements CompassBarUi.Actions {
                     setBarHidden(!isDirectionUp);
                 }
 
+                // The page may have changed: a player opened, a list loaded.
+                @Override
+                public void onTouchUp() {
+                    checkPageBottom();
+                }
+
                 @Override
                 public void onScrollOffsetOrExtentChanged(int scrollOffsetY, int scrollExtentY) {
                     // Back at the top of the page.
-                    if (scrollOffsetY <= 0) setBarHidden(false);
+                    if (scrollOffsetY <= 0 && mLastScrollOffset > 0) setBarHidden(false);
+                    mLastScrollOffset = scrollOffsetY;
                 }
             };
     private @Nullable CommandBar mCommandBar;
@@ -255,6 +292,19 @@ public class CompassBar implements CompassBarUi.Actions {
                 .getWindowAndroid()
                 .getKeyboardDelegate()
                 .addKeyboardVisibilityListener(mKeyboardListener);
+        InsetObserver insets = mActivity.getWindowAndroid().getInsetObserver();
+        if (insets != null) {
+            mKeyboardInset = insets.getSupplierForKeyboardInset();
+            mKeyboardInset.addSyncObserverAndCall(mKeyboardInsetObserver);
+            mActivity
+                    .getWindowAndroid()
+                    .getApplicationBottomInsetTracker()
+                    .setKeyboardInsetSupplier(mPageKeyboardInset);
+        }
+        coordinator.addOnLayoutChangeListener(
+                (v, l, t, r, b, ol, ot, or, ob) -> {
+                    if (r - l != or - ol || b - t != ob - ot) checkPageBottom();
+                });
         mView = view;
         mCommandBar = new CommandBar(mActivity, coordinator);
         Spaces spaces = new Spaces(mActivity, coordinator);
@@ -414,6 +464,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     protected void onObservingDifferentTab(@Nullable Tab tab) {
                         update(tab);
                         spaces.onTabShown(tab);
+                        onPageShown(tab);
                         // Pages translated, counted for analytics (only while it's on).
                         if (tab != null) ReportsBridge.watchTranslations(tab.getWebContents());
                         watchScroll(tab);
@@ -429,13 +480,20 @@ public class CompassBar implements CompassBarUi.Actions {
                         update(tab);
                         // Another page: the bar comes back.
                         setBarHidden(false);
+                        checkPageBottom();
                     }
 
                     @Override
                     public void onContentChanged(Tab tab) {
                         watchScroll(tab);
+                        onPageShown(tab);
                         ReportsBridge.watchTranslations(tab.getWebContents());
                         keepPdfClear();
+                    }
+
+                    @Override
+                    public void didFirstVisuallyNonEmptyPaint(Tab tab) {
+                        checkPageBottom();
                     }
 
                     @Override
@@ -457,6 +515,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     public void onLoadStopped(Tab tab, boolean toDifferentDocument) {
                         update(tab);
+                        checkPageBottom();
                     }
 
                     @Override
@@ -472,6 +531,10 @@ public class CompassBar implements CompassBarUi.Actions {
 
         mBottomControls.addLayer(mColorLayer);
         mBottomControls.requestLayerUpdate(false);
+        mActivity
+                .getFullscreenManager()
+                .getPersistentFullscreenModeSupplier()
+                .addSyncObserverAndCall(mFullscreenObserver);
         mActivity.addOnUserLeaveHintListener(mLeaveHint);
         mActivity.getLifecycleDispatcher().register(mPipResume);
         mActivity.addOnPictureInPictureModeChangedListener(mPipModeChanged);
@@ -532,6 +595,13 @@ public class CompassBar implements CompassBarUi.Actions {
                 .getWindowAndroid()
                 .getKeyboardDelegate()
                 .removeKeyboardVisibilityListener(mKeyboardListener);
+        if (mKeyboardInset != null) mKeyboardInset.removeObserver(mKeyboardInsetObserver);
+        mActivity
+                .getFullscreenManager()
+                .getPersistentFullscreenModeSupplier()
+                .removeObserver(mFullscreenObserver);
+        ThreadUtils.getUiThreadHandler().removeCallbacks(mAskPageBottom);
+        ThreadUtils.getUiThreadHandler().removeCallbacks(mAskPageBottomAgain);
         if (mTabObserver != null) mTabObserver.destroy();
         if (mTabs != null) mTabs.getTabCountSupplier().removeObserver(mTabCountObserver);
         watchScroll(null);
@@ -1144,13 +1214,25 @@ public class CompassBar implements CompassBarUi.Actions {
     // up twice.
     private void updateKeyboard() {
         View content = mActivity.findViewById(android.R.id.content);
-        mKeyboardUp =
+        boolean up =
                 content != null
                         && mActivity
                                 .getWindowAndroid()
                                 .getKeyboardDelegate()
                                 .isKeyboardObscuring(content);
+        if (up == mKeyboardUp) return;
+        mKeyboardUp = up;
+        // Chrome keeps a page's height as the keyboard comes and goes, so a page that ends above
+        // the bar still does, with nothing under it: that much less of it is under the keyboard.
+        mBelowPage = up ? mPageBottomHeight : 0;
         updateBar();
+        if (!up) setPageBottomHeight();
+        updatePageKeyboardInset();
+    }
+
+    private void updatePageKeyboardInset() {
+        int inset = mKeyboardInset != null ? mKeyboardInset.get() : 0;
+        mPageKeyboardInset.set(Math.max(0, inset - mBelowPage));
     }
 
     /**
@@ -1204,16 +1286,95 @@ public class CompassBar implements CompassBarUi.Actions {
 
     // The page scrolled down, or back.
     private void setBarHidden(boolean hidden) {
+        // All of a page that ends above the bar can be reached with the bar there. It would come
+        // back at once: without it, the page is as tall as the window and can't scroll.
+        if (hidden && mEndsAboveBar && mPageScroll >= 1) return;
         mBarHidden = hidden;
         updateBar();
     }
 
+    // A page went fullscreen (a video), or back: it gets the whole window, without the bar and
+    // the sidebar's pane.
+    private void onFullscreenChanged(boolean fullscreen) {
+        if (mFullscreen == fullscreen) return;
+        mFullscreen = fullscreen;
+        updateBar();
+        if (mSpaces != null) mSpaces.setFullscreen(fullscreen);
+        if (mSplit != null) mSplit.postUpdate();
+    }
+
+    // Another page shows, a tab's or a page put in it: as it last said, until it's asked again.
+    private void onPageShown(@Nullable Tab tab) {
+        WebContents contents = tab != null ? tab.getWebContents() : null;
+        Boolean before = contents != null ? mEndsAboveBarIn.get(contents) : null;
+        mEndsAboveBar = before != null && before;
+        mPageScroll = 0;
+        mBelowPage = 0;
+        updatePageKeyboardInset();
+        updatePageBottom();
+        checkPageBottom();
+    }
+
+    // Asks the page on screen whether it ends above the bar (PageBottom): soon, and once more for
+    // what it lays out late.
+    private void checkPageBottom() {
+        Handler handler = ThreadUtils.getUiThreadHandler();
+        handler.removeCallbacks(mAskPageBottom);
+        handler.removeCallbacks(mAskPageBottomAgain);
+        handler.postDelayed(mAskPageBottom, 100);
+        handler.postDelayed(mAskPageBottomAgain, 1000);
+    }
+
+    private void askPageBottom() {
+        Tab tab = mActivity.getActivityTab();
+        WebContents contents = tab != null ? tab.getWebContents() : null;
+        if (mBarAway || contents == null || contents.isDestroyed()) return;
+        if (tab.isNativePage()) {
+            mEndsAboveBar = false;
+            mPageScroll = 0;
+            updatePageBottom();
+            return;
+        }
+        PageBottom.ask(
+                contents,
+                scroll -> {
+                    if (scroll == null
+                            || mBarAway
+                            || mActivity.getActivityTab() != tab
+                            || tab.getWebContents() != contents) {
+                        return;
+                    }
+                    mEndsAboveBar =
+                            !PageBottom.keepsClearItself(mActivity, tab)
+                                    && PageBottom.endsAboveBar(
+                                            mPageBottomHeight > 0, scroll, HEIGHT_DP);
+                    mPageScroll = scroll;
+                    mEndsAboveBarIn.put(contents, mEndsAboveBar);
+                    updatePageBottom();
+                });
+    }
+
+    // The bar's layer takes the bar's place under a page that ends above it, while the bar shows:
+    // away from the start of its slide, back once it's there.
+    private void updatePageBottom() {
+        if (mBarAway || mFrame == null || mFrame.getTranslationY() == 0) setPageBottomHeight();
+    }
+
+    private void setPageBottomHeight() {
+        int height = mEndsAboveBar && !mBarAway ? mHeightPx : 0;
+        if (height == mPageBottomHeight) return;
+        mPageBottomHeight = height;
+        mBottomControls.requestLayerUpdate(false);
+    }
+
     // Slides the bar away below the window's bottom, or back.
     private void updateBar() {
-        boolean away = mBarHidden || mKeyboardUp;
+        boolean away = mBarHidden || mKeyboardUp || mFullscreen;
         if (mFrame == null || away == mBarAway) return;
         mBarAway = away;
         pushSafeArea();
+        updatePageBottom();
+        mFrame.setVisibility(View.VISIBLE);
         mFrame.animate()
                 .translationY(
                         away
@@ -1223,6 +1384,15 @@ public class CompassBar implements CompassBarUi.Actions {
                                         + mHeightPx / 4f
                                 : 0)
                 .setDuration(200)
+                .withEndAction(this::onBarMoved)
                 .start();
+    }
+
+    private void onBarMoved() {
+        // Not only below the window: a fullscreen page's window has no navigation bar until a
+        // swipe shows it, which lifts what's at the bottom.
+        if (mBarAway && mFrame != null) mFrame.setVisibility(View.INVISIBLE);
+        updatePageBottom();
+        checkPageBottom();
     }
 }

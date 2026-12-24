@@ -985,6 +985,25 @@ It costs:
   native page) doesn't run under it: its edit button and drawing tools sit
   at its bottom, so the page gets a bottom padding as tall as what the bar
   covers (`CompassBar.keepPdfClear()`, issue #30).
+  - **Pages that don't scroll** end above the bar instead (`PageBottom`):
+    nothing would slide it away from their last row, a video player's
+    controls or a chat's field. The bar's layer takes the bar's height while
+    it shows, so 100vh, 100dvh and `bottom: 0` all end there, and the page's
+    own background shows around the capsule. `CompassBar` asks the page how
+    far it scrolls (a script in an isolated world: the scroll height, 0 with
+    `overflow: hidden`) as it paints, loads, moves to another URL or changes
+    size, and after a touch, since a page can open a player at any time. A
+    page that then scrolls by no more than the bar's height counts as one
+    that doesn't: it did fit the whole window. A swipe still slides the bar
+    away, and the page takes its place; only a page that scrolls by that
+    little keeps the bar, or it would come and go. While the keyboard is up
+    the page keeps its height, and the keyboard is measured from the page's
+    end (`mPageKeyboardInset`, in place of the window's in Chrome's
+    `ApplicationViewportInsetTracker`). Pages that scroll run under the bar
+    as before, their fixed footers too until the first scroll.
+  - **Fullscreen.** A page's fullscreen (a video's) takes the whole window:
+    the bar, a wide window's sidebar pane and a split's other pane go until
+    it ends (`FullscreenManager`).
   - **The keyboard.** The bar goes while the keyboard is up, as Chrome's own
     bottom toolbar does, and comes back as it closes. It used to float over
     the keyboard, and the bottom safe area counted the keyboard with it
@@ -997,7 +1016,11 @@ It costs:
     bar shows: `env(safe-area-inset-bottom)` is how much of the window the
     bar covers, and 0 (or the navigation bar's) while it's slid away, so a
     footer at `bottom: env(safe-area-inset-bottom)` sits above the bar and
-    follows it. `CompassBar.pushSafeArea()` hands the value to Chrome's
+    follows it. A page that ends above the bar (above) gets 0: Blink takes
+    Chrome's bottom controls off, but not with three-button navigation nor
+    on some tablets (`isEdgeToEdgeBottomChinSupportedByDevice()`), so there a
+    cover page runs under the bar even when it doesn't scroll, and the safe
+    area alone keeps its bottom clear. `CompassBar.pushSafeArea()` hands the value to Chrome's
     `DisplayCutoutController` (`setCompassBottomInset()`, a patch), which
     merges it into what it pushes to Blink (`setDisplayCutoutSafeArea()`).
     Other pages' fixed footers (no `viewport-fit=cover`, or no `env()`) sit
@@ -1591,6 +1614,7 @@ Store.
   build as well. The shell's state and logic have junit/Robolectric tests
   on the host's JVM (`//compass/android:compass_junit_tests`, `android/junit/`:
   the sidebar's snapshot, drops, the page and its space (`SpacePageTest`),
+  which pages end above the bar (`PageBottomTest`),
   On Launch, the Claude sheet's state, the
   sync screen's Cloudflare setup and people (`SyncScreenStateTest`);
   `out/<dir>/bin/run_compass_junit_tests`). Compose instrumentation tests

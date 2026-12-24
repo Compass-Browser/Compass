@@ -222,7 +222,10 @@ public class SplitView implements SplitUi.Listener {
     private void update() {
         Tab front = mActivity.getActivityTab();
         SidebarState.Node split =
-                front == null || front.isIncognito()
+                front == null
+                                || front.isIncognito()
+                                // A page went fullscreen: the window is its own.
+                                || mActivity.getFullscreenManager().getPersistentFullscreenMode()
                         ? null
                         : mSpaces.state().splitOf(front.getId());
         if (split == null || split.children.size() < 2) {

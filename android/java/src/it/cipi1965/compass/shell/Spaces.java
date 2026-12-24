@@ -83,6 +83,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     private boolean mDocked;
     // Ctrl+S put the pane away (docked windows only).
     private boolean mPaneHidden;
+    private boolean mFullscreen;
     private @Nullable ViewGroup mCoordinator;
     private @Nullable FrameLayout mRoot;
     // The spaces the launcher shortcuts were made for (id, emoji and name of each).
@@ -338,7 +339,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     /** Whether the docked pane is showing (not put away with Ctrl+S or the bar's button). */
     public boolean isPaneShown() {
-        return mDocked && !mPaneHidden;
+        return mDocked && !mPaneHidden && !mFullscreen;
     }
 
     /** Runs |onChanged| now and whenever the window docks or undocks, or the pane shows or hides. */
@@ -372,9 +373,15 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             mDocked = dock;
             if (dock) onDismiss();
         }
-        showPane(mDocked && !mPaneHidden);
+        showPane(isPaneShown());
         mState.setSplitLayouts(mDocked);
         notifyPaneChanged();
+    }
+
+    /** A page went fullscreen, or back: it takes the docked pane's place too. */
+    public void setFullscreen(boolean fullscreen) {
+        mFullscreen = fullscreen;
+        if (mCoordinator != null) updateDocking();
     }
 
     private void showPane(boolean show) {
