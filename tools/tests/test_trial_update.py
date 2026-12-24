@@ -548,6 +548,7 @@ class TrialTest(unittest.TestCase):
     self.assertIn('hi', log.read_text())
 
 
+@unittest.skipIf(trial.fcntl is None, 'trials run on Linux')
 class VirtualScreenTest(unittest.TestCase):
 
   def setUp(self):
