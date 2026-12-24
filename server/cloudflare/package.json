@@ -12,8 +12,8 @@
     "deploy:relay": "wrangler deploy -c relay/wrangler.jsonc"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261109.1",
-    "typescript": "6.0.3",
+    "@cloudflare/workers-types": "5.20261216.1",
+    "typescript": "7.0.2",
     "wrangler": "4.177.0"
   }
 }
