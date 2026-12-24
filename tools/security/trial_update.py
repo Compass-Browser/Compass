@@ -239,8 +239,19 @@ def put_back(layout, own=()):
   if foreign:
     raise Refused('src/ has changes that no patch and no trial has:\n  ' +
                   '\n  '.join(foreign[:20]))
+  paths = {}
   for repo, path in list(changes(layout)):
-    patches.restore(repo, path)
+    paths.setdefault(repo, []).append(path)
+  for repo, changed in paths.items():
+    # Together: git rewrites Chromium's large index for each command.
+    ours = set(git(['ls-files', '-z', '--', *changed],
+                   repo).stdout.split('\0'))
+    tracked = [path for path in changed if path in ours]
+    if tracked:
+      git(['checkout', 'HEAD', '--', *tracked], repo)
+    for path in changed:
+      if path not in ours:
+        (repo / path).unlink()
 
 
 def src_version(layout):
