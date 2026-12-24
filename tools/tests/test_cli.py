@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,7 @@ from compass_tool import cli  # noqa: E402
 from compass_tool.cli import (args_gn, browser_test_args,  # noqa: E402
                               parser, require_buildable_layout,
                               require_in_tree_init, require_linux_cross_host,
-                              run_out_dir)
+                              run_out_dir, stable_python, sync_cc_wrapper)
 from compass_tool.layout import (LINUX_TOOLCHAIN_DIR, Layout,  # noqa: E402
                                  detect, host_cpu, vs_toolchain_hash)
 from compass_tool.process import CommandError  # noqa: E402
@@ -73,6 +74,66 @@ class LinuxCrossHostTest(unittest.TestCase):
       bin_dir.mkdir(parents=True)
       (bin_dir / 'clang++.exe').write_bytes(b'')
       require_linux_cross_host(layout, 'win32')
+
+
+class StablePythonTest(unittest.TestCase):
+  """cc_wrapper's path stays the same when depot_tools' Python changes."""
+
+  def setUp(self):
+    tmp = tempfile.TemporaryDirectory()
+    self.addCleanup(tmp.cleanup)
+    base = Path(tmp.name).resolve()
+    self.layout = Layout(base / 'compass', base / 'chromium', in_tree=False)
+    self.exe = 'python3.exe' if sys.platform == 'win32' else 'python3'
+    self.link = self.layout.chromium_dir / 'compass-python'
+    self.args = base / 'args.gn'
+
+  def install(self, version):
+    folder = self.layout.depot_tools / ('bootstrap-%s_bin' % version)
+    python = folder / 'python3' / 'bin' / self.exe
+    python.parent.mkdir(parents=True)
+    python.write_text(version)
+    (self.layout.depot_tools / 'python3_bin_reldir.txt').write_text(
+        'bootstrap-%s_bin/python3/bin' % version)
+    return folder
+
+  def test_the_path_survives_an_update(self):
+    old = self.install('2')
+    path = stable_python(self.layout)
+    self.assertEqual((self.link / 'bin' / self.exe).as_posix(), path)
+    self.assertEqual('2', Path(path).read_text())
+    self.assertIn(path, args_gn(self.layout, 'release', None))
+    self.args.write_text('cc_wrapper = "%s w.py"\n' % path)
+    before = self.args.stat().st_mtime_ns
+
+    self.install('3')
+    shutil.rmtree(old)  # The link points nowhere now.
+    sync_cc_wrapper(self.layout, self.args)
+    self.assertEqual('3', Path(path).read_text())
+    self.assertEqual(before, self.args.stat().st_mtime_ns)
+
+  def test_a_versioned_path_stays_while_it_works(self):
+    old = self.install('2')
+    text = 'cc_wrapper = "%s w.py"\ntarget_cpu = "x64"\n' % (
+        old / 'python3' / 'bin' / self.exe).as_posix()
+    self.args.write_text(text)
+    self.install('3')
+    sync_cc_wrapper(self.layout, self.args)
+    self.assertEqual(text, self.args.read_text())
+
+    shutil.rmtree(old)
+    sync_cc_wrapper(self.layout, self.args)
+    self.assertEqual(
+        'target_cpu = "x64"\ncc_wrapper = "%s w.py"\n' %
+        (self.link / 'bin' / self.exe).as_posix(), self.args.read_text())
+
+  def test_one_set_by_hand_stays(self):
+    self.install('3')
+    for text in ('cc_wrapper = "ccache"\n', 'cc_wrapper = "/gone/py w.py"\n',
+                 'target_cpu = "x64"\n'):
+      self.args.write_text(text)
+      sync_cc_wrapper(self.layout, self.args)
+      self.assertEqual(text, self.args.read_text())
 
 
 class DetectTest(unittest.TestCase):

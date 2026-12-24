@@ -80,6 +80,20 @@ tools/compass run -c debug  # dev profile in out/Debug/compass-dev-profile (--fr
 OS from the same checkout, add `--target-os win` (for example) on the first
 init, or edit `../compass-chromium/.gclient` and run `compass sync`.
 
+
+### What a Chromium update recompiles
+
+Only what upstream changed, unless every compile command changes too. The
+usual cause was depot_tools bringing a new Python, whose versioned path is in
+`cc_wrapper`. `compass gen` now writes a path through a link,
+`<checkout>/compass-python`, and every build points it at the current Python.
+An older out dir keeps its path until that Python is gone, and then moves to
+the link: one last full rebuild.
+
+From 159.0.8154.34 to .113, 58% of the objects of an Android build used a file
+upstream had changed, most of them through one header in `base/`. The version
+itself is in few files.
+
 ## Tests
 
 ```sh
