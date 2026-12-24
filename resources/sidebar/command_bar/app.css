@@ -48,6 +48,9 @@
   font-family: inherit;
   font-size: 18px;
   font-weight: 500;
+  /* Whatever the system's font: the field is 59 tall (CommandBar's
+   * kMaxHeight). */
+  line-height: 21px;
 }
 
 #input {
