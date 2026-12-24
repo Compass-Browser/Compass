@@ -75,6 +75,8 @@ def environment(binary: Path) -> dict:
   """For |binary|, <src>/out/<dir>/<name>."""
   env = dict(os.environ)
   env['ASAN_OPTIONS'] = 'detect_leaks=0:symbolize=1:handle_abort=1'
+  # Looking for a desktop bus can outlast a short test, which then fails.
+  env.setdefault('DBUS_SESSION_BUS_ADDRESS', 'disabled:')
   # Function names and lines in what ASan reports.
   symbolizer = (binary.resolve().parents[2] /
                 'third_party/llvm-build/Release+Asserts/bin/llvm-symbolizer')

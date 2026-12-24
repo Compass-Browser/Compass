@@ -83,8 +83,10 @@ KNOWN_FLAKY = {
 }
 
 # In a container there is no user namespace for the sandbox and little
-# /dev/shm. So these runs say nothing about the sandbox itself.
-CONTAINER_TEST_ARGS = ('--no-sandbox', '--disable-dev-shm-usage')
+# /dev/shm, so these runs say nothing about the sandbox itself. No screen
+# either: without the last one, every test that makes a window crashes.
+CONTAINER_TEST_ARGS = ('--no-sandbox', '--disable-dev-shm-usage',
+                       '--ozone-platform=headless')
 
 
 class Refused(Exception):
@@ -583,6 +585,9 @@ class Trial:
     log = self.log(stage)
     start = log.stat().st_size if log.exists() else 0
     env = dict(os.environ, COMPASS_CHROMIUM_DIR=str(self.layout.chromium_dir))
+    if self.container:
+      # No desktop bus: looking for one can outlast a short test, which fails.
+      env.setdefault('DBUS_SESSION_BUS_ADDRESS', 'disabled:')
     code = self.run([sys.executable, self.layout.root / 'tools' / 'compass',
                      *args], self.layout.root, log, TIMEOUTS[stage], env)
     return code, start
