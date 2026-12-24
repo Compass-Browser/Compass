@@ -318,6 +318,50 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LongPinnedScrollsWithToday) {
                 true));
 }
 
+// A pinned URL may be another person's (a room) or come from sync. One that's
+// a script never runs in the page the tab shows: double-clicking the favicon,
+// which goes back to a web address, does nothing.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PinnedScriptsDontRun) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title1.html")));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  tabs::TabInterface* tab = browser()->tab_strip_model()->GetActiveTab();
+  SidebarNode* node = features->tab_strip_bridge().GetShownNode(tab);
+  ASSERT_TRUE(node);
+  chrome::ExecuteCommand(browser(), IDC_WINDOW_PIN_TAB);
+  ASSERT_TRUE(model.pinned_root()->Contains(node));
+
+  content::WebContents* contents = sidebar_contents();
+  auto go_back_to = [&](const GURL& url) {
+    model.SetSavedUrl(node, url, u"Saved");
+    return content::EvalJs(contents, content::JsReplace(R"(
+      new Promise(resolve => {
+        const check = () => {
+          const icon = document.querySelector('compass-sidebar-app').shadowRoot
+              .querySelector('.favicon[away][data-node-id="' + $1 + '"]');
+          if (!icon) {
+            setTimeout(check, 20);
+            return;
+          }
+          icon.dispatchEvent(
+              new MouseEvent('dblclick', {bubbles: true, composed: true}));
+          resolve(true);
+        };
+        check();
+      }))", node->id().AsLowercaseString()));
+  };
+  ASSERT_EQ(true, go_back_to(GURL("javascript:void(localStorage.ran = 1)")));
+  // A web address after it does go; by then the script would have run.
+  const GURL home = embedded_test_server()->GetURL("/title2.html");
+  ASSERT_EQ(true, go_back_to(home));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return tab->GetContents()->GetLastCommittedURL() == home; }));
+  EXPECT_EQ(true, content::EvalJs(tab->GetContents(),
+                                  "localStorage.getItem('ran') === null"));
+}
+
 // Each space's entries keep their scroll position: the new space's showed
 // the old one's, and jumped to it as its preview made way.
 // Cmd+D (Ctrl+D) and the Tab menu's Pin Tab pin the active tab in the

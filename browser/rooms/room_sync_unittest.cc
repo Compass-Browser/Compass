@@ -461,5 +461,53 @@ TEST_F(RoomSyncTest, OwnOtherUrlsStayHere) {
   EXPECT_EQ(file->url(), GURL("file:///Users/me/notes.html"));
 }
 
+// The same for a shared space, and for every kind of URL that isn't for
+// others: none comes in from a member's record, and none goes out.
+TEST_F(RoomSyncTest, SharedSpacesFilterUrlsToo) {
+  FillOwner();
+  SpaceModel& space = *owner_.spaces()[0];
+  std::unique_ptr<RoomModel> model =
+      CreateSpaceRoomModel(&owner_, nullptr, space.id().AsLowercaseString());
+  const Records start = *model->GetLocal({});
+  const std::string a_key = folder_->children()[0]->id().AsLowercaseString();
+  ASSERT_TRUE(start.contains(a_key));
+
+  for (const char* url :
+       {"javascript:alert(document.cookie)", "JavaScript:alert(1)",
+        "data:text/html,<script>alert(1)</script>", "file:///etc/passwd",
+        "chrome://settings/", "compass://settings/", "chrome://easel/",
+        "chrome-untrusted://print/", "devtools://devtools/bundled/x.html",
+        "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x.html",
+        "view-source:https://a.example/", "blob:https://a.example/1",
+        "filesystem:https://a.example/temporary/x", "about:blank",
+        "ftp://a.example/", "mailto:a@example.com"}) {
+    SCOPED_TRACE(url);
+    // In.
+    const base::Uuid id = base::Uuid::GenerateRandomV4();
+    const std::string key = id.AsLowercaseString();
+    Records mirror = start;
+    mirror[key] = mirror[a_key];
+    sync_pb::CompassNode& theirs = *mirror[key].mutable_node();
+    theirs.set_uuid(key);
+    theirs.set_url(url);
+    theirs.set_saved_url(url);
+    model->Apply(mirror, {key}, {});
+    const SidebarNode* added = space.FindById(id);
+    ASSERT_TRUE(added);
+    EXPECT_TRUE(added->url().is_empty());
+    EXPECT_TRUE(added->saved_url().is_empty());
+
+    // Out.
+    SidebarNode* own = space.AddTab(folder_, 0, GURL(url), u"Mine");
+    space.SetSavedUrl(own, GURL(url), u"Mine");
+    const std::optional<Records> local = model->GetLocal(mirror);
+    ASSERT_TRUE(local);
+    const auto mine = local->find(own->id().AsLowercaseString());
+    ASSERT_NE(mine, local->end());
+    EXPECT_FALSE(mine->second.node().has_url());
+    EXPECT_FALSE(mine->second.node().has_saved_url());
+  }
+}
+
 }  // namespace
 }  // namespace compass::rooms

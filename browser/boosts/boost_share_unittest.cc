@@ -12,6 +12,7 @@
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/json/json_reader.h"
+#include "base/json/json_writer.h"
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
 #include "base/values.h"
@@ -206,6 +207,32 @@ TEST(BoostShareTest, Refuses) {
   // Empty, or not base64url.
   EXPECT_FALSE(DecodeShareFragment("").has_value());
   EXPECT_FALSE(DecodeShareFragment("a b").has_value());
+}
+
+// Whoever made the link can't say more than what it runs: it's always a
+// shared Boost (the preview and the list warn about those), new, on one
+// website at a time, never on the browser's own pages or on files.
+TEST(BoostShareTest, LinksCantClaimMore) {
+  base::expected<Boost, ShareError> boost = ParseSharedJson(
+      R"({"v": 1, "name": "x", "match": "a.test", "js": "1",
+          "author": "user", "id": "11111111-1111-4111-8111-111111111111",
+          "create_time": 1, "update_time": 9999999999})");
+  ASSERT_TRUE(boost.has_value());
+  EXPECT_EQ(boost->author, kAuthorShared);
+  EXPECT_TRUE(boost->id.empty());
+
+  for (const char* match :
+       {"*", "*://*/*", "<all_urls>", "*.com", "https://*/",
+        "chrome://settings", "compass://settings", "chrome-extension://aaaa",
+        "file:///etc", "javascript:1", "data:text/html,x", "a.test b.test",
+        "user@a.test"}) {
+    base::DictValue json =
+        base::DictValue().Set("v", 1).Set("match", match).Set("js", "alert(1)");
+    base::expected<Boost, ShareError> refused =
+        ParseSharedJson(base::WriteJson(json).value());
+    ASSERT_FALSE(refused.has_value()) << match;
+    EXPECT_EQ(refused.error().kind, ShareError::Kind::kRefused) << match;
+  }
 }
 
 // Just past the limit is refused; well under it isn't, though the JSON is

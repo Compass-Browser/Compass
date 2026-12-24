@@ -6,6 +6,7 @@
 
 #include <fcntl.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <unistd.h>
 
@@ -37,6 +38,7 @@
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_test_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/claude/claude_prefs.h"
@@ -472,6 +474,93 @@ IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, DeniedAndAlwaysAllowed) {
   ASSERT_TRUE(text);
   EXPECT_EQ(text->FindBoolByDottedPath("result.isError"), false);
   EXPECT_EQ(asked_.size(), 2u);
+}
+
+// Only this user's programs can open the socket.
+IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, SocketIsTheUsersOnly) {
+  Enable();
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  struct stat info;
+  // Follows the link to a short path, if there is one.
+  ASSERT_EQ(stat(socket_path_.value().c_str(), &info), 0);
+  EXPECT_TRUE(S_ISSOCK(info.st_mode));
+  EXPECT_EQ(info.st_uid, geteuid());
+  EXPECT_FALSE(info.st_mode & (S_IRWXG | S_IRWXO));
+}
+
+// Until the user answers, a client gets nothing of the page and does nothing
+// in it, and a Deny keeps it so.
+IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, NothingBeforeTheAnswer) {
+  profile()->GetPrefs()->SetBoolean(prefs::kBrowserScope, true);
+  Enable();
+  hold_ = true;
+  std::unique_ptr<Client> client = Client::Connect(socket_path_);
+  ASSERT_TRUE(client);
+  Initialize(*client, "eager");
+  const int tabs = browser()->GetTabStripModel()->count();
+  int id = 10;
+  auto call = [&](const std::string& tool, base::DictValue arguments) {
+    client->Request(id++, "tools/call",
+                    base::DictValue()
+                        .Set("name", tool)
+                        .Set("arguments", std::move(arguments)));
+  };
+  call("get_page_text", base::DictValue());
+  call("run_js", base::DictValue().Set("code", "document.title = 'changed'"));
+  call("list_tabs", base::DictValue());
+  call("open_tab",
+       base::DictValue().Set(
+           "url", embedded_test_server()->GetURL("/other.html").spec()));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !held_.is_null(); }));
+  // The ping, sent last, is all that's answered.
+  client->Request(99, "ping");
+  std::optional<base::DictValue> reply = client->Read();
+  ASSERT_TRUE(reply);
+  EXPECT_EQ(reply->FindInt("id"), 99);
+
+  std::move(held_).Run(McpApproval::kDeny);
+  for (int i = 10; i < id; ++i) {
+    reply = client->Read();
+    EXPECT_EQ(IsError(reply), true) << i;
+    EXPECT_THAT(TextOf(reply), Not(HasSubstr("MCP page")));
+  }
+  EXPECT_EQ(asked_.size(), 1u);
+  EXPECT_EQ(browser()->GetTabStripModel()->count(), tabs);
+  EXPECT_EQ(content::EvalJs(browser()->GetActiveTabInterface()->GetContents(),
+                            "document.title"),
+            "MCP page");
+}
+
+// Even one the user allowed can't open scripts, files or the browser's own
+// pages, where settings could be changed.
+IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, OpensOnlyWebPages) {
+  profile()->GetPrefs()->SetBoolean(prefs::kBrowserScope, true);
+  Enable();
+  std::unique_ptr<Client> client = Client::Connect(socket_path_);
+  ASSERT_TRUE(client);
+  Initialize(*client, "tester");
+  const int tabs = browser()->GetTabStripModel()->count();
+  const GURL page = embedded_test_server()->GetURL("/page.html");
+  int id = 10;
+  for (const char* url :
+       {"javascript:document.title='ran'", " JavaScript:alert(1)",
+        "file:///etc/hosts", "chrome://settings", "compass://settings",
+        "chrome://inspect", "chrome-untrusted://print", "devtools://devtools",
+        "data:text/html,x", "view-source:https://a.example",
+        "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x.html"}) {
+    SCOPED_TRACE(url);
+    for (const char* tool : {"navigate", "open_tab"}) {
+      EXPECT_EQ(
+          IsError(Call(*client, id++, tool, base::DictValue().Set("url", url))),
+          true)
+          << tool;
+    }
+  }
+  content::WebContents* contents =
+      browser()->GetActiveTabInterface()->GetContents();
+  EXPECT_EQ(browser()->GetTabStripModel()->count(), tabs);
+  EXPECT_EQ(contents->GetLastCommittedURL(), page);
+  EXPECT_EQ(content::EvalJs(contents, "document.title"), "MCP page");
 }
 
 IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, TurningItOffCloses) {

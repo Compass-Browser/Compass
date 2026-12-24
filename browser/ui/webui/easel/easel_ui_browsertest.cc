@@ -2,8 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <atomic>
 #include <cmath>
+#include <memory>
 #include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 #include "base/base64.h"
 #include "base/run_loop.h"
@@ -15,10 +20,18 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/ui/webui/easel/easel.mojom.h"
+#include "compass/browser/ui/webui/easel/easel_page_handler.h"
 #include "compass/components/sync/protocol/compass_spaces_specifics.pb.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/input/web_mouse_event.h"
 #include "ui/base/clipboard/clipboard.h"
@@ -489,6 +502,165 @@ IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ServesNothingButImages) {
       EXPECT_EQ(false, content::EvalJs(contents(), "window.ran === true"));
     }
   }
+}
+
+// Nor as a page: opened in a tab or a frame, whatever the address ends in, an
+// "image" holding HTML isn't read as HTML in chrome://easel's origin.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, ImagesAreNeverPages) {
+  ASSERT_TRUE(store());
+  std::vector<std::string> sha256s;
+  for (const std::string& data :
+       {std::string("<!doctype html><p id=theirs>x"),
+        std::string("\x89PNG\r\n\x1a\n<!doctype html><p id=theirs>x"),
+        std::string("\xff\xd8\xff<!doctype html><p id=theirs>x"),
+        std::string("RIFF1234WEBP<!doctype html><p id=theirs>x"),
+        std::string("<svg xmlns='http://www.w3.org/2000/svg' id='theirs'/>")}) {
+    sync_pb::CompassEaselAsset asset;
+    asset.set_sha256(easels::Sha256Hex(data));
+    asset.set_uuid(easels::AssetUuid(asset.sha256()));
+    asset.set_mime_type("text/html");
+    asset.set_data(data);
+    asset.set_create_time(easels::ToSyncTime(base::Time::Now()));
+    easels::EaselStore::Entities changed;
+    changed.assets.push_back(asset);
+    store()->ApplyRemote(std::move(changed), {});
+    ASSERT_TRUE(store()->FindAsset(asset.sha256()));
+    sha256s.push_back(asset.sha256());
+  }
+  for (const std::string& sha256 : sha256s) {
+    for (const char* suffix :
+         {"", ".html", ".svg", ".xhtml", ".png", ".png.html", ".png?.html"}) {
+      const std::string path = "/asset/" + sha256 + suffix;
+      SCOPED_TRACE(path);
+      // Some fail to load, which is as good.
+      std::ignore =
+          content::NavigateToURL(contents(), GURL("chrome://easel" + path));
+      EXPECT_EQ(false, content::EvalJs(contents(),
+                                       "!!document.getElementById('theirs')"));
+      if (!contents()->GetPrimaryMainFrame()->IsErrorDocument()) {
+        EXPECT_EQ("image/png",
+                  content::EvalJs(contents(), "document.contentType"));
+      }
+    }
+  }
+}
+
+// Opening a shared board opens none of the pages its other members captured,
+// however old the pictures; Refresh on one shows whose page it would open,
+// and opens it only once the user agrees.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, OthersCapturesWaitForTheUser) {
+  std::atomic<int> theirs_loaded = 0;
+  std::atomic<int> mine_loaded = 0;
+  embedded_test_server()->RegisterRequestHandler(base::BindLambdaForTesting(
+      [&](const net::test_server::HttpRequest& request)
+          -> std::unique_ptr<net::test_server::HttpResponse> {
+        if (request.relative_url == "/theirs") {
+          ++theirs_loaded;
+        } else if (request.relative_url == "/mine") {
+          ++mine_loaded;
+        }
+        auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+        response->set_content_type("text/html");
+        response->set_content("<title>Page</title>");
+        return response;
+      }));
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(store());
+  base::expected<sync_pb::CompassEasel, std::string> easel =
+      store()->CreateEasel("Shared");
+  ASSERT_TRUE(easel.has_value()) << easel.error();
+
+  // Theirs before and after one made here, all taken long ago.
+  const std::string first = "11111111-1111-4111-8111-111111111111";
+  const std::string mine = "77777777-7777-4777-8777-777777777777";
+  const std::string last = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+  const std::string theirs_url =
+      embedded_test_server()->GetURL("/theirs").spec();
+  easels::EaselStore::Entities changed;
+  int x = 40;
+  for (const std::string& uuid : {first, mine, last}) {
+    sync_pb::CompassEaselObject object;
+    object.set_uuid(uuid);
+    object.set_easel_uuid(easel->uuid());
+    object.set_x(x);
+    object.set_y(120);
+    object.set_width(120);
+    object.set_height(80);
+    object.set_update_time(1);
+    object.mutable_capture()->set_url(
+        uuid == mine ? embedded_test_server()->GetURL("/mine").spec()
+                     : theirs_url);
+    object.mutable_capture()->set_title("Capture");
+    object.mutable_capture()->set_region_width(120);
+    object.mutable_capture()->set_region_height(80);
+    changed.objects.push_back(object);
+    x += 160;
+  }
+  store()->ApplyRemote(std::move(changed), {});
+  store()->SetCaptureMadeHere(mine);
+  ASSERT_FALSE(store()->IsCaptureMadeHere(first));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("chrome://easel/" + easel->uuid())));
+  // The one made here is taken again on its own; the others were passed over.
+  ASSERT_TRUE(base::test::RunUntil([&] { return mine_loaded > 0; }));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return !store()->FindObject(mine)->capture().image_asset().empty();
+  }));
+  EXPECT_EQ(0, theirs_loaded);
+
+  constexpr char kRefresh[] = R"(
+    (() => {
+      const capture = document.querySelector('[data-uuid="' + $1 + '"]');
+      const r = capture.getBoundingClientRect();
+      capture.dispatchEvent(new MouseEvent('contextmenu', {
+        bubbles: true, cancelable: true,
+        clientX: r.left + r.width / 2, clientY: r.top + r.height / 2}));
+      const item = [...document.querySelectorAll('.menu-item')].find(
+          b => b.textContent === 'Refresh');
+      item?.click();
+      return !!item;
+    })())";
+  const std::string dialog = "document.querySelector('dialog.confirm[open]')";
+  ASSERT_EQ(true,
+            content::EvalJs(contents(), content::JsReplace(kRefresh, first)));
+  EXPECT_EQ(theirs_url,
+            WaitFor(dialog + "?.querySelector('.url').textContent"));
+  // Cancel.
+  ASSERT_TRUE(content::ExecJs(
+      contents(), dialog + ".querySelector('button:not(.primary)').click()"));
+  EXPECT_EQ(true, WaitFor("!" + dialog));
+  EXPECT_FALSE(store()->IsCaptureMadeHere(first));
+  EXPECT_EQ(0, theirs_loaded);
+
+  // Agreed to: that one, not the other of the same page.
+  ASSERT_EQ(true,
+            content::EvalJs(contents(), content::JsReplace(kRefresh, first)));
+  ASSERT_EQ(true, WaitFor("!!" + dialog));
+  ASSERT_TRUE(content::ExecJs(
+      contents(), dialog + ".querySelector('button.primary').click()"));
+  EXPECT_TRUE(base::test::RunUntil([&] { return theirs_loaded > 0; }));
+  EXPECT_FALSE(store()->IsCaptureMadeHere(last));
+}
+
+// A link on a board can be another person's too: the page can only have web
+// pages opened.
+IN_PROC_BROWSER_TEST_F(EaselUIBrowserTest, OpensOnlyWebPages) {
+  mojo::PendingRemote<mojom::Page> page;
+  auto page_receiver = page.InitWithNewPipeAndPassReceiver();
+  EaselPageHandler handler(mojo::PendingReceiver<mojom::PageHandler>(),
+                           std::move(page), browser()->GetProfile(),
+                           contents());
+  const int tabs = browser()->tab_strip_model()->count();
+  for (const char* url :
+       {"javascript:alert(1)", "file:///etc/hosts", "chrome://settings/",
+        "compass://settings/", "data:text/html,x", "about:blank",
+        "view-source:https://a.example/", "nonsense", ""}) {
+    handler.OpenUrl(url);
+    EXPECT_EQ(tabs, browser()->tab_strip_model()->count()) << url;
+  }
+  handler.OpenUrl("https://a.example/");
+  EXPECT_EQ(tabs + 1, browser()->tab_strip_model()->count());
 }
 
 }  // namespace

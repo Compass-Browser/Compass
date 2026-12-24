@@ -1567,6 +1567,42 @@ TEST_F(SidebarPageHandlerTest, GoesBackToThePinnedUrlFromTheFavicon) {
   EXPECT_NE(space_model().today_root()->children()[0]->url(), pinned_url);
 }
 
+// A pinned URL can come from sync or another member of a room: one that's a
+// script would run in the page the tab shows, so going back to it does
+// nothing, from the menu or the favicon, with the tab open or not.
+TEST_F(SidebarPageHandlerTest, NeverGoesBackToAScript) {
+  const std::string b = TodayId(1);
+  Choose(b, Command::kPin);
+  SidebarNode* node = space_model().pinned_root()->children()[0].get();
+  content::WebContents* contents =
+      tab_strip_model()->GetTabAtIndex(0)->GetContents();
+  const GURL page("https://z.test/");
+  NavigateAndCommit(contents, page);
+  Settle();
+  for (const char* script :
+       {"javascript:document.title='ran'", "JavaScript:alert(1)",
+        " java\nscript:alert(1)", "javascript://z.test/%0Aalert(1)"}) {
+    SCOPED_TRACE(script);
+    const GURL url(script);
+    ASSERT_TRUE(url.SchemeIs("javascript"));
+    space_model().SetSavedUrl(node, url, u"Bank");
+    handler_->BackToSavedUrl(b);
+    Choose(b, Command::kBackToSavedUrl);
+    EXPECT_FALSE(contents->GetController().GetPendingEntry());
+    EXPECT_FALSE(contents->IsLoading());
+    EXPECT_EQ(contents->GetLastCommittedURL(), page);
+    EXPECT_EQ(node->url(), page);
+  }
+
+  // Unloaded: the entry doesn't become it, to run once it opens.
+  space_model().SetSavedUrl(node, page, u"Z");
+  Choose(b, Command::kCloseTab);
+  Settle();
+  space_model().SetSavedUrl(node, GURL("javascript:alert(1)"), u"Bank");
+  handler_->BackToSavedUrl(b);
+  EXPECT_EQ(node->url(), page);
+}
+
 // Several selected entries (docs/design/sidebar.md, "Selecting several
 // entries", issue #14): their menu pins, unpins, mutes and puts them in a
 // new folder, all in their order.

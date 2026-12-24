@@ -106,6 +106,60 @@ TEST(UpdateManifestTest, InstallersFromCompassGitHubReleases) {
       "http://github.com/Compass-Browser/Compass/releases/download/v1/"));
 }
 
+// Addresses that only look like the two places installers come from.
+TEST(UpdateManifestTest, LookalikeAddressesAreRefused) {
+  const std::string server = "https://updates.compassbrowser.org/win/";
+  for (const char* prefix : {
+           "https://updates.compassbrowser.org.example.com/win/",
+           "https://updates.compassbrowser.org@example.com/win/",
+           "https://updates.compassbrowser.org:pw@example.com/win/",
+           "https://updates.compassbrowser.org:8443/win/",
+           "https://example.com/updates.compassbrowser.org/win/",
+           "https://example.com\\\\@updates.compassbrowser.org/win/",
+           "https://xn--updates-compassbrowser.org/win/",
+           "//updates.compassbrowser.org/win/",
+           "file:///win/",
+           "javascript://updates.compassbrowser.org/win/",
+           "https://github.com.example.com/Compass-Browser/Compass/releases/"
+           "download/v1/",
+           "https://github.com@example.com/Compass-Browser/Compass/releases/"
+           "download/v1/",
+           "https://github.com:8443/Compass-Browser/Compass/releases/download/"
+           "v1/",
+           "https://raw.githubusercontent.com/Compass-Browser/Compass/releases/"
+           "download/v1/",
+           "https://github.com/Compass-Browser/Compass-evil/releases/download/"
+           "v1/",
+           "https://github.com/Compass-Browser/Compass/releases/download/"
+           "%2e%2e/"
+           "%2e%2e/%2e%2e/%2e%2e/someone/x/releases/download/v1/",
+           "https://github.com/Compass-Browser/Compass/releases/download/..\\\\"
+           "..\\\\..\\\\..\\\\someone/x/releases/download/v1/",
+       }) {
+    std::string json(kManifest);
+    json.replace(json.find(server), server.size(), prefix);
+    ASSERT_NE(json, kManifest);
+    EXPECT_FALSE(ParseChannelManifest(json, "win")) << prefix;
+  }
+}
+
+// Without a signature, or with one of another shape, nothing verifies: a
+// manifest alone (which isn't signed) can't get a file run.
+TEST(UpdateManifestTest, NothingVerifiesWithoutASignature) {
+  for (const char* signature :
+       {"", "sig", "AAAA", "MoU/zkNiryvBGuj8d+NBEPyb"}) {
+    ManifestEntry entry = SignedEntry();
+    entry.ed_signature = signature;
+    EXPECT_FALSE(VerifyDownload(Bytes(kSigned), entry, kPublicKey))
+        << signature;
+  }
+  EXPECT_FALSE(VerifyDownload(Bytes(kSigned), SignedEntry(), ""));
+  std::string unsigned_json(kManifest);
+  unsigned_json.replace(unsigned_json.find("ed_signature"),
+                        strlen("ed_signature"), "no_signature");
+  EXPECT_FALSE(ParseChannelManifest(unsigned_json, "win"));
+}
+
 TEST(UpdateManifestTest, NewerVersions) {
   EXPECT_TRUE(IsNewerVersion("20261103.0215", "20261102.2359"));
   EXPECT_TRUE(IsNewerVersion("20261103.1000", "20261103.0215"));
