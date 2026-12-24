@@ -656,6 +656,31 @@ installed.
 The Flatpak's branch is the channel (`canary`), so a later stable one installs
 next to it, and the bundle names the remote below as where it updates from.
 
+**On a Linux host** the same packages come from a native build, in an out dir
+of its own (`out/Portable-x64`):
+
+```
+tools/compass gen portable --cpu x64
+tools/compass package --cpu x64 --build --flatpak
+```
+
+`package` first checks that `src` and its git dependencies are at the
+revisions `config/chromium_version` pins, so what a trial of an update left
+in the checkout never gets into a package. flatpak-builder runs on the host
+itself, as the user who builds, who needs Flathub once:
+
+```
+apt install flatpak flatpak-builder dbus
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+In a Docker container its sandbox (bubblewrap) needs
+`--security-opt seccomp=unconfined --security-opt systempaths=unconfined`,
+which Docker only takes when it creates the container.
+
+These builds don't have the limits of a Windows host: they print to system
+printers, so they also need libcups2, and have the V8 context snapshot.
+
 #### Linux releases
 
 ```
