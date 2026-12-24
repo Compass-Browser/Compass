@@ -93,8 +93,9 @@ SourceProfile Profile(const char* dir) {
 }
 
 TEST(CraReaderTest, SidebarBesideUserData) {
-  EXPECT_EQ(CraSidebarPath(base::FilePath(FILE_PATH_LITERAL("/Cra/Chromium"))),
-            base::FilePath(FILE_PATH_LITERAL("/Cra/sidebar.json")));
+  const base::FilePath cra(FILE_PATH_LITERAL("/Cra"));
+  EXPECT_EQ(CraSidebarPath(cra.AppendASCII("Chromium")),
+            cra.AppendASCII("sidebar.json"));
 }
 
 TEST(CraReaderTest, DefaultProfilesSpacesInCrasOrder) {

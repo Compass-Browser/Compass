@@ -205,8 +205,9 @@ YabTabs ParseSession(const base::DictValue& session,
           std::vector<arc::Item> panes;
           panes.push_back(std::move(*item));
           panes.push_back(std::move(*second));
-          item = MakeFolder(base::StrCat({id_prefix, "split:", panes[0].id}),
-                            u"", std::move(panes));
+          // Before the move: arguments are evaluated in any order.
+          std::string id = base::StrCat({id_prefix, "split:", panes[0].id});
+          item = MakeFolder(std::move(id), u"", std::move(panes));
           item->kind = arc::Item::Kind::kSplit;
         }
       }
