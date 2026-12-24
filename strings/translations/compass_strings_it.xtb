@@ -53,6 +53,7 @@
 <translation id="1198999884271776907">L’AI conserva brevi informazioni su di te, ad esempio come preferisci le risposte, e inizia ogni nuova chat con queste. Si sincronizzano con i tuoi spazi, con crittografia end-to-end. Se l’opzione è disattivata, l’AI non le vede né le salva; ciò che è già salvato resta finché non lo elimini.</translation>
 <translation id="1201402288615127009">Successivo</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nuova cartella con la scheda} other {Nuova cartella con # schede}}</translation>
+<translation id="1211382829422136637">Peek</translation>
 <translation id="1213901923716093606">Gli elenchi vengono scaricati dai rispettivi autori e aggiornati una volta al giorno. Gli scriptlet e alcune regole di uBlock Origin non sono supportati.</translation>
 <translation id="1218019973480401406">Filtra le lingue</translation>
 <translation id="1224146699641109893">Disattivato per questo sito</translation>
@@ -150,6 +151,7 @@
 <translation id="1566049601598938765">Sito web</translation>
 <translation id="156679947651677625">macOS chiederà se Compass può usare “Arc Safe Storage”, la chiave con cui Arc cripta i tuoi cookie e le tue password. Scegli <ph name="BEGIN_BOLD"/>Consenti sempre<ph name="END_BOLD"/> (o Consenti) per permettere a Compass di importarli.</translation>
 <translation id="1573271591339697829">Chiudi Arc, poi scegli Importa di nuovo gli Easel.</translation>
+<translation id="1575701971169583047">Ricorda dimensioni e posizione di Peek</translation>
 <translation id="1576267000826801835">Questo dispositivo è stato rimosso dalla sincronizzazione su un altro dispositivo. I suoi dati restano qui. Esci dalla sincronizzazione per configurarla di nuovo.</translation>
 <translation id="1580775521202322063">Elimina spazio</translation>
 <translation id="1581244049498330979">Codice QR per aggiungere un telefono</translation>
@@ -1587,6 +1589,7 @@
 <translation id="7385536216722631628">Un Easel condiviso non è più condiviso. La tua copia resta qui.</translation>
 <translation id="738840791756723657">AI</translation>
 <translation id="7393376631934755721">Consenti client MCP</translation>
+<translation id="7401663832802697283">Trascina i bordi di Peek per ridimensionarlo o il titolo per spostarlo. Il prossimo si apre allo stesso modo.</translation>
 <translation id="7408867089316790972">Installa l’estensione <ph name="EXTENSION"/></translation>
 <translation id="7419565702166471774">Usa sempre connessioni sicure</translation>
 <translation id="7425628554107002768">In attesa che la nuova versione risponda…</translation>

@@ -236,6 +236,14 @@ inline constexpr char kPinnedLinksInNewTab[] =
 // sidebar, instead of the sidebar header holding them under the pill
 // (docs/design/command-bar.md, "Toolbar on top"). The sidebar header then
 // keeps only its top row. Default off.
+// Whether Peek's card opens at the size and place it was last dragged to
+// (#78; docs/design/peek.md, "Moving and resizing"), instead of centered at
+// the default size. Default off.
+inline constexpr char kPeekRememberBounds[] = "compass.peek.remember_bounds";
+// A dictionary, where the card was put last, while that's on: "x", "y",
+// "width" and "height" in the content area, in DIPs. Not a setting itself.
+inline constexpr char kPeekBounds[] = "compass.peek.bounds";
+
 inline constexpr char kShowToolbar[] = "compass.toolbar.show";
 
 // With the toolbar shown: a shorter toolbar, with smaller buttons and

@@ -28,6 +28,8 @@ left behind; keep it and it becomes a Today entry without reloading.
   on the rest of the window (sidebar, frame). Another app taking focus
   doesn't close it, nor does the window getting it back from another app or
   a system dialog (Windows Hello after a passkey): the card takes it back.
+- **Move and resize** (issue #78): drag the title to move the card, its edges
+  and corners to resize it. See "Moving and resizing".
 - **Keep:** Cmd+O or the open button: the same WebContents becomes the
   active tab, so a new Today entry (the strip's bridge adopts it as any new
   tab), with its history, scroll position and form state.
@@ -119,6 +121,27 @@ sidebar view next to the command bar, found with `Peek::From(browser)`.
 - The title follows the page through `NavigationStateChanged()` (title and
   URL).
 
+### Moving and resizing
+
+The card opens centered, at a size that follows the content area's. The user
+can move it by its title and resize it by its edges (the 8 DIP around it; near
+a corner, both edges). It stays in the content area with room for its title
+and buttons, and at 280 × 240 or more. A press on the title or an edge that
+goes nowhere doesn't close Peek.
+
+Settings › Tabs & Links › Peek › **Remember Peek size and position**
+(`compass.peek.remember_bounds`, off) opens the next card where the user left
+the last one: `compass.peek.bounds`, a dictionary of `x`, `y`, `width` and
+`height` in DIPs in the content area, per profile and not synced. Off, each
+card opens at the default size again, and nothing is saved.
+
+What's saved (or chosen, while the card is open) can stop fitting, in a
+smaller window or on another screen. Then the card moves, and gets smaller if
+that isn't enough, only as much as it needs (`PeekView::GetCardBounds()`,
+`gfx::Rect::AdjustToFit()`), and the saved bounds stay: in a larger window
+it's as the user left it. A drag then changes only the sides it moves
+(`ChooseBounds()`).
+
 ### Links from pinned tabs
 
 `BrowserWebContentsDelegate::AddNewContents()` (patch) first offers the new
@@ -150,9 +173,9 @@ upstream already calls.
 - Option+click outside a normal window's tab (extension popups, side
   panels, WebUI bubbles) now does nothing: those delegates ignore
   `SAVE_TO_DISK`.
-- No back button, no resizing; JavaScript dialogs in the page are
-  suppressed (no `GetJavaScriptDialogManager()`). No setting to turn off peeking from
-  pinned tabs.
+- JavaScript dialogs in the page are suppressed (no
+  `GetJavaScriptDialogManager()`). No setting to turn off peeking from pinned
+  tabs.
 - Hover cards, the pill and the command bar don't know about the page.
 
 Tests: `PeekBrowserTest.*` (`browser/ui/views/peek/peek_browsertest.cc`).

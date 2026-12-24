@@ -72,6 +72,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
       prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kTabTree));
   registry->RegisterBooleanPref(prefs::kPinnedLinksInNewTab, false);
   registry->RegisterIntegerPref(
+  registry->RegisterBooleanPref(prefs::kPeekRememberBounds, false);
+  registry->RegisterDictionaryPref(prefs::kPeekBounds);
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
   registry->RegisterBooleanPref(prefs::kCommandBarCompact, false);

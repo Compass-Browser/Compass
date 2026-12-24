@@ -6,6 +6,7 @@
 #define COMPASS_BROWSER_UI_VIEWS_PEEK_PEEK_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/raw_ptr.h"
@@ -16,8 +17,9 @@
 #include "components/web_modal/web_contents_modal_dialog_manager_delegate.h"
 #include "content/public/browser/invalidate_type.h"
 #include "content/public/browser/web_contents_delegate.h"
-#include "ui/base/window_open_disposition.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
+#include "ui/base/window_open_disposition.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/views/view.h"
 #include "ui/views/view_observer.h"
 #include "ui/views/widget/widget.h"
@@ -97,6 +99,9 @@ class Peek : public content::WebContentsDelegate,
   // The title and host above the card.
   std::u16string GetTitleForTesting() const;
   std::u16string GetHostForTesting() const;
+  // The card and the title above it, in the widget.
+  gfx::Rect GetCardBoundsForTesting() const;
+  gfx::Rect GetTitleBoundsForTesting() const;
 
   // content::WebContentsDelegate:
   content::WebContents* OpenURLFromTab(
@@ -165,6 +170,12 @@ class Peek : public content::WebContentsDelegate,
   void PostAction(void (Peek::*action)());
   // Puts the card where the content area is.
   void UpdateBounds();
+  // Where the user put the card last (prefs::kPeekBounds), in the content
+  // area, if it's to be remembered; else null.
+  std::optional<gfx::Rect> GetSavedBounds() const;
+  // The user is dragging the card, or let go of it: |bounds| in the content
+  // area.
+  void OnCardMoved(const gfx::Rect& bounds, bool done);
   // Closes at once, without the animation.
   void FinishClose();
   // Stops following the window, its content area and its active tab.

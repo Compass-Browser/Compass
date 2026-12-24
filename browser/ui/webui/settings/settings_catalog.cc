@@ -153,6 +153,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kPinnedLinksInNewTab, Type::BOOLEAN, false,
      "Links to other sites clicked in a pinned tab or favorite open a new "
      "tab, and the pinned one stays on its site."},
+    {compass::prefs::kPeekRememberBounds, Type::BOOLEAN, false,
+     "Peek opens with the size and position the last one was given; off, "
+     "always centered over the page."},
     {compass::prefs::kCommandBarCentering, Type::INTEGER, false,
      "What the command bar is centered on: 0 the page beside the sidebar, 1 "
      "the whole window."},

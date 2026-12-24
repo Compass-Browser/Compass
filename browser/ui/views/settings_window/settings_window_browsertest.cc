@@ -2014,7 +2014,8 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TabsPageSwitches) {
   chrome::ShowSettingsSubPage(browser(), "tabs/tabs");
   ASSERT_TRUE(window());
   ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
-  for (const char* row : {"ctrlTabRecent", "tabPreviews", "pinnedLinks"}) {
+  for (const char* row :
+       {"ctrlTabRecent", "tabPreviews", "pinnedLinks", "peekRememberBounds"}) {
     const std::string selector =
         base::StringPrintf("[data-row=\"%s\"][data-pic]", row);
     EXPECT_EQ(WaitFor("!!document.querySelector('" + selector + " input')"),

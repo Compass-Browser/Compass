@@ -278,19 +278,25 @@ export const SECTIONS: SettingsSection[] = [
         blurb: i18n('settingsWindowPageTabsBlurb'),
         parts: [{
           tag: GENERAL,
-          layout: [{
-            rows: [
-              {id: 'newTabOpensTab', pic: 'new_tab'},
-              {id: 'tabsFromPage', pic: 'tab_tree'},
-              {id: 'pinnedLinks', pic: 'pinned_links'},
-              {id: 'ctrlTabRecent', pic: 'recent_tabs'},
-              {id: 'tabPreviews', pic: 'hover_card'},
-              {id: 'incognitoWindows', pic: 'incognito_windows'},
-              {id: 'startPage', pic: 'start_page'},
-              {id: 'startPageImage', pic: 'start_page_image'},
-              {id: 'startPageWebsite', pic: 'start_page_website'},
-            ],
-          }],
+          layout: [
+            {
+              rows: [
+                {id: 'newTabOpensTab', pic: 'new_tab'},
+                {id: 'tabsFromPage', pic: 'tab_tree'},
+                {id: 'pinnedLinks', pic: 'pinned_links'},
+                {id: 'ctrlTabRecent', pic: 'recent_tabs'},
+                {id: 'tabPreviews', pic: 'hover_card'},
+                {id: 'incognitoWindows', pic: 'incognito_windows'},
+                {id: 'startPage', pic: 'start_page'},
+                {id: 'startPageImage', pic: 'start_page_image'},
+                {id: 'startPageWebsite', pic: 'start_page_website'},
+              ],
+            },
+            {
+              title: i18n('settingsWindowGroupPeek'),
+              rows: [{id: 'peekRememberBounds', pic: 'peek_bounds'}],
+            },
+          ],
         }],
       },
       {
@@ -845,6 +851,12 @@ export const SEARCH_ROWS: SearchRow[] = [
         'navigate away external',
   },
   {
+  {
+    id: 'peekRememberBounds',
+    label: i18n('generalPanePeekRememberBounds'),
+    keywords: 'peek preview card popup link size position resize move drag ' +
+        'remember shift click',
+  },
     id: 'ctrlTabRecent',
     label: i18n('shortcutsPageCtrlTab'),
     keywords: 'ctrl tab control switch recent most recently used mru cards ' +

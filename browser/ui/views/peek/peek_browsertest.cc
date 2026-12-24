@@ -7,12 +7,15 @@
 #include "base/run_loop.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
+#include "base/test/icu_test_util.h"
 #include "base/test/run_until.h"
+#include "base/time/time.h"
+#include "base/values.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/pdf/pdf_extension_test_util.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -24,9 +27,9 @@
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/input/native_web_keyboard_event.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
-#include "components/input/native_web_keyboard_event.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -38,10 +41,18 @@
 #include "third_party/blink/public/common/input/web_mouse_event.h"
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/base/clipboard/test/test_clipboard.h"
+#include "ui/events/event.h"
+#include "ui/events/event_constants.h"
 #include "ui/events/keycodes/keyboard_codes.h"
+#include "ui/events/types/event_type.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/animation_test_api.h"
+#include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/size.h"
+#include "ui/gfx/geometry/vector2d.h"
+#include "ui/views/widget/widget.h"
 #include "ui/views/window/dialog_delegate.h"
 
 namespace compass {
@@ -92,7 +103,47 @@ class PeekBrowserTest : public InProcessBrowserTest {
               "/title2.html");
   }
 
+  // The size of the content area, which Peek covers.
+  gfx::Size GetContentSize() {
+    return BrowserView::GetBrowserViewForBrowser(browser())
+        ->contents_container()
+        ->size();
+  }
+
+  // Presses the mouse at |from| in Peek's widget, drags it by |offset| and
+  // lets go. Straight to its root view: the user's mouse stays where it is, and
+  // the widget only passes a drag on while the real mouse is pressed.
+  void Drag(const gfx::Point& from, const gfx::Vector2d& offset) {
+    SendMouse(ui::EventType::kMousePressed, from);
+    // Past the drag threshold first, as a mouse would get there.
+    SendMouse(ui::EventType::kMouseDragged, from + gfx::Vector2d(1, 1));
+    SendMouse(ui::EventType::kMouseDragged, from + offset);
+    SendMouse(ui::EventType::kMouseReleased, from + offset);
+  }
+
+  void Click(const gfx::Point& point) {
+    SendMouse(ui::EventType::kMousePressed, point);
+    SendMouse(ui::EventType::kMouseReleased, point);
+  }
+
  private:
+  void SendMouse(ui::EventType type, const gfx::Point& point) {
+    ui::MouseEvent event(
+        type, point, point, base::TimeTicks::Now(), ui::EF_LEFT_MOUSE_BUTTON,
+        type == ui::EventType::kMouseDragged ? 0 : ui::EF_LEFT_MOUSE_BUTTON);
+    views::View* root = peek()->widget_for_testing()->GetRootView();
+    switch (type) {
+      case ui::EventType::kMousePressed:
+        root->OnMousePressed(event);
+        break;
+      case ui::EventType::kMouseDragged:
+        root->OnMouseDragged(event);
+        break;
+      default:
+        root->OnMouseReleased(event);
+    }
+  }
+
   gfx::AnimationTestApi::RenderModeResetter animation_mode_;
 };
 
@@ -299,6 +350,140 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, TitleAndHostAboveTheCard) {
   ASSERT_TRUE(content::ExecJs(page, "document.title = 'Renamed'"));
   EXPECT_TRUE(base::test::RunUntil(
       [&] { return peek()->GetTitleForTesting() == u"Renamed"; }));
+}
+
+// The card moves by its title and resizes by its edges, and stays in the
+// content area (issue #78).
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, DraggingMovesAndResizes) {
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  const gfx::Rect start = peek()->GetCardBoundsForTesting();
+
+  // A corner first, for room to move. Not by much: a test's window is small,
+  // and the card stops at 280 px.
+  Drag(start.bottom_right() + gfx::Vector2d(2, 2), gfx::Vector2d(-60, -80));
+  gfx::Rect expected = start;
+  expected.set_size(start.size() - gfx::Size(60, 80));
+  EXPECT_EQ(peek()->GetCardBoundsForTesting(), expected);
+
+  // One edge.
+  Drag(gfx::Point(expected.x() - 3, expected.CenterPoint().y()),
+       gfx::Vector2d(20, 50));
+  expected.Inset(gfx::Insets::TLBR(0, 20, 0, 0));
+  EXPECT_EQ(peek()->GetCardBoundsForTesting(), expected);
+
+  // The title moves it; the title goes along.
+  const gfx::Rect title = peek()->GetTitleBoundsForTesting();
+  Drag(title.CenterPoint(), gfx::Vector2d(30, 40));
+  expected.Offset(30, 40);
+  EXPECT_EQ(peek()->GetCardBoundsForTesting(), expected);
+  EXPECT_EQ(peek()->GetTitleBoundsForTesting(), title + gfx::Vector2d(30, 40));
+
+  // Far out, it stops with its title and buttons inside.
+  Drag(peek()->GetTitleBoundsForTesting().CenterPoint(),
+       gfx::Vector2d(5000, 5000));
+  const gfx::Rect area(peek()->widget_for_testing()->GetSize());
+  EXPECT_TRUE(area.Contains(peek()->GetCardBoundsForTesting()));
+  EXPECT_LT(peek()->GetCardBoundsForTesting().right(), area.right() - 28);
+  EXPECT_EQ(peek()->GetCardBoundsForTesting().size(), expected.size());
+
+  // And it doesn't get smaller than what can be used.
+  const gfx::Rect moved = peek()->GetCardBoundsForTesting();
+  Drag(moved.origin() - gfx::Vector2d(2, 2), gfx::Vector2d(5000, 5000));
+  gfx::Size smallest(280, 240);
+  smallest.SetToMin(moved.size());
+  EXPECT_EQ(peek()->GetCardBoundsForTesting().size(), smallest);
+  EXPECT_EQ(peek()->GetCardBoundsForTesting().bottom_right(),
+            moved.bottom_right());
+
+  // None of it closed Peek. A click beside the card still does.
+  EXPECT_TRUE(peek()->IsShowing());
+  Click(gfx::Point(2, area.height() / 2));
+  EXPECT_TRUE(base::test::RunUntil([&] { return !peek()->IsShowing(); }));
+}
+
+// In a right-to-left language the card, its title and its buttons are laid out
+// mirrored, and go where the mouse does.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, DraggingRightToLeft) {
+  base::test::ScopedRestoreICUDefaultLocale locale("he");
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  const int width = peek()->widget_for_testing()->GetSize().width();
+  // From a child's bounds to where it is on screen, and back.
+  auto mirrored = [&](gfx::Rect bounds) {
+    bounds.set_x(width - bounds.right());
+    return bounds;
+  };
+  gfx::Rect card = mirrored(peek()->GetCardBoundsForTesting());
+
+  // The bottom left corner, on screen.
+  Drag(card.bottom_left() + gfx::Vector2d(-2, 2), gfx::Vector2d(60, -80));
+  card.Inset(gfx::Insets::TLBR(0, 60, 80, 0));
+  EXPECT_EQ(mirrored(peek()->GetCardBoundsForTesting()), card);
+
+  Drag(mirrored(peek()->GetTitleBoundsForTesting()).CenterPoint(),
+       gfx::Vector2d(-30, 40));
+  card.Offset(-30, 40);
+  EXPECT_EQ(mirrored(peek()->GetCardBoundsForTesting()), card);
+  EXPECT_TRUE(peek()->IsShowing());
+}
+
+// Off, as at first: the next card opens in the middle again.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, ForgetsItsBounds) {
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  const gfx::Rect start = peek()->GetCardBoundsForTesting();
+  Drag(start.bottom_right() + gfx::Vector2d(2, 2), gfx::Vector2d(-100, -80));
+  ASSERT_NE(peek()->GetCardBoundsForTesting(), start);
+  peek()->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !peek()->web_contents(); }));
+
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  EXPECT_EQ(peek()->GetCardBoundsForTesting(), start);
+  EXPECT_TRUE(
+      browser()->GetProfile()->GetPrefs()->GetDict(prefs::kPeekBounds).empty());
+}
+
+// "Remember Peek size and position": the next card opens there, moved
+// and made smaller only as the window needs, which isn't saved.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, RemembersItsBounds) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kPeekRememberBounds, true);
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  const gfx::Rect start = peek()->GetCardBoundsForTesting();
+  Drag(start.origin() - gfx::Vector2d(2, 2), gfx::Vector2d(120, 60));
+  const gfx::Rect chosen = peek()->GetCardBoundsForTesting();
+  ASSERT_EQ(chosen.bottom_right(), start.bottom_right());
+  ASSERT_NE(chosen, start);
+  peek()->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !peek()->web_contents(); }));
+
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  EXPECT_EQ(peek()->GetCardBoundsForTesting(), chosen);
+  peek()->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !peek()->web_contents(); }));
+
+  // As if chosen in a larger window: it moves to fit, at its size.
+  const gfx::Size window = GetContentSize();
+  const base::DictValue farther = base::DictValue()
+                                      .Set("x", window.width())
+                                      .Set("y", window.height())
+                                      .Set("width", 300)
+                                      .Set("height", 260);
+  prefs->SetDict(prefs::kPeekBounds, farther.Clone());
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  EXPECT_EQ(peek()->GetCardBoundsForTesting().size(), gfx::Size(300, 260));
+  EXPECT_TRUE(gfx::Rect(window).Contains(peek()->GetCardBoundsForTesting()));
+  EXPECT_EQ(prefs->GetDict(prefs::kPeekBounds), farther);
+  peek()->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !peek()->web_contents(); }));
+
+  // Too large for it, it's smaller too.
+  prefs->SetDict(prefs::kPeekBounds, base::DictValue()
+                                         .Set("x", 0)
+                                         .Set("y", 0)
+                                         .Set("width", 9000)
+                                         .Set("height", 9000));
+  ASSERT_NO_FATAL_FAILURE(PeekAtLink());
+  EXPECT_TRUE(gfx::Rect(window).Contains(peek()->GetCardBoundsForTesting()));
+  EXPECT_EQ(prefs->GetDict(prefs::kPeekBounds).FindInt("width"), 9000);
 }
 
 class PeekAnimatedBrowserTest : public PeekBrowserTest {

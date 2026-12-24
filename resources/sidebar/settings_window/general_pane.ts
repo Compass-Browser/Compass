@@ -63,6 +63,8 @@ export const PREF_PINNED_LINKS = 'compass.tabs.pinned_links_in_new_tab';
 // Ctrl+Tab through recently used tabs (compass::prefs::kCtrlTabRecent) and
 // plugins' previews in tab hover cards (kTabPreviewsEnabled): Tabs & Links ›
 // Tabs, as the design has them.
+// compass::prefs::kPeekRememberBounds.
+export const PREF_PEEK_REMEMBER_BOUNDS = 'compass.peek.remember_bounds';
 export const PREF_CTRL_TAB_RECENT = 'compass.tabs.ctrl_tab_recent';
 export const PREF_TAB_PREVIEWS = 'compass.tab_previews.enabled';
 export const PREF_INCOGNITO_WINDOWS = 'compass.incognito.windows';
@@ -97,7 +99,7 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
       'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'pinnedLinks',
-      'incognitoWindows', 'startPage',
+      'peekRememberBounds', 'incognitoWindows', 'startPage',
       'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
@@ -173,6 +175,7 @@ const ALL_PREFS = [
   PREF_TAB_PREVIEWS,
   PREF_INCOGNITO_WINDOWS,
   PREF_COMMAND_BAR_COMPACT,
+  PREF_PEEK_REMEMBER_BOUNDS,
   PREF_SHOW_TOOLBAR,
   PREF_SIDEBAR_ON_RIGHT,
   PREF_NEW_TAB_OPENS_TAB,

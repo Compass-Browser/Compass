@@ -6,13 +6,16 @@
 #include "compass/browser/ui/views/peek/peek.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/i18n/rtl.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/values.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -23,30 +26,32 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/autofill/autofill_client_provider.h"
 #include "chrome/browser/ui/autofill/autofill_client_provider_factory.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/javascript_dialogs/javascript_tab_modal_dialog_manager_delegate_desktop.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
-#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
-#include "compass/browser/ui/views/corner_radius.h"
-#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/views/corner_radius.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/download/public/common/download_url_parameters.h"
-#include "components/sessions/content/session_tab_helper.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/javascript_dialogs/tab_modal_dialog_manager.h"
 #include "components/permissions/permission_recovery_success_rate_tracker.h"
 #include "components/permissions/permission_request_manager.h"
+#include "components/prefs/pref_service.h"
+#include "components/sessions/content/session_tab_helper.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/vector_icons/vector_icons.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
@@ -64,6 +69,8 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "ui/base/cursor/cursor.h"
+#include "ui/base/cursor/mojom/cursor_type.mojom-shared.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -145,6 +152,13 @@ constexpr int kTitleHorizontalPadding = 12;
 constexpr int kTopInset = kButtonSize + 2 * kButtonSpacing;
 constexpr int kBottomInset = 24;
 constexpr int kMinHorizontalInset = 48;
+// Resizing: how far from the card's edges, outside it (the page takes its own
+// clicks), a press grabs them, and how far from a corner it grabs both.
+constexpr int kEdgeGrabWidth = kButtonSpacing;
+constexpr int kCornerGrabLength = 20;
+// The card is never smaller than this: the column of buttons beside it fits,
+// and a page is still a page.
+constexpr gfx::Size kMinCardSize(280, 240);
 // Opening: the card fades in and grows from this scale, around its center.
 // Closing runs it backwards, faster.
 constexpr base::TimeDelta kOpenDuration = base::Milliseconds(160);
@@ -224,10 +238,18 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
     base::RepeatingClosure back;
     base::RepeatingClosure forward;
     base::RepeatingClosure copy_link;
+    // The user dragged the card or one of its edges: to these bounds, in the
+    // content area. |done| once they let go of it.
+    base::RepeatingCallback<void(const gfx::Rect& bounds, bool done)> move_card;
   };
 
-  explicit PeekView(Actions actions)
-      : views::AnimationDelegateViews(this), close_(actions.close) {
+  // The card opens at |bounds|, in the content area, if they were chosen
+  // before (prefs::kPeekBounds), else centered at the default size.
+  PeekView(Actions actions, std::optional<gfx::Rect> bounds)
+      : views::AnimationDelegateViews(this),
+        close_(actions.close),
+        move_card_(std::move(actions.move_card)),
+        chosen_bounds_(bounds) {
     SetPaintToLayer();
     layer()->SetFillsBoundsOpaquely(false);
 
@@ -302,6 +324,8 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
   std::u16string host_for_testing() const {
     return std::u16string(host_label_->GetText());
   }
+
+  gfx::Rect title_bounds_for_testing() const { return title_->bounds(); }
 
   // Back and Forward, enabled where |contents| can go.
   void UpdateNavigation(content::WebContents* contents) {
@@ -383,7 +407,7 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
 
   // views::View:
   void Layout(PassKey) override {
-    gfx::Rect card = CalculateCardBounds(GetLocalBounds());
+    gfx::Rect card = GetCardBounds();
     if (animation_.is_animating()) {
       const double scale = gfx::Tween::DoubleValueBetween(
           animation_.GetCurrentValue(), kOpenStartScale, 1.0);
@@ -415,15 +439,82 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
                           flags);
   }
 
+  ui::Cursor GetCursor(const ui::MouseEvent& event) override {
+    using ui::mojom::CursorType;
+    const Grab grab = drag_ ? drag_->grab : GetGrab(GetPoint(event));
+    if ((grab.left && grab.top) || (grab.right && grab.bottom)) {
+      return base::i18n::IsRTL() ? CursorType::kNorthEastSouthWestResize
+                                 : CursorType::kNorthWestSouthEastResize;
+    }
+    if ((grab.right && grab.top) || (grab.left && grab.bottom)) {
+      return base::i18n::IsRTL() ? CursorType::kNorthWestSouthEastResize
+                                 : CursorType::kNorthEastSouthWestResize;
+    }
+    if (grab.left || grab.right) {
+      return CursorType::kEastWestResize;
+    }
+    if (grab.top || grab.bottom) {
+      return CursorType::kNorthSouthResize;
+    }
+    return views::View::GetCursor(event);
+  }
+
+  // The card's edges, and its title, which passes its presses on, are for
+  // dragging. The rest is beside the card and the buttons (they take their own
+  // presses): it closes.
   bool OnMousePressed(const ui::MouseEvent& event) override {
-    // Beside the card and the buttons (they take their own presses).
-    return !card_->bounds().Contains(event.location());
+    const gfx::Point point = GetPoint(event);
+    if (card_->bounds().Contains(point)) {
+      return false;
+    }
+    const Grab grab = GetGrab(point);
+    if (grab.any() && event.IsOnlyLeftMouseButton() &&
+        !animation_.is_animating()) {
+      drag_ = Drag{.grab = grab,
+                   .pressed = point,
+                   .card = GetCardBounds(),
+                   .chosen = chosen_bounds_};
+    }
+    return true;
+  }
+
+  bool OnMouseDragged(const ui::MouseEvent& event) override {
+    if (!drag_) {
+      return true;
+    }
+    const gfx::Vector2d offset = GetPoint(event) - drag_->pressed;
+    if (!drag_->moved && !ExceededDragThreshold(offset)) {
+      return true;
+    }
+    drag_->moved = true;
+    ChooseBounds(*drag_, DragCard(*drag_, offset));
+    return true;
   }
 
   void OnMouseReleased(const ui::MouseEvent& event) override {
-    if (!card_->bounds().Contains(event.location())) {
+    if (const std::optional<Drag> drag = std::exchange(drag_, std::nullopt)) {
+      if (drag->moved) {
+        move_card_.Run(*chosen_bounds_, /*done=*/true);
+      }
+      return;
+    }
+    const gfx::Point point = GetPoint(event);
+    if (!card_->bounds().Contains(point) && !GetGrab(point).any()) {
       close_.Run();
     }
+  }
+
+  void OnMouseCaptureLost() override { drag_.reset(); }
+
+  // Where the card goes: where the user put it, moved, and made smaller if it
+  // has to be, to fit with its title and buttons, else the default.
+  gfx::Rect GetCardBounds() const {
+    if (!chosen_bounds_) {
+      return CalculateCardBounds(GetLocalBounds());
+    }
+    gfx::Rect card = *chosen_bounds_;
+    card.AdjustToFit(GetCardArea());
+    return card;
   }
 
   static gfx::Rect CalculateCardBounds(const gfx::Rect& area) {
@@ -438,6 +529,113 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
   }
 
  private:
+  // What a press takes hold of: some of the card's edges, or the whole card.
+  struct Grab {
+    bool any() const { return left || right || top || bottom || card; }
+
+    bool left = false;
+    bool right = false;
+    bool top = false;
+    bool bottom = false;
+    bool card = false;
+  };
+
+  struct Drag {
+    Grab grab;
+    gfx::Point pressed;
+    // The card's bounds when it was pressed, and those chosen before that.
+    gfx::Rect card;
+    std::optional<gfx::Rect> chosen;
+    // Past the drag threshold.
+    bool moved = false;
+  };
+
+  // Where |event| is in the terms of the children's bounds, which are painted
+  // mirrored in a right-to-left language.
+  gfx::Point GetPoint(const ui::MouseEvent& event) const {
+    return gfx::Point(GetMirroredXInView(event.x()), event.y());
+  }
+
+  Grab GetGrab(const gfx::Point& point) const {
+    if (title_->bounds().Contains(point)) {
+      return {.card = true};
+    }
+    const gfx::Rect card = card_->bounds();
+    gfx::Rect edges = card;
+    edges.Outset(kEdgeGrabWidth);
+    if (card.Contains(point) || !edges.Contains(point)) {
+      return {};
+    }
+    const bool beside = point.x() < card.x() || point.x() >= card.right();
+    const bool over = point.y() < card.y() || point.y() >= card.bottom();
+    // Near a corner, both of its edges.
+    const int across = over ? kCornerGrabLength : 0;
+    const int along = beside ? kCornerGrabLength : 0;
+    return {.left = point.x() < card.x() + across,
+            .right = point.x() >= card.right() - across,
+            .top = point.y() < card.y() + along,
+            .bottom = point.y() >= card.bottom() - along};
+  }
+
+  // Where the card can be, leaving room for its title above it and its buttons
+  // beside it.
+  gfx::Rect GetCardArea() const {
+    gfx::Rect area = GetLocalBounds();
+    area.Inset(gfx::Insets::TLBR(kTopInset, kButtonSpacing, kButtonSpacing,
+                                 kButtonSize + 2 * kButtonSpacing));
+    return area;
+  }
+
+  // The card's bounds after dragging |drag|'s grab by |offset|, in the area.
+  gfx::Rect DragCard(const Drag& drag, const gfx::Vector2d& offset) const {
+    const gfx::Rect area = GetCardArea();
+    gfx::Rect card = drag.card;
+    if (drag.grab.card) {
+      card.Offset(offset);
+      card.AdjustToFit(area);
+      return card;
+    }
+    // In a window too small for the smallest card, no smaller than it was.
+    gfx::Size smallest = kMinCardSize;
+    smallest.SetToMin(card.size());
+    int left = card.x();
+    int right = card.right();
+    int top = card.y();
+    int bottom = card.bottom();
+    if (drag.grab.left) {
+      left = std::clamp(left + offset.x(), std::min(area.x(), left),
+                        right - smallest.width());
+    } else if (drag.grab.right) {
+      right = std::clamp(right + offset.x(), left + smallest.width(),
+                         std::max(area.right(), right));
+    }
+    if (drag.grab.top) {
+      top = std::clamp(top + offset.y(), std::min(area.y(), top),
+                       bottom - smallest.height());
+    } else if (drag.grab.bottom) {
+      bottom = std::clamp(bottom + offset.y(), top + smallest.height(),
+                          std::max(area.bottom(), bottom));
+    }
+    return gfx::Rect(left, top, right - left, bottom - top);
+  }
+
+  // The card goes to |card|, dragged there. What the drag didn't change stays
+  // as chosen before, for when the window has room for it again.
+  void ChooseBounds(const Drag& drag, const gfx::Rect& card) {
+    gfx::Rect chosen = drag.chosen.value_or(card);
+    if (card.x() != drag.card.x() || card.width() != drag.card.width()) {
+      chosen.set_x(card.x());
+      chosen.set_width(card.width());
+    }
+    if (card.y() != drag.card.y() || card.height() != drag.card.height()) {
+      chosen.set_y(card.y());
+      chosen.set_height(card.height());
+    }
+    chosen_bounds_ = chosen;
+    DeprecatedLayoutImmediately();
+    move_card_.Run(chosen, /*done=*/false);
+  }
+
   views::ImageButton* AddButton(base::RepeatingClosure callback,
                                 const gfx::VectorIcon& icon,
                                 std::u16string tooltip) {
@@ -456,6 +654,11 @@ class PeekView : public views::View, public views::AnimationDelegateViews {
   }
 
   base::RepeatingClosure close_;
+  base::RepeatingCallback<void(const gfx::Rect&, bool)> move_card_;
+  // Where the user put the card, in this view; null for the default. It may not
+  // fit now: see GetCardBounds().
+  std::optional<gfx::Rect> chosen_bounds_;
+  std::optional<Drag> drag_;
   // Run when closing ends.
   base::OnceClosure closed_;
   gfx::SlideAnimation animation_{this};
@@ -544,6 +747,14 @@ std::u16string Peek::GetHostForTesting() const {
   return peek_view_ ? peek_view_->host_for_testing() : std::u16string();
 }
 
+gfx::Rect Peek::GetCardBoundsForTesting() const {
+  return peek_view_ ? peek_view_->card()->bounds() : gfx::Rect();
+}
+
+gfx::Rect Peek::GetTitleBoundsForTesting() const {
+  return peek_view_ ? peek_view_->title_bounds_for_testing() : gfx::Rect();
+}
+
 void Peek::Adopt(content::WebContents* source,
                  std::unique_ptr<content::WebContents> contents) {
   if (closing_) {
@@ -591,14 +802,18 @@ void Peek::Show() {
     return base::BindRepeating(&Peek::PostAction, weak_factory_.GetWeakPtr(),
                                method);
   };
-  auto view = std::make_unique<PeekView>(PeekView::Actions{
-      .close = action(&Peek::Close),
-      .open_as_entry = action(&Peek::OpenAsEntry),
-      .open_in_split = action(&Peek::OpenInSplit),
-      .back = action(&Peek::GoBack),
-      .forward = action(&Peek::GoForward),
-      .copy_link = action(&Peek::CopyLink),
-  });
+  auto view = std::make_unique<PeekView>(
+      PeekView::Actions{
+          .close = action(&Peek::Close),
+          .open_as_entry = action(&Peek::OpenAsEntry),
+          .open_in_split = action(&Peek::OpenInSplit),
+          .back = action(&Peek::GoBack),
+          .forward = action(&Peek::GoForward),
+          .copy_link = action(&Peek::CopyLink),
+          .move_card = base::BindRepeating(&Peek::OnCardMoved,
+                                           weak_factory_.GetWeakPtr()),
+      },
+      GetSavedBounds());
   widget_delegate_ = std::make_unique<views::WidgetDelegate>();
   PeekView* peek_view = widget_delegate_->SetContentsView(std::move(view));
 
@@ -748,6 +963,34 @@ void Peek::UpdateBounds() {
   }
   widget_->SetBounds(browser_view->contents_container()->GetBoundsInScreen());
   NotifyPositionRequiresUpdate();
+}
+
+std::optional<gfx::Rect> Peek::GetSavedBounds() const {
+  const PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  if (!prefs->GetBoolean(prefs::kPeekRememberBounds)) {
+    return std::nullopt;
+  }
+  const base::DictValue& saved = prefs->GetDict(prefs::kPeekBounds);
+  const gfx::Rect bounds(
+      saved.FindInt("x").value_or(0), saved.FindInt("y").value_or(0),
+      saved.FindInt("width").value_or(0), saved.FindInt("height").value_or(0));
+  if (bounds.IsEmpty()) {
+    return std::nullopt;
+  }
+  return bounds;
+}
+
+void Peek::OnCardMoved(const gfx::Rect& bounds, bool done) {
+  // The page's dialogs show at the card's top.
+  NotifyPositionRequiresUpdate();
+  PrefService* prefs = browser_->GetProfile()->GetPrefs();
+  if (done && prefs->GetBoolean(prefs::kPeekRememberBounds)) {
+    prefs->SetDict(prefs::kPeekBounds, base::DictValue()
+                                           .Set("x", bounds.x())
+                                           .Set("y", bounds.y())
+                                           .Set("width", bounds.width())
+                                           .Set("height", bounds.height()));
+  }
 }
 
 void Peek::StopFollowing() {

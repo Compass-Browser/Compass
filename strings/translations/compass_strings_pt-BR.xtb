@@ -53,6 +53,7 @@
 <translation id="1198999884271776907">A IA guarda fatos curtos sobre você, como o tipo de resposta que você prefere, e começa cada novo chat com eles. Eles são sincronizados com seus espaços, com criptografia de ponta a ponta. Quando desativado, a IA não os vê nem os salva; o que está salvo permanece até você excluir.</translation>
 <translation id="1201402288615127009">Próxima</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nova pasta com a guia} other {Nova pasta com # guias}}</translation>
+<translation id="1211382829422136637">Peek</translation>
 <translation id="1213901923716093606">As listas são baixadas de quem as publica e verificadas uma vez por dia em busca de atualizações. Scriptlets e algumas regras do uBlock Origin não são compatíveis.</translation>
 <translation id="1218019973480401406">Filtrar idiomas</translation>
 <translation id="1224146699641109893">Desativado neste site</translation>
@@ -150,6 +151,7 @@
 <translation id="1566049601598938765">Site</translation>
 <translation id="156679947651677625">O macOS vai perguntar se o Compass pode usar “Arc Safe Storage”, a chave com que o Arc criptografa seus cookies e senhas. Escolha <ph name="BEGIN_BOLD"/>Sempre Permitir<ph name="END_BOLD"/> (ou Permitir) para que o Compass possa trazê-los.</translation>
 <translation id="1573271591339697829">Encerre o Arc e escolha Importar Easels novamente.</translation>
+<translation id="1575701971169583047">Lembrar o tamanho e a posição do Peek</translation>
 <translation id="1576267000826801835">Este dispositivo foi removido da sincronização em outro dispositivo. Os dados dele continuam aqui. Saia da sincronização para configurá-la de novo.</translation>
 <translation id="1580775521202322063">Excluir espaço</translation>
 <translation id="1581244049498330979">QR code para adicionar um celular</translation>
@@ -1587,6 +1589,7 @@
 <translation id="7385536216722631628">Um Easel compartilhado não está mais compartilhado. Sua cópia continua aqui.</translation>
 <translation id="738840791756723657">IA</translation>
 <translation id="7393376631934755721">Permitir clientes MCP</translation>
+<translation id="7401663832802697283">Arraste as bordas do Peek para redimensioná-lo ou o título para movê-lo. O próximo abrirá do mesmo jeito.</translation>
 <translation id="7408867089316790972">Instalar a extensão <ph name="EXTENSION"/></translation>
 <translation id="7419565702166471774">Sempre usar conexões seguras</translation>
 <translation id="7425628554107002768">Aguardando a nova versão responder…</translation>

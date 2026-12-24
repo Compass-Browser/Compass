@@ -69,6 +69,8 @@ build_webui("build") {
     "settings_window/pics/picture_in_picture_dark.svg",
     "settings_window/pics/pinned_links.svg",
     "settings_window/pics/pinned_links_dark.svg",
+    "settings_window/pics/peek_bounds.svg",
+    "settings_window/pics/peek_bounds_dark.svg",
     "settings_window/pics/protected_video.svg",
     "settings_window/pics/protected_video_dark.svg",
     "settings_window/pics/reader_button.svg",

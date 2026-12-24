@@ -53,6 +53,7 @@
 <translation id="1198999884271776907">AI 会保存关于您的简短信息（例如您喜欢的回答方式），并在每次新聊天开始时使用。这些信息会随您的空间同步，并采用端到端加密。关闭后，AI 既看不到也不会保存这些信息；已保存的内容会保留，直到您将其删除。</translation>
 <translation id="1201402288615127009">下一个</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {用标签页新建文件夹} other {用 # 个标签页新建文件夹}}</translation>
+<translation id="1211382829422136637">Peek</translation>
 <translation id="1213901923716093606">列表从其发布者处下载，每天检查一次更新。不支持小脚本 (scriptlet) 和部分 uBlock Origin 规则。</translation>
 <translation id="1218019973480401406">过滤语言</translation>
 <translation id="1224146699641109893">已对此网站关闭</translation>
@@ -150,6 +151,7 @@
 <translation id="1566049601598938765">网站</translation>
 <translation id="156679947651677625">macOS 会询问 Compass 是否可以使用“Arc Safe Storage”，即 Arc 用于加密您的 Cookie 和密码的密钥。请选择<ph name="BEGIN_BOLD"/>始终允许<ph name="END_BOLD"/>（或“允许”），以便 Compass 导入这些数据。</translation>
 <translation id="1573271591339697829">请退出 Arc，然后选择“再次导入 Easel”。</translation>
+<translation id="1575701971169583047">记住 Peek 的大小和位置</translation>
 <translation id="1576267000826801835">此设备已在另一台设备上被移出同步。其数据仍保留在此处。请退出同步，然后重新设置。</translation>
 <translation id="1580775521202322063">删除空间</translation>
 <translation id="1581244049498330979">用于添加手机的二维码</translation>
@@ -1587,6 +1589,7 @@
 <translation id="7385536216722631628">某个共享 Easel 已停止共享。您的副本会保留在此处。</translation>
 <translation id="738840791756723657">AI</translation>
 <translation id="7393376631934755721">允许 MCP 客户端</translation>
+<translation id="7401663832802697283">拖动 Peek 的边缘可调整大小，拖动标题可移动位置。下次打开时保持不变。</translation>
 <translation id="7408867089316790972">安装扩展程序 <ph name="EXTENSION"/></translation>
 <translation id="7419565702166471774">始终使用安全连接</translation>
 <translation id="7425628554107002768">正在等待新版本响应…</translation>

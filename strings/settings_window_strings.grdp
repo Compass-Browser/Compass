@@ -292,6 +292,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PINNED_LINKS_DETAIL" desc="Explains the 'Keep pinned tabs on their site' setting.">
     In pinned tabs and favorites, links to other sites open in a new tab.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PEEK_REMEMBER_BOUNDS" desc="Setting in Tabs &amp; Links › Tabs › Peek: a switch. On, a peek (a link previewed in a card over the page) opens with the size and place the last one was given. Peek is a feature's name.">
+    Remember Peek size and position
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PEEK_REMEMBER_BOUNDS_DETAIL" desc="Explains the 'Remember Peek size and position' setting.">
+    Drag a peek's edges to resize it, or its title to move it. The next one opens the same way.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS" desc="Setting in Tabs &amp; Links › Tabs: a popup choosing what New Incognito Window does when an Incognito window is already open.">
     New Incognito window
   </message>
@@ -1657,6 +1663,9 @@
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TABS_BLURB" desc="Settings window: under the Tabs page&#x27;s title.">
     How new tabs open, and what they show.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_PEEK" desc="Settings window, Tabs page: caption of the group about Peek, a feature's name (a link previewed in a card over the page).">
+    Peek
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SEARCH" meaning="Settings page title" desc="Settings window: page about the search engine and searching one site.">
     Search

@@ -53,6 +53,7 @@
 <translation id="1198999884271776907">L’IA conserve de courtes informations sur vous, comme le type de réponses que vous aimez, et commence chaque nouvelle discussion avec elles. Elles se synchronisent avec vos espaces, chiffrées de bout en bout. Si l’option est désactivée, l’IA ne les voit pas et n’en enregistre pas ; ce qui est enregistré reste jusqu’à ce que vous le supprimiez.</translation>
 <translation id="1201402288615127009">Suivant</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nouveau dossier avec l’onglet} other {Nouveau dossier avec # onglets}}</translation>
+<translation id="1211382829422136637">Peek</translation>
 <translation id="1213901923716093606">Les listes sont téléchargées auprès de leurs éditeurs et leurs mises à jour sont recherchées une fois par jour. Les scriptlets et certaines règles uBlock Origin ne sont pas pris en charge.</translation>
 <translation id="1218019973480401406">Filtrer les langues</translation>
 <translation id="1224146699641109893">Désactivé pour ce site</translation>
@@ -150,6 +151,7 @@
 <translation id="1566049601598938765">Site Web</translation>
 <translation id="156679947651677625">macOS vous demandera si Compass peut utiliser « Arc Safe Storage », la clé avec laquelle Arc chiffre vos cookies et vos mots de passe. Choisissez <ph name="BEGIN_BOLD"/>Toujours autoriser<ph name="END_BOLD"/> (ou Autoriser) pour que Compass puisse les importer.</translation>
 <translation id="1573271591339697829">Quittez Arc, puis choisissez Réimporter les Easels.</translation>
+<translation id="1575701971169583047">Mémoriser la taille et la position de Peek</translation>
 <translation id="1576267000826801835">Cet appareil a été retiré de la synchronisation sur un autre appareil. Ses données restent ici. Quittez la synchronisation pour la configurer à nouveau.</translation>
 <translation id="1580775521202322063">Supprimer l’espace</translation>
 <translation id="1581244049498330979">Code QR pour ajouter un téléphone</translation>
@@ -1587,6 +1589,7 @@
 <translation id="7385536216722631628">Un Easel partagé ne l’est plus. Votre copie reste ici.</translation>
 <translation id="738840791756723657">IA</translation>
 <translation id="7393376631934755721">Autoriser les clients MCP</translation>
+<translation id="7401663832802697283">Faites glisser les bords de Peek pour le redimensionner, ou son titre pour le déplacer. Le suivant s’ouvrira de la même façon.</translation>
 <translation id="7408867089316790972">Installer l’extension <ph name="EXTENSION"/></translation>
 <translation id="7419565702166471774">Toujours utiliser des connexions sécurisées</translation>
 <translation id="7425628554107002768">En attente de la réponse de la nouvelle version…</translation>
