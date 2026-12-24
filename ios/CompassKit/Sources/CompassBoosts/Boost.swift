@@ -93,7 +93,10 @@ public struct Boost: Codable, Equatable, Sendable, Identifiable {
   }
 
   public static func date(windowsMicros: Int64) -> Date {
-    Date(timeIntervalSince1970: TimeInterval(windowsMicros - windowsEpochOffset) / 1_000_000)
+    // Another device can send any number: this one can't overflow, here or on
+    // the way back.
+    let time = min(max(windowsMicros, 0), .max / 2)
+    return Date(timeIntervalSince1970: TimeInterval(time - windowsEpochOffset) / 1_000_000)
   }
 
   public var created: Date { Self.date(windowsMicros: createTime) }
@@ -222,7 +225,7 @@ public struct BoostList: Equatable, Sendable {
     if let world { boost.jsWorld = world }
     if let enabled = draft.enabled { boost.enabled = enabled }
     if boost.codeBytes > Self.maxBytes { return .failure(.tooLarge) }
-    if let before, boost != before { boost.updateTime = max(stamp, before.updateTime + 1) }
+    if let before, boost != before { boost.updateTime = max(stamp, before.updateTime &+ 1) }
     return .success(boost)
   }
 
@@ -264,7 +267,7 @@ public struct BoostList: Equatable, Sendable {
   @discardableResult
   public mutating func restore(_ boost: Boost, now: Date = Date()) -> Bool {
     var restored = boost
-    restored.updateTime = max(Boost.windowsMicros(now), boost.updateTime, (find(boost.id)?.updateTime ?? 0) + 1)
+    restored.updateTime = max(Boost.windowsMicros(now), boost.updateTime, (find(boost.id)?.updateTime ?? 0) &+ 1)
     return put(restored)
   }
 

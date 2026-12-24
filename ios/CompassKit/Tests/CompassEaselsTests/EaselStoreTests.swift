@@ -209,6 +209,25 @@ final class EaselStoreTests {
     #expect(store.easel(easel.uuid) == nil)
   }
 
+  // A room's member can send any time. None may stop the app, shown or edited.
+  @Test(arguments: [Int64.min, -1, 0, Int64.max - 1, Int64.max]) func anyRemoteTime(_ time: Int64) throws {
+    var theirs = try board("Mine")
+    var object = try store.save(text(theirs.uuid, "Pack")).get()
+    theirs.updateTime = time
+    object.updateTime = time
+    store.applyRemote(EaselEntities(easels: [theirs], objects: [object]), deleted: [], force: true)
+    #expect(store.easel(theirs.uuid)?.updateTime == time)
+
+    let date = Easels.date(syncTime: time)
+    #expect(!date.formatted(.relative(presentation: .named)).isEmpty)
+    #expect(Easels.syncTime(date) >= 0)
+    let renamed = store.renameEasel(theirs.uuid, to: "Renamed")
+    let recolored = store.setPalette(theirs.uuid, "forest")
+    #expect(renamed && recolored)
+    object.text.text = "Packed"
+    #expect(try store.save(object).get().text.text == "Packed")
+  }
+
   @Test func remoteImagesMustMatchTheirHash() {
     var good = EaselAsset()
     good.sha256 = Easels.sha256Hex(Data("abc".utf8))

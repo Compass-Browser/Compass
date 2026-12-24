@@ -18,7 +18,12 @@ public struct Visit: Sendable, Equatable {
   /// the profile's UUID (each profile has its own history, as on the
   /// desktop).
   public var profile: String
-  public var date: Date { Date(timeIntervalSince1970: TimeInterval(time - 11_644_473_600_000_000) / 1_000_000) }
+  public var date: Date {
+    // Another device can send any number: this one can't overflow, here or on
+    // the way back.
+    let time = min(max(time, 0), .max / 2)
+    return Date(timeIntervalSince1970: TimeInterval(time - 11_644_473_600_000_000) / 1_000_000)
+  }
 
   public init(time: Int64, url: String, title: String, originator: String, profile: String = "") {
     self.time = time

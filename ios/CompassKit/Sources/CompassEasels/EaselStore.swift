@@ -129,7 +129,7 @@ public final class EaselStore {
     let title = Easels.trimmedTitle(title)
     if easel.title != title {
       easel.title = title
-      easel.updateTime = max(Easels.syncTime(now()), easel.updateTime + 1)
+      easel.updateTime = max(Easels.syncTime(now()), easel.updateTime &+ 1)
       easelsByID[easel.uuid] = easel
       changed()
     }
@@ -141,7 +141,7 @@ public final class EaselStore {
     guard var easel = easelsByID[uuid.lowercased()] else { return false }
     if easel.palette != palette {
       easel.palette = String(palette.prefix(32))
-      easel.updateTime = max(Easels.syncTime(now()), easel.updateTime + 1)
+      easel.updateTime = max(Easels.syncTime(now()), easel.updateTime &+ 1)
       easelsByID[easel.uuid] = easel
       changed()
     }
@@ -204,7 +204,7 @@ public final class EaselStore {
           normalized[i] = o
           continue
         }
-        o.updateTime = max(time, old.updateTime + 1)
+        o.updateTime = max(time, old.updateTime &+ 1)
       } else {
         o.createTime = time
         o.updateTime = time

@@ -99,3 +99,11 @@ struct HistorySessionsServerTests {
     #expect(await mac.engine.hasPendingChanges == false)
   }
 }
+
+struct SyncTimeTests {
+  // Another device can send any time.
+  @Test(arguments: [Int64.min, -1, 0, Int64.max - 1, Int64.max]) func anyTime(_ time: Int64) {
+    #expect(CompassSpacesBridge.windowsMicros(CompassSpacesBridge.date(windowsMicros: time)) >= 0)
+    #expect(HistoryDeleteDirectivesBridge.windowsTime(time) > time || time > .max - 20_000_000_000_000_000)
+  }
+}

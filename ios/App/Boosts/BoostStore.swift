@@ -64,7 +64,7 @@ final class BoostStore {
   func setEnabled(_ id: String, _ enabled: Bool) {
     guard var boost = list.find(id), boost.enabled != enabled else { return }
     boost.enabled = enabled
-    boost.updateTime = max(Boost.windowsMicros(Date()), boost.updateTime + 1)
+    boost.updateTime = max(Boost.windowsMicros(Date()), boost.updateTime &+ 1)
     put(boost)
   }
 

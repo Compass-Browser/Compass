@@ -97,7 +97,10 @@ public enum Easels {
     Int64((date.timeIntervalSince1970 * 1_000_000).rounded(.down)) + windowsEpochOffset
   }
   public static func date(syncTime: Int64) -> Date {
-    Date(timeIntervalSince1970: TimeInterval(syncTime - windowsEpochOffset) / 1_000_000)
+    // Another device can send any number: this one can't overflow, here or on
+    // the way back.
+    let time = min(max(syncTime, 0), .max / 2)
+    return Date(timeIntervalSince1970: TimeInterval(time - windowsEpochOffset) / 1_000_000)
   }
 
   static func isLowerUUID(_ s: some StringProtocol) -> Bool {

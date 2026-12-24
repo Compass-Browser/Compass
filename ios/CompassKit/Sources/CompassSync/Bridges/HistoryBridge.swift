@@ -97,6 +97,8 @@ public final class HistoryDeleteDirectivesBridge: DataTypeBridge, @unchecked Sen
   /// The profile account (empty: the home's): directives delete its visits.
   let profile: String
   static let windowsOffset: Int64 = 11_644_473_600_000_000
+  /// Another device can send any number, such as the largest for "all".
+  static func windowsTime(_ unixMicros: Int64) -> Int64 { min(unixMicros, .max - windowsOffset) + windowsOffset }
 
   @MainActor
   public init(history: HistoryStore, engine: SyncEngine, profile: String = "") {
@@ -122,9 +124,9 @@ public final class HistoryDeleteDirectivesBridge: DataTypeBridge, @unchecked Sen
     switch d.directiveType {
     case .timeRangeDirective(let r):
       history.delete(
-        from: r.startTimeUsec + Self.windowsOffset, to: r.endTimeUsec + Self.windowsOffset, profile: profile)
+        from: Self.windowsTime(r.startTimeUsec), to: Self.windowsTime(r.endTimeUsec), profile: profile)
     case .urlDirective(let u):
-      history.delete(url: u.url, until: u.endTimeUsec + Self.windowsOffset, profile: profile)
+      history.delete(url: u.url, until: Self.windowsTime(u.endTimeUsec), profile: profile)
     case .globalIDDirective(let g):
       // Global IDs are visit times (Windows-epoch µs).
       history.delete(times: g.globalID, profile: profile)

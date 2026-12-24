@@ -134,6 +134,20 @@ struct BoostListTests {
     #expect(list.find(made.id)!.updateTime >= removed.updateTime)
   }
 
+  // Another device can send any time.
+  @Test(arguments: [Int64.min, -1, 0, Int64.max - 1, Int64.max]) func anyRemoteTime(_ time: Int64) throws {
+    var list = BoostList()
+    let boost = Boost(
+      id: "6f1c2d3e-0000-4000-8000-000000000001", name: "A", match: "a.com", createTime: time, updateTime: time)
+    let applied = list.applyRemote([boost], deleted: [])
+    #expect(applied)
+    #expect(Boost.windowsMicros(boost.updated) >= 0 && Boost.windowsMicros(boost.created) >= 0)
+    let edited = try list.resolve(BoostDraft(id: boost.id, name: "B", match: "a.com"), author: .user).get()
+    #expect(edited.name == "B")
+    let restored = list.restore(boost)
+    #expect(restored)
+  }
+
   @Test func refusesBadDrafts() {
     let list = BoostList()
     #expect(list.resolve(BoostDraft(name: " ", match: "a.com"), author: .user) == .failure(.emptyName))

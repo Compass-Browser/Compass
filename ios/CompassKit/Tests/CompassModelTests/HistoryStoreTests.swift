@@ -38,6 +38,12 @@ struct HistoryStoreTests {
     #expect(h.search("swift").count == 2)
   }
 
+  // Another device can send any time.
+  @Test(arguments: [Int64.min, -1, 0, Int64.max - 1, Int64.max]) func anyVisitTime(_ time: Int64) {
+    let visit = Visit(time: time, url: "https://a/", title: "A", originator: "mac")
+    #expect(Visit.time(visit.date) >= 0)
+  }
+
   @Test func sameDeviceAndTimeIsOneVisit() throws {
     let h = try HistoryStore()
     h.add(visit(0, "https://a/", "Loading…"))
