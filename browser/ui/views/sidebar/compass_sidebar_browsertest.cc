@@ -5175,6 +5175,47 @@ IN_PROC_BROWSER_TEST_F(CompassWindowSyncBrowserTest,
   EXPECT_EQ(model->GetActiveWebContents()->GetTitle(), u"One");
 }
 
+// So does a fullscreen one, whose fullscreen ends while its tabs move: the
+// window's own, then a page's.
+IN_PROC_BROWSER_TEST_F(CompassWindowSyncBrowserTest,
+                       ClosingAFullscreenWindowKeepsItsTabs) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>One</title>")));
+  TabStripModel* model = browser()->tab_strip_model();
+  int count = 1;
+  for (const bool by_page : {false, true}) {
+    SCOPED_TRACE(by_page);
+    BrowserWindowInterface* second = CreateBrowser(browser()->GetProfile());
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(
+        second, GURL("data:text/html,<title>Two</title>")));
+    content::WebContents* two =
+        second->GetTabStripModel()->GetActiveWebContents();
+    if (by_page) {
+      ASSERT_TRUE(content::ExecJs(
+          two, "document.documentElement.requestFullscreen()"));
+      ASSERT_TRUE(base::test::RunUntil(
+          [&] { return second->GetWindow()->IsFullscreen(); }));
+    } else {
+      ui_test_utils::ToggleFullscreenModeAndWait(second);
+      ASSERT_TRUE(second->GetWindow()->IsFullscreen());
+    }
+
+    CloseBrowserSynchronously(second);
+
+    // The same page, moved; neither it nor the window left is fullscreen.
+    ASSERT_EQ(model->count(), ++count);
+    const int index = model->GetIndexOfWebContents(two);
+    ASSERT_NE(index, TabStripModel::kNoTab);
+    EXPECT_FALSE(browser()->GetWindow()->IsFullscreen());
+    model->ActivateTabAt(index);
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return content::EvalJs(two, "document.fullscreenElement === null")
+          .ExtractBool();
+    }));
+    EXPECT_FALSE(browser()->GetWindow()->IsFullscreen());
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(CompassWindowSyncBrowserTest,
                        PlaceholderBringsTheTabBack) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(

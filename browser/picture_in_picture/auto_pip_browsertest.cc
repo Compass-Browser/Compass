@@ -219,6 +219,36 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingTheWindow) {
   ASSERT_TRUE(base::test::RunUntil([&] { return !PipContents(); }));
 }
 
+// Coming back closes the window a moment later (upstream posts it): one left
+// again by then keeps it.
+IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingAgainBeforeItCloses) {
+  content::WebContents* video = OpenPlayingVideo(browser());
+  video->WasOccluded();
+  ASSERT_TRUE(base::test::RunUntil([&] { return IsInAutoPip(video); }));
+
+  auto stays = [&] {
+    // Long enough for the close, and for opening it again.
+    base::RunLoop run_loop;
+    base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE, run_loop.QuitClosure(), base::Seconds(1));
+    run_loop.Run();
+    return IsInAutoPip(video);
+  };
+  // Covered again.
+  video->WasShown();
+  video->WasOccluded();
+  EXPECT_TRUE(stays());
+  // Minimized.
+  video->WasShown();
+  video->WasHidden();
+  EXPECT_TRUE(stays());
+
+  // And coming back to stay closes it.
+  video->WasShown();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !PipContents(); }));
+  EXPECT_FALSE(video->HasPictureInPictureVideo());
+}
+
 IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingTheWindowTurnedOff) {
   browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kPipOnLeavingWindow,
                                                   false);

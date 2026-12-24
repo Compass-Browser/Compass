@@ -4,11 +4,17 @@
 
 #include "compass/browser/ui/views/toast_look/toast_look.h"
 
+#include <set>
+#include <string_view>
+
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/toasts/api/toast_id.h"
+#include "chrome/browser/ui/toasts/api/toast_registry.h"
+#include "chrome/browser/ui/toasts/api/toast_specification.h"
 #include "chrome/browser/ui/toasts/toast_controller.h"
+#include "chrome/browser/ui/toasts/toast_service.h"
 #include "chrome/browser/ui/toasts/toast_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
@@ -95,6 +101,36 @@ IN_PROC_BROWSER_TEST_F(ToastLookBrowserTest, WebKitPlayerPill) {
   EXPECT_EQ(prefs->GetDict(prefs::kWebKitPlayerSites).FindBool("example.com"),
             std::optional<bool>(false));
   EXPECT_FALSE(webkit::IsWebKitPlayerOnFor(prefs, site));
+}
+
+// Every toast of Compass's (toast_id.h: from kCompassWebKitPlayer to the last
+// one, so a new one too) has its own name and text, and can show. Upstream
+// adds IDs next to them: a merge may drop one.
+IN_PROC_BROWSER_TEST_F(ToastLookBrowserTest, CompassToastsAreRegistered) {
+  const ToastRegistry* registry =
+      ToastService::From(browser())->toast_registry();
+  std::set<std::string_view> names;
+  std::set<int> texts;
+  constexpr int kFirst = static_cast<int>(ToastId::kCompassWebKitPlayer);
+  constexpr int kLast = static_cast<int>(ToastId::kMaxValue);
+  EXPECT_GE(kLast, static_cast<int>(ToastId::kCompassTextFromImageFailed));
+  for (int id = kFirst; id <= kLast; ++id) {
+    SCOPED_TRACE(id);
+    const ToastId toast = static_cast<ToastId>(id);
+    EXPECT_TRUE(GetToastName(toast).starts_with("Compass"));
+    EXPECT_TRUE(names.insert(GetToastName(toast)).second);
+    const ToastSpecification* specification =
+        registry->GetToastSpecification(toast);
+    ASSERT_TRUE(specification);
+    EXPECT_TRUE(texts.insert(specification->body_string_id()).second);
+  }
+
+  // The one no other test shows.
+  ASSERT_TRUE(controller()->MaybeShowToast(
+      ToastParams(ToastId::kCompassTextFromImageFailed)));
+  EXPECT_EQ(controller()->GetCurrentToastId(),
+            ToastId::kCompassTextFromImageFailed);
+  EXPECT_TRUE(controller()->GetToastViewForTesting());
 }
 
 }  // namespace

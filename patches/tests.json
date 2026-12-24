@@ -387,6 +387,7 @@
   "patches/chrome-browser-picture_in_picture-BUILD.gn.patch": "build",
   "patches/chrome-browser-picture_in_picture-auto_picture_in_picture_tab_helper.cc.patch": {
     "tests": [
+      "CompassAutoPipBrowserTest.LeavingAgainBeforeItCloses",
       "CompassAutoPipBrowserTest.LeavingTheWindow",
       "CompassAutoPipBrowserTest.LeavingTheWindowTurnedOff",
       "CompassAutoPipBrowserTest.TheTabLeftLastShows",
@@ -677,10 +678,19 @@
     ]
   },
   "patches/chrome-browser-ui-toasts-BUILD.gn.patch": "build",
-  "patches/chrome-browser-ui-toasts-api-toast_id.cc.patch": "build",
-  "patches/chrome-browser-ui-toasts-api-toast_id.h.patch": "build",
+  "patches/chrome-browser-ui-toasts-api-toast_id.cc.patch": {
+    "tests": [
+      "ToastLookBrowserTest.CompassToastsAreRegistered"
+    ]
+  },
+  "patches/chrome-browser-ui-toasts-api-toast_id.h.patch": {
+    "tests": [
+      "ToastLookBrowserTest.CompassToastsAreRegistered"
+    ]
+  },
   "patches/chrome-browser-ui-toasts-toast_service.cc.patch": {
     "tests": [
+      "ToastLookBrowserTest.CompassToastsAreRegistered",
       "ToastLookBrowserTest.WebKitPlayerPill"
     ]
   },
@@ -790,6 +800,7 @@
   "patches/chrome-browser-ui-views-frame-browser_root_view.h.patch": "build",
   "patches/chrome-browser-ui-views-frame-browser_view.cc.patch": {
     "tests": [
+      "CompassWindowSyncBrowserTest.ClosingAFullscreenWindowKeepsItsTabs",
       "CompassWindowSyncBrowserTest.ClosingAWindowKeepsItsTabs",
       "SidebarHeaderBrowserTest.HoldsTheToolbarControls",
       "CompassSidebarBrowserTest.WindowFrame",
