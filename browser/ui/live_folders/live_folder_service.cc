@@ -460,10 +460,8 @@ void LiveFolderService::SetClockForTesting(
 
 void LiveFolderService::Shutdown() {
   timer_.Stop();
-  for (const auto& [folder_id, run_id] : run_ids_) {
-    host_.Cancel(run_id);
-  }
   run_ids_.clear();
+  host_.Shutdown();
   model_observations_.RemoveAllObservations();
   list_observation_.Reset();
   store_.Flush();

@@ -82,6 +82,9 @@ class LiveFolderHost : public live_folders::mojom::PageHandler {
   int Run(RunSpec spec, RunCallback callback);
   // Stops a refresh; its callback doesn't run.
   void Cancel(int run_id);
+  // The profile is going away: closes the page, which may still use the
+  // profile's other services as it closes. No refresh runs after this.
+  void Shutdown();
 
   // Whether |contents| is this host's page.
   bool IsHostContents(const content::WebContents* contents) const;
@@ -115,6 +118,7 @@ class LiveFolderHost : public live_folders::mojom::PageHandler {
   mojo::Receiver<live_folders::mojom::PageHandler> receiver_{this};
   int next_run_id_ = 1;
   std::map<int, std::unique_ptr<Running>> runs_;
+  bool shut_down_ = false;
   base::WeakPtrFactory<LiveFolderHost> weak_factory_{this};
 };
 
