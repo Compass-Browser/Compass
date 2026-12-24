@@ -745,6 +745,11 @@ CommandBarPageHandler::Item CommandBarPageHandler::EntryItem(
   if (favorite) {
     item.subtitle = l10n_util::GetStringFUTF16(
         IDS_COMPASS_COMMAND_BAR_FAVORITE_SUBTITLE, item.subtitle);
+    if (const SpaceModel* own =
+            features->service().space_list().GetFavoriteSpace(node);
+        own && own != &features->space_model()) {
+      item.subtitle = own->name() + u" · " + item.subtitle;
+    }
   } else if (!own_space) {
     item.subtitle = space.name() + u" · " + item.subtitle;
   }
@@ -1048,7 +1053,7 @@ void CommandBarPageHandler::AcceptEntry(const Item& item) {
     return;
   }
   SpaceList& list = features->service().space_list();
-  // Favorites are in every space: no switch.
+  // Favorites are in every space: no switch, unless one is only in another.
   SpaceModel* space =
       item.favorite ? &list.favorites() : list.FindSpace(item.space_id);
   if (!space) {
@@ -1060,6 +1065,10 @@ void CommandBarPageHandler::AcceptEntry(const Item& item) {
   SidebarNode* node = space->FindById(item.node_id);
   if (!node || node->type() != SidebarNode::Type::kTab) {
     return;
+  }
+  if (SpaceModel* own = list.GetFavoriteSpace(*node);
+      own && own != &features->space_model()) {
+    features->SwitchToSpace(*own);
   }
   if (!features->has_tab_strip_bridge()) {
     return;

@@ -809,6 +809,30 @@ TEST(SpaceModelFavoritesTest, HoldOnlyTabs) {
   EXPECT_THAT(Titles(folder), ElementsAre("D"));
 }
 
+// docs/design/sidebar.md, "Favorites per space".
+TEST(SpaceModelFavoritesTest, KeepTheirSpaceUntilTheyLeave) {
+  SpaceModel favorites(SpaceModel::Kind::kFavorites);
+  SpaceModel space;
+  SidebarNode* tab =
+      space.AddTab(space.today_root(), 0, GURL("https://a.test/"), u"A");
+  EXPECT_FALSE(tab->favorite_space().is_valid());
+
+  space.MoveToSpace(tab, favorites, favorites.pinned_root(), 0, space.id());
+  EXPECT_EQ(tab->favorite_space(), space.id());
+
+  RecordingObserver observer;
+  favorites.AddObserver(&observer);
+  favorites.SetFavoriteSpace(tab, base::Uuid());
+  favorites.SetFavoriteSpace(tab, base::Uuid());
+  EXPECT_EQ(observer.events.size(), 1u);
+  favorites.RemoveObserver(&observer);
+  EXPECT_FALSE(tab->favorite_space().is_valid());
+
+  favorites.SetFavoriteSpace(tab, space.id());
+  favorites.MoveToSpace(tab, space, space.pinned_root(), 0);
+  EXPECT_FALSE(tab->favorite_space().is_valid());
+}
+
 // docs/design/sidebar.md, "Pinned URL".
 TEST_F(SpaceModelTest, PinnedTabsKeepASavedUrl) {
   SidebarNode* a = Tab(model_.today_root(), "a");

@@ -559,13 +559,18 @@ bool SpaceModel::CanMoveToSpace(const SidebarNode* node,
 void SpaceModel::MoveToSpace(SidebarNode* node,
                              SpaceModel& target,
                              SidebarNode* new_parent,
-                             size_t index) {
+                             size_t index,
+                             const base::Uuid& favorite_space) {
   CHECK(CanMoveToSpace(node, target, new_parent));
   for (auto& observer : observers_) {
     observer.OnNodeWillMoveToSpace(*node);
   }
   SidebarNode* parent = node->parent();
-  SidebarNode* moved = target.AddNode(new_parent, index, parent->Remove(node));
+  std::unique_ptr<SidebarNode> moving = parent->Remove(node);
+  // Before it's added, so observers see it where it belongs. AddNode() clears
+  // it outside Favorites.
+  moving->favorite_space_ = favorite_space;
+  SidebarNode* moved = target.AddNode(new_parent, index, std::move(moving));
   target.PlainTabTreesOutsideToday(moved);
   OnEntryLeft(parent);
 }
@@ -880,6 +885,9 @@ void SpaceModel::SetSavedUrl(SidebarNode* tab,
 
 void SpaceModel::UpdateSavedUrls(SidebarNode* node) {
   if (node->type() == Type::kTab) {
+    if (kind_ != Kind::kFavorites) {
+      node->favorite_space_ = base::Uuid();
+    }
     if (!pinned_root_->Contains(node)) {
       node->saved_url_ = GURL();
       node->saved_title_.clear();
@@ -1014,6 +1022,19 @@ void SpaceModel::SetKeepActive(SidebarNode* tab, bool keep_active) {
   tab->keep_active_ = keep_active;
   for (auto& observer : observers_) {
     observer.OnNodeChanged(*tab);
+  }
+}
+
+void SpaceModel::SetFavoriteSpace(SidebarNode* favorite,
+                                  const base::Uuid& space_id) {
+  CHECK_EQ(kind_, Kind::kFavorites);
+  CHECK_EQ(favorite->type(), Type::kTab);
+  if (favorite->favorite_space_ == space_id) {
+    return;
+  }
+  favorite->favorite_space_ = space_id;
+  for (auto& observer : observers_) {
+    observer.OnNodeChanged(*favorite);
   }
 }
 

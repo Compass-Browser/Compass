@@ -463,6 +463,8 @@
 <translation id="2716471076507895318">Réinitialisation…</translation>
 <translation id="2720313709128496309">Impossible de capturer la page.</translation>
 <translation id="273080288226460212">Compass</translation>
+<translation id="2733579957796930303">Afficher dans tous les espaces</translation>
+<translation id="2733981808515807226">Favoris distincts pour chaque espace</translation>
 <translation id="2735061893355361607">Une couleur de plus</translation>
 <translation id="2740322251224523225">Impossible d’ajouter le souvenir.</translation>
 <translation id="2744221223678373668">Partagé</translation>
@@ -1118,6 +1120,7 @@
 <translation id="5548606607480005320">Contrôle de sécurité</translation>
 <translation id="5548971500085173468">Envoi…</translation>
 <translation id="5551479839463277216">Demander à l’IA…</translation>
+<translation id="555331787392111626">Les nouveaux favoris appartiennent à l’espace où vous les ajoutez. Faites un clic droit sur l’un d’eux pour l’afficher dans tous les espaces.</translation>
 <translation id="5555773769661061344">Lorsqu’un onglet est envoyé à un iPhone ou à un téléphone Android, le relais push de Compass (push.compassbrowser.org) l’en informe aussitôt. Il reçoit le jeton de notification de chaque téléphone, jamais vos onglets ni vos données. Si l’option est désactivée, les onglets envoyés arrivent à la prochaine synchronisation du téléphone. Vous pourrez modifier ce choix plus tard.</translation>
 <translation id="5556459405103347317">Actualiser</translation>
 <translation id="5569181977303135595">Nouveaux espaces ajoutés à <ph name="PROFILES"/>.</translation>
@@ -1563,6 +1566,7 @@
 <translation id="7307148095043330730">Lorsqu’une page en a besoin, depuis le serveur de Compass (environ 45 Mo chacune). Les pages sont traduites sur cet appareil.</translation>
 <translation id="7307767869992803255">Clé API</translation>
 <translation id="7309481128507285774">Enregistrer un plugin</translation>
+<translation id="7311897581346842331">Afficher uniquement dans cet espace</translation>
 <translation id="7314090912985736257">Exécuter du JavaScript dans une extension</translation>
 <translation id="7320917487132677777">La façon dont Compass ouvre, recherche, télécharge et affiche les pages.</translation>
 <translation id="7331966555445854172">Afficher ou masquer la barre latérale</translation>

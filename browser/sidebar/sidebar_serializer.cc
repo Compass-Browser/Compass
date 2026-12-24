@@ -35,6 +35,8 @@ constexpr char kVersionKey[] = "version";
 constexpr char kActiveKey[] = "active";
 constexpr char kSpacesKey[] = "spaces";
 constexpr char kFavoritesKey[] = "favorites";
+// SpaceList::has_synced_favorite_spaces().
+constexpr char kFavoriteSpacesKey[] = "favorite_spaces";
 // Link routing (docs/design/link-routing.md): [{"domain", "space"}...].
 constexpr char kLinkRulesKey[] = "link_rules";
 constexpr char kDomainKey[] = "domain";
@@ -204,6 +206,9 @@ std::optional<base::DictValue> SerializeNode(const SidebarNode& node,
       if (node.keep_active()) {
         dict.Set(kKeepActiveKey, true);
       }
+      if (node.favorite_space().is_valid()) {
+        dict.Set(kSpaceKey, node.favorite_space().AsLowercaseString());
+      }
       if (node.saved_url().is_valid()) {
         dict.Set(kSavedUrlKey, node.saved_url().spec());
         dict.Set(kSavedTitleKey, base::UTF16ToUTF8(node.saved_title()));
@@ -308,6 +313,11 @@ void SetTabState(const base::DictValue& dict,
   }
   model.SetMuted(tab, dict.FindBool(kMutedKey).value_or(false));
   model.SetKeepActive(tab, dict.FindBool(kKeepActiveKey).value_or(false));
+  if (model.kind() == SpaceModel::Kind::kFavorites) {
+    const std::string* space = dict.FindString(kSpaceKey);
+    model.SetFavoriteSpace(
+        tab, space ? base::Uuid::ParseLowercase(*space) : base::Uuid());
+  }
   // A file from before saved URLs gave the tab its page as it closed (set
   // by AddTab()).
   const std::string* saved_url = dict.FindString(kSavedUrlKey);
@@ -644,6 +654,9 @@ base::DictValue SerializeSpaceList(const SpaceList& list) {
   data.Set(kSpacesKey, std::move(spaces));
   data.Set(kFavoritesKey,
            SerializeSection(*list.favorites().pinned_root(), false));
+  if (list.has_synced_favorite_spaces()) {
+    data.Set(kFavoriteSpacesKey, true);
+  }
   base::ListValue link_rules;
   for (const LinkRule& rule : list.link_rules().rules()) {
     link_rules.Append(base::DictValue()
@@ -676,6 +689,8 @@ size_t DeserializeSpaceList(const base::DictValue& data, SpaceList& list) {
     return 0;
   }
 
+  list.set_has_synced_favorite_spaces(
+      data.FindBool(kFavoriteSpacesKey).value_or(false));
   // Ahead of the favorites already there. Only tabs.
   if (const base::ListValue* favorites = data.FindList(kFavoritesKey)) {
     SpaceModel& model = list.favorites();

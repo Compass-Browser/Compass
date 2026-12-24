@@ -252,6 +252,9 @@ void FillNodeContent(const SidebarNode& node, sync_pb::CompassNode& proto) {
                      tab && node.saved_url().is_valid()
                          ? base::UTF16ToUTF8(node.saved_title())
                          : std::string());
+  // Never space_uuid, which a client from before this field clears.
+  COMPASS_SET_STRING(proto, favorite_space_uuid,
+                     node.favorite_space().AsLowercaseString());
   // A folder's color (#35); absent for none.
   const int color =
       node.type() == Type::kFolder ? node.color() : kFolderColorNone;
@@ -948,6 +951,7 @@ void CompassSpacesSyncBridge::MaybeStart() {
   ready_ = true;
   VLOG(1) << "[compass-sync] spaces: model ready, " << mirror_.size()
           << " synced entities, " << list_->spaces().size() << " spaces";
+  AdoptFavoriteSpaces();
   change_processor()->ModelReadyToSync(std::move(pending_metadata_));
   if (delegate_) {
     // What the last run had: the switcher's order and the profile list
@@ -963,6 +967,23 @@ void CompassSpacesSyncBridge::MaybeStart() {
   if (delegate_ && change_processor()->IsTrackingMetadata()) {
     delegate_->OnFaviconsWritable();
   }
+}
+
+void CompassSpacesSyncBridge::AdoptFavoriteSpaces() {
+  if (list_->has_synced_favorite_spaces()) {
+    return;
+  }
+  base::AutoReset<bool> applying(&applying_remote_, true);
+  SpaceModel& favorites = list_->favorites();
+  for (const auto& favorite : favorites.pinned_root()->children()) {
+    auto it = mirror_.find(Key(favorite->id()));
+    if (it != mirror_.end() && !favorite->favorite_space().is_valid() &&
+        it->second.node().section() == kSectionFavorites) {
+      favorites.SetFavoriteSpace(
+          favorite.get(), ParseKey(it->second.node().favorite_space_uuid()));
+    }
+  }
+  list_->set_has_synced_favorite_spaces(true);
 }
 
 void CompassSpacesSyncBridge::Commit(
@@ -1897,6 +1918,10 @@ void CompassSpacesSyncBridge::AddLocalNodes(
       // A new tab or blank page stays here.
       continue;
     }
+    if (section == kSectionFavorites && IsLocalFavorite(*child)) {
+      // It stays on this device with its space.
+      continue;
+    }
     if (room_roots_.folders.contains(key)) {
       // A shared folder: it and what's in it sync through its room, and
       // its mount says where it is.
@@ -2077,7 +2102,11 @@ CompassSpacesSyncBridge::GetEntryUrlsByHost() const {
       }
     }
   }
-  walk(*list_->favorites().pinned_root());
+  for (const auto& favorite : list_->favorites().pinned_root()->children()) {
+    if (!IsLocalFavorite(*favorite)) {
+      walk(*favorite);
+    }
+  }
   return urls;
 }
 
@@ -2537,21 +2566,25 @@ void CompassSpacesSyncBridge::OrderSpaces() {
 void CompassSpacesSyncBridge::MergeWithChain(
     const std::vector<std::string>& remote_nodes,
     const std::set<std::string>& remote_spaces) {
-  // Favorites: the chain's copy of a site stays, this device's goes.
-  std::set<std::string> chain_urls;
+  // Favorites: the chain's copy of a site stays, this device's goes, if every
+  // space shows the chain's, or the same one does.
+  std::set<std::pair<std::string, std::string>> chain_urls;
   for (const std::string& key : remote_nodes) {
     const sync_pb::CompassNode& node = mirror_[key].node();
     const base::Uuid id = ParseKey(key);
     if (id.is_valid() && node.section() == kSectionFavorites &&
         node.type() == kNodeTab && !FindNode(id)) {
-      chain_urls.insert(node.url());
+      chain_urls.emplace(node.url(), node.favorite_space_uuid());
     }
   }
   SpaceModel& favorites = list_->favorites();
   std::vector<base::Uuid> duplicates;
   for (const auto& child : favorites.pinned_root()->children()) {
+    const std::string url = child->url().possibly_invalid_spec();
     if (child->type() == Type::kTab && !mirror_.contains(Key(child->id())) &&
-        chain_urls.contains(child->url().possibly_invalid_spec())) {
+        (chain_urls.contains({url, std::string()}) ||
+         chain_urls.contains(
+             {url, child->favorite_space().AsLowercaseString()}))) {
       duplicates.push_back(child->id());
     }
   }
@@ -2591,6 +2624,12 @@ void CompassSpacesSyncBridge::MergeWithChain(
       if (node && node->parent() == space->today_root()) {
         MoveNode(node, *first, first->today_root(),
                  first->today_root()->children().size());
+      }
+    }
+    // Its own favorites, too.
+    for (const auto& favorite : favorites.pinned_root()->children()) {
+      if (favorite->favorite_space() == space->id()) {
+        favorites.SetFavoriteSpace(favorite.get(), first->id());
       }
     }
     DeleteSpace(*space);
@@ -2713,6 +2752,16 @@ void CompassSpacesSyncBridge::ApplyNodes(const std::vector<std::string>& keys,
   });
   for (const std::string& key : to_place) {
     PlaceNode(key, deleted);
+    // Once it's among the favorites, which it may have just joined.
+    if (SidebarNode* node = list_->favorites().FindById(ParseKey(key));
+        node && node->type() == Type::kTab) {
+      auto it = mirror_.find(key);
+      if (it != mirror_.end() &&
+          it->second.node().section() == kSectionFavorites) {
+        list_->favorites().SetFavoriteSpace(
+            node, ParseKey(it->second.node().favorite_space_uuid()));
+      }
+    }
   }
 
   // 4. Splits the batch left with fewer than two panes.
@@ -3154,7 +3203,27 @@ bool CompassSpacesSyncBridge::IsSynced(const SidebarNode* node) const {
          list_->FindSpaceOf(node);
 }
 
+bool CompassSpacesSyncBridge::IsLocalFavorite(
+    const SidebarNode& favorite) const {
+  const base::Uuid& id = favorite.favorite_space();
+  if (!id.is_valid()) {
+    return false;
+  }
+  if (const SpaceModel* space = list_->FindSpace(id)) {
+    return !space->synced();
+  }
+  // Its space isn't here. If sync knows neither, that was a space that stayed
+  // on this device, now deleted (SpaceList::ReleaseFavoritesOf() clears the
+  // others'): it stays on it too, until the user gives it another space, or
+  // every one.
+  return !mirror_.contains(Key(favorite.id())) && !mirror_.contains(Key(id));
+}
+
 bool CompassSpacesSyncBridge::IsInLocalSpace(const base::Uuid& id) const {
+  if (const SidebarNode* favorite = list_->favorites().FindById(id)) {
+    const SpaceModel* space = list_->FindSpace(favorite->favorite_space());
+    return space && !space->synced();
+  }
   for (const auto& space : list_->spaces()) {
     if (space->synced()) {
       continue;
@@ -3182,7 +3251,10 @@ bool CompassSpacesSyncBridge::IsLocalOnly(
     return false;
   }
   const sync_pb::CompassNode& node = specifics.node();
-  const base::Uuid space_id = ParseKey(node.space_uuid());
+  // A favorite goes by the space it's only in, if any.
+  const base::Uuid space_id =
+      ParseKey(node.section() == kSectionFavorites ? node.favorite_space_uuid()
+                                                   : node.space_uuid());
   if (const SpaceModel* space =
           space_id.is_valid() ? list_->FindSpace(space_id) : nullptr;
       space && !space->synced()) {

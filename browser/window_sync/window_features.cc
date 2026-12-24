@@ -585,14 +585,16 @@ void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
   bridge_.reset();
   hand_over();
 
-  // 1. The strip's tabs belong to the space being left, except favorites'
-  // and those |hand_over| gave to |target|.
+  // 1. The strip's tabs belong to the space being left, except those of the
+  // favorites |target| shows too, and those |hand_over| gave to |target|.
+  SpaceList& list = service_->space_list();
   std::vector<tabs::TabHandle> leaving;
   for (int i = 0; i < strip->count(); ++i) {
     tabs::TabInterface* tab = strip->GetTabAtIndex(i);
     SidebarNode* node = registry().GetNode(tab);
-    if (!node || (!service_->space_list().favorites().Contains(node) &&
-                  !target.Contains(node))) {
+    if (!node ||
+        (!target.Contains(node) && !(list.favorites().Contains(node) &&
+                                     list.ShowsFavorite(target, *node)))) {
       leaving.push_back(tab->GetHandle());
     }
   }
@@ -607,7 +609,7 @@ void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
   // so the bridge puts up no placeholders.
   MoveTabsOut(leaving, leaving_space, /*keep_one=*/true);
 
-  service_->space_list().SetActiveSpace(target);
+  list.SetActiveSpace(target);
   switching_ = false;
   preview_space_id_ = base::Uuid();
   preview_progress_ = 0;
@@ -704,18 +706,23 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry,
   tabs::TabInterface* kept = strip->GetActiveTab();
   if (SidebarNode* node = kept ? registry().GetNode(kept) : nullptr;
       !node || (!target.Contains(node) &&
+                service_->space_list().GetFavoriteSpace(*node) != &target &&
                 !(keep_shown_favorite &&
-                  service_->space_list().favorites().Contains(node)))) {
+                  service_->space_list().favorites().Contains(node) &&
+                  service_->space_list().ShowsFavorite(target, *node)))) {
     kept = nullptr;
   }
 
-  // 3. The target space's parked tabs come back, in the background.
+  // 3. The target space's parked tabs come back, in the background, with
+  // those of the favorites only it shows.
   std::vector<tabs::TabInterface*> arrived;
   if (BrowserWindowInterface* parking = service_->parking_window()) {
     TabStripModel* parked = parking->GetTabStripModel();
     for (int i = 0; i < parked->count();) {
       SidebarNode* node = registry().GetNode(parked->GetTabAtIndex(i));
-      if (!node || !target.Contains(node)) {
+      if (!node ||
+          (!target.Contains(node) &&
+           service_->space_list().GetFavoriteSpace(*node) != &target)) {
         ++i;
         continue;
       }
@@ -771,7 +778,8 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry,
     // Already active if it came into an empty strip, which activated it
     // before the bridge was there to note it (OnActiveTabChanged()).
     if (SidebarNode* node = bridge_->GetShownNode(shown);
-        node && target.Contains(node)) {
+        node && (target.Contains(node) ||
+                 service_->space_list().GetFavoriteSpace(*node) == &target)) {
       service_->SetLastActiveNode(target, *node);
     }
   }
@@ -804,10 +812,16 @@ void WindowFeatures::MoveTabsOut(const std::vector<tabs::TabHandle>& leaving,
       strip->CloseWebContentsAt(index, CLOSE_NONE);
       continue;
     }
-    // Favorites' tabs (only on a swap) go to the parking window: every
-    // window of the profile shows them, so none is theirs.
-    BrowserWindowInterface* to =
-        leaving_space.Contains(node) ? destination : nullptr;
+    // The tabs of favorites in every space (only on a swap) go to the parking
+    // window: every window of the profile shows them, so none is theirs. A
+    // favorite's with a space goes where that space is.
+    const SpaceModel* own = service_->space_list().GetFavoriteSpace(*node);
+    BrowserWindowInterface* to = nullptr;
+    if (leaving_space.Contains(node) || own == &leaving_space) {
+      to = destination;
+    } else if (own) {
+      to = FindOtherWindowShowing(*own);
+    }
     if (!to) {
       to = service_->GetOrCreateParkingWindow();
     }
@@ -917,7 +931,8 @@ void WindowFeatures::RememberShownEntry() {
   }
   const SidebarNode* node =
       bridge_->GetShownNode(browser_->GetActiveTabInterface());
-  if (node && space_->Contains(node)) {
+  if (node && (space_->Contains(node) ||
+               service_->space_list().GetFavoriteSpace(*node) == space_)) {
     service_->SetLastActiveNode(*space_, *node);
   }
 }
@@ -974,9 +989,11 @@ void MoveEntry(Profile* profile,
       !source->CanMoveToSpace(node, target, new_parent)) {
     return;
   }
-  // Favorites show in every window, so their tabs stay where they are.
+  // Its tab stays where it is: that window shows the favorite too, also with
+  // separate favorites for each space, which make it the space's.
   if (&target == &list.favorites()) {
-    source->MoveToSpace(node, target, new_parent, index);
+    source->MoveToSpace(node, target, new_parent, index,
+                        list.GetNewFavoriteSpace(*source));
     return;
   }
   LiveTabRegistry& registry = service->registry();
@@ -1023,6 +1040,18 @@ void MoveEntry(Profile* profile,
 
   source->MoveToSpace(node, target, new_parent, index);
   SendTabsToSpace(*service, moving, target);
+}
+
+void SendFavoriteTabHome(SpaceService& service, const SidebarNode& favorite) {
+  SpaceModel* own = service.space_list().GetFavoriteSpace(favorite);
+  tabs::TabInterface* tab = service.registry().GetTab(&favorite);
+  BrowserWindowInterface* window =
+      tab ? tab->GetBrowserWindowInterface() : nullptr;
+  // The one a window shows stays until the window shows another space.
+  if (!own || !window || window->GetActiveTabInterface() == tab) {
+    return;
+  }
+  SendTabsToSpace(service, {tab->GetHandle()}, *own);
 }
 
 void PlaceRestoredTabs(SpaceService& service, bool send_to_other_spaces) {
@@ -1157,6 +1186,7 @@ void DeleteSpace(Profile* profile, SpaceModel& space) {
     }
     fallback = it + 1 != spaces.end() ? *(it + 1) : *(it - 1);
   }
+  list.ReleaseFavoritesOf(space);
   MoveWindowsOff(profile, space, fallback);
 
   // Its live tabs are all parked now.
@@ -1213,6 +1243,15 @@ void MoveSpaceToProfile(Profile* from,
   std::vector<tabs::TabHandle> tabs;
   CollectLiveTabs(registry, space.pinned_root(), tabs);
   CollectLiveTabs(registry, space.today_root(), tabs);
+  // Its own favorites come along, also with the setting off.
+  SpaceModel& favorites = source->space_list().favorites();
+  std::vector<SidebarNode*> own_favorites;
+  for (const auto& favorite : favorites.pinned_root()->children()) {
+    if (favorite->favorite_space() == space.id()) {
+      own_favorites.push_back(favorite.get());
+      CollectLiveTabs(registry, favorite.get(), tabs);
+    }
+  }
   for (const tabs::TabHandle& handle : tabs) {
     tabs::TabInterface* tab = handle.Get();
     // Their entries keep the page they show, which the new window loads: a
@@ -1235,6 +1274,11 @@ void MoveSpaceToProfile(Profile* from,
       space.MoveToSpace(from_root->children().front().get(), moved, to_root,
                         to_root->children().size());
     }
+  }
+  for (SidebarNode* favorite : own_favorites) {
+    SidebarNode* root = target_list.favorites().pinned_root();
+    favorites.MoveToSpace(favorite, target_list.favorites(), root,
+                          root->children().size(), moved.id());
   }
   if (last) {
     target->SetLastActiveNode(moved, *last);
@@ -1597,9 +1641,20 @@ bool IsInUnsyncedSpace(content::WebContents* contents) {
     return false;
   }
   SidebarNode* node = service->registry().GetNode(tab);
-  const SpaceModel* space =
-      node ? service->space_list().FindSpaceOf(node) : nullptr;
-  return space && !space->synced();
+  if (!node) {
+    return false;
+  }
+  const SpaceModel* space = service->space_list().FindSpaceOf(node);
+  if (!space) {
+    // A favorite's, which stays on this device with its space, whatever
+    // "Separate favorites for each space" says now.
+    space = service->space_list().FindSpace(node->favorite_space());
+    if (!space) {
+      // Perhaps of a deleted space that stayed here (DeleteSpace()).
+      return node->favorite_space().is_valid();
+    }
+  }
+  return !space->synced();
 }
 
 bool RevealParkedTab(content::WebContents* contents) {
@@ -1631,8 +1686,8 @@ bool RevealParkedTab(content::WebContents* contents) {
   if (!window) {
     return true;
   }
-  // A favorite shows in every space of its profile.
-  SpaceModel* space = service->space_list().FindSpaceOf(node);
+  // A favorite shows in every space of its profile, unless it has its own.
+  SpaceModel* space = service->space_list().FindOnlySpaceShowing(*node);
   if (!space) {
     space = window->GetProfile() == profile
                 ? &WindowFeatures::From(window)->space_model()

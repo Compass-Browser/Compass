@@ -105,6 +105,12 @@ their entries.
 6. Move the old space's tabs out, as above. The bridge doesn't put up a
    placeholder for them. Blank pages and placeholders close.
 
+Favorites' tabs are in every space, so they stay. With **Separate favorites for
+each space**, those of a favorite only one space shows go and come like that
+space's own, and it can be the space's last active entry (sidebar.md,
+"Favorites per space"). `SpaceList::ShowsFavorite()` and `GetFavoriteSpace()`
+say which.
+
 The strip never empties, so the window never closes on its own during a
 switch.
 
@@ -179,7 +185,8 @@ window showing it (closing or not, so no bridge outlives its model) switches
 to the space after it, or before it if it's last. Its live tabs are then all
 in the parking window, where they close. Then `SpaceList::RemoveSpace()`
 destroys it: the store, the service (matchers, last active entries) and the
-pages hear `OnSpaceWillBeRemoved()` first.
+pages hear `OnSpaceWillBeRemoved()` first. Its own favorites stay
+(`SpaceList::ReleaseFavoritesOf()`; sidebar.md, "Favorites per space").
 
 ## Export
 

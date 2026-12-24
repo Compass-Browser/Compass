@@ -179,6 +179,11 @@ inline constexpr char kCompactFavorites[] =
 // (the default), else 2, 3 or 4 (#50; docs/design/sidebar.md, "Favorites per
 // row").
 inline constexpr char kFavoritesPerRow[] = "compass.sidebar.favorites_per_row";
+// Whether a favorite added from now on is only its space's, and each space
+// shows those and the ones of every space (#77; docs/design/sidebar.md,
+// "Favorites per space"). Off (the default), every space shows them all.
+inline constexpr char kFavoritesPerSpace[] =
+    "compass.sidebar.favorites_per_space";
 
 // Whether the sidebar shows a player for each tab that plays media and isn't
 // on screen (docs/design/sidebar.md, "Now playing"). On by default.
@@ -231,11 +236,6 @@ enum class TabsFromPage {
 inline constexpr char kPinnedLinksInNewTab[] =
     "compass.tabs.pinned_links_in_new_tab";
 
-// Whether the window keeps upstream's toolbar (back, forward, reload, the
-// address field, extensions, the app menu) across the top beside the
-// sidebar, instead of the sidebar header holding them under the pill
-// (docs/design/command-bar.md, "Toolbar on top"). The sidebar header then
-// keeps only its top row. Default off.
 // Whether Peek's card opens at the size and place it was last dragged to
 // (#78; docs/design/peek.md, "Moving and resizing"), instead of centered at
 // the default size. Default off.
@@ -244,6 +244,11 @@ inline constexpr char kPeekRememberBounds[] = "compass.peek.remember_bounds";
 // "width" and "height" in the content area, in DIPs. Not a setting itself.
 inline constexpr char kPeekBounds[] = "compass.peek.bounds";
 
+// Whether the window keeps upstream's toolbar (back, forward, reload, the
+// address field, extensions, the app menu) across the top beside the
+// sidebar, instead of the sidebar header holding them under the pill
+// (docs/design/command-bar.md, "Toolbar on top"). The sidebar header then
+// keeps only its top row. Default off.
 inline constexpr char kShowToolbar[] = "compass.toolbar.show";
 
 // With the toolbar shown: a shorter toolbar, with smaller buttons and

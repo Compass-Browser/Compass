@@ -92,12 +92,16 @@ bool TabSwitcher::Step(int step) {
       browser_->GetActiveTabInterface());
   // Only open entries: a pinned entry or favorite closed with its × stays,
   // unloaded, and Ctrl+Tab shouldn't open it again (#19).
+  // Nor a favorite only another space shows.
   const LiveTabRegistry& registry = features->registry();
-  std::vector<RecentEntry> recent = GetRecentEntries(
-      features->space_model(), Favorites(*features), shown,
-      [&registry](const SidebarNode& node) {
-        return registry.GetTab(&node) != nullptr;
-      });
+  const SpaceList& spaces = features->service().space_list();
+  const SpaceModel& space = features->space_model();
+  std::vector<RecentEntry> recent =
+      GetRecentEntries(features->space_model(), Favorites(*features), shown,
+                       [&](const SidebarNode& node) {
+                         return registry.GetTab(&node) != nullptr &&
+                                spaces.ShowsFavorite(space, node);
+                       });
   if (recent.size() < 2) {
     return false;
   }

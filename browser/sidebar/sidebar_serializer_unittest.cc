@@ -469,6 +469,27 @@ TEST(SidebarSerializerTest, RoundTripsFavorites) {
   EXPECT_EQ(Describe(restored.active_space().pinned_root()), "");
 }
 
+TEST(SidebarSerializerTest, FavoritesKeepTheirSpace) {
+  SpaceList list;
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  SpaceModel& favorites = list.favorites();
+  favorites.AddTab(favorites.pinned_root(), 0, GURL("https://a.test/"), u"A");
+  SidebarNode* b = favorites.AddTab(favorites.pinned_root(), 1,
+                                    GURL("https://b.test/"), u"B");
+  favorites.SetFavoriteSpace(b, work->id());
+  list.set_has_synced_favorite_spaces(true);
+
+  SpaceList restored;
+  DeserializeSpaceList(SerializeSpaceList(list), restored);
+
+  const auto& entries = restored.favorites().pinned_root()->children();
+  ASSERT_EQ(entries.size(), 2u);
+  EXPECT_FALSE(entries[0]->favorite_space().is_valid());
+  EXPECT_EQ(entries[1]->favorite_space(), work->id());
+  EXPECT_TRUE(restored.FindSpace(work->id()));
+  EXPECT_TRUE(restored.has_synced_favorite_spaces());
+}
+
 TEST(SidebarSerializerTest, FavoritesSkipAllButTabs) {
   std::optional<base::Value> data = base::JSONReader::Read(
       R"({"version": 2, "spaces": [{"name": "Home"}], "favorites": [
@@ -482,6 +503,8 @@ TEST(SidebarSerializerTest, FavoritesSkipAllButTabs) {
   SpaceList list;
   DeserializeSpaceList(data->GetDict(), list);
   EXPECT_EQ(Describe(list.favorites().pinned_root()), "A");
+  // From a version that knows nothing of favorites' spaces.
+  EXPECT_FALSE(list.has_synced_favorite_spaces());
 }
 
 TEST(SidebarSerializerTest, OlderFilesHaveNoFavorites) {

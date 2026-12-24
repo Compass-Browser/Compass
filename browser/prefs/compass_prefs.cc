@@ -57,6 +57,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kDownloadsInRow, false);
   registry->RegisterBooleanPref(prefs::kCompactFavorites, false);
   registry->RegisterIntegerPref(prefs::kFavoritesPerRow, 0);
+  registry->RegisterBooleanPref(prefs::kFavoritesPerSpace, false);
   registry->RegisterBooleanPref(prefs::kMiniPlayers, true);
   registry->RegisterBooleanPref(prefs::kCompactToolbar, false);
   registry->RegisterIntegerPref(prefs::kToolbarColor, 0);
@@ -71,9 +72,9 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterIntegerPref(
       prefs::kTabsFromPage, static_cast<int>(prefs::TabsFromPage::kTabTree));
   registry->RegisterBooleanPref(prefs::kPinnedLinksInNewTab, false);
-  registry->RegisterIntegerPref(
   registry->RegisterBooleanPref(prefs::kPeekRememberBounds, false);
   registry->RegisterDictionaryPref(prefs::kPeekBounds);
+  registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
   registry->RegisterBooleanPref(prefs::kCommandBarCompact, false);

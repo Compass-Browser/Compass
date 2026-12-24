@@ -380,6 +380,12 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
       std::unique_ptr<syncer::DataTypeStore::RecordList> records,
       std::unique_ptr<syncer::MetadataBatch> metadata);
   void MaybeStart();
+  // Once after an update from a version without favorites' spaces
+  // (docs/design/sidebar.md, "Favorites per space"): it kept those that came
+  // from other devices in the mirror only, and the next pass would take them
+  // for removed here, and remove them everywhere.
+  // SpaceList::has_synced_favorite_spaces() says it's done.
+  void AdoptFavoriteSpaces();
   void Commit(std::unique_ptr<syncer::DataTypeStore::WriteBatch> batch);
   void OnCommitted(const std::optional<syncer::ModelError>& error);
 
@@ -504,8 +510,11 @@ class CompassSpacesSyncBridge : public syncer::DataTypeSyncBridge,
   SpaceModel* ModelOf(const SidebarNode* node) const;
   // Whether |node| is in a space or the favorites.
   bool IsSynced(const SidebarNode* node) const;
+  // Whether only a space that stays on this device shows |favorite|: then it
+  // does too (docs/design/sync.md, "Spaces that don't sync").
+  bool IsLocalFavorite(const SidebarNode& favorite) const;
   // Whether |id| is a space that stays on this device (SpaceModel::synced()
-  // off), or a node or archived entry in one.
+  // off), or a node, archived entry or favorite of one.
   bool IsInLocalSpace(const base::Uuid& id) const;
   // Whether |specifics| is of a space that stays on this device, or of a node
   // in one or for one: never applied, deleted again by the next pass

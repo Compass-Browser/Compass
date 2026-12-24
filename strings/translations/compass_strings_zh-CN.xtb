@@ -463,6 +463,8 @@
 <translation id="2716471076507895318">正在重置…</translation>
 <translation id="2720313709128496309">无法截取页面。</translation>
 <translation id="273080288226460212">Compass</translation>
+<translation id="2733579957796930303">在所有空间中显示</translation>
+<translation id="2733981808515807226">为每个空间使用单独的收藏</translation>
 <translation id="2735061893355361607">增加一种颜色</translation>
 <translation id="2740322251224523225">无法添加记忆。</translation>
 <translation id="2744221223678373668">已共享</translation>
@@ -1118,6 +1120,7 @@
 <translation id="5548606607480005320">安全检查</translation>
 <translation id="5548971500085173468">正在发送…</translation>
 <translation id="5551479839463277216">询问 AI…</translation>
+<translation id="555331787392111626">新收藏只属于添加它的空间。右键点击收藏，可在所有空间中显示。</translation>
 <translation id="5555773769661061344">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (push.compassbrowser.org) 会立即通知手机。它只会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。您以后可以更改此设置。</translation>
 <translation id="5556459405103347317">重新加载</translation>
 <translation id="5569181977303135595">已将新空间添加到 <ph name="PROFILES"/>。</translation>
@@ -1563,6 +1566,7 @@
 <translation id="7307148095043330730">在页面需要时从 Compass 的服务器下载（每种语言约 45 MB）。页面会在此设备上翻译。</translation>
 <translation id="7307767869992803255">API 密钥</translation>
 <translation id="7309481128507285774">保存插件</translation>
+<translation id="7311897581346842331">仅在此空间中显示</translation>
 <translation id="7314090912985736257">在扩展程序中运行 JavaScript</translation>
 <translation id="7320917487132677777">Compass 如何打开、搜索、下载和显示页面。</translation>
 <translation id="7331966555445854172">显示或隐藏侧边栏</translation>

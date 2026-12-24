@@ -49,6 +49,9 @@ export const PREF_SHOW_READER_BUTTON = 'compass.sidebar.show_reader_button';
 export const PREF_COMPACT_FAVORITES = 'compass.sidebar.compact_favorites';
 // compass::prefs::kFavoritesPerRow: 0 as many as fit, else 2 to 4.
 export const PREF_FAVORITES_PER_ROW = 'compass.sidebar.favorites_per_row';
+// compass::prefs::kFavoritesPerSpace.
+export const PREF_FAVORITES_PER_SPACE =
+    'compass.sidebar.favorites_per_space';
 // compass::prefs::kMiniPlayers.
 export const PREF_MINI_PLAYERS = 'compass.sidebar.mini_players';
 // compass::prefs::kCompactToolbar.
@@ -60,11 +63,11 @@ export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
 export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
 export const PREF_PINNED_LINKS = 'compass.tabs.pinned_links_in_new_tab';
+// compass::prefs::kPeekRememberBounds.
+export const PREF_PEEK_REMEMBER_BOUNDS = 'compass.peek.remember_bounds';
 // Ctrl+Tab through recently used tabs (compass::prefs::kCtrlTabRecent) and
 // plugins' previews in tab hover cards (kTabPreviewsEnabled): Tabs & Links ›
 // Tabs, as the design has them.
-// compass::prefs::kPeekRememberBounds.
-export const PREF_PEEK_REMEMBER_BOUNDS = 'compass.peek.remember_bounds';
 export const PREF_CTRL_TAB_RECENT = 'compass.tabs.ctrl_tab_recent';
 export const PREF_TAB_PREVIEWS = 'compass.tab_previews.enabled';
 export const PREF_INCOGNITO_WINDOWS = 'compass.incognito.windows';
@@ -104,7 +107,7 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'favoritesPerRow',
-      'miniPlayers',
+      'favoritesPerSpace', 'miniPlayers',
       'compactToolbar', 'toolbarColor', 'showReaderButton',
       'autoHideTitleBar',
     ],
@@ -164,6 +167,7 @@ const ALL_PREFS = [
   PREF_SHOW_READER_BUTTON,
   PREF_COMPACT_FAVORITES,
   PREF_FAVORITES_PER_ROW,
+  PREF_FAVORITES_PER_SPACE,
   PREF_MINI_PLAYERS,
   PREF_COMPACT_TOOLBAR,
   PREF_TOOLBAR_COLOR,
@@ -171,11 +175,11 @@ const ALL_PREFS = [
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,
   PREF_PINNED_LINKS,
+  PREF_PEEK_REMEMBER_BOUNDS,
   PREF_CTRL_TAB_RECENT,
   PREF_TAB_PREVIEWS,
   PREF_INCOGNITO_WINDOWS,
   PREF_COMMAND_BAR_COMPACT,
-  PREF_PEEK_REMEMBER_BOUNDS,
   PREF_SHOW_TOOLBAR,
   PREF_SIDEBAR_ON_RIGHT,
   PREF_NEW_TAB_OPENS_TAB,

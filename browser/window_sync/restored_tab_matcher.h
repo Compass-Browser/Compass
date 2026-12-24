@@ -20,6 +20,7 @@ namespace compass {
 
 class LiveTabRegistry;
 class SidebarNode;
+class SpaceList;
 class SpaceModel;
 
 // Ties tabs that Chrome restores (session restore, reopening a closed tab) to
@@ -33,11 +34,11 @@ class SpaceModel;
 // window_features.h). See docs/design/sidebar.md, "Today persistence".
 class RestoredTabMatcher {
  public:
-  // Restored tabs go to |model|'s entries, or to |profile|'s |favorites|,
-  // which come first.
+  // Restored tabs go to the entries of |model|, one of |list|'s spaces, or to
+  // the favorites it shows, which come first.
   RestoredTabMatcher(const Profile* profile,
                      SpaceModel* model,
-                     SpaceModel* favorites,
+                     SpaceList* list,
                      LiveTabRegistry* registry);
   RestoredTabMatcher(const RestoredTabMatcher&) = delete;
   RestoredTabMatcher& operator=(const RestoredTabMatcher&) = delete;
@@ -46,7 +47,8 @@ class RestoredTabMatcher {
   // The unloaded entry a tab restored at |url| should take over, or null.
   SidebarNode* FindEntry(const GURL& url) const;
 
-  // The unloaded entry of the space itself at |url|, or null.
+  // The unloaded entry of the space itself at |url|, or null. A favorite only
+  // this space shows is one (docs/design/sidebar.md, "Favorites per space").
   SidebarNode* FindOwnEntry(const GURL& url) const;
   // How many of |urls| have an unloaded entry of the space itself, each entry
   // counted once.
@@ -66,9 +68,12 @@ class RestoredTabMatcher {
   std::vector<base::Uuid> MatchUnmatched();
 
  private:
+  // The favorites this space shows, or only the ones no other does.
+  std::vector<SidebarNode*> GetFavorites(bool own) const;
+
   const raw_ptr<const Profile> profile_;
   const raw_ref<SpaceModel> model_;
-  const raw_ref<SpaceModel> favorites_;
+  const raw_ref<SpaceList> list_;
   const raw_ref<LiveTabRegistry> registry_;
   bool loaded_ = false;
   std::vector<base::Uuid> unmatched_;

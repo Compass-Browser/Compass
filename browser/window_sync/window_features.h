@@ -270,6 +270,12 @@ void MoveEntry(Profile* profile,
                SidebarNode* new_parent,
                size_t index);
 
+// Moves the live tab of |favorite|, if only one space shows it, out of a window
+// that shows another space: to one showing that space, else to the parking
+// window. Not the tab a window shows. See docs/design/sidebar.md, "Favorites
+// per space".
+void SendFavoriteTabHome(SpaceService& service, const SidebarNode& favorite);
+
 // Chrome restored a session of |service|'s profile, and its sidebar file
 // loaded: each restored window goes to the space it showed, and its tabs take
 // over that space's entries instead of being new ones (RestoredTabMatcher). See

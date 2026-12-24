@@ -15,20 +15,35 @@
 #include "base/files/file_util.h"
 #include "base/functional/callback_helpers.h"
 #include "base/json/json_reader.h"
+#include "base/run_loop.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
-#include "chrome/app/chrome_command_ids.h"
-#include "base/run_loop.h"
 #include "base/test/bind.h"
-#include "base/test/test_future.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/time/time.h"
 #include "build/build_config.h"
+#include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/recently_audible_helper.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/testing_profile.h"
 #include "chrome/test/base/testing_profile_manager.h"
+#include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/easels/easel_store.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/sidebar/space_list.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/views/command_bar/command_bar.h"
+#include "compass/browser/window_sync/pin_tab.h"
+#include "compass/browser/window_sync/space_directory.h"
+#include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/undo_close.h"
+#include "compass/browser/window_sync/window_features.h"
+#include "compass/test/compass_browser_window_test.h"
+#include "components/prefs/pref_service.h"
 #include "components/send_tab_to_self/fake_send_tab_to_self_model.h"
 #include "components/send_tab_to_self/send_tab_to_self_entry.h"
 #include "components/sync_device_info/device_info.h"
@@ -40,20 +55,6 @@
 #include "content/public/browser/web_contents.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
-#include "chrome/browser/profiles/profile.h"
-#include "compass/browser/claude/claude_prefs.h"
-#include "compass/browser/easels/easel_store.h"
-#include "compass/browser/prefs/compass_prefs.h"
-#include "compass/browser/sidebar/space_list.h"
-#include "components/prefs/pref_service.h"
-#include "compass/browser/sidebar/space_model.h"
-#include "compass/browser/ui/views/command_bar/command_bar.h"
-#include "compass/browser/window_sync/space_directory.h"
-#include "compass/browser/window_sync/space_service.h"
-#include "compass/browser/window_sync/pin_tab.h"
-#include "compass/browser/window_sync/undo_close.h"
-#include "compass/browser/window_sync/window_features.h"
-#include "compass/test/compass_browser_window_test.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/clipboard/clipboard.h"
@@ -1327,6 +1328,81 @@ TEST_F(SidebarPageHandlerTest, MovesEntriesIntoWithinAndOutOfFavorites) {
             a);
   // Its tab stayed: this window shows the space it went to.
   EXPECT_EQ(tab_strip_model()->count(), 2);
+}
+
+// "Separate favorites for each space" (docs/design/sidebar.md, "Favorites per
+// space"): the page has only the ones its space shows, and counts its places
+// among them.
+TEST_F(SidebarPageHandlerTest, FavoritesPerSpace) {
+  SpaceList& list = WindowFeatures::From(browser())->service().space_list();
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  SidebarNode* root = favorites().pinned_root();
+  std::vector<SidebarNode*> nodes;
+  for (const char* host : {"f", "g", "h", "i"}) {
+    nodes.push_back(favorites().AddTab(
+        root, nodes.size(), GURL(base::StrCat({"https://", host, ".test/"})),
+        u""));
+  }
+  favorites().SetFavoriteSpace(nodes[0], work->id());
+  favorites().SetFavoriteSpace(nodes[2], work->id());
+  Settle();
+  // Off: all of them, without the menu's items.
+  EXPECT_THAT(Hosts(*GetTree()->favorites),
+              ElementsAre("f.test", "g.test", "h.test", "i.test"));
+  const std::string g = nodes[1]->id().AsLowercaseString();
+  EXPECT_THAT(MenuCommands(g), Not(Contains(Command::kShowOnlyInThisSpace)));
+  page_.TakeEvents();
+
+  profile()->GetPrefs()->SetBoolean(prefs::kFavoritesPerSpace, true);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(),
+              ElementsAre("removed f.test", "removed h.test"));
+  EXPECT_THAT(Hosts(*GetTree()->favorites), ElementsAre("g.test", "i.test"));
+
+  // After the page's last one: right after it, and before a hidden one if
+  // that's next. Between two: before the second.
+  const std::string a = TodayId(0);
+  handler_remote_->MoveNode(a, FavoritesId(), 1);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(),
+              ElementsAre("removed a.test", "added a.test at 1"));
+  EXPECT_EQ(
+      root->GetIndexOf(favorites().FindById(base::Uuid::ParseLowercase(a))),
+      3u);
+  EXPECT_EQ(root->children()[3]->favorite_space(), space_model().id());
+  handler_remote_->MoveNode(g, FavoritesId(), 3);
+  Settle();
+  EXPECT_EQ(root->children().back()->id().AsLowercaseString(), g);
+  EXPECT_THAT(Hosts(*GetTree()->favorites),
+              ElementsAre("a.test", "i.test", "g.test"));
+
+  // The menu. What changes elsewhere shows here when it should.
+  EXPECT_THAT(MenuCommands(g), Contains(Command::kShowOnlyInThisSpace));
+  EXPECT_THAT(MenuCommands(a), Contains(Command::kShowInEverySpace));
+  Choose(g, Command::kShowOnlyInThisSpace);
+  EXPECT_EQ(root->children().back()->favorite_space(), space_model().id());
+  Choose(a, Command::kShowInEverySpace);
+  EXPECT_FALSE(root->children()[2]->favorite_space().is_valid());
+  Settle();
+  page_.TakeEvents();
+  favorites().SetFavoriteSpace(nodes[2], base::Uuid());
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("added h.test at 0"));
+
+  // Work gone, its favorite is in every space.
+  list.RemoveSpace(*work);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("added f.test at 0"));
+
+  // It keeps the ID of a space that didn't sync: it can still be given to
+  // every space, with the setting off too.
+  const std::string f = nodes[0]->id().AsLowercaseString();
+  profile()->GetPrefs()->SetBoolean(prefs::kFavoritesPerSpace, false);
+  Settle();
+  EXPECT_THAT(MenuCommands(f), Contains(Command::kShowInEverySpace));
+  Choose(f, Command::kShowInEverySpace);
+  EXPECT_FALSE(nodes[0]->favorite_space().is_valid());
+  EXPECT_THAT(MenuCommands(f), Not(Contains(Command::kShowInEverySpace)));
 }
 
 TEST_F(SidebarPageHandlerTest, FavoritesTakeOnlyTabs) {

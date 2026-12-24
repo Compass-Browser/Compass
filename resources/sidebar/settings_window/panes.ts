@@ -190,6 +190,7 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               {id: 'favoritesPerRow', pic: 'favorites_per_row'},
+              {id: 'favoritesPerSpace', pic: 'favorites_per_space'},
               {id: 'miniPlayers', pic: 'mini_players'},
               {id: 'autoHideTitleBar', pic: 'title_bar'},
             ],
@@ -851,12 +852,12 @@ export const SEARCH_ROWS: SearchRow[] = [
         'navigate away external',
   },
   {
-  {
     id: 'peekRememberBounds',
     label: i18n('generalPanePeekRememberBounds'),
     keywords: 'peek preview card popup link size position resize move drag ' +
         'remember shift click',
   },
+  {
     id: 'ctrlTabRecent',
     label: i18n('shortcutsPageCtrlTab'),
     keywords: 'ctrl tab control switch recent most recently used mru cards ' +
@@ -892,6 +893,12 @@ export const SEARCH_ROWS: SearchRow[] = [
     id: 'favoritesPerRow',
     label: i18n('generalPaneFavoritesPerRow'),
     keywords: 'favorites tiles row columns grid count number pinned sites',
+  },
+  {
+    id: 'favoritesPerSpace',
+    label: i18n('generalPaneFavoritesPerSpace'),
+    keywords: 'favorites tiles separate own different space spaces workspace ' +
+        'only this',
   },
   {
     id: 'compactToolbar',

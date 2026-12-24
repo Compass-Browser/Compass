@@ -119,6 +119,9 @@ constexpr CatalogPref kCatalog[] = {
      "card picks one at random."},
     {compass::prefs::kCompactFavorites, Type::BOOLEAN, false,
      "Smaller favorites tiles and icons in the sidebar."},
+    {compass::prefs::kFavoritesPerSpace, Type::BOOLEAN, false,
+     "Separate favorites for each space: a favorite added now shows only in "
+     "the space it's added in; off, every space shows them all."},
     {compass::prefs::kMiniPlayers, Type::BOOLEAN, false,
      "Show players at the bottom of the sidebar for tabs that play media "
      "and aren't on screen."},
@@ -150,12 +153,12 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kTabsFromPage, Type::INTEGER, false,
      "Where a Today page's background links go: 0 under it in a tab tree, "
      "1 beside it in a flat list."},
-    {compass::prefs::kPinnedLinksInNewTab, Type::BOOLEAN, false,
-     "Links to other sites clicked in a pinned tab or favorite open a new "
-     "tab, and the pinned one stays on its site."},
     {compass::prefs::kPeekRememberBounds, Type::BOOLEAN, false,
      "Peek opens with the size and position the last one was given; off, "
      "always centered over the page."},
+    {compass::prefs::kPinnedLinksInNewTab, Type::BOOLEAN, false,
+     "Links to other sites clicked in a pinned tab or favorite open a new "
+     "tab, and the pinned one stays on its site."},
     {compass::prefs::kCommandBarCentering, Type::INTEGER, false,
      "What the command bar is centered on: 0 the page beside the sidebar, 1 "
      "the whole window."},

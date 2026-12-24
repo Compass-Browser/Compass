@@ -388,6 +388,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_MINI_PLAYERS_DETAIL" desc="Explains the 'Mini players' setting.">
     Controls at the bottom of the sidebar for music and videos playing in other tabs.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_SPACE" desc="Setting in Design › Sidebar: a switch. On, a space can have favorites (the tiles at the top of the sidebar) that other spaces don't show.">
+    Separate favorites for each space
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_SPACE_DETAIL" desc="Explains the 'Separate favorites for each space' setting. 'Show in Every Space' is the item of a favorite's context menu.">
+    New favorites belong to the space you add them in. Right-click one to show it in every space.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW" desc="Setting in Design › Sidebar: a menu choosing how many favorites tiles share a row at the top of the sidebar.">
     Favorites per row
   </message>
@@ -1658,14 +1664,14 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_TEXT" desc="Settings window, Pages page: caption of the group with font size, page zoom and fonts.">
     Text
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_PEEK" desc="Settings window, Tabs page: caption of the group about Peek, a feature's name (a link previewed in a card over the page).">
+    Peek
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TABS" desc="Settings window: page about how tabs open.">
     Tabs
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_TABS_BLURB" desc="Settings window: under the Tabs page&#x27;s title.">
     How new tabs open, and what they show.
-  </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_GROUP_PEEK" desc="Settings window, Tabs page: caption of the group about Peek, a feature's name (a link previewed in a card over the page).">
-    Peek
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PAGE_SEARCH" meaning="Settings page title" desc="Settings window: page about the search engine and searching one site.">
     Search

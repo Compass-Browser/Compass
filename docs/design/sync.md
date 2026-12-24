@@ -645,7 +645,9 @@ reference. It's built by `//components/sync/protocol` (its
   favorites), `parent_uuid` (empty = the root of its section), `section`,
   `position`, `type`, URL, title, custom title, `collapsed`,
   `last_active_time`, `archived_time`, `saved_url`/`saved_title` (the
-  page a pinned tab goes back to), and a folder's `name_source` (1 OPENER,
+  page a pinned tab goes back to), `favorite_space_uuid` (the only space that
+  shows a favorite, absent for all: sidebar.md, "Favorites per space"), and a
+  folder's `name_source` (1 OPENER,
   2 CLAUDE; unset is the user's name, which Claude never changes:
   docs/design/ai-sidebar.md).
 - `CompassProfile` (3): one per profile of the chain, in the home
@@ -898,8 +900,8 @@ children); position and last-active time stay as they were.
 ### First sync on a device that already has spaces
 
 Merge (`MergeFullSyncData`), a union. The chain's spaces come first, this
-device's after; a local favorite whose URL the chain already has gives way
-to the chain's; a joining device's untouched starting space ("Home",
+device's after; a local favorite whose URL the chain already has, for every
+space or for the same one, gives way to the chain's; a joining device's untouched starting space ("Home",
 nothing pinned) gives way to the chain's first space, its Today entries
 moving there. Same-ID entities (data synced before) are the chain's
 version. A joining device's Today tab whose URL the chain's Today of the
@@ -1025,7 +1027,10 @@ flag itself never syncs, so there's no proto field.
 
 - **Nothing of it goes up.** `ComputeLocalSpecifics()` leaves out the space
   and everything in it: Pinned (folders, live folders, splits), Today and
-  its archive. Favorites are the profile's, not a space's, and keep syncing.
+  its archive, and the favorites only it shows (sidebar.md, "Favorites per
+  space"), also once the space is deleted: a favorite with a space that isn't
+  here stays here if sync knows neither (`IsLocalFavorite()`). The other
+  favorites are the profile's and keep syncing.
 - **Turning sync off removes it from the other devices** (the menu asks
   first): the next pass finds the space's entities in the mirror but not in
   the model, and deletes them, as deleting the space would there. Here

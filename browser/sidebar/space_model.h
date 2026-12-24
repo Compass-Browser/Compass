@@ -481,11 +481,13 @@ class SpaceModel {
 
   // Moves |node| and its subtree into |target|'s |new_parent| at |index|.
   // This model's observers see OnNodeWillMoveToSpace(), |target|'s see
-  // OnNodeAdded().
+  // OnNodeAdded(). |favorite_space|: with |target| the favorites, the only
+  // space to show it (see SetFavoriteSpace()).
   void MoveToSpace(SidebarNode* node,
                    SpaceModel& target,
                    SidebarNode* new_parent,
-                   size_t index);
+                   size_t index,
+                   const base::Uuid& favorite_space = base::Uuid());
 
   // Whether |tab| can be shown side by side with |target|.
   bool CanSplit(const SidebarNode* target, const SidebarNode* tab) const;
@@ -596,6 +598,10 @@ class SpaceModel {
   // Observers see OnNodeChanged(). Memory Saver asks at its next discard
   // (compass::ShouldKeepTabActive()), so nothing else changes now.
   void SetKeepActive(SidebarNode* tab, bool keep_active);
+  // Only in Favorites: the only space that shows |favorite|, or an invalid ID
+  // for every space (SidebarNode::favorite_space()). Observers see
+  // OnNodeChanged().
+  void SetFavoriteSpace(SidebarNode* favorite, const base::Uuid& space_id);
 
   // Archived Today entries, most recent first.
   const std::vector<ArchivedEntry>& archive() const { return archive_; }

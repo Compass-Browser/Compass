@@ -144,9 +144,8 @@ base::Uuid ClaudeTabs::SpaceOf(Profile* profile,
   const SidebarNode* node =
       service && tab ? service->registry().GetNode(tab) : nullptr;
   const SpaceModel* space =
-      node ? service->space_list().FindSpaceOf(node) : nullptr;
-  return space && space != &service->space_list().favorites() ? space->id()
-                                                              : base::Uuid();
+      node ? service->space_list().FindOnlySpaceShowing(*node) : nullptr;
+  return space ? space->id() : base::Uuid();
 }
 
 bool ClaudeTabs::IsClosed(const SpaceModel& space) const {
@@ -258,7 +257,14 @@ SidebarNode* ClaudeTabs::FindNode(const std::string& id,
     visit(visit, model, model.pinned_root());
     visit(visit, model, model.today_root());
   };
-  search(service->space_list().favorites());
+  SpaceList& list = service->space_list();
+  for (const auto& favorite : list.favorites().pinned_root()->children()) {
+    // One that only a closed space shows is closed too.
+    const SpaceModel* own = list.GetFavoriteSpace(*favorite);
+    if (even_closed || !own || !IsClosed(*own)) {
+      visit(visit, list.favorites(), favorite.get());
+    }
+  }
   for (const auto& model : service->space_list().spaces()) {
     if (even_closed || !IsClosed(*model)) {
       search(*model);
@@ -370,11 +376,22 @@ std::string ClaudeTabs::ListTabs(const Context& context,
     }
   };
 
-  SpaceModel& favorites = service->space_list().favorites();
-  if (!favorites.pinned_root()->children().empty()) {
-    text += "Favorites (every space):\n";
-    entries(entries, *favorites.pinned_root(), 1);
-  }
+  // The favorites only |space| shows, or, if null, those every space does.
+  const SpaceList& list = service->space_list();
+  auto favorites = [&](const SpaceModel* space, std::string_view title,
+                       int depth) {
+    bool first = true;
+    for (const auto& favorite : list.favorites().pinned_root()->children()) {
+      if (list.GetFavoriteSpace(*favorite) != space) {
+        continue;
+      }
+      if (std::exchange(first, false)) {
+        text += title;
+      }
+      tab_line(*favorite, depth);
+    }
+  };
+  favorites(nullptr, "Favorites (every space):\n", 1);
   int closed = 0;
   for (const auto& space : service->space_list().spaces()) {
     if (IsClosed(*space)) {
@@ -390,6 +407,7 @@ std::string ClaudeTabs::ListTabs(const Context& context,
       text += " [shown in another window]";
     }
     text += ":\n";
+    favorites(space.get(), "  Favorites (this space only):\n", 2);
     // Incognito spaces have no Pinned.
     if (space->has_pinned()) {
       text += "  Pinned:\n";
@@ -670,7 +688,11 @@ Result ClaudeTabs::ActivateTab(const base::DictValue& input) {
     }
     SpaceService* service = SpaceService::Get(profile_);
     BrowserWindowInterface* window = home;
-    if (space != &service->space_list().favorites()) {
+    if (space == &service->space_list().favorites()) {
+      // In every space, or only in one.
+      space = service->space_list().GetFavoriteSpace(*node);
+    }
+    if (space) {
       window = WindowShowing(*space);
       if (!window) {
         window = SwitchWindowToSpace(home, profile_, *space);

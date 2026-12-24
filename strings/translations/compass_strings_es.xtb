@@ -463,6 +463,8 @@
 <translation id="2716471076507895318">Restableciendo…</translation>
 <translation id="2720313709128496309">No se ha podido capturar la página.</translation>
 <translation id="273080288226460212">Compass</translation>
+<translation id="2733579957796930303">Mostrar en todos los espacios</translation>
+<translation id="2733981808515807226">Favoritos separados para cada espacio</translation>
 <translation id="2735061893355361607">Un color más</translation>
 <translation id="2740322251224523225">No se ha podido añadir el recuerdo.</translation>
 <translation id="2744221223678373668">Compartido</translation>
@@ -1118,6 +1120,7 @@
 <translation id="5548606607480005320">Comprobación de seguridad</translation>
 <translation id="5548971500085173468">Enviando…</translation>
 <translation id="5551479839463277216">Pregunta a la IA…</translation>
+<translation id="555331787392111626">Los favoritos nuevos pertenecen al espacio en el que los añades. Haz clic derecho en uno para mostrarlo en todos los espacios.</translation>
 <translation id="5555773769661061344">Cuando se envía una pestaña a un iPhone o a un teléfono Android, el relé de notificaciones push de Compass (push.compassbrowser.org) le avisa al momento. Recibe el token de notificaciones de cada teléfono, nunca tus pestañas ni tus datos. Si está desactivado, las pestañas enviadas llegan cuando el teléfono se sincroniza. Puedes cambiarlo más adelante.</translation>
 <translation id="5556459405103347317">Volver a cargar</translation>
 <translation id="5569181977303135595">Se han añadido espacios nuevos a <ph name="PROFILES"/>.</translation>
@@ -1563,6 +1566,7 @@
 <translation id="7307148095043330730">Cuando una página necesita uno, desde el servidor de Compass (unos 45 MB cada uno). Las páginas se traducen en este dispositivo.</translation>
 <translation id="7307767869992803255">Clave de API</translation>
 <translation id="7309481128507285774">Guardar un plugin</translation>
+<translation id="7311897581346842331">Mostrar solo en este espacio</translation>
 <translation id="7314090912985736257">Ejecutar JavaScript en una extensión</translation>
 <translation id="7320917487132677777">Cómo Compass abre, busca, descarga y muestra páginas.</translation>
 <translation id="7331966555445854172">Mostrar u ocultar la barra lateral</translation>

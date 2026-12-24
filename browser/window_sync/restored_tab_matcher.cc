@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "chrome/browser/sessions/session_restore.h"
+#include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "url/gurl.h"
@@ -48,12 +49,9 @@ void AddUnloaded(const LiveTabRegistry& registry,
 
 RestoredTabMatcher::RestoredTabMatcher(const Profile* profile,
                                        SpaceModel* model,
-                                       SpaceModel* favorites,
+                                       SpaceList* list,
                                        LiveTabRegistry* registry)
-    : profile_(profile),
-      model_(*model),
-      favorites_(*favorites),
-      registry_(*registry) {}
+    : profile_(profile), model_(*model), list_(*list), registry_(*registry) {}
 
 RestoredTabMatcher::~RestoredTabMatcher() = default;
 
@@ -61,16 +59,22 @@ SidebarNode* RestoredTabMatcher::FindEntry(const GURL& url) const {
   if (url.is_empty()) {
     return nullptr;
   }
-  SidebarNode* favorite =
-      FindUnloaded(*registry_, favorites_->pinned_root(), url);
-  return favorite ? favorite : FindOwnEntry(url);
+  for (SidebarNode* favorite : GetFavorites(/*own=*/false)) {
+    if (SidebarNode* entry = FindUnloaded(*registry_, favorite, url)) {
+      return entry;
+    }
+  }
+  return FindOwnEntry(url);
 }
 
 SidebarNode* RestoredTabMatcher::FindOwnEntry(const GURL& url) const {
   if (url.is_empty()) {
     return nullptr;
   }
-  for (SidebarNode* root : {model_->pinned_root(), model_->today_root()}) {
+  std::vector<SidebarNode*> roots = GetFavorites(/*own=*/true);
+  roots.push_back(model_->pinned_root());
+  roots.push_back(model_->today_root());
+  for (SidebarNode* root : roots) {
     if (SidebarNode* entry = FindUnloaded(*registry_, root, url)) {
       return entry;
     }
@@ -78,9 +82,23 @@ SidebarNode* RestoredTabMatcher::FindOwnEntry(const GURL& url) const {
   return nullptr;
 }
 
+std::vector<SidebarNode*> RestoredTabMatcher::GetFavorites(bool own) const {
+  std::vector<SidebarNode*> favorites;
+  for (const auto& favorite : list_->favorites().pinned_root()->children()) {
+    if (own ? list_->GetFavoriteSpace(*favorite) == &*model_
+            : list_->ShowsFavorite(*model_, *favorite)) {
+      favorites.push_back(favorite.get());
+    }
+  }
+  return favorites;
+}
+
 size_t RestoredTabMatcher::CountOwnEntries(
     const std::vector<GURL>& urls) const {
   std::vector<GURL> entries;
+  for (const SidebarNode* favorite : GetFavorites(/*own=*/true)) {
+    AddUnloaded(*registry_, favorite, entries);
+  }
   AddUnloaded(*registry_, model_->pinned_root(), entries);
   AddUnloaded(*registry_, model_->today_root(), entries);
   size_t count = 0;

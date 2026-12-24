@@ -705,6 +705,12 @@
   <message name="IDS_COMPASS_SIDEBAR_MENU_ADD_TO_FAVORITES" desc="Sidebar context menu of a tab: add it to the favorites at the top of the sidebar.">
     Add to Favorites
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_SHOW_ONLY_IN_THIS_SPACE" desc="Sidebar context menu of a favorite, with the setting 'Separate favorites for each space' on: other spaces stop showing it.">
+    Show Only in This Space
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_SHOW_IN_EVERY_SPACE" desc="Sidebar context menu of a favorite that only one space shows: every space shows it again.">
+    Show in Every Space
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_CLOSE_SPLIT" desc="Sidebar context menu of a split view (tabs side by side): close all of its tabs.">
     Close Split
   </message>

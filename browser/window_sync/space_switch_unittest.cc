@@ -9,16 +9,19 @@
 #include "base/test/bind.h"
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "components/tabs/public/tab_interface.h"
-#include "content/public/browser/web_contents.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/test/compass_browser_window_test.h"
+#include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/web_contents.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -270,6 +273,71 @@ TEST_F(SpaceSwitchTest, FavoritesComeFirstAndStayAcrossSwitches) {
   EXPECT_THAT(Hosts(parking_->GetTabStripModel()),
               ElementsAre("a.test", "b.test"));
   EXPECT_EQ(features().tab_strip_bridge().GetTab(c), strip()->GetTabAtIndex(0));
+}
+
+// "Separate favorites for each space" (docs/design/sidebar.md, "Favorites per
+// space"): a favorite's tab goes and comes with its space, and is what the
+// space shows again if it was.
+TEST_F(SpaceSwitchTest, AFavoriteOfOneSpaceLeavesWithIt) {
+  profile()->GetPrefs()->SetBoolean(prefs::kFavoritesPerSpace, true);
+  OpenTabs(browser(), {"b.test", "c.test"});
+  OpenTabs(browser(), {"a.test"});
+  SidebarNode* a = home_->today_root()->children()[0].get();
+  SidebarNode* b = home_->today_root()->children()[1].get();
+  SpaceModel& favorites = list().favorites();
+  MoveEntry(profile(), a, favorites, favorites.pinned_root(), 0);
+  MoveEntry(profile(), b, favorites, favorites.pinned_root(), 1);
+  favorites.SetFavoriteSpace(b, base::Uuid());
+  EXPECT_EQ(a->favorite_space(), home_->id());
+  Settle();
+  ASSERT_THAT(Hosts(strip()), ElementsAre("a.test", "b.test", "c.test"));
+  // Shown since it was opened, before it was a favorite.
+  ASSERT_EQ(strip()->active_index(), 0);
+  content::WebContents* shown = strip()->GetActiveWebContents();
+
+  SwitchTo(browser(), *work_);
+
+  EXPECT_EQ(Hosts(strip())[0], "b.test");
+  EXPECT_THAT(Hosts(parking_->GetTabStripModel()),
+              ElementsAre("a.test", "c.test"));
+  EXPECT_EQ(PredictShownEntry(service(), *home_), a);
+
+  SwitchTo(browser(), *home_);
+
+  EXPECT_THAT(Hosts(strip()), ElementsAre("a.test", "b.test", "c.test"));
+  EXPECT_EQ(strip()->GetActiveWebContents(), shown);
+  EXPECT_TRUE(parking_->GetTabStripModel()->empty());
+}
+
+// Giving a favorite to a space, or turning the setting on, sends its tab out
+// of the windows that show another space, but not the tab one shows.
+TEST_F(SpaceSwitchTest, AFavoriteGivenToASpaceGoesThere) {
+  OpenTabs(browser(), {"a.test", "b.test", "c.test"});
+  SidebarNode* a = home_->today_root()->children()[0].get();
+  SidebarNode* b = home_->today_root()->children()[1].get();
+  SpaceModel& favorites = list().favorites();
+  MoveEntry(profile(), a, favorites, favorites.pinned_root(), 0);
+  MoveEntry(profile(), b, favorites, favorites.pinned_root(), 1);
+  // Off: no space.
+  EXPECT_FALSE(a->favorite_space().is_valid());
+  favorites.SetFavoriteSpace(a, work_->id());
+  Settle();
+  strip()->ActivateTabAt(2);
+  ASSERT_THAT(Hosts(strip()), ElementsAre("a.test", "b.test", "c.test"));
+
+  profile()->GetPrefs()->SetBoolean(prefs::kFavoritesPerSpace, true);
+  Settle();
+  EXPECT_THAT(Hosts(strip()), ElementsAre("b.test", "c.test"));
+  ASSERT_TRUE(parking_);
+  EXPECT_THAT(Hosts(parking_->GetTabStripModel()), ElementsAre("a.test"));
+
+  strip()->ActivateTabAt(0);
+  favorites.SetFavoriteSpace(b, work_->id());
+  Settle();
+  EXPECT_THAT(Hosts(strip()), ElementsAre("b.test", "c.test"));
+
+  SwitchTo(browser(), *work_);
+  EXPECT_THAT(Hosts(strip()), ElementsAre("a.test", "b.test"));
 }
 
 TEST_F(SpaceSwitchTest, AClosedFavoriteStaysUnloaded) {

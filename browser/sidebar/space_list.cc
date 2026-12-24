@@ -133,6 +133,50 @@ void SpaceList::SetActiveSpace(SpaceModel& space) {
   }
 }
 
+void SpaceList::SetFavoritesPerSpace(bool per_space) {
+  if (favorites_per_space_ == per_space) {
+    return;
+  }
+  favorites_per_space_ = per_space;
+  for (Observer& observer : observers_) {
+    observer.OnFavoritesPerSpaceChanged();
+  }
+}
+
+SpaceModel* SpaceList::GetFavoriteSpace(const SidebarNode& favorite) const {
+  return favorites_per_space_ && favorite.favorite_space().is_valid()
+             ? FindSpace(favorite.favorite_space())
+             : nullptr;
+}
+
+bool SpaceList::ShowsFavorite(const SpaceModel& space,
+                              const SidebarNode& favorite) const {
+  const SpaceModel* own = GetFavoriteSpace(favorite);
+  return !own || own == &space;
+}
+
+SpaceModel* SpaceList::FindOnlySpaceShowing(const SidebarNode& node) const {
+  SpaceModel* space = FindSpaceOf(&node);
+  return space ? space : GetFavoriteSpace(node);
+}
+
+base::Uuid SpaceList::GetNewFavoriteSpace(const SpaceModel& space) const {
+  return favorites_per_space_ && space.kind() == SpaceModel::Kind::kSpace
+             ? space.id()
+             : base::Uuid();
+}
+
+void SpaceList::ReleaseFavoritesOf(const SpaceModel& space) {
+  if (!space.synced()) {
+    return;
+  }
+  for (const auto& favorite : favorites_.pinned_root()->children()) {
+    if (favorite->favorite_space() == space.id()) {
+      favorites_.SetFavoriteSpace(favorite.get(), base::Uuid());
+    }
+  }
+}
+
 bool SpaceList::SetLinkRule(std::string_view domain,
                             const base::Uuid& space_id) {
   const base::Uuid* existing = link_rules_.Find(domain);

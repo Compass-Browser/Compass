@@ -87,9 +87,17 @@ bool UndoClose(BrowserWindowInterface* browser) {
         return registry.GetTab(&node) != nullptr;
       });
 
+  // A favorite only one space shows: there.
+  SpaceModel* own =
+      reopen ? service.space_list().GetFavoriteSpace(*reopen) : nullptr;
+  if (own && features && own != &features->space_model()) {
+    browser = SwitchWindowToSpace(browser, browser->GetProfile(), *own);
+    features = GetSidebarWindow(browser);
+  }
+
   // Only the tab that was shown (or the first that was open) opens; the
   // rest come back unloaded.
-  if (reopen && features && &features->space_model() == &space) {
+  if (reopen && features && &features->space_model() == (own ? own : &space)) {
     std::optional<SessionID> history;
     if (auto it = step->history.find(reopen->id()); it != step->history.end()) {
       history = SessionID::FromSerializedValue(it->second);

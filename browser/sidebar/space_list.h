@@ -46,6 +46,8 @@ class SpaceList : public SpaceModel::Observer {
     virtual void OnActiveSpaceChanged() {}
     // A link rule was set or removed (docs/design/link-routing.md).
     virtual void OnLinkRulesChanged() {}
+    // SetFavoritesPerSpace() changed favorites_per_space().
+    virtual void OnFavoritesPerSpaceChanged() {}
   };
 
   // Starts with one space, "Home", which is active.
@@ -87,6 +89,37 @@ class SpaceList : public SpaceModel::Observer {
   const SpaceModel& favorites() const { return favorites_; }
   void SetActiveSpace(SpaceModel& space);
 
+  // "Separate favorites for each space" (docs/design/sidebar.md, "Favorites
+  // per space"): whether a favorite with a space of its own shows only there.
+  // SpaceService keeps it as prefs::kFavoritesPerSpace has it.
+  bool favorites_per_space() const { return favorites_per_space_; }
+  void SetFavoritesPerSpace(bool per_space);
+  // The only space that shows |favorite|, or null if every space does: the
+  // setting is off, it has none, or its space isn't in the list. Also null
+  // for entries that aren't favorites.
+  SpaceModel* GetFavoriteSpace(const SidebarNode& favorite) const;
+  bool ShowsFavorite(const SpaceModel& space,
+                     const SidebarNode& favorite) const;
+  // The only space that shows |node|: the one that holds it, or
+  // GetFavoriteSpace().
+  SpaceModel* FindOnlySpaceShowing(const SidebarNode& node) const;
+  // The space a favorite made in |space| gets
+  // (SpaceModel::SetFavoriteSpace()).
+  base::Uuid GetNewFavoriteSpace(const SpaceModel& space) const;
+  // |space| is about to be deleted: its own favorites become every space's.
+  // Those of a space that stays on this device keep its ID, so that they stay
+  // here too (docs/design/sync.md, "Spaces that don't sync").
+  void ReleaseFavoritesOf(const SpaceModel& space);
+  // Whether the favorites have the spaces sync gave them. The sidebar's file
+  // says so, and a version from before favorites had spaces drops that from it
+  // along with them (CompassSpacesSyncBridge::AdoptFavoriteSpaces()).
+  bool has_synced_favorite_spaces() const {
+    return has_synced_favorite_spaces_;
+  }
+  void set_has_synced_favorite_spaces(bool has) {
+    has_synced_favorite_spaces_ = has;
+  }
+
   // Link routing (docs/design/link-routing.md): the profile's rules, which
   // send links from other apps on a domain to a space. Rules outlive their
   // spaces; a rule whose space is gone routes nothing.
@@ -109,6 +142,8 @@ class SpaceList : public SpaceModel::Observer {
   std::vector<std::unique_ptr<SpaceModel>> spaces_;
   raw_ptr<SpaceModel> active_space_;
   bool has_pinned_ = true;
+  bool favorites_per_space_ = false;
+  bool has_synced_favorite_spaces_ = false;
   LinkRules link_rules_;
   base::ObserverList<Observer> observers_;
 };

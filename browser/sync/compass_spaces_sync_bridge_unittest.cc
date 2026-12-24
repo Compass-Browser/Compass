@@ -15,6 +15,7 @@
 
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/stringprintf.h"
 #include "base/strings/utf_string_conversions.h"
@@ -431,6 +432,17 @@ class Device {
         &list_, &delegate_);
     bridge_->OnModelLoaded();
     task_environment_->RunUntilIdle();
+  }
+
+  // Restarts as after an update from a version without favorites' spaces: the
+  // sidebar has none, and the store what came.
+  void UpdateFromBeforeFavoriteSpaces() {
+    bridge_.reset();
+    for (const auto& favorite : favorites().pinned_root()->children()) {
+      favorites().SetFavoriteSpace(favorite.get(), base::Uuid());
+    }
+    list_.set_has_synced_favorite_spaces(false);
+    StartBridge();
   }
 
   // The initial merge with what the server has.
@@ -2566,6 +2578,164 @@ TEST_F(CompassSpacesSyncBridgeTest, TurningSyncOffDeletesRemotely) {
   EXPECT_EQ(SpaceNames(b->list()), "Main");
   EXPECT_EQ(SpaceNames(a->list()), "Main Second");
   EXPECT_EQ(Describe(*second->pinned_root()), "S");
+}
+
+// docs/design/sidebar.md, "Favorites per space".
+TEST_F(CompassSpacesSyncBridgeTest, FavoritesKeepTheirSpace) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SidebarNode* fav = a->favorites().pinned_root()->children()[0].get();
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  a->favorites().SetFavoriteSpace(fav, a->space(0).id());
+  EXPECT_EQ(a->Push(), 1u);
+  const sync_pb::CompassNode& node = server_.entities[Key(fav->id())].node();
+  EXPECT_EQ(node.favorite_space_uuid(), Key(a->space(0).id()));
+  // Where a client from before the field would clear it.
+  EXPECT_FALSE(node.has_space_uuid());
+  b->Pull();
+  const auto& favorites = b->favorites().pinned_root()->children();
+  ASSERT_EQ(favorites.size(), 1u);
+  EXPECT_EQ(favorites[0]->favorite_space(), a->space(0).id());
+  EXPECT_EQ(b->Push(), 0u);
+
+  // One that becomes a favorite elsewhere, with its space.
+  SidebarNode* news = FindByTitle(*b->space(0).pinned_root(), u"News");
+  b->space(0).MoveToSpace(news, b->favorites(), b->favorites().pinned_root(), 1,
+                          b->space(0).id());
+  b->favorites().SetFavoriteSpace(favorites[0].get(), base::Uuid());
+  EXPECT_EQ(b->Push(), 2u);
+  a->Pull();
+  EXPECT_FALSE(fav->favorite_space().is_valid());
+  ASSERT_EQ(a->favorites().pinned_root()->children().size(), 2u);
+  EXPECT_EQ(a->favorites().pinned_root()->children()[1]->favorite_space(),
+            a->space(0).id());
+  EXPECT_EQ(a->Push(), 0u);
+}
+
+TEST_F(CompassSpacesSyncBridgeTest, UpdatingKeepsFavoritesSpaces) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SidebarNode* fav = a->favorites().pinned_root()->children()[0].get();
+  a->Join();
+  a->favorites().SetFavoriteSpace(fav, a->space(0).id());
+  a->Push();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  b->UpdateFromBeforeFavoriteSpaces();
+  EXPECT_EQ(b->Push(), 0u);
+  SidebarNode* on_b = b->favorites().pinned_root()->children()[0].get();
+  EXPECT_EQ(on_b->favorite_space(), a->space(0).id());
+
+  // Only then: one shown in every space since stays so.
+  b->favorites().SetFavoriteSpace(on_b, base::Uuid());
+  b->StartBridge();
+  EXPECT_FALSE(on_b->favorite_space().is_valid());
+  EXPECT_EQ(b->Push(), 1u);
+  a->Pull();
+  EXPECT_FALSE(fav->favorite_space().is_valid());
+}
+
+// A device that joins drops a favorite the chain has, unless only another
+// space shows that one.
+TEST_F(CompassSpacesSyncBridgeTest, MergingFavoritesOfASpace) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SidebarNode* s = a->favorites().AddTab(a->favorites().pinned_root(), 1,
+                                         GURL("https://s.test/"), u"S");
+  a->favorites().SetFavoriteSpace(s, a->space(0).id());
+  a->Join();
+
+  std::unique_ptr<Device> c = MakeDevice();
+  SpaceModel& own = c->space(0);
+  own.AddTab(own.pinned_root(), 0, GURL("https://mine.test/"), u"MyTab");
+  SidebarNode* root = c->favorites().pinned_root();
+  // Every space shows the chain's; only one shows the chain's other.
+  for (const char* host : {"fav", "s"}) {
+    SidebarNode* node = c->favorites().AddTab(
+        root, root->children().size(),
+        GURL(base::StrCat({"https://", host, ".test/"})), u"Mine");
+    c->favorites().SetFavoriteSpace(node, own.id());
+  }
+  c->Join();
+  EXPECT_EQ(Describe(*root), "Fav,S,Mine");
+}
+
+TEST_F(CompassSpacesSyncBridgeTest, FavoritesOfALocalSpaceStayHere) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SpaceModel* second = a->list().AddSpace(1, u"Second");
+  SidebarNode* fav = a->favorites().AddTab(a->favorites().pinned_root(), 1,
+                                           GURL("https://s.test/"), u"S");
+  a->favorites().SetFavoriteSpace(fav, second->id());
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+  ASSERT_EQ(Describe(*b->favorites().pinned_root()), "Fav,S");
+
+  second->SetSynced(false);
+  EXPECT_EQ(a->Push(), 2u);  // The space and its favorite.
+  b->Pull();
+  EXPECT_EQ(Describe(*b->favorites().pinned_root()), "Fav");
+  EXPECT_EQ(Describe(*a->favorites().pinned_root()), "Fav,S");
+
+  second->SetSynced(true);
+  EXPECT_EQ(a->Push(), 2u);
+  b->Pull();
+  EXPECT_EQ(Describe(*b->favorites().pinned_root()), "Fav,S");
+}
+
+// Deleting that space doesn't start to sync them. Showing one in every space
+// does.
+TEST_F(CompassSpacesSyncBridgeTest, FavoritesOfADeletedLocalSpaceStayHere) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SpaceModel* local = a->list().AddSpace(1, u"Second");
+  local->SetSynced(false);
+  SidebarNode* fav = a->favorites().AddTab(a->favorites().pinned_root(), 1,
+                                           GURL("https://s.test/"), u"S");
+  a->favorites().SetFavoriteSpace(fav, local->id());
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+  ASSERT_EQ(Describe(*b->favorites().pinned_root()), "Fav");
+
+  a->list().ReleaseFavoritesOf(*local);
+  a->list().RemoveSpace(*local);
+  EXPECT_EQ(a->Push(), 0u);
+  EXPECT_EQ(Describe(*a->favorites().pinned_root()), "Fav,S");
+  a->favorites().SetCustomTitle(fav, u"Mine");
+  EXPECT_EQ(a->Push(), 0u);
+
+  a->favorites().SetFavoriteSpace(fav, base::Uuid());
+  EXPECT_EQ(a->Push(), 1u);
+  b->Pull();
+  EXPECT_EQ(Describe(*b->favorites().pinned_root()), "Fav,Mine");
+}
+
+// Those of a space that synced stay everywhere, in every space.
+TEST_F(CompassSpacesSyncBridgeTest, FavoritesOfADeletedSpaceStay) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  SpaceModel* second = a->list().AddSpace(1, u"Second");
+  SidebarNode* fav = a->favorites().AddTab(a->favorites().pinned_root(), 1,
+                                           GURL("https://s.test/"), u"S");
+  a->favorites().SetFavoriteSpace(fav, second->id());
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  a->list().ReleaseFavoritesOf(*second);
+  a->list().RemoveSpace(*second);
+  a->Push();
+  b->Pull();
+  EXPECT_EQ(SpaceNames(b->list()), "Main");
+  EXPECT_EQ(Describe(*b->favorites().pinned_root()), "Fav,S");
+  EXPECT_FALSE(
+      b->favorites().pinned_root()->children()[1]->favorite_space().is_valid());
 }
 
 TEST_F(CompassSpacesSyncBridgeTest, TurningSyncOnUploads) {

@@ -12,19 +12,17 @@
 #include <vector>
 
 #include "base/callback_list.h"
+#include "base/containers/flat_set.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "base/uuid.h"
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_attributes_storage_observer.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
-#include "mojo/public/cpp/bindings/pending_receiver.h"
-#include "mojo/public/cpp/bindings/pending_remote.h"
-#include "mojo/public/cpp/bindings/receiver.h"
-#include "mojo/public/cpp/bindings/remote.h"
-#include "compass/browser/rooms/room_service.h"
 #include "compass/browser/claude/claude_activity.h"
+#include "compass/browser/rooms/room_service.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/claude/link_folder_namer.h"
@@ -32,14 +30,18 @@
 #include "compass/browser/ui/claude/today_tidier.h"
 #include "compass/browser/ui/live_folders/live_folder_service.h"
 #include "compass/browser/ui/live_folders/tab_preview_service.h"
+#include "compass/browser/ui/send_tab/send_to_devices.h"
 #include "compass/browser/ui/webui/sidebar/sidebar.mojom.h"
 #include "compass/browser/whats_new/whats_new.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_change_registrar.h"
-#include "compass/browser/ui/send_tab/send_to_devices.h"
 #include "components/sync_device_info/remote_device_info.h"
+#include "mojo/public/cpp/bindings/pending_receiver.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
+#include "mojo/public/cpp/bindings/receiver.h"
+#include "mojo/public/cpp/bindings/remote.h"
 #include "ui/menus/simple_menu_model.h"
 
 class BrowserWindowInterface;
@@ -91,6 +93,10 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     kPin,
     kUnpin,
     kAddToFavorites,
+    // A favorite, with prefs::kFavoritesPerSpace (docs/design/sidebar.md,
+    // "Favorites per space").
+    kShowOnlyInThisSpace,
+    kShowInEverySpace,
     kNewFolder,
     kRename,
     kMoveToSpace,
@@ -363,6 +369,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void OnSpaceUpdated(const SpaceModel& space) override;
   void OnSpaceWillBeRemoved(SpaceModel& space) override;
   void OnSpaceMoved(const SpaceModel& space) override;
+  void OnSpaceRemoved() override;
+  void OnFavoritesPerSpaceChanged() override;
 
   // SpaceDirectory::Observer:
   void OnDirectoryChanged() override;
@@ -429,6 +437,22 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // With |registry|'s live tabs: another profile's, for its spaces.
   sidebar::mojom::NodePtr ToMojo(const SidebarNode& node,
                                  const LiveTabRegistry& registry);
+  // The root of |service|'s favorites with those |space| shows.
+  sidebar::mojom::NodePtr FavoritesToMojo(SpaceService& service,
+                                          const SpaceModel& space);
+  // The page has, or gets, the favorites the window's space shows.
+  void ResetSentFavorites();
+  // Adds or removes favorites in the page as the window's space shows them
+  // or not (docs/design/sidebar.md, "Favorites per space").
+  void UpdateFavorites();
+  void UpdateFavorite(const SidebarNode& favorite);
+  // The page counts only the favorites it has: the place of |favorite| there,
+  // and the place in |parent| (any node) of the page's |page_index|, more
+  // than its children for one past the page's.
+  size_t ToPageIndex(const SidebarNode& favorite);
+  size_t ToModelIndex(const SidebarNode& parent, size_t page_index);
+  // MoveNode(), with |index| counted in the model.
+  void MoveNodeTo(SidebarNode* node, SidebarNode* new_parent, size_t index);
   // Node.badge_count for |node|'s live tab in |registry|.
   int32_t BadgeCount(const SidebarNode& node, const LiveTabRegistry& registry);
   void SendSpaces();
@@ -521,6 +545,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // prefs::kCompactFavorites and kFavoritesPerRow, sent to the page.
   PrefChangeRegistrar look_prefs_;
   base::CallbackListSubscription app_menu_subscription_;
+  // The favorites the page has: those the window's space shows.
+  base::flat_set<base::Uuid> sent_favorites_;
   // The active node the page last heard of (the tree, or
   // Page.ActiveNodeChanged()).
   std::optional<std::string> sent_active_id_;

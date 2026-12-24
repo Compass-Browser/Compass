@@ -1177,6 +1177,56 @@ Favorites are tiles at the top of the sidebar, sharing each row's width
   row's too; with Compact favorites they're only shorter. Design › Sidebar.
 - **Test:** `SidebarPageHandlerTest.CompactFavorites`, `FavoritesPerRow`.
 
+## Favorites per space
+
+Favorites are the profile's: every space shows the same ones. **Separate
+favorites for each space** (`compass.sidebar.favorites_per_space`, off, #77;
+Design › Sidebar) lets each space have its own beside those.
+
+- There is still one list of favorites, in one order. A favorite may carry a
+  space (`SidebarNode::favorite_space()`, "space" in the sidebar's file,
+  `favorite_space_uuid` in sync): the only one that shows it.
+- **On:** a space shows the favorites without a space and its own
+  (`SpaceList::ShowsFavorite()`). A favorite added now gets the space it's
+  added in. Its menu has **Show Only in This Space**, or **Show in Every
+  Space** if it has one. Existing favorites stay in every space.
+- **Off:** every space shows them all, and new ones get no space. Those that
+  have one keep it, for when the setting is on again.
+- Deleting a space makes its own favorites every space's
+  (`SpaceList::ReleaseFavoritesOf()`), so it never loses any. Those of a space
+  that stays on this device do too, but don't start to sync: they keep the
+  space's ID until the user picks **Show in Every Space**, which their menu
+  then has with the setting off too.
+- A favorite whose space isn't there (not synced yet, or as above) shows in
+  every space.
+- Leaving the favorites (to Pinned or Today) drops the space. A space assigned
+  to another profile takes its own favorites along, setting on or off.
+- Dragging a tile moves it among the shown ones: it goes right before the one
+  it's dropped on in the whole list, or, at the end, right after the last shown
+  one.
+- **Tabs:** with the setting on, a favorite with a space is like the space's
+  pinned entries: its live tab leaves the window with the space and comes back
+  with it (spaces.md, "Switching, step by step"). The others' stay.
+- **Sync:** the space syncs with the favorite, the setting doesn't (each device
+  has its own, as for the rest of the sidebar's look). A client from before
+  `favorite_space_uuid` shows such a favorite in every space and keeps the
+  field; once it updates, it takes the space from what it kept
+  (`CompassSpacesSyncBridge::AdoptFavoriteSpaces()`, iOS's
+  `adoptFavoriteSpaces()`), or its next change would clear it everywhere. The
+  sidebar's file notes that it did (`"favorite_spaces": true`): the older
+  version drops the note along with the spaces. Favorites of a space that stays
+  on this device ("On This Device Only") don't sync either.
+- **Tests:** `SpaceListTest.FavoritesPerSpace`,
+  `SpaceModelFavoritesTest.KeepTheirSpaceUntilTheyLeave`,
+  `SidebarSerializerTest.FavoritesKeepTheirSpace`,
+  `SidebarPageHandlerTest.FavoritesPerSpace`,
+  `SpaceSwitchTest.AFavoriteOfOneSpaceLeavesWithIt` and
+  `AFavoriteGivenToASpaceGoesThere`, and
+  `CompassSpacesSyncBridgeTest.FavoritesKeepTheirSpace`,
+  `FavoritesOfALocalSpaceStayHere`, `FavoritesOfADeletedLocalSpaceStayHere`,
+  `FavoritesOfADeletedSpaceStay`, `UpdatingKeepsFavoritesSpaces` and
+  `MergingFavoritesOfASpace`.
+
 ## Favicons
 
 Rows and tiles show a page's icon from the profile's favicon database,

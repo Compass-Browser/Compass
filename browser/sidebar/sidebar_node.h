@@ -173,6 +173,11 @@ class SidebarNode {
   // still can. Saved, not synced. False for other nodes
   // (docs/design/sidebar.md, "Hibernating").
   bool keep_active() const { return keep_active_; }
+  // A favorite's: the only space that shows it, with "Separate favorites for
+  // each space" on (SpaceList::ShowsFavorite()). Invalid for one in every
+  // space, and for every other node. Saved and synced
+  // (docs/design/sidebar.md, "Favorites per space").
+  const base::Uuid& favorite_space() const { return favorite_space_; }
   // A live folder's source; nullopt for other nodes. Saved.
   const std::optional<LiveSource>& live_source() const { return live_source_; }
   bool is_live_folder() const { return live_source_.has_value(); }
@@ -220,6 +225,7 @@ class SidebarNode {
   std::vector<double> split_shares_;
   bool muted_ = false;
   bool keep_active_ = false;
+  base::Uuid favorite_space_;
   std::optional<LiveSource> live_source_;
   base::Time live_refreshed_;
   std::string live_item_key_;

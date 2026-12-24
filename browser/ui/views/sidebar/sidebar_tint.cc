@@ -795,7 +795,7 @@ void InstallPipTint() {
         // tab of another space waits in the parking window).
         const SidebarNode* node = service->registry().GetNode(tab);
         const SpaceModel* space =
-            node ? service->space_list().FindSpaceOf(node) : nullptr;
+            node ? service->space_list().FindOnlySpaceShowing(*node) : nullptr;
         // Not listed (a little window's): its window's space.
         BrowserWindowInterface* window = tab->GetBrowserWindowInterface();
         if (!space && window) {

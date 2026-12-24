@@ -249,6 +249,8 @@ ui::ImageModel GetMenuIcon(int command_id) {
     case SidebarPageHandler::kConvertToPlainFolder:
       return glyph("folder");
     case SidebarPageHandler::kNewSpace:
+    case SidebarPageHandler::kShowOnlyInThisSpace:
+    case SidebarPageHandler::kShowInEverySpace:
       return glyph("widget");
     case SidebarPageHandler::kNewEasel:
       return glyph("pen_tool");
@@ -667,6 +669,7 @@ SidebarPageHandler::SidebarPageHandler(
   observed_space_ = &space_model();
   observed_space_->AddObserver(this);
   favorites().AddObserver(this);
+  ResetSentFavorites();
   features_->service().space_list().AddObserver(this);
   if (SpaceDirectory::IsListable(browser_->GetProfile())) {
     if (SpaceDirectory* directory = SpaceDirectory::Get()) {
@@ -781,7 +784,8 @@ void SidebarPageHandler::RequestTree() {
   TRACE_EVENT0("browser", "Compass.SidebarPageHandler.RequestTree");
   SendSpaces();
   auto tree = sidebar::mojom::Tree::New();
-  tree->favorites = ToMojo(*favorites().pinned_root());
+  tree->favorites = FavoritesToMojo(features_->service(), space_model());
+  ResetSentFavorites();
   tree->pinned = ToMojo(*space_model().pinned_root());
   tree->today = ToMojo(*space_model().today_root());
   tree->has_pinned = space_model().has_pinned();
@@ -988,10 +992,13 @@ void SidebarPageHandler::CloseNodes(const std::vector<std::string>& ids) {
 
 void SidebarPageHandler::MoveNodes(const std::vector<std::string>& ids,
                                    const std::string& new_parent_id,
-                                   uint32_t index) {
+                                   uint32_t page_index) {
   SidebarNode* new_parent = FindNode(new_parent_id);
-  if (!new_parent || IsViewOnly(new_parent) ||
-      index > new_parent->children().size()) {
+  if (!new_parent || IsViewOnly(new_parent)) {
+    return;
+  }
+  const size_t index = ToModelIndex(*new_parent, page_index);
+  if (index > new_parent->children().size()) {
     return;
   }
   const std::vector<SidebarNode*> entries = FindSelectedEntries(ids);
@@ -1025,9 +1032,9 @@ void SidebarPageHandler::MoveNodes(const std::vector<std::string>& ids,
         }
       }
     }
-    MoveNode(id, new_parent_id,
-             anchor ? new_parent->GetIndexOf(anchor)
-                    : new_parent->children().size());
+    MoveNodeTo(FindNode(id), new_parent,
+               anchor ? new_parent->GetIndexOf(anchor)
+                      : new_parent->children().size());
   }
 }
 
@@ -1284,8 +1291,14 @@ void SidebarPageHandler::MoveNodesToSpace(const std::vector<std::string>& ids,
 void SidebarPageHandler::MoveNode(const std::string& id,
                                   const std::string& new_parent_id,
                                   uint32_t index) {
-  SidebarNode* node = FindNode(id);
-  SidebarNode* new_parent = FindNode(new_parent_id);
+  if (SidebarNode* new_parent = FindNode(new_parent_id)) {
+    MoveNodeTo(FindNode(id), new_parent, ToModelIndex(*new_parent, index));
+  }
+}
+
+void SidebarPageHandler::MoveNodeTo(SidebarNode* node,
+                                    SidebarNode* new_parent,
+                                    size_t index) {
   if (IsViewOnly(node) || IsViewOnly(new_parent)) {
     return;
   }
@@ -1312,12 +1325,13 @@ void SidebarPageHandler::MoveNode(const std::string& id,
 
 void SidebarPageHandler::OpenLink(const GURL& url,
                                   const std::string& parent_id,
-                                  uint32_t index) {
+                                  uint32_t page_index) {
   SidebarNode* parent = FindNode(parent_id);
-  if (IsViewOnly(parent)) {
+  if (!parent || IsViewOnly(parent)) {
     return;
   }
-  if (!parent || index > parent->children().size() ||
+  const size_t index = ToModelIndex(*parent, page_index);
+  if (index > parent->children().size() ||
       (parent->type() != SidebarNode::Type::kRoot &&
        parent->type() != SidebarNode::Type::kFolder) ||
       !(url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile())) {
@@ -1331,6 +1345,11 @@ void SidebarPageHandler::OpenLink(const GURL& url,
   // The page's title replaces the URL once it loads.
   SidebarNode* node =
       model.AddTab(parent, index, url, base::UTF8ToUTF16(url.spec()));
+  if (&model == &favorites()) {
+    model.SetFavoriteSpace(
+        node,
+        features_->service().space_list().GetNewFavoriteSpace(space_model()));
+  }
   bridge().OpenNode(node);
 }
 
@@ -1534,8 +1553,7 @@ void SidebarPageHandler::GetSpaceTree(const std::string& id,
   SpaceService& service = *SpaceService::Get(entry.profile);
   const LiveTabRegistry& registry = service.registry();
   auto tree = sidebar::mojom::Tree::New();
-  tree->favorites =
-      ToMojo(*service.space_list().favorites().pinned_root(), registry);
+  tree->favorites = FavoritesToMojo(service, *entry.space);
   tree->pinned = ToMojo(*entry.space->pinned_root(), registry);
   tree->today = ToMojo(*entry.space->today_root(), registry);
   tree->has_pinned = entry.space->has_pinned();
@@ -2040,6 +2058,27 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
     // Loaded or not: it holds when the tab next opens.
     menu->AddKeepActive(node->keep_active());
   }
+  // With "Separate favorites for each space". One that stays on this device
+  // since its space, which did, was deleted shows everywhere already; being
+  // every space's lets it sync (SpaceList::ReleaseFavoritesOf()).
+  const bool per_space =
+      space_list.favorites_per_space() && space_list.spaces().size() > 1;
+  const bool left_over = favorite && node->favorite_space().is_valid() &&
+                         !space_list.FindSpace(node->favorite_space());
+  if (favorite && (per_space || left_over)) {
+    menu->AddSeparator(ui::NORMAL_SEPARATOR);
+    const bool own = space_list.GetFavoriteSpace(*node);
+    if (own || left_over) {
+      menu->AddItem(kShowInEverySpace,
+                    l10n_util::GetStringUTF16(
+                        IDS_COMPASS_SIDEBAR_MENU_SHOW_IN_EVERY_SPACE));
+    }
+    if (per_space && !own) {
+      menu->AddItem(kShowOnlyInThisSpace,
+                    l10n_util::GetStringUTF16(
+                        IDS_COMPASS_SIDEBAR_MENU_SHOW_ONLY_IN_THIS_SPACE));
+    }
+  }
   // A page with tabs under it (#45).
   if (entry && SpaceModel::GetTabTreeHeadedBy(node)) {
     menu->AddSeparator(ui::NORMAL_SEPARATOR);
@@ -2195,6 +2234,13 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
         MoveEntry(browser_->GetProfile(), node, favorites(),
                   favorites().pinned_root(),
                   favorites().pinned_root()->children().size());
+      }
+      break;
+    case kShowOnlyInThisSpace:
+    case kShowInEverySpace:
+      if (favorites().Contains(node)) {
+        favorites().SetFavoriteSpace(
+            node, command == kShowOnlyInThisSpace ? space.id() : base::Uuid());
       }
       break;
     case kNewFolder:
@@ -2362,6 +2408,10 @@ void SidebarPageHandler::SendNodeToDevice(
 }
 
 void SidebarPageHandler::OnNodeAdded(const SidebarNode& node) {
+  if (favorites().Contains(&node)) {
+    UpdateFavorite(node);
+    return;
+  }
   page_->NodeAdded(node.parent()->id().AsLowercaseString(),
                    node.parent()->GetIndexOf(&node), ToMojo(node));
 }
@@ -2369,6 +2419,15 @@ void SidebarPageHandler::OnNodeAdded(const SidebarNode& node) {
 void SidebarPageHandler::OnNodeMoved(const SidebarNode& node,
                                      const SidebarNode& old_parent,
                                      size_t old_index) {
+  if (favorites().Contains(&node)) {
+    // Among those the page shows.
+    if (sent_favorites_.contains(node.id())) {
+      page_->NodeMoved(node.id().AsLowercaseString(),
+                       node.parent()->id().AsLowercaseString(),
+                       ToPageIndex(node));
+    }
+    return;
+  }
   page_->NodeMoved(node.id().AsLowercaseString(),
                    node.parent()->id().AsLowercaseString(),
                    node.parent()->GetIndexOf(&node));
@@ -2380,6 +2439,13 @@ void SidebarPageHandler::OnNodeMoved(const SidebarNode& node,
 }
 
 void SidebarPageHandler::OnNodeChanged(const SidebarNode& node) {
+  if (favorites().Contains(&node)) {
+    // It may have gone to one space, or back to every one.
+    UpdateFavorite(node);
+    if (!sent_favorites_.contains(node.id())) {
+      return;
+    }
+  }
   page_->NodeChanged(node.id().AsLowercaseString(),
                      base::UTF16ToUTF8(node.title()),
                      base::UTF16ToUTF8(node.custom_title()), node.url(),
@@ -2472,10 +2538,16 @@ bool SidebarPageHandler::CanSuggestNames() {
 }
 
 void SidebarPageHandler::OnNodeWillBeRemoved(const SidebarNode& node) {
+  if (favorites().Contains(&node) && !sent_favorites_.erase(node.id())) {
+    return;
+  }
   page_->NodeRemoved(node.id().AsLowercaseString());
 }
 
 void SidebarPageHandler::OnNodeWillMoveToSpace(const SidebarNode& node) {
+  if (favorites().Contains(&node) && !sent_favorites_.erase(node.id())) {
+    return;
+  }
   page_->NodeRemoved(node.id().AsLowercaseString());
 }
 
@@ -2483,7 +2555,83 @@ void SidebarPageHandler::OnPinnedCollapsedChanged(const SpaceModel& space) {
   page_->PinnedCollapsedChanged(space.pinned_collapsed());
 }
 
+void SidebarPageHandler::ResetSentFavorites() {
+  sent_favorites_.clear();
+  const SpaceList& list = features_->service().space_list();
+  for (const auto& favorite : favorites().pinned_root()->children()) {
+    if (list.ShowsFavorite(space_model(), *favorite)) {
+      sent_favorites_.insert(favorite->id());
+    }
+  }
+}
+
+void SidebarPageHandler::UpdateFavorites() {
+  for (const auto& favorite : favorites().pinned_root()->children()) {
+    UpdateFavorite(*favorite);
+  }
+}
+
+void SidebarPageHandler::UpdateFavorite(const SidebarNode& favorite) {
+  const bool shown =
+      features_->service().space_list().ShowsFavorite(space_model(), favorite);
+  if (shown == sent_favorites_.contains(favorite.id())) {
+    return;
+  }
+  if (shown) {
+    sent_favorites_.insert(favorite.id());
+    page_->NodeAdded(favorite.parent()->id().AsLowercaseString(),
+                     ToPageIndex(favorite), ToMojo(favorite));
+  } else {
+    sent_favorites_.erase(favorite.id());
+    page_->NodeRemoved(favorite.id().AsLowercaseString());
+  }
+}
+
+size_t SidebarPageHandler::ToPageIndex(const SidebarNode& favorite) {
+  size_t index = 0;
+  for (const auto& other : favorite.parent()->children()) {
+    if (other.get() == &favorite) {
+      break;
+    }
+    if (sent_favorites_.contains(other->id())) {
+      ++index;
+    }
+  }
+  return index;
+}
+
+size_t SidebarPageHandler::ToModelIndex(const SidebarNode& parent,
+                                        size_t page_index) {
+  if (&parent != favorites().pinned_root()) {
+    return page_index;
+  }
+  size_t left = page_index;
+  size_t end = parent.children().size();
+  for (size_t i = 0; i < parent.children().size(); ++i) {
+    if (!sent_favorites_.contains(parent.children()[i]->id())) {
+      continue;
+    }
+    if (left == 0) {
+      return i;
+    }
+    --left;
+    end = i + 1;
+  }
+  // Past the page's: one the callers refuse.
+  return left == 0 ? end : parent.children().size() + 1;
+}
+
+void SidebarPageHandler::OnFavoritesPerSpaceChanged() {
+  UpdateFavorites();
+}
+
+void SidebarPageHandler::OnSpaceRemoved() {
+  // A favorite only it showed is in every space now.
+  UpdateFavorites();
+}
+
 void SidebarPageHandler::OnSpaceAdded(SpaceModel& space) {
+  UpdateFavorites();
   // The directory relays the list's changes too.
   if (!uses_directory_) {
     SendSpaces();
@@ -2793,6 +2941,22 @@ void SidebarPageHandler::OnLiveFolderStateChanged(const base::Uuid& folder_id) {
   page_->LiveFolderStateChanged(
       folder_id.AsLowercaseString(),
       ToMojoLiveState(service ? service->GetState(folder_id) : nullptr));
+}
+
+sidebar::mojom::NodePtr SidebarPageHandler::FavoritesToMojo(
+    SpaceService& service,
+    const SpaceModel& space) {
+  const SpaceList& list = service.space_list();
+  const SidebarNode& root = *list.favorites().pinned_root();
+  sidebar::mojom::NodePtr result = ToMojo(root, service.registry());
+  std::vector<sidebar::mojom::NodePtr> all = std::move(result->children);
+  result->children.clear();
+  for (size_t i = 0; i < all.size(); ++i) {
+    if (list.ShowsFavorite(space, *root.children()[i])) {
+      result->children.push_back(std::move(all[i]));
+    }
+  }
+  return result;
 }
 
 sidebar::mojom::NodePtr SidebarPageHandler::ToMojo(const SidebarNode& node) {

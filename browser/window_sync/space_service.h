@@ -23,6 +23,7 @@
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/restored_tab_matcher.h"
+#include "components/prefs/pref_change_registrar.h"
 
 class BrowserWindowInterface;
 class Profile;
@@ -88,7 +89,8 @@ class SpaceService : public base::SupportsUserData::Data,
   // Runs |callback| once the file has loaded: now, if it has.
   void RunWhenLoaded(base::OnceClosure callback);
 
-  // The entry |space| showed last, if it still exists. Before any window of
+  // The entry |space| showed last, if it still exists: one of its own, or a
+  // favorite only it shows. Before any window of
   // this session has shown one (after a restart, or a space only swapped
   // through), the tab entry used most recently, by its saved time, if any.
   SidebarNode* GetLastActiveNode(SpaceModel& space);
@@ -168,6 +170,9 @@ class SpaceService : public base::SupportsUserData::Data,
   // Claude), and no TabStripBridge then hears of it. Its tab closes, so the
   // registry never keeps the removed node.
   void OnNodeWillBeRemoved(const SidebarNode& node) override;
+  // A favorite got a space of its own: its tab leaves the windows showing
+  // another (SendFavoriteTabHome()).
+  void OnNodeChanged(const SidebarNode& node) override;
 
   // LiveTabRegistry::Observer: keeps each tab node's muted() in step with
   // its live tab (the registry mutes a muted node's tab when it opens).
@@ -179,6 +184,12 @@ class SpaceService : public base::SupportsUserData::Data,
   void OnLoaded();
   // Chrome restored a session (SessionRestore), of any profile.
   void OnSessionRestored(Profile* profile, int tabs);
+
+  void OnFavoritesPerSpacePrefChanged();
+  // Sends the live tabs of the favorites with a space of their own to it, in
+  // a task (a model or a strip may be notifying).
+  void SendFavoriteTabsHomeSoon();
+  void SendFavoriteTabsHome();
 
   // Sets the muted() of the node |id|, if it's still there.
   void SetNodeMuted(const base::Uuid& id, bool muted);
@@ -201,6 +212,9 @@ class SpaceService : public base::SupportsUserData::Data,
   // OnSessionRestored() came before OnLoaded().
   bool session_restored_ = false;
   base::CallbackListSubscription session_restored_subscription_;
+  // prefs::kFavoritesPerSpace.
+  PrefChangeRegistrar favorites_pref_;
+  bool sending_favorites_home_ = false;
   std::vector<base::OnceClosure> when_loaded_;
   base::OneShotTimer first_archive_timer_;
   base::RepeatingTimer archive_timer_;

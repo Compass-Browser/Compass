@@ -2048,6 +2048,24 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, TabsPageSwitches) {
             "Links");
 }
 
+// Design › Sidebar: "Separate favorites for each space" is a switch of its
+// pref, off at first.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, FavoritesPerSpaceSwitch) {
+  chrome::ShowSettingsSubPage(browser(), "design/sidebar");
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  EXPECT_EQ(WaitFor("document.querySelector('[data-row=\"favoritesPerSpace\"]"
+                    "[data-pic] input')?.checked === false"),
+            true);
+  ASSERT_TRUE(content::ExecJs(window()->web_contents(),
+                              "document.querySelector('[data-row="
+                              "\"favoritesPerSpace\"] input').click()"));
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return profile()->GetPrefs()->GetBoolean(
+        "compass.sidebar.favorites_per_space");
+  }));
+}
+
 // Privacy › Overview: "At a glance" rows say what's set and open its page.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyAtAGlance) {
   chrome::ShowSettingsSubPage(browser(), "privacy/overview");

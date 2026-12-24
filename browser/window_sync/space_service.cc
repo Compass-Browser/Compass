@@ -23,10 +23,12 @@
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/ui/easels/easel_titles.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "components/prefs/pref_service.h"
 #include "ui/base/base_window.h"
 
 namespace compass {
@@ -98,6 +100,13 @@ SpaceService::SpaceService(Profile* profile)
   if (profile->IsOffTheRecord()) {
     space_list_.RemovePinnedSections();
   }
+  favorites_pref_.Init(profile->GetPrefs());
+  favorites_pref_.Add(
+      prefs::kFavoritesPerSpace,
+      base::BindRepeating(&SpaceService::OnFavoritesPerSpacePrefChanged,
+                          base::Unretained(this)));
+  space_list_.SetFavoritesPerSpace(
+      profile->GetPrefs()->GetBoolean(prefs::kFavoritesPerSpace));
   space_list_.AddObserver(this);
   registry_.AddObserver(this);
   space_observations_.AddObservation(&space_list_.favorites());
@@ -171,13 +180,28 @@ SidebarNode* SpaceService::GetLastActiveNode(SpaceModel& space) {
     if (SidebarNode* node = space.FindById(it->second)) {
       return node;
     }
+    if (SidebarNode* favorite = space_list_.favorites().FindById(it->second);
+        favorite && space_list_.GetFavoriteSpace(*favorite) == &space) {
+      return favorite;
+    }
   }
-  SidebarNode* pinned = FindMostRecentTab(space.pinned_root());
-  SidebarNode* today = FindMostRecentTab(space.today_root());
-  if (!pinned || !today) {
-    return pinned ? pinned : today;
+  SidebarNode* latest = nullptr;
+  auto consider = [&latest](SidebarNode* root) {
+    SidebarNode* tab = FindMostRecentTab(root);
+    if (tab && (!latest || tab->last_active() > latest->last_active())) {
+      latest = tab;
+    }
+  };
+  consider(space.pinned_root());
+  consider(space.today_root());
+  // Those of the favorites only it shows.
+  for (const auto& favorite :
+       space_list_.favorites().pinned_root()->children()) {
+    if (space_list_.GetFavoriteSpace(*favorite) == &space) {
+      consider(favorite.get());
+    }
   }
-  return today->last_active() > pinned->last_active() ? today : pinned;
+  return latest;
 }
 
 void SpaceService::SetLastActiveNode(const SpaceModel& space,
@@ -311,13 +335,15 @@ void SpaceService::ArchiveIdleEntries() {
 }
 
 void SpaceService::OnSpaceAdded(SpaceModel& space) {
-  auto matcher = std::make_unique<RestoredTabMatcher>(
-      profile_, &space, &space_list_.favorites(), &registry_);
+  auto matcher = std::make_unique<RestoredTabMatcher>(profile_, &space,
+                                                      &space_list_, &registry_);
   if (loaded_) {
     matcher->OnLoaded();
   }
   matchers_[&space] = std::move(matcher);
   space_observations_.AddObservation(&space);
+  // Favorites that came before their space (sync) showed in every one.
+  SendFavoriteTabsHomeSoon();
 }
 
 void SpaceService::OnSpaceWillBeRemoved(SpaceModel& space) {
@@ -337,6 +363,36 @@ void SpaceService::OnSpaceWillBeRemoved(SpaceModel& space) {
 
 void SpaceService::OnNodeWillBeRemoved(const SidebarNode& node) {
   CloseParkedTabsUnder(&node);
+}
+
+void SpaceService::OnNodeChanged(const SidebarNode& node) {
+  if (space_list_.GetFavoriteSpace(node) && registry_.GetTab(&node)) {
+    SendFavoriteTabsHomeSoon();
+  }
+}
+
+void SpaceService::OnFavoritesPerSpacePrefChanged() {
+  space_list_.SetFavoritesPerSpace(
+      profile_->GetPrefs()->GetBoolean(prefs::kFavoritesPerSpace));
+  SendFavoriteTabsHomeSoon();
+}
+
+void SpaceService::SendFavoriteTabsHomeSoon() {
+  if (!space_list_.favorites_per_space() || sending_favorites_home_) {
+    return;
+  }
+  sending_favorites_home_ = true;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(&SpaceService::SendFavoriteTabsHome,
+                                weak_factory_.GetWeakPtr()));
+}
+
+void SpaceService::SendFavoriteTabsHome() {
+  sending_favorites_home_ = false;
+  for (const auto& favorite :
+       space_list_.favorites().pinned_root()->children()) {
+    SendFavoriteTabHome(*this, *favorite);
+  }
 }
 
 void SpaceService::CloseParkedTabsUnder(const SidebarNode* node) {

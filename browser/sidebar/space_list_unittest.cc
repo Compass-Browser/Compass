@@ -32,6 +32,9 @@ class Recorder : public SpaceList::Observer {
   void OnSpaceMoved(const SpaceModel& space) override {
     events.push_back("moved " + base::UTF16ToUTF8(space.name()));
   }
+  void OnFavoritesPerSpaceChanged() override {
+    events.push_back("favorites per space");
+  }
 
   std::vector<std::string> events;
 };
@@ -58,6 +61,45 @@ TEST(SpaceListTest, AddsSpacesAndSwitchesTheActiveOne) {
   EXPECT_EQ(list.FindSpace(work->id()), work);
   EXPECT_THAT(recorder.events, ElementsAre("added Work", "active"));
   list.RemoveObserver(&recorder);
+}
+
+// docs/design/sidebar.md, "Favorites per space".
+TEST(SpaceListTest, FavoritesPerSpace) {
+  SpaceList list;
+  SpaceModel* home = &list.active_space();
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  SpaceModel& favorites = list.favorites();
+  SidebarNode* everywhere = favorites.AddTab(favorites.pinned_root(), 0,
+                                             GURL("https://a.test/"), u"A");
+  SidebarNode* of_work = favorites.AddTab(favorites.pinned_root(), 1,
+                                          GURL("https://b.test/"), u"B");
+  favorites.SetFavoriteSpace(of_work, work->id());
+
+  // Off: every space shows them all, and new ones get no space.
+  EXPECT_TRUE(list.ShowsFavorite(*home, *of_work));
+  EXPECT_FALSE(list.GetFavoriteSpace(*of_work));
+  EXPECT_FALSE(list.GetNewFavoriteSpace(*work).is_valid());
+
+  Recorder recorder;
+  list.AddObserver(&recorder);
+  list.SetFavoritesPerSpace(true);
+  list.SetFavoritesPerSpace(true);
+  EXPECT_THAT(recorder.events, ElementsAre("favorites per space"));
+  list.RemoveObserver(&recorder);
+
+  EXPECT_TRUE(list.ShowsFavorite(*home, *everywhere));
+  EXPECT_TRUE(list.ShowsFavorite(*work, *everywhere));
+  EXPECT_FALSE(list.ShowsFavorite(*home, *of_work));
+  EXPECT_TRUE(list.ShowsFavorite(*work, *of_work));
+  EXPECT_EQ(list.GetFavoriteSpace(*of_work), work);
+  EXPECT_FALSE(list.FindOnlySpaceShowing(*everywhere));
+  EXPECT_EQ(list.FindOnlySpaceShowing(*of_work), work);
+  EXPECT_EQ(list.FindOnlySpaceShowing(*home->today_root()), home);
+  EXPECT_EQ(list.GetNewFavoriteSpace(*work), work->id());
+
+  // Its space gone, every space shows it.
+  list.RemoveSpace(*work);
+  EXPECT_TRUE(list.ShowsFavorite(*home, *of_work));
 }
 
 TEST(SpaceListTest, FindsTheSpaceOfANode) {
