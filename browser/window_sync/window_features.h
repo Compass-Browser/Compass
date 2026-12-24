@@ -174,15 +174,23 @@ class WindowFeatures : public SpaceList::Observer {
 
  private:
   void OnActiveTabChanged(BrowserWindowInterface* browser);
+  // Notes the entry the window shows as the one its space shows again. Also as
+  // the space leaves: a new tab is active before it has its entry.
+  void RememberShownEntry();
   void OnWindowBecameActive(BrowserWindowInterface* browser);
 
   // SwitchToSpace(), running |hand_over| while the window has no bridge: it
-  // may give some of the window's tabs to |space|'s entries.
+  // may give some of the window's tabs to |space|'s entries. With
+  // |keep_shown_favorite|, a favorite it shows that |space| has too stays on
+  // screen.
   void SwitchToSpaceWith(SpaceModel& space,
+                         bool keep_shown_favorite,
                          base::FunctionRef<void()> hand_over);
   // Steps 3 to 5 of a switch, for the space the window now shows. See
-  // EnterSpace() for |reopen_last_entry|.
-  void EnterCurrentSpace(bool reopen_last_entry = false);
+  // EnterSpace() for |reopen_last_entry|, and SwitchToSpaceWith() for
+  // |keep_shown_favorite|.
+  void EnterCurrentSpace(bool reopen_last_entry = false,
+                         bool keep_shown_favorite = false);
   // Step 6 of a switch: |leaving| go to another window showing their space
   // (favorites' to the parking window), else to the parking window; blank
   // Today tabs and placeholders close. |keep_one| keeps the strip from
@@ -266,7 +274,9 @@ void MoveEntry(Profile* profile,
 // loaded: each restored window goes to the space it showed, and its tabs take
 // over that space's entries instead of being new ones (RestoredTabMatcher). See
 // docs/design/spaces.md, "Startup".
-void PlaceRestoredTabs(SpaceService& service);
+// With |send_to_other_spaces|, a tab only another space has an entry for goes
+// there.
+void PlaceRestoredTabs(SpaceService& service, bool send_to_other_spaces);
 
 // Deletes |space|, one of |profile|'s, unless it's the switcher's only space.
 // Windows showing it switch to the space after it in the switcher (before it,

@@ -540,11 +540,12 @@ void WindowFeatures::AddSpaceAndSwitch(bool synced) {
 }
 
 void WindowFeatures::SwitchToSpace(SpaceModel& target) {
-  SwitchToSpaceWith(target, [] {});
+  RememberShownEntry();
+  SwitchToSpaceWith(target, /*keep_shown_favorite=*/false, [] {});
 }
 
 void WindowFeatures::TakeRestoredTabsTo(SpaceModel& target) {
-  SwitchToSpaceWith(target, [&] {
+  SwitchToSpaceWith(target, /*keep_shown_favorite=*/true, [&] {
     RestoredTabMatcher& own = service_->restored_tab_matcher(*space_);
     RestoredTabMatcher& matcher = service_->restored_tab_matcher(target);
     for (tabs::TabInterface* tab : *browser_->GetTabStripModel()) {
@@ -567,6 +568,7 @@ void WindowFeatures::TakeRestoredTabsTo(SpaceModel& target) {
 }
 
 void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
+                                       bool keep_shown_favorite,
                                        base::FunctionRef<void()> hand_over) {
   TRACE_EVENT0("browser", "Compass.SwitchToSpace");
   CHECK(service_->space_list().FindSpace(target.id()) == &target);
@@ -599,7 +601,7 @@ void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
   space_ = &target;
 
   // 3. to 5.
-  EnterCurrentSpace();
+  EnterCurrentSpace(/*reopen_last_entry=*/false, keep_shown_favorite);
 
   // 6. The old space's tabs move out. The window no longer shows any of them,
   // so the bridge puts up no placeholders.
@@ -636,6 +638,7 @@ void WindowFeatures::BeginSwap() {
 
 void WindowFeatures::LeaveForSwap() {
   CHECK(swapped_away_);
+  RememberShownEntry();
   bridge_.reset();
   // Kept for a switch back, unless the window closes anyway. Before the tabs
   // leave: the last one going would close it (KeepWindowWithNoTabs()).
@@ -650,6 +653,9 @@ void WindowFeatures::LeaveForSwap() {
     leaving.push_back(strip->GetTabAtIndex(i)->GetHandle());
   }
   MoveTabsOut(leaving, *space_, /*keep_one=*/false);
+  if (standby_) {
+    KeepWindowInSession(browser_);
+  }
 }
 
 void WindowFeatures::ReturnFromStandby(SpaceModel& space) {
@@ -658,6 +664,8 @@ void WindowFeatures::ReturnFromStandby(SpaceModel& space) {
   service_->OnStandbyWindowGone(browser_);
   standby_ = false;
   swapped_away_ = false;
+  // Again: the session drops windows without tabs when it's rewritten.
+  KeepWindowInSession(browser_);
   space_ = &space;
   // The swipe that swapped it away pulled in the other profile's space.
   preview_space_id_ = base::Uuid();
@@ -685,7 +693,8 @@ void WindowFeatures::WakeFromStandby() {
   }
 }
 
-void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
+void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry,
+                                       bool keep_shown_favorite) {
   TRACE_EVENT0("browser", "Compass.EnterCurrentSpace");
   SpaceModel& target = *space_;
   TabStripModel* strip = browser_->GetTabStripModel();
@@ -694,7 +703,9 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
   // (TakeRestoredTabsTo()), and keeps showing it.
   tabs::TabInterface* kept = strip->GetActiveTab();
   if (SidebarNode* node = kept ? registry().GetNode(kept) : nullptr;
-      !node || !target.Contains(node)) {
+      !node || (!target.Contains(node) &&
+                !(keep_shown_favorite &&
+                  service_->space_list().favorites().Contains(node)))) {
     kept = nullptr;
   }
 
@@ -896,6 +907,10 @@ void WindowFeatures::OnSpaceWillBeRemoved(SpaceModel& space) {
 }
 
 void WindowFeatures::OnActiveTabChanged(BrowserWindowInterface* browser) {
+  RememberShownEntry();
+}
+
+void WindowFeatures::RememberShownEntry() {
   if (!bridge_) {
     // Mid-switch.
     return;
@@ -1010,7 +1025,7 @@ void MoveEntry(Profile* profile,
   SendTabsToSpace(*service, moving, target);
 }
 
-void PlaceRestoredTabs(SpaceService& service) {
+void PlaceRestoredTabs(SpaceService& service, bool send_to_other_spaces) {
   SpaceList& list = service.space_list();
   LiveTabRegistry& registry = service.registry();
 
@@ -1091,6 +1106,9 @@ void PlaceRestoredTabs(SpaceService& service) {
     }
   }
 
+  if (!send_to_other_spaces) {
+    return;
+  }
   // 3. A tab with an entry in another space only is that space's: a session
   // written before parked tabs left it (MoveTabToWindow()), or by a crash.
   // The one the window shows stays.

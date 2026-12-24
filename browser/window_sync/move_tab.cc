@@ -26,6 +26,11 @@ bool IsInSession(BrowserWindowInterface* browser) {
   return state && !state->omit_from_session_restore();
 }
 
+// Null in unit tests, and off the record.
+SessionService* GetSession(BrowserWindowInterface* browser) {
+  return SessionServiceFactory::GetForProfileIfExisting(browser->GetProfile());
+}
+
 }  // namespace
 
 tabs::TabInterface* MoveTabToWindow(BrowserWindowInterface* from,
@@ -38,21 +43,42 @@ tabs::TabInterface* MoveTabToWindow(BrowserWindowInterface* from,
   tabs::TabInterface* tab = detached.get();
   const bool was_in_session = IsInSession(from);
   const bool is_in_session = IsInSession(to);
-  SessionService* session =
-      SessionServiceFactory::GetForProfileIfExisting(from->GetProfile());
-  if (session && was_in_session && !is_in_session) {
-    session->TabClosed(
-        from->GetSessionID(),
-        sessions::SessionTabHelper::IdForTab(tab->GetContents()));
+  if (was_in_session && !is_in_session) {
+    ForgetTabInSession(from, tab);
   }
   TabStripModel* strip = to->GetTabStripModel();
   const int inserted =
       strip->InsertDetachedTabAt(to_index, std::move(detached), add_types);
+  SessionService* session = GetSession(to);
   if (session && !was_in_session && is_in_session) {
     // Its pages: what it showed meanwhile wasn't written.
     session->TabRestored(tab->GetContents(), strip->IsTabPinned(inserted));
   }
   return tab;
+}
+
+void ForgetTabInSession(BrowserWindowInterface* from, tabs::TabInterface* tab) {
+  SessionService* session = GetSession(from);
+  if (session && IsInSession(from)) {
+    session->TabClosed(
+        from->GetSessionID(),
+        sessions::SessionTabHelper::IdForTab(tab->GetContents()));
+  }
+}
+
+void KeepWindowInSession(BrowserWindowInterface* window) {
+  SessionService* session = GetSession(window);
+  if (session && IsInSession(window)) {
+    session->SetWindowType(window->GetSessionID(), window->GetType());
+  }
+}
+
+void SaveShownTabInSession(BrowserWindowInterface* window) {
+  SessionService* session = GetSession(window);
+  const int index = window->GetTabStripModel()->active_index();
+  if (session && IsInSession(window) && index != TabStripModel::kNoTab) {
+    session->SetSelectedTabInWindow(window->GetSessionID(), index);
+  }
 }
 
 }  // namespace compass

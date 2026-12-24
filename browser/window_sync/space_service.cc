@@ -410,10 +410,17 @@ void SpaceService::SetNodeMuted(const base::Uuid& id, bool muted) {
 }
 
 void SpaceService::OnSessionRestored(Profile* profile, int tabs) {
-  // Else OnLoaded() does it.
-  if (profile == profile_ && loaded_) {
-    PlaceRestoredTabs(*this);
+  if (profile != profile_) {
+    return;
   }
+  if (!loaded_) {
+    // OnLoaded() does it.
+    session_restored_ = true;
+    return;
+  }
+  // A single one is a tab of another device's, opened from the history page:
+  // it stays where the user opened it. (A session of one tab shows it.)
+  PlaceRestoredTabs(*this, /*send_to_other_spaces=*/tabs != 1);
 }
 
 void SpaceService::OnLoaded() {
@@ -421,8 +428,9 @@ void SpaceService::OnLoaded() {
   for (auto& [space, matcher] : matchers_) {
     matcher->OnLoaded();
   }
-  if (!SessionRestore::IsRestoring(profile_)) {
-    PlaceRestoredTabs(*this);
+  // It counts as restoring for a moment after OnSessionRestored().
+  if (session_restored_ || !SessionRestore::IsRestoring(profile_)) {
+    PlaceRestoredTabs(*this, /*send_to_other_spaces=*/true);
   }
   const std::optional<base::TimeDelta> short_hour = GetShortArchiveHour();
   first_archive_timer_.Start(FROM_HERE,

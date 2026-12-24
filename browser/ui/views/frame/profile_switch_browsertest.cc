@@ -14,7 +14,9 @@
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/weak_ptr.h"
+#include "base/run_loop.h"
 #include "base/scoped_observation.h"
+#include "base/strings/escape.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/time/time.h"
@@ -25,6 +27,9 @@
 #include "chrome/browser/extensions/api/tabs/windows_api.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/extensions/extension_tab_util.h"
+#include "chrome/browser/favicon/favicon_service_factory.h"
+#include "chrome/browser/history/history_service_factory.h"
+#include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_test_util.h"
@@ -37,14 +42,27 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/profile_destruction_waiter.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/boosts/boost_injector.h"
 #include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/sidebar/space_list.h"
+#include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/views/command_bar/command_bar.h"
+#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
+#include "compass/browser/ui/views/sidebar/sidebar_swap.h"
+#include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
+#include "compass/browser/window_sync/space_directory.h"
+#include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/window_features.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/favicon/core/favicon_service.h"
+#include "components/history/core/browser/history_service.h"
+#include "components/keyed_service/core/service_access_type.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_contents.h"
@@ -56,34 +74,18 @@
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension_builder.h"
 #include "extensions/test/test_extension_dir.h"
-#include "chrome/browser/favicon/favicon_service_factory.h"
-#include "chrome/browser/history/history_service_factory.h"
-#include "chrome/browser/ui/webui/webui_embedding_context.h"
-#include "components/favicon/core/favicon_service.h"
-#include "components/history/core/browser/history_service.h"
-#include "components/keyed_service/core/service_access_type.h"
-#include "base/strings/escape.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
-#include "compass/browser/sidebar/space_list.h"
-#include "compass/browser/sidebar/space_model.h"
-#include "compass/browser/ui/views/command_bar/command_bar.h"
-#include "compass/browser/ui/views/sidebar/sidebar_swap.h"
-#include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
-#include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
-#include "compass/browser/window_sync/space_directory.h"
-#include "compass/browser/window_sync/space_service.h"
-#include "compass/browser/window_sync/window_features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/base/accelerators/accelerator.h"
+#include "ui/base/base_window.h"
+#include "ui/base/models/dialog_model.h"
 #include "ui/base/models/menu_model.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
-#include "ui/gfx/image/image.h"
-#include "ui/base/base_window.h"
-#include "ui/base/accelerators/accelerator.h"
-#include "ui/base/models/dialog_model.h"
 #include "ui/events/event_constants.h"
 #include "ui/events/keycodes/keyboard_codes.h"
+#include "ui/gfx/image/image.h"
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
@@ -274,6 +276,31 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
   EXPECT_EQ(GlobalBrowserCollection::GetInstance()->GetSize(), windows);
   EXPECT_EQ(widget(),
             BrowserView::GetBrowserViewForBrowser(first)->GetWidget());
+}
+
+// The window a switch leaves has no tabs, and its profile's session still
+// counts it as open: with "Continue where you left off", the next new window
+// doesn't bring a second copy of the session.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       NewWindowAfterSwitchingBack) {
+  SessionStartupPref::SetStartupPref(
+      profile_, SessionStartupPref(SessionStartupPref::LAST));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("data:text/html,one")));
+  BrowserWindowInterface* shown = SwitchToOther(browser());
+  ASSERT_TRUE(shown);
+  BrowserWindowInterface* back = SwitchBack(shown);
+  ASSERT_TRUE(back);
+  ASSERT_EQ(back->GetTabStripModel()->count(), 1);
+  const size_t entries = home_->today_root()->children().size();
+
+  const int normal = CountNormalWindows();
+  chrome::NewWindow(back);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return CountNormalWindows() > normal; }));
+  base::RunLoop().RunUntilIdle();
+  EXPECT_EQ(CountNormalWindows(), normal + 1);
+  EXPECT_EQ(home_->today_root()->children().size(), entries);
 }
 
 // After a switch the two windows hold each other's first widget. The one

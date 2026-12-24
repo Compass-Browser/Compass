@@ -222,6 +222,23 @@ TEST_F(SpaceSwitchTest, ClosingAWindowHandsTabsOnlyToItsSpace) {
   EXPECT_EQ(strip()->count(), 2);
 }
 
+// A tab shown since it was opened is what its space shows again, not the one
+// before it.
+TEST_F(SpaceSwitchTest, ShowsTheTabOpenedLastAgain) {
+  OpenTabs(browser(), {"a.test", "b.test"});
+  strip()->ActivateTabAt(1);
+  Settle();
+  OpenTabs(browser(), {"c.test"});
+  ASSERT_EQ(strip()->active_index(), 0);
+  content::WebContents* shown = strip()->GetActiveWebContents();
+
+  SwitchTo(browser(), *work_);
+  SwitchTo(browser(), *home_);
+
+  EXPECT_THAT(Hosts(strip()), ElementsAre("c.test", "a.test", "b.test"));
+  EXPECT_EQ(strip()->GetActiveWebContents(), shown);
+}
+
 TEST_F(SpaceSwitchTest, NewWindowsOpenInTheActiveSpace) {
   SwitchTo(browser(), *work_);
 

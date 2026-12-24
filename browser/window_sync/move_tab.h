@@ -27,6 +27,20 @@ tabs::TabInterface* MoveTabToWindow(BrowserWindowInterface* from,
                                     int to_index,
                                     int add_types);
 
+// Tells the session that |tab|, just taken out of |from|, went where it
+// doesn't follow: a window outside the session.
+void ForgetTabInSession(BrowserWindowInterface* from, tabs::TabInterface* tab);
+
+// Tells the session that |window| is open, which it doubts once the window has
+// no tabs left. Chrome would then take the next new window (Ctrl+N) for the
+// first one, and restore a second copy of the session with it.
+void KeepWindowInSession(BrowserWindowInterface* window);
+
+// Tells the session where the tab |window| shows is, after tabs moved within
+// the window. The session keeps its place in the strip, and only hears of it
+// when another tab shows: the window would come back on the tab that took it.
+void SaveShownTabInSession(BrowserWindowInterface* window);
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_WINDOW_SYNC_MOVE_TAB_H_

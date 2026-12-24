@@ -459,6 +459,8 @@ std::unique_ptr<tabs::TabModel> TabStripBridge::ReleaseTab(
     base::AutoReset<bool> updating(&updating_, true);
     detached = tab_strip_model_->DetachTabAtForInsertion(index);
   }
+  // It goes to a little window.
+  ForgetTabInSession(browser_, tab);
   seen_.erase(tab->GetHandle());
   if (!node) {
     return detached;
@@ -481,6 +483,9 @@ void TabStripBridge::OnTabStripModelChanged(
     TabStripModel* tab_strip_model,
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
+  if (change.type() == TabStripModelChange::kMoved) {
+    SaveShownTabInSession(browser_);
+  }
   if (selection.active_tab_changed()) {
     // Auto-archive counts from when an entry was last on screen: the one the
     // window leaves was shown until now. A new tab gets its node, and a time,
@@ -1607,6 +1612,7 @@ bool TabStripBridge::KeepWindowWithNoTabs() {
 void TabStripBridge::OpenEmptyTabIfStillEmpty() {
   keeping_window_ = false;
   if (tab_strip_model_ && tab_strip_model_->empty()) {
+    KeepWindowInSession(browser_);
     OpenEmptyTab(browser_);
   }
 }

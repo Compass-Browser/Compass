@@ -198,6 +198,8 @@ class SpaceService : public base::SupportsUserData::Data,
       matchers_;
   base::flat_map<const SpaceModel*, base::Uuid> last_active_nodes_;
   bool loaded_ = false;
+  // OnSessionRestored() came before OnLoaded().
+  bool session_restored_ = false;
   base::CallbackListSubscription session_restored_subscription_;
   std::vector<base::OnceClosure> when_loaded_;
   base::OneShotTimer first_archive_timer_;

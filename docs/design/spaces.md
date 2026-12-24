@@ -58,7 +58,16 @@ it goes to the profile's **parking window**: a `Browser` that's never shown.
   it left, and came back at the next start as a new tab of whatever space
   the window showed; one that came back was in the session without its
   history. `MoveTabToWindow()` (`browser/window_sync/move_tab.h`) moves a tab
-  between windows and says so; every move of ours goes through it.
+  between windows and says so; every move of ours goes through it, or, for a
+  tab dragged out into a little window, through `ForgetTabInSession()`.
+- A window that its tabs left can stay open: the standby window of a profile
+  the user switched away from, or one that shows the empty tab after its last
+  tab closed. Chrome's session takes a profile with no tab left for one with
+  no window left, and brings the session back with the next new window
+  (Ctrl+N), as a second copy. `KeepWindowInSession()` tells it otherwise.
+- The session keeps the tab a window shows by its place in the strip, and
+  doesn't hear that the tab moved, as when it becomes a favorite: the window
+  came back on the tab that took its place. `SaveShownTabInSession()` tells it.
 - It has no `TabStripBridge`: the tabs keep their nodes in the
   `LiveTabRegistry`, and nothing mirrors them into a model.
 - It's created on first use and closed when the profile's last normal window
@@ -142,7 +151,8 @@ Test: `CompassSidebarMotionBrowserTest.PagesFadeBetweenSpaces`.
      (sidebar.md, "Today persistence").
   3. A tab left without one, whose page has an unloaded entry in another
      space, is that space's: it goes there, and its extra entry goes. The one
-     the window shows stays.
+     the window shows stays, and so does a single restored tab: that's one of
+     another device's, opened from the history page.
 - Closing a window hands its tabs only to a window of the same space.
 
 ## Moving entries
@@ -951,7 +961,10 @@ tests for the space list and the fresh tree after a switch; a browser test
 that clicks a space button.
 
 `SessionSpacesBrowserTest` restarts the browser: with tabs parked, with a tab
-that was parked and came back, and with two windows on different spaces.
+that was parked and came back, with two windows on different spaces, with one
+that shows a favorite, and after dragging a tab out. It and
+`CompassProfileSwitchBrowserTest.NewWindowAfterSwitchingBack` check that a new
+window doesn't restore the session again.
 
 Slice 2: model tests for moving between spaces and colors, `SpaceList`
 removal and relayed changes, store round trips of colors, removals and moves,
