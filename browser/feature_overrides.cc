@@ -8,6 +8,7 @@
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/common/chrome_features.h"
 #include "components/autofill/core/common/autofill_debug_features.h"
+#include "components/feature_engagement/public/feature_constants.h"
 #include "components/lens/lens_features.h"
 #include "components/network_time/network_time_tracker.h"
 #include "components/omnibox/browser/aim_eligibility_service_features.h"
@@ -83,6 +84,11 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   // Compass brings its sidebar back itself, and the bar's setting is about
   // upstream's session restore.
   overrides.DisableFeature(features::kSessionRestoreInfobar);
+  // No "Split view makes it easier to multitask" bubble after switching between
+  // two tabs a few times, nor the one that offers to pin upstream's split
+  // button: Compass has its own splits (docs/design/sidebar.md, "Split tabs").
+  overrides.DisableFeature(feature_engagement::kIPHSideBySideTabSwitchFeature);
+  overrides.DisableFeature(feature_engagement::kIPHSideBySidePinnableFeature);
 #endif
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)

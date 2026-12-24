@@ -9,9 +9,9 @@
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/recent_tabs_sub_menu_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
@@ -24,6 +24,7 @@
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "components/bookmarks/common/bookmark_pref_names.h"
+#include "components/feature_engagement/public/feature_constants.h"
 #include "components/lens/lens_features.h"
 #include "components/prefs/pref_service.h"
 #include "components/strings/grit/components_strings.h"
@@ -145,6 +146,14 @@ IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest,
 IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, NoGoogleLens) {
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensOverlay));
   EXPECT_FALSE(base::FeatureList::IsEnabled(lens::features::kLensStandalone));
+}
+
+// Chrome's tips about its split view (feature_overrides.cc).
+IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, NoSplitViewTips) {
+  EXPECT_FALSE(base::FeatureList::IsEnabled(
+      feature_engagement::kIPHSideBySideTabSwitchFeature));
+  EXPECT_FALSE(base::FeatureList::IsEnabled(
+      feature_engagement::kIPHSideBySidePinnableFeature));
 }
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)

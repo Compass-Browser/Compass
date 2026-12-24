@@ -851,6 +851,7 @@ source_set("browser_tests") {
     "//chrome/test:test_support",
     "//chrome/test:test_support_ui",
     "//chrome/test/base:profile_lifecycle_test_utils",
+    "//components/feature_engagement/public:feature_constants",
     "//components/lens:features",
     "//compass/browser/adblock",
     "//compass/browser/adblock:prefs",
