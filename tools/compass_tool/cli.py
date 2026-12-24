@@ -14,10 +14,9 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
-from . import (android, checkout, flatpak_remote, linux_package, mac_sign,
-               overrides, package_managers, patch_tests, patches, play, release,
-               sparkle,
-               symbols,
+from . import (android, checkout, flatpak_remote, linux_builder,
+               linux_package, mac_sign, overrides, package_managers,
+               patch_tests, patches, play, release, sparkle, symbols,
                sync_server)
 from .layout import (CONFIGS, CROSS_TARGETS, LINUX_TOOLCHAIN_DIR, Layout,
                      detect, host_cpu)
@@ -828,6 +827,15 @@ def linux_package_info(tarball: Path) -> dict:
   return json.loads(sidecar.read_text())
 
 
+def build_linux(args) -> None:
+  """`release build-linux [version]`: a Linux release's packages, built on the
+  machine in linux-builder.json (linux_builder.py)."""
+  tarball = linux_builder.build(args.version or release.new_version(),
+                                args.channel, args.ref)
+  print('wrote %s' % tarball.parent)
+  print('publish them: compass release publish-linux --tarball "%s"' % tarball)
+
+
 def publish_linux(args) -> None:
   """A Linux release: the tarball, the Flatpak bundle and the Flatpak's
   layer as assets of its GitHub prerelease, then the Flatpak remote's index
@@ -1003,6 +1011,9 @@ def promote_android(version: str, channel: str, dry_run: bool) -> None:
 
 
 def _release(layout: Layout, args) -> None:
+  if args.action == 'build-linux':
+    build_linux(args)
+    return
   if args.action == 'publish-linux':
     publish_linux(args)
     return
@@ -1860,19 +1871,19 @@ def parser() -> argparse.ArgumentParser:
   s.set_defaults(func=cmd_sign)
 
   s = sub.add_parser('release', help='publish a macOS release to the update '
-                     'feeds, build or publish a Windows one, publish a Linux '
-                     'one, promote one (canary to beta, beta to stable), '
+                     'feeds, build or publish a Windows or a Linux one, '
+                     'promote one (canary to beta, beta to stable), '
                      'list them, redo one\'s Homebrew cask and winget '
                      'pull request (packages), or symbolicate a crash from one')
   s.add_argument('action', choices=['publish', 'build-win', 'publish-win',
-                                    'publish-linux', 'publish-android',
-                                    'promote', 'list',
+                                    'build-linux', 'publish-linux',
+                                    'publish-android', 'promote', 'list',
                                     'feeds', 'packages', 'symbolicate'],
                  nargs='?', default='publish')
   s.add_argument('version', nargs='?',
                  help='promote, packages, symbolicate: the version; publish, '
-                 'build-win: instead of the time; publish-win: instead of the '
-                 '.json\'s')
+                 'build-win, build-linux: instead of the time; publish-win: '
+                 'instead of the .json\'s')
   s.add_argument('offsets', nargs='*',
                  help='symbolicate: frames as offsets into the binary (crash '
                  'report address minus its load address), 0x... or decimal')
@@ -1880,8 +1891,11 @@ def parser() -> argparse.ArgumentParser:
                  help='symbolicate: whose dSYM (default: %(default)s); '
                  '--cpu picks the CPU (default: arm64)')
   s.add_argument('--channel', choices=release.CHANNELS, default='canary',
-                 help='publish, publish-win: the channel (default: '
-                 '%(default)s)')
+                 help='publish, publish-win, build-linux: the channel '
+                 '(default: %(default)s)')
+  s.add_argument('--ref', default='main',
+                 help='build-linux: the branch or commit to build, as the '
+                 'builder fetches it (default: %(default)s)')
   s.add_argument('--to', choices=release.CHANNELS[:-1],
                  help='promote: the channel (default: the next more tested '
                  'one)')

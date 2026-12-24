@@ -684,8 +684,28 @@ printers, so they also need libcups2, and have the V8 context snapshot.
 #### Linux releases
 
 ```
+tools/compass release build-linux <version> --channel <channel>
 tools/compass release publish-linux --tarball Compass-<version>-linux-x64.tar.xz
 ```
+
+`build-linux` builds and packages `origin/main` (`--ref` for another branch or
+commit) on a Linux machine over SSH, copies the packages to
+`~/Builds/compass/linux-<version>/` and checks that they're all there, for
+this version and channel, and match their digests. It publishes nothing. If
+the connection drops, the build goes on, and the same command follows it. The
+machine is in `linux-builder.json` in the release folder
+(`~/Library/Application Support/Compass Release`), never in the repository:
+
+```json
+{"host": "user@server", "repository": "/src/compass", "jobs": 18,
+ "shell": "docker exec -i -u build <container> bash",
+ "lock": "/src/checkout.lock"}
+```
+
+`shell` (how to run a script from standard input there, for a container),
+`lock` (a file others who use the checkout `flock` too) and `jobs` are
+optional. After a Chromium update, run `compass sync` there first. Without
+that machine, `package` on Windows makes the same files.
 
 Everything is on GitHub; the macOS and Windows update feeds aren't touched.
 

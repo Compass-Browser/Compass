@@ -9,6 +9,8 @@ The release folder (~/Library/Application Support/Compass Release) keeps:
 - upload.json: where `upload()` rsyncs to, e.g.
   {"host": "user@server", "port": 22, "key": "~/.ssh/compass_updates_deploy"}
   ("port" and "key" are optional; never in the repository);
+- linux-builder.json: the machine `build-linux` builds on (linux_builder.py;
+  never in the repository);
 - site/: a mirror of https://updates.compassbrowser.org, the update server:
   - releases.json: every release, the source of truth for the rest;
   - stable.json, beta.json, canary.json: the newest release on each channel;
