@@ -4,6 +4,7 @@
 
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 
+#include "build/build_config.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/testing_pref_service.h"
@@ -36,6 +37,8 @@ TEST_F(WebKitPlayerPrefTest, KeysBySite) {
   EXPECT_TRUE(CanChooseWebKitPlayerFor(GURL("https://example.com/")));
 }
 
+// Linux has neither FairPlay nor PlayReady, so its list has no sites.
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 // Built-in sites are on until the user turns them off; other sites off
 // until turned on. Only choices that differ from the list are kept.
 TEST_F(WebKitPlayerPrefTest, SwitchOverridesTheList) {
@@ -58,6 +61,7 @@ TEST_F(WebKitPlayerPrefTest, SwitchOverridesTheList) {
   EXPECT_TRUE(IsWebKitPlayerOnFor(&prefs_, listed));
   EXPECT_TRUE(prefs_.GetDict(prefs::kWebKitPlayerSites).empty());
 }
+#endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 
 // A Widevine failure on a site that isn't listed moves the whole site, once;
 // the user's switch still wins.
@@ -88,9 +92,11 @@ TEST_F(WebKitPlayerPrefTest, MovedAfterWidevineFailure) {
 }
 
 TEST_F(WebKitPlayerPrefTest, NotMovedWhenListedOrPlainHttp) {
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
   EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
       &prefs_, GURL("https://www.netflix.com/watch/1"),
       WidevineFailure::kNoLicence));
+#endif
   EXPECT_FALSE(MoveToWebKitPlayerAfterWidevineFailure(
       &prefs_, GURL("http://example.com/"), WidevineFailure::kNoLicence));
   EXPECT_TRUE(prefs_.GetDict(prefs::kWebKitPlayerAutoSites).empty());

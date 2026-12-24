@@ -5,11 +5,14 @@
 #include "compass/browser/prefs/compass_prefs.h"
 
 #include <initializer_list>
+#include <utility>
 
+#include "base/memory/scoped_refptr.h"
 #include "base/time/time.h"
 #include "base/values.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/persistent_pref_store.h"
+#include "components/prefs/pref_notifier_impl.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/testing_pref_service.h"
 #include "components/prefs/testing_pref_store.h"
@@ -20,39 +23,73 @@ namespace {
 
 // The pref store as a profile's at its first start (no Preferences file yet)
 // or a later one.
-void LoadProfile(TestingPrefServiceSimple& prefs, bool new_profile) {
-  prefs.user_prefs_store()->set_read_error(
-      new_profile ? PersistentPrefStore::PREF_READ_ERROR_NO_FILE
-                  : PersistentPrefStore::PREF_READ_ERROR_NONE);
-  MigrateCompassProfilePrefs(&prefs);
-}
+class ProfileStore : public TestingPrefStore {
+ public:
+  void set_new_profile(bool new_profile) { new_profile_ = new_profile; }
+
+  PrefReadError GetReadError() const override {
+    return new_profile_ ? PREF_READ_ERROR_NO_FILE : PREF_READ_ERROR_NONE;
+  }
+
+ private:
+  ~ProfileStore() override = default;
+
+  bool new_profile_ = false;
+};
+
+class ProfilePrefs : public TestingPrefServiceBase<PrefService, PrefRegistry> {
+ public:
+  ProfilePrefs() : ProfilePrefs(base::MakeRefCounted<ProfileStore>()) {}
+
+  PrefRegistrySimple* registry() {
+    return static_cast<PrefRegistrySimple*>(DeprecatedGetPrefRegistry());
+  }
+
+  void Load(bool new_profile) {
+    store_->set_new_profile(new_profile);
+    MigrateCompassProfilePrefs(this);
+  }
+
+ private:
+  explicit ProfilePrefs(scoped_refptr<ProfileStore> store)
+      : TestingPrefServiceBase(base::MakeRefCounted<TestingPrefStore>(),
+                               base::MakeRefCounted<TestingPrefStore>(),
+                               base::MakeRefCounted<TestingPrefStore>(),
+                               store,
+                               base::MakeRefCounted<TestingPrefStore>(),
+                               base::MakeRefCounted<PrefRegistrySimple>(),
+                               new PrefNotifierImpl()),
+        store_(std::move(store)) {}
+
+  scoped_refptr<ProfileStore> store_;
+};
 
 TEST(CompassPrefsTest, ToolbarActionsInSiteInfoForNewProfiles) {
-  TestingPrefServiceSimple prefs;
+  ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());
-  LoadProfile(prefs, /*new_profile=*/true);
+  prefs.Load(/*new_profile=*/true);
   EXPECT_TRUE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
   // Still on at the next start, which reads the file written at the first.
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_TRUE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
 }
 
 TEST(CompassPrefsTest, ExistingProfilesKeepTheRow) {
-  TestingPrefServiceSimple prefs;
+  ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_FALSE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
 
   // Turned on in settings, it stays on.
   prefs.SetBoolean(prefs::kToolbarActionsInSiteInfo, true);
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_TRUE(prefs.GetBoolean(prefs::kToolbarActionsInSiteInfo));
 }
 
 // Tab search and the tab groups menu are removed: pinned from before, they
 // come unpinned (GitHub #57).
 TEST(CompassPrefsTest, UnpinsTabSearchAndTheGroupsMenu) {
-  TestingPrefServiceSimple prefs;
+  ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());
   prefs.registry()->RegisterBooleanPref(::prefs::kTabSearchPinnedToTabstrip,
                                         false);
@@ -60,7 +97,7 @@ TEST(CompassPrefsTest, UnpinsTabSearchAndTheGroupsMenu) {
       ::prefs::kEverythingMenuPinnedToTabstrip, false);
   prefs.SetBoolean(::prefs::kTabSearchPinnedToTabstrip, true);
   prefs.SetBoolean(::prefs::kEverythingMenuPinnedToTabstrip, true);
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_FALSE(prefs.GetBoolean(::prefs::kTabSearchPinnedToTabstrip));
   EXPECT_FALSE(prefs.GetBoolean(::prefs::kEverythingMenuPinnedToTabstrip));
 }
@@ -74,21 +111,21 @@ base::ListValue AddressActions(std::initializer_list<const char*> ids) {
 }
 
 TEST(CompassPrefsTest, NothingPinnedToTheAddressForNewProfiles) {
-  TestingPrefServiceSimple prefs;
+  ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());
-  LoadProfile(prefs, /*new_profile=*/true);
+  prefs.Load(/*new_profile=*/true);
   EXPECT_TRUE(prefs.GetList(prefs::kAddressActions).empty());
   EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
   // Still nothing at the next start.
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_TRUE(prefs.GetList(prefs::kAddressActions).empty());
   EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
 }
 
 TEST(CompassPrefsTest, ExistingProfilesKeepTheirAddressActions) {
-  TestingPrefServiceSimple prefs;
+  ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_EQ(prefs.GetList(prefs::kAddressActions),
             AddressActions({"translate", "shield", "copy_link"}));
   EXPECT_TRUE(prefs.GetBoolean(prefs::kShowReaderButton));
@@ -96,7 +133,7 @@ TEST(CompassPrefsTest, ExistingProfilesKeepTheirAddressActions) {
   // What the user chose stays.
   prefs.SetList(prefs::kAddressActions, AddressActions({"share"}));
   prefs.SetBoolean(prefs::kShowReaderButton, false);
-  LoadProfile(prefs, /*new_profile=*/false);
+  prefs.Load(/*new_profile=*/false);
   EXPECT_EQ(prefs.GetList(prefs::kAddressActions), AddressActions({"share"}));
   EXPECT_FALSE(prefs.GetBoolean(prefs::kShowReaderButton));
 }
@@ -125,7 +162,8 @@ TEST(CompassPrefsTest, UserNameAndFirstUse) {
   installed.registry()->RegisterStringPref(
       "uninstall_metrics.installation_date2", "1700000000");
   EnsureFirstUseTime(installed);
-  const base::Time install = base::Time::UnixEpoch() + base::Seconds(1700000000);
+  const base::Time install =
+      base::Time::UnixEpoch() + base::Seconds(1700000000);
   EXPECT_EQ(installed.GetTime(prefs::kFirstUseTime), install);
   // Once set, it stays.
   installed.SetString("uninstall_metrics.installation_date2", "1800000000");

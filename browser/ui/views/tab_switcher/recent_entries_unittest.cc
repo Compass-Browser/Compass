@@ -7,6 +7,7 @@
 #include <set>
 #include <vector>
 
+#include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -47,7 +48,7 @@ class RecentEntriesTest : public testing::Test {
   const base::Time now_ = base::Time::Now();
   SpaceModel space_;
   SpaceModel favorites_;
-  std::set<const SidebarNode*> closed_;
+  std::set<raw_ptr<const SidebarNode>> closed_;
 };
 
 TEST_F(RecentEntriesTest, ShownFirstThenNewest) {
