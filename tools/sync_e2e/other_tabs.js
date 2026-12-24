@@ -10,7 +10,7 @@ const {ResultKind} =
     await import('chrome://compass-command-bar/command_bar.mojom-webui.js');
 const proxy = CommandBarBrowserProxy.getInstance();
 const query = () => new Promise(resolve => {
-  const id = proxy.callbackRouter.setResults.addListener((text, results) => {
+  const id = proxy.callbackRouter.setResults.addListener((text, siteId, results) => {
     if (text !== ARGS.query) {
       return;
     }
@@ -19,7 +19,7 @@ const query = () => new Promise(resolve => {
                 .map(r => ({title: r.title, subtitle: r.subtitle,
                             url: r.iconUrl})));
   });
-  proxy.handler.query(ARGS.query, false);
+  proxy.handler.query(ARGS.query, false, '');
 });
 const re = ARGS.want ? new RegExp(ARGS.want) : null;
 for (let i = 0; i < 40; ++i) {

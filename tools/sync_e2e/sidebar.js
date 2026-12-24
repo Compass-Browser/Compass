@@ -11,6 +11,7 @@
 //   op=add-space name=N color=blue            adds a space, names and colors it
 //   op=rename-space space=S name=N
 //   op=move-space space=S index=I             in the switcher
+//   op=sync-space space=S on=true|false       "Sync to your other devices"
 //   op=delete-space space=S
 //   op=add-folder space=S title=T [parent=P]  at the end of P (default pinned)
 //   op=open space=S url=U [parent=P]          a new entry for U at the end of P
@@ -212,6 +213,12 @@ switch (ARGS.op) {
     handler.moveSpace(space.id, Number(ARGS.index));
     await settle();
     return 'moved';
+  }
+  case 'sync-space': {
+    const space = await findSpace(ARGS.space);
+    handler.setSpaceSynced(space.id, ARGS.on === 'true');
+    await settle();
+    return ARGS.on === 'true' ? 'syncs' : 'stays here';
   }
   case 'delete-space': {
     const space = await findSpace(ARGS.space);
