@@ -83,10 +83,8 @@ KNOWN_FLAKY = {
 }
 
 # In a container there is no user namespace for the sandbox and little
-# /dev/shm, so these runs say nothing about the sandbox itself. No screen
-# either: without the last one, every test that makes a window crashes.
-CONTAINER_TEST_ARGS = ('--no-sandbox', '--disable-dev-shm-usage',
-                       '--ozone-platform=headless')
+# /dev/shm. So these runs say nothing about the sandbox itself.
+CONTAINER_TEST_ARGS = ('--no-sandbox', '--disable-dev-shm-usage')
 
 
 class Refused(Exception):
@@ -365,11 +363,51 @@ def previous_failures(findings, version, stage):
 # --- The trial
 
 
+@contextlib.contextmanager
+def virtual_screen():
+  """A screen for the tests in a container, which has none: Xvfb with a
+  window manager, as upstream's testing/xvfb.py. Without one every test that
+  makes a window crashes, and with --ozone-platform=headless those that wait
+  for a drawn menu hang. Gives the environment to run them in."""
+  read, write = os.pipe()
+  started = []
+  try:
+    try:
+      # It picks a free display and says which.
+      started.append(subprocess.Popen(
+          ['Xvfb', '-displayfd', str(write), '-screen', '0', '1920x1200x24',
+           '-nolisten', 'tcp'], pass_fds=(write,), stdin=subprocess.DEVNULL,
+          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+      os.close(write)
+      write = None
+      with os.fdopen(read) as file:
+        read = None
+        display = file.readline().strip()
+      if not display:
+        raise StageFailed("Xvfb didn't start")
+      # Looking for a desktop bus can outlast a short test, which then fails.
+      env = {'DISPLAY': ':' + display, 'DBUS_SESSION_BUS_ADDRESS': 'disabled:'}
+      started.append(subprocess.Popen(
+          ['openbox'], env=dict(os.environ, **env), stdin=subprocess.DEVNULL,
+          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    except FileNotFoundError as e:
+      raise StageFailed('the tests need a virtual screen: install xvfb and '
+                        'openbox (no %s)' % e.filename) from None
+    yield env
+  finally:
+    for end in (read, write):
+      if end is not None:
+        os.close(end)
+    for process in reversed(started):
+      process.terminate()
+      process.wait()
+
+
 class Trial:
 
   def __init__(self, layout, version, findings, jobs=18, test_jobs=4,
                base='origin/main', container=True, run=run_logged,
-               sleep=time.sleep):
+               sleep=time.sleep, screen=virtual_screen):
     self.layout = layout
     self.version = version
     self.findings = findings
@@ -380,6 +418,7 @@ class Trial:
     self.container = container
     self.run = run
     self.sleep = sleep
+    self.screen = screen
     self.branch = 'trial/' + version
     self.resumed = None  # How the running stage ended last time.
     self.state_file = self.directory / 'state.json'
@@ -579,15 +618,13 @@ class Trial:
                         **details)
     return details
 
-  def compass(self, stage, *args):
+  def compass(self, stage, *args, extra_env=None):
     """Runs tools/compass. The patches are in src/ already, some merged and
     so different from patches/: hence --skip-patches where it's known."""
     log = self.log(stage)
     start = log.stat().st_size if log.exists() else 0
-    env = dict(os.environ, COMPASS_CHROMIUM_DIR=str(self.layout.chromium_dir))
-    if self.container:
-      # No desktop bus: looking for one can outlast a short test, which fails.
-      env.setdefault('DBUS_SESSION_BUS_ADDRESS', 'disabled:')
+    env = dict(os.environ, COMPASS_CHROMIUM_DIR=str(self.layout.chromium_dir),
+               **(extra_env or {}))
     code = self.run([sys.executable, self.layout.root / 'tools' / 'compass',
                      *args], self.layout.root, log, TIMEOUTS[stage], env)
     return code, start
@@ -640,9 +677,11 @@ class Trial:
     if self.container:
       args += CONTAINER_TEST_ARGS
     browser = ['--browser'] if stage == 'browser_tests' else []
-    code, start = self.compass(
-        stage, 'test', '-c', CONFIG, '--skip-patches', '-j', str(self.jobs),
-        *browser, '--', *args)
+    screen = self.screen() if self.container else contextlib.nullcontext()
+    with screen as env:
+      code, start = self.compass(
+          stage, 'test', '-c', CONFIG, '--skip-patches', '-j', str(self.jobs),
+          *browser, '--', *args, extra_env=env)
     try:
       return read_summary(summary)
     except (OSError, ValueError, KeyError, TypeError, IndexError):

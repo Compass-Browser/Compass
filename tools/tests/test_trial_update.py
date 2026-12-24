@@ -56,6 +56,7 @@ class FakeTools:
 
   def __init__(self):
     self.calls = []
+    self.displays = []
     self.codes = {}
     self.output = {}
     self.results = {}
@@ -63,6 +64,8 @@ class FakeTools:
   def __call__(self, cmd, cwd, log, timeout, env=None):
     args = [str(c) for c in cmd[2:]]
     self.calls.append(args)
+    if 'test' in args:
+      self.displays.append((env or {}).get('DISPLAY'))
     stage = log.stem
     with open(log, 'a') as file:
       file.write(self.output.get(stage, ''))
@@ -166,8 +169,14 @@ class TrialTest(unittest.TestCase):
   def gclient_sync(self, layout):
     self.syncs.append(os.environ.get('GCLIENT_JOBS'))
 
+  @contextlib.contextmanager
+  def screen(self):
+    self.screens = getattr(self, 'screens', 0) + 1
+    yield {'DISPLAY': ':%d' % self.screens}
+
   def trial(self, version=NEW, **options):
     options.setdefault('base', 'main')
+    options.setdefault('screen', self.screen)
     return trial.Trial(self.layout, version, self.findings, run=self.tools,
                        sleep=self.sleeps.append, **options)
 
@@ -337,6 +346,17 @@ class TrialTest(unittest.TestCase):
         self.trial().check()
 
   # The download.
+
+  def test_tests_get_a_screen_in_a_container(self):
+    self.tools.results['unit_tests'] = summary({'A.One': 'FAILURE'})
+    self.assertEqual(self.go()[1], trial.OK)
+    # The unit tests, their second try, the browser tests.
+    self.assertEqual(self.tools.displays, [':1', ':2', ':3'])
+
+  def test_tests_use_the_real_screen_elsewhere(self):
+    with mock.patch.dict(os.environ, {'DISPLAY': ':0'}):
+      self.assertEqual(self.go(container=False)[1], trial.OK)
+    self.assertEqual(self.tools.displays, [':0', ':0'])
 
   def test_a_refused_download_is_tried_again(self):
     fails = [CommandError('429'), CommandError('429')]
@@ -516,6 +536,52 @@ class TrialTest(unittest.TestCase):
         [sys.executable, '-c', 'print("hi"); raise SystemExit(3)'], self.work,
         log, 30), 3)
     self.assertIn('hi', log.read_text())
+
+
+class VirtualScreenTest(unittest.TestCase):
+
+  def setUp(self):
+    temp = tempfile.TemporaryDirectory()
+    self.addCleanup(temp.cleanup)
+    self.bin = Path(temp.name)
+    path = mock.patch.dict(os.environ, {'PATH': temp.name})
+    path.start()
+    self.addCleanup(path.stop)
+
+  def program(self, name, script):
+    write(self.bin / name, '#!/bin/sh\n' + script)
+    (self.bin / name).chmod(0o755)
+
+  def test_both_programs_run_until_the_end(self):
+    self.program('Xvfb', 'echo 42 >&$2; exec /bin/sleep 60\n')
+    self.program('openbox', 'echo "$DISPLAY" > "$0.display"\n'
+                 'exec /bin/sleep 60\n')
+    started = []
+    popen = subprocess.Popen
+
+    def record(*args, **kwargs):
+      started.append(popen(*args, **kwargs))
+      return started[-1]
+    with mock.patch.object(subprocess, 'Popen', record):
+      with trial.virtual_screen() as env:
+        self.assertEqual(env['DISPLAY'], ':42')
+        self.assertEqual([p.poll() for p in started], [None, None])
+        display = self.bin / 'openbox.display'
+        for _ in range(100):
+          if display.exists() and display.read_text():
+            break
+          time.sleep(0.05)
+        self.assertEqual(display.read_text(), ':42\n')
+    self.assertNotIn(None, [p.returncode for p in started])
+
+  def test_says_what_is_missing(self):
+    with self.assertRaisesRegex(trial.StageFailed, 'xvfb.*no Xvfb'):
+      with trial.virtual_screen():
+        self.fail('no screen')
+    self.program('Xvfb', 'exit 1\n')
+    with self.assertRaisesRegex(trial.StageFailed, "didn't start"):
+      with trial.virtual_screen():
+        self.fail('no screen')
 
 
 class NewestStableTest(unittest.TestCase):

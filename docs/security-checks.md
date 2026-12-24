@@ -47,6 +47,9 @@ python3 tools/security/trial_update.py run     # again to go on after a stop
 python3 tools/security/trial_update.py restore <version>
 ```
 
+In a container the tests get a virtual screen (`xvfb` and `openbox` must be
+installed) and run without Chromium's sandbox.
+
 Restore the checkout before fuzzing in it. Exit codes: 0 fine, 1 problems, 2 it
 couldn't run, 3 the checkout is in use.
 
