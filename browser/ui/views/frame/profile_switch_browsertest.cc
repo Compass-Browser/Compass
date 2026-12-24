@@ -41,6 +41,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/profile_destruction_waiter.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "compass/browser/boosts/boost_injector.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "components/constrained_window/constrained_window_views.h"
@@ -52,6 +53,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "extensions/browser/api_test_utils.h"
+#include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension_builder.h"
 #include "extensions/test/test_extension_dir.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
@@ -658,8 +660,18 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
     }
   })");
   dir.WriteFile(FILE_PATH_LITERAL("worker.js"), "");
-  ASSERT_TRUE(extensions::ChromeTestExtensionLoader(other_).LoadExtension(
-      dir.UnpackedPath()));
+  // The loader takes the first extension to load for its own: not the new
+  // profile's Boosts, which may still be on its way.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return extensions::ExtensionRegistry::Get(other_)
+        ->enabled_extensions()
+        .Contains(boosts::kBoostsExtensionId);
+  }));
+  scoped_refptr<const extensions::Extension> extension =
+      extensions::ChromeTestExtensionLoader(other_).LoadExtension(
+          dir.UnpackedPath());
+  ASSERT_TRUE(extension);
+  ASSERT_EQ(extension->name(), "Shortcut");
 #if BUILDFLAG(IS_MAC)
   const ui::Accelerator shortcut(ui::VKEY_Y,
                                  ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN);

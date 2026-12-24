@@ -134,6 +134,13 @@ class CompassAutoPipBrowserTest : public InProcessBrowserTest {
     strip->ActivateTabAt(strip->GetIndexOfWebContents(contents));
   }
 
+  // Whether a covered or minimized window can be told through its page, as
+  // these tests do. On Linux upstream looks at the browser's windows instead
+  // (auto_picture_in_picture_window_occlusion_helper_widget.cc).
+  static constexpr bool PageHearsItsWindowIsLeft() {
+    return !BUILDFLAG(IS_LINUX);
+  }
+
   // The tab whose video shows in picture-in-picture, or null.
   static content::WebContents* PipContents() {
     return PictureInPictureWindowManager::GetInstance()->GetWebContents();
@@ -207,6 +214,9 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, MutedVideoDoesNotShow) {
 // Leaving the window (covered, minimized, another app) shows the video too,
 // unless the user turned that off; coming back hides it.
 IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingTheWindow) {
+  if (!PageHearsItsWindowIsLeft()) {
+    GTEST_SKIP() << "Linux watches the browser's windows, not the page";
+  }
   content::WebContents* video = OpenPlayingVideo(browser());
 
   video->WasOccluded();
@@ -224,6 +234,9 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingTheWindow) {
 // Coming back closes the window a moment later (upstream posts it): one left
 // again by then keeps it.
 IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, LeavingAgainBeforeItCloses) {
+  if (!PageHearsItsWindowIsLeft()) {
+    GTEST_SKIP() << "Linux watches the browser's windows, not the page";
+  }
   content::WebContents* video = OpenPlayingVideo(browser());
   video->WasOccluded();
   ASSERT_TRUE(base::test::RunUntil([&] { return IsInAutoPip(video); }));

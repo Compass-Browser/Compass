@@ -1892,6 +1892,9 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
   views::View* extensions_view = toolbar_controls()[0];
   ASSERT_TRUE(extensions_view);
   EXPECT_FALSE(header()->ShowsPinnedExtensionsRow());
+  // The test loader pinned it at first: measured without that row.
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(),
+                              [&] { return !extensions_view->IsDrawn(); }));
   const int compact_height = header()->height();
   auto lists_it = [&] {
     views::BubbleDialogDelegateView* bubble =
