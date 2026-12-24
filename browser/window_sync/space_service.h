@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/containers/flat_map.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
@@ -176,6 +177,8 @@ class SpaceService : public base::SupportsUserData::Data,
   explicit SpaceService(Profile* profile);
 
   void OnLoaded();
+  // Chrome restored a session (SessionRestore), of any profile.
+  void OnSessionRestored(Profile* profile, int tabs);
 
   // Sets the muted() of the node |id|, if it's still there.
   void SetNodeMuted(const base::Uuid& id, bool muted);
@@ -195,6 +198,7 @@ class SpaceService : public base::SupportsUserData::Data,
       matchers_;
   base::flat_map<const SpaceModel*, base::Uuid> last_active_nodes_;
   bool loaded_ = false;
+  base::CallbackListSubscription session_restored_subscription_;
   std::vector<base::OnceClosure> when_loaded_;
   base::OneShotTimer first_archive_timer_;
   base::RepeatingTimer archive_timer_;

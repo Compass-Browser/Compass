@@ -20,6 +20,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/tab_restore_service_factory.h"
 #include "chrome/browser/tab_list/tab_removed_reason.h"
 #include "chrome/browser/ui/browser_live_tab_context.h"
@@ -33,7 +34,6 @@
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
-#include "chrome/browser/profiles/profile.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/closed_entries.h"
 #include "compass/browser/sidebar/link_folders.h"
@@ -41,14 +41,15 @@
 #include "compass/browser/sidebar/split_layout.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
+#include "compass/browser/window_sync/move_tab.h"
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "compass/browser/window_sync/undo_close.h"
 #include "compass/browser/window_sync/window_features.h"
-#include "components/prefs/pref_service.h"
-#include "components/strings/grit/components_strings.h"
 #include "compass/strings/grit/compass_strings.h"
+#include "components/prefs/pref_service.h"
 #include "components/sessions/core/tab_restore_service.h"
 #include "components/split_tabs/split_tab_visual_data.h"
+#include "components/strings/grit/components_strings.h"
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "components/tabs/public/split_tab_data.h"
 #include "components/tabs/public/tab_group.h"
@@ -342,11 +343,8 @@ tabs::TabInterface* TabStripBridge::OpenTabNode(SidebarNode* tab_node,
     if (source_features && !source_features->is_parking_window()) {
       source_features->tab_strip_bridge().PrepareToLoseTab(tab);
     }
-    TabStripModel* source_strip = source->GetTabStripModel();
-    std::unique_ptr<tabs::TabModel> detached =
-        source_strip->DetachTabAtForInsertion(source_strip->GetIndexOfTab(tab));
-    tab_strip_model_->InsertDetachedTabAt(
-        index, std::move(detached),
+    MoveTabToWindow(
+        source, source->GetTabStripModel()->GetIndexOfTab(tab), browser_, index,
         foreground ? AddTabTypes::ADD_ACTIVE : AddTabTypes::ADD_NONE);
     return GetTab(tab_node);
   }
@@ -1060,6 +1058,7 @@ void TabStripBridge::AddNodeForTab(tabs::TabInterface* tab, int index) {
   content::WebContents* contents = tab->GetContents();
   const GURL url = new_tab_entry ? GURL() : GetTabURL(contents);
   const bool restored = IsRestoredTab(contents);
+  const bool wait = restored && restored_tab_matcher_->IsWaiting();
   base::AutoReset<bool> updating(&updating_, true);
   if (new_tab_entry) {
     SidebarNode* node = space_model_->AddTab(
@@ -1068,7 +1067,7 @@ void TabStripBridge::AddNodeForTab(tabs::TabInterface* tab, int index) {
     registry_->Register(tab, node);
     return;
   }
-  if (restored) {
+  if (restored && !wait) {
     if (SidebarNode* entry = restored_tab_matcher_->FindEntry(url)) {
       registry_->Register(tab, entry);
       return;
@@ -1085,7 +1084,7 @@ void TabStripBridge::AddNodeForTab(tabs::TabInterface* tab, int index) {
   SidebarNode* node =
       space_model_->AddTab(parent, parent_index, url, contents->GetTitle());
   registry_->Register(tab, node);
-  if (restored) {
+  if (wait) {
     restored_tab_matcher_->AddUnmatched(node);
   }
 }

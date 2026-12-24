@@ -16,6 +16,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
@@ -106,6 +107,9 @@ SpaceService::SpaceService(Profile* profile)
   if (!profile->IsOffTheRecord()) {
     store_ = std::make_unique<SidebarStore>(
         profile->GetPath().Append(kStoreFileName), &space_list_);
+    session_restored_subscription_ =
+        SessionRestore::RegisterOnSessionRestoredCallback(base::BindRepeating(
+            &SpaceService::OnSessionRestored, base::Unretained(this)));
     // The service lives as long as the profile, and so does its store.
     store_->Load(
         base::BindOnce(&SpaceService::OnLoaded, base::Unretained(this)));
@@ -308,7 +312,7 @@ void SpaceService::ArchiveIdleEntries() {
 
 void SpaceService::OnSpaceAdded(SpaceModel& space) {
   auto matcher = std::make_unique<RestoredTabMatcher>(
-      &space, &space_list_.favorites(), &registry_);
+      profile_, &space, &space_list_.favorites(), &registry_);
   if (loaded_) {
     matcher->OnLoaded();
   }
@@ -405,10 +409,20 @@ void SpaceService::SetNodeMuted(const base::Uuid& id, bool muted) {
   }
 }
 
+void SpaceService::OnSessionRestored(Profile* profile, int tabs) {
+  // Else OnLoaded() does it.
+  if (profile == profile_ && loaded_) {
+    PlaceRestoredTabs(*this);
+  }
+}
+
 void SpaceService::OnLoaded() {
   loaded_ = true;
   for (auto& [space, matcher] : matchers_) {
     matcher->OnLoaded();
+  }
+  if (!SessionRestore::IsRestoring(profile_)) {
+    PlaceRestoredTabs(*this);
   }
   const std::optional<base::TimeDelta> short_hour = GetShortArchiveHour();
   first_archive_timer_.Start(FROM_HERE,

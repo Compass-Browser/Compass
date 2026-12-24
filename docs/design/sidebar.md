@@ -487,10 +487,11 @@ the tabs already, unloaded (`chromium_src/chrome/browser/ui/views/session_crashe
 become a new Today entry next to its saved, unloaded one. A tab whose last
 committed entry `IsRestored()` takes over the first unloaded entry with its
 URL, pinned first, depth first (`RestoredTabMatcher`). The file loads in the
-background and may arrive after restore has started, so tabs restored before
-the load get their own Today entry first. Once the load is in, each moves to
-its saved entry and the extra entry goes. The strip then follows the tree's
-order again. The URL is the restored entry's while the tab hasn't loaded,
+background and may arrive after restore has started, and a restored window may
+be another space's than the one it opened on, so tabs restored before the load
+or by a session restore get their own Today entry first. Once both are done,
+each moves to its saved entry and the extra entry goes (spaces.md, "Restored
+windows"). The strip then follows the tree's order again. The URL is the restored entry's while the tab hasn't loaded,
 since it has no document yet.
 
 URLs aren't unique, so two saved entries with the same URL can swap tabs.

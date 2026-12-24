@@ -126,6 +126,7 @@ test("compass_browsertests") {
     "//compass/browser/ui/zap:browser_tests",
     "//compass/browser/web_store:browser_tests",
     "//compass/browser/whats_new:browser_tests",
+    "//compass/browser/window_sync:browser_tests",
   ]
   if (is_mac || is_win || is_linux) {
     deps += [ "//compass/browser/translate:browser_tests" ]

@@ -13,20 +13,21 @@
 
 #include "base/auto_reset.h"
 #include "base/callback_list.h"
+#include "base/check.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
-#include "base/check.h"
+#include "base/functional/function_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/observer_list.h"
 #include "base/observer_list_types.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
-#include "components/tabs/public/tab_interface.h"
-#include "ui/base/mojom/window_show_state.mojom-forward.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
+#include "components/tabs/public/tab_interface.h"
+#include "ui/base/mojom/window_show_state.mojom-forward.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 
 class BrowserWindowInterface;
@@ -113,6 +114,10 @@ class WindowFeatures : public SpaceList::Observer {
   // |space| come back from the parking window. See docs/design/spaces.md,
   // "Switching, step by step".
   void SwitchToSpace(SpaceModel& space);
+  // The window, just restored, shows |space|: its restored tabs take over
+  // |space|'s entries, and those with none in any space become new ones there
+  // (PlaceRestoredTabs()). It keeps showing the tab it shows.
+  void TakeRestoredTabsTo(SpaceModel& space);
 
   // Adds "Space N" at the end of the profile's spaces and shows it: the
   // sidebar's +, the command bar's "New space" and the macOS Spaces menu.
@@ -171,6 +176,10 @@ class WindowFeatures : public SpaceList::Observer {
   void OnActiveTabChanged(BrowserWindowInterface* browser);
   void OnWindowBecameActive(BrowserWindowInterface* browser);
 
+  // SwitchToSpace(), running |hand_over| while the window has no bridge: it
+  // may give some of the window's tabs to |space|'s entries.
+  void SwitchToSpaceWith(SpaceModel& space,
+                         base::FunctionRef<void()> hand_over);
   // Steps 3 to 5 of a switch, for the space the window now shows. See
   // EnterSpace() for |reopen_last_entry|.
   void EnterCurrentSpace(bool reopen_last_entry = false);
@@ -252,6 +261,12 @@ void MoveEntry(Profile* profile,
                SpaceModel& target,
                SidebarNode* new_parent,
                size_t index);
+
+// Chrome restored a session of |service|'s profile, and its sidebar file
+// loaded: each restored window goes to the space it showed, and its tabs take
+// over that space's entries instead of being new ones (RestoredTabMatcher). See
+// docs/design/spaces.md, "Startup".
+void PlaceRestoredTabs(SpaceService& service);
 
 // Deletes |space|, one of |profile|'s, unless it's the switcher's only space.
 // Windows showing it switch to the space after it in the switcher (before it,

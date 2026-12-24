@@ -49,6 +49,7 @@
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "compass/browser/ui/views/sidebar/space_icon_image.h"
+#include "compass/browser/window_sync/move_tab.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -955,9 +956,9 @@ BrowserWindowInterface* OpenLittleWindowInSpace(BrowserWindowInterface* browser,
   }
   // The strip's bridge makes it a Today entry, as any new tab. The little
   // window, left without tabs, closes.
-  std::unique_ptr<tabs::TabModel> tab =
-      from->DetachTabAtForInsertion(from->active_index());
-  target->GetTabStripModel()->AppendTab(std::move(tab), /*foreground=*/true);
+  MoveTabToWindow(browser, from->active_index(), target,
+                  target->GetTabStripModel()->count(),
+                  AddTabTypes::ADD_INHERIT_OPENER | AddTabTypes::ADD_ACTIVE);
   target->GetWindow()->Show();
   target->GetWindow()->Activate();
   return target;

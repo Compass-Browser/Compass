@@ -4,6 +4,10 @@
 
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 
+#include <algorithm>
+#include <utility>
+
+#include "chrome/browser/sessions/session_restore.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "url/gurl.h"
@@ -28,12 +32,28 @@ SidebarNode* FindUnloaded(const LiveTabRegistry& registry,
   return nullptr;
 }
 
+// Adds the URLs of the unloaded tabs under |node| to |urls|.
+void AddUnloaded(const LiveTabRegistry& registry,
+                 const SidebarNode* node,
+                 std::vector<GURL>& urls) {
+  if (node->type() == SidebarNode::Type::kTab && !registry.GetTab(node)) {
+    urls.push_back(node->url());
+  }
+  for (const auto& child : node->children()) {
+    AddUnloaded(registry, child.get(), urls);
+  }
+}
+
 }  // namespace
 
-RestoredTabMatcher::RestoredTabMatcher(SpaceModel* model,
+RestoredTabMatcher::RestoredTabMatcher(const Profile* profile,
+                                       SpaceModel* model,
                                        SpaceModel* favorites,
                                        LiveTabRegistry* registry)
-    : model_(*model), favorites_(*favorites), registry_(*registry) {}
+    : profile_(profile),
+      model_(*model),
+      favorites_(*favorites),
+      registry_(*registry) {}
 
 RestoredTabMatcher::~RestoredTabMatcher() = default;
 
@@ -41,8 +61,16 @@ SidebarNode* RestoredTabMatcher::FindEntry(const GURL& url) const {
   if (url.is_empty()) {
     return nullptr;
   }
-  for (SidebarNode* root : {favorites_->pinned_root(), model_->pinned_root(),
-                            model_->today_root()}) {
+  SidebarNode* favorite =
+      FindUnloaded(*registry_, favorites_->pinned_root(), url);
+  return favorite ? favorite : FindOwnEntry(url);
+}
+
+SidebarNode* RestoredTabMatcher::FindOwnEntry(const GURL& url) const {
+  if (url.is_empty()) {
+    return nullptr;
+  }
+  for (SidebarNode* root : {model_->pinned_root(), model_->today_root()}) {
     if (SidebarNode* entry = FindUnloaded(*registry_, root, url)) {
       return entry;
     }
@@ -50,21 +78,44 @@ SidebarNode* RestoredTabMatcher::FindEntry(const GURL& url) const {
   return nullptr;
 }
 
-void RestoredTabMatcher::AddUnmatched(const SidebarNode* node) {
-  if (!loaded_) {
-    unmatched_.push_back(node->id());
+size_t RestoredTabMatcher::CountOwnEntries(
+    const std::vector<GURL>& urls) const {
+  std::vector<GURL> entries;
+  AddUnloaded(*registry_, model_->pinned_root(), entries);
+  AddUnloaded(*registry_, model_->today_root(), entries);
+  size_t count = 0;
+  for (const GURL& url : urls) {
+    if (auto it = std::ranges::find(entries, url); it != entries.end()) {
+      entries.erase(it);
+      ++count;
+    }
   }
+  return count;
 }
 
-void RestoredTabMatcher::OnLoaded() {
-  loaded_ = true;
-  std::vector<base::Uuid> unmatched;
-  unmatched.swap(unmatched_);
-  for (const base::Uuid& id : unmatched) {
+bool RestoredTabMatcher::IsWaiting() const {
+  return !loaded_ || SessionRestore::IsRestoring(profile_);
+}
+
+void RestoredTabMatcher::AddUnmatched(const SidebarNode* node) {
+  unmatched_.push_back(node->id());
+}
+
+bool RestoredTabMatcher::IsUnmatched(const SidebarNode& node) const {
+  return std::ranges::contains(unmatched_, node.id());
+}
+
+std::vector<base::Uuid> RestoredTabMatcher::MatchUnmatched() {
+  std::vector<base::Uuid> left;
+  for (const base::Uuid& id : std::exchange(unmatched_, {})) {
     SidebarNode* node = model_->FindById(id);
     tabs::TabInterface* tab = node ? registry_->GetTab(node) : nullptr;
-    SidebarNode* entry = tab ? FindEntry(node->url()) : nullptr;
+    if (!tab) {
+      continue;
+    }
+    SidebarNode* entry = FindEntry(node->url());
     if (!entry) {
+      left.push_back(id);
       continue;
     }
     // Unregistered first, so removing the node doesn't close the tab.
@@ -72,6 +123,7 @@ void RestoredTabMatcher::OnLoaded() {
     registry_->Register(tab, entry);
     model_->Remove(node);
   }
+  return left;
 }
 
 }  // namespace compass

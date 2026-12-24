@@ -52,7 +52,13 @@ it goes to the profile's **parking window**: a `Browser` that's never shown.
 - It's `TYPE_POPUP`, so upstream's `FindTabbedBrowser()` never picks it for
   links from other apps or new tabs.
 - `omit_from_session_restore` keeps it out of the session, so it never
-  comes back as a visible window.
+  comes back as a visible window. The session then has to be told what a tab
+  that moves there or back means, since it only hears of tabs in windows it
+  tracks: a tab that left without a word stayed in the session of the window
+  it left, and came back at the next start as a new tab of whatever space
+  the window showed; one that came back was in the session without its
+  history. `MoveTabToWindow()` (`browser/window_sync/move_tab.h`) moves a tab
+  between windows and says so; every move of ours goes through it.
 - It has no `TabStripBridge`: the tabs keep their nodes in the
   `LiveTabRegistry`, and nothing mirrors them into a model.
 - It's created on first use and closed when the profile's last normal window
@@ -125,10 +131,18 @@ Test: `CompassSidebarMotionBrowserTest.PagesFadeBetweenSpaces`.
   right away. The service starts with one provisional space. When the file
   is in, the provisional space becomes the saved active space: it takes its
   ID and name, and its entries go in ahead. The other saved spaces are
-  added. A restored window's tabs belong to the space it showed at quit,
-  which is the active space when there's one window. With several windows on
-  different spaces, the others' restored tabs land in the active space
-  (known gap; fixing it needs a session patch).
+  added.
+- **Restored windows.** The session doesn't say which space a window showed,
+  so every restored window opens on the active space. Once the file and the
+  session are both in, `PlaceRestoredTabs()` sorts them out:
+  1. With several windows, each goes to the space that has an entry for the
+     tab it shows, else the one with entries for most of its tabs (its own
+     wins a tie). With one, it showed the active space.
+  2. The restored tabs take over the entries of their window's space
+     (sidebar.md, "Today persistence").
+  3. A tab left without one, whose page has an unloaded entry in another
+     space, is that space's: it goes there, and its extra entry goes. The one
+     the window shows stays.
 - Closing a window hands its tabs only to a window of the same space.
 
 ## Moving entries
@@ -918,7 +932,9 @@ next start reads.
 - Extensions see the parking window in `chrome.windows.getAll()`, as a
   popup.
 - A parked page that calls `window.focus()` could show the parking window.
-- Several windows on different spaces: see Startup.
+- After a restart, which space a window showed is told from its tabs (see
+  "Restored windows"): one with only favorites or new tabs opens on the
+  active space.
 - The theme changes at once when the window switches spaces; only the
   tint fades. A change of the profile's theme to or from an extension theme
   applies at the next switch or color change.
@@ -933,6 +949,9 @@ live in parking, the same tabs come back, blank tabs close), a switch to an
 empty space, and hand-off between windows of different spaces; page handler
 tests for the space list and the fresh tree after a switch; a browser test
 that clicks a space button.
+
+`SessionSpacesBrowserTest` restarts the browser: with tabs parked, with a tab
+that was parked and came back, and with two windows on different spaces.
 
 Slice 2: model tests for moving between spaces and colors, `SpaceList`
 removal and relayed changes, store round trips of colors, removals and moves,

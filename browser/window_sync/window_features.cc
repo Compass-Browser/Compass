@@ -40,6 +40,8 @@
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/last_active_profiles.h"
+#include "compass/browser/window_sync/move_tab.h"
+#include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/startup_space.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -119,6 +121,32 @@ void CollectLiveTabs(const LiveTabRegistry& registry,
   }
   for (const auto& child : node->children()) {
     CollectLiveTabs(registry, child.get(), tabs);
+  }
+}
+
+// Moves |tabs|, whose entries are |target|'s by now, out of the windows that
+// show another space: to one showing |target|, else to the parking window.
+void SendTabsToSpace(SpaceService& service,
+                     const std::vector<tabs::TabHandle>& tabs,
+                     SpaceModel& target) {
+  BrowserWindowInterface* destination =
+      FindWindowShowing(service.profile(), target, nullptr);
+  for (const tabs::TabHandle& handle : tabs) {
+    tabs::TabInterface* tab = handle.Get();
+    BrowserWindowInterface* window =
+        tab ? tab->GetBrowserWindowInterface() : nullptr;
+    WindowFeatures* features = window ? WindowFeatures::From(window) : nullptr;
+    // Parked tabs stay parked: the parking window holds every space's.
+    if (!features || features->is_parking_window() ||
+        &features->space_model() == &target) {
+      continue;
+    }
+    if (!destination) {
+      destination = service.GetOrCreateParkingWindow();
+    }
+    MoveTabToWindow(window, window->GetTabStripModel()->GetIndexOfTab(tab),
+                    destination, destination->GetTabStripModel()->count(),
+                    AddTabTypes::ADD_NONE);
   }
 }
 
@@ -512,6 +540,34 @@ void WindowFeatures::AddSpaceAndSwitch(bool synced) {
 }
 
 void WindowFeatures::SwitchToSpace(SpaceModel& target) {
+  SwitchToSpaceWith(target, [] {});
+}
+
+void WindowFeatures::TakeRestoredTabsTo(SpaceModel& target) {
+  SwitchToSpaceWith(target, [&] {
+    RestoredTabMatcher& own = service_->restored_tab_matcher(*space_);
+    RestoredTabMatcher& matcher = service_->restored_tab_matcher(target);
+    for (tabs::TabInterface* tab : *browser_->GetTabStripModel()) {
+      SidebarNode* node = registry().GetNode(tab);
+      if (!node || !own.IsUnmatched(*node)) {
+        continue;
+      }
+      if (SidebarNode* entry = matcher.FindEntry(node->url())) {
+        // Unregistered first, so removing the node doesn't close the tab.
+        registry().Unregister(tab);
+        registry().Register(tab, entry);
+        space_->Remove(node);
+      } else if (!own.FindOwnEntry(node->url())) {
+        // No space has it: a tab the sidebar's file didn't get to.
+        space_->MoveToSpace(node, target, target.today_root(),
+                            target.today_root()->children().size());
+      }
+    }
+  });
+}
+
+void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
+                                       base::FunctionRef<void()> hand_over) {
   TRACE_EVENT0("browser", "Compass.SwitchToSpace");
   CHECK(service_->space_list().FindSpace(target.id()) == &target);
   if (is_parking_window_ || &target == space_) {
@@ -524,18 +580,22 @@ void WindowFeatures::SwitchToSpace(SpaceModel& target) {
   TabStripModel* strip = browser_->GetTabStripModel();
   SpaceModel& leaving_space = *space_;
 
-  // 1. The strip's tabs belong to the space being left, except favorites'.
+  bridge_.reset();
+  hand_over();
+
+  // 1. The strip's tabs belong to the space being left, except favorites'
+  // and those |hand_over| gave to |target|.
   std::vector<tabs::TabHandle> leaving;
   for (int i = 0; i < strip->count(); ++i) {
     tabs::TabInterface* tab = strip->GetTabAtIndex(i);
     SidebarNode* node = registry().GetNode(tab);
-    if (!node || !service_->space_list().favorites().Contains(node)) {
+    if (!node || (!service_->space_list().favorites().Contains(node) &&
+                  !target.Contains(node))) {
       leaving.push_back(tab->GetHandle());
     }
   }
 
   // 2.
-  bridge_.reset();
   space_ = &target;
 
   // 3. to 5.
@@ -630,6 +690,14 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
   SpaceModel& target = *space_;
   TabStripModel* strip = browser_->GetTabStripModel();
 
+  // A restored window shows one of the space's tabs already
+  // (TakeRestoredTabsTo()), and keeps showing it.
+  tabs::TabInterface* kept = strip->GetActiveTab();
+  if (SidebarNode* node = kept ? registry().GetNode(kept) : nullptr;
+      !node || !target.Contains(node)) {
+    kept = nullptr;
+  }
+
   // 3. The target space's parked tabs come back, in the background.
   std::vector<tabs::TabInterface*> arrived;
   if (BrowserWindowInterface* parking = service_->parking_window()) {
@@ -640,10 +708,8 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
         ++i;
         continue;
       }
-      std::unique_ptr<tabs::TabModel> tab = parked->DetachTabAtForInsertion(i);
-      arrived.push_back(tab.get());
-      strip->InsertDetachedTabAt(strip->count(), std::move(tab),
-                                 AddTabTypes::ADD_NONE);
+      arrived.push_back(MoveTabToWindow(parking, i, browser_, strip->count(),
+                                        AddTabTypes::ADD_NONE));
     }
   }
 
@@ -658,7 +724,10 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry) {
   // another of its open tabs. A space with none, and no entry it showed,
   // shows the empty tab, whose command bar asks what to open.
   SidebarNode* last = service_->GetLastActiveNode(target);
-  tabs::TabInterface* shown = last ? bridge_->GetTab(last) : nullptr;
+  tabs::TabInterface* shown = kept;
+  if (!shown && last) {
+    shown = bridge_->GetTab(last);
+  }
   // Open in no window: a tab of it still in a window swapping away comes
   // over when that window leaves (OnSpaceTabsArrived()).
   if (!shown && last && !registry().GetTab(last)) {
@@ -731,15 +800,11 @@ void WindowFeatures::MoveTabsOut(const std::vector<tabs::TabHandle>& leaving,
     if (!to) {
       to = service_->GetOrCreateParkingWindow();
     }
-    TabStripModel* destination_strip = to->GetTabStripModel();
-    std::unique_ptr<tabs::TabModel> detached =
-        strip->DetachTabAtForInsertion(index);
+    MoveTabToWindow(browser_, index, to, to->GetTabStripModel()->count(),
+                    AddTabTypes::ADD_NONE);
     if (to == destination) {
-      handed_over.push_back(detached.get());
+      handed_over.push_back(tab);
     }
-    destination_strip->InsertDetachedTabAt(destination_strip->count(),
-                                           std::move(detached),
-                                           AddTabTypes::ADD_NONE);
   }
   if (!handed_over.empty()) {
     if (WindowFeatures* features = WindowFeatures::From(destination)) {
@@ -942,28 +1007,117 @@ void MoveEntry(Profile* profile,
   }
 
   source->MoveToSpace(node, target, new_parent, index);
+  SendTabsToSpace(*service, moving, target);
+}
 
-  BrowserWindowInterface* destination =
-      FindWindowShowing(profile, target, nullptr);
-  for (const tabs::TabHandle& handle : moving) {
-    tabs::TabInterface* tab = handle.Get();
-    BrowserWindowInterface* window = tab ? tab->GetBrowserWindowInterface()
-                                         : nullptr;
-    WindowFeatures* features = window ? WindowFeatures::From(window) : nullptr;
-    // Parked tabs stay parked: the parking window holds every space's.
-    if (!features || features->is_parking_window() ||
-        &features->space_model() == &target) {
+void PlaceRestoredTabs(SpaceService& service) {
+  SpaceList& list = service.space_list();
+  LiveTabRegistry& registry = service.registry();
+
+  // The windows with restored tabs that wait for an entry, and those tabs'
+  // pages.
+  std::vector<std::pair<BrowserWindowInterface*, std::vector<GURL>>> windows;
+  BrowserWindowInterface* last_used = nullptr;
+  ProfileBrowserCollection::GetForProfile(service.profile())
+      ->ForEach(
+          [&](BrowserWindowInterface* window) {
+            if (!IsUsableNormalWindow(window)) {
+              return true;
+            }
+            if (!last_used) {
+              last_used = window;
+            }
+            WindowFeatures* features = WindowFeatures::From(window);
+            if (service.GetWindowOwner(features->space_model().id())) {
+              return true;
+            }
+            const RestoredTabMatcher& matcher =
+                service.restored_tab_matcher(features->space_model());
+            std::vector<GURL> urls;
+            for (const tabs::TabInterface* tab : *window->GetTabStripModel()) {
+              const SidebarNode* node = registry.GetNode(tab);
+              if (node && matcher.IsUnmatched(*node)) {
+                urls.push_back(node->url());
+              }
+            }
+            if (!urls.empty()) {
+              windows.emplace_back(window, std::move(urls));
+            }
+            return true;
+          },
+          BrowserCollection::Order::kActivation);
+
+  // 1. They all opened on the space used last. With one window that's the
+  // space it showed. With several, a window's own space is the one that has
+  // the tab it shows, or, if that's a favorite's or none has it, the one that
+  // has most of its tabs.
+  if (windows.size() > 1) {
+    for (const auto& [window, urls] : windows) {
+      WindowFeatures* features = WindowFeatures::From(window);
+      const SidebarNode* active =
+          registry.GetNode(window->GetActiveTabInterface());
+      auto score = [&](const SpaceModel& space) {
+        const RestoredTabMatcher& matcher = service.restored_tab_matcher(space);
+        const bool has_active = active && !list.favorites().Contains(active) &&
+                                matcher.FindOwnEntry(active->url());
+        return std::pair(has_active, matcher.CountOwnEntries(urls));
+      };
+      SpaceModel* own = &features->space_model();
+      auto best = score(*own);
+      for (const auto& space : list.spaces()) {
+        if (service.GetWindowOwner(space->id())) {
+          continue;
+        }
+        if (auto other = score(*space); other > best) {
+          own = space.get();
+          best = other;
+        }
+      }
+      if (own != &features->space_model()) {
+        features->TakeRestoredTabsTo(*own);
+      }
+    }
+    if (last_used) {
+      list.SetActiveSpace(WindowFeatures::From(last_used)->space_model());
+    }
+  }
+
+  // 2. The tabs take over the entries of their window's space.
+  std::vector<std::pair<SpaceModel*, base::Uuid>> left;
+  for (const auto& space : list.spaces()) {
+    for (const base::Uuid& id :
+         service.restored_tab_matcher(*space).MatchUnmatched()) {
+      left.emplace_back(space.get(), id);
+    }
+  }
+
+  // 3. A tab with an entry in another space only is that space's: a session
+  // written before parked tabs left it (MoveTabToWindow()), or by a crash.
+  // The one the window shows stays.
+  for (const auto& [space, id] : left) {
+    SidebarNode* node = space->FindById(id);
+    tabs::TabInterface* tab = node ? registry.GetTab(node) : nullptr;
+    BrowserWindowInterface* window =
+        tab ? tab->GetBrowserWindowInterface() : nullptr;
+    if (!window || window->GetActiveTabInterface() == tab) {
       continue;
     }
-    if (!destination) {
-      destination = service->GetOrCreateParkingWindow();
+    for (const auto& other : list.spaces()) {
+      if (other.get() == space || service.GetWindowOwner(other->id())) {
+        continue;
+      }
+      SidebarNode* entry =
+          service.restored_tab_matcher(*other).FindOwnEntry(node->url());
+      if (!entry) {
+        continue;
+      }
+      // Unregistered first, so removing the node doesn't close the tab.
+      registry.Unregister(tab);
+      registry.Register(tab, entry);
+      space->Remove(node);
+      SendTabsToSpace(service, {tab->GetHandle()}, *other);
+      break;
     }
-    TabStripModel* strip = window->GetTabStripModel();
-    TabStripModel* destination_strip = destination->GetTabStripModel();
-    destination_strip->InsertDetachedTabAt(
-        destination_strip->count(),
-        strip->DetachTabAtForInsertion(strip->GetIndexOfTab(tab)),
-        AddTabTypes::ADD_NONE);
   }
 }
 
