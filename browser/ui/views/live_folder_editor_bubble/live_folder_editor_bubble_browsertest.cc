@@ -50,10 +50,13 @@ IN_PROC_BROWSER_TEST_F(LiveFolderEditorBubbleBrowserTest, NewFolder) {
     views::Widget* widget = BubbleWidget();
     return widget && widget->IsVisible();
   }));
-  // Downwards from a row in the window's upper half. Its middle: the bounds
-  // hold the shadow too, which starts above the row on Windows.
-  EXPECT_GT(BubbleWidget()->GetWindowBoundsInScreen().CenterPoint().y(),
-            anchor.bottom());
+  // Downwards from a row in the window's upper half, once it has its page's
+  // size (it can show before). Its middle: the bounds hold the shadow too,
+  // which starts above the row on Windows.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return BubbleWidget()->GetWindowBoundsInScreen().CenterPoint().y() >
+           anchor.bottom();
+  }));
 
   content::WebContents* page = GetLiveFolderEditorContentsForTesting();
   EXPECT_NE(content::EvalJs(page,

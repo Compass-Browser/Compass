@@ -25,6 +25,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "compass/browser/claude/claude_credentials.h"
 #include "compass/browser/claude/claude_prefs.h"
+#include "compass/browser/sidebar/pin_toggle.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -164,9 +165,14 @@ class LinkFolderNamerBrowserTest : public InProcessBrowserTest {
     loop.Run();
   }
 
+  // Pinned: a Today page's links go under it in a tab tree, which Claude
+  // doesn't name; a pinned one's gather in a link folder in Today.
   void OpenOpener() {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(
         browser(), embedded_test_server()->GetURL("/fox/opener")));
+    ASSERT_EQ(space_model().today_root()->children().size(), 1u);
+    ASSERT_TRUE(TogglePinned(space_model(),
+                             space_model().today_root()->children()[0].get()));
   }
 
   base::Lock lock_;
@@ -185,11 +191,12 @@ IN_PROC_BROWSER_TEST_F(LinkFolderNamerBrowserTest, NamesALinkFolderAtThree) {
   ASSERT_TRUE(folder);
   EXPECT_EQ(folder->name_source(), NameSource::kOpener);
   const std::u16string opener_name = folder->title();
+  OpenLinkInBackground("two");
   // Two entries: not yet.
   Wait(base::Milliseconds(1500));
   EXPECT_EQ(Requests(), 0u);
 
-  OpenLinkInBackground("two");
+  OpenLinkInBackground("three");
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return folder->title() == u"Fox Facts"; }));
   EXPECT_EQ(folder->name_source(), NameSource::kClaude);
@@ -206,7 +213,7 @@ IN_PROC_BROWSER_TEST_F(LinkFolderNamerBrowserTest, NamesALinkFolderAtThree) {
   // Undo Name: the opener's name, the user's now; more links don't ask.
   EXPECT_TRUE(space_model().UndoFolderName(folder));
   EXPECT_EQ(folder->title(), opener_name);
-  for (const char* name : {"three", "four", "five", "six"}) {
+  for (const char* name : {"four", "five", "six", "seven"}) {
     OpenLinkInBackground(name);
   }
   Wait(base::Milliseconds(1500));
@@ -241,7 +248,7 @@ IN_PROC_BROWSER_TEST_F(LinkFolderNamerBrowserTest, NoRequestWithTheSwitchOff) {
   }
   SidebarNode* folder = LinkFolder();
   ASSERT_TRUE(folder);
-  EXPECT_EQ(folder->children().size(), 4u);
+  EXPECT_EQ(folder->children().size(), 3u);
   Wait(base::Milliseconds(1500));
   EXPECT_EQ(Requests(), 0u);
   EXPECT_EQ(folder->name_source(), NameSource::kOpener);

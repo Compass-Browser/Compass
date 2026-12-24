@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "build/build_config.h"
 #include "base/run_loop.h"
@@ -57,6 +58,7 @@
 #include <windows.h>
 
 #include "base/win/windows_version.h"
+#include "ui/gfx/switches.h"
 #include "ui/views/win/hwnd_util.h"
 #endif
 
@@ -586,6 +588,11 @@ IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, PipGestures) {
 // The window opens in the bottom corner away from the sidebar: the left one
 // with the sidebar on the right (pip_placement.h).
 IN_PROC_BROWSER_TEST_F(CompassAutoPipBrowserTest, OpensAwayFromTheSidebar) {
+#if BUILDFLAG(IS_WIN)
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kHeadless)) {
+    GTEST_SKIP() << "Headless Windows leaves the window at the screen's origin";
+  }
+#endif
   browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kSidebarOnRight,
                                                   true);
   PipWindows& pip_windows = PipWindows::Get();

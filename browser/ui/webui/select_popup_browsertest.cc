@@ -377,9 +377,13 @@ IN_PROC_BROWSER_TEST_F(SelectPopupBrowserTest, SpaceMenu) {
         root.querySelector('.space').dispatchEvent(new MouseEvent(
             'contextmenu', {bubbles: true, cancelable: true, composed: true}));
       })())"));
-    // Shown once it has drawn.
+    // Shown once it has drawn, and at its page's size soon after: a menu
+    // opened before that is cut short.
     ASSERT_TRUE(base::test::RunUntil([] {
       content::WebContents* editor = GetSpaceEditorContentsForTesting();
+      if (editor && editor->GetContainerBounds().height() < 200) {
+        return false;
+      }
       views::Widget* widget =
           editor ? views::Widget::GetTopLevelWidgetForNativeView(
                        editor->GetNativeView())
