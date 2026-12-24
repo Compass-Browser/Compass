@@ -5,6 +5,7 @@
 #include "compass/browser/android/claude_tabs_android.h"
 
 #include <algorithm>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -278,11 +279,22 @@ std::string ClaudeTabsAndroid::ListTabs(const Context& context) {
     }
   };
 
-  SpaceModel& favorites = all->list().favorites();
-  if (!favorites.pinned_root()->children().empty()) {
-    text += "Favorites (every space):\n";
-    entries(entries, *favorites.pinned_root(), 1);
-  }
+  // The favorites only |space| shows, or, if null, those every space does.
+  const SpaceList& list = all->list();
+  auto favorites = [&](const SpaceModel* space, std::string_view title,
+                       int depth) {
+    bool first = true;
+    for (const auto& favorite : list.favorites().pinned_root()->children()) {
+      if (list.GetFavoriteSpace(*favorite) != space) {
+        continue;
+      }
+      if (std::exchange(first, false)) {
+        text += title;
+      }
+      tab_line(*favorite, depth);
+    }
+  };
+  favorites(nullptr, "Favorites (every space):\n", 1);
   for (const auto& space : all->list().spaces()) {
     text += base::StrCat({"\nSpace \"", Utf8(space->name()), "\" (",
                           SpaceId(*space), ")"});
@@ -290,6 +302,7 @@ std::string ClaudeTabsAndroid::ListTabs(const Context& context) {
       text += " [shown on the user's screen]";
     }
     text += ":\n";
+    favorites(space.get(), "  Favorites (this space only):\n", 2);
     if (space->has_pinned()) {
       text += "  Pinned:\n";
       entries(entries, *space->pinned_root(), 2);
@@ -359,9 +372,10 @@ base::expected<content::WebContents*, std::string> ClaudeTabsAndroid::LoadTab(
     return base::unexpected(base::StrCat(
         {id, " is a folder or a split: use one of its tabs."}));
   }
-  // Favorites load in the user's window; a space's entries only while the
-  // window shows their space.
-  if (space != &spaces()->list().favorites() && space != ShownSpace()) {
+  // Favorites in every space load in the user's window; a space's entries only
+  // while the window shows their space.
+  space = spaces()->list().FindOnlySpaceShowing(*node);
+  if (space && space != ShownSpace()) {
     return base::unexpected(base::StrCat(
         {id, " isn't loaded, and the user's window shows another space than \"",
          Utf8(space->name()), "\": activate_tab shows it, or switch_space."}));
@@ -542,10 +556,10 @@ Result ClaudeTabsAndroid::ActivateTab(const base::DictValue& input) {
     if (node->type() != SidebarNode::Type::kTab) {
       return Error("That's a folder: activate one of its tabs.");
     }
-    const bool favorite = space == &spaces()->list().favorites();
+    // Null for a favorite every space shows.
+    space = spaces()->list().FindOnlySpaceShowing(*node);
     window_->ShowNode(node->id().AsLowercaseString(), node->url().spec(),
-                      favorite ? std::string()
-                               : space->id().AsLowercaseString());
+                      space ? space->id().AsLowercaseString() : std::string());
     tab = TabOf(*node);
   }
   if (!tab || !tab->GetContents()) {

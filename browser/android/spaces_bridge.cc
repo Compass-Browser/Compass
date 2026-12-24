@@ -137,9 +137,18 @@ void SpacesBridge::SetSpaceSynced(JNIEnv* env,
   }
 }
 
+void SpacesBridge::SetFavoriteOnlyHere(JNIEnv* env,
+                                       const std::string& node_id,
+                                       bool only_here) {
+  spaces_->SetFavoriteSpace(
+      base::Uuid::ParseLowercase(node_id),
+      only_here ? spaces_->SpaceOrActive(space_id_).id() : base::Uuid());
+}
+
 std::string SpacesBridge::SpaceOfTab(JNIEnv* env, int32_t tab_id) {
   const SidebarNode* node = spaces_->FindNode(spaces_->NodeFor(tab_id));
-  const SpaceModel* space = node ? spaces_->list().FindSpaceOf(node) : nullptr;
+  const SpaceModel* space =
+      node ? spaces_->list().FindOnlySpaceShowing(*node) : nullptr;
   return space ? space->id().AsLowercaseString() : std::string();
 }
 
@@ -249,6 +258,8 @@ std::vector<int32_t> SpacesBridge::RemoveSpace(JNIEnv* env,
     return {};
   }
   const std::vector<int> tabs = spaces_->ReleaseTabsOf(*space);
+  // Its favorites stay, and so do their tabs.
+  list.ReleaseFavoritesOf(*space);
   RemoveFromProfile(spaces_->profile(), list, *space);
   return std::vector<int32_t>(tabs.begin(), tabs.end());
 }
@@ -314,7 +325,8 @@ std::vector<int32_t> SpacesBridge::MoveSpaceToProfile(
 
   // 2. Its tabs can't change profile: they forget their entries, which stay,
   // and the window closes them.
-  std::vector<int> tabs = spaces_->ReleaseTabsOf(*space);
+  std::vector<int> tabs =
+      spaces_->ReleaseTabsOf(*space, /*favorites_move=*/true);
 
   // 3. The entries move: the same nodes, as between spaces of a profile.
   for (auto [from_root, to_root] :
@@ -324,6 +336,19 @@ std::vector<int32_t> SpacesBridge::MoveSpaceToProfile(
       space->MoveToSpace(from_root->children().front().get(), moved, to_root,
                          to_root->children().size());
     }
+  }
+  // With the favorites only it shows, also with the setting off.
+  SpaceModel& favorites = source_list.favorites();
+  std::vector<SidebarNode*> own_favorites;
+  for (const auto& favorite : favorites.pinned_root()->children()) {
+    if (favorite->favorite_space() == space->id()) {
+      own_favorites.push_back(favorite.get());
+    }
+  }
+  for (SidebarNode* favorite : own_favorites) {
+    SidebarNode* root = target_list.favorites().pinned_root();
+    favorites.MoveToSpace(favorite, target_list.favorites(), root,
+                          root->children().size(), moved.id());
   }
   RemoveFromProfile(spaces_->profile(), source_list, *space);
   return std::vector<int32_t>(tabs.begin(), tabs.end());

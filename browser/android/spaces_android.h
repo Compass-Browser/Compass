@@ -18,11 +18,12 @@
 #include "base/observer_list.h"
 #include "base/supports_user_data.h"
 #include "base/timer/timer.h"
-#include "base/values.h"
 #include "base/uuid.h"
+#include "base/values.h"
 #include "compass/browser/sidebar/link_folders.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "url/gurl.h"
 
 class Profile;
@@ -94,9 +95,12 @@ class SpacesAndroid : public base::SupportsUserData::Data,
 
   // What a window's sidebar shows, as JSON: the spaces (id, name, tint,
   // emoji, "synced"), the one the window shows ("active": |space_id|, or the
-  // list's active space if there's no such space), its pinned and Today trees and
-  // the favorites; each node has its id, type, title, url, "tab" (its tab, or
-  // -1), "saved_url" (a pinned tab's or favorite's pinned URL) and children.
+  // list's active space if there's no such space), its pinned and Today trees
+  // and the favorites it shows; each node has its id, type, title, url, "tab"
+  // (its tab, or -1), "saved_url" (a pinned tab's or favorite's pinned URL) and
+  // children. "favorites_per_space" is the setting; with it, a favorite only
+  // this space shows is "only_here". One whose space isn't in the list (every
+  // space shows it) is "space_gone".
   // The shown space's archive comes as "archive" (id, title, url and
   // "archived_at", in milliseconds since the epoch; newest first), with its
   // "archive_after_hours" (0: never).
@@ -232,10 +236,16 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // The open tabs of |space|'s entries, which forget them: a space moving to
   // another profile (SpacesBridge::MoveSpaceToProfile()) keeps its entries,
   // and its tabs, which can't change profile, close without archiving them.
-  std::vector<int> ReleaseTabsOf(const SpaceModel& space);
+  // |favorites_move|: also those of its own favorites, which go along to
+  // another profile. A deleted space's stay, in every space.
+  std::vector<int> ReleaseTabsOf(const SpaceModel& space,
+                                 bool favorites_move = false);
   SidebarNode* FindNode(const base::Uuid& id);
   // The node |tab_id| shows, or an invalid UUID.
   base::Uuid NodeFor(int tab_id) const;
+  // Makes |space_id|'s space the only one that shows the favorite |node_id|;
+  // every space does with an invalid one.
+  void SetFavoriteSpace(const base::Uuid& node_id, const base::Uuid& space_id);
   // The space (or the favorites) |node| is in, or null.
   SpaceModel* SpaceOf(const SidebarNode* node);
 
@@ -245,6 +255,7 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   void OnSpaceUpdated(const SpaceModel& space) override;
   void OnSpaceMoved(const SpaceModel& space) override;
   void OnActiveSpaceChanged() override;
+  void OnFavoritesPerSpaceChanged() override;
 
   // SpaceModel::Observer:
   void OnNodeAdded(const SidebarNode& node) override;
@@ -258,7 +269,15 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   void OnArchiveChanged(const SpaceModel& space) override;
 
  private:
-  base::ListValue SnapshotSection(const SidebarNode& root) const;
+  // |favorites_of|: |root| holds the favorites, and only those this space
+  // shows go in.
+  base::ListValue SnapshotSection(
+      const SidebarNode& root,
+      const SpaceModel* favorites_of = nullptr) const;
+  // The space a node of |from| gets as it moves to |target|, if that's the
+  // favorites.
+  base::Uuid NewFavoriteSpace(const SpaceModel& target,
+                              const SpaceModel& from) const;
   // Whether Snapshot()'s row is the space directory's order: it's loaded
   // and lists this profile's spaces.
   bool RowIsDirectory() const;
@@ -290,6 +309,7 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   void NotifyChanged();
 
   SpaceList list_;
+  PrefChangeRegistrar favorites_pref_;
   std::unique_ptr<SidebarStore> store_;
   // Set while the list and the directory's order are made to match.
   bool syncing_order_ = false;

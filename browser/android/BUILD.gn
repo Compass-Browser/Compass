@@ -142,8 +142,10 @@ source_set("spaces") {
     "//chrome/browser/profiles/keep_alive",
     "//compass/android:jni_headers",
     "//compass/browser/easels:store",
+    "//compass/browser/prefs",
     "//compass/browser/sidebar",
     "//compass/browser/ui/easels:titles",
+    "//components/prefs",
     "//content/public/browser",
     "//url",
   ]

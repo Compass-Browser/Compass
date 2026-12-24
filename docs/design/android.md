@@ -120,12 +120,22 @@ It costs:
     iOS keeps the page until an entry is picked;
   - a tab picked elsewhere (the tab picker, a swipe on the bar, undo) takes
     the window to its space, as on iOS, and so does the tab Compass comes
-    back with at launch. Favorites and the start page are in every space;
+    back with at launch. Favorites and the start page are in every space
+    (but a favorite only one space shows is that space's page: "Favorites per
+    space", below);
   - after a close, or once the page's entry moves to another space, the
     window stays in its space: its last entry with an open tab, else the
     start page, never the other space's tab Chrome would pick;
   - an incognito tab stays; the page under it follows once it's gone;
   - deleting a space closes its tabs, without undo.
+- **Favorites per space** (#77; sidebar.md): Settings → Separate Favorites for
+  Each Space, the desktop's pref of the window's profile, which
+  `SpacesAndroid` follows. The snapshot has the favorites the shown space
+  shows, "only_here" on its own, and their long-press menu has Show Only in
+  This Space or Show in Every Space, with more than one space. One whose space
+  isn't there ("space_gone") always has the second. A favorite of its own can
+  be the space's last entry. Deleting a space leaves its favorites, with their
+  open tabs.
 - **The archive (P1),** as on iOS and the desktop (sidebar.md, "Today
   auto-archive"), on the desktop's `SpaceModel::Archive()`. Closing a Today
   entry's tab sends the entry to its space's archive

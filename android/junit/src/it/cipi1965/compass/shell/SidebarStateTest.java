@@ -369,4 +369,52 @@ public class SidebarStateTest {
         // Another profile's space is changed in its own window.
         assertFalse(state.offersSync(spaces.get(3)));
     }
+
+    /** docs/design/sidebar.md, "Favorites per space". */
+    @Test
+    public void favoritesPerSpace() {
+        SidebarState state = new SidebarState();
+        state.update(SNAPSHOT, -1);
+        assertFalse(state.getFavoritesPerSpace());
+        state.update(favorites(true, "{\"id\": \"s1\"}, {\"id\": \"s2\"}"), -1);
+        assertTrue(state.getFavoritesPerSpace());
+        SidebarState.Node everywhere = state.getFavorites().get(0);
+        SidebarState.Node onlyHere = state.getFavorites().get(1);
+        SidebarState.Node spaceGone = state.getFavorites().get(2);
+        assertFalse(everywhere.onlyHere);
+        assertFalse(everywhere.spaceGone);
+        assertTrue(onlyHere.onlyHere);
+        assertTrue(spaceGone.spaceGone);
+        assertFalse(spaceGone.onlyHere);
+
+        assertTrue(state.offersOnlyThisSpace(everywhere));
+        assertFalse(state.offersEverySpace(everywhere));
+        assertFalse(state.offersOnlyThisSpace(onlyHere));
+        assertTrue(state.offersEverySpace(onlyHere));
+        assertTrue(state.offersOnlyThisSpace(spaceGone));
+        assertTrue(state.offersEverySpace(spaceGone));
+
+        // One space: nothing to keep apart. One whose space is gone can still be every space's.
+        state.update(favorites(true, "{\"id\": \"s1\"}"), -1);
+        assertFalse(state.offersOnlyThisSpace(everywhere));
+        assertFalse(state.offersEverySpace(everywhere));
+        assertFalse(state.offersOnlyThisSpace(spaceGone));
+        assertTrue(state.offersEverySpace(spaceGone));
+
+        // Off.
+        state.update(favorites(false, "{\"id\": \"s1\"}, {\"id\": \"s2\"}"), -1);
+        assertFalse(state.offersOnlyThisSpace(everywhere));
+        assertFalse(state.offersEverySpace(everywhere));
+        assertTrue(state.offersEverySpace(spaceGone));
+    }
+
+    private static String favorites(boolean perSpace, String spaces) {
+        return "{\"loaded\": true, \"active\": \"s1\", \"spaces\": ["
+                + spaces
+                + "], \"favorites_per_space\": "
+                + perSpace
+                + ", \"favorites\": [{\"id\": \"a\", \"type\": \"tab\", \"tab\": -1},"
+                + " {\"id\": \"b\", \"type\": \"tab\", \"tab\": -1, \"only_here\": true},"
+                + " {\"id\": \"c\", \"type\": \"tab\", \"tab\": -1, \"space_gone\": true}]}";
+    }
 }

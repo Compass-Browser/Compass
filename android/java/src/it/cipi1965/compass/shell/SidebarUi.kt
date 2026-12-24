@@ -319,6 +319,9 @@ object SidebarUi {
         /** Off: the space stays on this device only (docs/design/sync.md, "Spaces that don't sync"). */
         fun onSetSpaceSynced(spaceId: String, synced: Boolean)
 
+        /** Only the shown space shows the favorite, or every space (sidebar.md, "Favorites per space"). */
+        fun onSetFavoriteOnlyHere(nodeId: String, onlyHere: Boolean)
+
         /** The theme editor: the space's whole theme, at most every 50 ms while it's edited. */
         fun onSetSpaceTheme(spaceId: String, theme: SpaceTheme)
 
@@ -1580,6 +1583,12 @@ private fun EntryMenu(
             Item(stringResource(R.string.compass_sidebar_add_to_favorites), R.drawable.compass_sym_star) { listener.onMoveNode(node.id, "", "favorites") }
         }
         if (place == SidebarUi.EntryPlace.FAVORITES) {
+            if (state.offersEverySpace(node)) {
+                Item(stringResource(R.string.compass_sidebar_show_in_every_space), R.drawable.compass_sym_stacks) { listener.onSetFavoriteOnlyHere(node.id, false) }
+            }
+            if (state.offersOnlyThisSpace(node)) {
+                Item(stringResource(R.string.compass_sidebar_show_only_in_this_space), R.drawable.compass_sym_stacks) { listener.onSetFavoriteOnlyHere(node.id, true) }
+            }
             Item(stringResource(R.string.compass_sidebar_pin_to_this_space), R.drawable.compass_sym_keep) { listener.onMoveNode(node.id, "", "pinned") }
         }
         for (space in state.spaces) {

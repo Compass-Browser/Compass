@@ -397,6 +397,8 @@
   <string name="compass_settings_on_launch_last_tab">Última pestaña</string>
   <string name="compass_settings_sidebar_button">Botón de la barra lateral</string>
   <string name="compass_settings_sidebar_button_summary">Muestra la barra lateral desde la barra. También se abre al deslizar hacia arriba sobre la dirección</string>
+  <string name="compass_settings_favorites_per_space">Favoritos separados para cada espacio</string>
+  <string name="compass_settings_favorites_per_space_summary">Los favoritos nuevos pertenecen al espacio en el que los añades. Mantén pulsado uno para mostrarlo en todos los espacios</string>
   <string name="compass_settings_on_launch_summary">“Última pestaña” se abre en la última pestaña que miraste, si sigue abierta.</string>
   <string name="compass_settings_clear_data">Borrar datos de navegación</string>
   <string name="compass_settings_downloads">Descargas</string>
@@ -599,6 +601,8 @@
   <string name="compass_sidebar_pin">Fijar</string>
   <string name="compass_sidebar_unpin">Dejar de fijar</string>
   <string name="compass_sidebar_add_to_favorites">Añadir a Favoritos</string>
+  <string name="compass_sidebar_show_only_in_this_space">Mostrar solo en este espacio</string>
+  <string name="compass_sidebar_show_in_every_space">Mostrar en todos los espacios</string>
   <string name="compass_sidebar_pin_to_this_space">Fijar en este espacio</string>
   <string name="compass_sidebar_remove_from_favorites">Quitar de Favoritos</string>
   <string name="compass_spaces_local_only">%1$s · Solo en este dispositivo</string>

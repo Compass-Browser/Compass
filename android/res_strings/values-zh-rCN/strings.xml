@@ -393,6 +393,8 @@
   <string name="compass_settings_on_launch_last_tab">上个标签页</string>
   <string name="compass_settings_sidebar_button">侧边栏按钮</string>
   <string name="compass_settings_sidebar_button_summary">从工具栏显示侧边栏。在地址上向上滑动也可打开</string>
+  <string name="compass_settings_favorites_per_space">为每个空间使用单独的收藏</string>
+  <string name="compass_settings_favorites_per_space_summary">新收藏只属于添加它的空间。长按收藏，可在所有空间中显示</string>
   <string name="compass_settings_on_launch_summary">“上个标签页”会打开您上次查看的标签页（如果仍处于打开状态）。</string>
   <string name="compass_settings_clear_data">清除浏览数据</string>
   <string name="compass_settings_downloads">下载内容</string>
@@ -592,6 +594,8 @@
   <string name="compass_sidebar_pin">固定</string>
   <string name="compass_sidebar_unpin">取消固定</string>
   <string name="compass_sidebar_add_to_favorites">添加到收藏</string>
+  <string name="compass_sidebar_show_only_in_this_space">仅在此空间中显示</string>
+  <string name="compass_sidebar_show_in_every_space">在所有空间中显示</string>
   <string name="compass_sidebar_pin_to_this_space">固定到此空间</string>
   <string name="compass_sidebar_remove_from_favorites">从收藏中移除</string>
   <string name="compass_spaces_local_only">%1$s · 仅在此设备上</string>

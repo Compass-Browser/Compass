@@ -397,6 +397,8 @@
   <string name="compass_settings_on_launch_last_tab">Ultima scheda</string>
   <string name="compass_settings_sidebar_button">Pulsante della barra laterale</string>
   <string name="compass_settings_sidebar_button_summary">Mostra la barra laterale dalla barra. Si apre anche scorrendo verso l’alto sull’indirizzo</string>
+  <string name="compass_settings_favorites_per_space">Preferiti separati per ogni spazio</string>
+  <string name="compass_settings_favorites_per_space_summary">I nuovi preferiti appartengono allo spazio in cui li aggiungi. Tieni premuto uno di essi per mostrarlo in tutti gli spazi</string>
   <string name="compass_settings_on_launch_summary">Con Ultima scheda si apre l\'ultima scheda che hai guardato, se è ancora aperta.</string>
   <string name="compass_settings_clear_data">Cancella dati di navigazione</string>
   <string name="compass_settings_downloads">Download</string>
@@ -599,6 +601,8 @@
   <string name="compass_sidebar_pin">Fissa</string>
   <string name="compass_sidebar_unpin">Rimuovi dalle fissate</string>
   <string name="compass_sidebar_add_to_favorites">Aggiungi ai preferiti</string>
+  <string name="compass_sidebar_show_only_in_this_space">Mostra solo in questo spazio</string>
+  <string name="compass_sidebar_show_in_every_space">Mostra in tutti gli spazi</string>
   <string name="compass_sidebar_pin_to_this_space">Fissa in questo spazio</string>
   <string name="compass_sidebar_remove_from_favorites">Rimuovi dai preferiti</string>
   <string name="compass_spaces_local_only">%1$s · Solo su questo dispositivo</string>

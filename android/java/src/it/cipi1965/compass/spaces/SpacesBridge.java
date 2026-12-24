@@ -103,6 +103,14 @@ public class SpacesBridge {
     }
 
     /**
+     * Whether only the space this window shows has the favorite |nodeId|, or every space
+     * (docs/design/sidebar.md, "Favorites per space").
+     */
+    public void setFavoriteOnlyHere(String nodeId, boolean onlyHere) {
+        SpacesBridgeJni.get().setFavoriteOnlyHere(mNativeSpacesBridge, nodeId, onlyHere);
+    }
+
+    /**
      * Moves a space to the profile in |profileDir| (its directory's name), with its entries;
      * returns the space's open tabs, which can't change profile and should close (without undo).
      * Nothing for the window's last space.
@@ -397,6 +405,9 @@ public class SpacesBridge {
 
         void setSpaceSynced(
                 long nativeSpacesBridge, @JniType("std::string") String spaceId, boolean synced);
+
+        void setFavoriteOnlyHere(
+                long nativeSpacesBridge, @JniType("std::string") String nodeId, boolean onlyHere);
 
         void setSpaceTheme(
                 long nativeSpacesBridge,

@@ -261,6 +261,9 @@ object CompassSettingsUi {
         /** Settings → Sidebar Button (SidebarButton). */
         fun onSetSidebarButton(on: Boolean)
 
+        /** Settings → Separate Favorites for Each Space (sidebar.md, "Favorites per space"). */
+        fun onSetFavoritesPerSpace(on: Boolean)
+
         /** Sites in Spaces: |input| (a domain or a URL) as a rule's domain, or empty. */
         fun normalizeLinkDomain(input: String): String
 
@@ -302,6 +305,8 @@ object CompassSettingsUi {
         var littleWindow by mutableStateOf(true)
         /** The bar has the sidebar's button on a phone (SidebarButton). */
         var sidebarButton by mutableStateOf(true)
+        /** A new favorite is only in the space it's added in. */
+        var favoritesPerSpace by mutableStateOf(false)
         var page by mutableStateOf(Page.MAIN)
         var searchEngines by mutableStateOf<List<Engine>>(emptyList())
         /** The default search engine's keyword. */
@@ -554,6 +559,15 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         enabled = true,
                         onCheckedChange = {
                             listener.onSetSidebarButton(it)
+                        },
+                    )
+                    SwitchRow(
+                        title = stringResource(R.string.compass_settings_favorites_per_space),
+                        subtitle = stringResource(R.string.compass_settings_favorites_per_space_summary),
+                        checked = state.favoritesPerSpace,
+                        enabled = true,
+                        onCheckedChange = {
+                            listener.onSetFavoritesPerSpace(it)
                         },
                     )
                     SettingsRow(stringResource(R.string.compass_settings_clear_data), R.drawable.compass_sym_delete) {

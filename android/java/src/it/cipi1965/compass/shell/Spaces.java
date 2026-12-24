@@ -1280,6 +1280,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     }
 
     @Override
+    public void onSetFavoriteOnlyHere(String nodeId, boolean onlyHere) {
+        mBridge.setFavoriteOnlyHere(nodeId, onlyHere);
+    }
+
+    @Override
     public void onSpaceMenu() {
         // Sync may have come on since: the menu asks as it opens.
         mState.setSyncOn(SyncBridge.spacesSync(mTabs.getProfile()));

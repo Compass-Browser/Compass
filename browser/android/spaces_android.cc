@@ -23,12 +23,14 @@
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
 #include "compass/browser/easels/easel_store.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/pin_toggle.h"
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/sidebar/split_layout.h"
 #include "compass/browser/ui/easels/easel_titles.h"
 #include "compass/browser/window_sync/space_directory.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "url/gurl.h"
@@ -132,6 +134,17 @@ SpacesAndroid* SpacesAndroid::GetIfExists(Profile* profile) {
 }
 
 SpacesAndroid::SpacesAndroid(Profile* profile) : profile_(profile) {
+  // "Separate favorites for each space" (docs/design/sidebar.md, "Favorites
+  // per space").
+  auto update_favorites = [](SpacesAndroid* spaces) {
+    spaces->list_.SetFavoritesPerSpace(
+        spaces->profile_->GetPrefs()->GetBoolean(prefs::kFavoritesPerSpace));
+  };
+  favorites_pref_.Init(profile->GetPrefs());
+  favorites_pref_.Add(
+      prefs::kFavoritesPerSpace,
+      base::BindRepeating(update_favorites, base::Unretained(this)));
+  update_favorites(this);
   list_.AddObserver(this);
   list_.favorites().AddObserver(this);
   for (const auto& space : list_.spaces()) {
@@ -339,7 +352,9 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
     spaces.Append(std::move(dict));
   }
   snapshot.Set("spaces", std::move(spaces));
-  snapshot.Set("favorites", SnapshotSection(*list_.favorites().pinned_root()));
+  snapshot.Set("favorites",
+               SnapshotSection(*list_.favorites().pinned_root(), &shown));
+  snapshot.Set("favorites_per_space", list_.favorites_per_space());
   snapshot.Set("pinned", SnapshotSection(*shown.pinned_root()));
   snapshot.Set("today", SnapshotSection(*shown.today_root()));
   // The roots' IDs, for drops (MoveNodeTo()).
@@ -371,11 +386,22 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
   return base::WriteJson(snapshot).value_or("{}");
 }
 
-base::ListValue SpacesAndroid::SnapshotSection(const SidebarNode& root) const {
+base::ListValue SpacesAndroid::SnapshotSection(
+    const SidebarNode& root,
+    const SpaceModel* favorites_of) const {
   base::ListValue nodes;
   for (const auto& child : root.children()) {
     const SidebarNode& node = *child;
+    if (favorites_of && !list_.ShowsFavorite(*favorites_of, node)) {
+      continue;
+    }
     base::DictValue dict;
+    if (favorites_of && list_.GetFavoriteSpace(node)) {
+      dict.Set("only_here", true);
+    } else if (favorites_of && node.favorite_space().is_valid() &&
+               !list_.FindSpace(node.favorite_space())) {
+      dict.Set("space_gone", true);
+    }
     dict.Set("id", node.id().AsLowercaseString());
     switch (node.type()) {
       case SidebarNode::Type::kFolder:
@@ -594,7 +620,7 @@ void SpacesAndroid::TabSelected(int tab_id, const void* window) {
   shown_tabs_[window] = tab_id;
   stamp(tab_id);
   if (const SidebarNode* node = FindNode(NodeFor(tab_id))) {
-    if (const SpaceModel* space = list_.FindSpaceOf(node)) {
+    if (const SpaceModel* space = list_.FindOnlySpaceShowing(*node)) {
       last_active_nodes_[space->id()] = node->id();
     }
   }
@@ -612,8 +638,13 @@ const SidebarNode* SpacesAndroid::LastActiveEntry(const SpaceModel& space,
   const SidebarNode* session = nullptr;
   const SidebarNode* used = nullptr;
   const SidebarNode* open = nullptr;
-  auto look = [&](auto& self, const SidebarNode& parent) -> void {
+  auto look = [&](auto& self, const SidebarNode& parent,
+                  bool favorites = false) -> void {
     for (const auto& child : parent.children()) {
+      // Only its own: the others are in every space.
+      if (favorites && list_.GetFavoriteSpace(*child) != &space) {
+        continue;
+      }
       if (child->type() != SidebarNode::Type::kTab) {
         self(self, *child);
         continue;
@@ -634,6 +665,7 @@ const SidebarNode* SpacesAndroid::LastActiveEntry(const SpaceModel& space,
       }
     }
   };
+  look(look, *list_.favorites().pinned_root(), /*favorites=*/true);
   look(look, *space.pinned_root());
   look(look, *space.today_root());
   return session ? session : used ? used : open;
@@ -658,11 +690,13 @@ void SpacesAndroid::WindowClosed(const void* window) {
   }
 }
 
-std::vector<int> SpacesAndroid::ReleaseTabsOf(const SpaceModel& space) {
+std::vector<int> SpacesAndroid::ReleaseTabsOf(const SpaceModel& space,
+                                              bool favorites_move) {
   std::vector<int> released;
   for (auto it = tabs_.begin(); it != tabs_.end();) {
     SidebarNode* node = FindNode(it->second);
-    if (node && list_.FindSpaceOf(node) == &space) {
+    if (node && (list_.FindSpaceOf(node) == &space ||
+                 (favorites_move && node->favorite_space() == space.id()))) {
       released.push_back(it->first);
       it = tabs_.erase(it);
     } else {
@@ -1144,7 +1178,21 @@ void SpacesAndroid::MoveNode(const base::Uuid& node_id,
       from->Move(node, parent, index);
     }
   } else if (from->CanMoveToSpace(node, *target, parent)) {
-    from->MoveToSpace(node, *target, parent, index);
+    from->MoveToSpace(node, *target, parent, index,
+                      NewFavoriteSpace(*target, *from));
+  }
+}
+
+base::Uuid SpacesAndroid::NewFavoriteSpace(const SpaceModel& target,
+                                           const SpaceModel& from) const {
+  return &target == &list_.favorites() ? list_.GetNewFavoriteSpace(from)
+                                       : base::Uuid();
+}
+
+void SpacesAndroid::SetFavoriteSpace(const base::Uuid& node_id,
+                                     const base::Uuid& space_id) {
+  if (SidebarNode* node = list_.favorites().FindById(node_id)) {
+    list_.favorites().SetFavoriteSpace(node, space_id);
   }
 }
 
@@ -1194,7 +1242,8 @@ bool SpacesAndroid::MoveNodeTo(const base::Uuid& node_id,
   if (!from->CanMoveToSpace(node, *target, parent)) {
     return false;
   }
-  from->MoveToSpace(node, *target, parent, index);
+  from->MoveToSpace(node, *target, parent, index,
+                    NewFavoriteSpace(*target, *from));
   return true;
 }
 
@@ -1237,10 +1286,14 @@ SpaceModel* SpacesAndroid::SpaceOf(const SidebarNode* node) {
 SidebarNode* SpacesAndroid::FindUnopenedEntry(const GURL& url,
                                               const SpaceModel& space) {
   SidebarNode* found = nullptr;
-  auto search = [&](auto& self, const SidebarNode& parent) -> void {
+  auto search = [&](auto& self, const SidebarNode& parent,
+                    const SpaceModel* favorites_of = nullptr) -> void {
     for (const auto& child : parent.children()) {
       if (found) {
         return;
+      }
+      if (favorites_of && !list_.ShowsFavorite(*favorites_of, *child)) {
+        continue;
       }
       if (child->type() == SidebarNode::Type::kTab && child->url() == url &&
           TabFor(child->id()) == -1) {
@@ -1250,8 +1303,10 @@ SidebarNode* SpacesAndroid::FindUnopenedEntry(const GURL& url,
       self(self, *child);
     }
   };
-  search(search, *list_.favorites().pinned_root());
+  search(search, *list_.favorites().pinned_root(), &space);
   search(search, *space.pinned_root());
+  // The other spaces'.
+  search(search, *list_.favorites().pinned_root());
   for (const auto& other : list_.spaces()) {
     search(search, *other->pinned_root());
   }
@@ -1335,6 +1390,10 @@ void SpacesAndroid::OnSpaceMoved(const SpaceModel& space) {
 }
 
 void SpacesAndroid::OnActiveSpaceChanged() {
+  Changed();
+}
+
+void SpacesAndroid::OnFavoritesPerSpaceChanged() {
   Changed();
 }
 

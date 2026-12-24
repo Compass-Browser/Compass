@@ -92,6 +92,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         mState.setOnLaunch(OnLaunch.get());
         mState.setLittleWindow(LittleWindow.isOn());
         mState.setSidebarButton(SidebarButton.isShown());
+        mState.setFavoritesPerSpace(UserPrefs.get(profile()).getBoolean(FAVORITES_PER_SPACE));
         mState.setAdBlock(AdBlockBridge.isEnabled());
         mState.setAnalytics(ReportsBridge.isAnalyticsEnabled());
         loadDefaultBrowser();
@@ -383,6 +384,10 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     // The desktop's "Also when you leave the window" (compass::prefs::kPipOnLeavingWindow).
     private static final String PIP_ON_LEAVING_WINDOW = "compass.pip.on_leaving_window";
 
+    // The desktop's "Separate favorites for each space" (compass::prefs::kFavoritesPerSpace), of
+    // the window's profile; SpacesAndroid follows it.
+    private static final String FAVORITES_PER_SPACE = "compass.sidebar.favorites_per_space";
+
     private void loadSitePermissions() {
         Profile profile = profile();
         List<CompassSettingsUi.SitePermission> permissions = new ArrayList<>();
@@ -663,6 +668,13 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         SidebarButton.setShown(on);
         ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
         mState.setSidebarButton(SidebarButton.isShown());
+    }
+
+    @Override
+    public void onSetFavoritesPerSpace(boolean on) {
+        UserPrefs.get(profile()).setBoolean(FAVORITES_PER_SPACE, on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
+        mState.setFavoritesPerSpace(on);
     }
 
     @Override

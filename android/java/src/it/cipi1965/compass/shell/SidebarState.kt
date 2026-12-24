@@ -75,6 +75,10 @@ class SidebarState {
          * CompassSpace.color numbers them, FOLDER_COLORS (2 blue to 8 green), or 0 for none.
          */
         @JvmField val color: Int = 0,
+        /** A favorite only the shown space shows (docs/design/sidebar.md, "Favorites per space"). */
+        @JvmField val onlyHere: Boolean = false,
+        /** A favorite of a space that isn't here (deleted, not synced yet): every space shows it. */
+        @JvmField val spaceGone: Boolean = false,
     ) {
         val isFolder: Boolean
             get() = type == "folder"
@@ -113,7 +117,10 @@ class SidebarState {
     /** How many profiles have spaces: more than one shows profile names. */
     var profileCount by mutableStateOf(1)
     var activeId by mutableStateOf("")
+    /** The favorites the shown space shows. */
     var favorites by mutableStateOf<List<Node>>(emptyList())
+    /** Settings → Separate Favorites for Each Space. */
+    var favoritesPerSpace by mutableStateOf(false)
     var pinned by mutableStateOf<List<Node>>(emptyList())
     var today by mutableStateOf<List<Node>>(emptyList())
     /** The roots' IDs (pinned and Today of the shown space, the favorites), for drops. */
@@ -211,6 +218,20 @@ class SidebarState {
      */
     fun offersSync(space: Space): Boolean = space.own && (syncOn || !space.synced)
 
+    /**
+     * Whether |favorite|'s menu has Show Only in This Space, as on the desktop: with separate
+     * favorites on and another space to hide it from.
+     */
+    fun offersOnlyThisSpace(favorite: Node): Boolean =
+        favoritesPerSpace && spaces.size > 1 && !favorite.onlyHere
+
+    /**
+     * Whether |favorite|'s menu has Show in Every Space. Also for one whose space is gone: every
+     * space shows it already, but only here, if its space stayed on this device (sync.md).
+     */
+    fun offersEverySpace(favorite: Node): Boolean =
+        favorite.spaceGone || (favoritesPerSpace && spaces.size > 1 && favorite.onlyHere)
+
     fun update(json: String, currentTabId: Int) {
         val data = JSONObject(json)
         loaded = data.optBoolean("loaded")
@@ -237,6 +258,7 @@ class SidebarState {
         spaces = allSpaces.filter { it.own }
         profileCount = data.optInt("profile_count", 1)
         favorites = nodes(data.optJSONArray("favorites"))
+        favoritesPerSpace = data.optBoolean("favorites_per_space")
         pinned = nodes(data.optJSONArray("pinned"))
         today = nodes(data.optJSONArray("today"))
         pinnedId = data.optString("pinned_id")
@@ -278,6 +300,8 @@ class SidebarState {
                     if (list == null) emptyList() else (0 until list.length()).map { i -> list.optDouble(i) }
                 },
                 it.optInt("color").takeIf { color -> color in Node.FOLDER_COLORS } ?: 0,
+                it.optBoolean("only_here"),
+                it.optBoolean("space_gone"),
             )
         }
 

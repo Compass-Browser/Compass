@@ -54,7 +54,13 @@ class SpacesBridge : public SpacesAndroid::Observer {
   // Whether it syncs, or stays on this device only (docs/design/sync.md,
   // "Spaces that don't sync").
   void SetSpaceSynced(JNIEnv* env, const std::string& space_id, bool synced);
-  // The space |tab_id|'s entry is in; empty for a favorite, or without one.
+  // Whether only the space this window shows has the favorite |node_id|, or
+  // every space (docs/design/sidebar.md, "Favorites per space").
+  void SetFavoriteOnlyHere(JNIEnv* env,
+                           const std::string& node_id,
+                           bool only_here);
+  // The space |tab_id|'s entry is in, or the only one that shows it; empty for
+  // a favorite in every space, or without an entry.
   std::string SpaceOfTab(JNIEnv* env, int32_t tab_id);
   // SpacesAndroid::LastActiveEntry() of the space this window shows: the
   // entry's ID, or empty.

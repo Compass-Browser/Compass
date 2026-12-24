@@ -397,6 +397,8 @@
   <string name="compass_settings_on_launch_last_tab">Dernier onglet</string>
   <string name="compass_settings_sidebar_button">Bouton de la barre latérale</string>
   <string name="compass_settings_sidebar_button_summary">Affiche la barre latérale depuis la barre. Balayer l’adresse vers le haut l’ouvre aussi</string>
+  <string name="compass_settings_favorites_per_space">Favoris distincts pour chaque espace</string>
+  <string name="compass_settings_favorites_per_space_summary">Les nouveaux favoris appartiennent à l’espace où vous les ajoutez. Appuyez longuement sur l’un d’eux pour l’afficher dans tous les espaces</string>
   <string name="compass_settings_on_launch_summary">Dernier onglet s’ouvre sur l’onglet que vous avez consulté en dernier, s’il est encore ouvert.</string>
   <string name="compass_settings_clear_data">Effacer les données de navigation</string>
   <string name="compass_settings_downloads">Téléchargements</string>
@@ -599,6 +601,8 @@
   <string name="compass_sidebar_pin">Épingler</string>
   <string name="compass_sidebar_unpin">Désépingler</string>
   <string name="compass_sidebar_add_to_favorites">Ajouter aux Favoris</string>
+  <string name="compass_sidebar_show_only_in_this_space">Afficher uniquement dans cet espace</string>
+  <string name="compass_sidebar_show_in_every_space">Afficher dans tous les espaces</string>
   <string name="compass_sidebar_pin_to_this_space">Épingler à cet espace</string>
   <string name="compass_sidebar_remove_from_favorites">Retirer des Favoris</string>
   <string name="compass_spaces_local_only">%1$s · Sur cet appareil uniquement</string>
