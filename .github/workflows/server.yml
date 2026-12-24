@@ -3,9 +3,9 @@ name: server
 
 on:
   push:
-    paths: ["server/**", ".github/workflows/server.yml"]
+    paths: ["server/**", "tools/server_vulnerabilities.py", ".github/workflows/server.yml"]
   pull_request:
-    paths: ["server/**", ".github/workflows/server.yml"]
+    paths: ["server/**", "tools/server_vulnerabilities.py", ".github/workflows/server.yml"]
   # For holes published since the last change (the vulnerabilities job).
   schedule:
     - cron: "41 5 * * 1"  # Mondays, 05:41 UTC.
@@ -58,7 +58,7 @@ jobs:
           check-latest: true
           cache-dependency-path: server/go.sum
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+        run: python3 ../tools/server_vulnerabilities.py
 
   # The Docker image self-hosters run (help.compassbrowser.org, "Run your own
   # sync server"): ghcr.io/compass-browser/compass-sync-server, for amd64 and
