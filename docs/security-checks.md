@@ -66,14 +66,16 @@ privileges. A reminder for the reviewer; it never fails a change.
 
 **Fuzzing.** `test/fuzz/` has the targets of the code that reads other people's
 data: shared links, synced and room records, filter lists, update manifests,
-live plugins, MCP messages. They are in `compass_fuzztests`, Linux only. For a
-new target, add a `FUZZ_TEST` there and its name to `//compass:compass_fuzztests`.
+live plugins, MCP messages. They run on Linux only: `compass_parser_fuzztests`
+has the parsers that need no browser, `compass_fuzztests` the rest. For a new
+target, add a `FUZZ_TEST` there and its name to the program's list in `BUILD.gn`.
 State what must hold, not only that it doesn't crash: "a room never gives a tab
 an address that isn't shareable".
 
 ```sh
 tools/compass gen asan                 # once, on Linux
-tools/compass build -c asan compass_fuzztests compass_unittests
+tools/compass build -c asan compass_parser_fuzztests compass_fuzztests \
+    compass_unittests
 python3 tools/security/nightly.py --findings ~/.compass-findings/nightly \
     --fuzz-for 20m --unit-tests
 ```
@@ -83,7 +85,7 @@ goes on from the inputs earlier runs kept. Exit codes: 0 nothing found, 1
 something found, 2 it couldn't run. To run an input that crashed again:
 
 ```sh
-FUZZTEST_REPLAY=<input> out/Asan/compass_fuzztests --fuzz=<test>
+FUZZTEST_REPLAY=<input> out/Asan/<program> --fuzz=<test>
 ```
 
 **Fuzzing on iOS.** `ios/Fuzz` compiles the app's own readers of shared Boosts,

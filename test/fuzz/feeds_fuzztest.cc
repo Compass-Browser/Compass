@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// Files and answers from servers: filter lists, update manifests, live
-// plugins, streamed AI answers and the pages of an easel's links.
+// Files and answers from servers: filter lists, update manifests and live
+// plugins.
 
 #include <map>
 #include <optional>
@@ -15,10 +15,8 @@
 #include "base/strings/string_util.h"
 #include "compass/browser/adblock/abp_preprocessor.h"
 #include "compass/browser/adblock/ruleset_builder.h"
-#include "compass/browser/claude/sse_parser.h"
 #include "compass/browser/live_folders/live_plugin_manifest.h"
 #include "compass/browser/live_folders/live_result.h"
-#include "compass/browser/ui/webui/easel/link_metadata.h"
 #include "compass/browser/updates/update_manifest.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/fuzztest/src/fuzztest/fuzztest.h"
@@ -27,7 +25,7 @@
 namespace compass {
 namespace {
 
-void FilterListLine(const std::string &line) {
+void FilterListLine(const std::string& line) {
   std::vector<std::string> rules;
   const adblock::LineKind kind = adblock::PreprocessLine(line, rules);
   EXPECT_EQ(kind == adblock::LineKind::kRules, !rules.empty());
@@ -43,7 +41,7 @@ FUZZ_TEST(FeedsFuzzTest, FilterListLine)
         "a.com##+js(set, a, 1)",
     }));
 
-void FilterList(const std::string &text) {
+void FilterList(const std::string& text) {
   (void)adblock::FindListTitle(text);
   std::map<std::string, adblock::ListCounts> counts;
   const std::vector<adblock::ListText> lists = {{"list", text}};
@@ -58,7 +56,7 @@ FUZZ_TEST(FeedsFuzzTest, FilterList)
     }));
 
 // An update only ever comes from our server or our GitHub releases.
-void UpdateManifest(const std::string &json) {
+void UpdateManifest(const std::string& json) {
   for (std::string_view platform : {"win", "win-arm64", "mac"}) {
     const std::optional<updates::ManifestEntry> entry =
         updates::ParseChannelManifest(json, platform);
@@ -85,7 +83,7 @@ FUZZ_TEST(FeedsFuzzTest, UpdateManifest)
         R"(,"ed_signature":"AAAA"}})",
     }));
 
-void LivePluginManifestJson(const std::string &json) {
+void LivePluginManifestJson(const std::string& json) {
   const std::optional<base::Value> value =
       base::JSONReader::Read(json, base::JSON_PARSE_RFC);
   if (!value) {
@@ -110,7 +108,7 @@ FUZZ_TEST(FeedsFuzzTest, LivePluginManifestJson)
     }));
 
 // A plugin only reaches web addresses of its hosts.
-void LiveUrl(const std::string &text) {
+void LiveUrl(const std::string& text) {
   const GURL url(text);
   if (LiveUrlAllowed(url, {"example.com", "*.example.org"})) {
     EXPECT_TRUE(url.SchemeIsHTTPOrHTTPS());
@@ -123,16 +121,16 @@ FUZZ_TEST(FeedsFuzzTest, LiveUrl)
         {"https://example.com/a", "http://a.example.org:80/",
          "https://example.com@evil.test/"}));
 
-void LiveResultJson(const std::string &json) {
+void LiveResultJson(const std::string& json) {
   const auto result = ParseLiveResult(json);
   if (result.has_value()) {
     EXPECT_LE(result->items.size(), kMaxLiveItems);
   }
   const auto preview =
-      ParseLivePreviewResult(json, [](const GURL &) { return false; });
+      ParseLivePreviewResult(json, [](const GURL&) { return false; });
   if (preview.has_value()) {
     EXPECT_LE(preview->items.size(), kMaxLivePreviewItems);
-    for (const LivePreviewItem &item : preview->items) {
+    for (const LivePreviewItem& item : preview->items) {
       EXPECT_TRUE(item.icon.is_empty());
       EXPECT_TRUE(item.url.is_empty() || item.url.SchemeIsHTTPOrHTTPS());
     }
@@ -145,37 +143,5 @@ FUZZ_TEST(FeedsFuzzTest, LiveResultJson)
         R"("footer":"F","count":2,"nextRefresh":600})",
     }));
 
-// The same events however the stream is cut.
-void ServerSentEvents(const std::string &stream, size_t cut) {
-  claude::SseParser whole;
-  const size_t expected = whole.Feed(stream).size();
-  claude::SseParser parts;
-  const std::string_view view(stream);
-  cut = stream.empty() ? 0 : cut % (stream.size() + 1);
-  const size_t first = parts.Feed(view.substr(0, cut)).size();
-  EXPECT_EQ(expected, first + parts.Feed(view.substr(cut)).size());
-  EXPECT_EQ(whole.HasPartialEvent(), parts.HasPartialEvent());
-}
-FUZZ_TEST(FeedsFuzzTest, ServerSentEvents)
-    .WithDomains(fuzztest::Arbitrary<std::string>().WithSeeds(
-                     {"event: ping\ndata: {}\n\n", "data: a\r\ndata: b\r\n\r\n",
-                      ": c\n\ndata:x\n"}),
-                 fuzztest::Arbitrary<size_t>());
-
-void LinkPage(const std::string &html) {
-  const easel::LinkMetadata data =
-      easel::ParseLinkMetadata(html, GURL("https://example.com/a"));
-  EXPECT_TRUE(data.image_url.is_empty() ||
-              data.image_url.SchemeIsHTTPOrHTTPS());
-  (void)easel::FindMetaCharset(html);
-  (void)easel::DecodeHtmlEntities(html);
-}
-FUZZ_TEST(FeedsFuzzTest, LinkPage)
-    .WithDomains(fuzztest::Arbitrary<std::string>().WithSeeds({
-        "<meta charset=utf-8><title>A &amp; B&#39;</title>"
-        "<meta property=\"og:image\" content=\"/a.png\">"
-        "<meta name=description content='c'>",
-    }));
-
-} // namespace
-} // namespace compass
+}  // namespace
+}  // namespace compass

@@ -33,8 +33,10 @@ from security import (PrivateDirError, private_dir,  # noqa: E402
                       write_private)
 
 REPO = Path(__file__).resolve().parents[2]
-FUZZ_BINARY = 'compass_fuzztests'
+FUZZ_BINARIES = ('compass_parser_fuzztests', 'compass_fuzztests')
 UNIT_BINARY = 'compass_unittests'
+# There is no display on a build machine.
+HEADLESS = '--ozone-platform=headless'
 # The first of these in a log is what went wrong.
 CRASH = re.compile(
     r'(ERROR: (?:AddressSanitizer|LeakSanitizer)[^\n]*|'
@@ -69,9 +71,15 @@ def lock(path: Path):
   return handle
 
 
-def environment() -> dict:
+def environment(binary: Path) -> dict:
+  """For |binary|, <src>/out/<dir>/<name>."""
   env = dict(os.environ)
   env['ASAN_OPTIONS'] = 'detect_leaks=0:symbolize=1:handle_abort=1'
+  # Function names and lines in what ASan reports.
+  symbolizer = (binary.resolve().parents[2] /
+                'third_party/llvm-build/Release+Asserts/bin/llvm-symbolizer')
+  if symbolizer.is_file():
+    env['ASAN_SYMBOLIZER_PATH'] = str(symbolizer)
   return env
 
 
@@ -91,9 +99,9 @@ def run(command: list, log: Path, timeout: int, env: dict) -> int | None:
 
 
 def list_fuzz_tests(binary: Path) -> list:
-  result = subprocess.run([str(binary), '--list_fuzz_tests'],
+  result = subprocess.run([str(binary), '--list_fuzz_tests', HEADLESS],
                           capture_output=True, text=True, timeout=120,
-                          env=environment())
+                          env=environment(binary))
   names = re.findall(r'^\[\*\] Fuzz test: (\S+)$', result.stdout, re.M)
   if not names:
     raise CannotRun('%s lists no fuzz tests' % binary.name)
@@ -112,7 +120,7 @@ def fuzz(binary: Path, name: str, budget: int, findings: Path,
   for folder in (corpus, crashes):
     folder.mkdir(parents=True, exist_ok=True)
   before = set(crashes.rglob('*'))
-  env = environment()
+  env = environment(binary)
   env['FUZZTEST_TESTSUITE_IN_DIR'] = str(corpus)
   env['FUZZTEST_TESTSUITE_OUT_DIR'] = str(corpus)
   env['FUZZTEST_REPRODUCERS_OUT_DIR'] = str(crashes)
@@ -120,7 +128,7 @@ def fuzz(binary: Path, name: str, budget: int, findings: Path,
   started = time.monotonic()
   code = run([str(binary), '--fuzz=' + name, '--fuzz_for=%ds' % budget,
               '--time_limit_per_input=20s', '--rss_limit_mb=4096',
-              '--single-process-tests'], log, budget + 300, env)
+              '--single-process-tests', HEADLESS], log, budget + 300, env)
   text = log.read_text(errors='replace')
   runs = [int(n) for n in re.findall(r'(?:Total runs|runs): (\d+)', text)]
   result = {'test': name, 'seconds': round(time.monotonic() - started),
@@ -138,11 +146,12 @@ def fuzz(binary: Path, name: str, budget: int, findings: Path,
   return result
 
 
-def fuzz_all(binary: Path, names: list, budget: int, jobs: int,
-             findings: Path, logs: Path) -> list:
+def fuzz_all(tests: dict, budget: int, jobs: int, findings: Path,
+             logs: Path) -> list:
+  """|tests|: the program of each fuzz test."""
   with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
     return list(pool.map(
-        lambda name: fuzz(binary, name, budget, findings, logs), names))
+        lambda name: fuzz(tests[name], name, budget, findings, logs), tests))
 
 
 def failed_tests(text: str) -> list:
@@ -152,8 +161,9 @@ def failed_tests(text: str) -> list:
 def unit_tests(binary: Path, jobs: int, logs: Path) -> dict:
   log = logs / (binary.name + '.log')
   started = time.monotonic()
-  code = run([str(binary), '--test-launcher-jobs=%d' % jobs,
-              '--test-launcher-retry-limit=1'], log, 3 * 3600, environment())
+  code = run([str(binary), HEADLESS, '--test-launcher-jobs=%d' % jobs,
+              '--test-launcher-retry-limit=1'], log, 3 * 3600,
+             environment(binary))
   text = log.read_text(errors='replace')
   result = {'test': binary.name, 'seconds': round(time.monotonic() - started),
             'log': str(log), 'failed': failed_tests(text)}
@@ -232,7 +242,7 @@ def main(argv=None) -> int:
     private_dir(logs)
     out = args.src / 'out' / args.out
     targets = ([UNIT_BINARY] if args.unit_tests else []) + (
-        [] if args.no_fuzz else [FUZZ_BINARY])
+        [] if args.no_fuzz else list(FUZZ_BINARIES))
     if not targets:
       raise CannotRun('nothing to do')
     if args.build:
@@ -244,12 +254,14 @@ def main(argv=None) -> int:
     if args.unit_tests:
       results.append(unit_tests(out / UNIT_BINARY, args.jobs, logs))
     if not args.no_fuzz:
-      names = list_fuzz_tests(out / FUZZ_BINARY)
-      unknown = set(args.only) - set(names)
+      tests = {name: out / binary for binary in FUZZ_BINARIES
+               for name in list_fuzz_tests(out / binary)}
+      unknown = set(args.only) - set(tests)
       if unknown:
         raise CannotRun('no such fuzz test: %s' % ', '.join(sorted(unknown)))
-      results += fuzz_all(out / FUZZ_BINARY, args.only or names,
-                          args.fuzz_for, args.jobs, findings, logs)
+      if args.only:
+        tests = {name: tests[name] for name in args.only}
+      results += fuzz_all(tests, args.fuzz_for, args.jobs, findings, logs)
     report = write_report(findings, logs, results)
     held.close()
   except (CannotRun, PrivateDirError, OSError,

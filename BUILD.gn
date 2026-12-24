@@ -21,32 +21,32 @@ test("compass_unittests") {
     "//compass/browser/easels:unit_tests",
     "//compass/browser/extensions:unit_tests",
     "//compass/browser/history:unit_tests",
-    "//compass/components/compass_reports:unit_tests",
-    "//compass/components/omnibox:unit_tests",
     "//compass/browser/live_folders:unit_tests",
-    "//compass/browser/site_search:unit_tests",
     "//compass/browser/native_messaging:unit_tests",
+    "//compass/browser/picture_in_picture:unit_tests",
     "//compass/browser/prefs:unit_tests",
     "//compass/browser/rooms:unit_tests",
     "//compass/browser/shortcuts:unit_tests",
-    "//compass/common:unit_tests",
-    "//compass/media/webkit:unit_tests",
-    "//compass/ui/external_layer:unit_tests",
     "//compass/browser/sidebar:unit_tests",
+    "//compass/browser/site_search:unit_tests",
     "//compass/browser/sync:unit_tests",
     "//compass/browser/ui:unit_tests",
     "//compass/browser/ui/color:unit_tests",
-    "//compass/browser/ui/views/toolbar:unit_tests",
     "//compass/browser/ui/easels:unit_tests",
+    "//compass/browser/ui/views/toolbar:unit_tests",
     "//compass/browser/ui/webui/easel:unit_tests",
-    "//compass/browser/picture_in_picture:unit_tests",
     "//compass/browser/updates:unit_tests",
     "//compass/browser/whats_new:unit_tests",
     "//compass/browser/window_sync:unit_tests",
+    "//compass/common:unit_tests",
+    "//compass/components/compass_reports:unit_tests",
+    "//compass/components/omnibox:unit_tests",
     "//compass/components/sync:history_unit_tests",
     "//compass/components/sync:unit_tests",
     "//compass/components/sync/rooms:unit_tests",
+    "//compass/media/webkit:unit_tests",
     "//compass/renderer/adblock:unit_tests",
+    "//compass/ui/external_layer:unit_tests",
   ]
   if (is_mac || is_win || is_linux) {
     deps += [
@@ -58,6 +58,10 @@ test("compass_unittests") {
   if (is_mac) {
     deps += [ "//compass/components/os_crypt:unit_tests" ]
   }
+  if (is_win || is_linux) {
+    # Their text and images, also where the browser isn't built.
+    data_deps = [ "//chrome:packed_resources" ]
+  }
   if (is_win) {
     deps += [ "//compass/installer/win:unit_tests" ]
   }
@@ -66,28 +70,35 @@ test("compass_unittests") {
 # Fuzz tests (docs/security-checks.md). Linux only, as upstream's. Run plainly,
 # each tries inputs for a second; --fuzz=<name> goes on for as long as asked.
 if (is_linux) {
-  test("compass_fuzztests") {
-    deps = [
-      "//chrome/test:test_support_unit",
-      "//compass/test/fuzz:fuzz_tests",
-    ]
+  test("compass_parser_fuzztests") {
+    deps = [ "//compass/test/fuzz:parser_fuzz_tests" ]
     fuzztests = [
-      "EaselFuzzTest.ApplyRemote",
-      "EaselFuzzTest.Normalize",
       "FeedsFuzzTest.FilterList",
       "FeedsFuzzTest.FilterListLine",
-      "FeedsFuzzTest.LinkPage",
       "FeedsFuzzTest.LivePluginManifestJson",
       "FeedsFuzzTest.LiveResultJson",
       "FeedsFuzzTest.LiveUrl",
-      "FeedsFuzzTest.ServerSentEvents",
       "FeedsFuzzTest.UpdateManifest",
       "LinksFuzzTest.InviteLink",
       "LinksFuzzTest.InviteLinkJson",
-      "LinksFuzzTest.ShareFragmentFromUrl",
-      "LinksFuzzTest.SharedBoostFragment",
-      "LinksFuzzTest.SharedBoostJson",
+    ]
+  }
+
+  test("compass_fuzztests") {
+    deps = [
+      "//chrome/test:test_support_unit",
+      "//compass/test/fuzz:browser_fuzz_tests",
+    ]
+    data_deps = [ "//chrome:packed_resources" ]
+    fuzztests = [
+      "BoostsFuzzTest.ShareFragmentFromUrl",
+      "BoostsFuzzTest.SharedBoostFragment",
+      "BoostsFuzzTest.SharedBoostJson",
+      "EaselFuzzTest.ApplyRemote",
+      "EaselFuzzTest.Normalize",
       "McpFuzzTest.Messages",
+      "PagesFuzzTest.LinkPage",
+      "PagesFuzzTest.ServerSentEvents",
       "RoomFuzzTest.Folder",
       "RoomFuzzTest.Space",
       "SpacesBridgeFuzzTest.Merge",

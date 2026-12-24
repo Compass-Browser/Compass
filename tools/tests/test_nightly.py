@@ -66,9 +66,12 @@ class RunTest(unittest.TestCase):
     self.dir = Path(temp.name)
     self.out = self.dir / 'src/out/Asan'
     self.out.mkdir(parents=True)
-    binary = self.out / nightly.FUZZ_BINARY
-    binary.write_text(FAKE)
-    binary.chmod(0o755)
+    for name in nightly.FUZZ_BINARIES:
+      binary = self.out / name
+      # Each program has tests of its own.
+      binary.write_text(FAKE if name == 'compass_fuzztests'
+                        else FAKE.replace('S.', 'P.'))
+      binary.chmod(0o755)
 
   def run_it(self, *extra, findings=None):
     out, err = io.StringIO(), io.StringIO()
@@ -88,6 +91,7 @@ class RunTest(unittest.TestCase):
     code, out, err = self.run_it()
     self.assertEqual(code, 1)
     self.assertIn('S.Crash', out)
+    self.assertIn('P.Crash', out)
     self.assertNotIn('overflow', out + err)
     report = json.loads((self.dir / 'found/report.json').read_text())
     by_name = {r['test']: r for r in report['results']}
@@ -114,7 +118,7 @@ class RunTest(unittest.TestCase):
     self.assertEqual(self.run_it()[0], 2)
 
   def test_not_built(self):
-    (self.out / nightly.FUZZ_BINARY).unlink()
+    (self.out / 'compass_parser_fuzztests').unlink()
     self.assertEqual(self.run_it()[0], 2)
 
   def test_unknown_test(self):

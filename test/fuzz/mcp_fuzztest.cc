@@ -19,13 +19,13 @@ namespace compass::claude {
 namespace {
 
 class McpFuzzTest {
-public:
+ public:
   // Every answer is JSON-RPC, and with no profile that allows clients nobody
   // is asked anything.
-  void Messages(const std::vector<std::string> &lines) {
+  void Messages(const std::vector<std::string>& lines) {
     bool asked = false;
     McpSession session(
-        base::BindRepeating([] { return std::vector<Profile *>(); }),
+        base::BindRepeating([] { return std::vector<Profile*>(); }),
         base::BindRepeating([](std::string reply) {
           const std::optional<base::DictValue> dict =
               base::JSONReader::ReadDict(reply, base::JSON_PARSE_RFC);
@@ -33,17 +33,17 @@ public:
           EXPECT_TRUE(dict->contains("result") || dict->contains("error"));
         }),
         base::BindRepeating(
-            [](bool *asked, Profile *, const std::string &,
+            [](bool* asked, Profile*, const std::string&,
                base::OnceCallback<void(McpApproval)>) { *asked = true; },
             &asked));
-    for (const std::string &line : lines) {
+    for (const std::string& line : lines) {
       session.OnMessage(line);
     }
     task_environment_.RunUntilIdle();
     EXPECT_FALSE(asked);
   }
 
-private:
+ private:
   content::BrowserTaskEnvironment task_environment_;
 };
 FUZZ_TEST_F(McpFuzzTest, Messages)
@@ -59,5 +59,5 @@ FUZZ_TEST_F(McpFuzzTest, Messages)
             }))
             .WithMaxSize(5));
 
-} // namespace
-} // namespace compass::claude
+}  // namespace
+}  // namespace compass::claude
