@@ -8,7 +8,7 @@ code, where each check runs, and who sees what it finds.
 | Chrome release alarm | GitHub, hourly | private Discord webhook |
 | Trial update | Linux build machine | private folder |
 | Dependencies: Dependabot | GitHub, weekly | alerts: admins; update PRs: public |
-| Dependencies: `govulncheck` | GitHub, server changes and Mondays | public log |
+| Dependencies: `govulncheck` (`tools/server_vulnerabilities.py`) | GitHub, server changes and Mondays | public log |
 | Dependencies: `dependency_pins.py` | GitHub, daily | public log, counts only |
 | Risky patches | GitHub, every push and PR | public summary: category and file |
 | Tests of fixed holes | with the other tests | as the other tests |
