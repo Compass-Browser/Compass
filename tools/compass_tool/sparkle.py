@@ -21,10 +21,10 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-VERSION = '2.10.0'
+VERSION = '2.11.1'
 URL = ('https://github.com/sparkle-project/Sparkle/releases/download/'
        '{0}/Sparkle-{0}.tar.xz'.format(VERSION))
-SHA256 = 'c2bf58aa8387266ac179357b1415d6f2635f044da8be41042af32425dae6da0c'
+SHA256 = 'd1ab0b72bb04127d1bc3c530a65521a69399149c772d18937e4b5a18a73ade98'
 
 # Not shipped inside Compass.app.
 _UNSHIPPED = ('Headers', 'PrivateHeaders', 'Modules', 'XPCServices')
