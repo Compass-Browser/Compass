@@ -186,7 +186,7 @@ nonisolated extension SyncPb_ContextualTaskSpecifics: SwiftProtobuf.Message, Swi
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .contextualTask(let m) = current {v = m}
+          if case .contextualTask(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -199,7 +199,7 @@ nonisolated extension SyncPb_ContextualTaskSpecifics: SwiftProtobuf.Message, Swi
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .urlResource(let m) = current {v = m}
+          if case .urlResource(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

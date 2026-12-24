@@ -315,7 +315,8 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     case .easelObject(let object): object.uuid
     case .easelAsset(let asset): asset.uuid
     case .roomMount(let mount): mount.roomID.isEmpty ? nil : mountTag(roomID: mount.roomID)
-    case nil: nil
+    // The desktop's welcome page's; nothing here reads it.
+    case .user, nil: nil
     }
   }
 
@@ -733,7 +734,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         case .easelObject(let o): easels.objects.append(o)
         case .easelAsset(let a): easels.assets.append(a)
         case .roomMount: mountsChanged = true
-        case nil: break
+        case .user, nil: break
         }
       } else if let id = byHash[change.clientTagHash] {
         if case .roomMount = mirror[id]?.entity { mountsChanged = true }

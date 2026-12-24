@@ -428,7 +428,7 @@ nonisolated extension SyncPb_SharingMessageSpecifics.ChannelConfiguration: Swift
         var hadOneofValue = false
         if let current = self.channelConfiguration {
           hadOneofValue = true
-          if case .fcm(let m) = current {v = m}
+          if case .fcm(let m) = current {v = m; self.channelConfiguration = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -449,7 +449,7 @@ nonisolated extension SyncPb_SharingMessageSpecifics.ChannelConfiguration: Swift
         var hadOneofValue = false
         if let current = self.channelConfiguration {
           hadOneofValue = true
-          if case .chime(let m) = current {v = m}
+          if case .chime(let m) = current {v = m; self.channelConfiguration = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

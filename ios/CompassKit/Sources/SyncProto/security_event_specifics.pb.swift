@@ -87,7 +87,7 @@ nonisolated extension SyncPb_SecurityEventSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.event {
           hadOneofValue = true
-          if case .gaiaPasswordReuseEvent(let m) = current {v = m}
+          if case .gaiaPasswordReuseEvent(let m) = current {v = m; self.event = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

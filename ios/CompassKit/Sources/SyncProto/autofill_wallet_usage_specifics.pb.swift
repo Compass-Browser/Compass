@@ -142,7 +142,7 @@ nonisolated extension SyncPb_AutofillWalletUsageSpecifics: SwiftProtobuf.Message
         var hadOneofValue = false
         if let current = self.usageDataType {
           hadOneofValue = true
-          if case .virtualCardUsageData(let m) = current {v = m}
+          if case .virtualCardUsageData(let m) = current {v = m; self.usageDataType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

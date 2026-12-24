@@ -822,7 +822,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofill(let m) = current {v = m}
+            if case .autofill(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -835,7 +835,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .bookmark(let m) = current {v = m}
+            if case .bookmark(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -848,7 +848,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .preference(let m) = current {v = m}
+            if case .preference(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -861,7 +861,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .typedURL(let m) = current {v = m}
+            if case .typedURL(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -874,7 +874,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .theme(let m) = current {v = m}
+            if case .theme(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -887,7 +887,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .appNotification(let m) = current {v = m}
+            if case .appNotification(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -900,7 +900,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .password(let m) = current {v = m}
+            if case .password(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -913,7 +913,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .nigori(let m) = current {v = m}
+            if case .nigori(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -926,7 +926,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .extension(let m) = current {v = m}
+            if case .extension(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -939,7 +939,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .app(let m) = current {v = m}
+            if case .app(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -952,7 +952,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .session(let m) = current {v = m}
+            if case .session(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -965,7 +965,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillProfile(let m) = current {v = m}
+            if case .autofillProfile(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -978,7 +978,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .searchEngine(let m) = current {v = m}
+            if case .searchEngine(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -991,7 +991,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .extensionSetting(let m) = current {v = m}
+            if case .extensionSetting(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1004,7 +1004,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .appSetting(let m) = current {v = m}
+            if case .appSetting(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1017,7 +1017,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .historyDeleteDirective(let m) = current {v = m}
+            if case .historyDeleteDirective(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1030,7 +1030,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .syncedNotification(let m) = current {v = m}
+            if case .syncedNotification(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1043,7 +1043,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .deviceInfo(let m) = current {v = m}
+            if case .deviceInfo(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1056,7 +1056,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .priorityPreference(let m) = current {v = m}
+            if case .priorityPreference(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1069,7 +1069,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .dictionary(let m) = current {v = m}
+            if case .dictionary(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1082,7 +1082,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .managedUserSetting(let m) = current {v = m}
+            if case .managedUserSetting(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1095,7 +1095,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .managedUser(let m) = current {v = m}
+            if case .managedUser(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1108,7 +1108,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .managedUserSharedSetting(let m) = current {v = m}
+            if case .managedUserSharedSetting(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1121,7 +1121,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .appList(let m) = current {v = m}
+            if case .appList(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1134,7 +1134,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .syncedNotificationAppInfo(let m) = current {v = m}
+            if case .syncedNotificationAppInfo(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1147,7 +1147,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .managedUserAllowlist(let m) = current {v = m}
+            if case .managedUserAllowlist(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1160,7 +1160,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillWallet(let m) = current {v = m}
+            if case .autofillWallet(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1173,7 +1173,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .walletMetadata(let m) = current {v = m}
+            if case .walletMetadata(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1186,7 +1186,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .arcPackage(let m) = current {v = m}
+            if case .arcPackage(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1199,7 +1199,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .printer(let m) = current {v = m}
+            if case .printer(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1212,7 +1212,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .readingList(let m) = current {v = m}
+            if case .readingList(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1225,7 +1225,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .userEvent(let m) = current {v = m}
+            if case .userEvent(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1238,7 +1238,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .userConsent(let m) = current {v = m}
+            if case .userConsent(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1251,7 +1251,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .securityEvent(let m) = current {v = m}
+            if case .securityEvent(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1264,7 +1264,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .sendTabToSelf(let m) = current {v = m}
+            if case .sendTabToSelf(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1277,7 +1277,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .wifiConfiguration(let m) = current {v = m}
+            if case .wifiConfiguration(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1290,7 +1290,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .webApp(let m) = current {v = m}
+            if case .webApp(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1303,7 +1303,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .osPreference(let m) = current {v = m}
+            if case .osPreference(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1316,7 +1316,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .osPriorityPreference(let m) = current {v = m}
+            if case .osPriorityPreference(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1329,7 +1329,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .sharingMessage(let m) = current {v = m}
+            if case .sharingMessage(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1342,7 +1342,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillOffer(let m) = current {v = m}
+            if case .autofillOffer(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1355,7 +1355,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .workspaceDesk(let m) = current {v = m}
+            if case .workspaceDesk(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1368,7 +1368,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .webauthnCredential(let m) = current {v = m}
+            if case .webauthnCredential(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1381,7 +1381,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .history(let m) = current {v = m}
+            if case .history(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1394,7 +1394,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .compassSpaces(let m) = current {v = m}
+            if case .compassSpaces(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1407,7 +1407,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .printersAuthorizationServer(let m) = current {v = m}
+            if case .printersAuthorizationServer(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1420,7 +1420,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .savedTabGroup(let m) = current {v = m}
+            if case .savedTabGroup(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1433,7 +1433,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillWalletUsage(let m) = current {v = m}
+            if case .autofillWalletUsage(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1446,7 +1446,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .contactInfo(let m) = current {v = m}
+            if case .contactInfo(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1459,7 +1459,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .webApk(let m) = current {v = m}
+            if case .webApk(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1472,7 +1472,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .incomingPasswordSharingInvitation(let m) = current {v = m}
+            if case .incomingPasswordSharingInvitation(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1485,7 +1485,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .outgoingPasswordSharingInvitation(let m) = current {v = m}
+            if case .outgoingPasswordSharingInvitation(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1498,7 +1498,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillWalletCredential(let m) = current {v = m}
+            if case .autofillWalletCredential(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1511,7 +1511,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .sharedTabGroupData(let m) = current {v = m}
+            if case .sharedTabGroupData(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1524,7 +1524,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .collaborationGroup(let m) = current {v = m}
+            if case .collaborationGroup(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1537,7 +1537,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .cookie(let m) = current {v = m}
+            if case .cookie(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1550,7 +1550,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .productComparison(let m) = current {v = m}
+            if case .productComparison(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1563,7 +1563,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillValuable(let m) = current {v = m}
+            if case .autofillValuable(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1576,7 +1576,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .sharedTabGroupAccountData(let m) = current {v = m}
+            if case .sharedTabGroupAccountData(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1589,7 +1589,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .accountSetting(let m) = current {v = m}
+            if case .accountSetting(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1602,7 +1602,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .sharedComment(let m) = current {v = m}
+            if case .sharedComment(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1615,7 +1615,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .aiThread(let m) = current {v = m}
+            if case .aiThread(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1628,7 +1628,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .contextualTask(let m) = current {v = m}
+            if case .contextualTask(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1641,7 +1641,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillValuableMetadata(let m) = current {v = m}
+            if case .autofillValuableMetadata(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1654,7 +1654,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .skill(let m) = current {v = m}
+            if case .skill(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1667,7 +1667,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .geminiThread(let m) = current {v = m}
+            if case .geminiThread(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1680,7 +1680,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .themeIos(let m) = current {v = m}
+            if case .themeIos(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1693,7 +1693,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .themeAndroid(let m) = current {v = m}
+            if case .themeAndroid(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1706,7 +1706,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .accessibilityAnnotation(let m) = current {v = m}
+            if case .accessibilityAnnotation(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1719,7 +1719,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .encryptedTabContextContainer(let m) = current {v = m}
+            if case .encryptedTabContextContainer(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1732,7 +1732,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .encryptedTabContextItem(let m) = current {v = m}
+            if case .encryptedTabContextItem(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1745,7 +1745,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .journey(let m) = current {v = m}
+            if case .journey(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1758,7 +1758,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .notebook(let m) = current {v = m}
+            if case .notebook(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -1771,7 +1771,7 @@ nonisolated extension SyncPb_EntitySpecifics: SwiftProtobuf.Message, SwiftProtob
           var hadOneofValue = false
           if let current = _storage._specificsVariant {
             hadOneofValue = true
-            if case .autofillEntitySuppression(let m) = current {v = m}
+            if case .autofillEntitySuppression(let m) = current {v = m; _storage._specificsVariant = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {

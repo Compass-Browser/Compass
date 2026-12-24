@@ -577,7 +577,7 @@ nonisolated extension SyncPb_CommentData.Attribution: SwiftProtobuf.Message, Swi
         var hadOneofValue = false
         if let current = self.kind {
           hadOneofValue = true
-          if case .topLevel(let m) = current {v = m}
+          if case .topLevel(let m) = current {v = m; self.kind = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -590,7 +590,7 @@ nonisolated extension SyncPb_CommentData.Attribution: SwiftProtobuf.Message, Swi
         var hadOneofValue = false
         if let current = self.kind {
           hadOneofValue = true
-          if case .parent(let m) = current {v = m}
+          if case .parent(let m) = current {v = m; self.kind = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -798,7 +798,7 @@ nonisolated extension SyncPb_SharedCommentSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .comment(let m) = current {v = m}
+          if case .comment(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -811,7 +811,7 @@ nonisolated extension SyncPb_SharedCommentSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .sharedURLContext(let m) = current {v = m}
+          if case .sharedURLContext(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

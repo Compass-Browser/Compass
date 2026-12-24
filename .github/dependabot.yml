@@ -6,7 +6,8 @@
 # Not here: tools/dependency_pins.py checks what's pinned in our own scripts
 # (Sparkle, BoringSSL, Bergamot, ...), Chromium has the release alarm, and
 # third_party/compass_ui (a submodule) is our own. Nor the iOS package's Swift
-# library: Dependabot can't read that package, a script fetches a part of it.
+# library, which dependency_pins.py has: Dependabot can't read that package, as
+# a script fetches a part of it.
 version: 2
 
 updates:

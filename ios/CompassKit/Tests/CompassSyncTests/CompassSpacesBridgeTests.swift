@@ -181,6 +181,23 @@ struct CompassSpacesBridgeTests {
     #expect(!bridge.mirror[t]!.node.hasSavedURL)
   }
 
+  /// The desktop's welcome page's record, whose client tag is "user" and not a
+  /// UUID: nothing here reads it, and what comes with it still applies.
+  @Test func ignoresTheUsersRecord() {
+    let (store, bridge, _) = make()
+    let s = Self.uuid()
+    var user = SyncPb_EntitySpecifics()
+    user.compassSpaces.user.name = "Ada"
+    bridge.applyRemote([
+      RemoteChange(
+        clientTagHash: ClientTagHash.make(type: .compassSpaces, tag: "user"), specifics: user, serverID: "user",
+        version: 1, mtime: 0, ctime: 0, originatorCacheGUID: "mac"),
+      space(s, "Work"),
+    ])
+    #expect(store.space(id: s)?.name == "Work")
+    #expect(bridge.mirror[s] != nil && !bridge.mirror.values.contains { $0.user.hasName })
+  }
+
   @Test func throttlesTabChurn() {
     let (store, bridge, _) = make()
     var clock = Date(timeIntervalSince1970: 1_000_000)

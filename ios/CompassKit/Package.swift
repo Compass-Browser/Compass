@@ -45,7 +45,7 @@ let package = Package(
   dependencies: [
     // Must match the protoc-gen-swift that generated Sources/SyncProto
     // (see its README.md).
-    .package(url: "https://github.com/apple/swift-protobuf.git", exact: "1.39.0"),
+    .package(url: "https://github.com/apple/swift-protobuf.git", exact: "1.44.0"),
   ],
   targets: [
     // swift-crypto's prefixed BoringSSL, fetched by ios/scripts/fetch_boringssl.sh.

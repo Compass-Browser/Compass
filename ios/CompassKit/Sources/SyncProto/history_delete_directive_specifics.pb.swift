@@ -228,7 +228,7 @@ nonisolated extension SyncPb_HistoryDeleteDirectiveSpecifics: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.directiveType {
           hadOneofValue = true
-          if case .globalIDDirective(let m) = current {v = m}
+          if case .globalIDDirective(let m) = current {v = m; self.directiveType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -241,7 +241,7 @@ nonisolated extension SyncPb_HistoryDeleteDirectiveSpecifics: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.directiveType {
           hadOneofValue = true
-          if case .timeRangeDirective(let m) = current {v = m}
+          if case .timeRangeDirective(let m) = current {v = m; self.directiveType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -254,7 +254,7 @@ nonisolated extension SyncPb_HistoryDeleteDirectiveSpecifics: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.directiveType {
           hadOneofValue = true
-          if case .urlDirective(let m) = current {v = m}
+          if case .urlDirective(let m) = current {v = m; self.directiveType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

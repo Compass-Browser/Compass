@@ -427,7 +427,7 @@ nonisolated extension SyncPb_SavedTabGroupSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .group(let m) = current {v = m}
+          if case .group(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -440,7 +440,7 @@ nonisolated extension SyncPb_SavedTabGroupSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .tab(let m) = current {v = m}
+          if case .tab(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

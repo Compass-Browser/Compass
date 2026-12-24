@@ -329,7 +329,7 @@ nonisolated extension SyncPb_AutofillEntitySuppressionSpecifics: SwiftProtobuf.M
         var hadOneofValue = false
         if let current = self.metadataEntry {
           hadOneofValue = true
-          if case .suppression(let m) = current {v = m}
+          if case .suppression(let m) = current {v = m; self.metadataEntry = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -342,7 +342,7 @@ nonisolated extension SyncPb_AutofillEntitySuppressionSpecifics: SwiftProtobuf.M
         var hadOneofValue = false
         if let current = self.metadataEntry {
           hadOneofValue = true
-          if case .confirmation(let m) = current {v = m}
+          if case .confirmation(let m) = current {v = m; self.metadataEntry = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

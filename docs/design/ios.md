@@ -65,7 +65,7 @@ ios/
 
 **Dependencies (SwiftPM):**
 
-- swift-protobuf, pinned to exactly the generator's version (1.39.0);
+- swift-protobuf, pinned to exactly the generator's version (1.44.0);
 - BoringSSL, as swift-crypto vendors it: every symbol is prefixed `CCryptoBoringSSL_` in the binary (since 5.4.0 Swift calls them by their plain names) and it's laid out for SwiftPM. swift-crypto doesn't export it as a product, so `fetch_boringssl.sh` copies it at a pinned tag (5.4.0) instead of us committing 13 MB of C. It gives the same SPAKE2 (`spake25519.cc`), scrypt (`EVP_PBE_scrypt`) and deterministic Ed25519 as the desktop, so the desktop test vectors pass byte for byte. CryptoKit's Ed25519 is randomized, and CryptoKit has no scrypt or SPAKE2. (Building from Chromium's `third_party/boringssl` would need CMake and an xcframework; this needs neither.) The package needs `cxxLanguageStandard: .cxx17`, because BoringSSL's C++ doesn't build with the default.
 - CryptoKit and CommonCrypto for HKDF, AES-GCM, AES-CBC and HMAC.
 - The system's `SQLite3` (with FTS5) for history.

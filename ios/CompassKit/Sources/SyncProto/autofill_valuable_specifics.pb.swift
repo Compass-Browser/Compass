@@ -2419,7 +2419,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .loyaltyCard(let m) = current {v = m}
+            if case .loyaltyCard(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2432,7 +2432,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .vehicleRegistration(let m) = current {v = m}
+            if case .vehicleRegistration(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2446,7 +2446,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .flightReservation(let m) = current {v = m}
+            if case .flightReservation(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2460,7 +2460,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .passport(let m) = current {v = m}
+            if case .passport(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2473,7 +2473,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .driverLicense(let m) = current {v = m}
+            if case .driverLicense(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2486,7 +2486,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .nationalIDCard(let m) = current {v = m}
+            if case .nationalIDCard(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2499,7 +2499,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .redressNumber(let m) = current {v = m}
+            if case .redressNumber(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2512,7 +2512,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .knownTravelerNumber(let m) = current {v = m}
+            if case .knownTravelerNumber(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2525,7 +2525,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .eventTicket(let m) = current {v = m}
+            if case .eventTicket(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2538,7 +2538,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .transitPass(let m) = current {v = m}
+            if case .transitPass(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2551,7 +2551,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .offer(let m) = current {v = m}
+            if case .offer(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2564,7 +2564,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .order(let m) = current {v = m}
+            if case .order(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -2577,7 +2577,7 @@ nonisolated extension SyncPb_AutofillValuableSpecifics: SwiftProtobuf.Message, S
           var hadOneofValue = false
           if let current = _storage._valuableData {
             hadOneofValue = true
-            if case .shipment(let m) = current {v = m}
+            if case .shipment(let m) = current {v = m; _storage._valuableData = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {

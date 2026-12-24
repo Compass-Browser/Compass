@@ -56,7 +56,8 @@ couldn't run, 3 the checkout is in use.
 
 **Dependencies.** `.github/dependabot.yml` covers Go, npm, Docker and
 Actions, which are pinned by commit. `tools/dependency_pins.py` covers what's
-pinned in our own scripts: Sparkle, BoringSSL, Bergamot and others. Run it
+pinned in our own scripts, Sparkle, BoringSSL, Bergamot and others, and
+swift-protobuf, as Dependabot can't read the iOS package. Run it
 locally for the details (`GITHUB_TOKEN=$(gh auth token)`, or GitHub's limit
 stops it). It fails until a known hole is fixed, or is in its `REVIEWED` list
 with the reason it doesn't concern us. A feed it can't read is an error, never

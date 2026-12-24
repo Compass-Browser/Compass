@@ -46,8 +46,9 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
 
 /// One entity per space and per sidebar node, and in the home profile's
 /// account one per profile of the chain; icons, Claude's memories, link
-/// rules, Boosts, Easels and room mounts. The client tag is `uuid` (a Boost's
-/// `id`; a room mount's RoomMountKey(room_id)).
+/// rules, Boosts, Easels and room mounts, and one for the user. The client
+/// tag is `uuid` (a Boost's `id`; a room mount's RoomMountKey(room_id); the
+/// user's "user").
 public nonisolated struct SyncPb_CompassSpacesSpecifics: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -143,6 +144,14 @@ public nonisolated struct SyncPb_CompassSpacesSpecifics: Sendable {
     set {entity = .roomMount(newValue)}
   }
 
+  public var user: SyncPb_CompassUser {
+    get {
+      if case .user(let v)? = entity {return v}
+      return SyncPb_CompassUser()
+    }
+    set {entity = .user(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Entity: Equatable, Sendable {
@@ -157,6 +166,7 @@ public nonisolated struct SyncPb_CompassSpacesSpecifics: Sendable {
     case easelObject(SyncPb_CompassEaselObject)
     case easelAsset(SyncPb_CompassEaselAsset)
     case roomMount(SyncPb_CompassRoomMount)
+    case user(SyncPb_CompassUser)
 
   }
 
@@ -1874,13 +1884,86 @@ public nonisolated struct SyncPb_CompassRoomKey: Sendable {
   fileprivate var _key: Data? = nil
 }
 
+/// The user (docs/design/onboarding.md, "Your name"): one per account, its
+/// client tag "user". The name the welcome page asks for, which Settings ›
+/// You shows, and when Compass was first used, for anniversaries. Clients
+/// that predate it ignore it (their IsEntityDataValid() refuses it). Not in
+/// proto_visitors.h: the name stays out of sync-internals.
+public nonisolated struct SyncPb_CompassUser: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// At most 100 characters; empty until given.
+  public var name: String {
+    get {_name ?? String()}
+    set {_name = newValue}
+  }
+  /// Returns true if `name` has been explicitly set.
+  public var hasName: Bool {self._name != nil}
+  /// Clears the value of `name`. Subsequent reads from it will return its default value.
+  public mutating func clearName() {self._name = nil}
+
+  /// When the name was set, in microseconds since the Windows epoch: of two
+  /// names, the later wins.
+  public var nameUpdateTime: Int64 {
+    get {_nameUpdateTime ?? 0}
+    set {_nameUpdateTime = newValue}
+  }
+  /// Returns true if `nameUpdateTime` has been explicitly set.
+  public var hasNameUpdateTime: Bool {self._nameUpdateTime != nil}
+  /// Clears the value of `nameUpdateTime`. Subsequent reads from it will return its default value.
+  public mutating func clearNameUpdateTime() {self._nameUpdateTime = nil}
+
+  /// When Compass was first used on any of the account's devices, in
+  /// microseconds since the Windows epoch: the earliest wins. 0: unknown.
+  public var firstUseTime: Int64 {
+    get {_firstUseTime ?? 0}
+    set {_firstUseTime = newValue}
+  }
+  /// Returns true if `firstUseTime` has been explicitly set.
+  public var hasFirstUseTime: Bool {self._firstUseTime != nil}
+  /// Clears the value of `firstUseTime`. Subsequent reads from it will return its default value.
+  public mutating func clearFirstUseTime() {self._firstUseTime = nil}
+
+  /// The hue (0 to 359) of Settings › You's card's colors.
+  public var cardHue: Int32 {
+    get {_cardHue ?? 0}
+    set {_cardHue = newValue}
+  }
+  /// Returns true if `cardHue` has been explicitly set.
+  public var hasCardHue: Bool {self._cardHue != nil}
+  /// Clears the value of `cardHue`. Subsequent reads from it will return its default value.
+  public mutating func clearCardHue() {self._cardHue = nil}
+
+  /// When it was set, as name_update_time: the later wins.
+  public var cardHueUpdateTime: Int64 {
+    get {_cardHueUpdateTime ?? 0}
+    set {_cardHueUpdateTime = newValue}
+  }
+  /// Returns true if `cardHueUpdateTime` has been explicitly set.
+  public var hasCardHueUpdateTime: Bool {self._cardHueUpdateTime != nil}
+  /// Clears the value of `cardHueUpdateTime`. Subsequent reads from it will return its default value.
+  public mutating func clearCardHueUpdateTime() {self._cardHueUpdateTime = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _name: String? = nil
+  fileprivate var _nameUpdateTime: Int64? = nil
+  fileprivate var _firstUseTime: Int64? = nil
+  fileprivate var _cardHue: Int32? = nil
+  fileprivate var _cardHueUpdateTime: Int64? = nil
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate nonisolated let _protobuf_package = "sync_pb"
 
 nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassSpacesSpecifics"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}space\0\u{1}node\0\u{1}profile\0\u{1}favicon\0\u{1}memory\0\u{3}link_rule\0\u{1}boost\0\u{1}easel\0\u{3}easel_object\0\u{3}easel_asset\0\u{3}room_mount\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}space\0\u{1}node\0\u{1}profile\0\u{1}favicon\0\u{1}memory\0\u{3}link_rule\0\u{1}boost\0\u{1}easel\0\u{3}easel_object\0\u{3}easel_asset\0\u{3}room_mount\0\u{1}user\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -1893,7 +1976,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .space(let m) = current {v = m}
+          if case .space(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1906,7 +1989,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .node(let m) = current {v = m}
+          if case .node(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1919,7 +2002,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .profile(let m) = current {v = m}
+          if case .profile(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1932,7 +2015,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .favicon(let m) = current {v = m}
+          if case .favicon(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1945,7 +2028,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .memory(let m) = current {v = m}
+          if case .memory(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1958,7 +2041,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .linkRule(let m) = current {v = m}
+          if case .linkRule(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1971,7 +2054,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .boost(let m) = current {v = m}
+          if case .boost(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1984,7 +2067,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .easel(let m) = current {v = m}
+          if case .easel(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1997,7 +2080,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .easelObject(let m) = current {v = m}
+          if case .easelObject(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -2010,7 +2093,7 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .easelAsset(let m) = current {v = m}
+          if case .easelAsset(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -2023,12 +2106,25 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .roomMount(let m) = current {v = m}
+          if case .roomMount(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
           if hadOneofValue {try decoder.handleConflictingOneOf()}
           self.entity = .roomMount(v)
+        }
+      }()
+      case 12: try {
+        var v: SyncPb_CompassUser?
+        var hadOneofValue = false
+        if let current = self.entity {
+          hadOneofValue = true
+          if case .user(let m) = current {v = m; self.entity = nil}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.entity = .user(v)
         }
       }()
       default: break
@@ -2085,6 +2181,10 @@ nonisolated extension SyncPb_CompassSpacesSpecifics: SwiftProtobuf.Message, Swif
     case .roomMount?: try {
       guard case .roomMount(let v)? = self.entity else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
+    }()
+    case .user?: try {
+      guard case .user(let v)? = self.entity else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 12)
     }()
     case nil: break
     }
@@ -3449,6 +3549,60 @@ nonisolated extension SyncPb_CompassRoomKey: SwiftProtobuf.Message, SwiftProtobu
   public static func ==(lhs: SyncPb_CompassRoomKey, rhs: SyncPb_CompassRoomKey) -> Bool {
     if lhs._epoch != rhs._epoch {return false}
     if lhs._key != rhs._key {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension SyncPb_CompassUser: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CompassUser"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}name\0\u{3}name_update_time\0\u{3}first_use_time\0\u{3}card_hue\0\u{3}card_hue_update_time\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._name) }()
+      case 2: try { try decoder.decodeSingularInt64Field(value: &self._nameUpdateTime) }()
+      case 3: try { try decoder.decodeSingularInt64Field(value: &self._firstUseTime) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._cardHue) }()
+      case 5: try { try decoder.decodeSingularInt64Field(value: &self._cardHueUpdateTime) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._name {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._nameUpdateTime {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._firstUseTime {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._cardHue {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._cardHueUpdateTime {
+      try visitor.visitSingularInt64Field(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: SyncPb_CompassUser, rhs: SyncPb_CompassUser) -> Bool {
+    if lhs._name != rhs._name {return false}
+    if lhs._nameUpdateTime != rhs._nameUpdateTime {return false}
+    if lhs._firstUseTime != rhs._firstUseTime {return false}
+    if lhs._cardHue != rhs._cardHue {return false}
+    if lhs._cardHueUpdateTime != rhs._cardHueUpdateTime {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

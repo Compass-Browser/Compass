@@ -229,7 +229,7 @@ nonisolated extension SyncPb_UserEventSpecifics: SwiftProtobuf.Message, SwiftPro
         var hadOneofValue = false
         if let current = self.event {
           hadOneofValue = true
-          if case .testEvent(let m) = current {v = m}
+          if case .testEvent(let m) = current {v = m; self.event = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -242,7 +242,7 @@ nonisolated extension SyncPb_UserEventSpecifics: SwiftProtobuf.Message, SwiftPro
         var hadOneofValue = false
         if let current = self.event {
           hadOneofValue = true
-          if case .gaiaPasswordCapturedEvent(let m) = current {v = m}
+          if case .gaiaPasswordCapturedEvent(let m) = current {v = m; self.event = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -255,7 +255,7 @@ nonisolated extension SyncPb_UserEventSpecifics: SwiftProtobuf.Message, SwiftPro
         var hadOneofValue = false
         if let current = self.event {
           hadOneofValue = true
-          if case .flocIDComputedEvent(let m) = current {v = m}
+          if case .flocIDComputedEvent(let m) = current {v = m; self.event = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -268,7 +268,7 @@ nonisolated extension SyncPb_UserEventSpecifics: SwiftProtobuf.Message, SwiftPro
         var hadOneofValue = false
         if let current = self.event {
           hadOneofValue = true
-          if case .gaiaPasswordReuseEvent(let m) = current {v = m}
+          if case .gaiaPasswordReuseEvent(let m) = current {v = m; self.event = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

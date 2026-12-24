@@ -3428,7 +3428,7 @@ nonisolated extension SyncPb_CardBenefit: SwiftProtobuf.Message, SwiftProtobuf._
         var hadOneofValue = false
         if let current = self.domainSpecificBenefit {
           hadOneofValue = true
-          if case .flatRateBenefit(let m) = current {v = m}
+          if case .flatRateBenefit(let m) = current {v = m; self.domainSpecificBenefit = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -3441,7 +3441,7 @@ nonisolated extension SyncPb_CardBenefit: SwiftProtobuf.Message, SwiftProtobuf._
         var hadOneofValue = false
         if let current = self.domainSpecificBenefit {
           hadOneofValue = true
-          if case .categoryBenefit(let m) = current {v = m}
+          if case .categoryBenefit(let m) = current {v = m; self.domainSpecificBenefit = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -3454,7 +3454,7 @@ nonisolated extension SyncPb_CardBenefit: SwiftProtobuf.Message, SwiftProtobuf._
         var hadOneofValue = false
         if let current = self.domainSpecificBenefit {
           hadOneofValue = true
-          if case .merchantBenefit(let m) = current {v = m}
+          if case .merchantBenefit(let m) = current {v = m; self.domainSpecificBenefit = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4095,7 +4095,7 @@ nonisolated extension SyncPb_PaymentInstrument: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.instrumentDetails {
           hadOneofValue = true
-          if case .bankAccount(let m) = current {v = m}
+          if case .bankAccount(let m) = current {v = m; self.instrumentDetails = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4108,7 +4108,7 @@ nonisolated extension SyncPb_PaymentInstrument: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.instrumentDetails {
           hadOneofValue = true
-          if case .iban(let m) = current {v = m}
+          if case .iban(let m) = current {v = m; self.instrumentDetails = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4121,7 +4121,7 @@ nonisolated extension SyncPb_PaymentInstrument: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.instrumentDetails {
           hadOneofValue = true
-          if case .ewalletDetails(let m) = current {v = m}
+          if case .ewalletDetails(let m) = current {v = m; self.instrumentDetails = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4135,7 +4135,7 @@ nonisolated extension SyncPb_PaymentInstrument: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.instrumentDetails {
           hadOneofValue = true
-          if case .bnplIssuerDetails(let m) = current {v = m}
+          if case .bnplIssuerDetails(let m) = current {v = m; self.instrumentDetails = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4269,7 +4269,7 @@ nonisolated extension SyncPb_PaymentInstrumentCreationOption: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.creationOption {
           hadOneofValue = true
-          if case .buyNowPayLaterOption(let m) = current {v = m}
+          if case .buyNowPayLaterOption(let m) = current {v = m; self.creationOption = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4282,7 +4282,7 @@ nonisolated extension SyncPb_PaymentInstrumentCreationOption: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.creationOption {
           hadOneofValue = true
-          if case .ewalletCreationOption(let m) = current {v = m}
+          if case .ewalletCreationOption(let m) = current {v = m; self.creationOption = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -4295,7 +4295,7 @@ nonisolated extension SyncPb_PaymentInstrumentCreationOption: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.creationOption {
           hadOneofValue = true
-          if case .pixCreationOption(let m) = current {v = m}
+          if case .pixCreationOption(let m) = current {v = m; self.creationOption = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

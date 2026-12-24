@@ -1681,7 +1681,7 @@ nonisolated extension SyncPb_CommitResponse.EntryResponse.DatatypeSpecificError:
         var hadOneofValue = false
         if let current = self.datatypeError {
           hadOneofValue = true
-          if case .sharingMessageError(let m) = current {v = m}
+          if case .sharingMessageError(let m) = current {v = m; self.datatypeError = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1694,7 +1694,7 @@ nonisolated extension SyncPb_CommitResponse.EntryResponse.DatatypeSpecificError:
         var hadOneofValue = false
         if let current = self.datatypeError {
           hadOneofValue = true
-          if case .outgoingPasswordSharingInvitationError(let m) = current {v = m}
+          if case .outgoingPasswordSharingInvitationError(let m) = current {v = m; self.datatypeError = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

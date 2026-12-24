@@ -843,7 +843,7 @@ nonisolated extension SyncPb_DeviceInfoSpecifics: SwiftProtobuf.Message, SwiftPr
           var hadOneofValue = false
           if let current = _storage._clientVersionInfo {
             hadOneofValue = true
-            if case .chromeVersionInfo(let m) = current {v = m}
+            if case .chromeVersionInfo(let m) = current {v = m; _storage._clientVersionInfo = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {
@@ -856,7 +856,7 @@ nonisolated extension SyncPb_DeviceInfoSpecifics: SwiftProtobuf.Message, SwiftPr
           var hadOneofValue = false
           if let current = _storage._clientVersionInfo {
             hadOneofValue = true
-            if case .googlePlayServicesVersionInfo(let m) = current {v = m}
+            if case .googlePlayServicesVersionInfo(let m) = current {v = m; _storage._clientVersionInfo = nil}
           }
           try decoder.decodeSingularMessageField(value: &v)
           if let v = v {

@@ -244,7 +244,7 @@ nonisolated extension SyncPb_ProductComparisonSpecifics: SwiftProtobuf.Message, 
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .productComparison(let m) = current {v = m}
+          if case .productComparison(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -257,7 +257,7 @@ nonisolated extension SyncPb_ProductComparisonSpecifics: SwiftProtobuf.Message, 
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .productComparisonItem(let m) = current {v = m}
+          if case .productComparisonItem(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

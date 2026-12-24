@@ -446,7 +446,7 @@ nonisolated extension SyncPb_SessionSpecifics: SwiftProtobuf.Message, SwiftProto
         var hadOneofValue = false
         if let current = self.content {
           hadOneofValue = true
-          if case .header(let m) = current {v = m}
+          if case .header(let m) = current {v = m; self.content = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -459,7 +459,7 @@ nonisolated extension SyncPb_SessionSpecifics: SwiftProtobuf.Message, SwiftProto
         var hadOneofValue = false
         if let current = self.content {
           hadOneofValue = true
-          if case .tab(let m) = current {v = m}
+          if case .tab(let m) = current {v = m; self.content = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -473,7 +473,7 @@ nonisolated extension SyncPb_SessionSpecifics: SwiftProtobuf.Message, SwiftProto
         var hadOneofValue = false
         if let current = self.content {
           hadOneofValue = true
-          if case .tabScreenshot(let m) = current {v = m}
+          if case .tabScreenshot(let m) = current {v = m; self.content = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

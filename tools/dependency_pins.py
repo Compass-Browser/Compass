@@ -88,6 +88,15 @@ PINS = {
         'releases': True,
         'osv': ('SwiftURL', 'github.com/apple/swift-crypto'),
     },
+    # A new version also needs Sources/SyncProto generated again with the same
+    # protoc-gen-swift.
+    'swift-protobuf': {
+        'pin': ('ios/CompassKit/Package.swift',
+                r'apple/swift-protobuf\.git", exact: "([\d.]+)"'),
+        'github': 'apple/swift-protobuf',
+        'releases': True,
+        'osv': ('SwiftURL', 'github.com/apple/swift-protobuf'),
+    },
     # swift-crypto's copy: its revision comes from that release (boringssl).
     'BoringSSL (iOS)': {
         'pin': ('ios/scripts/fetch_boringssl.sh',

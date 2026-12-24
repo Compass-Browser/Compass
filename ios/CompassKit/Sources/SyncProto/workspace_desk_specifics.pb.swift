@@ -1195,7 +1195,7 @@ nonisolated extension SyncPb_WorkspaceDeskSpecifics.AppOneOf: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.app {
           hadOneofValue = true
-          if case .browserAppWindow(let m) = current {v = m}
+          if case .browserAppWindow(let m) = current {v = m; self.app = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1208,7 +1208,7 @@ nonisolated extension SyncPb_WorkspaceDeskSpecifics.AppOneOf: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.app {
           hadOneofValue = true
-          if case .chromeApp(let m) = current {v = m}
+          if case .chromeApp(let m) = current {v = m; self.app = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1221,7 +1221,7 @@ nonisolated extension SyncPb_WorkspaceDeskSpecifics.AppOneOf: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.app {
           hadOneofValue = true
-          if case .progressWebApp(let m) = current {v = m}
+          if case .progressWebApp(let m) = current {v = m; self.app = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -1234,7 +1234,7 @@ nonisolated extension SyncPb_WorkspaceDeskSpecifics.AppOneOf: SwiftProtobuf.Mess
         var hadOneofValue = false
         if let current = self.app {
           hadOneofValue = true
-          if case .arcApp(let m) = current {v = m}
+          if case .arcApp(let m) = current {v = m; self.app = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

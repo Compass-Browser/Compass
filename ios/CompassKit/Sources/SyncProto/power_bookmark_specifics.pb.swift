@@ -171,7 +171,7 @@ nonisolated extension SyncPb_PowerEntity: SwiftProtobuf.Message, SwiftProtobuf._
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .noteEntity(let m) = current {v = m}
+          if case .noteEntity(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

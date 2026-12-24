@@ -336,7 +336,7 @@ nonisolated extension SyncPb_AutofillOfferSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.typeSpecificOfferData {
           hadOneofValue = true
-          if case .cardLinkedOfferData(let m) = current {v = m}
+          if case .cardLinkedOfferData(let m) = current {v = m; self.typeSpecificOfferData = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -349,7 +349,7 @@ nonisolated extension SyncPb_AutofillOfferSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.rewardType {
           hadOneofValue = true
-          if case .percentageReward(let m) = current {v = m}
+          if case .percentageReward(let m) = current {v = m; self.rewardType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -362,7 +362,7 @@ nonisolated extension SyncPb_AutofillOfferSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.rewardType {
           hadOneofValue = true
-          if case .fixedAmountReward(let m) = current {v = m}
+          if case .fixedAmountReward(let m) = current {v = m; self.rewardType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -375,7 +375,7 @@ nonisolated extension SyncPb_AutofillOfferSpecifics: SwiftProtobuf.Message, Swif
         var hadOneofValue = false
         if let current = self.typeSpecificOfferData {
           hadOneofValue = true
-          if case .promoCodeOfferData(let m) = current {v = m}
+          if case .promoCodeOfferData(let m) = current {v = m; self.typeSpecificOfferData = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

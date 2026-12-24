@@ -150,7 +150,7 @@ nonisolated extension SyncPb_NotebookSpecifics: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.entity {
           hadOneofValue = true
-          if case .notebook(let m) = current {v = m}
+          if case .notebook(let m) = current {v = m; self.entity = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

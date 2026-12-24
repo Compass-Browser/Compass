@@ -110,6 +110,11 @@ public nonisolated struct SyncPb_WebAppSpecifics: Sendable {
   /// Clears the value of `startURL`. Subsequent reads from it will return its default value.
   public mutating func clearStartURL() {self._startURL = nil}
 
+  /// The user-visible name of the web app. Modern clients always populate this
+  /// field, but older clients committed entities with an empty `name` that
+  /// still live on the server (crbug.com/579501200). Readers must tolerate an
+  /// empty value; see `WebAppSyncBridge::PrepareLocalUpdateFromSyncChange()`
+  /// for the fallback.
   public var name: String {
     get {_name ?? String()}
     set {_name = newValue}

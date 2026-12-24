@@ -409,7 +409,7 @@ nonisolated extension SyncPb_UnencryptedSharingMessage: SwiftProtobuf.Message, S
         var hadOneofValue = false
         if let current = self.payload {
           hadOneofValue = true
-          if case .sendTabMessage(let m) = current {v = m}
+          if case .sendTabMessage(let m) = current {v = m; self.payload = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -423,7 +423,7 @@ nonisolated extension SyncPb_UnencryptedSharingMessage: SwiftProtobuf.Message, S
         var hadOneofValue = false
         if let current = self.payload {
           hadOneofValue = true
-          if case .desktopToMobilePromoMessage(let m) = current {v = m}
+          if case .desktopToMobilePromoMessage(let m) = current {v = m; self.payload = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

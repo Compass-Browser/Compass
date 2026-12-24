@@ -311,7 +311,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .syncConsent(let m) = current {v = m}
+          if case .syncConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -324,7 +324,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .arcBackupAndRestoreConsent(let m) = current {v = m}
+          if case .arcBackupAndRestoreConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -337,7 +337,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .arcLocationServiceConsent(let m) = current {v = m}
+          if case .arcLocationServiceConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -350,7 +350,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .arcPlayTermsOfServiceConsent(let m) = current {v = m}
+          if case .arcPlayTermsOfServiceConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -364,7 +364,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .unifiedConsent(let m) = current {v = m}
+          if case .unifiedConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -377,7 +377,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .assistantActivityControlConsent(let m) = current {v = m}
+          if case .assistantActivityControlConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -390,7 +390,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .accountPasswordsConsent(let m) = current {v = m}
+          if case .accountPasswordsConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -403,7 +403,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .recorderSpeakerLabelConsent(let m) = current {v = m}
+          if case .recorderSpeakerLabelConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -417,7 +417,7 @@ nonisolated extension SyncPb_UserConsentSpecifics: SwiftProtobuf.Message, SwiftP
         var hadOneofValue = false
         if let current = self.consent {
           hadOneofValue = true
-          if case .walletPrivatePassConsent(let m) = current {v = m}
+          if case .walletPrivatePassConsent(let m) = current {v = m; self.consent = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

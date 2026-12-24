@@ -187,7 +187,7 @@ nonisolated extension SyncPb_AgileSymmetricKey: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.keyType {
           hadOneofValue = true
-          if case .legacyNigori(let m) = current {v = m}
+          if case .legacyNigori(let m) = current {v = m; self.keyType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -200,7 +200,7 @@ nonisolated extension SyncPb_AgileSymmetricKey: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.keyType {
           hadOneofValue = true
-          if case .aes256Gcm(let m) = current {v = m}
+          if case .aes256Gcm(let m) = current {v = m; self.keyType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -213,7 +213,7 @@ nonisolated extension SyncPb_AgileSymmetricKey: SwiftProtobuf.Message, SwiftProt
         var hadOneofValue = false
         if let current = self.keyType {
           hadOneofValue = true
-          if case .chacha20Poly1305(let m) = current {v = m}
+          if case .chacha20Poly1305(let m) = current {v = m; self.keyType = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
