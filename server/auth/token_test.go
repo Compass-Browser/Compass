@@ -37,6 +37,8 @@ func TestATokenIsItsOwnChainsOnly(t *testing.T) {
 		"another chain's ID":             {mine[0], mine[1], theirs[2]},
 		"another chain's signature":      {mine[0], theirs[1], mine[2]},
 		"another time":                   {strings.Split(string(laterPlain), "|")[0], mine[1], mine[2]},
+		"a key that's cut short":         {mine[0], mine[1], mine[2][:62]},
+		"a key that's too long":          {mine[0], mine[1], mine[2] + "00"},
 		"no signature":                   {mine[0], strings.Repeat("00", ed25519.SignatureSize), mine[2]},
 		"a signature that's cut short":   {mine[0], mine[1][:64], mine[2]},
 		"a second chain after the first": {mine[0], mine[1], mine[2], theirs[2]},

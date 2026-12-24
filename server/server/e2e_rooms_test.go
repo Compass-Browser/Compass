@@ -759,6 +759,10 @@ func TestRoomsWithCompanySignIn(t *testing.T) {
 	code, out = a.api("POST", "/v2/compass/rooms/"+room+"/members", map[string]any{"members": []any{member(stranger, stranger.identity())}})
 	assert.Equal(t, http.StatusConflict, code)
 	assert.Equal(t, map[string]any{"error": "not_signed_in", "client_id": stranger.id()}, out)
+	// Someone who isn't in the room hears nothing about the accounts they name.
+	code, out = b.api("POST", "/v2/compass/rooms/"+room+"/members", map[string]any{"members": []any{member(stranger, stranger.identity())}})
+	assert.Equal(t, http.StatusNotFound, code)
+	assert.NotContains(t, out, "client_id")
 	view := a.mustAPI(http.StatusOK, "POST", "/v2/compass/rooms/"+room+"/members", map[string]any{"members": []any{member(b, b.identity())}})
 	assert.Len(t, view["members"], 2)
 	sb.expect("event: room", `data: {"room_id":"`+room+`","seq":0,"changes":["members"]}`, "")

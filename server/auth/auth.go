@@ -61,6 +61,9 @@ func verifyToken(tkn string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("error decoding hex string: %w", err)
 	}
+	if len(publicKey) != ed25519.PublicKeySize {
+		return "", errors.New("the public key must be 32 bytes") // Verify panics.
+	}
 	timestampBytes, err := hex.DecodeString(token.TimestampHex)
 	if err != nil {
 		return "", fmt.Errorf("error decoding hex string: %w", err)

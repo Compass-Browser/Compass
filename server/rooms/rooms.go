@@ -98,6 +98,7 @@ type Store interface {
 	RoomsOf(ctx context.Context, clientID string) ([]datastore.RoomSummary, error)
 	IsRoomMember(ctx context.Context, roomID, clientID string) (bool, error)
 	WasRoomMember(ctx context.Context, roomID, clientID string) (bool, error)
+	CheckRoomOwner(ctx context.Context, roomID, clientID string) error
 	HasRooms(ctx context.Context, clientID string) (bool, error)
 	DeleteRoom(ctx context.Context, roomID, caller string) (datastore.RoomChange, error)
 	CommitRoomRecords(ctx context.Context, roomID, author string, writes []datastore.RoomRecordWrite) (
@@ -967,6 +968,12 @@ func (h *Handler) addMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
+	// Before anything about the accounts named: who is signed in is only for
+	// someone who may add them.
+	if err := h.cfg.Store.CheckRoomOwner(ctx, roomID, c.id); err != nil {
+		storeError(w, err)
+		return
+	}
 	now := h.cfg.Now()
 	members := make([]datastore.NewRoomMember, 0, len(req.Members))
 	seen := map[string]bool{}

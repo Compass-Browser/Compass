@@ -601,6 +601,13 @@ func (s *SQLite) WasRoomMember(ctx context.Context, roomID, clientID string) (bo
 		roomID, strings.ToLower(clientID))
 }
 
+// CheckRoomOwner returns nil if chain |clientID| owns room |roomID|, else the
+// error AddRoomMembers would.
+func (s *SQLite) CheckRoomOwner(ctx context.Context, roomID, clientID string) error {
+	_, _, err := access(ctx, s.r, roomID, clientID, false, RoleOwner)
+	return err
+}
+
 // HasRooms says whether chain |clientID| is a current member of any room.
 func (s *SQLite) HasRooms(ctx context.Context, clientID string) (bool, error) {
 	return s.exists(ctx, `SELECT 1 FROM room_members WHERE client_id = ? AND removed = 0 LIMIT 1`,
