@@ -1,5 +1,5 @@
-Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese.
+Pick Compass's icon, and safer rooms and easels.
 
-- Four new languages, besides English and Italian. Compass follows your device's language, or the one you pick for it in the Settings app.
-- Space icons: their names, and searching for one, are in these languages too.
-- If you speak one of them, please tell us about anything that reads wrong or doesn't fit, with Send Feedback in the page menu.
+- App icon: choose one of twelve in Settings, or go back to the usual one.
+- Rooms and easels: what other people share is checked more strictly before Compass uses it. Please try joining a room, and opening and refreshing an easel someone shared.
+- If something in a room or a shared easel stops working, tell us with Send Feedback in the page menu.

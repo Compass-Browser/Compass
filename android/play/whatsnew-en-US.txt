@@ -1,1 +1,2 @@
-- Compass is now in Spanish, French, Brazilian Portuguese and Simplified Chinese too. It follows your phone's language.
+- Security fixes from the latest Chrome release (Chromium 159.0.8154.113).
+- Rooms and easels: what other people share is checked more strictly before Compass uses it.

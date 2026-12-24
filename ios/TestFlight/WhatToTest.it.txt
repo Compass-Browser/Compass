@@ -1,5 +1,5 @@
-Compass parla spagnolo, francese, portoghese brasiliano e cinese semplificato.
+Scegli l’icona di Compass, e stanze ed Easel più sicuri.
 
-- Quattro nuove lingue, oltre a inglese e italiano. Compass segue la lingua del dispositivo, o quella che scegli per Compass nell’app Impostazioni.
-- Icone degli spazi: i nomi, e la ricerca, sono anche in queste lingue.
-- Se parli una di queste lingue, dicci cosa suona male o non ci sta, con Invia feedback dal menu della pagina.
+- Icona dell’app: scegline una tra dodici nelle Impostazioni, o torna a quella solita.
+- Stanze ed Easel: ciò che condividono gli altri viene controllato di più prima che Compass lo usi. Prova a entrare in una stanza, e ad aprire e aggiornare un Easel condiviso da qualcuno.
+- Se qualcosa in una stanza o in un Easel condiviso smette di funzionare, diccelo con Invia feedback dal menu della pagina.

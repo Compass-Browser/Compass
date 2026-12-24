@@ -18,10 +18,10 @@
 	     - OtherDiagnosticData: the app version, OS version and language
 	       sent with each, and the device model and memory feedback has if
 	       the user adds system info;
-	     - CustomerSupport and OtherUserContent: feedback's text and the
-	       page screenshot the user adds;
+	     - CustomerSupport: feedback's text, and the page screenshot and
+	       images the user adds;
 	     - EmailAddress: the contact feedback has only if the user typed
-	       one to be answered; it names whoever wrote it, so it's linked. -->
+	       one to be answered; nothing ties it to an account or other data. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
@@ -76,21 +76,9 @@
 		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<true/>
+			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

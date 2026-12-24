@@ -93,13 +93,15 @@ draft (android/play/data-safety.md), which follow the same rules: data
 end-to-end encrypted on the device isn't collected, pages the user browses
 are the open web, and AI goes to the user's own key.
 
-- **Data collection:** Yes, only **Identifiers → Device ID**: the sync
-  chain's identifier, the device list entry (device name as iOS reports it,
-  model, app version, last sync) and the push token, kept by the sync server
-  while the device syncs, and only with sync on.
-  - Use: **App Functionality**.
-  - Linked to the user's identity: **No** (no accounts).
-  - Used for tracking: **No**.
+- **Data collection:** Yes, only what the user chooses to send
+  (`App/PrivacyInfo.xcprivacy` says the same). None is linked to the user's
+  identity or used for tracking. As published on 2026-12-24:
+  - **Product Interaction**: Analytics (Share Anonymous Usage).
+  - **Crash Data**, **Other Diagnostic Data**: App Functionality, Analytics.
+  - **Customer Support**: App Functionality (feedback and its pictures).
+  - **Email Address**: App Functionality (only if typed in feedback).
+- Sync isn't listed: people run their own servers, and the push relay
+  stores no tokens.
 - **Tracking:** No.
 
 ## App Review information

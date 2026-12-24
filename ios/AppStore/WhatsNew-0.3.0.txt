@@ -1,0 +1,12 @@
+Compass speaks Spanish, French, Brazilian Portuguese and Simplified Chinese, besides English and Italian.
+
+• New look: new icons throughout, and Liquid Glass on iOS 26.
+• App icon: choose one of twelve in Settings.
+• Paste and Go: with a link copied, long-press the address.
+• Spaces: drag their icons to reorder them, and choose from over 300 symbols for your first one.
+• Split layouts on iPad: stack tabs or put three or four in a grid, and drag between them to resize. Layouts sync.
+• Folder colors, which sync too.
+• Sign in with ChatGPT to use your plan in the AI chat, instead of an API key.
+• Send Feedback from Settings or the page menu, with your own images if you like.
+• Help improve Compass, only if you turn it on: a few anonymous counts a day, never the sites you visit. Crash reports are sent only when you say so.
+• Rooms and easels: what other people share is checked more strictly before Compass uses it.

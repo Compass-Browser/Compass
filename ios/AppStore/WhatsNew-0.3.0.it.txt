@@ -1,0 +1,12 @@
+Compass parla spagnolo, francese, portoghese brasiliano e cinese semplificato, oltre a inglese e italiano.
+
+• Nuovo aspetto: nuove icone ovunque, e Liquid Glass su iOS 26.
+• Icona dell’app: scegline una tra dodici nelle Impostazioni.
+• Incolla e vai: con un link copiato, tieni premuto l’indirizzo.
+• Spazi: trascina le icone per riordinarli, e scegli tra oltre 300 simboli per il primo.
+• Layout divisi su iPad: impila le schede o mettine tre o quattro in griglia, e trascina tra l’una e l’altra per ridimensionarle. I layout si sincronizzano.
+• Colori delle cartelle, sincronizzati anche loro.
+• Accedi con ChatGPT per usare il tuo piano nella chat AI, invece di una chiave API.
+• Invia feedback dalle Impostazioni o dal menu della pagina, anche con le tue immagini.
+• Aiuta a migliorare Compass, solo se lo attivi: pochi conteggi anonimi al giorno, mai i siti che visiti. I rapporti sugli arresti anomali partono solo se lo dici tu.
+• Stanze ed Easel: ciò che condividono gli altri viene controllato di più prima che Compass lo usi.
