@@ -74,7 +74,7 @@ let package = Package(
     .target(name: "CompassTranslate"),
     // No dependencies, no UI strings: the app's views say what it sends.
     .target(name: "CompassReports"),
-    .target(name: "CompassBoosts", resources: [.process("Localizable.xcstrings")]),
+    .target(name: "CompassBoosts", dependencies: ["CompassModel"], resources: [.process("Localizable.xcstrings")]),
     .target(name: "CompassEasels", dependencies: ["SyncProto"], resources: [.process("Localizable.xcstrings")]),
     // Sharing with other people: the client, the room crypto, and the sync
     // of shared spaces, folders and easels into the sidebar.

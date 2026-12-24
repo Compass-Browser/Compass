@@ -160,7 +160,7 @@ public enum LinkRouting {
 
   /// A host GURL would read as an IPv4 address: its last label is a number
   /// ("10.0.0.1", "0x7f.1").
-  static func isIPAddress(_ host: String) -> Bool {
+  public static func isIPAddress(_ host: String) -> Bool {
     guard let last = host.split(separator: ".").last else { return false }
     if last.allSatisfy(\.isNumber) { return true }
     return last.hasPrefix("0x") && last.dropFirst(2).allSatisfy(\.isHexDigit)
@@ -171,7 +171,7 @@ public enum LinkRouting {
   /// the public suffix list; this approximates it with the common
   /// second-level registries of country domains ("co.uk", "com.au",
   /// "ne.jp"). Unknown suffixes ("router.internal") are fine.
-  static func isUnderARegistry(_ domain: String) -> Bool {
+  public static func isUnderARegistry(_ domain: String) -> Bool {
     let labels = domain.split(separator: ".")
     guard labels.count >= 2 else { return false }
     if labels.count == 2, labels[1].count == 2, secondLevelRegistries.contains(String(labels[0])) { return false }

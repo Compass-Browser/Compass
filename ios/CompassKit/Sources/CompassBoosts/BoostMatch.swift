@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import CompassModel
 import Foundation
 
 /// Where a Boost applies (docs/design/boosts.md), the desktop's match
@@ -54,6 +55,13 @@ public struct BoostMatch: Equatable, Hashable, Sendable {
     self.host = host
     self.subdomains = subdomains
     self.path = path
+  }
+
+  /// Many unrelated sites rather than one's domain: "*.com", "*.co.uk", or
+  /// "*." over an IP address. A Boost isn't saved for these; one another
+  /// device sends is kept.
+  public var coversManySites: Bool {
+    subdomains && (LinkRouting.isIPAddress(host) || !LinkRouting.isUnderARegistry(host))
   }
 
   /// ASCII letters, digits, "-" and "." (IDN as punycode), no empty label.

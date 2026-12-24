@@ -148,6 +148,24 @@ struct BoostListTests {
     #expect(restored)
   }
 
+  // Nobody saves or adds a Boost for every site of a country or of the web.
+  @Test func refusesManySites() throws {
+    var list = BoostList()
+    for match in ["*.com", "*.co.uk", "*.com.au", "*.localhost", "*.127.0.0.1", "https://*.CO.UK/a"] {
+      let draft = BoostDraft(name: "n", match: match, css: "a{}")
+      #expect(list.resolve(draft, author: .user) == .failure(.badMatch(match)), "\(match)")
+      let shared = #"{"v":1,"name":"n","match":"\#(match)","css":"a{}"}"#
+      let added = SharedBoost.decode(json: Data(shared.utf8)).flatMap { list.resolveShared($0) }
+      #expect(throws: (any Error).self) { try added.get() }
+    }
+    for match in ["*.example.com", "*.bbc.co.uk", "*.github.io", "*.router.internal", "co.uk", "localhost"] {
+      #expect(throws: Never.self) { try list.resolve(BoostDraft(name: "n", match: match, css: "a{}"), author: .user).get() }
+    }
+    // One from another device isn't lost.
+    let kept = list.applyRemote([Boost(name: "n", match: "*.co.uk", createTime: 1, updateTime: 1)], deleted: [])
+    #expect(kept && list.boosts.count == 1)
+  }
+
   @Test func refusesBadDrafts() {
     let list = BoostList()
     #expect(list.resolve(BoostDraft(name: " ", match: "a.com"), author: .user) == .failure(.emptyName))

@@ -200,7 +200,7 @@ public struct BoostList: Equatable, Sendable {
     let name = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
     if name.isEmpty { return .failure(.emptyName) }
     if name.count > Self.maxNameChars { return .failure(.nameTooLong) }
-    guard let match = BoostMatch(draft.match) else { return .failure(.badMatch(draft.match)) }
+    guard let match = BoostMatch(draft.match), !match.coversManySites else { return .failure(.badMatch(draft.match)) }
     var world: Boost.World?
     if let raw = draft.jsWorld, !raw.isEmpty {
       guard let parsed = Boost.World(rawValue: raw.lowercased()) else { return .failure(.badWorld(raw)) }
