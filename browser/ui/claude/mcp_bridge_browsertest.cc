@@ -476,6 +476,25 @@ IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, DeniedAndAlwaysAllowed) {
   EXPECT_EQ(asked_.size(), 2u);
 }
 
+// The name the user reads is the one that's remembered: it's plain text, and a
+// client can't change it, not even while the question shows.
+IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, NameStaysAsAsked) {
+  Enable();
+  hold_ = true;
+  std::unique_ptr<Client> client = Client::Connect(socket_path_);
+  ASSERT_TRUE(client);
+  Initialize(*client, " Some\u202E\u200B\n\ttool\u0007 ");
+  client->Request(2, "tools/call",
+                  base::DictValue().Set("name", "get_page_text"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !held_.is_null(); }));
+  EXPECT_EQ(asked_, std::vector<std::string>{"Some tool"});
+  Initialize(*client, "Claude Code");
+  std::move(held_).Run(McpApproval::kAlwaysAllow);
+  ASSERT_TRUE(client->Read());
+  EXPECT_EQ(profile()->GetPrefs()->GetList(prefs::kMcpAllowedClients),
+            base::ListValue().Append("Some tool"));
+}
+
 // Only this user's programs can open the socket.
 IN_PROC_BROWSER_TEST_F(McpBridgeBrowserTest, SocketIsTheUsersOnly) {
   Enable();

@@ -9,9 +9,13 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/i18n/char_iterator.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversion_utils.h"
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/common/chrome_version.h"
@@ -20,12 +24,13 @@
 #include "compass/browser/ui/claude/claude_god.h"
 #include "compass/browser/ui/claude/claude_tabs.h"
 #include "compass/browser/ui/claude/mcp_tabs.h"
+#include "compass/browser/ui/reports/reports_service.h"
+#include "compass/components/compass_reports/analytics_prefs.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
-#include "compass/browser/ui/reports/reports_service.h"
-#include "compass/components/compass_reports/analytics_prefs.h"
+#include "third_party/icu/source/common/unicode/uchar.h"
 
 namespace compass::claude {
 
@@ -63,6 +68,32 @@ constexpr char kOpenTabSpaceDescription[] =
     "The space to open it in, by name or id (list_tabs); a window shows "
     "that space if none does. Default: the space of the user's front "
     "window, in the current profile.";
+
+// |name| in one line, without the characters that hide or reorder text: the
+// user decides by it.
+std::string CleanClientName(std::string_view name) {
+  std::u16string shown;
+  const std::u16string text = base::UTF8ToUTF16(name);
+  for (base::i18n::UTF16CharIterator it(text); !it.end(); it.Advance()) {
+    switch (u_charType(it.get())) {
+      case U_CONTROL_CHAR:
+      case U_LINE_SEPARATOR:
+      case U_PARAGRAPH_SEPARATOR:
+        shown.push_back(u' ');
+        break;
+      case U_FORMAT_CHAR:
+      case U_PRIVATE_USE_CHAR:
+      case U_UNASSIGNED:
+        break;
+      default:
+        base::WriteUnicodeCharacter(it.get(), &shown);
+    }
+  }
+  return std::string(base::TruncateUTF8ToByteSize(
+      base::UTF16ToUTF8(base::CollapseWhitespace(
+          shown, /*trim_sequences_with_line_breaks=*/false)),
+      80));
+}
 
 // The active tab of the last active window among |profiles|' that has one:
 // what "this page" means to the user.
@@ -269,11 +300,16 @@ void McpSession::OnMessage(const std::string& line) {
 
 void McpSession::Initialize(const base::Value& id,
                             const base::DictValue& params) {
+  // Once: the user may be answering a question about this name, and "Always
+  // allow" is kept for it.
   if (const std::string* name =
           params.FindStringByDottedPath("clientInfo.name");
-      name && !name->empty()) {
-    client_name_ = name->substr(0, 80);
+      name && !named_) {
+    if (std::string shown = CleanClientName(*name); !shown.empty()) {
+      client_name_ = std::move(shown);
+    }
   }
+  named_ = true;
   // The client's version if it's one of ours; else our newest.
   std::string version = kProtocolVersions[0];
   if (const std::string* asked = params.FindString("protocolVersion")) {

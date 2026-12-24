@@ -137,7 +137,11 @@ class McpSession {
   ToolAskCallback tool_ask_;
   ChatToolRunner chat_;
   ClaudeTabs::SpaceGetter chat_space_;
+  // As it declares it in `initialize`, cleaned: shown in questions and
+  // settings.
   std::string client_name_ = "An MCP client";
+  // `initialize` came: the name stays.
+  bool named_ = false;
   // The user's answer, per profile; none yet is kUnknown.
   std::map<raw_ptr<Profile>, Approval> approvals_;
   // The user is being asked, about the first call's profile.
