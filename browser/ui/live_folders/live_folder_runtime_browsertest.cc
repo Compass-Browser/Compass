@@ -36,6 +36,7 @@
 #include "compass/browser/ui/live_folders/live_folder_host.h"
 #include "compass/browser/ui/live_folders/live_folder_service.h"
 #include "compass/browser/ui/live_folders/live_plugin_registry.h"
+#include "components/keyed_service/core/keyed_service.h"
 #include "content/public/test/browser_test.h"
 #include "net/http/http_util.h"
 #include "services/network/public/cpp/resource_request.h"
@@ -525,6 +526,19 @@ IN_PROC_BROWSER_TEST_F(LiveFolderRuntimeBrowserTest, BuiltinCases) {
         << c.name << "\n  actual: " << base::WriteJson(actual).value_or("")
         << "\n  expected: " << base::WriteJson(*expected).value_or("");
   }
+}
+
+// The page closes while the profile's other services are still there: closing,
+// it asks some of them (the cookie settings), and after that Compass crashed on
+// the way out.
+IN_PROC_BROWSER_TEST_F(LiveFolderRuntimeBrowserTest, PageClosesAtShutdown) {
+  std::vector<Case> cases = BuiltinCases();
+  ASSERT_FALSE(cases.empty());
+  Run(cases[0]);
+  LiveFolderService* service = LiveFolderService::Get(browser()->GetProfile());
+  ASSERT_TRUE(service->host().web_contents_for_testing());
+  static_cast<KeyedService*>(service)->Shutdown();
+  EXPECT_FALSE(service->host().web_contents_for_testing());
 }
 
 }  // namespace

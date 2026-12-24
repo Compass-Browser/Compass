@@ -88,6 +88,14 @@ void LiveFolderHost::Cancel(int run_id) {
   }
 }
 
+void LiveFolderHost::Shutdown() {
+  shut_down_ = true;
+  runs_.clear();
+  page_.reset();
+  receiver_.reset();
+  web_contents_.reset();
+}
+
 bool LiveFolderHost::IsHostContents(
     const content::WebContents* contents) const {
   return contents && contents == web_contents_.get();
@@ -115,7 +123,7 @@ void LiveFolderHost::BindPage(
 }
 
 void LiveFolderHost::EnsurePage() {
-  if (web_contents_) {
+  if (web_contents_ || shut_down_) {
     return;
   }
   // The page's Mojo binder is added to the untrusted registry while Compass
