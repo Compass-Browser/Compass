@@ -222,7 +222,7 @@ TEST(BoostShareTest, LinksCantClaimMore) {
   EXPECT_TRUE(boost->id.empty());
 
   for (const char* match :
-       {"*", "*://*/*", "<all_urls>", "*.com", "https://*/",
+       {"*", "*://*/*", "<all_urls>", "*.com", "*.co.uk", "https://*/",
         "chrome://settings", "compass://settings", "chrome-extension://aaaa",
         "file:///etc", "javascript:1", "data:text/html,x", "a.test b.test",
         "user@a.test"}) {

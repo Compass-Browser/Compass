@@ -22,6 +22,7 @@
 #include "base/uuid.h"
 #include "chrome/browser/profiles/profile.h"
 #include "compass/strings/grit/compass_strings.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
@@ -65,6 +66,12 @@ std::string StringOr(const base::DictValue& dict,
 
 bool IsIpAddress(std::string_view host) {
   return url::HostIsIPAddress(host);
+}
+
+std::string CoversTooMuch(std::string_view match) {
+  return base::StrCat({"\"", match,
+                       "\" covers too much: name a site's domain, like "
+                       "\"*.example.com\"."});
 }
 
 }  // namespace
@@ -173,9 +180,7 @@ base::expected<BoostMatch, std::string> BoostMatch::Parse(
   if (parsed.subdomains &&
       (name.find('.') == std::string::npos || IsIpAddress(name))) {
     // "*.com" would be most of the web.
-    return base::unexpected(base::StrCat(
-        {"\"", match, "\" covers too much: name a site's domain, like "
-                      "\"*.example.com\"."}));
+    return base::unexpected(CoversTooMuch(match));
   }
   parsed.host = std::move(name);
 
@@ -234,6 +239,14 @@ base::expected<Boost, std::string> NormalizeBoost(Boost boost) {
         base::StrCat({"No Boost has the id ", boost.id, "."}));
   }
   ASSIGN_OR_RETURN(BoostMatch match, BoostMatch::Parse(boost.match));
+  // "*.co.uk" is every site of a country. Not in Parse(), which reads stored
+  // Boosts too: one saved before this was refused stays.
+  if (match.subdomains &&
+      net::registry_controlled_domains::HostIsRegistryIdentifier(
+          match.host,
+          net::registry_controlled_domains::EXCLUDE_PRIVATE_REGISTRIES)) {
+    return base::unexpected(CoversTooMuch(boost.match));
+  }
   boost.match = match.ToString();
 
   std::u16string name = base::CollapseWhitespace(

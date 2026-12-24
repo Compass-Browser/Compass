@@ -44,7 +44,8 @@ https pages only, any port:
 and `*` are taken off; the host is lowercased and IDN becomes punycode.
 Refused: other schemes, ports, user info, `*` anywhere else, `?` and `#`,
 and `*.` on a single label or an IP address (`*.com` would be most of the
-web). The normalized pattern is what's stored and synced.
+web). Saving or adding a Boost also refuses `*.` on a public suffix
+(`*.co.uk`); one already stored or synced stays. The normalized pattern is what's stored and synced.
 
 **Store** (`browser/boosts/boost_store.{h,cc}`, target `:store`):
 `BoostStore`, a `KeyedService` per profile (`BoostStoreFactory`; none for

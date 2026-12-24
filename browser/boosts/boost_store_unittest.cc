@@ -114,6 +114,20 @@ Boost MakeBoost(std::string match, std::string css, std::string js = "") {
   return boost;
 }
 
+// Nobody saves or adds a Boost for every site of a country or of the web. One
+// that's stored is still read.
+TEST(NormalizeBoostTest, RefusesManySites) {
+  for (const char* match : {"*.com", "*.co.uk", "*.com.au", "*.localhost",
+                            "*.127.0.0.1", "https://*.CO.UK/a"}) {
+    EXPECT_FALSE(NormalizeBoost(MakeBoost(match, "a{}")).has_value()) << match;
+  }
+  for (const char* match : {"*.example.com", "*.bbc.co.uk", "*.github.io",
+                            "*.router.internal", "co.uk", "localhost"}) {
+    EXPECT_TRUE(NormalizeBoost(MakeBoost(match, "a{}")).has_value()) << match;
+  }
+  EXPECT_TRUE(BoostMatch::Parse("*.co.uk").has_value());
+}
+
 TEST(NormalizeBoostTest, ChecksWhatsSaved) {
   base::expected<Boost, std::string> boost =
       NormalizeBoost(MakeBoost("WWW.Example.com", "body{}"));

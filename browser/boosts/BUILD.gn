@@ -20,6 +20,7 @@ source_set("store") {
   ]
   deps = [
     "//compass/strings:compass_strings",
+    "//net",
     "//ui/base",
     "//url",
   ]
