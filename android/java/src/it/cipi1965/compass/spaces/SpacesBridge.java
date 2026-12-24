@@ -95,6 +95,14 @@ public class SpacesBridge {
     }
 
     /**
+     * Whether a space syncs, or stays on this device only (docs/design/sync.md, "Spaces that don't
+     * sync"): turned off, it's removed from the other devices.
+     */
+    public void setSpaceSynced(String spaceId, boolean synced) {
+        SpacesBridgeJni.get().setSpaceSynced(mNativeSpacesBridge, spaceId, synced);
+    }
+
+    /**
      * Moves a space to the profile in |profileDir| (its directory's name), with its entries;
      * returns the space's open tabs, which can't change profile and should close (without undo).
      * Nothing for the window's last space.
@@ -370,6 +378,9 @@ public class SpacesBridge {
                 @JniType("std::string") String spaceId,
                 @JniType("std::string") String kind,
                 @JniType("std::string") String value);
+
+        void setSpaceSynced(
+                long nativeSpacesBridge, @JniType("std::string") String spaceId, boolean synced);
 
         void setSpaceTheme(
                 long nativeSpacesBridge,

@@ -1056,9 +1056,14 @@ flag itself never syncs, so there's no proto field.
   button, and its tooltip says "On this device only".
 - **Platforms**:
   - Desktop (macOS, Windows, Linux): all of the above.
-  - Android shares the C++ model, serializer and bridge, so a flag set on
-    the desktop side of a profile is kept and respected; it has no UI to set
-    it yet, and its open tabs aren't filtered (no window_sync there).
+  - Android shares the C++ model, serializer and bridge. The space's ⋯ menu
+    in the sidebar has the switch, where the desktop shows it
+    (`SidebarState.offersSync()`), asking in a dialog before it turns off;
+    the space's button in the row of spaces has the dot, and its content
+    description says "On this device only". Its open tabs aren't filtered
+    yet: `TabContentsSyncedTabDelegate::ShouldSync()`'s check is the
+    desktop's (no window_sync on Android), so other devices still list a
+    local space's open tabs under "Tabs from other devices".
   - iOS (`CompassSpacesBridge`, `Space.synced`, saved as `localOnly`): the
     same rules in its change-driven bridge (`desired()` gives nothing for a
     local space's nodes; `localChanged()` deletes a space turned off and
@@ -1072,7 +1077,9 @@ flag itself never syncs, so there's no proto field.
   `SidebarSerializerTest.LocalOnlyRoundTrips`; `SpaceModelTest.SetSynced`;
   `SidebarPageHandlerTest.SetSpaceSynced`;
   `CompassSidebarBrowserTest.LocalSpace` (menu, marker, session sync);
-  `CompassMainMenuBrowserTest.SpacesMenu`; iOS `LocalSpaceSyncTests`.
+  `CompassMainMenuBrowserTest.SpacesMenu`; Android
+  `SidebarStateTest.offersSyncWhereTheDesktopDoes`; iOS
+  `LocalSpaceSyncTests`.
 
 ### Patches for a new data type
 

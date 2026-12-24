@@ -128,6 +128,15 @@ void SpacesBridge::SetSpaceIcon(JNIEnv* env,
   }
 }
 
+void SpacesBridge::SetSpaceSynced(JNIEnv* env,
+                                  const std::string& space_id,
+                                  bool synced) {
+  if (SpaceModel* space =
+          spaces_->list().FindSpace(base::Uuid::ParseLowercase(space_id))) {
+    space->SetSynced(synced);
+  }
+}
+
 namespace {
 
 // "#rrggbb", or grey for anything else.

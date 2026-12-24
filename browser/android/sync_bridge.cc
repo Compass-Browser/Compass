@@ -555,6 +555,15 @@ static bool JNI_SyncBridge_RemoveProfileEverywhere(JNIEnv* env,
   return home && home->RemoveProfileEverywhere(uuid);
 }
 
+// Whether the space menu offers "Sync to your other devices" (the desktop's
+// SpaceInfo::sync_on, space_mojo.cc).
+static bool JNI_SyncBridge_SpacesSync(JNIEnv* env, Profile* profile) {
+  sync::CompassSyncService* service =
+      sync::CompassSyncServiceFactory::GetForProfileIfExists(
+          profile->GetOriginalProfile());
+  return service && service->AreDataTypesReleased();
+}
+
 static int64_t JNI_SyncBridge_Init(
     JNIEnv* env,
     const base::android::JavaRef<jobject>& caller,

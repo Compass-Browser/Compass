@@ -333,6 +333,9 @@ std::string SpacesAndroid::Snapshot(const base::Uuid& space_id) const {
     base::ListValue folders;
     AppendFolders(*space->pinned_root(), 0, folders);
     dict.Set("folders", std::move(folders));
+    // Off: it stays on this device only (docs/design/sync.md, "Spaces that
+    // don't sync").
+    dict.Set("synced", space->synced());
     spaces.Append(std::move(dict));
   }
   snapshot.Set("spaces", std::move(spaces));

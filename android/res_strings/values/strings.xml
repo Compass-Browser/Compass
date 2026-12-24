@@ -551,6 +551,10 @@
   <string name="compass_sidebar_sharing">Sharing…</string>
   <string name="compass_sidebar_share_space">Share Space…</string>
   <string name="compass_sidebar_archive_after_ellipsis">Archive Tabs After…</string>
+  <string name="compass_sidebar_sync_space">Sync to your other devices</string>
+  <string name="compass_sidebar_unsync_space_title">Stop syncing “%1$s”?</string>
+  <string name="compass_sidebar_unsync_space_message">It\'s removed from your other devices and stays only on this one.</string>
+  <string name="compass_sidebar_stop_syncing">Stop syncing</string>
   <string name="compass_sidebar_move_to_profile">Move to Profile</string>
   <string name="compass_sidebar_move_to">Move to %1$s</string>
   <string name="compass_sidebar_delete_space">Delete Space</string>
@@ -604,6 +608,7 @@
   <string name="compass_sidebar_pin_to_this_space">Pin to This Space</string>
   <string name="compass_sidebar_remove_from_favorites">Remove from Favorites</string>
   <string name="compass_spaces_space_in_profile" translatable="false">%1$s, %2$s</string>
+  <string name="compass_spaces_local_only">%1$s · On this device only</string>
   <string name="compass_spaces_default_name">Space %1$d</string>
   <!-- TalkBack actions on a space's icon in the sidebar's row of spaces: it moves a place (issue #48). -->
   <string name="compass_spaces_move_left">Move left</string>

@@ -72,6 +72,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -85,7 +86,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -307,6 +312,12 @@ object SidebarUi {
 
         /** The space's icon (SpacesBridge.setSpaceIcon): |kind| "emoji" or "symbol", "" for none. */
         fun onSetSpaceIcon(spaceId: String, kind: String, value: String)
+
+        /** The space's menu opens: what it offers may have changed (sync came on). */
+        fun onSpaceMenu()
+
+        /** Off: the space stays on this device only (docs/design/sync.md, "Spaces that don't sync"). */
+        fun onSetSpaceSynced(spaceId: String, synced: Boolean)
 
         /** The theme editor: the space's whole theme, at most every 50 ms while it's edited. */
         fun onSetSpaceTheme(spaceId: String, theme: SpaceTheme)
@@ -680,6 +691,7 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
     var renaming by remember { mutableStateOf(false) }
     var theming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var stoppingSync by remember { mutableStateOf(false) }
     // The profile (name, directory) the space is about to move to, asked first.
     var movingTo by remember { mutableStateOf<Pair<String, String>?>(null) }
     var archive by remember { mutableStateOf(false) }
@@ -713,7 +725,10 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
         }
         Box {
             Box(
-                Modifier.size(32.dp).clip(CircleShape).background(CompassStyle.fill).clickable { menu = true },
+                Modifier.size(32.dp).clip(CircleShape).background(CompassStyle.fill).clickable {
+                    listener.onSpaceMenu()
+                    menu = true
+                },
                 contentAlignment = Alignment.Center,
             ) {
                 Sym(R.drawable.compass_sym_more_horiz, 15f)
@@ -745,6 +760,13 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
                 MenuItem(stringResource(R.string.compass_sidebar_archive_after_ellipsis), R.drawable.compass_sym_schedule) {
                     menu = false
                     archiveAfter = true
+                }
+                if (state.offersSync(space)) {
+                    SyncItem(space.synced) { on ->
+                        menu = false
+                        // Off removes it from the other devices: asked first.
+                        if (on) listener.onSetSpaceSynced(space.id, true) else stoppingSync = true
+                    }
                 }
                 // Move to Profile (docs/design/android.md, "Profiles"): the chain's other
                 // profiles. A profile's last space may go too (issue #47): the profile then
@@ -812,6 +834,20 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
             dismissButton = { TextButton(onClick = { movingTo = null }) { Text(stringResource(R.string.compass_cancel)) } },
         )
     }
+    if (stoppingSync) {
+        AlertDialog(
+            onDismissRequest = { stoppingSync = false },
+            title = { Text(stringResource(R.string.compass_sidebar_unsync_space_title, space.name)) },
+            text = { Text(stringResource(R.string.compass_sidebar_unsync_space_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    stoppingSync = false
+                    listener.onSetSpaceSynced(space.id, false)
+                }) { Text(stringResource(R.string.compass_sidebar_stop_syncing), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { stoppingSync = false }) { Text(stringResource(R.string.compass_cancel)) } },
+        )
+    }
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
@@ -826,6 +862,28 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
             dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.compass_cancel)) } },
         )
     }
+}
+
+/** The space's menu's switch "Sync to your other devices": the whole row toggles it. */
+@Composable
+private fun SyncItem(synced: Boolean, onChange: (Boolean) -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.compass_sidebar_sync_space), style = MaterialTheme.typography.bodyLarge) },
+        leadingIcon = {
+            Sym(
+                if (synced) R.drawable.compass_sym_cloud_done else R.drawable.compass_sym_cloud_off,
+                17f,
+                MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingIcon = { Switch(checked = synced, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
+        onClick = { onChange(!synced) },
+        modifier =
+            Modifier.semantics {
+                role = Role.Switch
+                toggleableState = ToggleableState(synced)
+            },
+    )
 }
 
 /**
@@ -1600,9 +1658,11 @@ private fun SpacesBar(state: SidebarState, listener: SidebarUi.Listener) {
                 val selected = space.id == state.activeId
                 val dragged = space.id == draggedId
                 val newProfile = i > 0 && spaces[i - 1].profile != space.profile
-                val description =
+                val name =
                     if (state.profileCount > 1) stringResource(R.string.compass_spaces_space_in_profile, space.name, space.profile)
                     else space.name
+                val description =
+                    if (space.synced) name else stringResource(R.string.compass_spaces_local_only, name)
                 val scale = remember { Animatable(1f) }
                 LaunchedEffect(selected) { scale.animateTo(if (selected) 1.15f else 1f, spring(dampingRatio = 0.6f)) }
                 // The others slide over by the dragged space's place; back at once on the drop,
@@ -1689,6 +1749,16 @@ private fun SpacesBar(state: SidebarState, listener: SidebarUi.Listener) {
                         if (selected || dragged) CompassStyle.accent(space.tint)
                         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
                     )
+                    // On this device only: a small dot, as on the desktop.
+                    if (!space.synced) {
+                        Box(
+                            Modifier.align(Alignment.BottomEnd)
+                                .padding(5.dp)
+                                .size(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                        )
+                    }
                 }
             }
             item(key = "add") {

@@ -51,6 +51,9 @@ class SpacesBridge : public SpacesAndroid::Observer {
                     const std::string& space_id,
                     const std::string& kind,
                     const std::string& value);
+  // Whether it syncs, or stays on this device only (docs/design/sync.md,
+  // "Spaces that don't sync").
+  void SetSpaceSynced(JNIEnv* env, const std::string& space_id, bool synced);
   // Its theme (docs/design/spaces.md, "Theme editor"): |colors| the color
   // then the gradient, "#rrggbb" separated by commas, empty for grey;
   // |appearance| 0 automatic, 1 light, 2 dark.

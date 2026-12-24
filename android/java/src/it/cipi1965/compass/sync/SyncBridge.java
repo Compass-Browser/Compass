@@ -57,6 +57,11 @@ public class SyncBridge {
         return SyncBridgeJni.get().removeProfileEverywhere(uuid);
     }
 
+    /** Whether |profile|'s spaces sync: the chain is running, with its Spaces switch on. */
+    public static boolean spacesSync(Profile profile) {
+        return SyncBridgeJni.get().spacesSync(profile);
+    }
+
     public void destroy() {
         if (mNativeSyncBridge == 0) return;
         SyncBridgeJni.get().destroy(mNativeSyncBridge);
@@ -198,6 +203,8 @@ public class SyncBridge {
         String chainProfiles();
 
         boolean removeProfileEverywhere(@JniType("std::string") String uuid);
+
+        boolean spacesSync(@JniType("Profile*") Profile profile);
 
         void destroy(long nativeSyncBridge);
 

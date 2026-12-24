@@ -28,6 +28,7 @@ import it.cipi1965.compass.extras.ListWidgetProvider;
 import it.cipi1965.compass.extras.TodayWidgetProvider;
 import it.cipi1965.compass.claude.ClaudeSidebarBridge;
 import it.cipi1965.compass.spaces.SpacesBridge;
+import it.cipi1965.compass.sync.SyncBridge;
 
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
@@ -1116,6 +1117,17 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     @Override
     public void onSetSpaceIcon(String spaceId, String kind, String value) {
         mBridge.setSpaceIcon(spaceId, kind, value);
+    }
+
+    @Override
+    public void onSetSpaceSynced(String spaceId, boolean synced) {
+        mBridge.setSpaceSynced(spaceId, synced);
+    }
+
+    @Override
+    public void onSpaceMenu() {
+        // Sync may have come on since: the menu asks as it opens.
+        mState.setSyncOn(SyncBridge.spacesSync(mTabs.getProfile()));
     }
 
     @Override

@@ -96,7 +96,8 @@ It costs:
   sidebar (`SidebarUi.kt`) is the iOS app's panel up from the bottom (a
   swipe up on the bar's address; full or half height, its grabber moves
   it), in the space's tint: the favorites grid, the space's name and ⋯ menu
-  (rename, theme, delete), Pinned, Today with Clear and New Tab, and a bar
+  (rename, theme, "Sync to your other devices" (sync.md, "Spaces that don't
+  sync"), delete), Pinned, Today with Clear and New Tab, and a bar
   with Settings, the spaces and a new tab; a sideways swipe goes to the
   next space. A long press on an entry pins it, makes it a favorite, moves
   it to Today or to another space (with its tab), copies its link, or

@@ -542,6 +542,10 @@
   <string name="compass_sidebar_sharing">共享设置…</string>
   <string name="compass_sidebar_share_space">共享空间…</string>
   <string name="compass_sidebar_archive_after_ellipsis">自动归档标签页的时间…</string>
+  <string name="compass_sidebar_sync_space">同步到您的其他设备</string>
+  <string name="compass_sidebar_unsync_space_title">要停止同步“%1$s”吗？</string>
+  <string name="compass_sidebar_unsync_space_message">它会从您的其他设备上移除，仅保留在此设备上。</string>
+  <string name="compass_sidebar_stop_syncing">停止同步</string>
   <string name="compass_sidebar_move_to_profile">移至个人资料</string>
   <string name="compass_sidebar_move_to">移至 %1$s</string>
   <string name="compass_sidebar_delete_space">删除空间</string>
@@ -590,6 +594,7 @@
   <string name="compass_sidebar_add_to_favorites">添加到收藏</string>
   <string name="compass_sidebar_pin_to_this_space">固定到此空间</string>
   <string name="compass_sidebar_remove_from_favorites">从收藏中移除</string>
+  <string name="compass_spaces_local_only">%1$s · 仅在此设备上</string>
   <string name="compass_spaces_default_name">空间 %1$d</string>
   <!-- TalkBack actions on a space's icon in the sidebar's row of spaces: it moves a place (issue #48). -->
   <string name="compass_spaces_move_left">左移</string>

@@ -342,4 +342,31 @@ public class SidebarStateTest {
         assertEquals(0, SidebarUi.spaceShift(0, 1, 1));
         assertEquals(0, SidebarUi.spaceShift(2, 1, 2));
     }
+
+    // Spaces that stay on this device (docs/design/sync.md, "Spaces that don't sync"; issue #76).
+    @Test
+    public void offersSyncWhereTheDesktopDoes() {
+        SidebarState state = new SidebarState();
+        state.update(
+                "{\"loaded\": true, \"active\": \"s1\", \"spaces\": ["
+                        + " {\"id\": \"s1\", \"name\": \"Home\"},"
+                        + " {\"id\": \"s2\", \"name\": \"Here\", \"synced\": false},"
+                        + " {\"id\": \"s3\", \"name\": \"Work\", \"synced\": true},"
+                        + " {\"id\": \"s4\", \"name\": \"Other\", \"synced\": false,"
+                        + "  \"own\": false}]}",
+                -1);
+        List<SidebarState.Space> spaces = state.getAllSpaces();
+        assertTrue(spaces.get(0).synced);
+        assertFalse(spaces.get(1).synced);
+        assertTrue(spaces.get(2).synced);
+        // Without sync only a space already kept here has the switch, to sync it once sync is on.
+        assertFalse(state.offersSync(spaces.get(0)));
+        assertTrue(state.offersSync(spaces.get(1)));
+        assertFalse(state.offersSync(spaces.get(2)));
+        state.setSyncOn(true);
+        assertTrue(state.offersSync(spaces.get(0)));
+        assertTrue(state.offersSync(spaces.get(1)));
+        // Another profile's space is changed in its own window.
+        assertFalse(state.offersSync(spaces.get(3)));
+    }
 }

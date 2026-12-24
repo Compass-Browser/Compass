@@ -93,8 +93,8 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   void RemoveObserver(Observer* observer);
 
   // What a window's sidebar shows, as JSON: the spaces (id, name, tint,
-  // emoji), the one the window shows ("active": |space_id|, or the list's
-  // active space if there's no such space), its pinned and Today trees and
+  // emoji, "synced"), the one the window shows ("active": |space_id|, or the
+  // list's active space if there's no such space), its pinned and Today trees and
   // the favorites; each node has its id, type, title, url, "tab" (its tab, or
   // -1), "saved_url" (a pinned tab's or favorite's pinned URL) and children.
   // The shown space's archive comes as "archive" (id, title, url and

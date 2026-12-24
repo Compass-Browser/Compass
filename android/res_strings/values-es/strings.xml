@@ -547,6 +547,10 @@
   <string name="compass_sidebar_sharing">Opciones para compartir…</string>
   <string name="compass_sidebar_share_space">Compartir espacio…</string>
   <string name="compass_sidebar_archive_after_ellipsis">Archivar pestañas después de…</string>
+  <string name="compass_sidebar_sync_space">Sincronizar con tus otros dispositivos</string>
+  <string name="compass_sidebar_unsync_space_title">¿Dejar de sincronizar “%1$s”?</string>
+  <string name="compass_sidebar_unsync_space_message">Se quitará de tus otros dispositivos y se quedará solo en este.</string>
+  <string name="compass_sidebar_stop_syncing">Dejar de sincronizar</string>
   <string name="compass_sidebar_move_to_profile">Mover a un perfil</string>
   <string name="compass_sidebar_move_to">Mover a %1$s</string>
   <string name="compass_sidebar_delete_space">Eliminar espacio</string>
@@ -597,6 +601,7 @@
   <string name="compass_sidebar_add_to_favorites">Añadir a Favoritos</string>
   <string name="compass_sidebar_pin_to_this_space">Fijar en este espacio</string>
   <string name="compass_sidebar_remove_from_favorites">Quitar de Favoritos</string>
+  <string name="compass_spaces_local_only">%1$s · Solo en este dispositivo</string>
   <string name="compass_spaces_default_name">Espacio %1$d</string>
   <!-- TalkBack actions on a space's icon in the sidebar's row of spaces: it moves a place (issue #48). -->
   <string name="compass_spaces_move_left">Mover a la izquierda</string>

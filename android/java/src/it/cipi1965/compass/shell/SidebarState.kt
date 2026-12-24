@@ -30,6 +30,8 @@ class SidebarState {
         @JvmField val profileDir: String = "",
         /** Its symbol's name (SpaceSymbols.kt), or empty; an icon is an emoji or a symbol. */
         @JvmField val symbol: String = "",
+        /** Off: it stays on this device only (docs/design/sync.md, "Spaces that don't sync"). */
+        @JvmField val synced: Boolean = true,
     )
 
     /** A folder of a space's pinned tree; |depth| 0 is in the root. */
@@ -147,6 +149,8 @@ class SidebarState {
      */
     var shared by mutableStateOf<Map<String, String>>(emptyMap())
     var canShare by mutableStateOf(false)
+    /** This profile's spaces sync (SyncBridge.spacesSync()). */
+    var syncOn by mutableStateOf(false)
     /** Splits can be laid out here: the window is wide (a docked sidebar, Spaces.isDocked()). */
     var splitLayouts by mutableStateOf(false)
     var roomNotices by mutableStateOf<List<Pair<String, String>>>(emptyList())
@@ -201,6 +205,12 @@ class SidebarState {
     val activeSpace: Space?
         get() = spaces.firstOrNull { it.id == activeId }
 
+    /**
+     * Whether |space|'s menu has "Sync to your other devices", as on the desktop: while the
+     * profile's spaces sync, or for a space already kept here.
+     */
+    fun offersSync(space: Space): Boolean = space.own && (syncOn || !space.synced)
+
     fun update(json: String, currentTabId: Int) {
         val data = JSONObject(json)
         loaded = data.optBoolean("loaded")
@@ -221,6 +231,7 @@ class SidebarState {
                     it.optBoolean("own", true),
                     it.optString("profile_dir"),
                     it.optString("symbol"),
+                    it.optBoolean("synced", true),
                 )
             }
         spaces = allSpaces.filter { it.own }
