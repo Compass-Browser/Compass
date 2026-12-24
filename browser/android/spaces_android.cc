@@ -469,7 +469,7 @@ void SpacesAndroid::TabOpened(int tab_id,
   }
   SpaceModel& space = SpaceOrActive(space_id);
   if (restored) {
-    if (SidebarNode* node = FindUnopenedEntry(url)) {
+    if (SidebarNode* node = FindUnopenedEntry(url, space)) {
       tabs_[tab_id] = node->id();
       Changed();
       return;
@@ -593,6 +593,50 @@ void SpacesAndroid::TabSelected(int tab_id, const void* window) {
   }
   shown_tabs_[window] = tab_id;
   stamp(tab_id);
+  if (const SidebarNode* node = FindNode(NodeFor(tab_id))) {
+    if (const SpaceModel* space = list_.FindSpaceOf(node)) {
+      last_active_nodes_[space->id()] = node->id();
+    }
+  }
+}
+
+const SidebarNode* SpacesAndroid::LastActiveEntry(const SpaceModel& space,
+                                                  const void* window,
+                                                  bool open_only) const {
+  auto shown_elsewhere = [&](int tab_id) {
+    return std::ranges::any_of(shown_tabs_, [&](const auto& shown) {
+      return shown.first != window && shown.second == tab_id;
+    });
+  };
+  auto last = last_active_nodes_.find(space.id());
+  const SidebarNode* session = nullptr;
+  const SidebarNode* used = nullptr;
+  const SidebarNode* open = nullptr;
+  auto look = [&](auto& self, const SidebarNode& parent) -> void {
+    for (const auto& child : parent.children()) {
+      if (child->type() != SidebarNode::Type::kTab) {
+        self(self, *child);
+        continue;
+      }
+      const int tab_id = TabFor(child->id());
+      if (tab_id == -1 ? open_only : shown_elsewhere(tab_id)) {
+        continue;
+      }
+      if (last != last_active_nodes_.end() && last->second == child->id()) {
+        session = child.get();
+      }
+      if (!child->last_active().is_null() &&
+          (!used || child->last_active() > used->last_active())) {
+        used = child.get();
+      }
+      if (tab_id != -1 && !open) {
+        open = child.get();
+      }
+    }
+  };
+  look(look, *space.pinned_root());
+  look(look, *space.today_root());
+  return session ? session : used ? used : open;
 }
 
 void SpacesAndroid::WindowClosed(const void* window) {
@@ -1190,7 +1234,8 @@ SpaceModel* SpacesAndroid::SpaceOf(const SidebarNode* node) {
   return list_.FindSpaceOf(node);
 }
 
-SidebarNode* SpacesAndroid::FindUnopenedEntry(const GURL& url) {
+SidebarNode* SpacesAndroid::FindUnopenedEntry(const GURL& url,
+                                              const SpaceModel& space) {
   SidebarNode* found = nullptr;
   auto search = [&](auto& self, const SidebarNode& parent) -> void {
     for (const auto& child : parent.children()) {
@@ -1206,11 +1251,13 @@ SidebarNode* SpacesAndroid::FindUnopenedEntry(const GURL& url) {
     }
   };
   search(search, *list_.favorites().pinned_root());
-  for (const auto& space : list_.spaces()) {
-    search(search, *space->pinned_root());
+  search(search, *space.pinned_root());
+  for (const auto& other : list_.spaces()) {
+    search(search, *other->pinned_root());
   }
-  for (const auto& space : list_.spaces()) {
-    search(search, *space->today_root());
+  search(search, *space.today_root());
+  for (const auto& other : list_.spaces()) {
+    search(search, *other->today_root());
   }
   return found;
 }
@@ -1274,6 +1321,7 @@ void SpacesAndroid::OnSpaceAdded(SpaceModel& space) {
 
 void SpacesAndroid::OnSpaceWillBeRemoved(SpaceModel& space) {
   space.RemoveObserver(this);
+  last_active_nodes_.erase(space.id());
   Changed();
 }
 

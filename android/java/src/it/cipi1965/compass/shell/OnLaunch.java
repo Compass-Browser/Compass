@@ -77,7 +77,8 @@ public class OnLaunch {
         return (action == null || Intent.ACTION_MAIN.equals(action)) && intent.getData() == null;
     }
 
-    private static boolean isStartPage(Tab tab) {
+    /** Whether |tab| is on the start page (StartPage): it has no entry in the sidebar. */
+    static boolean isStartPage(Tab tab) {
         String host = tab.getUrl().getHost();
         String scheme = tab.getUrl().getScheme();
         return "newtab".equals(host) && ("chrome-native".equals(scheme) || "chrome".equals(scheme));

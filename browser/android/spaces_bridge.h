@@ -54,6 +54,11 @@ class SpacesBridge : public SpacesAndroid::Observer {
   // Whether it syncs, or stays on this device only (docs/design/sync.md,
   // "Spaces that don't sync").
   void SetSpaceSynced(JNIEnv* env, const std::string& space_id, bool synced);
+  // The space |tab_id|'s entry is in; empty for a favorite, or without one.
+  std::string SpaceOfTab(JNIEnv* env, int32_t tab_id);
+  // SpacesAndroid::LastActiveEntry() of the space this window shows: the
+  // entry's ID, or empty.
+  std::string LastActiveEntry(JNIEnv* env, bool open_only);
   // Its theme (docs/design/spaces.md, "Theme editor"): |colors| the color
   // then the gradient, "#rrggbb" separated by commas, empty for grey;
   // |appearance| 0 automatic, 1 light, 2 dark.
@@ -63,7 +68,8 @@ class SpacesBridge : public SpacesAndroid::Observer {
                      double intensity,
                      double grain,
                      int32_t appearance);
-  void RemoveSpace(JNIEnv* env, const std::string& space_id);
+  // Returns its open tabs, which the window closes.
+  std::vector<int32_t> RemoveSpace(JNIEnv* env, const std::string& space_id);
   // Drag and drop in the row of spaces: SpacesAndroid::MoveSpace().
   void MoveSpace(JNIEnv* env, const std::string& space_id, int32_t index);
   // Moves |space_id| to the profile in |profile_dir|, as the desktop's

@@ -90,6 +90,14 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     private final TabModelObserver mTabModelObserver;
     // A tab moving here from another window, selected when it arrives.
     private int mMovingTab = Tab.INVALID_TAB_ID;
+    // The page on screen goes with the space (SpacePage). |mPageSpace|: the space it goes with
+    // now; |mRestored|: Chrome's tabs are back, and the spaces in.
+    private final SpacePage mPage = new SpacePage(new PageHost());
+    private String mPageSpace = "";
+    // The tab on screen and its entry's space, as of its selection or the last change.
+    private int mPageTab = Tab.INVALID_TAB_ID;
+    private String mPageTabSpace = "";
+    private boolean mRestored;
     private final TabModelSelectorTabObserver mTabObserver;
     // Pin to Compass: the tab the share target opened, until its pinned entry shows up; then the
     // picker for where it goes (PinPickerUi.kt).
@@ -156,6 +164,13 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
                     @Override
                     public void didSelectTab(Tab tab, @TabSelectionType int type, int lastId) {
                         mBridge.tabSelected(tab.getId());
+                        mPageTab = tab.getId();
+                        mPageTabSpace = mBridge.spaceOfTab(mPageTab);
+                        if (!mRestored) return;
+                        mPage.onTabSelected(
+                                tab.getId(),
+                                type == TabSelectionType.FROM_CLOSE
+                                        || type == TabSelectionType.FROM_EXIT);
                     }
 
                     @Override
@@ -199,6 +214,105 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         onModelChanged();
         setUpDocking(parent);
+        TabModelUtils.runOnTabStateInitialized(
+                activity.getTabModelSelector(),
+                selector ->
+                        runWhenLoaded(
+                                () -> {
+                                    mRestored = true;
+                                    mPage.onRestored();
+                                    mPage.onUncovered();
+                                }));
+    }
+
+    /** The window, for SpacePage. */
+    private class PageHost implements SpacePage.Host {
+        @Override
+        public String shownSpace() {
+            return shownSpaceId();
+        }
+
+        @Override
+        public String spaceOf(int tabId) {
+            return mBridge.spaceOfTab(tabId);
+        }
+
+        @Override
+        public int currentTab() {
+            Tab tab = TabModelUtils.getCurrentTab(mTabs);
+            return tab != null ? tab.getId() : Tab.INVALID_TAB_ID;
+        }
+
+        @Override
+        public boolean isCovered() {
+            return !mRestored
+                    || (mState.getOpen() && !mDocked)
+                    || mActivity.getTabModelSelector().isIncognitoSelected();
+        }
+
+        @Override
+        public void showSpaceOfTab(String spaceId) {
+            mPageSpace = spaceId;
+            mBridge.setActiveSpace(spaceId);
+            onModelChanged();
+        }
+
+        @Override
+        public boolean showLastEntry(boolean openOnly) {
+            String nodeId = mBridge.lastActiveEntry(openOnly);
+            if (nodeId.isEmpty()) return false;
+            SidebarState.Node node = mState.findNode(nodeId);
+            if (node == null) {
+                // The space just changed.
+                mState.update(mBridge.snapshot(), currentTabId());
+                node = mState.findNode(nodeId);
+            }
+            return node != null && showEntry(node.id, node.url);
+        }
+
+        @Override
+        public void showStartPage() {
+            for (int i = 0; i < mTabs.getCount(); i++) {
+                Tab tab = mTabs.getTabAt(i);
+                if (tab == null || tab.isClosing() || !OnLaunch.isStartPage(tab)) continue;
+                TabModelUtils.selectTabById(
+                        mActivity.getTabModelSelector(), tab.getId(), TabSelectionType.FROM_USER);
+                return;
+            }
+            mActivity.getTabCreator(false).launchNtp(TabLaunchType.FROM_CHROME_UI);
+        }
+
+        @Override
+        public void post(Runnable task) {
+            mView.post(task);
+        }
+    }
+
+    // The window may show another space now (picked, added, removed, or gone by sync): the page
+    // follows it.
+    private void onSpaceMayHaveChanged() {
+        String shown = shownSpaceId();
+        if (shown.isEmpty() || shown.equals(mPageSpace)) return;
+        String before = mPageSpace;
+        mPageSpace = shown;
+        if (!before.isEmpty()) mPage.onSpaceChanged(before);
+    }
+
+    // The entry of the tab on screen may have moved to another space: from its menu, by Claude, or
+    // on another device.
+    private void checkPageMoved() {
+        Tab tab = TabModelUtils.getCurrentTab(mTabs);
+        int id = tab != null ? tab.getId() : Tab.INVALID_TAB_ID;
+        String space = mBridge.spaceOfTab(id);
+        boolean moved = mRestored && id == mPageTab && !space.equals(mPageTabSpace);
+        mPageTab = id;
+        mPageTabSpace = space;
+        if (moved) mPage.onEntryMoved();
+    }
+
+    /** A tab shows (CompassBar): with a regular one, no incognito tab covers the space's page. */
+    public void onTabShown(@Nullable Tab tab) {
+        if (tab != null && !tab.isIncognito()) mPage.onUncovered();
     }
 
     /**
@@ -571,7 +685,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     /** Shows a space (a launcher shortcut's), with its sidebar. */
     public void openSpace(String spaceId) {
-        mBridge.setActiveSpace(spaceId);
+        runWhenLoaded(
+                () -> {
+                    mBridge.setActiveSpace(spaceId);
+                    onSpaceMayHaveChanged();
+                });
         showSidebar();
     }
 
@@ -747,6 +865,8 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     private void onModelChanged() {
         mState.update(mBridge.snapshot(), currentTabId());
+        onSpaceMayHaveChanged();
+        checkPageMoved();
         refreshRooms();
         if (mState.getLoaded() && !mWhenLoaded.isEmpty()) {
             List<Runnable> waiting = new java.util.ArrayList<>(mWhenLoaded);
@@ -839,6 +959,22 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
         }
     }
 
+    // Closes these tabs, whose entries are gone with their space, without undo.
+    private void closeTabsOfSpace(int[] tabIds) {
+        List<Tab> tabs = new ArrayList<>();
+        for (int id : tabIds) {
+            Tab tab = mTabs.getTabById(id);
+            if (tab != null && !tab.isClosing()) tabs.add(tab);
+        }
+        if (tabs.isEmpty()) return;
+        mTabs.getTabRemover()
+                .closeTabs(
+                        org.chromium.chrome.browser.tabmodel.TabClosureParams.closeTabs(tabs)
+                                .allowUndo(false)
+                                .build(),
+                        /* allowDialog= */ false);
+    }
+
     private boolean isFavoriteOrPinned(String nodeId) {
         List<SidebarState.Node> entries = new ArrayList<>();
         collectEntries(mState.getFavorites(), entries);
@@ -924,6 +1060,14 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     @Override
     public void onNodeClicked(String nodeId, String url) {
+        if (!showEntry(nodeId, url)) return;
+        mPage.onPagePicked();
+        onDismiss();
+    }
+
+    // Shows an entry: its tab, here or from another window, or a new one for it at |url|. Returns
+    // whether it could.
+    private boolean showEntry(String nodeId, String url) {
         int tabId = mBridge.tabFor(nodeId);
         if (tabId != Tab.INVALID_TAB_ID && mTabs.getTabById(tabId) != null) {
             TabModelUtils.selectTabById(
@@ -932,7 +1076,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             // Selected when it arrives (didAddTab()).
         } else {
             GURL gurl = new GURL(url);
-            if (!gurl.isValid()) return;
+            if (!gurl.isValid()) return false;
             mOpeningNode = nodeId;
             mActivity
                     .getTabCreator(false)
@@ -942,7 +1086,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
                             null);
             mOpeningNode = null;
         }
-        onDismiss();
+        return true;
     }
 
     @Override
@@ -1102,11 +1246,13 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
             }
         }
         mBridge.setActiveSpace(spaceId);
+        onSpaceMayHaveChanged();
     }
 
     @Override
     public void onAddSpace(String name) {
         mBridge.addSpace(name);
+        onSpaceMayHaveChanged();
     }
 
     @Override
@@ -1169,7 +1315,9 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
                 }
             }
         }
-        mBridge.removeSpace(spaceId);
+        int[] tabs = mBridge.removeSpace(spaceId);
+        onSpaceMayHaveChanged();
+        closeTabsOfSpace(tabs);
         if (next != null) {
             onDismiss();
             it.cipi1965.compass.profiles.WindowProfiles.show(mActivity, next.profileDir, next.id);
@@ -1262,6 +1410,7 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     public void onDismiss() {
         mState.setOpen(false);
         mView.setVisibility(View.GONE);
+        mPage.onUncovered();
     }
 
     // Sharing (docs/design/sync.md, "Rooms: clients").

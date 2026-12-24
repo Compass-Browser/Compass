@@ -106,6 +106,26 @@ It costs:
   Chrome's tabs of every space stay in the window's TabModel; the sidebar
   shows the window's space's. Chrome's own archiving of inactive tabs is
   off (`TabArchiveSettings` patch): Today and the archive do that.
+- **The page follows the space** (`SpacePage`, spaces.md, "Switching, step
+  by step"). Since one TabModel holds every space's tabs, the shell keeps
+  the page on screen in the window's space:
+  - another space shown (picked in the sidebar or by Claude, added, a
+    launcher shortcut's, or the next one after a delete) shows its last
+    entry: the one shown last in this session, else the one used last,
+    loaded if need be (`SpacesAndroid::LastActiveEntry()`, the desktop's
+    `GetLastActiveNode()`), or the start page when it has none. Beside the
+    pane it does at once; under a phone's sidebar as that closes, so
+    looking through the spaces loads nothing, and going back to the first
+    one leaves the page alone. An entry or a new tab picked meanwhile stays.
+    iOS keeps the page until an entry is picked;
+  - a tab picked elsewhere (the tab picker, a swipe on the bar, undo) takes
+    the window to its space, as on iOS, and so does the tab Compass comes
+    back with at launch. Favorites and the start page are in every space;
+  - after a close, or once the page's entry moves to another space, the
+    window stays in its space: its last entry with an open tab, else the
+    start page, never the other space's tab Chrome would pick;
+  - an incognito tab stays; the page under it follows once it's gone;
+  - deleting a space closes its tabs, without undo.
 - **The archive (P1),** as on iOS and the desktop (sidebar.md, "Today
   auto-archive"), on the desktop's `SpaceModel::Archive()`. Closing a Today
   entry's tab sends the entry to its space's archive
@@ -1563,7 +1583,8 @@ Store.
 - **Unit tests.** The C++ sync and model unit tests run in the Android
   build as well. The shell's state and logic have junit/Robolectric tests
   on the host's JVM (`//compass/android:compass_junit_tests`, `android/junit/`:
-  the sidebar's snapshot, drops, On Launch, the Claude sheet's state, the
+  the sidebar's snapshot, drops, the page and its space (`SpacePageTest`),
+  On Launch, the Claude sheet's state, the
   sync screen's Cloudflare setup and people (`SyncScreenStateTest`);
   `out/<dir>/bin/run_compass_junit_tests`). Compose instrumentation tests
   are still to come.

@@ -403,6 +403,7 @@ public class CompassBar implements CompassBarUi.Actions {
                     @Override
                     protected void onObservingDifferentTab(@Nullable Tab tab) {
                         update(tab);
+                        spaces.onTabShown(tab);
                         // Pages translated, counted for analytics (only while it's on).
                         if (tab != null) ReportsBridge.watchTranslations(tab.getWebContents());
                         watchScroll(tab);

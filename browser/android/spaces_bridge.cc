@@ -137,6 +137,21 @@ void SpacesBridge::SetSpaceSynced(JNIEnv* env,
   }
 }
 
+std::string SpacesBridge::SpaceOfTab(JNIEnv* env, int32_t tab_id) {
+  const SidebarNode* node = spaces_->FindNode(spaces_->NodeFor(tab_id));
+  const SpaceModel* space = node ? spaces_->list().FindSpaceOf(node) : nullptr;
+  return space ? space->id().AsLowercaseString() : std::string();
+}
+
+std::string SpacesBridge::LastActiveEntry(JNIEnv* env, bool open_only) {
+  if (!spaces_->loaded()) {
+    return std::string();
+  }
+  const SidebarNode* node = spaces_->LastActiveEntry(
+      spaces_->SpaceOrActive(space_id_), this, open_only);
+  return node ? node->id().AsLowercaseString() : std::string();
+}
+
 namespace {
 
 // "#rrggbb", or grey for anything else.
@@ -226,12 +241,16 @@ void RemoveFromProfile(Profile* profile, SpaceList& list, SpaceModel& space) {
 
 }  // namespace
 
-void SpacesBridge::RemoveSpace(JNIEnv* env, const std::string& space_id) {
+std::vector<int32_t> SpacesBridge::RemoveSpace(JNIEnv* env,
+                                               const std::string& space_id) {
   SpaceList& list = spaces_->list();
   SpaceModel* space = list.FindSpace(base::Uuid::ParseLowercase(space_id));
-  if (space && CanRemove(list)) {
-    RemoveFromProfile(spaces_->profile(), list, *space);
+  if (!space || !CanRemove(list)) {
+    return {};
   }
+  const std::vector<int> tabs = spaces_->ReleaseTabsOf(*space);
+  RemoveFromProfile(spaces_->profile(), list, *space);
+  return std::vector<int32_t>(tabs.begin(), tabs.end());
 }
 
 void SpacesBridge::MoveSpace(JNIEnv* env,

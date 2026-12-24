@@ -218,6 +218,15 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // The tab on screen, or -1.
   int current_tab() const { return current_tab_; }
 
+  // The entry |window| goes back to as it shows |space|, as the desktop's
+  // SpaceService::GetLastActiveNode(): the one a window of this session
+  // showed last, else the tab entry with the latest saved last-used time,
+  // else its first open one. |open_only|: only entries with a tab. Never one
+  // another window shows. Null if there's none.
+  const SidebarNode* LastActiveEntry(const SpaceModel& space,
+                                     const void* window,
+                                     bool open_only) const;
+
   // The tab |node_id| is open in, or -1.
   int TabFor(const base::Uuid& node_id) const;
   // The open tabs of |space|'s entries, which forget them: a space moving to
@@ -309,11 +318,13 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   };
   std::vector<PendingTab> pending_tabs_;
   // An entry with |url| and no tab: a favorite, then a pinned tab, then a
-  // Today tab, in any space.
-  SidebarNode* FindUnopenedEntry(const GURL& url);
+  // Today tab, in any space (|space|'s before the others').
+  SidebarNode* FindUnopenedEntry(const GURL& url, const SpaceModel& space);
   int current_tab_ = -1;
   // The tab each window shows.
   std::map<const void*, int> shown_tabs_;
+  // The entry each space showed last in this session.
+  std::map<base::Uuid, base::Uuid> last_active_nodes_;
   // Tabs whose Today entry went to the archive as they closed, with the
   // archived entry's ID, for undo. The most recent few.
   std::map<int, base::Uuid> archived_closed_tabs_;

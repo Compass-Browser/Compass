@@ -121,9 +121,12 @@ public class SpacesBridge {
                 .setSpaceTheme(mNativeSpacesBridge, spaceId, colors, intensity, grain, appearance);
     }
 
-    /** Removes a space (not the last one); the space after it becomes active. */
-    public void removeSpace(String spaceId) {
-        SpacesBridgeJni.get().removeSpace(mNativeSpacesBridge, spaceId);
+    /**
+     * Removes a space (not the last one); the space after it becomes active. Returns its open
+     * tabs, which have no entry any more and should close (without undo).
+     */
+    public int[] removeSpace(String spaceId) {
+        return SpacesBridgeJni.get().removeSpace(mNativeSpacesBridge, spaceId);
     }
 
     /**
@@ -212,6 +215,19 @@ public class SpacesBridge {
      */
     public void setFolderColor(String folderId, int color) {
         SpacesBridgeJni.get().setFolderColor(mNativeSpacesBridge, folderId, color);
+    }
+
+    /** The space |tabId|'s entry is in; empty for a favorite, and for a tab with no entry. */
+    public String spaceOfTab(int tabId) {
+        return SpacesBridgeJni.get().spaceOfTab(mNativeSpacesBridge, tabId);
+    }
+
+    /**
+     * The entry (its node) of the space this window shows to go back to: the one shown last, or
+     * used last; |openOnly|: among those with a tab. Empty if there's none.
+     */
+    public String lastActiveEntry(boolean openOnly) {
+        return SpacesBridgeJni.get().lastActiveEntry(mNativeSpacesBridge, openOnly);
     }
 
     /** The tab showing a node, or -1. */
@@ -390,7 +406,8 @@ public class SpacesBridge {
                 double grain,
                 int appearance);
 
-        void removeSpace(long nativeSpacesBridge, @JniType("std::string") String spaceId);
+        @JniType("std::vector<int32_t>")
+        int[] removeSpace(long nativeSpacesBridge, @JniType("std::string") String spaceId);
 
         void moveSpace(long nativeSpacesBridge, @JniType("std::string") String spaceId, int index);
 
@@ -444,6 +461,12 @@ public class SpacesBridge {
 
         void setFolderColor(
                 long nativeSpacesBridge, @JniType("std::string") String folderId, int color);
+
+        @JniType("std::string")
+        String spaceOfTab(long nativeSpacesBridge, int tabId);
+
+        @JniType("std::string")
+        String lastActiveEntry(long nativeSpacesBridge, boolean openOnly);
 
         int tabFor(long nativeSpacesBridge, @JniType("std::string") String nodeId);
 
