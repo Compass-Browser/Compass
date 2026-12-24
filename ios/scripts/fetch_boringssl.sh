@@ -12,7 +12,7 @@
 # Ed25519 (the sync token), so the desktop's test vectors match byte for byte.
 set -euo pipefail
 
-SWIFT_CRYPTO_TAG=5.0.3
+SWIFT_CRYPTO_TAG=5.4.0
 
 here="$(cd "$(dirname "$0")" && pwd)"
 dest="$here/../CompassKit/Sources/CCryptoBoringSSL"

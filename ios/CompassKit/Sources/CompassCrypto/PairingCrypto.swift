@@ -169,20 +169,20 @@ public final class Spake2 {
     let mine = Array(pairingSpakeName(role, host: host, slot: slot).utf8)
     let theirs = Array(pairingSpakeName(role.other, host: host, slot: slot).utf8)
     guard
-      let ctx = CCryptoBoringSSL_SPAKE2_CTX_new(
+      let ctx = SPAKE2_CTX_new(
         role == .a ? spake2_role_alice : spake2_role_bob, mine, mine.count, theirs, theirs.count)
     else { return nil }
     self.ctx = ctx
   }
 
-  deinit { CCryptoBoringSSL_SPAKE2_CTX_free(ctx) }
+  deinit { SPAKE2_CTX_free(ctx) }
 
   /// Our message for the 6 digits; call once.
   public func generateMessage(password: String) -> Data? {
     var out = [UInt8](repeating: 0, count: Int(SPAKE2_MAX_MSG_SIZE))
     var length = 0
     let pw = Array(password.utf8)
-    guard CCryptoBoringSSL_SPAKE2_generate_msg(ctx, &out, &length, out.count, pw, pw.count) == 1
+    guard SPAKE2_generate_msg(ctx, &out, &length, out.count, pw, pw.count) == 1
     else { return nil }
     return Data(out.prefix(length))
   }
@@ -193,7 +193,7 @@ public final class Spake2 {
     var key = [UInt8](repeating: 0, count: Int(SPAKE2_MAX_KEY_SIZE))
     var length = 0
     let msg = [UInt8](theirs)
-    guard CCryptoBoringSSL_SPAKE2_process_msg(ctx, &key, &length, key.count, msg, msg.count) == 1
+    guard SPAKE2_process_msg(ctx, &key, &length, key.count, msg, msg.count) == 1
     else { return nil }
     return PairingKeys(spake2Key: Data(key.prefix(length)))
   }

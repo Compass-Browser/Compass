@@ -103,7 +103,7 @@ public enum Ed25519 {
     var pub = [UInt8](repeating: 0, count: 32)
     var priv = [UInt8](repeating: 0, count: 64)
     seed.withUnsafeBytes { s in
-      CCryptoBoringSSL_ED25519_keypair_from_seed(
+      ED25519_keypair_from_seed(
         &pub, &priv, s.bindMemory(to: UInt8.self).baseAddress)
     }
     return Data(pub)
@@ -114,12 +114,12 @@ public enum Ed25519 {
     var pub = [UInt8](repeating: 0, count: 32)
     var priv = [UInt8](repeating: 0, count: 64)
     seed.withUnsafeBytes { s in
-      CCryptoBoringSSL_ED25519_keypair_from_seed(
+      ED25519_keypair_from_seed(
         &pub, &priv, s.bindMemory(to: UInt8.self).baseAddress)
     }
     var signature = [UInt8](repeating: 0, count: 64)
     let ok = message.withUnsafeBytes { m in
-      CCryptoBoringSSL_ED25519_sign(
+      ED25519_sign(
         &signature, m.bindMemory(to: UInt8.self).baseAddress, m.count, priv)
     }
     precondition(ok == 1)

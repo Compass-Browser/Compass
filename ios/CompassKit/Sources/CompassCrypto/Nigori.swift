@@ -116,7 +116,7 @@ public struct Nigori: Sendable, Equatable {
     var out = [UInt8](repeating: 0, count: length)
     let ok = password.withUnsafeBytes { p in
       salt.withUnsafeBytes { s in
-        CCryptoBoringSSL_EVP_PBE_scrypt(
+        EVP_PBE_scrypt(
           p.bindMemory(to: CChar.self).baseAddress, p.count,
           s.bindMemory(to: UInt8.self).baseAddress, s.count,
           8192, 8, 11, 32 * 1024 * 1024, &out, out.count)
