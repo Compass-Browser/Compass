@@ -42,6 +42,7 @@
 #include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/views/claude/claude_panel.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
+#include "compass/browser/ui/views/space_editor_bubble/space_editor_bubble.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
 #include "content/public/browser/render_frame_host.h"
@@ -63,6 +64,7 @@
 #include "ui/native_theme/mock_os_settings_provider.h"
 #include "ui/native_theme/native_theme.h"
 #include "ui/views/view_utils.h"
+#include "ui/views/widget/widget.h"
 #include "url/gurl.h"
 
 namespace compass {
@@ -351,7 +353,8 @@ IN_PROC_BROWSER_TEST_F(SelectPopupBrowserTest, ClaudeModelMenu) {
   }
 }
 
-// The space menu's "Archive tabs after" menu, in the sidebar.
+// The space editor's "Archive tabs after" menu, in the bubble a right click
+// on the space opens.
 IN_PROC_BROWSER_TEST_F(SelectPopupBrowserTest, SpaceMenu) {
   auto* sidebar = FindDescendant<CompassSidebarView>(
       BrowserView::GetBrowserViewForBrowser(browser()));
@@ -359,7 +362,7 @@ IN_PROC_BROWSER_TEST_F(SelectPopupBrowserTest, SpaceMenu) {
   content::WebContents* contents = sidebar->GetWebContents();
   ASSERT_TRUE(content::WaitForLoadStop(contents));
   const std::string select =
-      "document.querySelector('compass-sidebar-app').shadowRoot"
+      "document.querySelector('compass-space-editor-app').shadowRoot"
       ".querySelector('#archiveDelay select')";
   for (const bool dark : {true, false}) {
     SCOPED_TRACE(dark ? "dark" : "light");
@@ -373,17 +376,25 @@ IN_PROC_BROWSER_TEST_F(SelectPopupBrowserTest, SpaceMenu) {
         }
         root.querySelector('.space').dispatchEvent(new MouseEvent(
             'contextmenu', {bubbles: true, cancelable: true, composed: true}));
-        while (!root.querySelector('#archiveDelay select')) {
-          await new Promise(r => setTimeout(r, 20));
-        }
       })())"));
-    ExpectReadable(
-        OpenMenu(contents, select, dark ? "space-dark" : "space-light"),
-        dark);
-    // The space menu closes.
-    content::SimulateKeyPress(contents, ui::DomKey::ESCAPE,
-                              ui::DomCode::ESCAPE, ui::VKEY_ESCAPE, false,
-                              false, false, false);
+    // Shown once it has drawn.
+    ASSERT_TRUE(base::test::RunUntil([] {
+      content::WebContents* editor = GetSpaceEditorContentsForTesting();
+      views::Widget* widget =
+          editor ? views::Widget::GetTopLevelWidgetForNativeView(
+                       editor->GetNativeView())
+                 : nullptr;
+      return widget && widget->IsVisible();
+    }));
+    content::WebContents* editor = GetSpaceEditorContentsForTesting();
+    ExpectReadable(OpenMenu(editor, select, dark ? "space-dark" : "space-light"),
+                   dark);
+    // The editor closes.
+    ASSERT_TRUE(content::ExecJs(
+        editor, "document.dispatchEvent(new KeyboardEvent('keydown', "
+                "{key: 'Escape'}));"));
+    ASSERT_TRUE(base::test::RunUntil(
+        [] { return !GetSpaceEditorContentsForTesting(); }));
   }
 }
 

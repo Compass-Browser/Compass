@@ -89,6 +89,12 @@ namespace {
 
 class SettingsWindowBrowserTest : public InProcessBrowserTest {
  protected:
+#if !BUILDFLAG(IS_MAC)
+  // The member card's picture is read off its pixels, which tests with Aura
+  // don't draw unless asked.
+  SettingsWindowBrowserTest() { EnablePixelOutput(); }
+#endif
+
   Profile* profile() { return browser()->GetProfile(); }
 
   SettingsWindow* window() { return SettingsWindow::FromProfile(profile()); }

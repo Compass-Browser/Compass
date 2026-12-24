@@ -377,7 +377,8 @@ IN_PROC_BROWSER_TEST_F(FeedbackBrowserTest, PictureOfTheSettingsWindow) {
   const std::optional<SkBitmap> picture =
       gfx::JPEGCodec::Decode(FeedbackScreenshot());
   ASSERT_TRUE(picture.has_value());
-  const gfx::Size window = widget->GetWindowBoundsInScreen().size();
+  // Without the title bar and borders Windows draws around it.
+  const gfx::Size window = widget->GetClientAreaBoundsInScreen().size();
   EXPECT_NEAR(static_cast<double>(picture->width()) / picture->height(),
               static_cast<double>(window.width()) / window.height(), 0.05);
 }

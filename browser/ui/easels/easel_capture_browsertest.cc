@@ -84,6 +84,12 @@ bool IsColor(SkColor actual, SkColor expected) {
 
 class EaselCaptureBrowserTest : public InProcessBrowserTest {
  protected:
+#if !BUILDFLAG(IS_MAC)
+  // The captures are read off their pixels, which tests with Aura don't draw
+  // unless asked.
+  EaselCaptureBrowserTest() { EnablePixelOutput(); }
+#endif
+
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     // /color is red the first time and blue after: Refresh sees the change.

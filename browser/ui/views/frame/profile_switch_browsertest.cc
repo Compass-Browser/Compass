@@ -652,7 +652,7 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
     "background": {"service_worker": "worker.js"},
     "commands": {
       "run": {
-        "suggested_key": {"default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y"},
+        "suggested_key": {"default": "Ctrl+Shift+U", "mac": "Command+Shift+Y"},
         "description": "Run"
       }
     }
@@ -664,7 +664,8 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
   const ui::Accelerator shortcut(ui::VKEY_Y,
                                  ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN);
 #else
-  const ui::Accelerator shortcut(ui::VKEY_Y,
+  // Not Y: Ctrl+Shift+Y is Compass's (shortcuts_table.cc).
+  const ui::Accelerator shortcut(ui::VKEY_U,
                                  ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN);
 #endif
   EXPECT_FALSE(widget()->GetFocusManager()->IsAcceleratorRegistered(shortcut));
