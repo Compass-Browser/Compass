@@ -894,6 +894,7 @@ def space_glyph_table(kind, config, catalog, bodies):
             '#include <string_view>',
             '',
             '#include "base/containers/span.h"',
+            '#include "base/memory/raw_ptr_exclusion.h"',
             '#include "ui/gfx/vector_icon_types.h"',
             '',
             'namespace compass::space_glyphs {',
@@ -917,7 +918,8 @@ def space_glyph_table(kind, config, catalog, bodies):
         lines += [
             'struct Glyph {',
             '  std::string_view name;',
-            '  base::span<const gfx::PathElement> path;',
+            '  // To the constants above, which are never freed.',
+            '  RAW_PTR_EXCLUSION base::span<const gfx::PathElement> path;',
             '};',
             '',
             '// In the catalog\'s order.',
