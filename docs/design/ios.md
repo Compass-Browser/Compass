@@ -155,7 +155,7 @@ Everything is in `CompassCrypto`, apart from the pairing state machine and the c
     - Position suffixes are base64(SHA1(client tag hash)).
   - **Fields.**
     - Times are µs since the Windows epoch. `last_active_time` is only for Today tabs, only moves forward, and only in steps of 60 s or more.
-    - Favorites have no `space_uuid`. An empty string or `collapsed=false` is cleared rather than sent.
+    - Favorites have no `space_uuid`; one that only one space shows has it in `favorite_space_uuid` (21). A space kept as an unknown field by a version from before it is taken from the mirror at launch (`adoptFavoriteSpaces()`). An empty string or `collapsed=false` is cleared rather than sent.
     - `color`, `archive_after_seconds` and `directory_position` always go on spaces.
   - **Mirror.** Commits start from the mirror of what the server had, so unknown fields survive. Nothing commits until the initial merge (`tracking`, saved with the mirror).
   - **Throttle.** Tab churn (URL, title, last active) goes at most once per entity every 10 s. Structural changes go at once.
@@ -166,7 +166,7 @@ Everything is in `CompassCrypto`, apart from the pairing state machine and the c
     - Archive entries are section 4, with a split's panes as children.
     - A remote close of the entry on screen keeps it: it's re-created under fresh UUIDs, so no device re-creates a deleted UUID (`recreateKeptEntries`), and `onReplaced` moves the live WKWebView and the selection to the new ID, so the page isn't reloaded (`theShownEntrySurvivesARemoteClose`).
   - **Initial merge.**
-    - Favorites are deduped by URL.
+    - Favorites are deduped by URL, unless the chain's is only another space's. An untouched "Home"'s own go to the chain's first space with its Today.
     - An untouched local "Home" (empty Pinned) folds its Today into the chain's first space.
     - Today is deduped by URL.
     - Local spaces go after the chain's.
@@ -254,7 +254,7 @@ The phone syncs every profile of the chain, each in its own account, as the desk
 - **Accounts.** `SyncController.Account` per profile: its own engine, metadata file, cache GUID, NIGORI (its own passphrase), bridges and `SyncNotifier` stream, as each desktop profile runs its own. The home's files keep their original names; the others live in `Profiles/<uuid>/`. A cycle runs the home first, then the others; one account's failure doesn't stop the others, and only the home's fails sync as a whole (`SyncOutcome`): a profile account that fails, or that has no NIGORI yet (a profile the Mac made and hasn't synced, since a new desktop profile syncs only after a restart; phones before 20261120.1815 don't start one), shows its reason under Settings → Profiles ("Waiting for the Mac to start syncing this profile.") while the rest syncs. Before, it set the whole state to failed and Last synced stopped (TestFlight 1739, a friend's chain with a new Mac profile). Tests: `SyncOutcomeTests`, `ProfilesServerTests.aProfileAddedAfterTheMacStartsLater` and `aProfileThePhoneStartsFirst`. On a private server (an allowlist of chains) a profile account is refused (401) until it's linked to the chain's: the phone links each profile account once a run as it starts, and again after a 401 (at most once a minute; `AccountLinker`, `POST /compass/account/link` with the home's token and the profile's in `X-Compass-Linked-Token`, sync.md "Private servers and profile accounts"); a 401 shows as "The sync server refused this profile (it may serve only invited people). Ask the server's owner to allow it." Test: `ProfilesServerTests.aPrivateServerLetsLinkedProfilesIn`. DEVICE_INFO goes in every account, so each profile's device list on the Mac shows the phone; Settings shows the home's list. The SSE stream is one per account, not multiplexed, which matches the desktop.
 - **`SpaceDirectory`** (CompassSync): one `SpaceStore`, one `CompassSpacesBridge` per account, and who owns what.
   - A space belongs to the bridge of its profile UUID; home spaces (empty UUID or the home's) and profiles without an account here go to the home's. Nodes follow their space.
-  - **Favorites are per profile**, as on the desktop: `SpaceStore.favorites` is the home's, `favorites(forProfile:)` the others' (root ID `favorites:<uuid>`). A space page shows its profile's favorites.
+  - **Favorites are per profile**, as on the desktop: `SpaceStore.favorites` is the home's, `favorites(forProfile:)` the others' (root ID `favorites:<uuid>`). A space page shows its profile's favorites (less other spaces' own, below). A space moved to another profile takes its own along.
   - Local changes go to every bridge; each commits only what it owns. After any change, local or remote, `reconcile()` has each bridge give up (delete from its account) what another owns now. A node still waiting for its space isn't given up.
   - **Cross-account order.** The store keeps every profile's spaces in one `UniquePosition` order, so a move puts a space between its neighbours' positions whatever their accounts are. That is what the desktop's `GetDirectoryOrder()` + `SortDirectoryByPositions()` do with a registry; the phone needs neither.
   - **Space moved between profiles** (the desktop's `MoveSpaceToProfile()`). `SpaceStore.setProfile(_:to:)` keeps the IDs: the new account creates the space and its entries, and the old one deletes them through `reconcile()`. Arriving from another device in either order:
@@ -491,6 +491,13 @@ On the iPhone the sidebar is a system sheet over the browser (`.sheet` with `pre
 
 - **Background.** The space's tint (`SpaceTint`) is the sheet's `presentationBackground`, like the desktop's SidebarTint.
 - **Favorites.** Tiles are 52 pt, four to a row, and a shorter last row's tiles grow to fill it. The shown favorite gets the light pill.
+- **Favorites per space** (#77; the rules are in sidebar.md, "Favorites per space"). Settings → Separate Favorites for Each Space (`FavoritesPerSpace`, off; `SpaceStore.favoritesPerSpace` follows it).
+  - `SidebarNode.favoriteSpaceID` is the only space that shows a favorite, saved as `favoriteSpace`. `SpaceStore.shownFavorites(for:)` is what a space shows: its page, widgets and Spotlight. `onlySpace(of:)` is nil while every space shows a favorite: setting off, no space, or one that's deleted, not synced yet or another profile's.
+  - A tile's long press has Show Only in This Space or Show in Every Space, with more than one space in the profile.
+  - **Deleting a space** leaves its own favorites to every space (`SpaceStore.deleteSpace(_:)`). A space that syncs: they lose its ID, and that syncs. One that stays on this device: they keep its ID and stay here too, so deleting it doesn't start syncing them. `isLeftByLocalSpace(_:)` holds back uploads and favicon hosts for a favorite whose space isn't here while the mirror has neither; one the server has syncs both ways. Show in Every Space, which such a tile always offers (`isSpaceMissing(of:)`; setting off or a single space, too), or Show Only in This Space in a space that syncs, starts syncing it.
+  - The command bar finds every favorite of the profile; opening another space's own shows that space. To extensions it's a tab of that space's window.
+  - Tiles don't drag on the phone: `favoriteIndex(for:at:in:)`, which skips the hidden ones, serves the AI's `move_tab`.
+  - Tests: `FavoritesPerSpaceTests`, `FavoriteSpaceSyncTests`, `ProfilesServerTests.aSpacesFavoritesMoveWithIt`, `SidebarToolsTests.favoritesPerSpace`.
 - **Header.** The space's name, its profile label and a round ⋯ menu.
 - **Sections.** "PINNED" and "TODAY" headers are small, uppercase and dimmed, as rows rather than sticky List headers.
 - **Entries.**

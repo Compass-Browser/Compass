@@ -18,7 +18,7 @@ extension SpaceStore {
       let today = Self.webTabs(in: space.today.children).reversed()
       return SpaceInfo(
         id: space.id, name: space.name, icon: glyph(space), style: style(space),
-        favorites: Array(Self.webTabs(in: favorites(for: space).children).prefix(limit)),
+        favorites: Array(Self.webTabs(in: shownFavorites(for: space)).prefix(limit)),
         pinned: Array(Self.webTabs(in: space.pinned.children).prefix(limit)),
         folders: Self.folders(in: space.pinned),
         today: Array(today.prefix(limit)),

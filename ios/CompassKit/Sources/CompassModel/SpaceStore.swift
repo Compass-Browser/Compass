@@ -74,6 +74,10 @@ public final class SpaceStore {
   /// The home profile's sync UUID once the chain's profile list gives it;
   /// empty before. A space with an empty profile or this one is the home's.
   public var homeProfileUUID = ""
+  /// The setting "Separate Favorites for Each Space" (docs/design/sidebar.md,
+  /// "Favorites per space"), which the app keeps: a space shows only the
+  /// favorites without a space and its own, and new ones are its own.
+  public var favoritesPerSpace = false
 
   /// Called after each local change (not for remote ones).
   @ObservationIgnored public var onLocalChange: ((SpaceStoreChange) -> Void)?
@@ -154,7 +158,8 @@ public final class SpaceStore {
     return (inSpaces + [favorites(for: space)]).flatMap { $0.children.flatMap(\.subtree) }.filter(\.isTab)
   }
 
-  /// The favorites shown with a space: its profile's.
+  /// A space's profile's favorites, those it doesn't show included (see
+  /// `shownFavorites(for:)`).
   public func favorites(for space: Space?) -> SidebarNode { favorites(forProfile: space?.profileUUID ?? "") }
 
   /// The profile a node belongs to: its space's, or its favorites root's.
@@ -167,14 +172,84 @@ public final class SpaceStore {
 
   /// Moves a space to another profile (the desktop's MoveSpaceToProfile):
   /// same ID and entries; sync deletes it from the old profile's account
-  /// and creates it in the new one's.
+  /// and creates it in the new one's. Its own favorites go along, to the end
+  /// of the new profile's.
   public func setProfile(_ space: Space, to profile: String) {
     guard space.profileUUID != profile else { return }
+    let favorites = ownFavorites(of: space)
     space.profileUUID = profile
-    record {
-      $0.putSpaces.insert(space.id)
-      $0.putNodes.formUnion(space.allNodes.map(\.id))
+    batch {
+      record {
+        $0.putSpaces.insert(space.id)
+        $0.putNodes.formUnion(space.allNodes.map(\.id))
+      }
+      let root = self.favorites(for: space)
+      for favorite in favorites where favorite.parent !== root {
+        if move(favorite, to: root, at: root.children.count) { favorite.favoriteSpaceID = space.id }
+      }
     }
+  }
+
+  // MARK: Favorites per space (docs/design/sidebar.md, "Favorites per space")
+
+  /// The only space that shows `favorite`: its own, with the setting on. nil
+  /// when every space of its profile does: the setting is off, or it has no
+  /// space, or one that isn't here (deleted, not synced yet, or another
+  /// profile's).
+  public func onlySpace(of favorite: SidebarNode) -> Space? {
+    guard favoritesPerSpace, let id = favorite.favoriteSpaceID, let space = spaces.first(where: { $0.id == id }),
+      sameProfile(space.profileUUID, profile(of: favorite))
+    else { return nil }
+    return space
+  }
+
+  /// Whether `favorite` has a space that isn't here: deleted, or not synced
+  /// yet. Every space shows it.
+  public func isSpaceMissing(of favorite: SidebarNode) -> Bool {
+    favorite.favoriteSpaceID.map { space(id: $0) == nil } ?? false
+  }
+
+  /// The favorites `space` shows, in order: its profile's, less other
+  /// spaces' own (the desktop's SpaceList::ShowsFavorite()).
+  public func shownFavorites(for space: Space?) -> [SidebarNode] {
+    favorites(for: space).children.filter { favorite in onlySpace(of: favorite).map { $0 === space } ?? true }
+  }
+
+  /// The favorites that are only `space`'s, whether the setting is on or not.
+  public func ownFavorites(of space: Space) -> [SidebarNode] {
+    favorites(for: space).children.filter { $0.favoriteSpaceID == space.id }
+  }
+
+  /// Adds a favorite from `space` to the end of its profile's: only that
+  /// space's with the setting on.
+  @discardableResult
+  public func addFavorite(url: String, title: String = "", in space: Space) -> SidebarNode? {
+    var favorite: SidebarNode?
+    batch {
+      favorite = addTab(url: url, title: title, to: favorites(for: space))
+      if favoritesPerSpace { favorite?.favoriteSpaceID = space.id }
+    }
+    return favorite
+  }
+
+  /// Shows a favorite only in `space`, one of its profile's, or in every one
+  /// (nil).
+  public func setFavoriteSpace(_ favorite: SidebarNode, _ space: Space?) {
+    guard favorite.section == .favorites, favorite.favoriteSpaceID != space?.id else { return }
+    if let space, space.isIncognito || !sameProfile(space.profileUUID, profile(of: favorite)) { return }
+    favorite.favoriteSpaceID = space?.id
+    record { $0.putNodes.insert(favorite.id) }
+  }
+
+  /// Where `node` goes in the profile's favorites (without it) to be at
+  /// `index` among those `space` shows (without it): right before the one
+  /// there, or, at the end, right after the last. The hidden ones stay where
+  /// they are.
+  public func favoriteIndex(for node: SidebarNode, at index: Int, in space: Space) -> Int {
+    let all = favorites(for: space).children.filter { $0 !== node }
+    let shown = shownFavorites(for: space).filter { $0 !== node }
+    if index < shown.count, let at = all.firstIndex(where: { $0 === shown[max(index, 0)] }) { return at }
+    return all.lastIndex { $0 === shown.last }.map { $0 + 1 } ?? all.count
   }
 
   // MARK: Invariants (SpaceModel::CanContain / CanMove)
@@ -352,13 +427,18 @@ public final class SpaceStore {
     record { $0.putSpaces.insert(space.id) }
   }
 
-  /// Deletes a space and everything in it.
+  /// Deletes a space and everything in it. Its own favorites stay, in every
+  /// space from now on. Those of one that didn't sync keep its ID, and so
+  /// don't sync either (docs/design/sidebar.md, "Favorites per space").
   public func deleteSpace(_ space: Space) {
     let nodes = space.allNodes.map(\.id)
+    let favorites = space.synced ? ownFavorites(of: space) : []
+    for favorite in favorites { favorite.favoriteSpaceID = nil }
     spaces.removeAll { $0 === space }
     record {
       $0.deletedSpaces.insert(space.id)
       $0.deletedNodes.formUnion(nodes)
+      $0.putNodes.formUnion(favorites.map(\.id))
     }
   }
 
@@ -401,6 +481,7 @@ public final class SpaceStore {
   @discardableResult
   public func move(_ node: SidebarNode, to parent: SidebarNode, at index: Int, now: Date = Date()) -> Bool {
     guard canMove(node, to: parent), let oldParent = node.parent else { return false }
+    let oldSpace = space(of: node)
     oldParent.remove(node)
     node.position = position(in: parent, at: index, for: node.id)
     let enteringToday = parent.section == .today && oldParent.section != .today
@@ -411,6 +492,8 @@ public final class SpaceStore {
     parent.insert(node)
     updateSavedURLs(node)
     updateLiveItems(node)
+    // A new favorite is its space's own, with the setting on.
+    if oldParent !== parent { node.favoriteSpaceID = favoritesPerSpace && parent.section == .favorites ? oldSpace?.id : nil }
     let elsewhere = oldParent.root !== parent.root
     record { change in
       // A move to another section or space moves the whole subtree (its
@@ -473,6 +556,7 @@ public final class SpaceStore {
     }
     parent.insert(node)
     updateSavedURLs(node)
+    updateFavoriteSpace(node)
     record { $0.putNodes.formUnion(node.subtree.map(\.id)) }
     return true
   }
@@ -732,6 +816,12 @@ public final class SpaceStore {
       tab.liveItemKey = ""
       tab.unseen = false
     }
+  }
+
+  /// Clears the only space of a node that isn't a favorite. Not reported: it
+  /// happens as the node is inserted, which is. A detached node is left alone.
+  func updateFavoriteSpace(_ node: SidebarNode) {
+    if let section = node.section, section != .favorites { node.favoriteSpaceID = nil }
   }
 
   // MARK: Live folders (docs/design/live-folders.md)
@@ -1032,11 +1122,13 @@ public final class SpaceStore {
 
   public func rawSortSpaces() { spaces.sort { $0.position < $1.position } }
 
-  /// Also gives the node's tabs a pinned URL or clears it, as a move would.
+  /// Also gives the node's tabs a pinned URL or clears it, and clears a
+  /// favorite's space elsewhere, as a move would.
   public func rawInsert(_ node: SidebarNode, into parent: SidebarNode) {
     parent.insert(node)
     updateSavedURLs(node)
     updateLiveItems(node)
+    updateFavoriteSpace(node)
   }
 
   /// Sets or clears a folder's live source as received (sync). Clearing it
@@ -1063,6 +1155,14 @@ public final class SpaceStore {
     guard node.isTab, !node.savedURL.isEmpty, !url.isEmpty else { return }
     node.savedURL = url
     node.savedTitle = title
+  }
+
+  /// Sets the only space that shows a favorite, as loaded or received (sync):
+  /// one that isn't here is kept. Other nodes have none.
+  public func rawSetFavoriteSpace(_ node: SidebarNode, _ id: String?) {
+    let id = id?.isEmpty == true ? nil : id
+    guard node.section == .favorites, node.favoriteSpaceID != id else { return }
+    node.favoriteSpaceID = id
   }
 
   /// Sets where a folder's name came from, as loaded or received (sync);

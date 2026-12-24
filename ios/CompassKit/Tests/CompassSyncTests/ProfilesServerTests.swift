@@ -275,6 +275,43 @@ struct ProfilesServerTests {
     #expect(mac.outline == phone.outline, "\n\(mac.outline)\n---\n\(phone.outline)")
   }
 
+  /// A favorite only Side shows (favorite_space_uuid) goes with it Home →
+  /// Work and back; the phone gets the two accounts in either order.
+  @Test(arguments: [true, false])
+  func aSpacesFavoritesMoveWithIt(createFirst: Bool) async throws {
+    let server = try await TestServer()
+    let mac = try await makeMac(server)
+    let phone = try await joinPhone(server)
+    func shown(_ device: ProfilesDevice, _ space: String) -> [String] {
+      device.store.shownFavorites(for: device.space(space)).map(\.title)
+    }
+
+    mac.store.favoritesPerSpace = true
+    phone.store.favoritesPerSpace = true
+    let own = mac.store.addFavorite(url: "https://own.example/", title: "Own", in: mac.space("Side"))!
+    try await mac.syncUntilQuiet()
+    try await phone.syncUntilQuiet()
+    #expect(shown(phone, "Side") == ["Mail", "Own"] && shown(phone, "Personal") == ["Mail"])
+
+    mac.store.setProfile(mac.space("Side"), to: work)
+    try await mac.syncUntilQuiet()
+    try await phone.sync(order: createFirst ? [work, ""] : ["", work])
+    try await phone.syncUntilQuiet()
+    #expect(shown(phone, "Side") == ["Jira", "Own"])
+    #expect(shown(phone, "Work") == ["Jira"] && shown(phone, "Personal") == ["Mail"])
+    #expect(await phone.accounts[work]!.engine.knownTags(.compassSpaces).contains(own.id))
+    #expect(await !phone.accounts[""]!.engine.knownTags(.compassSpaces).contains(own.id))
+    #expect(phone.outline == mac.outline, "\n\(phone.outline)\n---\n\(mac.outline)")
+
+    // And back, from the phone this time.
+    phone.store.setProfile(phone.space("Side"), to: home)
+    try await phone.syncUntilQuiet()
+    try await mac.syncUntilQuiet()
+    #expect(shown(mac, "Side") == ["Mail", "Own"] && shown(mac, "Work") == ["Jira"])
+    #expect(await !mac.accounts[work]!.engine.knownTags(.compassSpaces).contains(own.id))
+    #expect(mac.outline == phone.outline, "\n\(mac.outline)\n---\n\(phone.outline)")
+  }
+
   @Test func passwordsAndHistoryStayInTheirProfile() async throws {
     let server = try await TestServer()
     let mac = try await makeMac(server)

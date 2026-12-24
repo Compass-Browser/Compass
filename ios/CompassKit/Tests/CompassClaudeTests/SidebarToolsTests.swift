@@ -141,6 +141,26 @@ struct SidebarToolsTests {
     #expect(tools.move(["tab_id": id(a)]) == .error("Give tab_id and to."))
   }
 
+  /// Favorites per space (sidebar.md): a new one is its space's, and the
+  /// index counts the ones that space shows.
+  @Test func favoritesPerSpace() {
+    let (store, space, tools) = make()
+    let home = store.addSpace(name: "Home")
+    store.favoritesPerSpace = true
+    let hidden = store.addFavorite(url: "https://hidden.example/", title: "Hidden", in: home)!
+    let shared = store.addTab(url: "https://shared.example/", title: "Shared", to: store.favorites)!
+    let tab = store.addTab(url: "https://tab.example/", title: "Tab", to: space.today)!
+    #expect(!tools.move(["tab_id": id(tab), "to": "favorites", "index": 0]).isError)
+    #expect(store.favorites.children.map(\.id) == [hidden.id, tab.id, shared.id])
+    #expect(store.onlySpace(of: tab) === space)
+    #expect(!tools.move(["tab_id": id(tab), "to": "favorites", "index": 1]).isError)
+    #expect(store.favorites.children.map(\.id) == [hidden.id, shared.id, tab.id])
+    let text = tools.listTabs { _ in .init() }
+    #expect(text.contains("Tab — https://tab.example/ [unloaded] [only in \"Work\"]\n"))
+    #expect(text.contains("Hidden — https://hidden.example/ [unloaded] [only in \"Home\"]\n"))
+    #expect(text.contains("Shared — https://shared.example/ [unloaded]\n"))
+  }
+
   @Test func splitsAndSpaces() {
     let (store, space, tools) = make()
     let a = store.addTab(url: "https://a.example/", to: space.today)!

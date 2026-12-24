@@ -498,7 +498,10 @@ struct CommandBar: View {
   }
 
   private func spaceName(_ node: SidebarNode) -> String {
-    if node.section == .favorites { return String(localized: "Favorites", comment: "Command bar row subtitle: the tab is a favorite.") }
+    if node.section == .favorites {
+      let favorites = String(localized: "Favorites", comment: "Command bar row subtitle: the tab is a favorite.")
+      return app.store.onlySpace(of: node).map { "\($0.name) · \(favorites)" } ?? favorites
+    }
     let section = node.section == .pinned
       ? String(localized: "Pinned", comment: "Command bar row subtitle: the tab's sidebar section.")
       : String(localized: "Today", comment: "Command bar row subtitle: the tab's sidebar section.")

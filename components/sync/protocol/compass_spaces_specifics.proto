@@ -163,6 +163,12 @@ message CompassNode {
   // FOLDERs: the folder's color, a palette index as CompassSpace.color
   // (2 blue to 8 green); absent (or 1, or unknown) for none.
   optional int32 color = 20;
+  // FAVORITES: the only space that shows it, with "Separate favorites for
+  // each space" on (docs/design/sidebar.md, "Favorites per space"); absent
+  // for every space. Not space_uuid, which a client without this would clear:
+  // it shows the favorite in every space, and keeps this field when it changes
+  // the node.
+  optional string favorite_space_uuid = 21;
 }
 
 // Where a live folder's entries come from (compass::LiveSource).

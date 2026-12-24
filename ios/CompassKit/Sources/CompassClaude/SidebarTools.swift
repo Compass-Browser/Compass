@@ -109,6 +109,14 @@ public struct SidebarTools {
     return nil
   }
 
+  /// The space whose favorites (under `root`) an entry's index counts in:
+  /// its own, else the window's or the first of the profile's.
+  private func favoritesSpace(of node: SidebarNode, in root: SidebarNode) -> Space? {
+    if let own = store.space(of: node) ?? store.onlySpace(of: node) { return own }
+    let shown = shownSpace.flatMap { $0.isIncognito ? nil : $0 }
+    return ([shown].compactMap { $0 } + store.spaces).first { store.favorites(for: $0) === root }
+  }
+
   // MARK: list_tabs
 
   /// The sidebar as the desktop lists it: Favorites, then each space with
@@ -130,6 +138,8 @@ public struct SidebarTools {
           if s.muted { line += " [muted]" }
           if s.playing { line += " [playing]" }
           if s.opened { line += " [you opened it]" }
+          // A space's own favorite (sidebar.md, "Favorites per space").
+          if let only = store.onlySpace(of: node) { line += " [only in \"\(only.name)\"]" }
           text += line + "\n"
         case .split:
           text += "\(indent)- split \(Self.nodeID(node)), side by side:\n"
@@ -206,11 +216,14 @@ public struct SidebarTools {
     guard store.canMove(node, to: parent) else {
       return .error("That move isn't possible (a split can't go to Favorites, say).")
     }
-    let siblings = parent.children.filter { $0 !== node }.count
+    // Among the favorites, those the entry's space (or the window's) shows.
+    let space = parent.section == .favorites ? favoritesSpace(of: node, in: parent) : nil
+    let siblings = (space.map(store.shownFavorites(for:)) ?? parent.children).filter { $0 !== node }.count
     var index = siblings
     if let wanted = input["index"]?.number, wanted >= 0 {
       index = min(Int(wanted), siblings)
     }
+    if let space { index = store.favoriteIndex(for: node, at: index, in: space) }
     guard store.move(node, to: parent, at: index), parent.contains(node) else {
       return .error("The sidebar refused that move.")
     }

@@ -103,6 +103,13 @@ public final class SidebarNode: Identifiable {
   /// SidebarNode::saved_url(); docs/design/sidebar.md, "Pinned URL").
   public internal(set) var savedURL: String = ""
   public internal(set) var savedTitle: String = ""
+  /// Favorites: the ID of the only space that shows it, with "Separate
+  /// Favorites for Each Space" on (docs/design/sidebar.md, "Favorites per
+  /// space"; the desktop's SidebarNode::favorite_space()); nil for every
+  /// space, and for other nodes. Kept while the setting is off, and when the
+  /// space isn't here (deleted, or not synced yet: then every space shows
+  /// it). Saved and synced.
+  public internal(set) var favoriteSpaceID: String?
   /// When a tab was last shown on any device (drives auto-archive).
   public internal(set) var lastActive: Date?
   /// ARCHIVE entries: when they were archived.

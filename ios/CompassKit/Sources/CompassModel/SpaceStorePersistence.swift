@@ -18,6 +18,9 @@ struct SidebarSnapshot: Codable {
     /// the page it had).
     var savedURL: String?
     var savedTitle: String?
+    /// Favorites: the only space that shows it (the desktop's "space");
+    /// absent for every space, and in files from before.
+    var favoriteSpace: String?
     var lastActive: Date?
     var archivedAt: Date?
     var collapsed: Bool
@@ -118,7 +121,7 @@ extension SpaceStore {
       return SidebarSnapshot.Node(
         id: n.id, kind: kind, title: n.title, customTitle: n.customTitle, url: n.url,
         savedURL: n.savedURL.isEmpty ? nil : n.savedURL, savedTitle: n.savedURL.isEmpty ? nil : n.savedTitle,
-        lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
+        favoriteSpace: n.favoriteSpaceID, lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
         color: n.isFolder ? n.color?.rawValue : nil,
         tabTree: n.isFolder && n.tabTree ? true : nil,
         splitLayout: n.isSplit ? Self.savedSplitLayout(n.splitLayout) : nil,
@@ -187,6 +190,7 @@ extension SpaceStore {
         rawSetNameSource(node, source, nameBeforeClaude: n.nameBeforeClaude ?? "")
       }
       rawInsert(node, into: parent)
+      rawSetFavoriteSpace(node, n.favoriteSpace)
       n.children.forEach { build($0, into: node) }
       if kind == .split {
         rawSetSplitLayout(

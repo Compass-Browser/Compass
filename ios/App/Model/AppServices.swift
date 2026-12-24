@@ -147,6 +147,7 @@ final class AppServices {
       .appendingPathComponent("Compass", isDirectory: true)
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let store = self.store
+    store.favoritesPerSpace = FavoritesPerSpace.isOn
     // Debug: -CompassFreshStore YES starts from an empty sidebar (UI tests).
     // Debug: -CompassDemo YES starts from the demo sidebar instead, for the
     // App Store's screenshots (ios/AppStore/listing-en-US.md).
@@ -585,7 +586,7 @@ final class AppServices {
       _ = store.spaces.map {
         ($0.name, $0.theme, $0.allNodes.map { ($0.url, $0.title, $0.children.count, $0.unseen, $0.liveSource, $0.nameSource) })
       }
-      _ = store.favoritesRoots.map(\.children.count)
+      _ = store.favoritesRoots.map { $0.children.map(\.favoriteSpaceID) }
       _ = store.spaces.map(\.profileUUID)
     } onChange: { [weak self] in
       Task { @MainActor in

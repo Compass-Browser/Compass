@@ -119,8 +119,22 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     {
       mirror = saved.entities.compactMapValues { try? SyncPb_CompassSpacesSpecifics(serializedBytes: $0) }
       tracking = saved.tracking
+      adoptFavoriteSpaces()
     }
     directory.add(self)
+  }
+
+  /// Favorites' spaces that came while this client predated them (it kept
+  /// the field, and showed them in every space): without them, the next
+  /// change to such a favorite would clear its space on the other devices.
+  @MainActor
+  private func adoptFavoriteSpaces() {
+    for (id, s) in mirror {
+      guard case .node(let n) = s.entity, !n.favoriteSpaceUuid.isEmpty, let node = store.node(id: id),
+        node.favoriteSpaceID == nil
+      else { continue }
+      store.rawSetFavoriteSpace(node, n.favoriteSpaceUuid)
+    }
   }
 
   // MARK: Profiles
@@ -138,17 +152,33 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
 
   /// Whether `id` is a space that stays on this device.
   @MainActor func isLocalSpace(id: String) -> Bool { store.space(id: id).map { !$0.synced } ?? false }
+  /// Whether `node` is in a space that stays on this device, or is a favorite
+  /// of only such a space.
+  @MainActor func isInLocalSpace(_ node: SidebarNode) -> Bool {
+    if let space = store.space(of: node) { return !space.synced }
+    return node.favoriteSpaceID.map(isLocalSpace(id:)) ?? false
+  }
+  /// Whether `node` is a favorite of only a space that stayed on this device
+  /// and was deleted since: it stays here too, until the user shows it in
+  /// every space, or only in one that syncs. The server has neither, as it
+  /// would of a space that syncs. Only for what goes up: what comes from the
+  /// server for it is applied.
+  @MainActor func isLeftByLocalSpace(_ node: SidebarNode) -> Bool {
+    guard let id = node.favoriteSpaceID, store.isSpaceMissing(of: node) else { return false }
+    return mirror[node.id] == nil && mirror[id] == nil
+  }
   /// Whether `node` is in a space that stays on this device, or comes from
   /// a room (shared with other people: it syncs there, not here; +Rooms).
-  @MainActor func isLocal(_ node: SidebarNode) -> Bool {
-    store.space(of: node).map { !$0.synced } ?? false || isRoomNode(node)
-  }
+  @MainActor func isLocal(_ node: SidebarNode) -> Bool { isInLocalSpace(node) || isRoomNode(node) }
   /// Whether a remote entity is of a local space, or of a node in or for one:
   /// never applied, deleted again.
   @MainActor func isLocal(id: String, _ specifics: SyncPb_CompassSpacesSpecifics?) -> Bool {
     if isLocalSpace(id: id) || isRoomEntity(id: id, specifics) { return true }
     if let node = store.node(id: id), isLocal(node) { return true }
-    if case .node(let n)? = specifics?.entity, isLocalSpace(id: n.spaceUuid) { return true }
+    if case .node(let n)? = specifics?.entity {
+      if isLocalSpace(id: n.spaceUuid) { return true }
+      if n.section == Section.favorites.rawValue, isLocalSpace(id: n.favoriteSpaceUuid) { return true }
+    }
     return false
   }
   /// Deletes what the server has of `ids`.
@@ -321,7 +351,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
   /// What we'd commit for a node, or nil if it stays local.
   @MainActor
   func desired(_ node: SidebarNode) -> SyncPb_CompassSpacesSpecifics? {
-    if isLocal(node) { return nil }
+    if isLocal(node) || isLeftByLocalSpace(node) { return nil }
     if parked.contains(node.id) { return mirror[node.id] }
     guard let section = node.section else { return nil }
     let existing = mirror[node.id]
@@ -347,6 +377,9 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     let space = store.space(of: node)
     n.uuid = node.id
     if section == .favorites { n.clearSpaceUuid() } else if let space { n.spaceUuid = space.id }
+    // The only space that shows a favorite (docs/design/sidebar.md,
+    // "Favorites per space"); absent for every space.
+    if let only = node.favoriteSpaceID { n.favoriteSpaceUuid = only } else { n.clearFavoriteSpaceUuid() }
     let parent = node.parent
     if let parent, !parent.isRoot { n.parentUuid = parent.id } else { n.clearParentUuid() }
     n.section = section.rawValue
@@ -521,22 +554,22 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
     for id in change.putSpaces {
       guard let space = store.space(id: id), owns(space) else { continue }
       if isRoomSpace(space.id) {
-        // A shared space: its name and theme sync in its room; its Today
-        // and archive here.
+        // A shared space: its name and theme sync in its room; its Today,
+        // archive and own favorites here.
         deleteFromServer([space.id])
-        for node in space.allNodes where mirror[node.id] == nil {
+        for node in space.allNodes + store.ownFavorites(of: space) where mirror[node.id] == nil {
           if let specifics = desired(node) { commit(node.id, specifics) }
         }
         continue
       }
       if !space.synced {
         // Turned off (or changed while off): what the others have goes.
-        deleteFromServer([space.id] + space.allNodes.map(\.id))
+        deleteFromServer([space.id] + (space.allNodes + store.ownFavorites(of: space)).map(\.id))
         continue
       }
       commit(id, desired(space))
       // Turned on: its entries go up too (the rest are already there).
-      for node in space.allNodes where mirror[node.id] == nil {
+      for node in space.allNodes + store.ownFavorites(of: space) where mirror[node.id] == nil {
         if let specifics = desired(node) { commit(node.id, specifics) }
       }
     }
@@ -828,6 +861,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         // Only pinned tabs and favorites keep one; a node without one (from
         // a client that predates it) keeps its own.
         if n.hasSavedURL { store.rawSetSavedURL(node, url: n.savedURL, title: n.savedTitle) }
+        store.rawSetFavoriteSpace(node, n.favoriteSpaceUuid)
         // Whose name it is: a name the user gave on another device stops
         // Claude here too.
         if node.isFolder, let source = Self.nameSource(proto: n.nameSource) { store.rawSetNameSource(node, source) }
@@ -871,6 +905,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
         }
         store.rawInsert(node, into: root)
         if n.hasSavedURL { store.rawSetSavedURL(node, url: n.savedURL, title: n.savedTitle) }
+        store.rawSetFavoriteSpace(node, n.favoriteSpaceUuid)
       }
     }
   }
@@ -989,8 +1024,10 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
             ? position
             : UniquePosition.forInsert(after: target.children.last?.position, before: nil, suffix: Self.suffix(for: node.id)))
         store.rawInsert(node, into: target)
-        // Moved into Pinned or Favorites, it takes the remote's pinned URL.
+        // Moved into Pinned or Favorites, it takes the remote's pinned URL,
+        // and into Favorites its space.
         if n.hasSavedURL { store.rawSetSavedURL(node, url: n.savedURL, title: n.savedTitle) }
+        store.rawSetFavoriteSpace(node, n.favoriteSpaceUuid)
         if let old, old.isSplit { touchedSplits.append(old) }
       }
       if target.isSplit, target.children.count > SpaceStore.maxSplitPanes {
@@ -1012,13 +1049,16 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
   @MainActor
   func mergeWithChain() -> [(tag: String, specifics: SyncPb_EntitySpecifics)] {
     store.applyingRemote {
-      // Favorites: drop local ones the chain has by URL.
-      let chainFavoriteURLs = Set(
-        mirror.values.compactMap { s -> String? in
-          guard case .node(let n) = s.entity, n.section == Section.favorites.rawValue else { return nil }
-          return n.url
-        })
-      for fav in ownFavorites.children where mirror[fav.id] == nil && chainFavoriteURLs.contains(fav.url) {
+      // Favorites: drop local ones the chain has by URL, for every space
+      // or the same one.
+      let chainFavorites = mirror.values.compactMap { s -> SyncPb_CompassNode? in
+        guard case .node(let n) = s.entity, n.section == Section.favorites.rawValue else { return nil }
+        return n
+      }
+      for fav in ownFavorites.children where mirror[fav.id] == nil {
+        guard chainFavorites.contains(where: {
+          $0.url == fav.url && ($0.favoriteSpaceUuid.isEmpty || $0.favoriteSpaceUuid == fav.favoriteSpaceID)
+        }) else { continue }
         store.rawDetach(fav)
       }
       // An untouched local "Home" (empty Pinned) folds its Today into the
@@ -1037,6 +1077,8 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
                 after: first.today.children.last?.position, before: nil, suffix: Self.suffix(for: entry.id)))
             store.rawInsert(entry, into: first.today)
           }
+          // Its own favorites, too.
+          for favorite in store.ownFavorites(of: space) { store.rawSetFavoriteSpace(favorite, first.id) }
           store.rawRemoveSpace(space)
         }
       }

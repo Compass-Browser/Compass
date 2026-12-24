@@ -19523,6 +19523,40 @@
         }
       }
     },
+    "New favorites belong to the space you add them in. Hold one to show it in every space." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los favoritos nuevos pertenecen al espacio en el que los añades. Mantén pulsado uno para mostrarlo en todos los espacios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouveaux favoris appartiennent à l’espace où vous les ajoutez. Touchez-en un longuement pour l’afficher dans tous les espaces."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I nuovi preferiti appartengono allo spazio in cui li aggiungi. Tienine premuto uno per mostrarlo in tutti gli spazi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os novos favoritos pertencem ao espaço em que você os adiciona. Toque e segure um deles para mostrá-lo em todos os espaços."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新收藏只属于添加它的空间。长按收藏，可在所有空间中显示。"
+          }
+        }
+      }
+    },
     "New Folder" : {
       "comment" : "Default name of a folder made from the sidebar menu.",
       "localizations" : {
@@ -27722,6 +27756,40 @@
         }
       }
     },
+    "Separate Favorites for Each Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos separados para cada espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris distincts pour chaque espace"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferiti separati per ogni spazio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritos separados para cada espaço"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为每个空间使用单独的收藏"
+          }
+        }
+      }
+    },
     "Serif" : {
       "comment" : "Easel font: serif.",
       "localizations" : {
@@ -29194,6 +29262,40 @@
         }
       }
     },
+    "Show Only in This Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar solo en este espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher uniquement dans cet espace"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra solo in questo spazio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar apenas neste espaço"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在此空间中显示"
+          }
+        }
+      }
+    },
     "Show Only This Space" : {
       "localizations" : {
         "es" : {
@@ -29464,6 +29566,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %@ 中显示"
+          }
+        }
+      }
+    },
+    "Show in Every Space" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en todos los espacios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans tous les espaces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra in tutti gli spazi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar em todos os espaços"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所有空间中显示"
           }
         }
       }

@@ -61,7 +61,7 @@ public struct SpaceInfo: Codable, Equatable, Sendable, Identifiable {
   public var name: String
   public var icon: SpaceGlyph
   public var style: SpaceStyle
-  /// Its profile's favorites (shared by the profile's spaces).
+  /// The favorites it shows: its profile's, less other spaces' own.
   public var favorites: [Entry]
   /// Its Pinned tabs, depth first (folders flattened, a split as its first
   /// pane); at most `Snapshot.maxEntries`.

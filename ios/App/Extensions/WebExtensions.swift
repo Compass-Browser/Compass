@@ -639,25 +639,24 @@ extension WebExtensions {
     return adapter
   }
 
-  /// The space a tab entry counts as in: its own, or for a favorite, the
-  /// shown space when it has the favorite's profile, else the profile's
-  /// first space.
+  /// The space a tab entry counts as in: its own (a favorite only one space
+  /// shows, too), or for a favorite, the shown space when it has the
+  /// favorite's profile, else the profile's first space.
   func spaceID(of node: SidebarNode) -> String? {
     guard let app else { return nil }
-    if let space = app.store.space(of: node) { return space.id }
+    if let space = app.store.space(of: node) ?? app.store.onlySpace(of: node) { return space.id }
     let profile = app.store.profile(of: node)
     if let shown = app.selectedSpace, app.store.sameProfile(shown.profileUUID, profile) { return shown.id }
     return app.store.spaces.first { app.store.sameProfile($0.profileUUID, profile) }?.id
   }
 
-  /// A space's tabs as extensions see them: favorites (in the shown
-  /// space), pinned, then Today.
+  /// A space's tabs as extensions see them: favorites (every space's in the
+  /// shown one), pinned, then Today.
   func tabIDs(inSpace spaceID: String) -> [String] {
     guard let app, let space = app.store.space(id: spaceID) else { return [] }
-    var roots = [space.pinned, space.today]
-    let favorites = app.store.favorites(for: space)
-    if favorites.children.contains(where: { self.spaceID(of: $0) == spaceID }) { roots.insert(favorites, at: 0) }
-    return roots.flatMap { $0.children.flatMap(\.subtree) }.filter(\.isTab).map(\.id)
+    let favorites = app.store.favorites(for: space).children.filter { self.spaceID(of: $0) == spaceID }
+    let entries = favorites + space.pinned.children + space.today.children
+    return entries.flatMap(\.subtree).filter(\.isTab).map(\.id)
   }
 
   /// iOS suspends a web process with nothing on screen, and a suspended

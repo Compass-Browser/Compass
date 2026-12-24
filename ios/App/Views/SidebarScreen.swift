@@ -347,9 +347,9 @@ struct SpacePage: View {
     // with them in one animation.
     ScrollView {
       LazyVStack(spacing: 2) {
-        let favorites = app.store.favorites(for: space)
-        if !space.isIncognito, !favorites.children.phoneVisible.isEmpty {
-          FavoritesGrid(root: favorites)
+        let favorites = app.store.shownFavorites(for: space).phoneVisible
+        if !space.isIncognito, !favorites.isEmpty {
+          FavoritesGrid(space: space, favorites: favorites)
         }
         header
         if space.isIncognito && space.today.children.isEmpty {
@@ -471,9 +471,11 @@ struct SpacePage: View {
     ) {
       Button("Move") {
         if let moving {
-          // Live tabs reload in the new profile's website data store.
-          for tab in space.allNodes where tab.isTab { app.tabs.unload(tab.id) }
-          if let shown = app.selectedNode, app.store.space(of: shown) === space { app.selectedNodeID = nil }
+          // Live tabs reload in the new profile's website data store (its
+          // own favorites', which go along, too).
+          let entries = space.allNodes + app.store.ownFavorites(of: space)
+          for tab in entries where tab.isTab { app.tabs.unload(tab.id) }
+          if let shown = app.selectedNode, entries.contains(where: { $0 === shown }) { app.selectedNodeID = nil }
           app.store.setProfile(space, to: app.sync.spaceProfile(for: moving))
         }
         moving = nil
@@ -604,7 +606,7 @@ struct SpacePage: View {
   private var layout: [String] {
     let entries = (space.pinned.children + space.today.children).flatMap(\.subtree)
     return entries.map(\.id)
-      + app.store.favorites(for: space).children.map(\.id)
+      + app.store.shownFavorites(for: space).map(\.id)
       + [app.selectedNodeID ?? ""]
   }
 
@@ -638,13 +640,13 @@ struct SidebarPressStyle: ButtonStyle {
 /// row; the shown one is the light pill.
 struct FavoritesGrid: View {
   @Environment(AppModel.self) private var app
-  /// The favorites of the space's profile.
-  let root: SidebarNode
+  let space: Space
+  /// The favorites the space shows.
+  let favorites: [SidebarNode]
 
   var body: some View {
     // Rows of four; a shorter last row's tiles grow to fill it, as on the
     // desktop (`flex: 1 1 48px`).
-    let favorites = root.children.phoneVisible
     let rows = stride(from: 0, to: favorites.count, by: 4).map { Array(favorites[$0..<min($0 + 4, favorites.count)]) }
     VStack(spacing: 8) {
       ForEach(rows, id: \.first!.id) { row in
@@ -671,6 +673,16 @@ struct FavoritesGrid: View {
     .accessibilityLabel(fav.displayTitle)
     .contextMenu {
       SavedURLItems(tab: fav)
+      // Favorites per space (docs/design/sidebar.md).
+      let perSpace = app.store.favoritesPerSpace && app.store.spaces(inProfileOf: space).count > 1
+      if perSpace, app.store.onlySpace(of: fav) == nil {
+        Button("Show Only in This Space", icon: "icon.star") { app.store.setFavoriteSpace(fav, space) }
+      }
+      // Also one left by a deleted space, which every space shows already:
+      // it may not sync until then.
+      if perSpace && app.store.onlySpace(of: fav) != nil || app.store.isSpaceMissing(of: fav) {
+        Button("Show in Every Space", icon: "icon.spaces") { app.store.setFavoriteSpace(fav, nil) }
+      }
       Button("Remove from Favorites", icon: "icon.star-off", role: .destructive) { app.userClose([(fav, .remove)]) }
     }
   }
@@ -1075,7 +1087,7 @@ struct NodeRow: View {
       }
       if node.isTab && node.parent?.isSplit != true {
         Button("Add to Favorites", icon: "icon.star") {
-          app.store.addTab(url: node.url, title: node.title, to: app.store.favorites(for: space))
+          app.store.addFavorite(url: node.url, title: node.title, in: space)
         }
       }
       if node.section == .pinned {

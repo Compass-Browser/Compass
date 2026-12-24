@@ -610,7 +610,8 @@ final class AppModel {
     }
     // A live folder's entry, opened, is seen.
     if node.unseen { store.setUnseen(node, false) }
-    if let space = store.space(of: node) { selectedSpaceID = space.id }
+    // Its space, a space's own favorite's too ("Favorites per space").
+    if let space = store.space(of: node) ?? store.onlySpace(of: node) { selectedSpaceID = space.id }
     // Its card in the tab picker shows the page as it was left.
     let previous = shownTab
     if let shown = previous, shown !== node { tabs.snapshot(shown.id) }
@@ -1166,6 +1167,13 @@ struct ClosedToast: Equatable {
 /// column's button.
 enum SidebarButton {
   static let key = "ShowSidebarButton"
+}
+
+/// "Separate Favorites for Each Space" (docs/design/sidebar.md, "Favorites
+/// per space"), off unless Settings turns it on; `SpaceStore` follows it.
+enum FavoritesPerSpace {
+  static let key = "FavoritesPerSpace"
+  static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
 }
 
 enum StartScreen: String, CaseIterable, Identifiable {
