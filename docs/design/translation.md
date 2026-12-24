@@ -638,7 +638,7 @@ code.
   place, links kept, the button filled).
 - **Bergamot on iOS (T6b).** `tools/translation/build_ios.py` builds
   `ios/Frameworks/BergamotKit.xcframework` (not checked in; `compass ios
-  build`, `sim` and `archive` run it when it's missing): it asks the Mac
+  build`, `sim` and `archive` run it when its sources changed): it asks the Mac
   arm64 build's GN for the engine's targets and zstd's (about 270, 481
   files: Bergamot, Marian, ssplit, PCRE2, SentencePiece, protobuf-lite,
   ruy, cpuinfo, Abseil, zstd), their sources, defines and include folders,

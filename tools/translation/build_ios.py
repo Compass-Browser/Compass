@@ -16,6 +16,10 @@ so it must have built the engine once (`compass build` of the app or
 `translatekit_cli`).
 
   tools/translation/build_ios.py [--out-dir out/Release-arm64] [-j 10]
+                                 [--if-needed]
+
+--if-needed (`compass ios`) does nothing if the last one was made from the
+same sources.
 
 Writes ios/Frameworks/BergamotKit.xcframework (not checked in), with
 headers and a module map, and its objects under
@@ -56,6 +60,40 @@ SLICES = {
 EXTRA_SOURCES = [
     '//compass/components/translatekit/ios/bergamot_kit.cc',
 ]
+
+
+FRAMEWORK = os.path.join(COMPASS, 'ios', 'Frameworks', 'BergamotKit.xcframework')
+# What the framework was made from (sources_hash()).
+STAMP = os.path.join(COMPASS, 'ios', 'Frameworks', 'BergamotKit.sources')
+# In Compass; what comes from Chromium changes with its version.
+SOURCES = [
+    os.path.join(COMPASS, 'components', 'translatekit'),
+    os.path.join(COMPASS, 'third_party', 'bergamot'),
+    os.path.abspath(__file__),
+    os.path.join(SRC, 'chrome', 'VERSION'),
+]
+
+
+def sources_hash(sources):
+    digest = hashlib.sha256()
+    for source in sources:
+        paths = [source]
+        if os.path.isdir(source):
+            paths = sorted(os.path.join(folder, name)
+                           for folder, _, names in os.walk(source) for name in names
+                           if name != '.DS_Store')
+        for path in paths:
+            with open(path, 'rb') as f:
+                digest.update(f'{os.path.relpath(path, source)}\n'.encode())
+                digest.update(hashlib.sha256(f.read()).digest())
+    return digest.hexdigest()
+
+
+def is_current(framework, stamp, sources):
+    if not os.path.isdir(framework) or not os.path.isfile(stamp):
+        return False
+    with open(stamp) as f:
+        return f.read().strip() == sources_hash(sources)
 
 
 def gn_json(out_dir, label):
@@ -177,7 +215,12 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--out-dir', default='out/Release-arm64')
     parser.add_argument('-j', type=int, default=10)
+    parser.add_argument('--if-needed', action='store_true')
     args = parser.parse_args()
+    if args.if_needed and is_current(FRAMEWORK, STAMP, SOURCES):
+        return
+    # Read first: a change while it builds makes the next run build again.
+    made_from = sources_hash(SOURCES)
     out_dir = args.out_dir
     build_root = os.path.join(SRC, 'out', 'ios-bergamot')
     described = targets(out_dir)
@@ -190,14 +233,17 @@ def main():
     with open(os.path.join(headers, 'module.modulemap'), 'w') as f:
         f.write('module BergamotKit {\n  header "bergamot_kit.h"\n  link "c++"\n'
                 '  link framework "Accelerate"\n  export *\n}\n')
-    output = os.path.join(COMPASS, 'ios', 'Frameworks', 'BergamotKit.xcframework')
-    shutil.rmtree(output, ignore_errors=True)
-    os.makedirs(os.path.dirname(output), exist_ok=True)
+    if os.path.exists(STAMP):
+        os.remove(STAMP)
+    shutil.rmtree(FRAMEWORK, ignore_errors=True)
+    os.makedirs(os.path.dirname(FRAMEWORK), exist_ok=True)
     command = ['xcodebuild', '-create-xcframework']
     for library in libraries:
         command += ['-library', library, '-headers', headers]
-    command += ['-output', output]
+    command += ['-output', FRAMEWORK]
     subprocess.run(command, check=True)
+    with open(STAMP, 'w') as f:
+        f.write(made_from + '\n')
     print(output)
 
 
