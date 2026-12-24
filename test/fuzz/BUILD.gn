@@ -1,0 +1,44 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Fuzz tests of the code that reads other people's data
+# (docs/security-checks.md): links, synced records, feeds, MCP messages.
+# //compass:compass_fuzztests runs them.
+source_set("fuzz_tests") {
+  testonly = true
+  sources = [
+    "feeds_fuzztest.cc",
+    "links_fuzztest.cc",
+    "mcp_fuzztest.cc",
+    "synced_records_fuzztest.cc",
+  ]
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser",
+    "//compass/browser/ui",
+    "//compass/browser/adblock:lists",
+    "//compass/browser/boosts:share",
+    "//compass/browser/boosts:store",
+    "//compass/browser/claude",
+    "//compass/browser/easels:store",
+    "//compass/browser/live_folders",
+    "//compass/browser/rooms:sync",
+    "//compass/browser/sidebar",
+    "//compass/browser/sync:spaces_bridge",
+    "//compass/browser/ui/webui/easel:conversions",
+    "//compass/browser/updates:manifest",
+    "//compass/components/sync/rooms:crypto",
+    "//components/sync:test_support",
+    "//components/sync/model",
+    "//components/sync/protocol",
+    "//content/test:test_support",
+    "//net",
+    "//testing/gmock",
+    "//testing/gtest",
+    "//third_party/fuzztest",
+    "//url",
+  ]
+}

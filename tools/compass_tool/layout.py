@@ -12,12 +12,14 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# asan: Linux tests that catch memory errors, and fuzzing (config/args/asan.gn).
 # portable: like fast, but not a component build, so the .app runs on another
 # Mac (e.g. an x64 build copied off an arm64 build machine).
 CONFIGS = {
     'debug': 'Debug',
     'fast': 'Fast',
     'portable': 'Portable',
+    'asan': 'Asan',
     'release': 'Release',
 }
 

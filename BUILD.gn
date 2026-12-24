@@ -63,6 +63,38 @@ test("compass_unittests") {
   }
 }
 
+# Fuzz tests (docs/security-checks.md). Linux only, as upstream's. Run plainly,
+# each tries inputs for a second; --fuzz=<name> goes on for as long as asked.
+if (is_linux) {
+  test("compass_fuzztests") {
+    deps = [
+      "//chrome/test:test_support_unit",
+      "//compass/test/fuzz:fuzz_tests",
+    ]
+    fuzztests = [
+      "EaselFuzzTest.ApplyRemote",
+      "EaselFuzzTest.Normalize",
+      "FeedsFuzzTest.FilterList",
+      "FeedsFuzzTest.FilterListLine",
+      "FeedsFuzzTest.LinkPage",
+      "FeedsFuzzTest.LivePluginManifestJson",
+      "FeedsFuzzTest.LiveResultJson",
+      "FeedsFuzzTest.LiveUrl",
+      "FeedsFuzzTest.ServerSentEvents",
+      "FeedsFuzzTest.UpdateManifest",
+      "LinksFuzzTest.InviteLink",
+      "LinksFuzzTest.InviteLinkJson",
+      "LinksFuzzTest.ShareFragmentFromUrl",
+      "LinksFuzzTest.SharedBoostFragment",
+      "LinksFuzzTest.SharedBoostJson",
+      "McpFuzzTest.Messages",
+      "RoomFuzzTest.Folder",
+      "RoomFuzzTest.Space",
+      "SpacesBridgeFuzzTest.Merge",
+    ]
+  }
+}
+
 # Tests that run a real browser window (InProcessBrowserTest).
 test("compass_browsertests") {
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]

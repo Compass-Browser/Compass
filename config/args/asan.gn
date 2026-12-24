@@ -1,0 +1,22 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+#
+# Tests that stop at a memory error or a failed DCHECK, and the fuzz tests'
+# coverage. Linux only: that is where Chromium builds fuzz tests with --fuzz
+# (docs/security-checks.md). Never for a browser anyone uses.
+
+is_debug = false
+is_component_build = false
+is_asan = true
+is_lsan = true
+dcheck_always_on = true
+
+# --fuzz=<test> (the default for a Linux ASan build; said here because the
+# fuzz runner depends on it).
+enable_fuzztest_fuzz = true
+
+# Function names and lines in the reports.
+symbol_level = 1
+blink_symbol_level = 0
+v8_symbol_level = 0
