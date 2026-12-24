@@ -2283,16 +2283,23 @@ int SidebarHeader::GetToolbarXInWidget() const {
   // As this layout lays it out (SetToolbarLayoutX()), not where it was.
   const int layout_x = toolbar_->GetProperty(kToolbarLayoutXKey);
   if (layout_x >= 0) {
-    for (const views::View* view = toolbar_->parent(); view;
-         view = view->parent()) {
-      if (views::IsViewClass<BrowserView>(view)) {
-        gfx::Point origin(layout_x, 0);
-        views::View::ConvertPointToWidget(view, &origin);
-        return origin.x();
-      }
+    if (const std::optional<int> x = BrowserViewXToWidget(layout_x)) {
+      return *x;
     }
   }
   return toolbar_->ConvertRectToWidget(toolbar_->GetLocalBounds()).x();
+}
+
+std::optional<int> SidebarHeader::BrowserViewXToWidget(int x) const {
+  for (const views::View* view = toolbar_->parent(); view;
+       view = view->parent()) {
+    if (views::IsViewClass<BrowserView>(view)) {
+      gfx::Point origin(x, 0);
+      views::View::ConvertPointToWidget(view, &origin);
+      return origin.x();
+    }
+  }
+  return std::nullopt;
 }
 
 std::optional<int> SidebarHeader::GetToolbarToggleCenterX() const {
@@ -2300,12 +2307,14 @@ std::optional<int> SidebarHeader::GetToolbarToggleCenterX() const {
     return std::nullopt;
   }
   // No further left than the toolbar's start with the sidebar collapsed
-  // (where there's no room before it, off macOS).
-  return std::max(*toggle_center_x_,
-                  kCollapsedSidebarWidth +
-                      GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN)
-                          .left() +
-                      toolbar_expand_->GetPreferredSize().width() / 2);
+  // (where there's no room before it, off macOS). In the widget, as the
+  // rest: on Linux the browser view starts after the window's own border.
+  return std::max(
+      *toggle_center_x_,
+      BrowserViewXToWidget(kCollapsedSidebarWidth)
+              .value_or(kCollapsedSidebarWidth) +
+          GetLayoutInsets(LayoutInset::TOOLBAR_INTERIOR_MARGIN).left() +
+          toolbar_expand_->GetPreferredSize().width() / 2);
 }
 
 void SidebarHeader::UpdateToolbarExpandButtonInLayout() {

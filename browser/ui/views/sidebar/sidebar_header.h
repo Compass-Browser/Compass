@@ -365,6 +365,8 @@ class SidebarHeader : public VerticalTabStripTopContainer,
   std::optional<int> GetToolbarToggleCenterX() const;
   // The toolbar's x in the window, as the layout under way puts it.
   int GetToolbarXInWidget() const;
+  // |x| of the toolbar's browser view, in the widget. Null outside one.
+  std::optional<int> BrowserViewXToWidget(int x) const;
   // Notes where the collapse button is (toggle_center_x_), open.
   void RecordToggleCenter();
   // Shows the downloads' progress around the site info button while the
