@@ -146,6 +146,12 @@ class TrialTest(unittest.TestCase):
     patcher = mock.patch.object(checkout, 'gclient_sync', self.gclient_sync)
     patcher.start()
     self.addCleanup(patcher.stop)
+    # Room for a trial, however little this machine has.
+    patcher = mock.patch.object(
+        trial.shutil, 'disk_usage',
+        return_value=mock.Mock(free=2 * trial.MIN_FREE))
+    patcher.start()
+    self.addCleanup(patcher.stop)
 
   def tag_new(self, files, deleted=()):
     for name, text in files.items():
