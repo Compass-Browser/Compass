@@ -48,8 +48,60 @@ final class ExtensionPackageTests: XCTestCase {
     XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: base.path), [])
   }
 
-  /// A ZIP of stored files.
-  private static func zip(_ entries: [(name: String, text: String)]) -> Data {
+  /// What a package says it holds isn't believed: nothing is set aside for it.
+  func testRefusesPackagesTooLarge() throws {
+    let files = [("manifest.json", #"{"name":"A"}"#), ("a.js", String(repeating: "a", count: 1000))]
+    XCTAssertThrowsError(try ExtensionPackage.unpack(Self.zip(files, claiming: 0xFFFF_FFF0), to: folder))
+    XCTAssertThrowsError(try ExtensionPackage.unpack(Self.zip(files, claiming: 100 << 20), to: folder))
+    XCTAssertThrowsError(try ExtensionPackage.unpack(Self.zip(files), to: folder, maxBytes: 1000))
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: base.path), [])
+    try ExtensionPackage.unpack(Self.zip(files), to: folder, maxBytes: 1100)
+  }
+
+  /// The pages and scripts a manifest names are only its own.
+  func testChangesOnlyItsOwnPages() throws {
+    let page = "<html><head></head></html>"
+    let other = base.appendingPathComponent("page.html")
+    try page.write(to: other, atomically: true, encoding: .utf8)
+    try "importScripts('/secret.js')".write(to: base.appendingPathComponent("worker.js"), atomically: true, encoding: .utf8)
+    let manifest = #"""
+      {"name":"A","version":"1","action":{"default_popup":"../page.html"},"options_page":"/../page.html",
+       "options_ui":{"page":"a/../../page.html?x"},"background":{"service_worker":"w.js"}}
+      """#
+    try ExtensionPackage.unpack(
+      Self.zip([("manifest.json", manifest), ("w.js", "importScripts('../worker.js', 'own.js')"), ("own.js", "1"),
+        ("page.html", page), ("header.html", "<header></header>")]), to: folder)
+    XCTAssertEqual(try String(contentsOf: other, encoding: .utf8), page)
+    let tag = "<script src=\"/\(ExtensionPackage.polyfillName)\"></script>"
+    let own = try String(contentsOf: folder.appendingPathComponent("page.html"), encoding: .utf8)
+    XCTAssertTrue(own.hasPrefix("<html><head>" + tag), own)
+    let header = try String(contentsOf: folder.appendingPathComponent("header.html"), encoding: .utf8)
+    XCTAssertTrue(header.hasPrefix(tag), header)
+    XCTAssertEqual(ExtensionPackage.importedScripts(of: "w.js", in: folder), ["own.js"])
+  }
+
+  func testFindsImportedScripts() throws {
+    try ExtensionPackage.unpack(
+      Self.zip([("manifest.json", "{}"),
+        ("js/w.js", "importScripts ( \"a.js\",'/b.js'); importScripts(chrome.runtime.getURL('c.js')); importScripts; importScripts('d.js'"),
+        ("js/a.js", "importScripts('../e.js')")]), to: folder)
+    XCTAssertEqual(ExtensionPackage.importedScripts(of: "js/w.js", in: folder), ["e.js", "js/a.js", "b.js", "js/c.js"])
+  }
+
+  /// Files made to be slow to search: each would take minutes with a pattern
+  /// that starts over.
+  func testSearchesLargeFilesQuickly() throws {
+    let started = Date()
+    try ExtensionPackage.unpack(
+      Self.zip([("manifest.json", #"{"background":{"service_worker":"w.js"}}"#),
+        ("w.js", String(repeating: "importScripts(", count: 300_000)),
+        ("page.html", String(repeating: "<head ", count: 300_000))]), to: folder)
+    XCTAssertLessThan(Date().timeIntervalSince(started), 20)
+  }
+
+  /// A ZIP of stored files. `claiming`: compressed ones instead, said to
+  /// unpack to that many bytes.
+  private static func zip(_ entries: [(name: String, text: String)], claiming: Int? = nil) -> Data {
     var out = Data()
     var directory = Data()
     func put(_ values: [Int], bytes: Int, in data: inout Data) {
@@ -58,8 +110,8 @@ final class ExtensionPackageTests: XCTestCase {
     for (name, text) in entries {
       let size = text.utf8.count
       put([0x0201_4B50], bytes: 4, in: &directory)
-      put([20, 20, 0, 0, 0, 0], bytes: 2, in: &directory)
-      put([0, size, size], bytes: 4, in: &directory)
+      put([20, 20, 0, claiming == nil ? 0 : 8, 0, 0], bytes: 2, in: &directory)
+      put([0, size, claiming ?? size], bytes: 4, in: &directory)
       put([name.utf8.count, 0, 0, 0, 0], bytes: 2, in: &directory)
       put([0, out.count], bytes: 4, in: &directory)
       directory += Data(name.utf8)

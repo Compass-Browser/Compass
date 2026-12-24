@@ -51,13 +51,18 @@ enum ExtensionPackage {
     })();
     """
 
+  /// The most an extension's files take, together and each: what a phone has
+  /// to spare.
+  static let maxBytes = 512 << 20
+  static let maxFileBytes = 128 << 20
+
   /// Unpacks `zip` into `directory` (made new) and adapts its manifest.
-  static func unpack(_ zip: Data, to directory: URL) throws {
+  static func unpack(_ zip: Data, to directory: URL, maxBytes: Int = maxBytes) throws {
     let files = FileManager.default
     try? files.removeItem(at: directory)
     try files.createDirectory(at: directory, withIntermediateDirectories: true)
     do {
-      try unzip(zip, to: directory)
+      try unzip(zip, to: directory, maxBytes: maxBytes)
       try adaptManifest(in: directory)
     } catch {
       try? files.removeItem(at: directory)
@@ -65,12 +70,26 @@ enum ExtensionPackage {
     }
   }
 
+  /// `path` from the extension's folder, without "." and "..": nil for one
+  /// that leaves the folder, or that's the folder itself.
+  private static func inside(_ path: some StringProtocol) -> String? {
+    var parts: [String] = []
+    for part in path.split(separator: "/") where part != "." {
+      if part != ".." {
+        parts.append(String(part))
+      } else if parts.popLast() == nil {
+        return nil
+      }
+    }
+    return parts.isEmpty || path.contains("\0") ? nil : parts.joined(separator: "/")
+  }
+
   // MARK: ZIP
 
   /// Stored and deflated entries, from the central directory (sizes are
   /// there even when the local headers defer them). No ZIP64: extension
   /// packages are far below 4 GB.
-  static func unzip(_ data: Data, to directory: URL) throws {
+  static func unzip(_ data: Data, to directory: URL, maxBytes: Int = maxBytes) throws {
     let bytes = [UInt8](data)
     func u16(_ at: Int) -> Int { Int(bytes[at]) | Int(bytes[at + 1]) << 8 }
     func u32(_ at: Int) -> Int { u16(at) | u16(at + 2) << 16 }
@@ -82,7 +101,7 @@ enum ExtensionPackage {
     guard end >= floor else { throw ExtensionError.badPackage }
     let count = u16(end + 10)
     var at = u32(end + 16)
-    let root = directory.standardizedFileURL.path
+    var total = 0
     for _ in 0..<count {
       guard at + 46 <= bytes.count, u32(at) == 0x0201_4B50 else { throw ExtensionError.badPackage }
       let method = u16(at + 10)
@@ -97,9 +116,12 @@ enum ExtensionPackage {
       at = next
       let relative = name.drop { $0 == "/" }
       if relative.isEmpty || relative.hasSuffix("/") { continue }
-      let target = directory.appendingPathComponent(String(relative)).standardizedFileURL
-      // Nothing outside the extension's folder ("../").
-      guard target.path.hasPrefix(root + "/") else { throw ExtensionError.badPackage }
+      guard let target = inside(relative).map(directory.appendingPathComponent) else { throw ExtensionError.badPackage }
+      // The sizes are only what the package says, and memory is set aside for
+      // them. Deflate makes nothing more than 1032 times smaller.
+      total += max(size, compressed)
+      guard max(size, compressed) <= maxFileBytes, total <= maxBytes, size <= (compressed + 1) * 1032
+      else { throw ExtensionError.badPackage }
       guard local + 30 <= bytes.count, u32(local) == 0x0403_4B50 else { throw ExtensionError.badPackage }
       let start = local + 30 + u16(local + 26) + u16(local + 28)
       guard start + compressed <= bytes.count else { throw ExtensionError.badPackage }
@@ -602,12 +624,11 @@ enum ExtensionPackage {
 
   private static func inject(_ scripts: [String], intoPage page: String, in directory: URL) {
     let path = (page.split(separator: "?").first ?? "").drop { $0 == "/" }
-    let url = directory.appendingPathComponent(String(path))
-    guard var html = try? String(contentsOf: url, encoding: .utf8) else { return }
+    guard let url = inside(path).map(directory.appendingPathComponent), var html = try? String(contentsOf: url, encoding: .utf8) else { return }
     // Already there (a page listed twice, or a refresh).
     guard let first = scripts.first, !html.contains("/\(first)\"") else { return }
     let tags = scripts.map { "<script src=\"/\($0)\"></script>" }.joined()
-    if let head = html.range(of: "<head[^>]*>", options: [.regularExpression, .caseInsensitive]) {
+    if let head = html.range(of: "<head(?=[\\s>])[^<>]*>", options: [.regularExpression, .caseInsensitive]) {
       html.insert(contentsOf: tags, at: head.upperBound)
     } else {
       html = tags + html
@@ -619,25 +640,39 @@ enum ExtensionPackage {
   /// first-loaded first, relative to the worker's folder (or the root, for
   /// "/…").
   static func importedScripts(of path: String, in directory: URL) -> [String] {
+    guard let path = inside(path) else { return [] }
     var result: [String] = []
     var seen: Set<String> = [path]
-    func visit(_ script: String) {
-      guard let source = try? String(contentsOf: directory.appendingPathComponent(script), encoding: .utf8) else { return }
+    func visit(_ script: String, depth: Int = 0) {
+      // Deeper than any worker loads its scripts.
+      guard depth < 32, let source = try? Data(contentsOf: directory.appendingPathComponent(script)) else { return }
       let base = (script as NSString).deletingLastPathComponent
-      for call in source.matches(of: /importScripts\s*\(([^)]*)\)/) {
-        for literal in call.1.matches(of: /["']([^"']+)["']/) {
+      for arguments in importScriptsArguments(in: source) {
+        for literal in arguments.matches(of: /["']([^"']+)["']/) {
           let name = String(literal.1)
-          let resolved = name.hasPrefix("/")
-            ? String(name.dropFirst())
-            : ((base as NSString).appendingPathComponent(name) as NSString).standardizingPath
-          guard !seen.contains(resolved) else { continue }
-          seen.insert(resolved)
-          visit(resolved)
+          guard let resolved = inside(name.hasPrefix("/") ? name : base + "/" + name), seen.insert(resolved).inserted
+          else { continue }
+          visit(resolved, depth: depth + 1)
           result.append(resolved)
         }
       }
     }
     visit(path)
+    return result
+  }
+
+  /// What's between the parentheses of each importScripts(…) call. In one
+  /// pass: scripts can be many MB, and a pattern starts over at each call.
+  private static func importScriptsArguments(in source: Data) -> [String] {
+    var result: [String] = []
+    var rest = source[...]
+    while let name = rest.range(of: Data("importScripts".utf8)) {
+      rest = rest[name.upperBound...].drop { [0x20, 0x09, 0x0A, 0x0D].contains($0) }
+      guard rest.first == UInt8(ascii: "(") else { continue }
+      guard let end = rest.firstIndex(of: UInt8(ascii: ")")) else { break }
+      result.append(String(decoding: rest[rest.index(after: rest.startIndex)..<end], as: UTF8.self))
+      rest = rest[end...]
+    }
     return result
   }
 
