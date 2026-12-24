@@ -17,7 +17,12 @@
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_restore.h"
+#include "chrome/browser/sync/session_sync_service_factory.h"
+#include "chrome/browser/sync/sessions/sync_sessions_web_contents_router.h"
+#include "chrome/browser/sync/sessions/sync_sessions_web_contents_router_factory.h"
+#include "chrome/browser/sync/sync_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -29,6 +34,11 @@
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
+#include "components/sessions/content/session_tab_helper.h"
+#include "components/sync/service/sync_service.h"
+#include "components/sync_sessions/open_tabs_ui_delegate.h"
+#include "components/sync_sessions/session_sync_service.h"
+#include "components/sync_sessions/synced_session.h"
 #include "ui/base/base_window.h"
 
 namespace compass {
@@ -366,9 +376,138 @@ void SpaceService::OnNodeWillBeRemoved(const SidebarNode& node) {
 }
 
 void SpaceService::OnNodeChanged(const SidebarNode& node) {
-  if (space_list_.GetFavoriteSpace(node) && registry_.GetTab(&node)) {
+  if (!registry_.GetTab(&node)) {
+    return;
+  }
+  if (space_list_.GetFavoriteSpace(node)) {
     SendFavoriteTabsHomeSoon();
   }
+  if (space_list_.favorites().pinned_root()->Contains(&node)) {
+    // Perhaps its space.
+    UpdateSessionSyncSoon();
+  }
+}
+
+void SpaceService::OnNodeWillMoveToSpace(const SidebarNode& node) {
+  UpdateSessionSyncSoon();
+}
+
+void SpaceService::OnSpaceChanged(const SpaceModel& space) {
+  if (!space.synced() || !kept_from_sync_.empty()) {
+    UpdateSessionSyncSoon();
+  }
+}
+
+void SpaceService::OnNodeLiveChanged(const SidebarNode& node, bool live) {
+  if (live) {
+    UpdateSessionSyncSoon();
+  }
+}
+
+bool SpaceService::KeepFromSessionSync(tabs::TabInterface* tab) {
+  if (!StaysOnThisDevice(tab)) {
+    return false;
+  }
+  kept_from_sync_.insert(tab->GetHandle());
+  // Only session sync asks, so this doesn't create the sync service.
+  if (!sync_observation_.IsObserving() && !profile_->ShutdownStarted()) {
+    if (syncer::SyncService* sync =
+            SyncServiceFactory::GetForProfile(profile_)) {
+      sync_observation_.Observe(sync);
+    }
+  }
+  return true;
+}
+
+bool SpaceService::StaysOnThisDevice(tabs::TabInterface* tab) const {
+  if (const SidebarNode* node = registry_.GetNode(tab); node && loaded_) {
+    return space_list_.StaysOnThisDevice(*node);
+  }
+  // Tabs outside the sidebar (a Little Window's) never have an entry.
+  BrowserWindowInterface* browser = tab->GetBrowserWindowInterface();
+  const WindowFeatures* features =
+      browser ? WindowFeatures::From(browser) : nullptr;
+  return features && features->has_entries();
+}
+
+void SpaceService::UpdateSessionSyncSoon() {
+  if (updating_session_sync_) {
+    return;
+  }
+  updating_session_sync_ = true;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(&SpaceService::UpdateSessionSync,
+                                weak_factory_.GetWeakPtr()));
+}
+
+void SpaceService::UpdateSessionSync() {
+  updating_session_sync_ = false;
+  if (profile_->ShutdownStarted()) {
+    return;
+  }
+  std::vector<tabs::TabHandle> kept;
+  std::vector<content::WebContents*> back;
+  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
+      [&](BrowserWindowInterface* browser) {
+        if (browser->GetProfile() != profile_) {
+          return true;
+        }
+        for (tabs::TabInterface* tab : *browser->GetTabStripModel()) {
+          if (StaysOnThisDevice(tab)) {
+            kept.push_back(tab->GetHandle());
+          } else if (kept_from_sync_.contains(tab->GetHandle())) {
+            back.push_back(tab->GetContents());
+          }
+        }
+        return true;
+      });
+  base::flat_set<tabs::TabHandle> now_kept(std::move(kept));
+  if (now_kept == kept_from_sync_) {
+    return;
+  }
+  kept_from_sync_ = std::move(now_kept);
+  // Null off the record; does nothing while sessions don't sync.
+  sync_sessions::SyncSessionsWebContentsRouter* router =
+      sync_sessions::SyncSessionsWebContentsRouterFactory::GetForProfile(
+          profile_);
+  if (!router) {
+    return;
+  }
+  for (content::WebContents* contents : back) {
+    router->NotifyTabModified(contents, /*page_load_completed=*/false);
+  }
+  // It goes through the windows, and finds the tabs left out.
+  router->NotifyTabModified(nullptr, /*page_load_completed=*/false);
+}
+
+void SpaceService::OnSyncCycleCompleted(syncer::SyncService* sync) {
+  sync_sessions::SessionSyncService* session_sync =
+      SessionSyncServiceFactory::GetForProfile(profile_);
+  sync_sessions::OpenTabsUIDelegate* synced_tabs =
+      session_sync ? session_sync->GetOpenTabsUIDelegate() : nullptr;
+  const sync_sessions::SyncedSession* session = nullptr;
+  if (!synced_tabs || !synced_tabs->GetLocalSession(&session)) {
+    return;
+  }
+  for (const tabs::TabHandle& handle : kept_from_sync_) {
+    tabs::TabInterface* tab = handle.Get();
+    const SidebarNode* node = tab ? registry_.GetNode(tab) : nullptr;
+    const sessions::SessionTab* synced_tab = nullptr;
+    if (node && space_list_.StaysOnThisDevice(*node) &&
+        synced_tabs->GetForeignTab(
+            session->GetSessionTag(),
+            sessions::SessionTabHelper::IdForTab(tab->GetContents()),
+            &synced_tab)) {
+      sync_sessions::SyncSessionsWebContentsRouterFactory::GetForProfile(
+          profile_)
+          ->NotifyTabModified(nullptr, /*page_load_completed=*/false);
+      return;
+    }
+  }
+}
+
+void SpaceService::OnSyncShutdown(syncer::SyncService* sync) {
+  sync_observation_.Reset();
 }
 
 void SpaceService::OnFavoritesPerSpacePrefChanged() {
@@ -511,6 +650,8 @@ void SpaceService::OnLoaded() {
                     },
                     base::Unretained(this)));
   }
+  // Tabs were left out until now.
+  UpdateSessionSyncSoon();
   for (base::OnceClosure& callback : std::exchange(when_loaded_, {})) {
     std::move(callback).Run();
   }

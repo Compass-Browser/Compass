@@ -16,6 +16,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/observer_list.h"
+#include "base/scoped_observation.h"
 #include "base/supports_user_data.h"
 #include "base/timer/timer.h"
 #include "base/uuid.h"
@@ -24,9 +25,16 @@
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "components/sync/service/sync_service_observer.h"
 #include "url/gurl.h"
 
 class Profile;
+class TabAndroid;
+class TabModel;
+
+namespace syncer {
+class SyncService;
+}  // namespace syncer
 
 namespace compass {
 
@@ -44,7 +52,8 @@ class EaselTitleFollower;
 // opened from.
 class SpacesAndroid : public base::SupportsUserData::Data,
                       public SpaceList::Observer,
-                      public SpaceModel::Observer {
+                      public SpaceModel::Observer,
+                      public syncer::SyncServiceObserver {
  public:
   // Something changed in any space, the favorites, or the tab map.
   class Observer : public base::CheckedObserver {
@@ -304,6 +313,24 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   // If |tab_id| closed with a tab tree, brings the tree back out of the
   // archive (once) and gives the tab its entry again. Returns whether it did.
   bool UndoClosedTree(int tab_id);
+  // What session sync is told about |tab_id| (unsynced_tabs.h): true for a
+  // tab that StaysOnThisDevice(), or that no window has yet.
+  bool KeepFromSessionSync(int tab_id);
+  // Whether |tab|, one of |model|'s, stays out of the other devices' "Tabs
+  // from other devices" (docs/design/sync.md, "Spaces that don't sync"): its
+  // entry's space doesn't sync, or it has no entry yet, so its space isn't
+  // known (the saved spaces are still loading, or it just left the start
+  // page).
+  bool StaysOnThisDevice(TabAndroid& tab, const TabModel& model);
+  // Has session sync look at the open tabs again if that changed for one: it
+  // asks only as a tab changes, and only about that one if it's loaded.
+  void UpdateSessionSync();
+  // syncer::SyncServiceObserver:
+  // Session sync doesn't delete a tab with changes still to upload: it
+  // uploads them, and leaves the tab on the server until some tab changes.
+  // Has it look again then, for a tab that stays on this device.
+  void OnSyncCycleCompleted(syncer::SyncService* service) override;
+  void OnSyncShutdown(syncer::SyncService* service) override;
   // Tells observers, once per task however many changes it made.
   void Changed();
   void NotifyChanged();
@@ -318,6 +345,11 @@ class SpacesAndroid : public base::SupportsUserData::Data,
   std::map<int, base::Uuid> tabs_;
   // Tabs on the new tab page, with no entry yet.
   std::set<int> empty_tabs_;
+  // The open tabs session sync was last told to leave out.
+  std::set<int> kept_from_sync_;
+  // Once a tab was left out.
+  base::ScopedObservation<syncer::SyncService, syncer::SyncServiceObserver>
+      sync_observation_{this};
   // Links opened in the background whose tab had no page yet, by tab: their
   // opener's tab, window and its space, for when it gets one (TabUpdated()).
   struct LinkOpener {

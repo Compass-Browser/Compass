@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sync/BUILD.gn b/chrome/browser/sync/BUILD.gn
-index 6f8be3059939f075bed7cf5592974752d9284c8b..d4995d0834ef1bc27b89fa5f19ff865e1d48b87b 100644
+index 6f8be3059939f075bed7cf5592974752d9284c8b..0af54d884cecad1771405bcaf713e5c68a1257fd 100644
 --- a/chrome/browser/sync/BUILD.gn
 +++ b/chrome/browser/sync/BUILD.gn
 @@ -84,6 +84,8 @@ source_set("sync") {
@@ -11,3 +11,12 @@ index 6f8be3059939f075bed7cf5592974752d9284c8b..d4995d0834ef1bc27b89fa5f19ff865e
      ":data_type_store_service_factory",
      "//chrome/app:branded_strings",
      "//chrome/app:branded_strings_grit",
+@@ -213,6 +215,8 @@ source_set("sync") {
+       "//chrome/browser/ntp_customization:jni_headers",
+       "//chrome/browser/sync/android:jni_headers",
+       "//chrome/browser/tab",
++      # Compass leaves out tabs of spaces that stay on the device.
++      "//compass/browser/android:unsynced_tabs",
+       "//ui/color:color_provider_key",
+       "//ui/color/dynamic_color",
+     ]

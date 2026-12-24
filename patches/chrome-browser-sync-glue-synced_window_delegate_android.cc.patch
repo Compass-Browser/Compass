@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/sync/glue/synced_window_delegate_android.cc b/chrome/browser/sync/glue/synced_window_delegate_android.cc
+index e7d3da20da14f4827969f5d859d769fbbfb5ff85..8a49ca2d031e21da061830fe8eb517106a0efaa2 100644
+--- a/chrome/browser/sync/glue/synced_window_delegate_android.cc
++++ b/chrome/browser/sync/glue/synced_window_delegate_android.cc
+@@ -9,6 +9,7 @@
+ #include "chrome/browser/sync/glue/synced_tab_delegate_android.h"
+ #include "chrome/browser/ui/android/tab_model/tab_model.h"
+ #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
++#include "compass/browser/android/unsynced_tabs.h"
+ #include "components/sessions/core/session_id.h"
+ #include "content/public/browser/web_contents.h"
+ 
+@@ -55,6 +56,15 @@ SyncedTabDelegate* SyncedWindowDelegateAndroid::GetTabAt(int index) const {
+ }
+ 
+ SessionID SyncedWindowDelegateAndroid::GetTabIdAt(int index) const {
++  // Compass: the tabs of a space that stays on this device don't sync. Sync
++  // skips a tab without an ID, and then deletes what it had of it. This one
++  // place covers those that aren't loaded.
++  if (TabAndroid* android_tab = tab_model_->GetTabAt(index);
++      android_tab &&
++      compass::IsTabInUnsyncedSpace(tab_model_->GetProfile(),
++                                    android_tab->GetAndroidId())) {
++    return SessionID::InvalidValue();
++  }
+   SyncedTabDelegate* tab = GetTabAt(index);
+   return tab ? tab->GetSessionId() : SessionID::InvalidValue();
+ }

@@ -491,6 +491,9 @@
       "unit_tests:ChromeSyncClientTest.GetLocalSyncBackendFolderOnlyHonorsPolicyAndCommandLine"
     ]
   },
+  "patches/chrome-browser-sync-glue-synced_window_delegate_android.cc.patch": {
+    "manual": "On Android with sync on, another device's \"Tabs from other devices\" lists a space's tabs, loaded or not, until \"Sync to your other devices\" is turned off for it, and again after it's turned on."
+  },
   "patches/chrome-browser-sync-sync_service_factory.cc.patch": {
     "gap": "A browser test in browser/sync (e.g. CompassSyncServiceBrowserTest) checking the profile's SyncService registers COMPASS_SPACES and not WEBAUTHN_CREDENTIAL."
   },
@@ -627,8 +630,19 @@
     ]
   },
   "patches/chrome-browser-ui-sync-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-sync-browser_synced_window_delegate.cc.patch": {
+    "tests": [
+      "SessionSyncBrowserTest.FollowsMovedEntries",
+      "SessionSyncBrowserTest.LeavesOutFavoritesOfTheSpace",
+      "SessionSyncBrowserTest.LeavesOutUnsyncedSpaces"
+    ]
+  },
   "patches/chrome-browser-ui-sync-tab_contents_synced_tab_delegate.cc.patch": {
-    "gap": "CompassSidebarBrowserTest: a tab in a space that doesn't sync has TabContentsSyncedTabDelegate::ShouldSync() false, one in a synced space true."
+    "tests": [
+      "SessionSyncBrowserTest.LeavesOutFavoritesOfTheSpace",
+      "SessionSyncBrowserTest.LeavesOutUnsyncedSpaces",
+      "SessionSyncBrowserTest.WaitsForAnEmptyTabsSpace"
+    ]
   },
   "patches/chrome-browser-ui-tabs-BUILD.gn.patch": "build",
   "patches/chrome-browser-ui-tabs-recent_tabs_sub_menu_model.cc.patch": {

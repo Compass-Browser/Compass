@@ -10,10 +10,12 @@
 
 #include "base/callback_list.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_multi_source_observation.h"
+#include "base/scoped_observation.h"
 #include "base/supports_user_data.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
@@ -24,9 +26,15 @@
 #include "compass/browser/window_sync/live_tab_registry.h"
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "components/sync/service/sync_service_observer.h"
+#include "components/tabs/public/tab_interface.h"
 
 class BrowserWindowInterface;
 class Profile;
+
+namespace syncer {
+class SyncService;
+}  // namespace syncer
 
 namespace compass {
 
@@ -54,7 +62,8 @@ base::TimeDelta GetArchiveHour();
 class SpaceService : public base::SupportsUserData::Data,
                      public SpaceList::Observer,
                      public SpaceModel::Observer,
-                     public LiveTabRegistry::Observer {
+                     public LiveTabRegistry::Observer,
+                     public syncer::SyncServiceObserver {
  public:
   // Creates the parking window for a profile. Tests can't create real
   // windows, so they set their own.
@@ -173,8 +182,17 @@ class SpaceService : public base::SupportsUserData::Data,
   // A favorite got a space of its own: its tab leaves the windows showing
   // another (SendFavoriteTabHome()).
   void OnNodeChanged(const SidebarNode& node) override;
+  // What session sync leaves out may change with these (UpdateSessionSync()).
+  void OnNodeWillMoveToSpace(const SidebarNode& node) override;
+  void OnSpaceChanged(const SpaceModel& space) override;
 
-  // LiveTabRegistry::Observer: keeps each tab node's muted() in step with
+  // What session sync is told about |tab|, one of the profile's: true for a
+  // tab that StaysOnThisDevice().
+  bool KeepFromSessionSync(tabs::TabInterface* tab);
+
+  // LiveTabRegistry::Observer: a tab got its entry, and with it its space.
+  void OnNodeLiveChanged(const SidebarNode& node, bool live) override;
+  // Keeps each tab node's muted() in step with
   // its live tab (the registry mutes a muted node's tab when it opens).
   void OnNodeMutingChanged(const SidebarNode& node, bool muted) override;
 
@@ -194,6 +212,23 @@ class SpaceService : public base::SupportsUserData::Data,
   // Sets the muted() of the node |id|, if it's still there.
   void SetNodeMuted(const base::Uuid& id, bool muted);
 
+  // Whether |tab| stays out of the other devices' "Tabs from other devices"
+  // (docs/design/sync.md, "Spaces that don't sync"): its entry's space doesn't
+  // sync, or its space isn't known yet (the saved spaces are still loading, or
+  // it just left the empty page, whose entry comes a moment later).
+  bool StaysOnThisDevice(tabs::TabInterface* tab) const;
+  // Has session sync look at the open tabs again if that changed for one: it
+  // asks only as a tab changes, and only about that one. Soon: in a task, once
+  // for all of a change.
+  void UpdateSessionSyncSoon();
+  void UpdateSessionSync();
+  // syncer::SyncServiceObserver:
+  // Session sync doesn't delete a tab with changes still to upload: it uploads
+  // them, and leaves the tab on the server until some tab changes. Has it look
+  // again then, for a tab that stays on this device.
+  void OnSyncCycleCompleted(syncer::SyncService* sync) override;
+  void OnSyncShutdown(syncer::SyncService* sync) override;
+
   // Unregisters the parked tabs of |node| and the nodes under it, and closes
   // them in a task (the strip may be notifying).
   void CloseParkedTabsUnder(const SidebarNode* node);
@@ -208,6 +243,12 @@ class SpaceService : public base::SupportsUserData::Data,
   base::flat_map<const SpaceModel*, std::unique_ptr<RestoredTabMatcher>>
       matchers_;
   base::flat_map<const SpaceModel*, base::Uuid> last_active_nodes_;
+  // The open tabs session sync was last told to leave out.
+  base::flat_set<tabs::TabHandle> kept_from_sync_;
+  bool updating_session_sync_ = false;
+  // Once a tab was left out.
+  base::ScopedObservation<syncer::SyncService, syncer::SyncServiceObserver>
+      sync_observation_{this};
   bool loaded_ = false;
   // OnSessionRestored() came before OnLoaded().
   bool session_restored_ = false;

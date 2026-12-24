@@ -1637,24 +1637,7 @@ bool IsInUnsyncedSpace(content::WebContents* contents) {
     return false;
   }
   SpaceService* service = SpaceService::GetIfExists(browser->GetProfile());
-  if (!service) {
-    return false;
-  }
-  SidebarNode* node = service->registry().GetNode(tab);
-  if (!node) {
-    return false;
-  }
-  const SpaceModel* space = service->space_list().FindSpaceOf(node);
-  if (!space) {
-    // A favorite's, which stays on this device with its space, whatever
-    // "Separate favorites for each space" says now.
-    space = service->space_list().FindSpace(node->favorite_space());
-    if (!space) {
-      // Perhaps of a deleted space that stayed here (DeleteSpace()).
-      return node->favorite_space().is_valid();
-    }
-  }
-  return !space->synced();
+  return service && service->KeepFromSessionSync(tab);
 }
 
 bool RevealParkedTab(content::WebContents* contents) {

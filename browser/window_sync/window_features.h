@@ -101,6 +101,10 @@ class WindowFeatures : public SpaceList::Observer {
   }
   void NotifySplitLayoutChanged() { split_layout_callbacks_.Notify(); }
 
+  // Whether its tabs get entries in the sidebar, once they show a page: not
+  // the parking window's (they have theirs), nor a Little Window's.
+  bool has_entries() const { return !is_parking_window_ && !outside_sidebar_; }
+
   // False for a moment while the window switches spaces.
   bool has_tab_strip_bridge() const { return !!bridge_; }
   // Not for the parking window.
@@ -398,9 +402,9 @@ bool KeepWindowWithNoTabs(BrowserWindowInterface* browser);
 bool IsInParkingWindow(content::WebContents* contents);
 
 // Whether |contents| is the live tab of an entry in a space that stays on
-// this device (SpaceModel::synced() off). Upstream's session sync leaves such
-// tabs out of this device's open tabs (docs/design/sync.md, "Spaces that
-// don't sync").
+// this device (SpaceModel::synced() off), or its space isn't known yet.
+// Upstream's session sync asks, and leaves such tabs out of this device's open
+// tabs (docs/design/sync.md, "Spaces that don't sync").
 bool IsInUnsyncedSpace(content::WebContents* contents);
 
 // |profile|'s most recently active window the user can see tabs in (normal,

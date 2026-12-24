@@ -103,6 +103,11 @@ class SpaceList : public SpaceModel::Observer {
   // The only space that shows |node|: the one that holds it, or
   // GetFavoriteSpace().
   SpaceModel* FindOnlySpaceShowing(const SidebarNode& node) const;
+  // Whether |node|'s open tab stays out of session sync: its space doesn't
+  // sync (docs/design/sync.md, "Spaces that don't sync"). A favorite goes by
+  // the space it has, whatever the setting says now; one whose space isn't in
+  // the list may be of a deleted space that stayed on this device.
+  bool StaysOnThisDevice(const SidebarNode& node) const;
   // The space a favorite made in |space| gets
   // (SpaceModel::SetFavoriteSpace()).
   base::Uuid GetNewFavoriteSpace(const SpaceModel& space) const;

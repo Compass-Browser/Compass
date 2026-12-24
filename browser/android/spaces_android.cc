@@ -19,9 +19,16 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "chrome/browser/android/tab_android.h"
+#include "chrome/browser/flags/android/chrome_session_state.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/sync/glue/synced_tab_delegate_android.h"
+#include "chrome/browser/sync/session_sync_service_factory.h"
+#include "chrome/browser/sync/sessions/sync_sessions_web_contents_router.h"
+#include "chrome/browser/sync/sessions/sync_sessions_web_contents_router_factory.h"
+#include "chrome/browser/sync/sync_service_factory.h"
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
+#include "compass/browser/android/unsynced_tabs.h"
 #include "compass/browser/easels/easel_store.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/pin_toggle.h"
@@ -31,6 +38,10 @@
 #include "compass/browser/ui/easels/easel_titles.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "components/prefs/pref_service.h"
+#include "components/sync/service/sync_service.h"
+#include "components/sync_sessions/open_tabs_ui_delegate.h"
+#include "components/sync_sessions/session_sync_service.h"
+#include "components/sync_sessions/synced_session.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "url/gurl.h"
@@ -134,6 +145,10 @@ SpacesAndroid* SpacesAndroid::GetIfExists(Profile* profile) {
 }
 
 SpacesAndroid::SpacesAndroid(Profile* profile) : profile_(profile) {
+  SetUnsyncedTabCheck([](Profile* tab_profile, int tab_id) {
+    SpacesAndroid* spaces = GetIfExists(tab_profile);
+    return spaces && spaces->KeepFromSessionSync(tab_id);
+  });
   // "Separate favorites for each space" (docs/design/sidebar.md, "Favorites
   // per space").
   auto update_favorites = [](SpacesAndroid* spaces) {
@@ -1189,6 +1204,116 @@ base::Uuid SpacesAndroid::NewFavoriteSpace(const SpaceModel& target,
                                        : base::Uuid();
 }
 
+bool SpacesAndroid::KeepFromSessionSync(int tab_id) {
+  bool keep = true;
+  if (const SidebarNode* node = FindNode(NodeFor(tab_id))) {
+    keep = list_.StaysOnThisDevice(*node);
+  } else {
+    for (TabModel* model : TabModelList::models()) {
+      for (int i = 0; i < model->GetTabCount(); ++i) {
+        TabAndroid* tab = model->GetTabAt(i);
+        if (tab && tab->GetAndroidId() == tab_id) {
+          keep = StaysOnThisDevice(*tab, *model);
+        }
+      }
+    }
+  }
+  if (keep) {
+    kept_from_sync_.insert(tab_id);
+    // Only session sync asks, so this doesn't create the sync service.
+    if (!sync_observation_.IsObserving() && !profile_->ShutdownStarted()) {
+      if (syncer::SyncService* service =
+              SyncServiceFactory::GetForProfile(profile_)) {
+        sync_observation_.Observe(service);
+      }
+    }
+  }
+  return keep;
+}
+
+void SpacesAndroid::OnSyncCycleCompleted(syncer::SyncService* service) {
+  sync_sessions::SessionSyncService* session_sync =
+      SessionSyncServiceFactory::GetForProfile(profile_);
+  sync_sessions::OpenTabsUIDelegate* synced_tabs =
+      session_sync ? session_sync->GetOpenTabsUIDelegate() : nullptr;
+  const sync_sessions::SyncedSession* session = nullptr;
+  if (!synced_tabs || !synced_tabs->GetLocalSession(&session)) {
+    return;
+  }
+  for (int tab_id : kept_from_sync_) {
+    const SidebarNode* node = FindNode(NodeFor(tab_id));
+    const sessions::SessionTab* synced_tab = nullptr;
+    if (node && list_.StaysOnThisDevice(*node) &&
+        synced_tabs->GetForeignTab(
+            session->GetSessionTag(),
+            SyncedTabDelegateAndroid::SessionIdFromAndroidId(tab_id),
+            &synced_tab)) {
+      sync_sessions::SyncSessionsWebContentsRouterFactory::GetForProfile(
+          profile_)
+          ->NotifyTabModified(nullptr, /*page_load_completed=*/false);
+      return;
+    }
+  }
+}
+
+void SpacesAndroid::OnSyncShutdown(syncer::SyncService* service) {
+  sync_observation_.Reset();
+}
+
+bool SpacesAndroid::StaysOnThisDevice(TabAndroid& tab, const TabModel& model) {
+  const SidebarNode* node = FindNode(NodeFor(tab.GetAndroidId()));
+  if (!node &&
+      model.activity_type() != chrome::android::ActivityType::kTabbed) {
+    // A Little Window's, or an app's custom tab: never in the sidebar.
+    return false;
+  }
+  if (!node && loaded_ &&
+      model.GetTabModelType() == TabModel::TabModelType::kHeadless) {
+    // A closed window's: the entry it gets as its window opens.
+    node = FindUnopenedEntry(tab.GetURL(), list_.active_space());
+  }
+  return !node || list_.StaysOnThisDevice(*node);
+}
+
+void SpacesAndroid::UpdateSessionSync() {
+  std::set<int> kept;
+  std::vector<content::WebContents*> back;
+  for (TabModel* model : TabModelList::models()) {
+    if (model->GetProfile() != profile_) {
+      continue;
+    }
+    for (int i = 0; i < model->GetTabCount(); ++i) {
+      TabAndroid* tab = model->GetTabAt(i);
+      if (!tab) {
+        continue;
+      }
+      if (StaysOnThisDevice(*tab, *model)) {
+        kept.insert(tab->GetAndroidId());
+      } else if (kept_from_sync_.contains(tab->GetAndroidId()) &&
+                 tab->GetContents()) {
+        back.push_back(tab->GetContents());
+      }
+    }
+  }
+  if (kept == kept_from_sync_) {
+    return;
+  }
+  kept_from_sync_ = std::move(kept);
+  // Null off the record; does nothing while sessions don't sync.
+  sync_sessions::SyncSessionsWebContentsRouter* router =
+      sync_sessions::SyncSessionsWebContentsRouterFactory::GetForProfile(
+          profile_);
+  if (!router) {
+    return;
+  }
+  for (content::WebContents* contents : back) {
+    router->NotifyTabModified(contents, /*page_load_completed=*/false);
+  }
+  // It goes through the windows: finds the tabs left out, and reads the
+  // unloaded ones that are back.
+  router->NotifyTabModified(nullptr, /*page_load_completed=*/false);
+}
+
 void SpacesAndroid::SetFavoriteSpace(const base::Uuid& node_id,
                                      const base::Uuid& space_id) {
   if (SidebarNode* node = list_.favorites().FindById(node_id)) {
@@ -1364,6 +1489,7 @@ void SpacesAndroid::Changed() {
 
 void SpacesAndroid::NotifyChanged() {
   notify_pending_ = false;
+  UpdateSessionSync();
   for (Observer& observer : observers_) {
     observer.OnSpacesChanged();
   }

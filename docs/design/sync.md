@@ -1049,9 +1049,22 @@ flag itself never syncs, so there's no proto field.
   of spaces that have none.
 - **Open tabs** (`SESSIONS`): tabs of a local space aren't in this device's
   synced session, so other devices' "Tabs from other devices" don't list
-  them (`compass::IsInUnsyncedSpace()`, called by
-  `TabContentsSyncedTabDelegate::ShouldSync()`, desktop). History still
-  syncs: it's the profile's, not the space's.
+  them. History still syncs: it's the profile's, not the space's.
+  - The rule is `SpaceList::StaysOnThisDevice()`; session sync asks about a
+    tab in `TabContentsSyncedTabDelegate::ShouldSync()`, which keeps its
+    changes here, and in the window's `GetTabIdAt()`: a tab without an ID is
+    left out of the window, and sync deletes what it had of it (patches).
+  - A tab whose space isn't known yet is held back too: the saved spaces are
+    still loading, or it just left the empty page and gets its entry a moment
+    after sync asks.
+  - Sync asks only when a tab changes. So the switch, a moved entry, a
+    favorite's space and a new entry have it look again when they change the
+    answer for a tab (`UpdateSessionSync()` in `SpaceService`, and in
+    `SpacesAndroid`).
+  - It doesn't delete a tab with a change still to upload: that goes up, and
+    the tab would stay on the server until some tab changes.
+    `OnSyncCycleCompleted()` has it look again then, so such a page can be
+    there for a moment (unlisted: the window doesn't have it).
 - **Moving to another profile** keeps the flag.
 - **Favicons**: hosts of a local space's entries aren't offered, and an
   icon only a local space uses is collected (`GetEntryUrlsByHost()`).
@@ -1065,10 +1078,9 @@ flag itself never syncs, so there's no proto field.
     in the sidebar has the switch, where the desktop shows it
     (`SidebarState.offersSync()`), asking in a dialog before it turns off;
     the space's button in the row of spaces has the dot, and its content
-    description says "On this device only". Its open tabs aren't filtered
-    yet: `TabContentsSyncedTabDelegate::ShouldSync()`'s check is the
-    desktop's (no window_sync on Android), so other devices still list a
-    local space's open tabs under "Tabs from other devices".
+    description says "On this device only". Session sync asks about its open
+    tabs by their Android ID (`browser/android/unsynced_tabs.h`), as most
+    aren't loaded.
   - iOS (`CompassSpacesBridge`, `Space.synced`, saved as `localOnly`): the
     same rules in its change-driven bridge (`desired()` gives nothing for a
     local space's nodes; `localChanged()` deletes a space turned off and
@@ -1081,7 +1093,8 @@ flag itself never syncs, so there's no proto field.
   `TurningSyncOnUploads`, `LocalSpacesKeepTheirPlace`;
   `SidebarSerializerTest.LocalOnlyRoundTrips`; `SpaceModelTest.SetSynced`;
   `SidebarPageHandlerTest.SetSpaceSynced`;
-  `CompassSidebarBrowserTest.LocalSpace` (menu, marker, session sync);
+  `CompassSidebarBrowserTest.LocalSpace` (menu, marker);
+  `SessionSyncBrowserTest` (open tabs, desktop);
   `CompassMainMenuBrowserTest.SpacesMenu`; Android
   `SidebarStateTest.offersSyncWhereTheDesktopDoes`; iOS
   `LocalSpaceSyncTests`.

@@ -116,6 +116,15 @@ source_set("claude_sidebar") {
   ]
 }
 
+# What Chrome's session sync asks about a tab. Apart from :spaces, which
+# depends on it.
+source_set("unsynced_tabs") {
+  sources = [
+    "unsynced_tabs.cc",
+    "unsynced_tabs.h",
+  ]
+}
+
 # The spaces model (SpacesAndroid) and its bridge. Compass sync
 # (//compass/browser/sync) depends on it for COMPASS_SPACES.
 source_set("spaces") {
@@ -135,6 +144,7 @@ source_set("spaces") {
   # The archiver asks Chrome's tab models which tabs play sound (their
   # headers come with //chrome/browser, which this links into).
   deps = [
+    ":unsynced_tabs",
     "//base",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
@@ -146,6 +156,8 @@ source_set("spaces") {
     "//compass/browser/sidebar",
     "//compass/browser/ui/easels:titles",
     "//components/prefs",
+    "//components/sync/service",
+    "//components/sync_sessions",
     "//content/public/browser",
     "//url",
   ]

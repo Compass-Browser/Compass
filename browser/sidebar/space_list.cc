@@ -160,6 +160,14 @@ SpaceModel* SpaceList::FindOnlySpaceShowing(const SidebarNode& node) const {
   return space ? space : GetFavoriteSpace(node);
 }
 
+bool SpaceList::StaysOnThisDevice(const SidebarNode& node) const {
+  const SpaceModel* space = FindSpaceOf(&node);
+  if (!space) {
+    space = FindSpace(node.favorite_space());
+  }
+  return space ? !space->synced() : node.favorite_space().is_valid();
+}
+
 base::Uuid SpaceList::GetNewFavoriteSpace(const SpaceModel& space) const {
   return favorites_per_space_ && space.kind() == SpaceModel::Kind::kSpace
              ? space.id()

@@ -102,6 +102,35 @@ TEST(SpaceListTest, FavoritesPerSpace) {
   EXPECT_TRUE(list.ShowsFavorite(*home, *of_work));
 }
 
+// Whose open tabs stay out of session sync (docs/design/sync.md, "Spaces that
+// don't sync").
+TEST(SpaceListTest, StaysOnThisDevice) {
+  SpaceList list;
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  SidebarNode* tab =
+      work->AddTab(work->today_root(), 0, GURL("https://a.test/"), u"A");
+  SpaceModel& favorites = list.favorites();
+  SidebarNode* everywhere = favorites.AddTab(favorites.pinned_root(), 0,
+                                             GURL("https://b.test/"), u"B");
+  SidebarNode* of_work = favorites.AddTab(favorites.pinned_root(), 1,
+                                          GURL("https://c.test/"), u"C");
+  favorites.SetFavoriteSpace(of_work, work->id());
+  EXPECT_FALSE(list.StaysOnThisDevice(*tab));
+  EXPECT_FALSE(list.StaysOnThisDevice(*of_work));
+
+  work->SetSynced(false);
+  EXPECT_TRUE(list.StaysOnThisDevice(*tab));
+  // Also with the setting off, when every space shows it.
+  EXPECT_FALSE(list.favorites_per_space());
+  EXPECT_TRUE(list.StaysOnThisDevice(*of_work));
+  EXPECT_FALSE(list.StaysOnThisDevice(*everywhere));
+
+  // Its space is gone, and didn't sync.
+  list.ReleaseFavoritesOf(*work);
+  list.RemoveSpace(*work);
+  EXPECT_TRUE(list.StaysOnThisDevice(*of_work));
+}
+
 TEST(SpaceListTest, FindsTheSpaceOfANode) {
   SpaceList list;
   SpaceModel* work = list.AddSpace(1, u"Work");

@@ -47,6 +47,7 @@ if (!is_android) {
       "//compass/browser/sidebar",
       "//components/sessions",
       "//components/split_tabs",
+      "//components/sync/service",
       "//components/tab_groups",
       "//components/tabs:public",
       "//ui/base/unowned_user_data",
@@ -60,6 +61,7 @@ if (!is_android) {
       "//chrome/browser/profiles:profile_util",
       "//chrome/browser/profiles/keep_alive",
       "//chrome/browser/sessions",
+      "//chrome/browser/sync",
       "//chrome/browser/tab_list",
       "//chrome/browser/ui:browser_init_state",
       "//chrome/browser/ui:browser_live_tab_context",
@@ -80,6 +82,7 @@ if (!is_android) {
       "//components/favicon/core",
       "//components/prefs",
       "//components/strings",
+      "//components/sync_sessions",
       "//components/viz/common",
       "//content/public/browser",
       "//skia",
@@ -126,20 +129,30 @@ if (!is_android) {
   source_set("browser_tests") {
     testonly = true
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-    sources = [ "session_spaces_browsertest.cc" ]
+    sources = [
+      "session_spaces_browsertest.cc",
+      "session_sync_browsertest.cc",
+    ]
     deps = [
       ":window_sync",
       "//base",
       "//base/test:test_support",
       "//chrome/browser",
       "//chrome/browser/prefs",
+      "//chrome/browser/prefs:util",
       "//chrome/browser/profiles:profile",
+      "//chrome/browser/sync",
       "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/sync",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/test:test_support",
       "//chrome/test:test_support_ui",
       "//compass/browser/sidebar",
       "//compass/browser/ui",
+      "//components/sync/protocol",
+      "//components/sync_device_info",
+      "//components/sync_sessions",
+      "//components/sync_sessions:test_support",
       "//content/public/browser",
       "//content/test:test_support",
       "//testing/gmock",

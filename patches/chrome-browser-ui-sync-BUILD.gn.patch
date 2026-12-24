@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/sync/BUILD.gn b/chrome/browser/ui/sync/BUILD.gn
-index 2ce6b46bc91653d9abb7b2a16a6b32a2c4c81955..733c7ef8aabd1072775146b751f3c7e2b966c4c1 100644
+index 2ce6b46bc91653d9abb7b2a16a6b32a2c4c81955..2f1e5c376be33100e89fb7914ed7db81c6af6507 100644
 --- a/chrome/browser/ui/sync/BUILD.gn
 +++ b/chrome/browser/ui/sync/BUILD.gn
-@@ -60,6 +60,8 @@ source_set("impl") {
+@@ -60,12 +60,17 @@ source_set("impl") {
        "browser_synced_window_delegates_getter.cc",
      ]
      deps += [
@@ -11,3 +11,12 @@ index 2ce6b46bc91653d9abb7b2a16a6b32a2c4c81955..733c7ef8aabd1072775146b751f3c7e2
        "//chrome/browser/sync",
        "//chrome/browser/ui/tabs:tab_strip",
        "//components/bookmarks/browser",
+       "//components/browser_sync",
+       "//components/history/core/browser",
+     ]
++  } else {
++    # The same on Android.
++    deps += [ "//compass/browser/android:unsynced_tabs" ]
+   }
+ 
+   if (toolkit_views) {

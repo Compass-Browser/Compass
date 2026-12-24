@@ -1,0 +1,25 @@
+diff --git a/chrome/browser/ui/sync/browser_synced_window_delegate.cc b/chrome/browser/ui/sync/browser_synced_window_delegate.cc
+index ba60daab30acc1c07e0907732dfd05e9c0c77a0b..c0f42e1b7b1c2442a525042db427dfec6410e0d0 100644
+--- a/chrome/browser/ui/sync/browser_synced_window_delegate.cc
++++ b/chrome/browser/ui/sync/browser_synced_window_delegate.cc
+@@ -11,6 +11,7 @@
+ #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
+ #include "chrome/browser/ui/sync/browser_synced_tab_delegate.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "compass/browser/window_sync/window_features.h"
+ #include "components/sessions/core/session_id.h"
+ #include "components/sync/base/features.h"
+ #include "components/tabs/public/tab_interface.h"
+@@ -86,6 +87,12 @@ sync_sessions::SyncedTabDelegate* BrowserSyncedWindowDelegate::GetTabAt(
+ }
+ 
+ SessionID BrowserSyncedWindowDelegate::GetTabIdAt(int index) const {
++  // Compass: the tabs of a space that stays on this device don't sync. Sync
++  // skips a tab without an ID, and then deletes what it had of it.
++  if (compass::IsInUnsyncedSpace(
++          tab_strip_model_->GetTabAtIndex(index)->GetContents())) {
++    return SessionID::InvalidValue();
++  }
+   return GetTabAt(index)->GetSessionId();
+ }
+ 
