@@ -86,6 +86,11 @@ KNOWN_FLAKY = {
 # /dev/shm. So these runs say nothing about the sandbox itself.
 CONTAINER_TEST_ARGS = ('--no-sandbox', '--disable-dev-shm-usage')
 
+# The headless window is too narrow for tests that widen the sidebar, and
+# without a GPU a canvas the test program reads back is blank.
+BROWSER_TEST_ARGS = ('--window-size=1400,900',
+                     '--disable-accelerated-2d-canvas')
+
 
 class Refused(Exception):
   """The trial can't run here or now."""
@@ -676,7 +681,10 @@ class Trial:
             '--test-launcher-summary-output=%s' % summary, *extra]
     if self.container:
       args += CONTAINER_TEST_ARGS
-    browser = ['--browser'] if stage == 'browser_tests' else []
+    browser = []
+    if stage == 'browser_tests':
+      browser = ['--browser']
+      args += BROWSER_TEST_ARGS
     screen = self.screen() if self.container else contextlib.nullcontext()
     with screen as env:
       code, start = self.compass(

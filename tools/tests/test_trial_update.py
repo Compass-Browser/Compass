@@ -215,6 +215,10 @@ class TrialTest(unittest.TestCase):
       self.assertTrue(call[0] == 'gen' or '--skip-patches' in call)
     browser = [c for c in self.tools.calls if '--browser' in c]
     self.assertIn('--test-launcher-jobs=4', browser[0])
+    self.assertIn('--window-size=1400,900', browser[0])
+    unit = [c for c in self.tools.calls
+            if c[0] == 'test' and '--browser' not in c]
+    self.assertNotIn('--window-size=1400,900', unit[0])
     report = json.loads((t.directory / 'report.json').read_text())
     self.assertEqual(report['outcome'], 'passed')
     self.assertIn('**passed**', (t.directory / 'report.md').read_text())

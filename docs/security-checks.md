@@ -48,7 +48,8 @@ python3 tools/security/trial_update.py restore <version>
 ```
 
 In a container the tests get a virtual screen (`xvfb` and `openbox` must be
-installed) and run without Chromium's sandbox.
+installed) and run without Chromium's sandbox. Tests that lose their window's
+focus to another test's fail in the first pass; the second runs them alone.
 
 Restore the checkout before fuzzing in it. Exit codes: 0 fine, 1 problems, 2 it
 couldn't run, 3 the checkout is in use.
