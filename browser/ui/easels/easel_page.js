@@ -403,6 +403,26 @@ window.__compassEasel = window.__compassEasel || (() => {
     return true;
   }
 
+  // The tab's capture sends a frame when the page draws one, and a still page
+  // may have drawn its last before anything reads them: the video would wait
+  // for its first frame for good. This redraws one pixel, all but clear, in
+  // the window's corner until the returned function is called.
+  function keepDrawing() {
+    const {host, root} = makeHost(
+        'div{position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:.01}');
+    const dot = el('div', '');
+    root.appendChild(dot);
+    let on = false;
+    const timer = setInterval(() => {
+      on = !on;
+      dot.style.background = on ? '#000' : '#fff';
+    }, 50);
+    return () => {
+      clearInterval(timer);
+      host.remove();
+    };
+  }
+
   // Picture in Picture from Capture Screenshot: |region| (CSS pixels of the
   // viewport) of this tab, live. |streamId| is the tab's capture, which the
   // browser registered for this frame alone (TabCaptureRegistry); each frame
@@ -418,6 +438,7 @@ window.__compassEasel = window.__compassEasel || (() => {
     stopPip();
     let p = null;
     let stream = null;
+    let stopDrawing = () => {};
     try {
       const dpr = window.devicePixelRatio || 1;
       stream = await navigator.mediaDevices.getUserMedia({
@@ -439,6 +460,7 @@ window.__compassEasel = window.__compassEasel || (() => {
       processor.readable
           .pipeThrough(new TransformStream({
             transform(frame, controller) {
+              stopDrawing();
               let cropped = null;
               try {
                 // The frame shows the visual viewport, at its own scale.
@@ -488,6 +510,7 @@ window.__compassEasel = window.__compassEasel || (() => {
       source.addEventListener('ended', () => {
         if (pipSession === p) stopPip();
       });
+      stopDrawing = keepDrawing();
       await video.play();
       if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
         await new Promise((resolve) => video.addEventListener(
@@ -503,6 +526,8 @@ window.__compassEasel = window.__compassEasel || (() => {
         stopPip();
         toast(failed);
       }
+    } finally {
+      stopDrawing();
     }
   }
 

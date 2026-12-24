@@ -39,6 +39,8 @@
 #include "compass/browser/downloads_folder/folder_files.h"
 #include "compass/browser/ui/easels/page_screenshot.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/render_widget_host.h"
 #include "content/public/browser/render_widget_host_view.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -436,10 +438,16 @@ IN_PROC_BROWSER_TEST_F(EaselCaptureBrowserTest, ScreenshotRegionInPip) {
   content::SimulateMouseEvent(tab(), WebInputEvent::Type::kMouseUp,
                               blink::WebMouseEvent::Button::kLeft,
                               gfx::Point(230, 140));
+  // The keys go to the page only once the drag has: with pixels drawn, the
+  // mouse waits for a frame.
+  content::RenderWidgetHost* const widget =
+      tab()->GetPrimaryMainFrame()->GetRenderWidgetHost();
+  content::RunUntilInputProcessed(widget);
   // Copy is focused; Picture in Picture is two below it.
   for (int i = 0; i < 2; ++i) {
     content::SimulateKeyPress(tab(), ui::DomKey::TAB, ui::DomCode::TAB,
                               ui::VKEY_TAB, false, false, false, false);
+    content::RunUntilInputProcessed(widget);
   }
   content::SimulateKeyPress(tab(), ui::DomKey::ENTER, ui::DomCode::ENTER,
                             ui::VKEY_RETURN, false, false, false, false);
