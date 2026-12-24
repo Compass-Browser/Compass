@@ -313,6 +313,8 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
 
     /** A tab shows (CompassBar): with a regular one, no incognito tab covers the space's page. */
     public void onTabShown(@Nullable Tab tab) {
+        // The start page has no entry, whose changes would tell the sidebar.
+        mState.setCurrentTab(tab != null ? tab.getId() : Tab.INVALID_TAB_ID);
         if (tab != null && !tab.isIncognito()) mPage.onUncovered();
     }
 
