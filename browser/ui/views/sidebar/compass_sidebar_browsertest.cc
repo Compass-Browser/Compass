@@ -2407,7 +2407,10 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AppMenuIsBeforeTheSpaces) {
     (async () => {
       const menu = document.querySelector('compass-sidebar-app').shadowRoot
                        .querySelector('#appMenu');
-      await Promise.all(menu.getAnimations().map(a => a.finished));
+      // A fade that another one replaces rejects its `finished`.
+      for (let fades; (fades = menu.getAnimations()).length;) {
+        await Promise.allSettled(fades.map(a => a.finished));
+      }
       const probe = document.createElement('div');
       probe.style.background = 'var(--color-toolbar-ink-drop-hover)';
       document.body.append(probe);
