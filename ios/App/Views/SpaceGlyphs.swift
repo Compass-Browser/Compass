@@ -213,7 +213,7 @@ enum SpaceGlyphs {
     Glyph(name: "satellite", asset: "space.satellite", category: "tech", labels: ["Satellite", "Satellite", "Satélite", "Satellite", "Satélite", "卫星", "衛星"]),
     Glyph(name: "station", asset: "space.station", category: "tech", labels: ["Antenna", "Antenna", "Antena", "Antenne", "Antena", "天线", "天線"]),
     Glyph(name: "database_2", asset: "space.database_2", category: "tech", labels: ["Data center", "Data center", "Centro de datos", "Centre de données", "Data center", "数据中心", "資料中心"]),
-    Glyph(name: "card", asset: "space.card", category: "money", labels: ["Card", "Carta", "Tarjeta", "Carte bancaire", "Cartão", "银行卡", "銀行卡"]),
+    Glyph(name: "card", asset: "space.card", category: "money", labels: ["Card", "Carta", "Tarjeta", "Carte bancaire", "Cartão", "银行卡", "卡片"]),
     Glyph(name: "banknote", asset: "space.banknote", category: "money", labels: ["Cash", "Contanti", "Efectivo", "Espèces", "Dinheiro", "现金", "現金"]),
     Glyph(name: "dollar", asset: "space.dollar", category: "money", labels: ["Dollar", "Dollaro", "Dólar", "Dollar", "Dólar", "美元", "美元"]),
     Glyph(name: "euro", asset: "space.euro", category: "money", labels: ["Euro", "Euro", "Euro", "Euro", "Euro", "欧元", "歐元"]),

@@ -242,7 +242,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ChatGPT 未接受您的登入。如果您在 ChatGPT 的設定中斷開了與 Compass 的連線，請重新登入。"
+            "value" : "ChatGPT 未接受您的登入。如果您在 ChatGPT 的設定裡中斷了與 Compass 的連線，請重新登入。"
           }
         }
       }
@@ -324,7 +324,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ChatGPT 未向 Compass 提供長期登入憑據。請重試。"
+            "value" : "ChatGPT 未向 Compass 提供長期登入憑證。請重試。"
           }
         }
       }
@@ -1800,7 +1800,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "伺服器返回了 HTTP %lld。"
+            "value" : "伺服器傳回了 HTTP %lld。"
           }
         }
       }
@@ -1964,7 +1964,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "登入超時。請重試。"
+            "value" : "登入逾時。請重試。"
           }
         }
       }

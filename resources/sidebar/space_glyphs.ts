@@ -1228,7 +1228,7 @@ export const SPACE_GLYPHS: SpaceGlyph[] = [
   {
     name: 'card',
     category: 'money',
-    label: {en: "Card", it: "Carta", es: "Tarjeta", fr: "Carte bancaire", 'pt-BR': "Cartão", 'zh-CN': "银行卡", 'zh-TW': "銀行卡"},
+    label: {en: "Card", it: "Carta", es: "Tarjeta", fr: "Carte bancaire", 'pt-BR': "Cartão", 'zh-CN': "银行卡", 'zh-TW': "卡片"},
     icon: 'space-card',
     filledIcon: 'space-card-filled',
   },

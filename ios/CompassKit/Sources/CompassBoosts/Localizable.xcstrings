@@ -406,7 +406,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「%@」不是有效的網站格式。請使用主機名（「example.com」，也涵蓋 www.），或使用「*.example.com」表示該域名及其所有子網域，後面可以加上路徑前綴（「github.com/settings」）。"
+            "value" : "「%@」不是有效的網站格式。請使用主機名稱（「example.com」，也涵蓋 www.），或使用「*.example.com」表示該網域及其所有子網域，後面可以加上路徑前綴（「github.com/settings」）。"
           }
         }
       }

@@ -227,7 +227,7 @@ internal object SpaceSymbols {
         Symbol("satellite", R.drawable.compass_space_satellite, "tech", "Satellite", "Satellite", "Satélite", "Satellite", "Satélite", "卫星", "衛星"),
         Symbol("station", R.drawable.compass_space_station, "tech", "Antenna", "Antenna", "Antena", "Antenne", "Antena", "天线", "天線"),
         Symbol("database_2", R.drawable.compass_space_database_2, "tech", "Data center", "Data center", "Centro de datos", "Centre de données", "Data center", "数据中心", "資料中心"),
-        Symbol("card", R.drawable.compass_space_card, "money", "Card", "Carta", "Tarjeta", "Carte bancaire", "Cartão", "银行卡", "銀行卡"),
+        Symbol("card", R.drawable.compass_space_card, "money", "Card", "Carta", "Tarjeta", "Carte bancaire", "Cartão", "银行卡", "卡片"),
         Symbol("banknote", R.drawable.compass_space_banknote, "money", "Cash", "Contanti", "Efectivo", "Espèces", "Dinheiro", "现金", "現金"),
         Symbol("dollar", R.drawable.compass_space_dollar, "money", "Dollar", "Dollaro", "Dólar", "Dollar", "Dólar", "美元", "美元"),
         Symbol("euro", R.drawable.compass_space_euro, "money", "Euro", "Euro", "Euro", "Euro", "Euro", "欧元", "歐元"),

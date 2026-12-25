@@ -66,6 +66,14 @@ class XtbTest(unittest.TestCase):
                                        {'1': 'Uno'})
       self.assertEqual(len(list(Path(d).iterdir())), 1)
 
+  def test_hong_kong_keeps_its_own_wording(self):
+    with tempfile.TemporaryDirectory() as d:
+      hk = Path(d, 'x_zh-HK.xtb')
+      update_translations.write_xtb(str(hk), 'zh-HK', {'1': '私隱'})
+      update_translations.write_copies(str(Path(d, 'x_zh-TW.xtb')), 'zh-TW',
+                                       {'1': '隱私權'})
+      self.assertEqual(update_translations.read_xtb(hk), {'1': '私隱'})
+
   def test_missing_xtb_reads_empty(self):
     self.assertEqual(update_translations.read_xtb('/nonexistent/x.xtb'), {})
 

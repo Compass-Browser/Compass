@@ -129,10 +129,11 @@ noun's gender; the same English that needs two translations gets a
   (`resources/sidebar/i18n.ts`, Easel's own copy) in code. A key that isn't
   registered, or `$N` in a `$i18n{}` message, hits a CHECK.
 - **Translations:** Italian, Spanish, French, Brazilian Portuguese,
-  Simplified Chinese and Traditional Chinese (Taiwan) in
+  Simplified Chinese and Traditional Chinese (Taiwan and Hong Kong) in
   `strings/translations/compass_strings_<lang>.xtb`
-  (`it`, `es`, `fr`, `pt-BR`, `zh-CN`, `zh-TW`), each listed in
-  `strings/compass_strings.grd`. The tool also writes `es-419`, `fr-CA` and
+  (`it`, `es`, `fr`, `pt-BR`, `zh-CN`, `zh-HK`, `zh-TW`), each listed in
+  `strings/compass_strings.grd`. Hong Kong has its own wording in the
+  desktop messages and shares Taiwan’s space icon labels. The tool also writes `es-419`, `fr-CA` and
   `pt-PT` as copies of `es`, `fr` and `pt-BR` (`REGIONAL_COPIES`), or those
   browsers would show English. Labels are quoted with “ ” in Simplified
   Chinese and with 「 」 in Traditional Chinese, on every platform.
