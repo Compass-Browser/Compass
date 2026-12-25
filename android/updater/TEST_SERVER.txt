@@ -1,0 +1,2 @@
+This build of Compass updates itself from a test server
+(compass_android_update_test_server): never release it.

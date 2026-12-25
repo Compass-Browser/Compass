@@ -1,0 +1,27 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# The Android release's own args (docs/design/updates.md, "Android").
+
+declare_args() {
+  # The Compass channel a release was built for (`compass play prepare
+  # --channel`): canary, beta or stable, which its reports say, and the
+  # channel the GitHub APK's updater reads when no more stable one offers its
+  # version. Empty in development builds, which don't update. Promoting moves
+  # the same build between channels, so a version promoted later keeps saying
+  # the channel it first shipped on.
+  compass_android_channel = ""
+
+  # Where the GitHub APK's updater reads the feeds, for tests against a local
+  # server ("http://localhost:8123"): downloads may then come from there too.
+  # There is no way to change it in a built app. Empty: the update server.
+  # `compass release publish-android` refuses a build made with it.
+  compass_android_update_test_server = ""
+
+  # The SHA-256 of the certificate (lowercase hex) an APK must be signed with
+  # to update itself: the release key's (`apksigner verify --print-certs`).
+  # Tests set their own.
+  compass_android_update_certificate =
+      "2a33a6aae3e4f8bc5f560dc176eb049cb72f4f5977ccc5cb2d3856794c712c66"
+}

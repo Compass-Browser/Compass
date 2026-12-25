@@ -852,6 +852,25 @@
   <string name="compass_whats_new_changelog_text">Todas as versões, com todos os detalhes, estão no registro de alterações.</string>
   <string name="compass_whats_new_changelog_link">Registro de alterações completo</string>
   <string name="compass_whats_new_english_only">As notas da versão estão em inglês.</string>
+  <string name="compass_update_section">Atualizações</string>
+  <string name="compass_update_check">Buscar atualizações</string>
+  <string name="compass_update_auto">Atualizar automaticamente</string>
+  <string name="compass_update_auto_summary">Baixa pelo Wi-Fi e instala quando você não está usando o Compass</string>
+  <string name="compass_update_checking">Buscando atualizações…</string>
+  <string name="compass_update_up_to_date">O Compass está atualizado</string>
+  <string name="compass_update_check_failed">Não foi possível buscar atualizações</string>
+  <string name="compass_update_available">Atualização disponível</string>
+  <string name="compass_update_ready">Atualização pronta</string>
+  <string name="compass_update_version_size">Versão %1$s, %2$s</string>
+  <string name="compass_update_version">Versão %1$s</string>
+  <string name="compass_update_download">Baixar</string>
+  <string name="compass_update_install">Instalar</string>
+  <string name="compass_update_downloading">Baixando a atualização: %1$d%%</string>
+  <string name="compass_update_installing">Instalando a atualização…</string>
+  <string name="compass_update_download_failed">Não foi possível baixar a atualização</string>
+  <string name="compass_update_install_failed">Não foi possível instalar a atualização</string>
+  <string name="compass_update_no_space">Não há espaço para a atualização: libere %1$s</string>
+  <string name="compass_update_tap_to_open">Toque para abrir o Compass</string>
   <!-- First-run onboarding (OnboardingUi.kt). -->
   <string name="compass_onboarding_welcome_title">Bem-vindo ao Compass</string>
   <string name="compass_onboarding_welcome_text">Vamos configurar algumas coisas. Leva um minuto, e você pode mudar tudo depois em Configurações.</string>

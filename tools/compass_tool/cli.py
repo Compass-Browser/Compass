@@ -942,8 +942,10 @@ def android_apk_name(version: str) -> str:
 def publish_android(layout: Layout, args) -> None:
   """An Android release on GitHub: the release build's APK (`compass_apk`,
   built after `compass play prepare --version <version>`), signed with the
-  release key, as an asset of the version's prerelease. Its versionCode must
-  be the version's, and its certificate the release key's."""
+  release key, as an asset of the version's prerelease, and then in the
+  feeds, where copies installed from GitHub find it (docs/design/updates.md,
+  "Android"). Its versionCode must be the version's, and its certificate the
+  release key's."""
   if not args.version:
     raise CommandError('publish-android: which version? (the one `compass '
                        'play prepare --version` set)')
@@ -957,6 +959,10 @@ def publish_android(layout: Layout, args) -> None:
     if not path.is_file():
       raise CommandError('publish-android: the release key is missing (%s)'
                          % path)
+  if android.has_test_updater(built):
+    raise CommandError('publish-android: %s updates from a test server: clear '
+                       '%s in args.gn (`compass play prepare` does) and build '
+                       'again' % (built.name, ANDROID_TEST_SERVER_ARG))
   src = layout.src
   try:
     code = android.apk_version_code(src, built)
@@ -974,18 +980,28 @@ def publish_android(layout: Layout, args) -> None:
     if android.apk_signer_sha256(src, signed) != expected:
       raise CommandError('publish-android: %s isn\'t signed with the release '
                          'key' % signed.name)
+    if android.updater_certificate(layout.root) != expected:
+      raise CommandError('publish-android: compass_android_update_certificate '
+                         '(android/updates.gni) isn\'t the release key\'s, %s: '
+                         'the APK wouldn\'t update itself' % expected)
   except android.ApkError as e:
     raise CommandError('publish-android: %s' % e)
   print('%s: versionCode %d, signed with the release key' % (signed, code))
   if args.no_upload:
     print('would upload %s to %s' % (signed.name, release.github_tag(version)))
     return
-  release.publish_assets(
-      {'version': version, 'chromium': layout.chromium_version(),
-       'channel': args.channel, 'notes': args.notes or ''},
-      [signed], git_commit(layout.root, short=False))
-  print('published %s on GitHub (%s)' % (signed.name,
-                                         release.github_tag(version)))
+  # From the server's releases, as every command that writes the feeds.
+  manifest = release.load()
+  release.check_against_server(manifest, release.fetch_manifest())
+  added = release.add_android_release(
+      manifest, signed, version, code, layout.chromium_version(),
+      args.channel, git_commit(layout.root),
+      sparkle.ensure(layout.root) / 'bin', args.notes or '')
+  # The feeds never name a file that isn't there yet.
+  release.publish_assets(added, [signed], git_commit(layout.root, short=False))
+  release.upload(release.write_feeds(manifest))
+  print('published %s on GitHub (%s) and in the %s feeds' % (
+      signed.name, release.github_tag(version), added['channel']))
 
 
 def promote_android(version: str, channel: str, dry_run: bool) -> None:
@@ -1040,7 +1056,7 @@ def _release(layout: Layout, args) -> None:
     for r in manifest['releases']:
       print('%-15s %-7s %s  chromium %s  %s' % (
           r['version'], r['channel'], r['commit'], r['chromium'],
-          ' '.join(p for p in ('mac', 'win', 'win-arm64')
+          ' '.join(p for p in ('mac', 'win', 'win-arm64', 'android')
                    if r.get(p) or (p == 'win-arm64' and
                                    (r.get('win') or {}).get('arm64')))))
     return
@@ -1349,8 +1365,12 @@ def cmd_sync_server(layout: Layout, args) -> None:
 
 # Google Play (docs/building.md, "Android releases (Google Play)").
 PLAY_VERSION_CODE_ARG = 'compass_android_version_code'
-# browser/android/BUILD.gn: the channel a release's reports say.
+# android/updates.gni: the channel a release's reports say, and the GitHub
+# APK's updater starts from.
 PLAY_CHANNEL_ARG = 'compass_android_channel'
+# The GitHub APK's updater reading a local server, for tests only
+# (android/updates.gni).
+ANDROID_TEST_SERVER_ARG = 'compass_android_update_test_server'
 PLAY_CPU = 'android-arm64'
 # Where the release machine keeps the service account's key, next to the
 # upload keystore.
@@ -1446,6 +1466,8 @@ def cmd_play(layout: Layout, args) -> None:
     # release starts there). Promotions keep the build, and so this.
     channel = args.channel or 'canary'
     set_gn_arg(args_file, PLAY_CHANNEL_ARG, channel)
+    if gn_arg(args_file, ANDROID_TEST_SERVER_ARG):
+      set_gn_arg(args_file, ANDROID_TEST_SERVER_ARG, '')
     print('version %s, versionCode %d, channel %s (%s)' % (version, code,
                                                           channel, args_file))
     return

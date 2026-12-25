@@ -3,7 +3,8 @@
 macOS updates through Sparkle, on every channel, published with
 `compass release`. Windows updates through Compass's own updater over
 Chromium's installer, with installers built on Windows or cross-built on a
-Mac. Linux: not planned (distro packages or Flatpak).
+Mac. The Android APK from GitHub has an updater of its own; Google Play
+updates the rest. Linux: not planned (distro packages or Flatpak).
 
 ## Channels
 
@@ -64,7 +65,7 @@ homepage, `https://compassbrowser.org` (`website/`), reads `stable.json` and
 | Path | What |
 |---|---|
 | `releases.json` | Every release: version, channel, commit, Chromium version, date, and per platform the file, URL, size, SHA-256 and Ed25519 signature (plus macOS deltas). The source of truth. |
-| `stable.json`, `beta.json`, `canary.json` | The newest release each channel gets, per platform (`mac`, `win`): version, URL, size, SHA-256, signature, and for Windows the windowed installer's URL, size and SHA-256 (`win.installer`). `win-arm64` is the newest release with an arm64 Windows build (`releases.json`'s `win.arm64`). The Windows updater reads these. |
+| `stable.json`, `beta.json`, `canary.json` | The newest release each channel gets, per platform (`mac`, `win`): version, URL, size, SHA-256, signature, and for Windows the windowed installer's URL, size and SHA-256 (`win.installer`). `win-arm64` is the newest release with an arm64 Windows build (`releases.json`'s `win.arm64`). `android` is the GitHub APK, with its `version_code`. The Windows and Android updaters read these. |
 | `mac/appcast.xml` | Sparkle's feed, every channel (beta and canary items carry `<sparkle:channel>beta</sparkle:channel>` or `canary`). |
 | `mac/Compass-<version>.dmg` | Notarized, stapled disk images (older releases; newer ones are on GitHub). |
 | `mac/Compass-<from>-<to>.delta` | Sparkle binary deltas from the three previous releases (likewise). |
@@ -115,8 +116,8 @@ tools/compass release packages 20261103.0215  # the Homebrew cask and winget
                                        #   managers" below)
 ```
 
-Every command that writes the feeds (`publish`, `publish-win`, `promote`,
-`feeds`) first compares the local `releases.json` with the server's, and
+Every command that writes the feeds (`publish`, `publish-win`,
+`publish-android`, `promote`, `feeds`) first compares the local `releases.json` with the server's, and
 stops if the server has a release (or a platform of one) the local copy
 lacks: feeds written from a stale copy would drop it. Start from the
 server's copy then.
@@ -389,6 +390,101 @@ The stub is the fallback for what isn't repointed, so it stays. Uninstalling
 removes it with the rest of `Application`. Unit tests:
 `LegacyChromeExe*Test`, `LegacyShortcutsTest`, `LegacyRegistrationTest`
 (compass_unittests).
+
+## Android: the GitHub APK
+
+Compass for Android comes from Google Play, which updates it, or as an APK
+from the version's GitHub release. Only the second updates itself, with
+Compass's own updater (`android/updater/`): it reads the channel's feed
+(`android` in `stable.json`, `beta.json`, `canary.json`), downloads the
+APK, checks it, and hands it to Android's `PackageInstaller`.
+
+**Never in a store's copy.** Google Play forbids apps that update
+themselves by any way but Play's.
+
+- *At build time.* The updater is its own target (`:updater_java`), which
+  only `compass_apk` links; the shell asks for it through
+  `AppUpdater.create()` (`ServiceLoaderUtil`) and gets null in
+  `compass_bundle`. Its manifest entries and
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION` are in `AndroidManifestApk.xml`,
+  which only `compass_apk` uses. (`REQUEST_INSTALL_PACKAGES` is in both:
+  it's Chrome's, for opening an APK the user downloaded;
+  android/play/permissions.md.)
+- *At run time* (`UpdateSource`): a copy updates itself only when
+  Android's own package installer installed it, on its own behalf, from a
+  downloaded or local file (`InstallSourceInfo`: the installing and the
+  initiating package, and from Android 13 `packageSource`), or when Compass
+  itself did (an earlier update), and it's signed with the release key
+  (`compass_android_update_certificate`). Google Play, F-Droid, Obtainium,
+  Aurora and other apps install under their own name, adb under the
+  shell's: off, as when anything is missing or unclear, and on devices
+  whose policy forbids installing APKs. The Play version has the same key,
+  so a copy that Play takes over stops updating itself, and one replaced by
+  the APK starts.
+- A development build has no channel (`compass_android_channel`), so it
+  never updates.
+
+**The channel** (`Updater.Check`). There's no choice in Settings: the APK
+says which channel it was built for (`compass_android_channel`), but
+promoting doesn't rebuild it, so most stable APKs say canary. The first
+check therefore looks from stable down to the build's channel, and settles
+on the first feed that has this version or a newer one. It's kept across
+updates, and settled again when the user opens another APK. A feed never
+installs an older or equal `versionCode`.
+
+**When.**
+
+- *Checks* run while Compass is in use, at most every 4 hours (30 minutes
+  after one that failed), and from Settings.
+- *With Update Automatically* (on by default) a job downloads the update on
+  a network that isn't metered, when the storage isn't low; a download cut
+  off goes on from there. Another job installs it while the device is idle,
+  Compass has no window on screen, and it isn't playing, downloading or
+  reading aloud. Android allows an app to update itself without asking from
+  Android 12, once the user allowed Compass to install apps ("Install
+  unknown apps"); before that it's left to the user.
+- *On the user's tap*, at once: the download on any network (the button's
+  row says how large it is), and the install, with Android's own prompt
+  where it wants one. That prompt first leads to "Install unknown apps" when
+  Compass may not install yet. Android closes Compass to update it, and
+  doesn't let it open again by itself, so a notification offers to.
+
+**What the user sees** (`UpdatesUi.kt`, state in `AppUpdates.kt`). A card
+at the bottom of the sidebar, like the desktop's: "Update ready", the new
+version's line from the release notes (whats-new.md) and Install; × puts it
+away until the next version. Without automatic updates, or when an update
+has waited three days for Wi-Fi, the card offers the download. Settings ›
+Updates has Check for Updates and Update Automatically. A failure in the
+background says nothing; one after a tap says what went wrong on the card
+(no network, no space and how much is missing). An update that twice wasn't
+the file in the feed, or that Android refused twice, isn't tried again by
+itself, and only Settings still offers it.
+
+**Checks before installing.** The feed's entry only counts with a URL on
+the update server or Compass's GitHub releases. The file must have its
+size, SHA-256 and Ed25519 signature by the release key (the desktop's
+`updates::VerifyDownload()`, through `UpdateBridge`), and be a Compass APK
+with the entry's `versionCode`. It's hashed again while it's copied into
+the install session. Android then checks that the APK is signed with the
+installed app's key.
+
+**Releasing.** `compass release publish-android` puts the APK on the
+version's GitHub release and then in the feeds (building.md, "Android
+releases"); `compass release promote` moves it with the rest of the version.
+
+**Trying it.** `compass_android_update_test_server` (a GN arg, say
+`"http://localhost:8123"` with `adb reverse`) makes the updater read the
+feeds, and take downloads, from there and nowhere else. It's fixed at build
+time; nothing on the device can change it. Set
+`compass_android_update_certificate` to the test key's fingerprint and
+`compass_sparkle_public_key` to a throwaway key's too, and open the APK on
+the device (adb installs count as the shell's). Such a build carries
+`assets/compass_update_test_server.txt`, and `publish-android` refuses it;
+`compass play prepare` clears the arg.
+
+Tests: `compass_junit_tests` (`UpdateSourceTest`, `UpdateFeedTest`,
+`UpdaterCheckTest`, `UpdateDownloadTest`), and `test_release.py` and
+`test_cli.py` for the feeds and `publish-android`.
 
 ## Linux: Flatpak
 

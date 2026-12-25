@@ -1,0 +1,22 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package it.cipi1965.compass.updates;
+
+import org.chromium.build.annotations.NullMarked;
+
+/** The build's args (android/updates.gni): fixed when the app is built. */
+@NullMarked
+final class UpdaterConfig {
+    /** "canary", "beta" or "stable"; empty in a development build, which doesn't update. */
+    static final String CHANNEL = COMPASS_ANDROID_CHANNEL;
+
+    /** Tests' own server; empty in releases. */
+    static final String TEST_SERVER = COMPASS_ANDROID_UPDATE_TEST_SERVER;
+
+    /** The SHA-256 of the release key's certificate, lowercase hex. */
+    static final String CERTIFICATE = COMPASS_ANDROID_UPDATE_CERTIFICATE;
+
+    private UpdaterConfig() {}
+}

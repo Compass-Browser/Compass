@@ -8,16 +8,9 @@
 # Android (patches/chrome-browser-BUILD.gn.patch).
 
 import("//components/on_device_translation/buildflags/features.gni")
+import("//compass/android/updates.gni")
 
 assert(is_android)
-
-declare_args() {
-  # The Compass channel a release was built for (`compass play prepare
-  # --channel`): canary, beta or stable, which its reports say. Empty in
-  # development builds. Play promotes the same build between tracks, so a
-  # version promoted later keeps saying the channel it first shipped on.
-  compass_android_channel = ""
-}
 
 group("android") {
   # Page translation (docs/design/translation.md, "Android"): the browser's
@@ -46,6 +39,7 @@ group("android") {
     ":spaces",
     ":split_bridge",
     ":sync_bridge",
+    ":update_bridge",
   ]
 }
 
@@ -407,4 +401,16 @@ if (enable_on_device_translation) {
       "//ui/base",
     ]
   }
+}
+
+# The GitHub APK's updater: its downloads' checks (docs/design/updates.md,
+# "Android").
+source_set("update_bridge") {
+  sources = [ "update_bridge.cc" ]
+  deps = [
+    "//base",
+    "//compass/android:jni_headers",
+    "//compass/browser/updates:buildflags",
+    "//compass/browser/updates:manifest",
+  ]
 }

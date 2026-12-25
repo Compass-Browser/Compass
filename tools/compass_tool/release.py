@@ -48,6 +48,8 @@ GITHUB_REPO = 'Compass-Browser/Compass'
 # From the most to the least tested. Each channel also gets the releases of
 # the channels before it, and promoting a release moves it one step left.
 CHANNELS = ('stable', 'beta', 'canary')
+# The keys of a release's archives in releases.json.
+PLATFORMS = ('mac', 'win', 'android')
 SCHEMA = 1
 # Deltas are made from this many earlier releases.
 DELTA_COUNT = 3
@@ -184,6 +186,22 @@ def channel_manifest(manifest: Dict, channel: str,
         'size': entry['size'],
         'sha256': entry['sha256'],
         'ed_signature': entry['ed_signature'],
+    }
+  # The GitHub APK, which copies installed from it update with
+  # (android/updater/). Android compares versionCodes.
+  release = latest(manifest, channel, 'android')
+  if release:
+    apk = release['android']
+    out['android'] = {
+        'version': release['version'],
+        'version_code': apk['version_code'],
+        'chromium': release['chromium'],
+        'commit': release['commit'],
+        'date': release['date'],
+        'url': archive_url(apk, base_url),
+        'size': apk['size'],
+        'sha256': apk['sha256'],
+        'ed_signature': apk['ed_signature'],
     }
   return out
 
@@ -437,7 +455,7 @@ def check_against_server(local: Dict, server: Dict) -> None:
   missing = []
   for r in server['releases']:
     mine = have.get(r['version'])
-    for platform in ('mac', 'win'):
+    for platform in PLATFORMS:
       if r.get(platform) and not (mine and mine.get(platform)):
         missing.append('%s (%s)' % (r['version'], platform))
   if missing:
@@ -522,6 +540,47 @@ def add_win_release(manifest: Dict, installer: Path, version: str,
     }
     manifest['releases'].append(release)
   release['win'] = win
+  return release
+
+
+def add_android_release(manifest: Dict, apk: Path, version: str,
+                        version_code: int, chromium: str, channel: str,
+                        commit: str, tools: Path, notes: str = '') -> Dict:
+  """Adds the signed |apk| to release |version|, or makes that release. The
+  APK's updater checks its size, SHA-256 and Ed25519 signature before
+  Android checks the APK's own (android/updater/). It isn't copied into the
+  site's mirror: nothing is made from it later."""
+  if not re.fullmatch(r'\d{8}\.\d{4}', version):
+    raise ReleaseError('bad version %r' % version)
+  existing = [r for r in manifest['releases'] if r['version'] == version]
+  if existing and existing[0].get('android'):
+    raise ReleaseError('release %s has an Android build already' % version)
+  if existing and existing[0]['chromium'] != chromium:
+    raise ReleaseError('release %s is Chromium %s, not %s' %
+                       (version, existing[0]['chromium'], chromium))
+  android = {
+      'file': 'android/' + apk.name,
+      'url': github_url(version, apk.name),
+      'size': apk.stat().st_size,
+      'sha256': sha256(apk),
+      'ed_signature': ed_sign(tools / 'sign_update', apk),
+      'version_code': version_code,
+  }
+  if existing:
+    release = existing[0]
+    if notes and not release.get('notes'):
+      release['notes'] = notes
+  else:
+    release = {
+        'version': version,
+        'channel': channel,
+        'commit': commit,
+        'chromium': chromium,
+        'date': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+        'notes': notes,
+    }
+    manifest['releases'].append(release)
+  release['android'] = android
   return release
 
 
@@ -669,7 +728,7 @@ def promote_on_github(release: Dict) -> None:
   nothing there: both are prereleases."""
   if release['channel'] != 'stable':
     return
-  archives = [release.get('mac') or {}, release.get('win') or {}]
+  archives = [release.get(platform) or {} for platform in PLATFORMS]
   if not any(a.get('url') for a in archives):
     return
   _gh(['release', 'edit', github_tag(release['version']),

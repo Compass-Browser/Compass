@@ -100,6 +100,19 @@ object WhatsNewModel {
         }
     }
 
+    /**
+     * For an update that isn't installed yet (AppUpdates): the newest lead of the releases after
+     * the running one, up to |version|. |done| gets it with |version|, on the main thread, unless
+     * the notes don't have one.
+     */
+    fun loadLead(version: String, done: (String, String) -> Unit) {
+        val since = running
+        fetch { notes ->
+            val lead = notes?.let { WhatsNew.newestWithLead(WhatsNew.releases(it, since, version))?.lead }
+            if (!lead.isNullOrEmpty()) done(version, lead)
+        }
+    }
+
     // A few seconds after launch, then every hour while the notes don't have the running version
     // yet (the changelog is written after the release reaches Play).
     private fun check() {
@@ -124,6 +137,8 @@ object WhatsNewModel {
                     connection.readTimeout = 20_000
                     connection.useCaches = false
                     connection.setRequestProperty("Accept", "application/json")
+                    // Android's own names the device's model.
+                    connection.setRequestProperty("User-Agent", "Compass")
                     try {
                         if (connection.responseCode == 200) {
                             WhatsNew.parse(connection.inputStream.bufferedReader().use { it.readText() })

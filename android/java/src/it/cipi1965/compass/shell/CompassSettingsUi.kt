@@ -80,6 +80,7 @@ import it.cipi1965.compass.R
 import it.cipi1965.compass.ui.SwitchRow
 import it.cipi1965.compass.ui.CardSection
 import it.cipi1965.compass.ui.CardRow
+import it.cipi1965.compass.updates.AppUpdates
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
@@ -254,6 +255,12 @@ object CompassSettingsUi {
 
         /** Settings → On Launch: OnLaunch.SIDEBAR or OnLaunch.LAST_TAB. */
         fun onSetOnLaunch(value: String)
+
+        /** Updates' button: Install, or Download (AppUpdates). */
+        fun onUpdate()
+
+        /** Settings → Update Automatically. */
+        fun onSetAutomaticUpdates(on: Boolean)
 
         /** Settings → Dark Mode for Websites: one of DarkModeBridge's choices. */
         fun onSetDarkSites(choice: Int)
@@ -632,6 +639,11 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                         open(CompassSettingsUi.Row.LICENSES)
                     }
                 }
+                UpdatesSection(
+                    onCheck = { AppUpdates.check() },
+                    onAct = { listener.onUpdate() },
+                    onSetAutomatic = { listener.onSetAutomaticUpdates(it) },
+                )
                 SocialLinks(listener)
                 Text(
                     stringResource(R.string.compass_settings_version, state.version),

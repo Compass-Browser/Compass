@@ -841,6 +841,25 @@
   <string name="compass_whats_new_changelog_text">更新日志中包含每个版本的全部详细信息。</string>
   <string name="compass_whats_new_changelog_link">完整更新日志</string>
   <string name="compass_whats_new_english_only">版本说明为英文。</string>
+  <string name="compass_update_section">更新</string>
+  <string name="compass_update_check">检查更新</string>
+  <string name="compass_update_auto">自动更新</string>
+  <string name="compass_update_auto_summary">通过 Wi-Fi 下载，并在您不使用 Compass 时安装</string>
+  <string name="compass_update_checking">正在检查更新…</string>
+  <string name="compass_update_up_to_date">Compass 已是最新版本</string>
+  <string name="compass_update_check_failed">无法检查更新</string>
+  <string name="compass_update_available">有可用更新</string>
+  <string name="compass_update_ready">更新已就绪</string>
+  <string name="compass_update_version_size">版本 %1$s，%2$s</string>
+  <string name="compass_update_version">版本 %1$s</string>
+  <string name="compass_update_download">下载</string>
+  <string name="compass_update_install">安装</string>
+  <string name="compass_update_downloading">正在下载更新：%1$d%%</string>
+  <string name="compass_update_installing">正在安装更新…</string>
+  <string name="compass_update_download_failed">无法下载更新</string>
+  <string name="compass_update_install_failed">无法安装更新</string>
+  <string name="compass_update_no_space">存储空间不足，无法更新：请释放 %1$s</string>
+  <string name="compass_update_tap_to_open">点按即可打开 Compass</string>
   <!-- First-run onboarding (OnboardingUi.kt). -->
   <string name="compass_onboarding_welcome_title">欢迎使用 Compass</string>
   <string name="compass_onboarding_welcome_text">让我们来完成几项设置。只需一分钟，以后随时可以在“设置”中更改。</string>

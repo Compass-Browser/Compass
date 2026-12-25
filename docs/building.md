@@ -423,14 +423,21 @@ tools/compass play status    # every track and its releases
   `v<version>` prerelease (made if it's not there yet, tagging HEAD, as
   `publish-linux` does). It refuses an APK whose versionCode isn't the
   version's (`play prepare` wasn't run for it) or whose certificate isn't
-  the release key's (`keytool` on the keystore against `apksigner`).
-  `--no-upload` signs and checks only. It sideloads over a Play install and
-  the other way round, since both are signed with the release key.
+  the release key's (`keytool` on the keystore against `apksigner`), or one
+  built to update from a test server. The APK then goes into the feeds
+  (`android` in `releases.json` and the channels' files), where copies
+  installed from GitHub find it (docs/design/updates.md, "Android: the
+  GitHub APK"); like the desktop's releases it starts from the server's
+  `releases.json`. `--no-upload` signs and checks only. It sideloads over a
+  Play install and the other way round, since both are signed with the
+  release key.
 
 - **Channel.** `play prepare --channel` (canary by default) sets
   `compass_android_channel`, the channel the app's anonymous reports say
-  (docs/design/analytics.md). Promoting a build to beta or production keeps
-  it, so a promoted version still says the channel it was built for.
+  (docs/design/analytics.md) and the GitHub APK's updater starts from
+  (docs/design/updates.md). Promoting a build to beta or production keeps
+  it, so a promoted version still says the channel it was built for; the
+  updater looks at the feeds for that reason.
 
 - **Versions.** A release's version is the date and time, `YYYYMMDD.HHMM`,
   as on the other platforms. Its **versionCode** is `1YYDDDHHMM`: a 1, the

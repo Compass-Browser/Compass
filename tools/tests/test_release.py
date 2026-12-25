@@ -156,6 +156,61 @@ class ReleaseTest(unittest.TestCase):
                      stable['win']['url'])
     self.assertEqual('w', stable['win']['ed_signature'])
 
+  def _add_android(self, manifest, version, tmp, channel='canary',
+                   chromium='156.0.8078.48'):
+    apk = Path(tmp) / ('Compass-%s-android-arm64.apk' % version)
+    apk.write_bytes(b'PK apk')
+    with mock.patch.object(release, 'ed_sign', return_value='edsig') as sign:
+      added = release.add_android_release(
+          manifest, apk, version, 1263070215, chromium, channel, 'def5678',
+          Path('/tools'))
+    sign.assert_called_once_with(Path('/tools/sign_update'), apk)
+    return added
+
+  def test_add_android_release_to_a_desktop_one(self):
+    manifest = json.loads(json.dumps(MANIFEST))
+    with tempfile.TemporaryDirectory() as tmp:
+      added = self._add_android(manifest, '20261103.0215', tmp, 'stable')
+      self.assertIs(added, release.find(manifest, '20261103.0215'))
+      # The release keeps its channel and commit.
+      self.assertEqual(('beta', 'abc1234'), (added['channel'], added['commit']))
+      self.assertIn('mac', added)
+      with self.assertRaises(release.ReleaseError):  # Twice.
+        self._add_android(manifest, '20261103.0215', tmp)
+    apk = added['android']
+    self.assertEqual(6, apk['size'])
+    self.assertEqual(release.github_url(
+        '20261103.0215', 'Compass-20261103.0215-android-arm64.apk'),
+                     apk['url'])
+    beta = release.channel_manifest(manifest, 'beta')
+    self.assertEqual({
+        'version': '20261103.0215', 'version_code': 1263070215,
+        'chromium': '156.0.8078.48', 'commit': 'abc1234',
+        'date': '2026-11-03T01:15:00Z', 'url': apk['url'], 'size': 6,
+        'sha256': apk['sha256'], 'ed_signature': 'edsig'}, beta['android'])
+    self.assertNotIn('android', release.channel_manifest(manifest, 'stable'))
+
+  def test_add_android_release_of_its_own(self):
+    manifest = json.loads(json.dumps(MANIFEST))
+    with tempfile.TemporaryDirectory() as tmp:
+      added = self._add_android(manifest, '20261104.0900', tmp)
+      with self.assertRaises(release.ReleaseError):
+        self._add_android(manifest, 'dev', tmp)
+      with self.assertRaises(release.ReleaseError):  # Another Chromium.
+        self._add_android(manifest, '20261103.0215', tmp,
+                          chromium='157.0.0.1')
+    self.assertEqual(('canary', 'def5678'), (added['channel'], added['commit']))
+    canary = release.channel_manifest(manifest, 'canary')
+    self.assertEqual('20261104.0900', canary['android']['version'])
+    # The desktop's newest releases stay the desktop's.
+    self.assertEqual('20261103.0215', canary['mac']['version'])
+    self.assertNotIn('20261104.0900', release.appcast(manifest))
+    # Promoting moves the Android build with its release.
+    release.find(manifest, '20261104.0900')['channel'] = 'stable'
+    stable = release.channel_manifest(manifest, 'stable')
+    self.assertEqual('20261104.0900', stable['android']['version'])
+    self.assertEqual('20261102.1000', stable['mac']['version'])
+
   def test_add_win_release(self):
     signer = ROOT / 'third_party' / 'sparkle' / 'bin'
     key = release.KEY_FILE
@@ -277,6 +332,12 @@ class ReleaseTest(unittest.TestCase):
       release.check_against_server(stale, server)
     with self.assertRaisesRegex(release.ReleaseError, r'20261102\.1000'):
       release.check_against_server({'releases': []}, server)
+    # Nor one that lacks its Android build.
+    stale = json.loads(json.dumps(server))
+    server['releases'][1]['android'] = {'file': 'android/x.apk'}
+    with self.assertRaisesRegex(release.ReleaseError,
+                                r'20261107\.2010 \(android\)'):
+      release.check_against_server(stale, server)
 
   def test_win_installer_name(self):
     self.assertEqual('CompassInstaller-20261108.0900.exe',
@@ -596,6 +657,10 @@ class GitHubReleaseTest(unittest.TestCase):
     self.assertEqual(['gh', 'release', 'edit', 'v20261103.0215',
                       '--prerelease=false', '--latest', '--repo',
                       'Compass-Browser/Compass'], calls[0])
+    android = {'version': '20261104.0900', 'channel': 'stable',
+               'android': {'url': 'https://github.com/x.apk'}}
+    self.assertEqual('v20261104.0900', self._gh_calls(
+        lambda: release.promote_on_github(android))[0][3])
     # Released before the move: nothing on GitHub to promote.
     self.assertEqual([], self._gh_calls(
         lambda: release.promote_on_github(self.MIXED['releases'][0])))

@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import it.cipi1965.compass.claude.ClaudeSidebarBridge;
 import it.cipi1965.compass.extras.CompassIntents;
+import it.cipi1965.compass.updates.AppUpdates;
 
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
@@ -331,6 +332,7 @@ public class CompassBar implements CompassBarUi.Actions {
         mDownloads = new DownloadsScreen(mActivity, coordinator);
         mWhatsNew = new WhatsNewScreen(mActivity, coordinator);
         WhatsNewModel.start(mActivity);
+        AppUpdates.start(mActivity);
         mDevicesWidget =
                 new DevicesWidget(
                         mActivity, mActivity.getTabModelSelector().getModel(false).getProfile());

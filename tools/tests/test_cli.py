@@ -7,11 +7,12 @@ import shutil
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from compass_tool import cli  # noqa: E402
+from compass_tool import android, cli, play  # noqa: E402
 from compass_tool.cli import (args_gn, browser_test_args,  # noqa: E402
                               linux_strip_tool, parser,
                               require_buildable_layout, require_in_tree_init,
@@ -375,6 +376,109 @@ class IosTestCleanTest(unittest.TestCase):
 
 if __name__ == '__main__':
   unittest.main()
+
+
+class PublishAndroidTest(unittest.TestCase):
+  """`release publish-android`: the APK on GitHub first, then the feeds."""
+
+  VERSION = '20261225.0100'
+
+  def setUp(self):
+    self.tmp = Path(tempfile.mkdtemp())
+    self.addCleanup(shutil.rmtree, self.tmp)
+    self.layout = Layout(self.tmp / 'compass', self.tmp / 'chromium', False)
+    self.apk = self.tmp / 'built.apk'
+    self.key = self.tmp / 'key'
+    self.key.write_text('x')
+    self.calls = []
+
+  def build(self, *names):
+    with zipfile.ZipFile(self.apk, 'w') as z:
+      for name in ('AndroidManifest.xml',) + names:
+        z.writestr(name, 'x')
+
+  def publish(self, *flags, certificate='aa', code=None):
+    args = parser().parse_args(['release', 'publish-android', self.VERSION,
+                                '--apk', str(self.apk)] + list(flags))
+
+    def sign(src, built, signed, *key):
+      signed.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copyfile(built, signed)
+
+    def log(name):
+      return lambda *a, **k: self.calls.append(name)
+
+    code = code or play.version_code(self.VERSION)
+    manifest = {'releases': []}
+    patches = [
+        mock.patch.object(cli, 'ANDROID_RELEASE_KEYSTORE', self.key),
+        mock.patch.object(cli, 'ANDROID_RELEASE_PASSWORD', self.key),
+        mock.patch.object(cli, 'git_commit', return_value='abc'),
+        mock.patch.object(cli.sparkle, 'ensure', return_value=self.tmp),
+        mock.patch.object(Layout, 'chromium_version', return_value='159.0.0.1'),
+        mock.patch.multiple(
+            cli.android, apk_version_code=lambda *a: code, sign_apk=sign,
+            keystore_sha256=lambda *a: 'aa', apk_signer_sha256=lambda *a: 'aa',
+            updater_certificate=lambda root: certificate),
+        mock.patch.multiple(
+            cli.release, load=lambda: manifest,
+            fetch_manifest=lambda: {'releases': []},
+            ed_sign=lambda *a: 'sig', publish_assets=log('assets'),
+            write_feeds=log('write'), upload=log('upload')),
+    ]
+    for p in patches:
+      p.start()
+      self.addCleanup(p.stop)
+    cli.publish_android(self.layout, args)
+    return manifest
+
+  def test_the_apk_goes_up_before_the_feeds(self):
+    self.build()
+    manifest = self.publish('--channel', 'beta')
+    self.assertEqual(['assets', 'write', 'upload'], self.calls)
+    added, = manifest['releases']
+    self.assertEqual((self.VERSION, 'beta', '159.0.0.1'),
+                     (added['version'], added['channel'], added['chromium']))
+    self.assertEqual(1263590100, added['android']['version_code'])
+
+  def test_no_upload_leaves_the_feeds_alone(self):
+    self.build()
+    self.assertEqual([], self.publish('--no-upload')['releases'])
+    self.assertEqual([], self.calls)
+
+  def test_refuses_a_build_for_a_test_server(self):
+    self.build(android.TEST_UPDATER_MARK)
+    with self.assertRaisesRegex(CommandError, 'test server'):
+      self.publish()
+    self.assertEqual([], self.calls)
+
+  def test_refuses_what_could_not_update(self):
+    self.build()
+    with self.assertRaisesRegex(CommandError, 'versionCode'):
+      self.publish(code=5)
+    with self.assertRaisesRegex(CommandError, 'updates.gni'):
+      self.publish(certificate='bb')
+    self.assertEqual([], self.calls)
+
+  def test_the_build_files_agree(self):
+    # The mark's name in the build, the certificate, and the permission the
+    # app bundle must not have (docs/design/updates.md, "Android").
+    root = Path(__file__).resolve().parents[2]
+    build = (root / 'android' / 'BUILD.gn').read_text()
+    self.assertIn('"%s"' % android.TEST_UPDATER_MARK.partition('/')[2], build)
+    self.assertRegex(android.updater_certificate(root), '^[0-9a-f]{64}$')
+    self.assertIn('compass_android_update_test_server = ""\n',
+                  (root / 'android' / 'updates.gni').read_text())
+    bundle = build[build.index('("compass_bundle__base_bundle_module")'):
+                   build.index('robolectric_binary(')]
+    self.assertIn('"//compass/android/AndroidManifest.xml"', bundle)
+    for name in ('AndroidManifestApk', 'updater'):
+      self.assertNotIn(name, bundle)
+    # The APK and the unit tests.
+    self.assertEqual(2, build.count('":updater_java",'))
+    shared = (root / 'android' / 'AndroidManifest.xml').read_text()
+    self.assertNotIn('UPDATE_PACKAGES_WITHOUT_USER_ACTION', shared)
+    self.assertNotIn('compass.updates', shared)
 
 
 class WinCrossTest(unittest.TestCase):

@@ -17,6 +17,7 @@ import("//components/on_device_translation/buildflags/features.gni")
 import("//chrome/android/chrome_public_apk_tmpl.gni")
 import("//chrome/android/modules/chrome_bundle_tmpl.gni")
 import("//chrome/android/modules/chrome_feature_modules.gni")
+import("//compass/android/updates.gni")
 
 # What ChromeTabbedActivity calls once its UI is up. chrome_java depends on it
 # (patches/chrome-android-BUILD.gn.patch); the implementation is in :java and
@@ -65,6 +66,7 @@ generate_jni("jni_headers") {
     "java/src/it/cipi1965/compass/shell/ReaderBridge.java",
     "java/src/it/cipi1965/compass/shell/ReportsBridge.java",
     "java/src/it/cipi1965/compass/shell/SplitBridge.java",
+    "java/src/it/cipi1965/compass/updates/UpdateBridge.java",
   ]
 }
 
@@ -201,6 +203,7 @@ android_library("java") {
     "java/src/it/cipi1965/compass/shell/ThemeEditorUi.kt",
     "java/src/it/cipi1965/compass/shell/UndoToast.java",
     "java/src/it/cipi1965/compass/shell/UndoToastUi.kt",
+    "java/src/it/cipi1965/compass/shell/UpdatesUi.kt",
     "java/src/it/cipi1965/compass/shell/WhatsNew.kt",
     "java/src/it/cipi1965/compass/shell/WhatsNewModel.kt",
     "java/src/it/cipi1965/compass/shell/WhatsNewScreen.java",
@@ -210,6 +213,9 @@ android_library("java") {
     "java/src/it/cipi1965/compass/spaces/SpacesBridge.java",
     "java/src/it/cipi1965/compass/sync/RoomsBridge.java",
     "java/src/it/cipi1965/compass/sync/SyncBridge.java",
+    "java/src/it/cipi1965/compass/updates/AppUpdater.java",
+    "java/src/it/cipi1965/compass/updates/AppUpdates.kt",
+    "java/src/it/cipi1965/compass/updates/UpdateBridge.java",
   ]
   deps = [
     ":base_java",
@@ -298,6 +304,51 @@ android_library("java") {
   # it.cipi1965.compass.R, for the icons.
   resources_package = "it.cipi1965.compass"
   enable_compose = true
+}
+
+# The GitHub APK's updater (docs/design/updates.md, "Android"): only compass_apk
+# has it, never the bundle, since Google Play forbids apps that update
+# themselves. The app finds it through AppUpdater.create().
+java_cpp_template("updater_config") {
+  sources = [ "updater/UpdaterConfig.template" ]
+  defines = [
+    "COMPASS_ANDROID_CHANNEL=\"$compass_android_channel\"",
+    "COMPASS_ANDROID_UPDATE_TEST_SERVER=\"$compass_android_update_test_server\"",
+    "COMPASS_ANDROID_UPDATE_CERTIFICATE=\"$compass_android_update_certificate\"",
+  ]
+}
+
+# A mark in builds that update from a test server, which `compass release
+# publish-android` refuses.
+if (compass_android_update_test_server != "") {
+  android_assets("update_test_server_assets") {
+    renaming_sources = [ "updater/TEST_SERVER.txt" ]
+    renaming_destinations = [ "compass_update_test_server.txt" ]
+  }
+}
+
+android_library("updater_java") {
+  sources = [
+    "updater/java/src/it/cipi1965/compass/updates/AppUpdaterImpl.java",
+    "updater/java/src/it/cipi1965/compass/updates/InstallStatusReceiver.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateDownload.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateFeed.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateFiles.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateInstaller.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateJobService.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdateSource.java",
+    "updater/java/src/it/cipi1965/compass/updates/UpdatedReceiver.java",
+    "updater/java/src/it/cipi1965/compass/updates/Updater.java",
+  ]
+  srcjar_deps = [ ":updater_config" ]
+  deps = [
+    ":java",
+    ":strings_resources",
+    ":symbols_resources",
+    "//base:base_java",
+    "//build/android:build_java",
+  ]
+  resources_package = "it.cipi1965.compass"
 }
 
 # Compass's launcher icon in place of Chromium's (ic_launcher in
@@ -822,13 +873,20 @@ chrome_public_apk_or_module_tmpl("compass_apk") {
   target_type = "android_apk"
   apk_name = "Compass"
   manifest_package = "it.cipi1965.compass"
-  jinja_input = "//compass/android/AndroidManifest.xml"
+
+  # The bundle's manifest and the updater's part.
+  jinja_input = "//compass/android/AndroidManifestApk.xml"
+  jinja_extra_includes = [ "//compass/android/AndroidManifest.xml" ]
   deps = [
     ":extras_resources",
     ":icon_resources",
     ":java",
     ":license_assets",
+    ":updater_java",
   ]
+  if (compass_android_update_test_server != "") {
+    deps += [ ":update_test_server_assets" ]
+  }
   if (enable_on_device_translation) {
     # Page translation's engine (docs/design/translation.md, "Android"):
     # asset_deps, not deps, which keep native targets out of Java's graph.
@@ -914,10 +972,15 @@ robolectric_binary("compass_junit_tests") {
     "junit/src/it/cipi1965/compass/shell/SplitGeometryTest.java",
     "junit/src/it/cipi1965/compass/shell/SyncScreenStateTest.java",
     "junit/src/it/cipi1965/compass/shell/WhatsNewTest.java",
+    "junit/src/it/cipi1965/compass/updates/UpdateDownloadTest.java",
+    "junit/src/it/cipi1965/compass/updates/UpdateFeedTest.java",
+    "junit/src/it/cipi1965/compass/updates/UpdateSourceTest.java",
+    "junit/src/it/cipi1965/compass/updates/UpdaterCheckTest.java",
   ]
   deps = [
     ":base_java",
     ":java",
+    ":updater_java",
     "//base:base_java",
     "//base:base_java_test_support",
     "//chrome/android:chrome_java",

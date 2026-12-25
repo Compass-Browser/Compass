@@ -29,6 +29,7 @@ import it.cipi1965.compass.extras.TodayWidgetProvider;
 import it.cipi1965.compass.claude.ClaudeSidebarBridge;
 import it.cipi1965.compass.spaces.SpacesBridge;
 import it.cipi1965.compass.sync.SyncBridge;
+import it.cipi1965.compass.updates.AppUpdates;
 
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
@@ -1489,5 +1490,10 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     public void onWhatsNew() {
         CompassBar bar = CompassBar.forActivity(mActivity);
         if (bar != null) bar.showWhatsNew();
+    }
+
+    @Override
+    public void onUpdate() {
+        AppUpdates.INSTANCE.proceed(mActivity);
     }
 }

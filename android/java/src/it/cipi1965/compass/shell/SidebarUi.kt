@@ -131,6 +131,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import it.cipi1965.compass.R
+import it.cipi1965.compass.updates.AppUpdates
 import kotlin.math.abs
 
 /**
@@ -405,6 +406,9 @@ object SidebarUi {
 
         /** What's New on the "Compass updated" card: the What's New screen (WhatsNewUi). */
         fun onWhatsNew()
+
+        /** The update card's button: Install, or Download (AppUpdates). */
+        fun onUpdate()
     }
 
     @JvmStatic
@@ -522,6 +526,8 @@ private fun SidebarContent(state: SidebarState, listener: SidebarUi.Listener, mo
             SpacePage(state, listener)
         }
         if (state.toast.isNotEmpty()) SidebarToast(state, listener)
+        // The GitHub APK's updates (UpdatesUi.kt).
+        if (AppUpdates.card) UpdateNotice(onAct = { listener.onUpdate() }, onDismiss = { AppUpdates.dismiss() })
         // After an update: what's new (WhatsNewUi.kt).
         WhatsNewModel.notice?.let { lead ->
             WhatsNewNotice(lead, onOpen = { listener.onWhatsNew() }, onDismiss = { WhatsNewModel.markSeen() })

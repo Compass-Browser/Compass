@@ -13,6 +13,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import it.cipi1965.compass.R;
 import it.cipi1965.compass.autofill.PasswordsActivity;
+import it.cipi1965.compass.updates.AppUpdates;
 
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
@@ -676,6 +677,17 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         UserPrefs.get(profile()).setBoolean(FAVORITES_PER_SPACE, on);
         ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
         mState.setFavoritesPerSpace(on);
+    }
+
+    @Override
+    public void onUpdate() {
+        AppUpdates.INSTANCE.proceed(mActivity);
+    }
+
+    @Override
+    public void onSetAutomaticUpdates(boolean on) {
+        AppUpdates.INSTANCE.setAutomaticUpdates(on);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_SYSTEM);
     }
 
     @Override

@@ -1,0 +1,32 @@
+{% extends "compass/android/AndroidManifest.xml" %}
+
+{# Copyright 2026 The Compass Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file.
+
+   The GitHub APK's manifest: Compass's (AndroidManifest.xml), and what its
+   updater needs (docs/design/updates.md, "Android"). Google Play forbids apps
+   that update themselves, so the bundle doesn't use this file, and only
+   compass_apk links :updater_java. #}
+
+{% block extra_uses_permissions %}
+    {{ super() }}
+    <!-- Updating itself without a prompt, where Android allows it. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+{% endblock %}
+
+{% block extra_application_definitions %}
+        {{ super() }}
+        <service android:name="it.cipi1965.compass.updates.UpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- What Android says about an install (UpdateInstaller). -->
+        <receiver android:name="it.cipi1965.compass.updates.InstallStatusReceiver"
+            android:exported="false" />
+        <receiver android:name="it.cipi1965.compass.updates.UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+{% endblock %}

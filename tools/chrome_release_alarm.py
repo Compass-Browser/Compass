@@ -22,7 +22,7 @@ Exits with 1 when a feed can't be read or no longer looks as expected: that
 is never "up to date". An alert alone exits with 0.
 
 Not covered: iOS (Compass uses the system's WebKit there), and platforms
-releases.json doesn't list (Linux and Android today).
+releases.json doesn't list (Linux today).
 
 The hourly workflow (.github/workflows/chrome-release-alarm.yml) runs it.
 Everything downloaded is data: only versions, numbers, dates, CVE ids and

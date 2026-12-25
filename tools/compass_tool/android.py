@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 from typing import List
 
+# In the APK's assets when its updater reads a test server (android/BUILD.gn).
+TEST_UPDATER_MARK = 'assets/compass_update_test_server.txt'
+
 # The --cpu value (layout.CROSS_TARGETS) and what it builds for.
 # android-x64 is for the emulator on an x86_64 host, which can't run the
 # arm64 build through its ARM translation.
@@ -126,6 +129,30 @@ def parse_version_code(badging: str) -> int:
 def apk_version_code(src: Path, apk: Path) -> int:
   return parse_version_code(
       _run([str(build_tools(src) / 'aapt2'), 'dump', 'badging', str(apk)], src))
+
+
+def has_test_updater(apk: Path) -> bool:
+  """Whether the APK's updater reads a test server
+  (compass_android_update_test_server): such a build carries a mark."""
+  import zipfile
+  try:
+    with zipfile.ZipFile(apk) as z:
+      return TEST_UPDATER_MARK in z.namelist()
+  except zipfile.BadZipFile:
+    raise ApkError('%s is not an APK' % apk)
+
+
+def updater_certificate(root: Path) -> str:
+  """The certificate the GitHub APK's updater wants on the app it's in
+  (compass_android_update_certificate's default)."""
+  import re
+  text = (root / 'android' / 'updates.gni').read_text()
+  match = re.search(
+      r'compass_android_update_certificate =\s*"([0-9a-f]{64})"', text)
+  if not match:
+    raise ApkError('android/updates.gni has no '
+                   'compass_android_update_certificate')
+  return match.group(1)
 
 
 def parse_signer_sha256(output: str) -> str:
