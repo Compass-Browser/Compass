@@ -1,6 +1,6 @@
-Videos keep playing when you leave Compass.
+Videos follow you out of Compass after a quick flick, too.
 
-- Background sound: play a video with sound, then lock the screen or go to another app. The sound goes on. The switch is in Settings, Background Sound.
-- Picture in picture: with a video playing, swipe to the Home Screen or to another tab. It moves to a small window, and goes back to the page when you return. Please try the sites you watch videos on.
-- Separate favorites for each space: a new switch in Settings, off unless you turn it on.
-- If a video stops or its window closes by itself, open Settings, tap Copy Diagnostics under Background Sound, and paste it in Send Feedback with the site's name.
+- Picture in picture: with a video playing, flick quickly to the Home Screen. It moves to a small window, and goes back to the page when you return. Try it a few times in a row, fast and slow, on the sites you watch videos on.
+- Background sound: play a video with sound, then lock the screen. The sound goes on.
+- Traditional Chinese: Compass now speaks it, and the Simplified Chinese texts were improved. Tell us about words that sound wrong.
+- If a video stops, or its window doesn't open or closes by itself, open Settings, tap Copy Diagnostics under Background Sound, and paste it in Send Feedback with the site's name.

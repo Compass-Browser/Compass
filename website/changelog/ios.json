@@ -2,6 +2,30 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261225.2008",
+   "channel": "beta",
+   "date": "2026-12-25",
+   "chromium": "",
+   "lead": "Compass speaks Traditional Chinese.",
+   "items": [
+    {
+     "title": "Traditional Chinese",
+     "text": "Compass is now in Traditional Chinese, and its Simplified Chinese reads better. It follows your device’s language, or the one you pick for Compass in the Settings app. Thanks to Zhy54.",
+     "glyph": "translate"
+    },
+    {
+     "title": "",
+     "text": "A video moves to its small window after a quick flick to the Home Screen, too, and goes back to the page when you return.",
+     "glyph": "video"
+    },
+    {
+     "title": "",
+     "text": "Sync: on a device that joins, a first space nobody changed no longer stays beside the synced ones, whatever language Compass is in.",
+     "glyph": "translate"
+    }
+   ]
+  },
+  {
    "version": "20261225.1739",
    "channel": "beta",
    "date": "2026-12-25",
