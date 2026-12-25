@@ -21,6 +21,7 @@
 
 #if BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/flags/android/chrome_feature_list.h"
+#include "components/content_settings/core/common/features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
@@ -77,6 +78,11 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   // with the reworked top toolbar that comes with it, stays off. Builds that
   // aren't official turn it on as a test default.
   overrides.DisableFeature(chrome::android::kAndroidBottomBar);
+  // Nor Chrome's own "Darken websites" (its Theme page and site settings):
+  // Compass's Dark Mode for Websites is the one setting (docs/design/
+  // dark-mode.md, "Android").
+  overrides.DisableFeature(
+      content_settings::kDarkenWebsitesCheckboxInThemesSetting);
 #endif
 
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)

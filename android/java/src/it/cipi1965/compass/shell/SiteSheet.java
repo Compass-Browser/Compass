@@ -84,6 +84,16 @@ public class SiteSheet implements SiteSheetUi.Listener {
     private static final Permission AD_BLOCKER =
             new Permission(ContentSettingsType.ADS, R.string.compass_site_ad_blocker, R.drawable.compass_sym_shield);
 
+    /**
+     * Dark Mode (DarkModeBridge): not a content setting, so no type. On, the site is dark whatever
+     * the choice for all sites; off, never.
+     */
+    private static final Permission DARK_MODE =
+            new Permission(
+                    ContentSettingsType.DEFAULT,
+                    R.string.compass_site_dark_mode,
+                    R.drawable.compass_sym_dark_mode);
+
     /** The site's own settings: always listed. */
     private static final Permission[] OPTIONS = {
         new Permission(
@@ -163,6 +173,7 @@ public class SiteSheet implements SiteSheetUi.Listener {
                             WebsitePreferenceBridge.isContentSettingUserModifiable(
                                     profile, AD_BLOCKER.type())));
         }
+        options.add(setting(DARK_MODE, DarkModeBridge.isEnabledFor(mActivity, profile, mUrl), true));
         for (Permission option : OPTIONS) {
             int setting =
                     WebsitePreferenceBridge.getContentSetting(profile, option.type(), mUrl, mUrl);
@@ -178,7 +189,8 @@ public class SiteSheet implements SiteSheetUi.Listener {
         mKeys.add(permission);
         boolean onOff =
                 permission.type() == ContentSettingsType.REQUEST_DESKTOP_SITE
-                        || permission == AD_BLOCKER;
+                        || permission == AD_BLOCKER
+                        || permission == DARK_MODE;
         return new SiteSheetState.Setting(
                 mKeys.size() - 1,
                 mActivity.getString(permission.title()),
@@ -220,6 +232,12 @@ public class SiteSheet implements SiteSheetUi.Listener {
         Profile profile = mProfile;
         if (profile == null || key < 0 || key >= mKeys.size()) return;
         Permission permission = mKeys.get(key);
+        if (permission == DARK_MODE) {
+            // The page follows at once (DarkModeWatcher).
+            DarkModeBridge.setEnabledFor(profile, mUrl, on);
+            refresh();
+            return;
+        }
         if (permission == AD_BLOCKER) {
             // On is the default (blocked); off allows ads on the site. The page's requests went
             // out with the old choice, so it reloads.

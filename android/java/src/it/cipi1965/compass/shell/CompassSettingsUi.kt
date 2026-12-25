@@ -255,6 +255,9 @@ object CompassSettingsUi {
         /** Settings → On Launch: OnLaunch.SIDEBAR or OnLaunch.LAST_TAB. */
         fun onSetOnLaunch(value: String)
 
+        /** Settings → Dark Mode for Websites: one of DarkModeBridge's choices. */
+        fun onSetDarkSites(choice: Int)
+
         /** Settings → Open in a Little Window (LittleWindow). */
         fun onSetLittleWindow(on: Boolean)
 
@@ -301,6 +304,8 @@ object CompassSettingsUi {
         var syncSummary by mutableStateOf("")
         /** What a launch shows: OnLaunch.SIDEBAR or OnLaunch.LAST_TAB. */
         var onLaunch by mutableStateOf(OnLaunch.SIDEBAR)
+        /** Which websites are dark: one of DarkModeBridge's choices, of the window's profile. */
+        var darkSites by mutableStateOf(DarkModeBridge.ONLY_CHOSEN_SITES)
         /** Links from other apps open in a little window (LittleWindow). */
         var littleWindow by mutableStateOf(true)
         /** The bar has the sidebar's button on a phone (SidebarButton). */
@@ -426,6 +431,13 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
             choosingOnLaunch = false
             listener.onSetOnLaunch(it)
         }) { choosingOnLaunch = false }
+    }
+    var choosingDarkSites by remember { mutableStateOf(false) }
+    if (choosingDarkSites) {
+        DarkSitesDialog(state.darkSites, onPick = {
+            choosingDarkSites = false
+            listener.onSetDarkSites(it)
+        }) { choosingDarkSites = false }
     }
     Box(
         Modifier.fillMaxSize()
@@ -597,6 +609,13 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                     }
                 }
                 CardSection(stringResource(R.string.compass_settings_general)) {
+                    SettingsRow(
+                        stringResource(R.string.compass_settings_dark_sites),
+                        R.drawable.compass_sym_dark_mode,
+                        subtitle = stringResource(darkSitesLabel(state.darkSites)),
+                    ) {
+                        choosingDarkSites = true
+                    }
                     SettingsRow(stringResource(R.string.compass_settings_accessibility), R.drawable.compass_sym_tune) {
                         open(CompassSettingsUi.Row.ACCESSIBILITY)
                     }
@@ -1195,14 +1214,58 @@ private fun RadioRow(title: String, subtitle: String, selected: Boolean, enabled
 /** On Launch's choices (AppModel.swift, StartScreen). */
 @Composable
 private fun OnLaunchDialog(value: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    ChoiceDialog(
+        stringResource(R.string.compass_settings_on_launch),
+        listOf(
+            OnLaunch.SIDEBAR to stringResource(R.string.compass_settings_on_launch_sidebar),
+            OnLaunch.LAST_TAB to stringResource(R.string.compass_settings_on_launch_last_tab),
+        ),
+        value,
+        stringResource(R.string.compass_settings_on_launch_summary),
+        onPick,
+        onDismiss,
+    )
+}
+
+private val DARK_SITES_CHOICES =
+    listOf(DarkModeBridge.ONLY_CHOSEN_SITES, DarkModeBridge.ALL_SITES_WHEN_DARK, DarkModeBridge.ALL_SITES)
+
+private fun darkSitesLabel(choice: Int): Int =
+    when (choice) {
+        DarkModeBridge.ALL_SITES_WHEN_DARK -> R.string.compass_settings_dark_sites_when_dark
+        DarkModeBridge.ALL_SITES -> R.string.compass_settings_dark_sites_all
+        else -> R.string.compass_settings_dark_sites_chosen
+    }
+
+/** Dark Mode for Websites' choices, the desktop's (docs/design/dark-mode.md). */
+@Composable
+private fun DarkSitesDialog(value: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    ChoiceDialog(
+        stringResource(R.string.compass_settings_dark_sites),
+        DARK_SITES_CHOICES.map { it to stringResource(darkSitesLabel(it)) },
+        value,
+        stringResource(R.string.compass_settings_dark_sites_summary),
+        onPick,
+        onDismiss,
+    )
+}
+
+/** One of |choices|, picked with a tap; |summary| explains them. */
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    choices: List<Pair<T, String>>,
+    value: T,
+    summary: String,
+    onPick: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.compass_settings_on_launch)) },
+        title = { Text(title) },
         text = {
-            Column {
-                for ((choice, label) in listOf(
-                        OnLaunch.SIDEBAR to stringResource(R.string.compass_settings_on_launch_sidebar),
-                        OnLaunch.LAST_TAB to stringResource(R.string.compass_settings_on_launch_last_tab))) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                for ((choice, label) in choices) {
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(choice) }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1212,7 +1275,7 @@ private fun OnLaunchDialog(value: String, onPick: (String) -> Unit, onDismiss: (
                     }
                 }
                 Text(
-                    stringResource(R.string.compass_settings_on_launch_summary),
+                    summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),

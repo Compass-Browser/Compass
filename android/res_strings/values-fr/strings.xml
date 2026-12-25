@@ -400,6 +400,11 @@
   <string name="compass_settings_favorites_per_space">Favoris distincts pour chaque espace</string>
   <string name="compass_settings_favorites_per_space_summary">Les nouveaux favoris appartiennent à l’espace où vous les ajoutez. Appuyez longuement sur l’un d’eux pour l’afficher dans tous les espaces</string>
   <string name="compass_settings_on_launch_summary">Dernier onglet s’ouvre sur l’onglet que vous avez consulté en dernier, s’il est encore ouvert.</string>
+  <string name="compass_settings_dark_sites">Mode sombre pour les sites Web</string>
+  <string name="compass_settings_dark_sites_chosen">Uniquement les sites que vous choisissez</string>
+  <string name="compass_settings_dark_sites_when_dark">Tous les sites lorsque Compass est sombre</string>
+  <string name="compass_settings_dark_sites_all">Tous les sites</string>
+  <string name="compass_settings_dark_sites_summary">Les sites qui ont leur propre thème sombre l’affichent ; Compass assombrit les autres. Modifiez ce choix pour un site dans les informations sur le site.</string>
   <string name="compass_settings_clear_data">Effacer les données de navigation</string>
   <string name="compass_settings_downloads">Téléchargements</string>
   <string name="compass_settings_privacy">Confidentialité</string>
@@ -713,6 +718,7 @@
   <string name="compass_site_midi_devices">Appareils MIDI</string>
   <string name="compass_site_nfc_devices">Appareils NFC</string>
   <string name="compass_site_ad_blocker">Bloqueur de publicités</string>
+  <string name="compass_site_dark_mode">Mode sombre</string>
   <string name="compass_site_desktop_site">Version pour ordinateur</string>
   <string name="compass_site_sound">Son</string>
   <string name="compass_site_popups">Pop-up et redirections</string>

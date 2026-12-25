@@ -400,6 +400,11 @@
   <string name="compass_settings_favorites_per_space">Favoritos separados para cada espaço</string>
   <string name="compass_settings_favorites_per_space_summary">Os novos favoritos pertencem ao espaço em que você os adiciona. Mantenha um deles pressionado para mostrá-lo em todos os espaços</string>
   <string name="compass_settings_on_launch_summary">Última guia abre na guia que você viu por último, se ela ainda estiver aberta.</string>
+  <string name="compass_settings_dark_sites">Modo escuro para sites</string>
+  <string name="compass_settings_dark_sites_chosen">Só os sites que você escolher</string>
+  <string name="compass_settings_dark_sites_when_dark">Todos os sites quando o Compass estiver escuro</string>
+  <string name="compass_settings_dark_sites_all">Todos os sites</string>
+  <string name="compass_settings_dark_sites_summary">Os sites com tema escuro próprio o mostram; o Compass escurece os outros. Mude isso para um site nas informações do site.</string>
   <string name="compass_settings_clear_data">Limpar dados de navegação</string>
   <string name="compass_settings_downloads">Downloads</string>
   <string name="compass_settings_privacy">Privacidade</string>
@@ -713,6 +718,7 @@
   <string name="compass_site_midi_devices">Dispositivos MIDI</string>
   <string name="compass_site_nfc_devices">Dispositivos NFC</string>
   <string name="compass_site_ad_blocker">Bloqueador de anúncios</string>
+  <string name="compass_site_dark_mode">Modo escuro</string>
   <string name="compass_site_desktop_site">Site para computador</string>
   <string name="compass_site_sound">Som</string>
   <string name="compass_site_popups">Pop-ups e redirecionamentos</string>

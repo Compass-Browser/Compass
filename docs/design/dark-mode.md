@@ -52,8 +52,8 @@ navigation: a tab going to another site gets them changed). For a darkened
 page it turns auto dark mode on and sets the preferred color scheme to dark:
 a site with a dark theme of its own (`prefers-color-scheme`, or
 `color-scheme: dark`, which Blink then doesn't darken over) shows it, and
-Blink darkens the rest. It never turns the global setting off. Not on Android, whose night mode sets the same
-preference.
+Blink darkens the rest. It never turns the global setting off. Android's
+night mode sets the same preference; "Android" below says how they agree.
 
 Turning a site on or off (`compass::SetDarkModeForSite()`,
 `browser/ui/views/dark_mode/`) updates the pref and asks every tab of the
@@ -79,10 +79,38 @@ bar read a page's state from its preferences
 - **The command bar**: "Dark Mode for This Site" and "Turn Off Dark Mode
   for This Site" (command-bar.md, the `dark_mode` symbol).
 
+## Android
+
+The same sites, prefs and code (`compass::dark_mode`), in Compass for
+Android.
+
+- **With upstream's night mode.** Upstream's Java
+  (`WebContentsDarkModeController`) can darken pages by itself: a tab's
+  `night_mode::WebContentsThemeClient` says whether to
+  (`IsForceDarkWebContentEnabled()`), and which color scheme the window has.
+  Compass's calls come right after upstream's, in the same two places, and
+  pass that answer as the global setting: they only ever darken more. "While
+  Compass is dark" is the scheme the theme client gave, Compass's own (the
+  system's, or the Theme page's). Contents without a theme client are left
+  alone.
+- **One setting.** Chrome's own "Darken websites" checkbox
+  (`kDarkenWebsitesCheckboxInThemesSetting`, off upstream too) is turned off
+  in `browser/feature_overrides.cc`, so it can't come back with an update
+  next to Compass's.
+- **Settings › General › Dark Mode for Websites**: the desktop's three
+  choices (`DarkSitesDialog` in `CompassSettingsUi.kt`).
+- **Site Settings** (the page menu's sheet, `SiteSheet.java`): Dark Mode,
+  after Ad Blocker, for the site shown. The page changes at once behind the
+  sheet.
+- `DarkModeBridge.java` and `browser/android/dark_mode_bridge.cc` are the
+  bridge.
+
+The lists aren't synced on any platform.
+
 ## Not yet
 
 - A list of the sites in Settings, as development mode's.
-- Android and iOS.
+- iOS.
 - A darker or lighter choice: Blink's algorithm has one strength.
 
 ## Tests

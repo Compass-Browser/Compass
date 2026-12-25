@@ -400,6 +400,11 @@
   <string name="compass_settings_favorites_per_space">Favoritos separados para cada espacio</string>
   <string name="compass_settings_favorites_per_space_summary">Los favoritos nuevos pertenecen al espacio en el que los añades. Mantén pulsado uno para mostrarlo en todos los espacios</string>
   <string name="compass_settings_on_launch_summary">“Última pestaña” se abre en la última pestaña que miraste, si sigue abierta.</string>
+  <string name="compass_settings_dark_sites">Modo oscuro en los sitios web</string>
+  <string name="compass_settings_dark_sites_chosen">Solo los sitios que elijas</string>
+  <string name="compass_settings_dark_sites_when_dark">Todos los sitios cuando Compass está oscuro</string>
+  <string name="compass_settings_dark_sites_all">Todos los sitios</string>
+  <string name="compass_settings_dark_sites_summary">Los sitios que tienen su propio tema oscuro lo muestran; Compass oscurece los demás. Cámbialo para un sitio en su información del sitio.</string>
   <string name="compass_settings_clear_data">Borrar datos de navegación</string>
   <string name="compass_settings_downloads">Descargas</string>
   <string name="compass_settings_privacy">Privacidad</string>
@@ -713,6 +718,7 @@
   <string name="compass_site_midi_devices">Dispositivos MIDI</string>
   <string name="compass_site_nfc_devices">Dispositivos NFC</string>
   <string name="compass_site_ad_blocker">Bloqueador de anuncios</string>
+  <string name="compass_site_dark_mode">Modo oscuro</string>
   <string name="compass_site_desktop_site">Sitio para ordenador</string>
   <string name="compass_site_sound">Sonido</string>
   <string name="compass_site_popups">Ventanas emergentes y redirecciones</string>

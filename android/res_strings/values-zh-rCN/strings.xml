@@ -396,6 +396,11 @@
   <string name="compass_settings_favorites_per_space">为每个空间使用单独的收藏</string>
   <string name="compass_settings_favorites_per_space_summary">新收藏只属于添加它的空间。长按收藏，可在所有空间中显示</string>
   <string name="compass_settings_on_launch_summary">“上个标签页”会打开您上次查看的标签页（如果仍处于打开状态）。</string>
+  <string name="compass_settings_dark_sites">网站深色模式</string>
+  <string name="compass_settings_dark_sites_chosen">仅限您选择的网站</string>
+  <string name="compass_settings_dark_sites_when_dark">Compass 为深色时的所有网站</string>
+  <string name="compass_settings_dark_sites_all">所有网站</string>
+  <string name="compass_settings_dark_sites_summary">自带深色主题的网站会显示其深色主题；Compass 会将其他网站调暗。您可以在网站信息中为单个网站更改此设置。</string>
   <string name="compass_settings_clear_data">清除浏览数据</string>
   <string name="compass_settings_downloads">下载内容</string>
   <string name="compass_settings_privacy">隐私</string>
@@ -704,6 +709,7 @@
   <string name="compass_site_midi_devices">MIDI 设备</string>
   <string name="compass_site_nfc_devices">NFC 设备</string>
   <string name="compass_site_ad_blocker">广告拦截器</string>
+  <string name="compass_site_dark_mode">深色模式</string>
   <string name="compass_site_desktop_site">桌面版网站</string>
   <string name="compass_site_sound">声音</string>
   <string name="compass_site_popups">弹出式窗口和重定向</string>

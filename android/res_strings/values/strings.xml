@@ -403,6 +403,11 @@
   <string name="compass_settings_favorites_per_space">Separate Favorites for Each Space</string>
   <string name="compass_settings_favorites_per_space_summary">New favorites belong to the space you add them in. Long-press one to show it in every space</string>
   <string name="compass_settings_on_launch_summary">Last Tab opens on the tab you last looked at, if it\'s still open.</string>
+  <string name="compass_settings_dark_sites">Dark Mode for Websites</string>
+  <string name="compass_settings_dark_sites_chosen">Only sites you choose</string>
+  <string name="compass_settings_dark_sites_when_dark">All sites when Compass is dark</string>
+  <string name="compass_settings_dark_sites_all">All sites</string>
+  <string name="compass_settings_dark_sites_summary">Sites with a dark theme of their own show it; Compass darkens the others. Change it for one site in its site information.</string>
   <string name="compass_settings_clear_data">Clear Browsing Data</string>
   <string name="compass_settings_downloads">Downloads</string>
   <string name="compass_settings_privacy">Privacy</string>
@@ -723,6 +728,7 @@
   <string name="compass_site_midi_devices">MIDI Devices</string>
   <string name="compass_site_nfc_devices">NFC Devices</string>
   <string name="compass_site_ad_blocker">Ad Blocker</string>
+  <string name="compass_site_dark_mode">Dark Mode</string>
   <string name="compass_site_desktop_site">Desktop Site</string>
   <string name="compass_site_sound">Sound</string>
   <string name="compass_site_popups">Pop-ups and Redirects</string>

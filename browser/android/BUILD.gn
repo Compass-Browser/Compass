@@ -35,6 +35,7 @@ group("android") {
     ":claude_bridge",
     ":claude_sidebar",
     ":copy_link_bridge",
+    ":dark_mode_bridge",
     ":easel_bridge",
     ":extension_unlock_bridge",
     ":passwords_bridge",
@@ -309,6 +310,18 @@ source_set("copy_link_bridge") {
     "//compass/browser/prefs",
     "//compass/common:url",
     "//components/prefs",
+    "//url",
+  ]
+}
+
+# Dark mode for websites (docs/design/dark-mode.md, "Android").
+source_set("dark_mode_bridge") {
+  sources = [ "dark_mode_bridge.cc" ]
+  deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//compass/android:jni_headers",
+    "//compass/browser/dark_mode",
     "//url",
   ]
 }

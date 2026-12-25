@@ -90,6 +90,7 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         mState.setSyncSummary(mBar.syncSummary());
         mState.setProfiles(mBar.profileRows());
         mState.setOnLaunch(OnLaunch.get());
+        mState.setDarkSites(DarkModeBridge.getAllSites(profile()));
         mState.setLittleWindow(LittleWindow.isOn());
         mState.setSidebarButton(SidebarButton.isShown());
         mState.setFavoritesPerSpace(UserPrefs.get(profile()).getBoolean(FAVORITES_PER_SPACE));
@@ -675,6 +676,13 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         UserPrefs.get(profile()).setBoolean(FAVORITES_PER_SPACE, on);
         ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
         mState.setFavoritesPerSpace(on);
+    }
+
+    @Override
+    public void onSetDarkSites(int choice) {
+        DarkModeBridge.setAllSites(profile(), choice);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
+        mState.setDarkSites(DarkModeBridge.getAllSites(profile()));
     }
 
     @Override

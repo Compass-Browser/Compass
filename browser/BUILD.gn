@@ -53,7 +53,10 @@ source_set("feature_overrides") {
     "//ui/native_theme/features",
   ]
   if (is_android) {
-    deps += [ "//chrome/browser/flags:flags_android" ]
+    deps += [
+      "//chrome/browser/flags:flags_android",
+      "//components/content_settings/core/common:features",
+    ]
   }
   if (enable_on_device_translation) {
     deps += [
