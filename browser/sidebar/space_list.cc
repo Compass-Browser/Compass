@@ -19,6 +19,17 @@ std::u16string DefaultSpaceName() {
   return l10n_util::GetStringUTF16(IDS_COMPASS_DEFAULT_SPACE_NAME);
 }
 
+bool IsDefaultSpaceName(std::u16string_view name) {
+  // Every translation of the name, as in iOS's Space.defaultNames
+  // (tools/tests/test_default_space_name.py checks both).
+  static constexpr std::u16string_view kNames[] = {
+      u"Home",
+      u"\u4E3B\u9875",  // Simplified Chinese.
+      u"\u9996\u9801",  // Traditional Chinese.
+  };
+  return std::ranges::contains(kNames, name) || name == DefaultSpaceName();
+}
+
 SpaceList::SpaceList() {
   spaces_.push_back(std::make_unique<SpaceModel>());
   active_space_ = spaces_.front().get();

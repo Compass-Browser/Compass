@@ -253,11 +253,13 @@ struct CompassSpacesBridgeTests {
     #expect(await engine.hasPendingChanges)  // the new entry goes to the chain
   }
 
-  @Test func initialMergeFoldsAnUntouchedHome() {
+  /// By its name in any language the desktop has.
+  @Test(arguments: ["Home", "主页", "首頁"])
+  func initialMergeFoldsAnUntouchedHome(name: String) {
     let store = SpaceStore()
     let engine = SyncEngine(connection: NoConnection(), passphrase: "p", store: MemorySyncMetadataStore())
     let bridge = CompassSpacesBridge(store: store, engine: engine, mirrorURL: nil)
-    let home = store.addSpace(name: "Home")
+    let home = store.addSpace(name: name)
     store.addTab(url: "https://phone/", to: home.today)
     store.addTab(url: "https://shared/", to: store.favorites)
     let s = Self.uuid(), fav = Self.uuid()

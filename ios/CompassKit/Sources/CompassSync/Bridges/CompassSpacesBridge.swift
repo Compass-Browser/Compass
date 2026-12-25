@@ -1066,7 +1066,7 @@ public final class CompassSpacesBridge: DataTypeBridge, @unchecked Sendable {
       // chain's first space.
       if let first = store.spaces.first(where: { mirror[$0.id] != nil && owns($0) }) {
         for space in store.spaces
-        where mirror[space.id] == nil && owns(space) && space.synced && space.name == "Home"
+        where mirror[space.id] == nil && owns(space) && space.synced && Space.defaultNames.contains(space.name)
           && space.pinned.children.isEmpty
         {
           for entry in space.today.children {

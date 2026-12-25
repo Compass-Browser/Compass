@@ -714,6 +714,28 @@ TEST_F(CompassSpacesSyncBridgeTest, SecondDeviceGetsTheTreeWithoutEcho) {
   EXPECT_EQ(b->last_push(), 0u);
 }
 
+// Its name in a language Compass was in before, too; not a name of the
+// user's.
+TEST_F(CompassSpacesSyncBridgeTest, UntouchedSpaceGivesWayInAnyLanguage) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  a->Join();
+
+  for (const char16_t* name :
+       {u"Home", u"\u4E3B\u9875", u"\u9996\u9801"}) {
+    std::unique_ptr<Device> b = MakeDevice();
+    b->space(0).SetName(name);
+    b->Join();
+    EXPECT_EQ(Describe(b->list()), Describe(a->list()))
+        << base::UTF16ToUTF8(name);
+  }
+
+  std::unique_ptr<Device> c = MakeDevice();
+  c->space(0).SetName(u"Work");
+  c->Join();
+  EXPECT_EQ(c->list().spaces().size(), 2u);
+}
+
 TEST_F(CompassSpacesSyncBridgeTest, RenamesMovesAndCollapseFlowBothWays) {
   std::unique_ptr<Device> a = MakeDevice();
   Populate(*a);

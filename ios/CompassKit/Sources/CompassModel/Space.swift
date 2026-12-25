@@ -8,6 +8,12 @@ import Observation
 /// A space: a name, a theme, and its own pinned, Today and archive trees.
 @Observable
 public final class Space: Identifiable {
+  /// The first space's name.
+  public static let defaultName = "Home"
+  /// That name in every language: the desktop translates it. The desktop's
+  /// IsDefaultSpaceName() has the same (tools/tests/test_default_space_name.py).
+  public static let defaultNames: Set<String> = ["Home", "主页", "首頁"]
+
   /// Lowercase UUID, the same on every device.
   public let id: String
   public internal(set) var name: String

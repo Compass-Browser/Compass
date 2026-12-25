@@ -148,8 +148,11 @@ noun's gender; the same English that needs two translations gets a
   matches them), settings search's extra `keywords:`, and Reader
   (`common/reader/`, which iOS loads as is: needs its own design).
 - **Stored in the user's language:** a new Easel's title, new folders'
-  names. The first space is "Home" in every language, so the sync bridge's
-  check for an untouched default space and iOS's still match.
+  names, the first space's ("Home"; translated in Chinese, always "Home" on
+  iOS). Sync knows an untouched first space by its name in any language, as
+  Compass's may have changed since: a translation of the name also goes in
+  `IsDefaultSpaceName()` (`browser/sidebar/space_list.cc`) and iOS's
+  `Space.defaultNames` (`tools/tests/test_default_space_name.py`).
 
 ## Windows
 

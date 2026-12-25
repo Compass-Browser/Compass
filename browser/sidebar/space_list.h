@@ -27,6 +27,10 @@ namespace compass {
 // added when the last space goes.
 std::u16string DefaultSpaceName();
 
+// Whether |name| is that name in any language: Compass's may have changed
+// since the space was made.
+bool IsDefaultSpaceName(std::u16string_view name);
+
 // A profile's spaces, in the switcher's order, and the active one: the space
 // new windows open in. Never empty. Also holds the profile's Favorites and
 // its link rules. See docs/design/spaces.md.

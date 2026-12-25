@@ -163,7 +163,7 @@ final class AppServices {
     // A fresh install: the sidebar was empty (not because of a debug flag).
     let sidebarWasEmpty = !fresh && store.spaces.isEmpty
     if store.spaces.isEmpty {
-      store.applyingRemote { _ = store.addSpace(name: "Home") }
+      store.applyingRemote { _ = store.addSpace(name: Space.defaultName) }
     }
     #if DEBUG
       // -CompassOnboarding YES: the onboarding on any launch.
