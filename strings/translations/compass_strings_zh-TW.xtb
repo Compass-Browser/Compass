@@ -1,0 +1,2103 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zh-TW">
+<translation id="100641773315815481">讀取主控台</translation>
+<translation id="1008557486741366299">以後再說</translation>
+<translation id="1012969236015189763">允許這部電腦上的 Claude Code、Claude Desktop 和其他 MCP 應用程式以您的登入身分使用 Compass。對於每個新應用程式，Compass 都會先詢問您。</translation>
+<translation id="1014035983260785513"><ph name="NAME"/>（您）</translation>
+<translation id="1016046436643183296">外掛程式的頁面已停止運作</translation>
+<translation id="1018025475607002307">在指令列中輸入網站名稱並按 Tab 鍵即可在該網站上搜尋。您以前搜尋過的網站，只要仍在瀏覽記錄中，也同樣適用。</translation>
+<translation id="1027552129769230351">讀取 <ph name="HOSTS"/> 上的頁面，以便在您將指標停留在其分頁上時顯示新內容，並在側邊欄中的分頁上顯示計數。它與頁面分開執行，無法將讀取的內容傳送到任何地方。</translation>
+<translation id="102916930470544692">通行金鑰</translation>
+<translation id="1031344055716119583">已複製</translation>
+<translation id="1034458328492776417">匯入為</translation>
+<translation id="1041792115434131215">分頁名稱</translation>
+<translation id="104766043551382253">圖示</translation>
+<translation id="1050640218553899192">此分頁</translation>
+<translation id="1052427763704586957">您的伺服器有新版本可用。</translation>
+<translation id="1055640492272104854">這裡不支援。</translation>
+<translation id="1062407476771304334">替換</translation>
+<translation id="1068505757538917114"><ph name="SOURCE"/> · 版本 <ph name="VERSION"/></translation>
+<translation id="1076176485976385390">使用文字遊標瀏覽網頁</translation>
+<translation id="1079314764977154308">同步伺服器拒絕了這部裝置的金鑰。</translation>
+<translation id="1095721420449341168">分頁樹</translation>
+<translation id="1097016918605049747">無法翻譯此頁面</translation>
+<translation id="1100341197968771382">內建快速鍵</translation>
+<translation id="1102848279370483337">箭頭</translation>
+<translation id="1109209000279694250">封鎖級別</translation>
+<translation id="1113115104689692419">使用 AI 建立</translation>
+<translation id="1114788533563426430">AI 會儲存它認為對以後的聊天有幫助的內容，並在聊天中顯示每次儲存，同時提供「復原」。關閉後，只有您可以在這裡新增記憶。</translation>
+<translation id="1116694919640316211">關於</translation>
+<translation id="1123904746079317397">展開側邊欄</translation>
+<translation id="1128591060186966949">編輯搜尋引擎</translation>
+<translation id="1130188644637295274">在分割畫面中開啟</translation>
+<translation id="1152199683095888390">新增一條資訊，例如「我住在米蘭」</translation>
+<translation id="1154432867330463186">匿名使用計數、意見回饋和當機報告。除非您選擇傳送，否則不會傳送任何內容。</translation>
+<translation id="1162744120196946899">{COUNT, plural, other {清除 # 個「不再詢問」的回答}}</translation>
+<translation id="1172865061788101899">Compass 使用 Firefox 的開放翻譯模型在這部裝置上翻譯頁面。每種語言會從 Compass 的伺服器下載一次（約 45 MB），伺服器會看到您的 IP 位址和所下載的語言，但絕不會看到頁面。</translation>
+<translation id="1173134891414581160">已匯入 <ph name="PROFILES"/>。</translation>
+<translation id="1173894706177603556">重新命名</translation>
+<translation id="1174133047236966407">無法連線伺服器（<ph name="TIME"/>）。</translation>
+<translation id="1175668460741986770">即時資料夾可存取 <ph name="HOSTS"/></translation>
+<translation id="1176123604678140687">到期月份</translation>
+<translation id="1178581264944972037">暫停</translation>
+<translation id="1179882107795523482">之前已匯入其空間，因此保持原樣。</translation>
+<translation id="1181037720776840403">移除</translation>
+<translation id="1181868765053426526">{COUNT, plural, other {# 個設定檔}}</translation>
+<translation id="1187117812479888571">分頁休眠前的分鐘數</translation>
+<translation id="1191145393997856636">您之前在這裡</translation>
+<translation id="1193972071438901729">移除所複製連結中的追蹤資訊</translation>
+<translation id="1196284192395670363">在連結到期或您撤銷連結之前，任何取得連結的人都能加入。</translation>
+<translation id="1196959502276349371">版本 <ph name="VERSION"/></translation>
+<translation id="1197088940767939838">橙色</translation>
+<translation id="1198999884271776907">AI 會儲存關於您的簡短資訊（例如您喜歡的回答方式），並在每次新聊天開始時使用。這些資訊會隨您的空間同步，並採用端到端加密。關閉後，AI 既看不到也不會儲存這些資訊；已儲存的內容會保留，直到您將其刪除。</translation>
+<translation id="1201402288615127009">下一個</translation>
+<translation id="1210451196277016291">{COUNT, plural, =1 {用分頁新增資料夾} other {用 # 個分頁新增資料夾}}</translation>
+<translation id="1211382829422136637">Peek</translation>
+<translation id="1213901923716093606">清單從其發布者處下載，每天檢查一次更新。不支援小指令碼 (scriptlet) 和部分 uBlock Origin 規則。</translation>
+<translation id="1218019973480401406">篩選語言</translation>
+<translation id="1224146699641109893">已對此網站關閉</translation>
+<translation id="1227843080523991673">移除…</translation>
+<translation id="1229409852304332503">ChatGPT 未接受您的登入。如果您在 ChatGPT 的設定中斷開了與 Compass 的連線，請重新登入。</translation>
+<translation id="1232569758102978740">無標題</translation>
+<translation id="1238900146967374867">所有空間相同</translation>
+<translation id="1239905499208563226">Cookie 和追蹤</translation>
+<translation id="1241131978124823237">開啟後，它能以您的身分向 <ph name="SITE"/> 發出要求，取得頁面未顯示的內容（或在分頁未載入時取得內容）。</translation>
+<translation id="124580507225612819">已開啟 · 出了點問題</translation>
+<translation id="1253405944762976311">頁面</translation>
+<translation id="1256073422845836036">正在下載用於翻譯的<ph name="LANGUAGE"/>：<ph name="RECEIVED"/>/<ph name="TOTAL"/> MB</translation>
+<translation id="1259544288255557806">讀取擴充功能檔案 <ph name="PATH"/></translation>
+<translation id="1272079795634619415">停止</translation>
+<translation id="1274997165432133392">Cookie 及其他網站資料</translation>
+<translation id="1276831428531350346"><ph name="TIME"/>更新</translation>
+<translation id="128001559823564192">您在「郵件」或 Slack 等其他應用程式中開啟的連結會在小視窗中開啟。為網站指定一個空間後，其連結會改為在該空間的「今天」中以新分頁開啟。網站的規則涵蓋其子網域；子網域的規則優先於其所屬網站的規則。您在 Compass 中點擊的連結不受影響。規則會隨您的空間同步。</translation>
+<translation id="1287234580642202065">已加入。請重新啟動 Compass 以開始同步。</translation>
+<translation id="1292303241166912498"><ph name="TIME"/> 後過期</translation>
+<translation id="1292919151316420943">忽略快取重新載入</translation>
+<translation id="1293556467332435079">檔案</translation>
+<translation id="1295235505933609087">有更新已就緒</translation>
+<translation id="1296723140051471788">{COUNT, plural, =1 {釘選分頁} other {釘選 # 個分頁}}</translation>
+<translation id="129845968345750954">測試分頁預覽</translation>
+<translation id="1299655714621448778">關閉分割畫面</translation>
+<translation id="1307336627087462543">旅行和地點</translation>
+<translation id="1323416653253391678">此同步伺服器不允許此瀏覽器進行共享。</translation>
+<translation id="1324575699922355222">開發模式</translation>
+<translation id="1330973493393228231">使用整個瀏覽器</translation>
+<translation id="1337065061812872140">搜尋 <ph name="SITE"/></translation>
+<translation id="1339927609455031651">Compass Shield</translation>
+<translation id="134002988701663217">聊天和側邊欄的請求會傳送到下方的伺服器，而不是 Anthropic。</translation>
+<translation id="1343827368141308736">留空則使用 Claude Code 安裝程式放在 ~/.local/bin 中的 claude（或 Homebrew 安裝的版本）。請在終端中執行一次 claude 以登入。</translation>
+<translation id="1346748346194534595">右側</translation>
+<translation id="1350189949292903547">新增清單</translation>
+<translation id="135085266245378412">另一部裝置上顯示的代碼</translation>
+<translation id="1358515537560885005">在您的所有裝置上同步空間、密碼、瀏覽記錄等內容。資料在每部裝置上加密：伺服器無法讀取。</translation>
+<translation id="1361051044821341372">邀請連結</translation>
+<translation id="136408604613645594">符合視窗大小</translation>
+<translation id="1366434559813307610">這部電腦上的瀏覽器</translation>
+<translation id="1372069034909497644">朋友</translation>
+<translation id="1373048445933639277">擷取到 Easel…</translation>
+<translation id="1383876407941801731">搜尋</translation>
+<translation id="1384374256467640963">姓名、地址、電話號碼和電子郵件地址。</translation>
+<translation id="1405066053042861237">沒有已儲存的密碼。</translation>
+<translation id="140508340612847732"><ph name="FIELD"/> 為必填項。</translation>
+<translation id="1409480148997406989">AI 會隨您的訊息收到此頁面的文字</translation>
+<translation id="1414264218505480892">要移除 <ph name="NAME"/> 嗎？對方會保留已共享內容的副本，但看不到新的變更。</translation>
+<translation id="1424389353887266458">已找不到此設定檔。</translation>
+<translation id="1430915738399379752">列印</translation>
+<translation id="1443930958423353558">匯出所有空間</translation>
+<translation id="1445006732218657391">離開視窗時也啟用</translation>
+<translation id="1447808098407646608">移到最後面</translation>
+<translation id="1452673814641640735">我已儲存</translation>
+<translation id="145414836529617456">無法連線您的同步伺服器以將其遷移到新的同步鏈。未作任何變更；請重試。</translation>
+<translation id="1454223208724541445">正在啟動：正在設定加密…</translation>
+<translation id="1455413310270022028">橡皮擦</translation>
+<translation id="1461041542809785877">效能</translation>
+<translation id="1465945898389640123">{COUNT, plural, other {# 筆瀏覽記錄}}</translation>
+<translation id="1467432559032391204">左側</translation>
+<translation id="147094983782326112">已匯入為設定檔 <ph name="PROFILE"/>。</translation>
+<translation id="1477413734052063341"><ph name="BROWSER"/> <ph name="VERSION"/> 比 Compass 新，因此部分內容可能無法匯入。</translation>
+<translation id="1480966670186491064">正在檢查 Apple Intelligence…</translation>
+<translation id="1482372785911828880">極細</translation>
+<translation id="1483493594462132177">傳送</translation>
+<translation id="1486110291928255972">您的空間：名稱、圖示、主題以及各自所屬的設定檔。</translation>
+<translation id="1489000516601269757">尚無螢幕截圖。</translation>
+<translation id="1489835954525273933">用於填充即時資料夾並在分頁上顯示新內容的外掛程式。</translation>
+<translation id="1490207835550692710">無法讀取此頁面（可能仍在載入）。</translation>
+<translation id="1491308725658135682">全部標為已看</translation>
+<translation id="1492710093931630701">卸載分頁</translation>
+<translation id="1494138056425690430">登入 <ph name="PROVIDER"/></translation>
+<translation id="1494596582934560992">列出外掛程式</translation>
+<translation id="1503241412476457938">預設（<ph name="VALUE"/>）</translation>
+<translation id="150411034776756821">移除 <ph name="SITE"/></translation>
+<translation id="1506061864768559482">搜尋引擎</translation>
+<translation id="1509196491822347925">此頁面不屬於 Compass 目前的登入流程。請返回 Compass 重試。</translation>
+<translation id="151152932896227430">緊湊工具列</translation>
+<translation id="1514675026146344880">{COUNT, plural, other {# 小時}}</translation>
+<translation id="1515763353219211754">出了點問題（<ph name="ERROR_CODE"/>）。</translation>
+<translation id="1521442365706402292">管理證書</translation>
+<translation id="1526288599742582355">{COUNT, plural, other {「已釘選」中的 # 個分頁}}</translation>
+<translation id="1528327906945420709">上一個匹配項 (⇧⏎)</translation>
+<translation id="1533504033546950929">會檢查危險的網站、下載項目和擴充功能。</translation>
+<translation id="1536390784834419204">翻譯頁面</translation>
+<translation id="1538102350034063929">正在下載更新…</translation>
+<translation id="154481917498777711">目前無法連線 <ph name="PROVIDER"/>。請重試。</translation>
+<translation id="1547255237889248937">移到最前面</translation>
+<translation id="1549524271461395898">返回「我的最愛」中的網址</translation>
+<translation id="1550691114033275173">這部電腦上沒有 Claude Code。請安裝後重試。</translation>
+<translation id="1555130319947370107">藍色</translation>
+<translation id="1556359609085810287">新增圖片…</translation>
+<translation id="1559504330307834889">請使用不含空格且未被其他搜尋引擎使用的快速字詞。</translation>
+<translation id="156485444968529017">重新啟動 Compass 以完成更新</translation>
+<translation id="1566049601598938765">網站</translation>
+<translation id="156679947651677625">macOS 會詢問 Compass 是否可以使用「Arc Safe Storage」，即 Arc 用於加密您的 Cookie 和密碼的金鑰。請選擇<ph name="BEGIN_BOLD"/>始終允許<ph name="END_BOLD"/>（或「允許」），以便 Compass 匯入這些資料。</translation>
+<translation id="1573271591339697829">請離開 Arc，然後選擇「再次匯入 Easel」。</translation>
+<translation id="1575701971169583047">記住 Peek 的大小和位置</translation>
+<translation id="1576267000826801835">這部裝置已在另一部裝置上被移出同步。其資料仍保留在這裡。請退出同步，然後重新設定。</translation>
+<translation id="1580775521202322063">刪除空間</translation>
+<translation id="1581244049498330979">用於新增手機的 QR Code</translation>
+<translation id="1581962803218266616">在 Finder 中顯示</translation>
+<translation id="1585682912603379747">未匯入任何內容。</translation>
+<translation id="1597200985275482062">在 <ph name="PROFILE_NAME"/> 中重新開啟</translation>
+<translation id="1603149561072820996">自動尋找</translation>
+<translation id="1605658421715042784">複製圖片</translation>
+<translation id="1617978453340422212">{COUNT, plural, other {有 # 個新空間可新增。其 Cookie、瀏覽記錄和密碼會保持首次匯入時的狀態。}}</translation>
+<translation id="1620510694547887537">攝影機</translation>
+<translation id="1622758337054019046">AI 在側邊欄中執行的小工作，每項都有單獨的開關和模型。僅會將分頁的標題和網站傳送到上方的端點，絕不會傳送頁面內容；絕不會傳送無痕視窗的資訊。每小時最多 30 次自動請求。</translation>
+<translation id="1637433031333799671">開啟 <ph name="BEGIN_LINK"/>API Tokens<ph name="END_LINK"/>，選擇 Create Token，然後使用 Edit Cloudflare Workers 模板。</translation>
+<translation id="1639239939417640764">排隊中的訊息</translation>
+<translation id="1640316863169536020">新分頁會載入此頁面。</translation>
+<translation id="1641113438599504367">安全瀏覽</translation>
+<translation id="164166365630241275">AI 會根據分頁的標題和網站，為收集頁面連結的資料夾命名；資料夾選單中還會提供「建議名稱」。每個新名稱都可以從資料夾的選單中復原。</translation>
+<translation id="1642803015383835462">{COUNT, plural, other {有 # 個 Easel 匯入後為空：Arc 尚未將其下載到此 Mac。請在 Arc 中開啟，然後重新匯入。}}</translation>
+<translation id="1644574205037202324">瀏覽記錄</translation>
+<translation id="164527716186311604">{COUNT, plural, other {# 個分頁}}</translation>
+<translation id="1648641850291577695">括號</translation>
+<translation id="1652537482601978482">退出同步</translation>
+<translation id="1653319726851146466">未命名的裝置</translation>
+<translation id="1654375383803038263">您受邀加入 <ph name="SERVER"/> 上的共享 Easel。您可以編輯還是僅能查看，由共享者決定。</translation>
+<translation id="1658140338857421958">無</translation>
+<translation id="1658834457013045127">永久</translation>
+<translation id="1662550410081243962">儲存並填寫付款方式</translation>
+<translation id="1662751967334337406">縮放到 100%</translation>
+<translation id="1662892844679939432">讀取請求 <ph name="REQUEST"/></translation>
+<translation id="1663798357507930484">連線、證書和危險網站。</translation>
+<translation id="1664842021929727413">代碼錯誤。請從另一部裝置取得新代碼。</translation>
+<translation id="1670704475157351562">幫助改進 Compass</translation>
+<translation id="1674208087726384591">Compass 為深色時的所有網站</translation>
+<translation id="1681100743313816078">檢查元素</translation>
+<translation id="1681378339872928674">{COUNT, plural, other {已匯入 # 個 Easel。}}</translation>
+<translation id="1684235875663330787">從 <ph name="STORE"/> 中移除「<ph name="NAME"/>」</translation>
+<translation id="1685131087075412064">瀏覽記錄保留一年。</translation>
+<translation id="1689333818294560261">別名</translation>
+<translation id="1689416751939340710">Adblock Plus 或 uBlock Origin 清單的網址。</translation>
+<translation id="1693623753180896472">保持分頁活躍，已開啟</translation>
+<translation id="169515659049020177">Shift</translation>
+<translation id="169534815854560169">已封存的分頁</translation>
+<translation id="1695958615818795655">{COUNT, plural, other {# 個擴充功能中無有害項目。}}</translation>
+<translation id="1699199372856883788">開啟我的空間</translation>
+<translation id="1717218214683051432">動作傳感器</translation>
+<translation id="1718312936116502287">請使用網址；其中的 <ph name="QUERY"/> 表示查詢內容的位置。</translation>
+<translation id="1718835860248848330">過去 1 小時</translation>
+<translation id="1726070693250684801">在檔案中搜尋「<ph name="PATTERN"/>」</translation>
+<translation id="1742469581923031760">正在連線…</translation>
+<translation id="1744073868469054263">已更新記憶：<ph name="TEXT"/></translation>
+<translation id="1745997404536329969">頁面快照過大</translation>
+<translation id="1751249301761991853">個人</translation>
+<translation id="17513872634828108">開啟的分頁</translation>
+<translation id="1756083312833623690">無法複製其資料夾。請檢查是否有足夠的可用空間，然後重試。</translation>
+<translation id="1757712031905649073">{COUNT, plural, other {# 條規則}}</translation>
+<translation id="1764199447925667594">遊標瀏覽；按 F7 可開啟或關閉。</translation>
+<translation id="1764610626230793894">加入時間：<ph name="DATE"/></translation>
+<translation id="1768679534516572617">搜尋符號</translation>
+<translation id="1772781099353424961">重設搜尋引擎、網站權限和其他瀏覽器設定，清除 Cookie 並關閉擴充功能。您的空間、分頁、瀏覽記錄和密碼會保留。</translation>
+<translation id="177582131200841128">給 <ph name="NAME"/> 的邀請</translation>
+<translation id="178257554673717028">請在新分頁中登入 Cloudflare 並允許 Compass 存取…</translation>
+<translation id="1786034644209935553">與 AI 聊聊您正在瀏覽的頁面。它可以讀取頁面及其 JavaScript 主控台，並在頁面中點擊和輸入。Compass 不附帶金鑰：請使用您自己的 Anthropic、OpenAI 或 Google API 金鑰、閘道器的金鑰，或您自己的 Claude Code。</translation>
+<translation id="1787374611798477582">更小的方塊和圖示，每行可容納更多內容。</translation>
+<translation id="1791662854739702043">已安裝</translation>
+<translation id="1792033340421334741">瀏覽記錄會一直保留，直到您將其刪除。</translation>
+<translation id="1798894493733626822">重設…</translation>
+<translation id="1800089879373399523">尚無封存內容。「今天」中超過 <ph name="DELAY"/>未查看的分頁會移到這裡。</translation>
+<translation id="1805866575271305406">用簡單的話解釋此頁面</translation>
+<translation id="1807246157184219062">淺色</translation>
+<translation id="1809939268435598390">刪除資料夾</translation>
+<translation id="1814073927992818146">傳送時不包含您的地址或任何可識別您身分的資訊。我們會閱讀每一份報告，其中一些會成為 GitHub 上的公開問題，但絕不會附上您的電子郵件地址。</translation>
+<translation id="1823768272150895732">字型</translation>
+<translation id="1826642842438939161">每個播放器一行，與分頁同高。</translation>
+<translation id="182750013231624820">字幕、焦點和鍵盤。</translation>
+<translation id="1829244130665387512">在頁面中尋找</translation>
+<translation id="1829456251447107656">獨立的登入資訊、瀏覽記錄、同步和密碼。</translation>
+<translation id="1832324841425095075">無法載入應用程式圖示。</translation>
+<translation id="1834398142751010799">新增設定檔</translation>
+<translation id="18413608313972614">這裡無法使用地址。</translation>
+<translation id="1847115619235213566">您輸入的網址</translation>
+<translation id="1848020646185196733">開啟</translation>
+<translation id="1848519508704381131">空間名稱</translation>
+<translation id="1849698687262428911">無法整理「今天」：AI 用時過長。</translation>
+<translation id="1851266746056575977">立即更新</translation>
+<translation id="1860716946105260011">無法變更記憶。</translation>
+<translation id="1861809086989666790">您的 ChatGPT 登入已失效。請重新登入。</translation>
+<translation id="1873447984796773960">在聊天中繼續</translation>
+<translation id="1874363929250970277">允許 AI 使用開發人員工具</translation>
+<translation id="1875052912139969227">無法讀取頁面。</translation>
+<translation id="187664296676578073">同步已停止：<ph name="ERROR"/></translation>
+<translation id="188465562592017050">請在 Compass 的 AI 設定中輸入 API 金鑰。</translation>
+<translation id="1887635021273599496">無法共享此內容。</translation>
+<translation id="1889805316255692534">正在匯入… 每個設定檔都需要一點時間。</translation>
+<translation id="1894380309088227888">安全 DNS</translation>
+<translation id="189773380376494813">向 AI 描述即時資料夾…</translation>
+<translation id="1897988508016833746">代碼已過期。請使用新代碼重試。</translation>
+<translation id="1900009374156946889"><ph name="APP_NAME"/> 是這部電腦上使用 Compass AI 工具的應用程式。取得許可後，它可以用您的登入身分讀取分頁、擷取螢幕畫面、讀取分頁的主控台、執行 JavaScript，以及在分頁中點擊和輸入。請只允許您信任的應用程式。</translation>
+<translation id="1908398290276771083">開啟電腦的設定</translation>
+<translation id="1909758947967373564">使用代碼加入其同步。</translation>
+<translation id="1917307966674867720">再次點擊即可關閉</translation>
+<translation id="191886777375280620">擷取螢幕畫面</translation>
+<translation id="1919008675977575793">伺服器</translation>
+<translation id="1919345977826869612">廣告</translation>
+<translation id="1923898464733771976">查看擴充功能的執行位置</translation>
+<translation id="1927361490026254413">這裡無法使用 Apple Intelligence。</translation>
+<translation id="1928297850128283991">更新已關閉</translation>
+<translation id="1928696683969751773">更新</translation>
+<translation id="1936157145127842922">在資料夾中顯示</translation>
+<translation id="1937346899183593005">讀取設定</translation>
+<translation id="1939059826036755332">自動子母畫面</translation>
+<translation id="1942183557236822385">在頁面載入完成後執行。</translation>
+<translation id="1943769075018686891">讀取 <ph name="HOSTS"/> 上的頁面以顯示分頁預覽</translation>
+<translation id="1943994668912612445">設計</translation>
+<translation id="1953116420101720357">開發模式</translation>
+<translation id="195346441909629810">顯示閱讀器</translation>
+<translation id="1954047297997165598">當指標移到視窗邊緣時，隱藏的側邊欄開啟的速度。</translation>
+<translation id="1957361862474275259">{COUNT, plural, other {有 # 個 Cookie 和密碼無法解密，因此未匯入：您可能需要重新登入某些網站。}}</translation>
+<translation id="1959105419009680088">離開視窗時啟用子母畫面</translation>
+<translation id="1963227389609234879">全部移除</translation>
+<translation id="1963572775042440946">某個頁面</translation>
+<translation id="1974060860693918893">進階</translation>
+<translation id="1975147110319751692">正在檢查您的 Cloudflare 帳號…</translation>
+<translation id="1975500003782052650">最近下載的內容</translation>
+<translation id="197560921582345123">可編輯</translation>
+<translation id="1978955286891408211">檔案已儲存。</translation>
+<translation id="1985173629672705015">輸入時檢查拼寫</translation>
+<translation id="1989499464618084071">Compass 會使用新的復原碼建立新的同步鏈，這部裝置的資料會在重新啟動後上傳到其中。您的其他裝置會留在舊的同步鏈中，直到您重新新增它們；舊的復原碼在這裡將不再有效。</translation>
+<translation id="1990916714738683953">Cloudflare 拒絕設定伺服器。</translation>
+<translation id="1993533557217563576">要將<ph name="BEGIN_DEVICE"/><ph name="END_DEVICE"/>加入同步嗎？</translation>
+<translation id="1995759641353982113">Easel 仍在載入。請稍後再試。</translation>
+<translation id="1998381054234508221">休眠分頁</translation>
+<translation id="200609721079999447">在文章頁面上顯示。關閉後，可透過網址左側的圖示開啟閱讀器。</translation>
+<translation id="2011624535782086931">您的 ChatGPT 登入已失效。請在 Compass 的 AI 設定中重新登入。</translation>
+<translation id="2020136133686097253">僅傳送問題</translation>
+<translation id="2025115093177348061">增強現實</translation>
+<translation id="2025891858974379949">不安全內容</translation>
+<translation id="2038146667522155575">無法連線同步伺服器。請檢查網路連線，然後重試。</translation>
+<translation id="204896945852119825">請在 Compass 的 AI 設定中輸入伺服器的網址。</translation>
+<translation id="2052159075154647808">請輸入網站的域名，例如 github.com。</translation>
+<translation id="2056149358333807487">頁面語言：<ph name="LANGUAGE"/></translation>
+<translation id="2058229303899697509"><ph name="PROFILE"/> 中的空間</translation>
+<translation id="2062461507577434820">登入超時。請重試。</translation>
+<translation id="2074527029802029717">取消釘選分頁</translation>
+<translation id="2079545284768500474">復原</translation>
+<translation id="2080045199832394875">停止 (Esc)</translation>
+<translation id="2080151180798829823">請稍後再試。</translation>
+<translation id="2091887806945687916">聲音</translation>
+<translation id="2104800231253246020">分頁所在的位置，以及可容納的數量。</translation>
+<translation id="2105857072994477303">{COUNT, plural, other {# 個資料夾正在使用}}</translation>
+<translation id="2111667253253405468">請將該鍵與 Ctrl 或 Alt 搭配使用。</translation>
+<translation id="2111698544734884454">AI 無法使用這部電腦上的檔案。</translation>
+<translation id="2112647754220864093">超過此期限的造訪項目會從瀏覽記錄中刪除。</translation>
+<translation id="2113150052970693856">您已經加入了。</translation>
+<translation id="2117709249300211717">Compass Boost</translation>
+<translation id="212236741882030893">使用您的 ChatGPT 帳號登入，即可使用 ChatGPT 方案代替 API 金鑰：方案的使用上限仍然適用，並與您的其他應用程式共享；您可以在 ChatGPT 的設定中查看或限制 Compass 的用量。登入期間不會使用下方的金鑰。</translation>
+<translation id="2133926047537009490">已在擷取此分頁。</translation>
+<translation id="213826338245044447">行動裝置書籤</translation>
+<translation id="2139267634667811445"><ph name="RESULT"/>（前 <ph name="HEIGHT"/> 像素）</translation>
+<translation id="2148503371592476069">之前已將其作為設定檔匯入。</translation>
+<translation id="2148716181193084225">今天</translation>
+<translation id="2154710561487035718">複製網址</translation>
+<translation id="216030942566422872">回答方式</translation>
+<translation id="2161656808144014275">文字</translation>
+<translation id="2162019328505283400">在分頁之間切換，以及還原分頁。</translation>
+<translation id="2166270034928735842">此視窗也會關閉。</translation>
+<translation id="2170020978954887264">「<ph name="NAME"/>」已在您的側邊欄中。</translation>
+<translation id="2170997328281717647">為即時資料夾和分頁預覽編寫外掛程式，並儲存至這部電腦。</translation>
+<translation id="2172439065159711511">新的設定檔</translation>
+<translation id="2174467433205504618">全螢幕時頁面會鋪滿整個螢幕。當指標移到邊緣時，側邊欄仍會開啟。</translation>
+<translation id="2179094742117065492">沒有已儲存的卡。</translation>
+<translation id="2180101276940999732">切換到空間 <ph name="NUMBER"/></translation>
+<translation id="2184341220659559355">更新未能下載。</translation>
+<translation id="2192212960838585968">此設定檔中的空間</translation>
+<translation id="2202057704625763805">編輯「<ph name="FILE"/>」</translation>
+<translation id="2202117102068727733">此系統暫不支援 MCP 用戶端。</translation>
+<translation id="221304065368879777">只有伺服器的擁有者可以執行此操作。</translation>
+<translation id="2215727959747642672">檔案編輯</translation>
+<translation id="2216997518590449058">此邀請連結無效。</translation>
+<translation id="2219788827812515629">Compass 無法在這裡檢測或變更預設瀏覽器。</translation>
+<translation id="2221461147601279651">留空則使用供應商自己的 API。如果您使用提供相同 API 的閘道器或代理，請在這裡填寫。</translation>
+<translation id="2225415249504943645">我有邀請</translation>
+<translation id="2227487266444945333">重新啟動 Compass 後生效。</translation>
+<translation id="222755917672258570">儲存每個檔案前詢問位置</translation>
+<translation id="2230745189011354558">登入碼被拒絕。請重試。</translation>
+<translation id="2234784981527240207">將每個空間中釘選的分頁、「今天」的分頁以及我的最愛匯出為其他瀏覽器可匯入的書籤檔案。</translation>
+<translation id="223530923557420737">使用 Cloudflare 登入</translation>
+<translation id="2245007488813216650">正在翻譯…</translation>
+<translation id="224931607895663886">關閉擴充功能 <ph name="EXTENSION"/></translation>
+<translation id="2249734006322577433">移除擴充功能 <ph name="EXTENSION"/></translation>
+<translation id="2251809247798634662">新增無痕視窗</translation>
+<translation id="2252402250586745771">頁面邊框</translation>
+<translation id="2277348798695860037">已登入 ChatGPT</translation>
+<translation id="2278678774801607906">您在頁面中執行的操作。</translation>
+<translation id="2283340219607151381">儲存並填寫地址</translation>
+<translation id="2288100614902888354">編輯空間</translation>
+<translation id="2288188466226482423">{COUNT, plural, other {還有 # 項等待處理}}</translation>
+<translation id="2291643155573394834">下一個分頁</translation>
+<translation id="2292391800608894345">顯示「新分頁」項目及下方設定的起始頁，而非僅顯示指令列。</translation>
+<translation id="2293392886357589749">畫板及其內容，須開啟「空間」。共享的 Easel 一律會同步</translation>
+<translation id="2295788919150706251">已復原</translation>
+<translation id="2297244211659825778">電子郵件地址（僅當您希望收到回覆時填寫）</translation>
+<translation id="2299825101240957277">{COUNT, plural, other {無法匯入 # 個設定檔。請檢查 Arc 是否已關閉，然後重試。}}</translation>
+<translation id="2306087621238753700">重新載入擴充功能 <ph name="EXTENSION"/></translation>
+<translation id="2306432108706967023">AI 在新增 JavaScript、儲存外掛程式和變更 Cookie 之前會先詢問。網頁可能會試圖向 AI 下達自己的指令；AI 已被告知忽略這些指令，但請僅在您會留意的工作和信任的頁面上開啟這些選項。</translation>
+<translation id="2319862493440755760">請先在「設定」中輸入伺服器的網址。</translation>
+<translation id="2325644576656946775">要匯入的內容</translation>
+<translation id="2326728993064066455">在已同步的裝置上，開啟「同步」並選擇「新增裝置」。</translation>
+<translation id="2329738511948994408">在您的空間旁新增一個名為 <ph name="BROWSER"/> 的空間。</translation>
+<translation id="2329826385387810974">提供意見…</translation>
+<translation id="2332729967144811638">在這裡貼上權杖。</translation>
+<translation id="2337752761229532342">關閉「今天」的所有分頁</translation>
+<translation id="2342637294302022028">州、省或地區</translation>
+<translation id="2344699840450629255">沒有頁面。</translation>
+<translation id="2345212124392765439"><ph name="RECEIVED"/>/<ph name="TOTAL"/> MB</translation>
+<translation id="2354001756790975382">其他書籤</translation>
+<translation id="2356070529366658676">詢問</translation>
+<translation id="2356486750828092012">已儲存外掛程式 <ph name="PLUGIN"/></translation>
+<translation id="2357534025199987699">自 <ph name="DATE"/> 起使用 Compass</translation>
+<translation id="2359808026110333948">繼續</translation>
+<translation id="2362420074692259285">按下 <ph name="KEYS"/></translation>
+<translation id="2374010965365592951">為此網站建立 Boost…</translation>
+<translation id="2375674793772170160">半透明度</translation>
+<translation id="2378809453090692315">在側邊欄顯示控件，用於控制其他分頁中播放的音樂和影片。</translation>
+<translation id="2390259820148791805">透過電子郵件邀請</translation>
+<translation id="2391419135980381625">標準字型</translation>
+<translation id="2391762656119864333">撤銷</translation>
+<translation id="23936382117158272">共享 <ph name="BOOST"/></translation>
+<translation id="2394093493594194965">最嚴格</translation>
+<translation id="2394813447468515098">指令列在哪裡尋找內容。</translation>
+<translation id="2411119625499092663">捲動：<ph name="DIRECTION"/></translation>
+<translation id="2414886740292270097">深色</translation>
+<translation id="2416923424449931034">緊湊指令列</translation>
+<translation id="241806238049161633">「<ph name="NAME"/>」：您已被移除。您的副本會保留在這裡。</translation>
+<translation id="2422927186524098759">側邊欄</translation>
+<translation id="2432876185343582491">新增卡</translation>
+<translation id="2433507940547922241">外觀</translation>
+<translation id="2435202688523773060">搜尋表情符號</translation>
+<translation id="2437924896641693061">目前無法連線登入服務。請重試。</translation>
+<translation id="2442022347220294381">保留瀏覽記錄</translation>
+<translation id="24458835378343047">給 AI 的訊息</translation>
+<translation id="2446221595326742890">無法儲存金鑰。</translation>
+<translation id="2448450494989951910">在指令列中輸入問題時會出現「詢問」行（詢問 Claude、詢問 GPT…）；簡短的回答會直接顯示在那裡，「在聊天中繼續」可將其轉到聊天。僅傳送問題；如果開啟了「關於此頁面」，還會傳送目前分頁的標題和網站。</translation>
+<translation id="2451193039076617922">來自 aistudio.google.com 的 Gemini API 金鑰。僅以加密形式儲存在這部裝置上；絕不會同步，網頁也絕不會看到。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。</translation>
+<translation id="245149360020447338">此 Boost 由較新版本的 Compass 建立。請更新 Compass 後再新增。</translation>
+<translation id="2451607499823206582">追蹤</translation>
+<translation id="2453519211527718830">頁面沒有可截取的尺寸。</translation>
+<translation id="245485267703993383">思考過程</translation>
+<translation id="2458525987145658723">您的姓名</translation>
+<translation id="245996985667455460">此邀請連結的使用次數已用完。</translation>
+<translation id="2463255769982727465">對於這部電腦上的每個新應用程式，Compass 都會先詢問您。</translation>
+<translation id="2469406914567390938">更新渠道</translation>
+<translation id="2476179388576975626">子母畫面</translation>
+<translation id="2481599559363670487">在無痕模式下封鎖第三方 Cookie。</translation>
+<translation id="2482878487686419369">通知</translation>
+<translation id="2483899094109659534">獨立的設定檔，包含其瀏覽記錄，以及 Yab 使用 Chromium 開啟的網站的登入狀態。對於使用 WebKit 開啟的網站，您需要重新登入。</translation>
+<translation id="2487915095798731898">加入</translation>
+<translation id="2494366984000323484">電池電量低時</translation>
+<translation id="2496180316473517155">瀏覽記錄</translation>
+<translation id="2513159485214879817">Compass 無法在這部裝置上接收 ChatGPT 的回應。</translation>
+<translation id="2515342739599806825">人物和身體</translation>
+<translation id="2527534273079849152">下載項目清單；檔案會保留。</translation>
+<translation id="2535256981849533703">正在 Cloudflare 上尋找您的伺服器…</translation>
+<translation id="2535548392536789345">Compass 無法讀取 <ph name="BROWSER"/> 的檔案。</translation>
+<translation id="2541809433776696819">邀請他人加入此空間。所有人都能即時看到變更。內容始終採用端到端加密：您的同步伺服器無法讀取。</translation>
+<translation id="2542239467206868968">1 人</translation>
+<translation id="25436473744628215">正在更新…</translation>
+<translation id="2549746165010350264">沒有伺服器？在 Cloudflare 上免費設定一個</translation>
+<translation id="2549884287529051023">ChatGPT 未完成 Compass 的註冊。請嘗試重新登入。</translation>
+<translation id="2552592766805140856">正在啟動：正在讀取這部裝置的同步金鑰…</translation>
+<translation id="2554302215252557953">無圖示</translation>
+<translation id="2570804293298219397">從頁面開啟的分頁</translation>
+<translation id="2571704540020619615">已清除</translation>
+<translation id="2572194382099341206">已重新整理</translation>
+<translation id="257674075312929031">分組</translation>
+<translation id="2579825583381414375">請先登入您公司的同步伺服器。</translation>
+<translation id="2583637753308503176">無法檢查更新</translation>
+<translation id="2585413222210775224">適用於無法播放或無法以高清播放的影片</translation>
+<translation id="2586657967955657006">剪貼簿</translation>
+<translation id="2598164983397493590">設定 AI…</translation>
+<translation id="2601898266703818662">要刪除「<ph name="EASEL_TITLE"/>」嗎？</translation>
+<translation id="2607346478298289522">搜尋引擎尚未載入。</translation>
+<translation id="2608339979996495384">無法複製：Compass 未獲得 <ph name="BROWSER_NAME"/> 用於加密其 Cookie 和密碼的金鑰。</translation>
+<translation id="2612676031748830579">卡號</translation>
+<translation id="2614122893444210328">在您的「下載」資料夾中</translation>
+<translation id="2617310503061160154">下移<ph name="LANGUAGE"/></translation>
+<translation id="2617761422235258559">僅儲存在這部裝置上。</translation>
+<translation id="261799307673205052">工作區</translation>
+<translation id="2619932543954004561">尚未使用 · <ph name="DATE"/> 過期</translation>
+<translation id="2620436844016719705">系統</translation>
+<translation id="2623317346614630811">這部裝置同步後，會顯示裝置清單。</translation>
+<translation id="2629590878290086397">同步：重新啟動以完成</translation>
+<translation id="2631006050119455616">已儲存</translation>
+<translation id="2631447465217489519">空間顏色</translation>
+<translation id="263872994253308913">受保護的影片</translation>
+<translation id="2638999420593278928">尚無連結</translation>
+<translation id="2644773890821360680">正在匯入… 請稍候。</translation>
+<translation id="2663729932539936894">請在 Compass 的 AI 設定中輸入模型 ID。</translation>
+<translation id="2665647207431876759">已過期</translation>
+<translation id="2666092431469916601">頂部</translation>
+<translation id="2671347274617297424">回覆失敗。</translation>
+<translation id="2677748264148917807">離開</translation>
+<translation id="2682705112898089360">新增即時資料夾…</translation>
+<translation id="2691385045260836588">模型</translation>
+<translation id="2691928491719520671">您可以隨時在「設定」›「隱私權」中變更此設定。</translation>
+<translation id="2694884117126061738"><ph name="PROFILE"/> 的同步對象</translation>
+<translation id="2695228704236583905">1 天後過期</translation>
+<translation id="2695599185786888724">頁面會延伸到視窗頂部。將指標移到頂部邊緣即可顯示最小化、最大化和關閉按鈕。</translation>
+<translation id="2702801445560668637">閱讀清單</translation>
+<translation id="2702813857439516523">連結已複製。</translation>
+<translation id="270459465429878188">擷取螢幕畫面…</translation>
+<translation id="2704606927547763573">已複製</translation>
+<translation id="2708730567750711271">Compass 正在關閉。</translation>
+<translation id="2709516037105925701">自動填入</translation>
+<translation id="2716471076507895318">正在重設…</translation>
+<translation id="2720313709128496309">無法截取頁面。</translation>
+<translation id="273080288226460212">Compass</translation>
+<translation id="2733579957796930303">在所有空間中顯示</translation>
+<translation id="2733981808515807226">為每個空間使用單獨的我的最愛</translation>
+<translation id="2735061893355361607">增加一種顏色</translation>
+<translation id="2740322251224523225">無法新增記憶。</translation>
+<translation id="2744221223678373668">已共享</translation>
+<translation id="2762000892062317888">剛剛</translation>
+<translation id="2765217105034171413">小</translation>
+<translation id="2767345292393073212">新分頁和空視窗顯示的內容。</translation>
+<translation id="2772117313891188952">已加入「<ph name="EASEL_TITLE"/>」</translation>
+<translation id="2795035501472213941">移除 <ph name="NAME"/></translation>
+<translation id="2799223571221894425">重新啟動</translation>
+<translation id="2819825363981426447">無法讀取圖片。</translation>
+<translation id="2822534109256647529">說明文字</translation>
+<translation id="2822885248135586738">允許 AI 儲存記憶</translation>
+<translation id="2832138096992940995">請先輸入伺服器的網址。</translation>
+<translation id="2834460781496504983">移到這裡</translation>
+<translation id="2834646636991642892">區域子母畫面</translation>
+<translation id="2839967611360501711">沒有此快速鍵。</translation>
+<translation id="2841837950101800123">供應商</translation>
+<translation id="2849400607285760033">手寫</translation>
+<translation id="2850666676745651490">調色板</translation>
+<translation id="2851475670581455001">邀請朋友</translation>
+<translation id="2869347660963376802">如果您依資料夾個別授權，即可使用您在這些網站上的登入狀態</translation>
+<translation id="2870560284913253234">網站</translation>
+<translation id="2871630928472348983">正在連線 Cloudflare…</translation>
+<translation id="2876556152483133018">網站搜尋</translation>
+<translation id="2877531538044000223">為 AI 選擇資料夾</translation>
+<translation id="2889254619280214762">尚未下載</translation>
+<translation id="2892953724636193794">{COUNT, plural, other {使用 Compass # 年}}</translation>
+<translation id="2893168226686371498">預設瀏覽器</translation>
+<translation id="2898045226053947078">Easel 最多可容納 64 MB 圖片，現已用完。請先刪除一些圖片。</translation>
+<translation id="2903493209154104877">地址</translation>
+<translation id="2908600999065392802">macOS 會詢問 Compass 是否可以使用此瀏覽器的「Safe Storage」金鑰，用於讀取其密碼以及建立獨立的設定檔。請選擇<ph name="BEGIN_BOLD"/>允許<ph name="END_BOLD"/>，以便 Compass 讀取這些資料。</translation>
+<translation id="2910630698359570386">使用 Tab 鍵搜尋網站</translation>
+<translation id="2911448852837135910">請在開啟的分頁中登入。僅當頁面顯示此代碼時才允許。</translation>
+<translation id="2918611637128502909">「分頁樹」會將其放在該頁面下，關閉該頁面時也會一併關閉。「平鋪清單」會讓所有分頁處於同一層級。</translation>
+<translation id="2928491359542256228">列出 Boost</translation>
+<translation id="292931235831720341">儲存端點</translation>
+<translation id="2931071094677559383">此 Mac 無法執行 Apple Intelligence：需要搭載 Apple 晶片的 Mac 和 macOS 26 或更高版本。</translation>
+<translation id="2932017070488680027">轉換為普通資料夾</translation>
+<translation id="293326546111726242">網站是否可以在網路上追蹤您。</translation>
+<translation id="2935267142729685847">另一部裝置已取消。請索取新代碼。</translation>
+<translation id="2939551796902502546">自動封存「今天」分頁的時間</translation>
+<translation id="2944540120084654938">該 Easel 已存在。</translation>
+<translation id="2950518845977177415">未找到表情符號</translation>
+<translation id="2961040541145689181">新對話</translation>
+<translation id="2965703083490734583">該外掛程式未安裝。</translation>
+<translation id="2982481275546140226">清除資料</translation>
+<translation id="2987200825062543631">Easel</translation>
+<translation id="2989850807876889692">獨立的設定檔，包含其 Cookie、瀏覽記錄和擴充功能：您會保持網站登入狀態。Crest 的密碼會留在 Crest 中。</translation>
+<translation id="2990280804783109804">複製頁面連結</translation>
+<translation id="2992007599568802153">安裝外掛程式…</translation>
+<translation id="3000189694978729670">側邊欄仍在載入。請稍後再試。</translation>
+<translation id="3005928441045180122">上下堆疊</translation>
+<translation id="3013274495814806889">同步和匯入</translation>
+<translation id="3013291976881901233">MIDI 裝置</translation>
+<translation id="3014621297738200217">邀請他人加入此資料夾。所有人都能即時看到變更。內容始終採用端到端加密：您的同步伺服器無法讀取。</translation>
+<translation id="3016201298355085443">第 <ph name="STEP"/> 步，共 <ph name="COUNT"/> 步</translation>
+<translation id="3017079585324758401">背景</translation>
+<translation id="3020183492814296499">快速鍵</translation>
+<translation id="3021163212238989970">讓釘選的分頁停留在其網站</translation>
+<translation id="3023918084861100615">此邀請連結無效</translation>
+<translation id="3024772885119454864">在 Compass 尋找的位置未安裝 Claude Code。請安裝 (claude.com/claude-code)，或在 Compass 的 AI 設定中設定其路徑。</translation>
+<translation id="3026988253795678603">Android 上暫不支援重新整理。</translation>
+<translation id="3029756160734625876">無法儲存螢幕截圖。</translation>
+<translation id="3030219300101249097">離開閱讀模式</translation>
+<translation id="3032089861621376218">無法變更應用程式圖示。請檢查您是否可以修改「應用程式」中的 Compass，然後重試。</translation>
+<translation id="3039457317136154219">Compass 自己的頁面。</translation>
+<translation id="3039671569659952257">刪除資料夾</translation>
+<translation id="3043371441830173002">復原關閉分頁（不在文字方塊中時）</translation>
+<translation id="3043542281656021374">指向</translation>
+<translation id="3045204060076997112">將此頁面用作釘選網址</translation>
+<translation id="3056720590588772262">端點</translation>
+<translation id="3077915257558072391">同步到您的其他裝置</translation>
+<translation id="3087734570205094154">底部</translation>
+<translation id="3088771486248127518">同步已設定完畢。</translation>
+<translation id="3093004810561729002">某人</translation>
+<translation id="3094768441198570165">來自 platform.openai.com 的 OpenAI API 金鑰，或在上方使用 ChatGPT 登入。僅以加密形式儲存在這部裝置上；絕不會同步，網頁也絕不會看到。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。</translation>
+<translation id="3095080292091853394">在搜尋內容中加入 !yt、!w、!gh 等即可在相應網站上搜尋。在您的網站搜尋快速字詞前加上 ! 也可以使用。</translation>
+<translation id="3095225658779956586">側邊欄旁的頁面，或整個視窗。</translation>
+<translation id="3115949235686460402">Easel</translation>
+<translation id="3134250796660957805">繼續使用 ChatGPT</translation>
+<translation id="3143929679574520204">對方已經是成員。</translation>
+<translation id="3145749222484124349">「新分頁」會開啟分頁</translation>
+<translation id="3156826526521556673">已儲存。</translation>
+<translation id="315904146450749926">與頁面的指令碼分開</translation>
+<translation id="3160586392591243974">您的設定檔也會使用此姓名。您可以在「設定」›「您」中變更。</translation>
+<translation id="3166038559744832897">墨色</translation>
+<translation id="3170553311539067604">更矮的工具列，按鈕和網址列也更小。</translation>
+<translation id="3173397526570909331">停止同步</translation>
+<translation id="3174444847474476955">目前分頁</translation>
+<translation id="3175067642577044620">正文</translation>
+<translation id="3176685912354794601">匿名報告問題或提出想法。</translation>
+<translation id="3176760661765170031">文字、縮放以及閱讀內容周圍的邊框。</translation>
+<translation id="3177161020856640450">AI 設定</translation>
+<translation id="3177464037403376872">有更新已就緒：請重新啟動 Compass 以安裝。</translation>
+<translation id="3178823235254931966">「柔和」會透出空間的顏色，「純色」為白底深色文字。</translation>
+<translation id="3179003069759963478">{COUNT, plural, other {# 項權限}}</translation>
+<translation id="318592923264896016">獨立儲存，包含其 Cookie、瀏覽記錄、密碼、擴充功能和設定：您會保持網站登入狀態。</translation>
+<translation id="3187543081707553986">為所有人刪除</translation>
+<translation id="3189486816928273790">正在思考…</translation>
+<translation id="3192432733605957847">重新啟動 Compass 以完成</translation>
+<translation id="3193209684478707956">在側邊欄中</translation>
+<translation id="3194537956767667502">下載翻譯語言</translation>
+<translation id="3194638923503618887">重做關閉分頁（不在文字方塊中時）</translation>
+<translation id="3199966510073134558">編輯即時資料夾</translation>
+<translation id="3202250770929823093">您已不再是成員。</translation>
+<translation id="3203194128723223086">此地址已被移除。</translation>
+<translation id="3220581118538018606">未設定 <ph name="FIELD"/></translation>
+<translation id="3225665492848436821">此邀請連結已過期。</translation>
+<translation id="3227137524299004712">麥克風</translation>
+<translation id="3231808730501359262">與聊天相同</translation>
+<translation id="3234527952180989322">ChatGPT 的回應中沒有登入碼。請重試。</translation>
+<translation id="325395288564325451">您未在 Cloudflare 上允許 Compass 存取。</translation>
+<translation id="325516596003357150">允許第三方 Cookie。</translation>
+<translation id="3263535752286177568">只能新增 https:// 清單</translation>
+<translation id="3264544094376351444">無襯線字型</translation>
+<translation id="3265379944599537644">新通知</translation>
+<translation id="3265952351790188445">將在此回覆後傳送</translation>
+<translation id="3270158248163421982">讀取頁面</translation>
+<translation id="3284089947686933914">您現在在這裡</translation>
+<translation id="3286968477150636225">永不過期</translation>
+<translation id="330005531863250919">Compass 現在可以使用您的 ChatGPT 方案了。您可以關閉此分頁。</translation>
+<translation id="3308012418169790893">基礎網址</translation>
+<translation id="3308296529151984264">儲存「<ph name="FILE"/>」</translation>
+<translation id="3312300514034250578">增強型安全瀏覽</translation>
+<translation id="3319851601097956013">正在建立您的 workers.dev 網址…</translation>
+<translation id="3321495423948739063">無法儲存同步金鑰。</translation>
+<translation id="3326655241685890930">空間</translation>
+<translation id="3333903155344263385">可存取 <ph name="HOSTS"/></translation>
+<translation id="3339224848699918930">請輸入網站，例如 localhost 或 example.com。</translation>
+<translation id="3344495279093630693">讀取外掛程式 <ph name="PLUGIN"/></translation>
+<translation id="3348418886295049628">已開啟 <ph name="ON"/>/<ph name="TOTAL"/> 項</translation>
+<translation id="3353280148441526532">離開或重設</translation>
+<translation id="335370915371675216">伺服器上的瀏覽記錄空間已滿：在較早的記錄過期之前，新的存取記錄會保留在這部裝置上。</translation>
+<translation id="335690171983683204">前往 <ph name="TITLE"/></translation>
+<translation id="3360306038446926262">視窗</translation>
+<translation id="3363081124853319107">可請求使用您在以下網站的 Cookie：<ph name="SITES"/></translation>
+<translation id="3369370255324121009">{COUNT, plural, other {# 個重複使用}}</translation>
+<translation id="3372613189777276988">按兩下可返回釘選的網址</translation>
+<translation id="3377642479079205807">細</translation>
+<translation id="3381641607663174390">在 <ph name="FOLDER"/> 中</translation>
+<translation id="3382389440301567784">此空間已關閉 AI。</translation>
+<translation id="338933939216479625">正在啟動：正在連線同步伺服器…</translation>
+<translation id="3408919886384412254">開啟網路面板</translation>
+<translation id="3415540129166659161">已無法讀取您的 ChatGPT 登入資訊。請在 Compass 的 AI 設定中重新登入。</translation>
+<translation id="3415606451469505996">Compass 為您填寫的付款方式。</translation>
+<translation id="3420952443422016139">讀取網站儲存資料</translation>
+<translation id="342149625673746005">macOS 不允許 Compass 讀取 <ph name="BROWSER"/> 的資料。</translation>
+<translation id="3425350316255462907">匯出所有空間</translation>
+<translation id="3435738964857648380">安全</translation>
+<translation id="3436730192282757783">上一個匹配項</translation>
+<translation id="3442966614852088057">空間圖示</translation>
+<translation id="3447959677935026021">AI 未找到可分組的內容。</translation>
+<translation id="3463732822246431385">自定義</translation>
+<translation id="3463995061235686694">從<ph name="LANGUAGE"/>翻譯</translation>
+<translation id="3465686834850833635">空間會沿用此設定檔的 AI 設定，除非您為其單獨設定。如果某個空間關閉了 AI 或「使用整個瀏覽器」，其他空間中的聊天也無法看到該空間的分頁。瀏覽記錄、書籤和下載項目屬於整個設定檔。</translation>
+<translation id="3466804934534685134">要停止共享此空間並從其他所有人那裡移除嗎？您會保留它。</translation>
+<translation id="3469641531337589611">要離開此 Easel 嗎？您會保留一份副本，但看不到新的變更。</translation>
+<translation id="3469883420924901622">尚無網站。</translation>
+<translation id="3474194546298224304">將此頁面移到分頁 (Ctrl+O)</translation>
+<translation id="3482001248528328271">意見回饋類型</translation>
+<translation id="3485688841552136389">無法讀取圖片中的文字</translation>
+<translation id="3493935134779436761">正在尋找瀏覽器…</translation>
+<translation id="3500789566361530026">圓形</translation>
+<translation id="3504489423755279894">與他人共享空間、資料夾和 Easel</translation>
+<translation id="351152300840026870">等寬字型</translation>
+<translation id="3522149854180345464">請檢查網路連線，稍後再試。</translation>
+<translation id="3527085408025491307">資料夾</translation>
+<translation id="3528461872297515689">伺服器上的資料是為另一個同步鏈加密的。請退出同步，然後使用正確的代碼重新加入。</translation>
+<translation id="3530897567848484208">允許 AI 建立外掛程式</translation>
+<translation id="3538517678782606024">已匯入。</translation>
+<translation id="3541404782076793939">向 AI 詢問任何網頁</translation>
+<translation id="3547954654003013442">代理設定</translation>
+<translation id="3548542983669789793">復原碼</translation>
+<translation id="3549256142498751140">無法讀取該圖片。請嘗試使用 PNG 或 JPEG。</translation>
+<translation id="3551320343578183772">關閉分頁</translation>
+<translation id="3554812199404765922">下移 <ph name="SPACE_NAME"/></translation>
+<translation id="3560029392810655872">{COUNT, plural, =1 {取消分頁靜音} other {取消 # 個分頁的靜音}}</translation>
+<translation id="3560187641999143775">點擊</translation>
+<translation id="356290932628326579">將您的 Arc 設定檔帶到 Compass：您會保持網站登入狀態，瀏覽記錄、密碼、擴充功能和設定，以及空間、釘選的分頁和我的最愛都會一併匯入。</translation>
+<translation id="3566375799645232616">已儲存的密碼和通行金鑰</translation>
+<translation id="3570381559347602545">新分頁（指令列）</translation>
+<translation id="3571243914541450120">此版本沒有可供設定的同步伺服器。</translation>
+<translation id="3572688773957069115">永不過期</translation>
+<translation id="3579138071061395915">切換到空間</translation>
+<translation id="3581071471852228488">新增空間、資料夾或 Easel</translation>
+<translation id="3590289291900222766">請開啟同步後再加入。共享項目透過您的同步帳號進行同步。</translation>
+<translation id="3597526190481106535">釘選或取消釘選分頁</translation>
+<translation id="3601003877805684971">安裝外掛程式</translation>
+<translation id="3601204006167137960">這部電腦上的 Claude Code</translation>
+<translation id="3602394571340979759">登入已取消。</translation>
+<translation id="3608436266458100337">閱讀模式</translation>
+<translation id="3609173526965753907">此伺服器要求登入。</translation>
+<translation id="3610041351087301930">隱藏閱讀器</translation>
+<translation id="3610645591947744550">無法整理「今天」：無法連線 AI。</translation>
+<translation id="3617093947444448076">讓您已在使用的 AI 應用程式（例如 Claude Code 和 Claude Desktop）在 Compass 中工作：它們會以您的登入身分開啟分頁、讀取頁面並在其中執行操作。</translation>
+<translation id="3630877863484370262">無法使用該圖片。請嘗試使用小於 32 MB 的 JPEG、PNG 或 WebP。</translation>
+<translation id="3631795324664682832">金鑰（如果伺服器需要）</translation>
+<translation id="3636940436873918441">偏好語言</translation>
+<translation id="3639517204884285021">您瀏覽過的頁面</translation>
+<translation id="3643544124638012815">在此對話中允許</translation>
+<translation id="3647129295493498876">Cookie、追蹤、廣告封鎖、安全性以及網站可使用的功能。</translation>
+<translation id="3656339403326615069"><ph name="PROVIDER"/> · 尚未設定</translation>
+<translation id="3660749726799456173">如果已開啟無痕視窗，則將其切換到前臺並新增分頁，或開啟另一個擁有獨立分頁的視窗。</translation>
+<translation id="3661737824501592748">已儲存：留空則保持不變</translation>
+<translation id="3664120499169308137">Compass 空間</translation>
+<translation id="36655836851659014">新增 API 金鑰</translation>
+<translation id="3670367832732488600">預設：<ph name="KEYS"/></translation>
+<translation id="3673031043285947222">{COUNT, plural, other {已開啟 · # 部裝置}}</translation>
+<translation id="3673140321746889341">您是擁有者：請改用「為所有人刪除」。</translation>
+<translation id="3675481471213573741">石板</translation>
+<translation id="3679035082291999691">頁面載入時間過長。</translation>
+<translation id="3684154112210773576">顯示在整個頁面上</translation>
+<translation id="3685185363911132916">更新就緒後，在側邊欄底部提示重新啟動。</translation>
+<translation id="3686225439406983871">可選。</translation>
+<translation id="3691089693793767375">{COUNT, plural, other {# 個分頁，位於「今天」中}}</translation>
+<translation id="3693482992786874836">該卡號無效。</translation>
+<translation id="3712966523643024813">新變化</translation>
+<translation id="3718288130002896473">行為</translation>
+<translation id="3729098248702596793">在此設定檔中始終允許 <ph name="APP_NAME"/></translation>
+<translation id="3736346258142020543">沒有 Google 帳號，無法線上檢查這些密碼是否出現在資料洩露事件中。</translation>
+<translation id="3736517942599716661">它們不會自動休眠。您仍可從其選單中使其休眠。</translation>
+<translation id="3744111561329211289">背景同步</translation>
+<translation id="3744507655719483519">未找到其他瀏覽器</translation>
+<translation id="3746910100611277349">無法在這部裝置上儲存外掛程式。</translation>
+<translation id="375277956288153311">請為其命名。</translation>
+<translation id="3758664181343534511">登入超時。</translation>
+<translation id="3764878281363031842">已儲存</translation>
+<translation id="376496549735496273">已在另一個視窗中開啟</translation>
+<translation id="3778003001552564357">新增空間</translation>
+<translation id="3778480000181598963">載入不支援 HTTPS 的網站前會先詢問。</translation>
+<translation id="3778625847282660625">翻譯為</translation>
+<translation id="3782558568939869343">圖片過大。</translation>
+<translation id="3786400164387471854">外掛程式網址</translation>
+<translation id="3789841737615482174">安裝</translation>
+<translation id="3794518523030491675">請選擇角色。</translation>
+<translation id="3794749807716715996">空間</translation>
+<translation id="379656109030956411">請按下按鍵…</translation>
+<translation id="3802134404246391299">與您共享，僅限查看</translation>
+<translation id="3803547616898390212"><ph name="SPACE_NAME"/> 的名稱</translation>
+<translation id="380640424734051188">ChatGPT 回應的是其他註冊，而非 Compass 的註冊。請嘗試重新登入。</translation>
+<translation id="38064945942067089">收起側邊欄</translation>
+<translation id="3809841996974233611">開啟視窗和全螢幕顯示。</translation>
+<translation id="3810838688059735925">影片</translation>
+<translation id="3810973564298564668">管理</translation>
+<translation id="3826050100957962900">第三方登入</translation>
+<translation id="3831731009133380864">廣告和追蹤器</translation>
+<translation id="3835233591525155343">您的裝置使用情況</translation>
+<translation id="3837164895930032064">要從這些瀏覽器匯入，請授予 Compass「完全磁盤存取權」，然後離開並重新開啟 Compass。</translation>
+<translation id="3841356782900714251">智慧卡讀卡器</translation>
+<translation id="38418030515519930">請先貼上金鑰。</translation>
+<translation id="3842552989725514455">襯線字型</translation>
+<translation id="3842900706164423826">{COUNT, plural, other {# 條不受支援}}</translation>
+<translation id="385051799172605136">返回</translation>
+<translation id="3852096532709290582">您的復原碼</translation>
+<translation id="3852257280076954464">預設</translation>
+<translation id="3865361532114470820">「在指令列中回答問題」需要在上方設定 API 金鑰（或閘道器的金鑰）。</translation>
+<translation id="3876659954022176793">將此頁面移到分頁 (⌘O)</translation>
+<translation id="3882548411886400243">從現在起在 <ph name="SITE"/> 上隱藏（Boost「<ph name="BOOST_NAME"/>」）</translation>
+<translation id="388423098448918407">AI 每次儲存或變更檔案前，都會在聊天中詢問：「允許」、「在此對話中允許」或「拒絕」。</translation>
+<translation id="3895389602475075402">讀取頁面文字</translation>
+<translation id="3897110455190554242">與您共享的人會看到此名稱，除非您公司的登入資訊提供了您的姓名。</translation>
+<translation id="3902992218116497649">在頂部的工具列中顯示後退、前進、網址列和擴充功能，與 Chrome 相同。您的分頁仍在側邊欄中。</translation>
+<translation id="3905637528818647466">請輸入清單的完整網址，以 https:// 開頭</translation>
+<translation id="392022937632389725">Compass 已更新</translation>
+<translation id="3921510379912723893">使用「下載」資料夾</translation>
+<translation id="3922692779250540580">此網站的開發模式</translation>
+<translation id="3926623749894509368">無法讀取這部裝置的同步金鑰。請退出同步，然後重新加入。</translation>
+<translation id="3927932062596804919">拒絕</translation>
+<translation id="3928800663647928895">這不是 Compass 可讀取的 Boost。連結或檔案可能不完整。</translation>
+<translation id="3930972162258120884">網址</translation>
+<translation id="3934894503292640523">新增語言</translation>
+<translation id="3936622730978434355">用 <ph name="QUERY_MARKER"/> 表示查詢內容的位置。</translation>
+<translation id="3937734102568271121">始終翻譯<ph name="LANGUAGE"/></translation>
+<translation id="3941619278205207566">Cloudflare 拒絕了請求：<ph name="DETAIL"/></translation>
+<translation id="3943897422834180490">檔案和記憶</translation>
+<translation id="3950820424414687140">登入</translation>
+<translation id="3957175045527710923">新增共享的 Boost</translation>
+<translation id="3957495025093292975">1 到 1440（一天）。</translation>
+<translation id="3959969108528118741">擁有者</translation>
+<translation id="3963721102035795474">閱讀模式</translation>
+<translation id="39737243743501536">變更設定 <ph name="SETTING"/></translation>
+<translation id="3975060586023982648">請求提供：<ph name="SECRETS"/></translation>
+<translation id="3977921325079596652">匯入 Boost</translation>
+<translation id="3982251972836761625">下一個匹配項 (⏎)</translation>
+<translation id="3984243879892620878">Cloudflare 登入在完成前被關閉。</translation>
+<translation id="3985854929649854756">代理</translation>
+<translation id="3986082989454912832">回答</translation>
+<translation id="3987993985790029246">複製連結</translation>
+<translation id="3989635538409502728">登出</translation>
+<translation id="3992684624889376114">關於此頁面</translation>
+<translation id="3996154692365969509">要下載翻譯語言嗎？</translation>
+<translation id="4001927057612541837">新級別將套用至您接下來載入的頁面。</translation>
+<translation id="4002066346123236978">大標題</translation>
+<translation id="4016661850312107269">共享人數已達上限（50 人）。</translation>
+<translation id="40171129569888768">發生了什麼？您原本預期的結果是什麼？</translation>
+<translation id="40183136641181088">請按顯示的格式輸入代碼，例如 7-482913。</translation>
+<translation id="4022311738862705153">來自其他應用程式的連結</translation>
+<translation id="4022372287748427927">休眠不活躍的分頁</translation>
+<translation id="4024512113536660140"><ph name="NAME"/>（已匯入）</translation>
+<translation id="4040846529361396194">您的分頁，供其他裝置使用</translation>
+<translation id="4044929084474216639">ChatGPT 的登入服務目前不可用。請稍後再試。</translation>
+<translation id="4046084456592330949">登入被拒絕。</translation>
+<translation id="4055195217502530643">Compass Shield：已對此網站關閉</translation>
+<translation id="4055857254735889422">開啟擴充功能 <ph name="EXTENSION"/></translation>
+<translation id="4062996612351474197">{COUNT, plural, other {# 個安全係數低}}</translation>
+<translation id="4064252728734893499">AI 只能在您選擇的一個資料夾中列出、讀取和寫入檔案。</translation>
+<translation id="4081229677441005803">查看</translation>
+<translation id="4089454752816997326">新增和編輯密碼、安全檢查、匯入和匯出。</translation>
+<translation id="4090161315042748984"><ph name="APP_NAME"/> 想要控制 <ph name="PROFILE_NAME"/> 中的 Compass</translation>
+<translation id="4091075518900169188">Claude Code</translation>
+<translation id="4095061645383608234">無法連線伺服器。請檢查網路連線和端點網址。</translation>
+<translation id="4095897394267117031">x-api-key (Claude API)</translation>
+<translation id="4096037316497916025">同步伺服器要求您先重新登入。</translation>
+<translation id="4106944665528975818">從所有裝置中移除</translation>
+<translation id="4107552462144089482">example.com（含 www.）、*.example.com（含所有子網域），或路徑：github.com/settings</translation>
+<translation id="4108236103284306276">此 Boost 太大，無法新增：共享的 Boost 最大為 512 KB。</translation>
+<translation id="4113227626642910119">「<ph name="TYPED"/>」不是網站，請輸入類似 localhost 或 example.com 的內容。</translation>
+<translation id="4115916866408228259">側邊欄和頁面邊框的顏色。</translation>
+<translation id="4120518207670637044">篩選已儲存的密碼</translation>
+<translation id="4123904912871771673">網站預設可使用的功能：位置資訊、攝影機、通知…</translation>
+<translation id="4135126572176937416">稜紋玻璃</translation>
+<translation id="4135276452402444123">手機通知</translation>
+<translation id="4136279290983964169">這是來自 `claude setup-token` 的權杖，會使用您的 Claude 訂閱。要使用它，請在 Compass 的 Claude 設定中開啟「接受訂閱權杖的風險」。</translation>
+<translation id="4144311891575528392">測試連線</translation>
+<translation id="4150954746695390865">伺服器正在設定或更新中。</translation>
+<translation id="4155216142960386675">將不同的人和帳號分開，各自擁有獨立的空間、同步和密碼。</translation>
+<translation id="4155968670430533936">根據分頁的標題和網站，在側邊欄中將較長的標題顯示為短標題。停留卡片會保留完整標題，您為分頁設定的名稱始終優先。</translation>
+<translation id="4158349006939353820">顯示復原碼</translation>
+<translation id="4159784952369912983">紫色</translation>
+<translation id="4160404472654240570">將 Compass 加入其連線器。</translation>
+<translation id="4165986682804962316">網站設定</translation>
+<translation id="4181841719683918333">語言</translation>
+<translation id="419465977960285008">來自 Chrome 應用程式商店的附加功能。</translation>
+<translation id="4202754788270198349">拖曳選擇要在子母畫面中顯示的區域 · 按 Esc 取消</translation>
+<translation id="4207218032414058264">ChatGPT 未向 Compass 提供長期登入憑據。請重試。</translation>
+<translation id="4209092469652827314">大</translation>
+<translation id="4210737845722742072">密碼、卡和地址。</translation>
+<translation id="4220082354669868794">{COUNT, plural, other {# 個開啟的分頁}}</translation>
+<translation id="4221165203939924940">移除<ph name="LANGUAGE"/></translation>
+<translation id="4232026224982054408">使用資料夾</translation>
+<translation id="4233690893904524304">詢問 <ph name="ASSISTANT"/></translation>
+<translation id="4236545763322514002">全螢幕時不顯示頁面邊框</translation>
+<translation id="4245189249765776805">同步：裝置已移除</translation>
+<translation id="4246329686954300426">最多 <ph name="COUNT"/> 人</translation>
+<translation id="4246990954032621369">該路徑下沒有 Claude Code。</translation>
+<translation id="4250229828105606438">螢幕截圖</translation>
+<translation id="4258343485643719678">為 <ph name="SITES"/> 儲存 Boost</translation>
+<translation id="4267171000817377500">外掛程式</translation>
+<translation id="4274623652221112661">檢查其所操作分頁的網路、樣式、Cookie、儲存和效能。</translation>
+<translation id="4278007904889850753">此伺服器上尚無使用該電子郵件地址的 Compass 使用者。</translation>
+<translation id="4281893838510281764">只有您的裝置和您邀請的朋友可以在您的伺服器上同步。他們的資料會在其裝置上加密：您無法讀取。</translation>
+<translation id="4285498937028063278">取消釘選</translation>
+<translation id="4289540628985791613">概覽</translation>
+<translation id="4289915135004035454">撤銷<ph name="NAME"/></translation>
+<translation id="4291410058765729039">在單個網站上搜尋</translation>
+<translation id="429645601369491937">{COUNT, plural, other {# 個分頁，位於「已釘選」中}}</translation>
+<translation id="4303341404047911726">未在這部電腦上找到其他瀏覽器。</translation>
+<translation id="4304713468139749426">密碼管理工具</translation>
+<translation id="4306414566928973863">上移 <ph name="SPACE_NAME"/></translation>
+<translation id="4308718001970679543">瀏覽器中的 AI：由誰來回答，以及它可以為您做什麼。</translation>
+<translation id="4312025628699065312">開啟「完全磁盤存取權」</translation>
+<translation id="4330387663455830245">從不翻譯<ph name="LANGUAGE"/></translation>
+<translation id="4334139056767785807">要退出同步嗎？</translation>
+<translation id="4349466300610158888">刪除…</translation>
+<translation id="4350065043422286972">已釘選</translation>
+<translation id="4352640086892166401">代碼錯誤。請使用新代碼重試。</translation>
+<translation id="4354485827208449585">Cookie、追蹤、廣告封鎖和安全性。</translation>
+<translation id="435654111804777469">您只能查看此共享 Easel。</translation>
+<translation id="4358697938732213860">新增地址</translation>
+<translation id="4363242749760715511">不傳送</translation>
+<translation id="4373303973893379040">列出 <ph name="HOST"/> 的 Boost</translation>
+<translation id="4378154925671717803">電話</translation>
+<translation id="4380150687014768093">Beta 版和 Canary 版會率先獲得新功能，但錯誤也更多。</translation>
+<translation id="4382388980885270520">瀏覽記錄</translation>
+<translation id="438291413798373749">新增小視窗</translation>
+<translation id="4383890078828681853">請輸入網址，例如 example.com。</translation>
+<translation id="4393614136920675736">{COUNT, plural, other {有 # 個密碼無法解密，因此未匯入。}}</translation>
+<translation id="4395426962337116693">頁面</translation>
+<translation id="4403562382301916395">AI 會在此分頁中讀取內容並執行操作</translation>
+<translation id="44137400475654851">將此網站轉到空間…</translation>
+<translation id="4413957709561852762">顯示工具列</translation>
+<translation id="4419355662096054732">Cloudflare 未授予 Compass 存取權。請重試。</translation>
+<translation id="4419372260267062245">Widevine 在這裡失敗，因此網站會將 Compass 識別為支援 FairPlay 的 Safari</translation>
+<translation id="4422785136492190364">我的最愛 · <ph name="URL"/></translation>
+<translation id="4423467337002012212">某個輔助進程</translation>
+<translation id="4423850556153091468">刪除 <ph name="BOOST"/></translation>
+<translation id="4425340543530272269">登入嘗試次數過多。請過幾分鐘再試。</translation>
+<translation id="4430019312045809116">音量</translation>
+<translation id="4434045419905280838">彈出式視窗和重定向</translation>
+<translation id="4436201444922652535">連結</translation>
+<translation id="4437110788169177977">此版本</translation>
+<translation id="4437777949216859852">Compass 指令的鍵盤快速鍵。</translation>
+<translation id="4437879751057074691">詢問是否儲存密碼和通行金鑰</translation>
+<translation id="4439431255788160657">這些功能需要在上方設定 API 金鑰（或閘道器的金鑰），或使用 Apple Intelligence。Claude Code 模式暫不支援。</translation>
+<translation id="4444362419379869915">填寫 <ph name="ELEMENT"/></translation>
+<translation id="4453538714053624546">共享 Easel…</translation>
+<translation id="4456618605156174923">您當時在做什麼？（可選）</translation>
+<translation id="4456939934543170385">開啟單獨的視窗</translation>
+<translation id="4457425958553625672">開啟外掛程式資料夾</translation>
+<translation id="4469939456130480974">已登入為 <ph name="USER"/>。</translation>
+<translation id="4472575034687746823">開始</translation>
+<translation id="4480238441269352698">將指標停在下載按鈕上即可開啟清單，並可將檔案拖出。</translation>
+<translation id="4487757107934827083">無</translation>
+<translation id="4491109536499578614">圖片</translation>
+<translation id="4493420365225734352">{COUNT, plural, other {# 天}}</translation>
+<translation id="4495493779025580369">讓我們來完成幾項設定。只需一分鐘，以後隨時可以在「設定」中變更。</translation>
+<translation id="4497019327246716039"><ph name="LIST_COUNT"/>，<ph name="TIME"/>更新</translation>
+<translation id="4500382702691912573">此視窗無法讓元素保持隱藏。</translation>
+<translation id="4513254372973087794">已為 <ph name="SITES"/> 儲存 Boost</translation>
+<translation id="4516904298421534459">篩選清單</translation>
+<translation id="4528407285708411437">ChatGPT 已讓您登入，但未允許 Compass 使用您的方案。請重新登入並允許使用，或檢查您的方案是否支援在其他應用程式中使用。</translation>
+<translation id="4528448763417055244">詢問 AI</translation>
+<translation id="4535475264768641510">Compass 已是最新版本</translation>
+<translation id="4539417570731651636">未設定伺服器。</translation>
+<translation id="4542557837759258099">已在詢問中。</translation>
+<translation id="4553408463372008314">開源許可</translation>
+<translation id="4556266387699452472">指令列</translation>
+<translation id="4558856792538326788">代碼已過期。請索取新代碼。</translation>
+<translation id="4559570512448483575">尚無記憶。</translation>
+<translation id="4567822338735136463">{COUNT, plural, other {# 分鐘前}}</translation>
+<translation id="4570197372480041390">選擇…</translation>
+<translation id="4570981363729253601">自動</translation>
+<translation id="4572458455896892945">意見回饋已發出。我們會閱讀每一份報告。</translation>
+<translation id="4578827549943369334">其他（相容 OpenAI）</translation>
+<translation id="4587589328781138893">網站</translation>
+<translation id="4604190025202244702">將釘選的分頁和「今天」的分頁匯出為其他瀏覽器可匯入的書籤檔案。</translation>
+<translation id="4607975383694403729">將分頁靜音或解除靜音</translation>
+<translation id="4610464511412547990">重新整理時間過長</translation>
+<translation id="4614553573508312799">在釘選的分頁和我的最愛中，指向其他網站的連結會在新分頁中開啟。</translation>
+<translation id="4622370597999539882">測試即時資料夾外掛程式</translation>
+<translation id="4625319959752035852">作為分頁開啟 (⌘O)</translation>
+<translation id="4627477572716938982">與設定檔相同</translation>
+<translation id="4628757576491864469">裝置</translation>
+<translation id="4632483769545853758">取消分頁靜音</translation>
+<translation id="4632889395592666446">正在啟動…</translation>
+<translation id="4638353747024801099">拖放到這裡即可加入我的最愛</translation>
+<translation id="4644275715246069464">在網址列中顯示閱讀器按鈕</translation>
+<translation id="4646749904298890297">子母畫面和受保護的影片。</translation>
+<translation id="4646758246986174269">要停止同步「<ph name="SPACE_NAME"/>」嗎？它會從您的其他裝置上移除，僅保留在這部裝置上。</translation>
+<translation id="464735696551417059">將傳送此分頁的標題和網站：<ph name="PAGE"/></translation>
+<translation id="4652991094312810850">Compass 是您的預設瀏覽器。</translation>
+<translation id="4654024592953227750">整理「今天」</translation>
+<translation id="4654897026811276112">無法傳送</translation>
+<translation id="4657078271879474376">要停止共享此 Easel 並從其他所有人那裡移除嗎？您會保留它。</translation>
+<translation id="4659108332507137899">ChatGPT 拒絕了請求 (<ph name="CODE"/>)。請嘗試重新使用 ChatGPT 登入。</translation>
+<translation id="4660544216490438620">使用 ChatGPT 登入以使用您的方案，或在設定中新增 Anthropic、OpenAI 或 Google 的 API 金鑰。</translation>
+<translation id="4670064810192446073">虛擬現實</translation>
+<translation id="4671242348783847064">在此回覆後傳送</translation>
+<translation id="4683660442250386782">整個視窗</translation>
+<translation id="4692623383562244444">搜尋引擎</translation>
+<translation id="4699172675775169585">快取的圖片和檔案</translation>
+<translation id="4700803878546696529">Claude 過載 (529)。請稍後再試。</translation>
+<translation id="4701296799843092271">空間已刪除：將在小視窗中開啟</translation>
+<translation id="4714809004538770210">點擊可返回「我的最愛」中的網址</translation>
+<translation id="4716015704700888133">開啟同步後才能共享。共享透過您的同步伺服器進行。</translation>
+<translation id="4717236143279177140">上次傳送的報告：</translation>
+<translation id="4718744418333922569">在 Compass 中開啟</translation>
+<translation id="4719611654123739258">有效期至 <ph name="DATE"/></translation>
+<translation id="4729117130555516196">符號</translation>
+<translation id="4731066967332047435">空間 <ph name="NUMBER"/></translation>
+<translation id="4737716690819218651">怎樣才能讓 Compass 更適合您？</translation>
+<translation id="473775607612524610">更新</translation>
+<translation id="4739870660151685224">Cookie、瀏覽記錄和擴充功能</translation>
+<translation id="4740701082066782182">我有另一部裝置</translation>
+<translation id="4741296449205955910">未接通電源時</translation>
+<translation id="474217410105706308">將分頁靜音</translation>
+<translation id="4754036480145023884">在 Netflix 和 Prime Video 等網站上，受保護的影片會使用 Windows 內建的 PlayReady。這些網站會將 Compass 識別為 Edge。您可以在網站資訊中為某個網站開啟或關閉此功能。</translation>
+<translation id="4759238208242260848">下載項目</translation>
+<translation id="4760758944626280437">儲存在此設定檔中。</translation>
+<translation id="47632024659195113">共享「<ph name="NAME"/>」</translation>
+<translation id="4765955224192070388">重設權限</translation>
+<translation id="4767443964295394154">下載位置</translation>
+<translation id="476983219211063603">刪除一個 Boost</translation>
+<translation id="4775517702092036538">Compass 選單</translation>
+<translation id="4782839041323781532">來自 <ph name="SOURCE"/></translation>
+<translation id="4792486454355884467">請求過多 (429)。請稍候再試。</translation>
+<translation id="4798591728702428495">迷你播放器位置</translation>
+<translation id="4802389841249135272">適用於不屬於您偏好語言的頁面。</translation>
+<translation id="4803244020153364404">標準安全瀏覽</translation>
+<translation id="480354335278563427">要使用其他伺服器，請退出同步，然後使用新伺服器重新加入。</translation>
+<translation id="4803904249820541235">在頁面上尋找</translation>
+<translation id="4806073640239427849">不在這部電腦上。</translation>
+<translation id="4807098396393229769">持卡人姓名</translation>
+<translation id="4813345808229079766">連線</translation>
+<translation id="4815324687385288264">指令列置中於</translation>
+<translation id="4815539145331199907">AI 拒絕回答此問題。</translation>
+<translation id="4824107345395684639">Cookie、瀏覽記錄、密碼、擴充功能和設定</translation>
+<translation id="4824929031358279553">登入以繼續同步</translation>
+<translation id="4825368973929463338">尚未傳送。</translation>
+<translation id="4843542247490426742">您受邀加入 <ph name="SERVER"/> 上的共享資料夾。您可以編輯還是僅能查看，由共享者決定。</translation>
+<translation id="4850458635498951714">新增裝置</translation>
+<translation id="4853146182879814341">無法再次載入此截圖的頁面。</translation>
+<translation id="4854669335822775201">指令列使用的搜尋引擎。</translation>
+<translation id="4869369308405547361">同步：伺服器已滿</translation>
+<translation id="487011861564465960">立即檢查</translation>
+<translation id="4878014689550842642">它與頁面的指令碼分開執行，但可以存取頁面本身。</translation>
+<translation id="4878133251101204265">使用 WebKit 播放受保護的影片</translation>
+<translation id="4881695831933465202">開啟</translation>
+<translation id="488914047368019279">{COUNT, plural, other {有 # 個 Cookie 無法匯入：您可能需要重新登入某些網站。}}</translation>
+<translation id="4896320978860084010">選擇由哪個應用程式或視窗開啟指定網站的連結。</translation>
+<translation id="4902389902722737380">來自外掛程式資料夾：移除其資料夾即可移除外掛程式</translation>
+<translation id="4905602899512927174">在所有網站上啟用，除非您在網站資訊或其權限（廣告）中為某個網站關閉。</translation>
+<translation id="4909345747046737532">位於我的最愛上方或空間上方。</translation>
+<translation id="491448776290667375">由 AI 建立</translation>
+<translation id="4918844574251943176">圖片已複製</translation>
+<translation id="4922806180807147926">在 iPhone 上，請使用相機掃描這個 QR Code，或在 Compass 中輸入下方的代碼。</translation>
+<translation id="4930424917292931043">開始同步</translation>
+<translation id="4930447554870711875">開發人員</translation>
+<translation id="4930714375720679147">開啟</translation>
+<translation id="4934780484581617878">視窗管理</translation>
+<translation id="4941627891654116707">字型大小</translation>
+<translation id="4943872375798546930">無結果</translation>
+<translation id="4948769655744853815">如果您依資料夾個別授權，即時資料夾即可使用您的登入狀態</translation>
+<translation id="497039234800043109">金鑰已移除。</translation>
+<translation id="4977358359323523614">已有 200 個 Easel。請先刪除一個不再需要的。</translation>
+<translation id="49817956437618857">某些瀏覽器已開啟。請離開後再從中匯入：它們在執行時會佔用其檔案。</translation>
+<translation id="4988230404855839943">透過連結邀請</translation>
+<translation id="4988526792673242964">頁面</translation>
+<translation id="4992066212339426712">解除靜音</translation>
+<translation id="4992904935293108811">標記</translation>
+<translation id="499694995495226459">設定同步…</translation>
+<translation id="499811756104546330">伺服器返回了 HTTP <ph name="CODE"/>。</translation>
+<translation id="4999822975158475993">分頁群組</translation>
+<translation id="5001526427543320409">第三方 Cookie</translation>
+<translation id="5006288952892180801">7 天後過期</translation>
+<translation id="5006994362912142396">復原碼（12 個單詞）</translation>
+<translation id="5007392906805964215">查看</translation>
+<translation id="5007550544231393281">更新、密碼、安全瀏覽和擴充功能。</translation>
+<translation id="500957543351625114">安裝外掛程式…</translation>
+<translation id="5011600053299182514">無法刪除最後一個空間</translation>
+<translation id="5012524444537937649">側邊欄位置</translation>
+<translation id="5015375696552654691">這部裝置已在另一部裝置上被移出同步。</translation>
+<translation id="5016205925109358554">襯線</translation>
+<translation id="5017529052065664584">過去 15 分鐘</translation>
+<translation id="5017773406112120560">請將該鍵與 ⌘、⌃ 或 ⌥ 搭配使用。</translation>
+<translation id="5020539860692340982">移到資源回收筒</translation>
+<translation id="5023549781028471795">顯示網址並搜尋</translation>
+<translation id="5031949680657588887">在 <ph name="SITE"/> 上隱藏的元素</translation>
+<translation id="5032845961825814374">AI 正在整理「今天」</translation>
+<translation id="5039539238292863824">請至少填寫姓名或街道。</translation>
+<translation id="5039804452771397117">允許</translation>
+<translation id="5040262127954254034">隱私權</translation>
+<translation id="5042228492976329882">新增卡…</translation>
+<translation id="5043685924919558760">頁面會延伸到視窗頂部。將指標移到頂部邊緣即可顯示視窗按鈕。</translation>
+<translation id="5044650336409315939">尚無螢幕截圖。截圖會儲存至 <ph name="FOLDER"/>。</translation>
+<translation id="5053779442470016830">未在這部電腦上找到 Arc。</translation>
+<translation id="5054046778350227343">新增 Easel</translation>
+<translation id="5060191499175291909">此視窗的設定檔 · <ph name="SPACE_COUNT"/></translation>
+<translation id="5065406184210743213">放入</translation>
+<translation id="5074560320185948050">加入並開始同步</translation>
+<translation id="5074884894661683864">已忘記：<ph name="TEXT"/></translation>
+<translation id="5083268538686075642">沒有可對應的內容。</translation>
+<translation id="508634851732003958">使用 <ph name="LIST_NAME"/></translation>
+<translation id="5089084155280665890">邀請</translation>
+<translation id="5099264751875749113">您在表單中輸入的地址和其他內容。</translation>
+<translation id="5104857778648078283">關閉</translation>
+<translation id="5107013930689638477">如果您丟失了所有裝置，可以用這 12 個單詞找回資料。Compass 會先要求您使用 Touch ID 或輸入密碼。</translation>
+<translation id="5113456900549551303">再次匯入 Easel</translation>
+<translation id="5114495209940374989">螢幕截圖</translation>
+<translation id="5126099607173445188">請使用尚未過期的有效期。</translation>
+<translation id="5127805178023152808">同步已關閉</translation>
+<translation id="5129646593668794836">該金鑰無權執行此操作 (403)。</translation>
+<translation id="5133785809937034092">此 Boost 太大，無法透過連結共享。請以檔案形式共享。</translation>
+<translation id="5136817939504016109">主色</translation>
+<translation id="5138778502390120702">您未允許 Compass 使用 ChatGPT。</translation>
+<translation id="5140483179851619254">改用 API 權杖</translation>
+<translation id="5145727558623323581">正在載入版本說明…</translation>
+<translation id="514643774274252216">自帶深色主題的網站會顯示其深色主題；Compass 會將其他網站調暗。您可以在網站資訊中為單個網站變更此設定。</translation>
+<translation id="5154917547274118687">記憶</translation>
+<translation id="5155618019166120365">Claude Desktop 的設定檔案不是有效的 JSON，因此 Compass 未對其進行變更。請修復該檔案，或貼上「其他應用程式」中的設定。</translation>
+<translation id="5157232177709630894">在 <ph name="POINT"/> 處填寫</translation>
+<translation id="5157901443819463728">讀取擴充功能的主控台</translation>
+<translation id="5160070380527172756">「今天」標題列和指令列中的「整理」會讓 AI 根據標題和網站，將「今天」中未分組的分頁歸入已命名的資料夾。不會關閉任何分頁，「復原」可將所有分頁移回原位。</translation>
+<translation id="5168405288243844861">伺服器有回應，但返回的不是模型清單。請檢查端點網址。</translation>
+<translation id="5185059804220019158">同步：已被伺服器暫停</translation>
+<translation id="5188826623336401582">開發版本</translation>
+<translation id="5198105343314233599"><ph name="TOOLTIP"/>（僅限查看）</translation>
+<translation id="5198588046560145152">新分頁的開啟方式及其顯示的內容。</translation>
+<translation id="5201810533706869030">物品</translation>
+<translation id="5210365745912300556">關閉分頁</translation>
+<translation id="5216285980882802727">同步內容</translation>
+<translation id="5222252957535140080">無法使用共享功能。</translation>
+<translation id="5225318302836161356">關閉 AI</translation>
+<translation id="5226748147203303714">此 Boost 連結已損壞：可能缺少部分內容。</translation>
+<translation id="5228051383996045259">僅限查看</translation>
+<translation id="5234764350956374838">關閉</translation>
+<translation id="523862956770478816">網站權限</translation>
+<translation id="5239685926753073108">刪除所有記憶</translation>
+<translation id="5242209968980026064">午夜</translation>
+<translation id="5245792669563792664">密碼</translation>
+<translation id="5245980481550279047">刪除此設定檔</translation>
+<translation id="5247698286603834316">要移除 <ph name="NAME"/> 嗎？</translation>
+<translation id="5254667126194567582">停留時顯示下載項目</translation>
+<translation id="5254796006868080580">要離開此空間嗎？您會保留一份副本，但看不到新的變更。</translation>
+<translation id="5255334428292855842">您已儲存的密碼</translation>
+<translation id="526081135417232724">正在開始登入…</translation>
+<translation id="527605719918376753">將分頁靜音</translation>
+<translation id="5278100642662302145">這裡受保護的影片現在使用 WebKit 播放</translation>
+<translation id="5297206824372323988">Compass 的 AI 設定中所設的路徑下沒有 Claude Code。</translation>
+<translation id="5300589172476337783">顯示</translation>
+<translation id="5313215542612761905">由 AI 建立</translation>
+<translation id="5315233384122056570">未選擇資料夾</translation>
+<translation id="5315695795062267074">刪除此空間</translation>
+<translation id="5317780077021120954">儲存</translation>
+<translation id="5327248766486351172">名稱</translation>
+<translation id="5327742289867305787">刪除外掛程式 <ph name="PLUGIN"/></translation>
+<translation id="5330442669942072852">開啟資料夾</translation>
+<translation id="5334844597069022743">查看原始碼</translation>
+<translation id="5337035808300170502">實際大小</translation>
+<translation id="534150898202214027">關閉</translation>
+<translation id="5343089486278518993">加入…</translation>
+<translation id="5343789601014392900">要在您的所有裝置上刪除 AI 記住的關於您的一切嗎？</translation>
+<translation id="5353781333882815543">1 年</translation>
+<translation id="5354304169792802839">擴充功能及其設定</translation>
+<translation id="5354598773558450627">無</translation>
+<translation id="5355222809985105122">預設</translation>
+<translation id="5362131260535812663">已從 Compass 登出。OpenAI 未確認撤銷此次登入：您可以前往 ChatGPT 設定，中斷與 Compass 的連線。</translation>
+<translation id="536402116569682202"><ph name="APP_NAME"/> 請求在上帝模式開啟的情況下執行此操作。</translation>
+<translation id="5364612966696267668">表情符號類別</translation>
+<translation id="5371754964329068088">Compass Shield：已封鎖 <ph name="COUNT"/> 項</translation>
+<translation id="5374282583857068939">瀏覽記錄，以及 Yab 的 Chromium 分頁中的登入狀態</translation>
+<translation id="5374913240627931312">版本 <ph name="VERSION"/> 已準備好安裝。</translation>
+<translation id="5383474608382189391">此請求使用了您的 ChatGPT 方案在這裡不支援的功能。請嘗試其他模型或使用 API 金鑰。</translation>
+<translation id="5392548462431682747">使用復原碼</translation>
+<translation id="5397794290049113714">您</translation>
+<translation id="5400836586163650660">灰色</translation>
+<translation id="5403465938020571254">其空間、分頁和已儲存的資料會一併刪除。</translation>
+<translation id="5415534064746984831">此邀請已被使用或已過期。請索取新的邀請。</translation>
+<translation id="5418612632702608336">請選擇國家/地區。</translation>
+<translation id="5425415739723940355">切換器中沒有空間。新增空間即可讓該設定檔顯示在其中。</translation>
+<translation id="542734825933135675">使用 AI 將「今天」的分頁分組到資料夾中</translation>
+<translation id="5431318178759467895">顏色</translation>
+<translation id="5433865420958136693">使用圖形加速功能（如果可用）</translation>
+<translation id="5435349107599040905">此版本不會自動更新。</translation>
+<translation id="5436373452490514128">此設定檔的同步已關閉。</translation>
+<translation id="5437555704893767216">儘可能多</translation>
+<translation id="54386246527849903">此網站的開發模式</translation>
+<translation id="5440022378990793052">自定義…</translation>
+<translation id="5447216714599076021">無法建立其新的設定檔。</translation>
+<translation id="5456210549800385255">正在整理…</translation>
+<translation id="5466969975727463524">使用 Cloudflare 更新</translation>
+<translation id="5469342165908761916">正在檢查…</translation>
+<translation id="5476400410582885250">適用於網站開發人員。</translation>
+<translation id="5483838506518938965">一切就緒</translation>
+<translation id="5485129109608959010">{COUNT, plural, other {# 個網站擁有單獨的權限。}}</translation>
+<translation id="5487426985799386720">食物和飲料</translation>
+<translation id="5487629967290312971">{COUNT, plural, other {# 個已儲存的密碼均無已知問題。}}</translation>
+<translation id="5488610911666127882">點擊 <ph name="POINT"/> 處</translation>
+<translation id="5508696409934741614">圓點</translation>
+<translation id="5522589631465090285">{COUNT, plural, other {# 天前}}</translation>
+<translation id="5533503963340565137">離開開發模式</translation>
+<translation id="5538944499229730021">只有擁有者可以執行此操作。</translation>
+<translation id="5539040368341957426">伺服器已移除。</translation>
+<translation id="5542132724887566711">設定檔</translation>
+<translation id="5544238400084235795">當機報告可能包含 Compass 記憶體中的部分內容，例如您開啟的網頁片段。報告會保密，並在 90 天後刪除。</translation>
+<translation id="5546865291508181392">尋找</translation>
+<translation id="5547565459315355960">如果今天傳送，下一份報告的內容如下：</translation>
+<translation id="5548146753858777506">開啟 <ph name="BOOST"/></translation>
+<translation id="5548606607480005320">安全檢查</translation>
+<translation id="5548971500085173468">正在傳送…</translation>
+<translation id="5551479839463277216">詢問 AI…</translation>
+<translation id="555331787392111626">新我的最愛只屬於新增它的空間。右鍵點擊我的最愛，可在所有空間中顯示。</translation>
+<translation id="5555773769661061344">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推送中繼 (push.compassbrowser.org) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。您以後可以變更此設定。</translation>
+<translation id="5556459405103347317">重新載入</translation>
+<translation id="5569181977303135595">已將新空間加入 <ph name="PROFILES"/>。</translation>
+<translation id="556956927053435788">按 Esc 關閉</translation>
+<translation id="5573152426917492196">該裝置會停止同步，並從您的裝置清單中消失。其中的內容會保留，它也可以使用配對碼重新加入。擁有您復原碼的人仍可加入：要封鎖所有人，請使用「重設同步」。</translation>
+<translation id="5573760318747504822">地址和表單條目</translation>
+<translation id="5576980402691682073">退出同步會保留這部裝置的資料並停止同步。重設會使用新的復原碼建立新的同步鏈：這部裝置的資料會重新上傳，您的其他裝置必須重新加入。</translation>
+<translation id="5585019845078534178">卡</translation>
+<translation id="5595485650161345191">編輯地址</translation>
+<translation id="5599551157553090110">無法編碼圖片。</translation>
+<translation id="5602164698934526670">執行 <ph name="COMMAND"/></translation>
+<translation id="5606956309514726608">始終在以下空間中開啟 <ph name="DOMAIN"/></translation>
+<translation id="5620462016633462080">Compass 為您提供的保護一覽。</translation>
+<translation id="5620623783375517304">在指令列中回答問題</translation>
+<translation id="5629776236239500293">僅在您的其他裝置上</translation>
+<translation id="5633029987065897167">空白</translation>
+<translation id="5638525293651134379">沒有可傳送的內容。</translation>
+<translation id="5641097847554623613">正在回答</translation>
+<translation id="5646376287012673985">位置</translation>
+<translation id="5646701716361317703">變更…</translation>
+<translation id="5648166631817621825">過去 7 天</translation>
+<translation id="5649053991847567735">自動下載</translation>
+<translation id="5649163177203434121">上移<ph name="LANGUAGE"/></translation>
+<translation id="5659593005791499971">電子郵件</translation>
+<translation id="5660828016296632582">作為分頁開啟 (Ctrl+O)</translation>
+<translation id="5661747731002833668">矩形</translation>
+<translation id="5662537121801325771">沒有網站擁有單獨的權限設定。</translation>
+<translation id="5662857719844598840">此伺服器僅為其組織的成員提供同步：請使用您的工作帳號登入。您的資料會在您的裝置上保持加密；登入僅用於允許此同步鏈使用伺服器。</translation>
+<translation id="5667639527098082632">旗幟</translation>
+<translation id="5671279481592612157">已複製</translation>
+<translation id="5676728057842334490">沙色</translation>
+<translation id="5680440394442803286">已封鎖第三方 Cookie。</translation>
+<translation id="5700820324282820431">{COUNT, plural, other {# 條通知}}</translation>
+<translation id="5702519963175866649">未找到符號</translation>
+<translation id="5705968899641223399">外觀</translation>
+<translation id="5711396396414720921">網站深色模式</translation>
+<translation id="5712913960202771320">嘗試次數過多。請過幾分鐘再試。</translation>
+<translation id="5713631723570454188">編輯來源…</translation>
+<translation id="5721659181579575326">建立邀請連結</translation>
+<translation id="5734528940427241435">新增此視窗的圖片</translation>
+<translation id="5736283693588084847">從我的最愛中移除</translation>
+<translation id="5739458112391494395">特大</translation>
+<translation id="5742286030884120121">網站會將 Compass 識別為支援 PlayReady 的 Edge。重新載入即可生效</translation>
+<translation id="574392208103952083">中</translation>
+<translation id="5744807623624245204">您自己執行或信任的 Compass 同步伺服器的網址。同步鏈中的每部裝置都使用同一個伺服器。</translation>
+<translation id="5746851655311709027"><ph name="LABEL"/>（可選）</translation>
+<translation id="5747552184818312860">有效期</translation>
+<translation id="5758439415490014533">尚無網站搜尋。您搜尋過的網站會加入這裡。</translation>
+<translation id="5763493261071747955">截圖已被刪除。</translation>
+<translation id="5763953127557830538">動物和自然</translation>
+<translation id="5764568225109335403">版本說明為英文。</translation>
+<translation id="5768145240728819246">使用開發人員工具</translation>
+<translation id="57707952022152662">要重設同步嗎？</translation>
+<translation id="577327212967415802">已複製，但無法開啟新的設定檔。</translation>
+<translation id="5777059813491079176">無法連線同步伺服器。請重試。</translation>
+<translation id="578180459319016015">要重新整理此截圖嗎？</translation>
+<translation id="5783576826352426436">伺服器無法開始登入。</translation>
+<translation id="57838592816432529">靜音</translation>
+<translation id="5785772070112558048">更新未通過驗證。</translation>
+<translation id="5788659035167187457"><ph name="PROBLEMS"/>。</translation>
+<translation id="5791254905811670338">沒有可匯入的新內容。</translation>
+<translation id="5793906123099213857">僅在這部裝置上</translation>
+<translation id="5798575164677122762">在這裡新增文字</translation>
+<translation id="5804241973901381774">權限</translation>
+<translation id="5805614150408341582">已無法讀取儲存的金鑰。請在 Compass 的 AI 設定中重新輸入。</translation>
+<translation id="5805974011681542221">請選擇此 Mac 上其他設定檔的同步方式。</translation>
+<translation id="5807427080183870259">本機</translation>
+<translation id="5809090008577139505">極光</translation>
+<translation id="5811440830570745315">紙張</translation>
+<translation id="5825254212692322585">按兩下可編輯空間</translation>
+<translation id="5829143457220031775">要傳送當機報告嗎？這有助於我們尋找並修復問題。請勾選要傳送的報告。</translation>
+<translation id="5829649908290113115">正在同步…</translation>
+<translation id="5832813618714645810">設定檔</translation>
+<translation id="5857090052475505287">新增資料夾</translation>
+<translation id="5860033963881614850">關閉</translation>
+<translation id="5869522115854928033">已儲存的密碼</translation>
+<translation id="5869546221129391014">網格</translation>
+<translation id="5875035340103366775">該復原碼無效。請檢查這 12 個單詞。</translation>
+<translation id="5877220925646217653">無法編輯此搜尋引擎。</translation>
+<translation id="5882168224928376015">命名連結資料夾</translation>
+<translation id="5884196073342857156">關閉</translation>
+<translation id="5887433765644496223">金鑰被拒絕 (401)。請檢查金鑰。</translation>
+<translation id="5889041943227555923">要刪除「<ph name="SPACE_NAME"/>」嗎？其中的分頁會關閉，釘選的分頁和資料夾也會一併刪除。</translation>
+<translation id="5890802501299494647">設定無效。</translation>
+<translation id="5891102145636437404">匯入…</translation>
+<translation id="5898994430207104986">移除 <ph name="PROFILE_NAME"/></translation>
+<translation id="5901630391730855834">黃色</translation>
+<translation id="5904362141162905806">同步伺服器拒絕了這部裝置的同步鏈（它可能僅為受邀者提供服務）。請讓伺服器擁有者允許它。</translation>
+<translation id="590843590008492769">回覆中斷。請重試。</translation>
+<translation id="5913349787976380645">上次預覽的記錄：</translation>
+<translation id="5914537642430731985">符號</translation>
+<translation id="5927876635456407570">您的 ChatGPT 方案無法在其他應用程式中使用。請改用 OpenAI API 金鑰。</translation>
+<translation id="5939518447894949180">重設</translation>
+<translation id="5948014427968579163">檔案的儲存位置。</translation>
+<translation id="5950194638640688881">從其他瀏覽器匯入</translation>
+<translation id="595479324313286705">指向 <ph name="ELEMENT"/></translation>
+<translation id="5964247741333118902">嵌入式內容</translation>
+<translation id="5965679971710331625">您已登入</translation>
+<translation id="5972020793760134803">切換到分頁</translation>
+<translation id="5974219039200111363">「複製網址」和「複製連結」會根據 Firefox 的清單，去除僅用於追蹤連結分享位置的參數。</translation>
+<translation id="5974987340067239631">按 Esc 可取消，按 Delete 可移除快速鍵</translation>
+<translation id="5975083100439434680">縮小</translation>
+<translation id="5977075683515131567">新增…</translation>
+<translation id="5978993583445158266">裝置已新增。重新啟動後開始同步。</translation>
+<translation id="5985899926376570122">增強型</translation>
+<translation id="5986991083941117787">該區域位於頁面之外。</translation>
+<translation id="5988477933491693127">在上方的網址列中搜尋或輸入網址</translation>
+<translation id="5994099745472015862">顯示其預覽</translation>
+<translation id="5995663082570983358">圖形</translation>
+<translation id="6000751386387010341">貼上您的 Cloudflare 權杖。</translation>
+<translation id="6010987499165032005">匯出…</translation>
+<translation id="601293213663377049">在 <ph name="DEVICE"/> 上 · <ph name="URL"/></translation>
+<translation id="6015242708708139451">按 Ctrl+Tab 切換到最近使用的分頁</translation>
+<translation id="6016444166484291035">儲存檔案</translation>
+<translation id="6017514345406065928">綠色</translation>
+<translation id="6017966261964033655">蜜桃</translation>
+<translation id="6029578257932680840">查看傳送的內容</translation>
+<translation id="6029715050343337469">在停留卡片中顯示分頁預覽</translation>
+<translation id="6031261469081770952">無法移除裝置：伺服器沒有回應。請重試。</translation>
+<translation id="6036139592521056820">廣告封鎖工具設定</translation>
+<translation id="6036724727856350822">網站會將 Compass 識別為支援 FairPlay 的 Safari。重新載入即可生效</translation>
+<translation id="6040143037577758943">關閉</translation>
+<translation id="604124094241169006">自動</translation>
+<translation id="6042308850641462728">更多</translation>
+<translation id="60456597590501509">Bang 搜尋</translation>
+<translation id="6059925163896151826">USB 裝置</translation>
+<translation id="6061202470694320643">Widevine 在這裡失敗，因此網站會將 Compass 識別為支援 PlayReady 的 Edge</translation>
+<translation id="6062405040252994646">工具</translation>
+<translation id="6067014455220527258">封鎖廣告</translation>
+<translation id="6069648630812306765">使用已開啟的視窗</translation>
+<translation id="6080598575721736485">此頁面上已封鎖 <ph name="COUNT"/> 項</translation>
+<translation id="6081294991670879112">{COUNT, plural, other {# 個關聯帳號}}</translation>
+<translation id="6085548537892887677">登入未成功</translation>
+<translation id="6086853883135572828">外掛程式可填充側邊欄中的即時資料夾，並在您將指標停留在分頁上時顯示新內容。它們與您的頁面分開執行，並且只能存取為各自列出的網站。</translation>
+<translation id="6089587093203430357">立即</translation>
+<translation id="609894915230772710">刪除網站資料</translation>
+<translation id="6113162879572618737">同步伺服器</translation>
+<translation id="611941104243090341">Compass 無法儲存 Claude Desktop 的設定檔案。</translation>
+<translation id="6121530584424000586">我的 Compass 名片</translation>
+<translation id="6126479553260797920">這部裝置上未執行同步。</translation>
+<translation id="6128513088256706824">{COUNT, plural, other {# 個空間}}</translation>
+<translation id="6129953537138746214">空間</translation>
+<translation id="6130015186368062148">與 AI 聊聊您正在瀏覽的頁面。</translation>
+<translation id="6131628758046561915">此截圖不是在這部裝置上建立的。頁面會以您的登入狀態開啟，此畫板上的所有人都會看到新圖片。</translation>
+<translation id="6145458724465049102">將 Compass 分享給朋友</translation>
+<translation id="6146810956837506962">無法儲存登入資訊：系統的安全儲存拒絕了請求。</translation>
+<translation id="6147638175553010786">這些功能需要在上方設定 API 金鑰（或閘道器的金鑰）。Claude Code 模式暫不支援。</translation>
+<translation id="6153946290314640611">廣告封鎖工具</translation>
+<translation id="6160242561339996919">Boost 僅適用於網頁（http 和 https）。</translation>
+<translation id="616597480019722136">這部裝置已被移除</translation>
+<translation id="6166109008431359229">搜尋</translation>
+<translation id="6171837509985297153">無法連線伺服器。</translation>
+<translation id="6180222530473431863"><ph name="LABEL"/> (<ph name="SHORTCUT"/>)</translation>
+<translation id="6187065185557150870">聊天</translation>
+<translation id="6190316998508814711">移除 <ph name="PLUGIN"/></translation>
+<translation id="6193577991277737415">同步已設定完畢。請先重新啟動。</translation>
+<translation id="6202630802089497441">由 macOS 內建的模型處理「命名連結資料夾」、「整理『今天』」和「縮短分頁標題」，無需金鑰，在 Claude Code 模式下也可使用；標題和網站絕不會離開此 Mac。該模型比供應商的模型小：起的名稱更平淡，整理時也會留下更多未分組的分頁。「在指令列中回答問題」仍由上方的供應商處理。</translation>
+<translation id="6205606074670697815">街道</translation>
+<translation id="6209361871048310598">來自 <ph name="URL"/></translation>
+<translation id="621527480680373562">詢問 <ph name="ASSISTANT"/>…</translation>
+<translation id="6216696360484424239">自動登入</translation>
+<translation id="6225572914528673855">網址列</translation>
+<translation id="6233818009514043932">廣告封鎖工具未執行</translation>
+<translation id="6235740675267446435">與頁面的指令碼一起</translation>
+<translation id="6247152910634872706">組織</translation>
+<translation id="624789221780392884">更新已就緒</translation>
+<translation id="6248988683584659830">搜尋設定</translation>
+<translation id="6251972478771479686">粉筆</translation>
+<translation id="6257369973741098042">填寫</translation>
+<translation id="6262356275065446953">上次同步時間：<ph name="TIME"/>。</translation>
+<translation id="6262536911670515280">無法檢查更新。</translation>
+<translation id="6269524604756375098">伺服器拒絕了這部裝置的金鑰（<ph name="TIME"/>）。</translation>
+<translation id="6271525561911335550">無法連線更新伺服器。</translation>
+<translation id="6274132256092772281">請在開啟的分頁中完成登入。請確認其中顯示的代碼為 <ph name="USER_CODE"/>。</translation>
+<translation id="6275821338106168583">與 <ph name="NAMES"/> 共享</translation>
+<translation id="6278428485366576908">主題</translation>
+<translation id="6280512084721188906">{COUNT, plural, other {已整理到 # 個資料夾中}}</translation>
+<translation id="6281636957902664775">前往 <ph name="URL"/></translation>
+<translation id="6282194474023008486">郵遞區號</translation>
+<translation id="6283928502629989406">下載 (<ph name="PATH"/>)</translation>
+<translation id="6284652193729350524">詢問是否翻譯<ph name="LANGUAGE"/></translation>
+<translation id="6293240046911486958">尚未下載任何語言。</translation>
+<translation id="6295158916970320988">所有網站</translation>
+<translation id="6295613096702030863">您在共享時使用的名稱</translation>
+<translation id="6302661287897119265">篩選</translation>
+<translation id="6303333347968140940">擴充功能和下載項目</translation>
+<translation id="6303506280465011146">尋找「<ph name="QUERY"/>」</translation>
+<translation id="6306169358918152043">此網站的深色模式</translation>
+<translation id="6307720725257444819">我的最愛</translation>
+<translation id="6309212483627290550">活動</translation>
+<translation id="6312084234782715237">沒有 Cloudflare 帳號？您可以在登入頁面上免費建立一個。Compass 僅將存取權用於設定伺服器，不會保留。</translation>
+<translation id="6318347498470163884">更清爽的 GitHub</translation>
+<translation id="6319409722831204615">針對危險的網站、下載項目和擴充功能發出警告。</translation>
+<translation id="6323787833510129719">已共享（僅限查看）</translation>
+<translation id="6324159959454948135">此邀請不存在。請檢查連結。</translation>
+<translation id="6327653052522436195">城市</translation>
+<translation id="6341404145315256469">新增<ph name="LANGUAGE"/></translation>
+<translation id="6342069812937806050">剛剛</translation>
+<translation id="6349678711452810642">設為預設</translation>
+<translation id="6351165371353848232">Compass 使用篩選清單封鎖廣告和追蹤器。您可以針對任何網站將其關閉。</translation>
+<translation id="6352136092526097708">向左旋轉</translation>
+<translation id="6352625666200228145">糖果</translation>
+<translation id="6356238260391764092"><ph name="KEYS"/> 是「<ph name="COMMAND"/>」的快速鍵。要改為在這裡使用嗎？</translation>
+<translation id="6358996743953152932"><ph name="KEYWORD"/> · 預設</translation>
+<translation id="636707727606848255">要離開此資料夾嗎？您會保留一份副本，但看不到新的變更。</translation>
+<translation id="6371092262877009574">在其他空間中開啟</translation>
+<translation id="637406999975196449">成員 (<ph name="COUNT"/>)</translation>
+<translation id="6374469231428023295">重試</translation>
+<translation id="6375024468449909721">在所有網站上啟用，除非您在 Compass Shield 中為某個網站關閉。</translation>
+<translation id="6396245540664667690">潟湖</translation>
+<translation id="6398563884302288138">無法產生請求。</translation>
+<translation id="6399962032705774348">無法在這裡編輯此卡。</translation>
+<translation id="6406506848690869874">同步</translation>
+<translation id="6412931879992742813">新增無痕視窗</translation>
+<translation id="6417870346859949682">請先新增您的 <ph name="PROVIDER"/> API 金鑰。</translation>
+<translation id="6419575390350987133">這裡受保護的影片現在使用 PlayReady</translation>
+<translation id="6435242903051271031">無法連線 ChatGPT。請檢查網路連線。</translation>
+<translation id="6436894750169720831">它還可以存取 <ph name="HOSTS"/>，但不會使用您在那裡的登入資訊。</translation>
+<translation id="6438234780621650381">重設設定</translation>
+<translation id="6444077806884273346">無法儲存金鑰：系統的安全儲存拒絕了請求。</translation>
+<translation id="6444468284329043858">{COUNT, plural, other {# 個已封存}}</translation>
+<translation id="6445051938772793705">國家/地區</translation>
+<translation id="6446874423847070541">已同步（瀏覽記錄已滿）</translation>
+<translation id="6447777339539975269">ChatGPT 方案</translation>
+<translation id="6450867671997742789">從其他瀏覽器匯入</translation>
+<translation id="6452212955424744272">緊湊迷你播放器</translation>
+<translation id="6461319642584297393">新的設定檔</translation>
+<translation id="6464825623202322042">這部裝置</translation>
+<translation id="6466938629278113267">傳送您在 <ph name="SITES"/> 的 Cookie，讓它能看到您登入後看到的內容</translation>
+<translation id="6468485451923838994">字型</translation>
+<translation id="6469702164109431067">密碼和通行金鑰</translation>
+<translation id="6469886637421227216">平鋪清單</translation>
+<translation id="647879097052899810">瀏覽記錄、Cookie、快取的圖片和檔案。</translation>
+<translation id="6479839126629137983">{COUNT, plural, other {# 個網站}}</translation>
+<translation id="6484517546106989276">像素貓</translation>
+<translation id="6484519881165088415">縮短分頁標題</translation>
+<translation id="6487281692408661661">正在加入…</translation>
+<translation id="6496887628202024843">每天傳送一次少量匿名計數：哪些功能被使用，以及 Compass 的當機頻率。絕不會傳送您瀏覽的網站、搜尋或輸入的內容，或任何可識別您或這部裝置的資訊。</translation>
+<translation id="6508132612281512167">請先輸入伺服器的基礎網址。</translation>
+<translation id="6520966475603893248">Arc 已開啟。請離開 Arc 後再匯入：它在執行時會佔用其資料。</translation>
+<translation id="6524863439075877784">Compass 會記住哪些內容，以及保留多久。</translation>
+<translation id="6525297031601498167">此 Boost 會在 <ph name="SITE"/> 上執行 JavaScript。請僅在信任分享者時新增。</translation>
+<translation id="6526176297989860223"><ph name="DATE"/> 過期</translation>
+<translation id="6527303717912515753">共享</translation>
+<translation id="6530747117994053057">為起始頁選擇圖片</translation>
+<translation id="6535083575128637056">該清單已新增</translation>
+<translation id="6539868137496275007">側邊欄頂端每列顯示的「我的最愛」項目數。</translation>
+<translation id="6545637143212566454">請登入 <ph name="PROVIDER"/> 以進行同步。</translation>
+<translation id="6545864417968258051">藍牙掃描</translation>
+<translation id="6548209003687047079">將此頁面用作我的最愛網址</translation>
+<translation id="6549835642510753753">隨機更換顏色</translation>
+<translation id="655062862107011622">首頁</translation>
+<translation id="655076518506207057">在 <ph name="SPACE_NAME"/> 中開啟</translation>
+<translation id="6551322000118402341">{COUNT, plural, =1 {取消釘選分頁} other {取消釘選 # 個分頁}}</translation>
+<translation id="6551597152445865876">按住 Ctrl 可查看卡片；再次按 Tab 可繼續向前追溯。關閉後，Ctrl+Tab 會沿側邊欄向下切換。</translation>
+<translation id="6556866813142980365">重做</translation>
+<translation id="6557675638803015305">請在另一部裝置上確認。</translation>
+<translation id="6563782719181757479">封鎖廣告和追蹤器</translation>
+<translation id="656579072494829692">{COUNT, plural, other {要移除 <ph name="PLUGIN"/> 嗎？有 # 個即時資料夾正在使用它，移除後將停止重新整理。}}</translation>
+<translation id="657248500334591427">請重新啟動 Compass 以啟用新的同步鏈，然後重新新增您的其他裝置。</translation>
+<translation id="6573114052796022289">已更新 <ph name="SITES"/> 的 Boost</translation>
+<translation id="6574762126505704998">填充</translation>
+<translation id="6574987958587600048">使用在 Chrome 設定中選擇的供應商。</translation>
+<translation id="6576284212003670288">Claude Code 無法新增 Compass：<ph name="ERROR"/></translation>
+<translation id="6584967556386338629">名片圖片已複製</translation>
+<translation id="6588043302623806746">使用安全 DNS</translation>
+<translation id="6601812501613835968">在 <ph name="STORE"/> 中設定「<ph name="NAME"/>」</translation>
+<translation id="6607079801118129550">登入已取消。</translation>
+<translation id="6608801712304220826">此邀請連結已失效。</translation>
+<translation id="6609098745428970350">這部裝置會保留其資料，但停止同步。您的其他裝置會繼續同步。Compass 將重新啟動以完成操作。</translation>
+<translation id="6612241242102911023">請重新啟動 Compass 以完成退出同步。</translation>
+<translation id="6621639333161417145">使用 <ph name="PROVIDER"/> 登入</translation>
+<translation id="6624219055418309072">在無痕模式下封鎖</translation>
+<translation id="6624701652940508013">已同步</translation>
+<translation id="6630027143142370556">未收到回答。</translation>
+<translation id="6631992316714657703">沒有此 Easel。</translation>
+<translation id="6634433369859044165">正在重新整理…</translation>
+<translation id="6640408164894079929">無法整理「今天」：尚未設定 AI。</translation>
+<translation id="6643016212128521049">清除</translation>
+<translation id="6652997949195960890">儲存 Boost</translation>
+<translation id="6654760502624435469">此 Boost 已被刪除。</translation>
+<translation id="6655314035549304584">某個共享空間：您已被移除。您的副本會保留在這裡。</translation>
+<translation id="6656995212632232113">列出擴充功能</translation>
+<translation id="6659594942844771486">Tab</translation>
+<translation id="6661180893660005058">另一部裝置已取消。</translation>
+<translation id="6679998627602062653">共享內容已不存在。</translation>
+<translation id="6687765027575614681">建立外掛程式</translation>
+<translation id="6691661138278905050">新增地址…</translation>
+<translation id="6695670585711421729">設定檔已關閉。</translation>
+<translation id="6695888743592166636">更新記憶「<ph name="TEXT"/>」</translation>
+<translation id="6697182741192949132">這部裝置上未安裝外掛程式 <ph name="PLUGIN_ID"/></translation>
+<translation id="6702181945704448114">編輯來源</translation>
+<translation id="6704488936814199105">{COUNT, plural, other {# 個已洩露}}</translation>
+<translation id="6710213216561001401">上一個</translation>
+<translation id="671384818186766759">包含下方的所有權限，以及您的設定和擴充功能：AI 可以變更設定，開啟或關閉、安裝和移除擴充功能，以及讀取、變更、執行和偵錯其程式碼。執行無法復原的操作前會先詢問。網頁或擴充功能可能會試圖欺騙它，因此請僅在需要時開啟。</translation>
+<translation id="6717945308790550186">資料已刪除</translation>
+<translation id="6724024423419410528">顏色</translation>
+<translation id="6736243959894955139">網址</translation>
+<translation id="6738424394468185736">正在清除…</translation>
+<translation id="6745063744988317486">等寬</translation>
+<translation id="6746124502594467657">下移</translation>
+<translation id="6746450679332372679">列出資料夾內容</translation>
+<translation id="674666763119779698">回答達到長度上限，已被截斷。</translation>
+<translation id="6746921302292568299">正在上傳同步伺服器…</translation>
+<translation id="6748693897242508582">無法啟動 Claude Code (<ph name="PATH"/>)。</translation>
+<translation id="6757597426551950263">請將這 12 個單詞儲存在安全的地方，例如密碼管理工具中。僅當您丟失了所有同步裝置時才需要它們：如果沒有這些單詞，同步的資料將無法找回。</translation>
+<translation id="6757874235760876625">以您的登入身分列出、開啟和使用您的其他分頁和視窗。</translation>
+<translation id="6774350394520543146">3 個月</translation>
+<translation id="677965093459947883">特小</translation>
+<translation id="677998517424783788">無法載入頁面。</translation>
+<translation id="6782656837469339439">到期年份</translation>
+<translation id="6786747875388722282">擴充功能</translation>
+<translation id="6787839852456839824">鍵盤快速鍵</translation>
+<translation id="678982761784843853">受保護內容 ID</translation>
+<translation id="6790428901817661496">播放</translation>
+<translation id="6797560711563186146">伺服器上的邀請或成員過多。請先移除一些。</translation>
+<translation id="6801430444505099180">已存入記憶：<ph name="TEXT"/></translation>
+<translation id="6803623194952949570">邀請連結</translation>
+<translation id="6811184796241292310">瀏覽器快速鍵優先</translation>
+<translation id="6813640721289683998">在 <ph name="PROFILE_NAME"/> 中新增空間</translation>
+<translation id="6816952623588724244">停止模擬</translation>
+<translation id="6831043979455480757">翻譯</translation>
+<translation id="6832161975595729950">{COUNT, plural, other {已將 # 個擴充功能因有害而關閉。}}</translation>
+<translation id="6835636926725902713">單獨設定</translation>
+<translation id="6836892567407643211">適用於您未自行縮放的網站。</translation>
+<translation id="6840263428186727651">點擊即可變更</translation>
+<translation id="6846298663435243399">正在載入…</translation>
+<translation id="6846742603378508456">指向 <ph name="POINT"/> 處</translation>
+<translation id="6851457456196773884">未新增。</translation>
+<translation id="6853250344468412131">Authorization: Bearer（閘道器）</translation>
+<translation id="6853709724559807714">自您上個版本以來的其他新變化</translation>
+<translation id="6856135844421956020">點擊某個快速鍵，然後按下您想要的按鍵。按 Esc 可取消，按 Delete 可將其設為無快速鍵。</translation>
+<translation id="6865059195526588487">在網站資訊中顯示擴充功能和下載項目</translation>
+<translation id="6865313869410766144">自動填入表單資料</translation>
+<translation id="6868206169573555318">重新啟動以更新</translation>
+<translation id="6870504851588943048">無法載入版本說明。請檢查網路連線，然後重試。</translation>
+<translation id="6871388638506828478"><ph name="PROFILE_NAME"/> 的名稱</translation>
+<translation id="6871397658902960384">開始瀏覽</translation>
+<translation id="6872211735032933248">此伺服器不接受邀請。</translation>
+<translation id="6873087965187634144">使用 PlayReady 播放受保護的影片</translation>
+<translation id="6873245127876752897">Compass 為您填寫的密碼、卡和地址。</translation>
+<translation id="6883640322354071101">提出想法</translation>
+<translation id="6883969978280973565">耗時較長。如果狀態沒有變化，請重新啟動 Compass。</translation>
+<translation id="6886502815662202043">帶上您的瀏覽資料</translation>
+<translation id="6886939106624619666">將 Compass 設為預設瀏覽器</translation>
+<translation id="6887268485115445315">已暫停：傳送訊息即可繼續</translation>
+<translation id="6889261914875378273">已複製到剪貼簿</translation>
+<translation id="6890626844621756436">Compass 已是最新版本。</translation>
+<translation id="6894567385518561423">重新啟動 Compass</translation>
+<translation id="6896758677409633944">複製</translation>
+<translation id="6908190332723375163">同步鏈中的每個設定檔只能對應一個設定檔。</translation>
+<translation id="6912540161202510586">該網址沒有外掛程式。</translation>
+<translation id="6918182821994172997">無法讀取設定。</translation>
+<translation id="6918219965257480544">正在尋找 Arc…</translation>
+<translation id="6932876030485997418">開啟登入頁面</translation>
+<translation id="6943993093180300965">頁面未顯示任何可截取的內容。</translation>
+<translation id="6945221475159498467">選擇</translation>
+<translation id="6945239718170015485">此伺服器上沒有該代碼，或代碼已過期。</translation>
+<translation id="6949455161831062987">「<ph name="SPACE_NAME"/>」會保留在這部裝置上，並從您的其他裝置中移除。</translation>
+<translation id="695140971690006676">全部重設</translation>
+<translation id="6965262706880710687">自動隱藏標題列</translation>
+<translation id="6968153863480015513">更新未能安裝。</translation>
+<translation id="6972019294049483085">同步您的裝置</translation>
+<translation id="6972629891077993081">HID 裝置</translation>
+<translation id="6976108581241006975">JavaScript 主控台</translation>
+<translation id="6979737339423435258">所有時間</translation>
+<translation id="6980751979111227213">您的其他裝置會保留它。</translation>
+<translation id="6981040484385365178">在「今天」中新增資料夾</translation>
+<translation id="6981982820502123353">無障礙</translation>
+<translation id="6985384152544344647">安裝外掛程式</translation>
+<translation id="6989203575407990875">任意顏色</translation>
+<translation id="6989460371024740683">將 Compass 加入其 MCP 伺服器。</translation>
+<translation id="6991907988182965217">伺服器過載 (<ph name="CODE"/>)。請稍後再試。</translation>
+<translation id="6992183190326957015">Cloudflare API 權杖</translation>
+<translation id="70108172336006022">Cloudflare 未接受該權杖。請檢查權杖是否完整，以及是否可以編輯 Workers。</translation>
+<translation id="7016778492952015934">複製圖片中的文字</translation>
+<translation id="7019805045859631636">快</translation>
+<translation id="7022476106034185850">無法整理「今天」。</translation>
+<translation id="7029809446516969842">密碼</translation>
+<translation id="7029813657916768997">釋放您一段時間未使用的分頁所佔的記憶體。它們會保留在側邊欄中，在您開啟時重新載入。</translation>
+<translation id="7031228734827861886">該權杖無法使用任何 Cloudflare 帳號。</translation>
+<translation id="7044852723483562096">面向網站開發人員的工具。</translation>
+<translation id="7053983685419859001">禁止</translation>
+<translation id="7058745831195384262">此項目已不存在。</translation>
+<translation id="7068836542867385463">複製邀請連結</translation>
+<translation id="7069842113264201829">請先輸入 API 金鑰。</translation>
+<translation id="7071537931615749605">您在這部裝置及與之同步的裝置上瀏覽過的頁面。</translation>
+<translation id="7085869380505383647">在此系統上，Claude Code 可以就您附加的頁面進行聊天，但暫時無法使用頁面工具。</translation>
+<translation id="709070703247193920">傳送「不追蹤」請求；網站可能會忽略。</translation>
+<translation id="7095611235714992124">離開 Arc</translation>
+<translation id="7096097777977140023">顯示您的同步復原碼</translation>
+<translation id="7098535021507524021">已關閉：遇到危險的網站和下載項目時不會向您發出警告。</translation>
+<translation id="7108338896283013870">隱藏</translation>
+<translation id="7111936354095905437">開啟主控台</translation>
+<translation id="7117639729200589003">新設定檔 <ph name="PROFILE"/></translation>
+<translation id="7123550919898811544">跟隨系統</translation>
+<translation id="7127980134843952133">下載記錄</translation>
+<translation id="7133120214243425566">記住「<ph name="TEXT"/>」</translation>
+<translation id="7136654943174171154">瀏覽器</translation>
+<translation id="7136694880210472378">設為預設</translation>
+<translation id="7138898103154046134">停留時開啟側邊欄</translation>
+<translation id="7139322307455307792">請選擇這部電腦上其他設定檔的同步方式，然後點擊「繼續」。</translation>
+<translation id="713940318151707989">可存取：<ph name="SITES"/></translation>
+<translation id="7140391261084139638">提供意見…</translation>
+<translation id="7141661940837030783">連線應用程式</translation>
+<translation id="7142100139613878906">您已被移除。請索取新的邀請。</translation>
+<translation id="7144878232160441200">重試</translation>
+<translation id="7149893636342594995">過去 24 小時</translation>
+<translation id="7152727070612532704">列出擴充功能的檔案</translation>
+<translation id="7153521695081937387">每列的「我的最愛」項目數</translation>
+<translation id="7154045392515326550">另一部裝置結束了配對。請檢查代碼並索取新代碼。</translation>
+<translation id="7162984768817228027">將此連結傳送給您的朋友。連結在 7 天內有效，且只能使用一次。對方需要在 Compass 中選擇「同步」，然後選擇「我有邀請」。</translation>
+<translation id="7168109975831002660">最小字型大小</translation>
+<translation id="7170202440643260274">該物件位於另一個 Easel 上。</translation>
+<translation id="7172275863412256409">分頁和連結</translation>
+<translation id="7180611975245234373">重新整理</translation>
+<translation id="7191279237095566522">AI 聊天等面板會在另一側開啟。</translation>
+<translation id="7195498039601481720">Compass 不是您的預設瀏覽器。</translation>
+<translation id="7199775805030822672">無標題 Easel</translation>
+<translation id="7206553773030500953">僅限您選擇的網站</translation>
+<translation id="720711081406491594">Compass 在這部電腦上發現了其他瀏覽器。匯入其書籤、開啟的分頁、瀏覽記錄和密碼。</translation>
+<translation id="7211530425653262144">純色</translation>
+<translation id="7215893123789531173">此伺服器要求使用 <ph name="PROVIDER"/> 登入。</translation>
+<translation id="7217255557533336121">讀取「<ph name="FILE"/>」</translation>
+<translation id="7217323268296324003">刪除空間…</translation>
+<translation id="7221333014872464960">邊框和主題</translation>
+<translation id="7226601474844773259">起始頁</translation>
+<translation id="7230367438659422189">所有 Easel</translation>
+<translation id="7233885569012610139">{COUNT, plural, other {無法匯入 # 個設定檔。請檢查 Arc 是否已關閉，以及是否已允許 Compass 使用「Arc Safe Storage」，然後重試。}}</translation>
+<translation id="72393384879519786">標題</translation>
+<translation id="7240392505102507087">漸變色 <ph name="NUMBER"/></translation>
+<translation id="7242649388558077792">{COUNT, plural, =1 {關閉分頁} other {關閉 # 個分頁}}</translation>
+<translation id="7261382909026668480">您的資料</translation>
+<translation id="7268243244514377721">伺服器拒絕了這部裝置。</translation>
+<translation id="7275274450247495401">適用於這部裝置上的所有設定檔。</translation>
+<translation id="728175971438949689">使用記憶</translation>
+<translation id="7288995301927464447">該網址的外掛程式與建立此資料夾時所用的外掛程式不同：此後已發生變更。請在安裝前仔細查看。</translation>
+<translation id="7289004414162723515">Boost</translation>
+<translation id="7289349628221016958">編輯卡 •••• <ph name="LAST_FOUR"/></translation>
+<translation id="729054986716892672">即時資料夾</translation>
+<translation id="7294581508092033596">笑臉和情感</translation>
+<translation id="7298374817219964957">從釘選中移除</translation>
+<translation id="7304412402135115155">在側邊欄中顯示更新</translation>
+<translation id="7304745401856427269">刪除 <ph name="SITE"/></translation>
+<translation id="7306974669133233046">ChatGPT 拒絕了登入 (HTTP <ph name="CODE"/>)。</translation>
+<translation id="7307148095043330730">在頁面需要時從 Compass 的伺服器下載（每種語言約 45 MB）。頁面會在這部裝置上翻譯。</translation>
+<translation id="7307767869992803255">API 金鑰</translation>
+<translation id="7309481128507285774">儲存外掛程式</translation>
+<translation id="7311897581346842331">僅在此空間中顯示</translation>
+<translation id="7314090912985736257">在擴充功能中執行 JavaScript</translation>
+<translation id="7320917487132677777">Compass 如何開啟、搜尋、下載和顯示頁面。</translation>
+<translation id="7331966555445854172">顯示或隱藏側邊欄</translation>
+<translation id="7332343666208559299">共享設定…</translation>
+<translation id="733436748672221741">其 API 的基礎網址，即 chat/completions 之前的部分：OpenRouter、Ollama、LM Studio 或公司閘道器。</translation>
+<translation id="7335460396047874361">與 AI 聊聊您正在瀏覽的頁面。使用您自己的供應商：Anthropic、OpenAI、Gemini 或相容的伺服器。</translation>
+<translation id="7339898014177206373">新增視窗</translation>
+<translation id="7341766381180673387">Apple Intelligence 仍在下載。請稍後再試。</translation>
+<translation id="7342828727006399920">已登出。</translation>
+<translation id="7343732261733134651">這裡無法使用即時資料夾。</translation>
+<translation id="7346231172019057379">請先在「設定」中輸入伺服器的模型 ID。</translation>
+<translation id="7352450477978099610">測量效能</translation>
+<translation id="7358966404353042593">在此回覆後傳送 (Enter)</translation>
+<translation id="7366362069757178916">付款處理程式</translation>
+<translation id="7366626632750313121">標準</translation>
+<translation id="7366909168761621528">瀏覽資料</translation>
+<translation id="7368834076925537932">更新已準備好安裝。</translation>
+<translation id="7371623856162664113">AI 可以儲存哪些內容，以及儲存在哪裡。</translation>
+<translation id="7372509729467126439">Boost 可改變網站的外觀和功能：Compass 會在您的所有裝置上，將 CSS 和 JavaScript 加入網站的每個頁面。您可以在這裡建立，或讓 AI 建立（在 AI 設定中開啟「建立 Boost」）。Boost 中的 JavaScript 可以讀取和變更其執行所在的頁面，因此請僅保留您信任的程式碼。您可以將 Boost 以連結或檔案的形式共享；他人與您共享的 Boost 會標記為「已共享」。</translation>
+<translation id="7374157779560569797">ChatGPT 登入失敗</translation>
+<translation id="737462858050512521">水族館</translation>
+<translation id="7375503501404196310">不傳送</translation>
+<translation id="7381262540602648723">已從<ph name="LANGUAGE"/>翻譯</translation>
+<translation id="7385536216722631628">某個共享 Easel 已停止共享。您的副本會保留在這裡。</translation>
+<translation id="738840791756723657">AI</translation>
+<translation id="7393376631934755721">允許 MCP 用戶端</translation>
+<translation id="7401663832802697283">拖曳 Peek 的邊緣可調整大小，拖曳標題可移動位置。下次開啟時保持不變。</translation>
+<translation id="7408867089316790972">安裝擴充功能 <ph name="EXTENSION"/></translation>
+<translation id="7419565702166471774">始終使用安全連線</translation>
+<translation id="7425628554107002768">正在等待新版本回應…</translation>
+<translation id="7428599227295070770">該網址不可用：必須使用 https（僅連線至本機時可用 http），且不含查詢參數。</translation>
+<translation id="7429049669803660932">側邊欄中的 AI</translation>
+<translation id="7429061679214919642">取得 <ph name="URL"/></translation>
+<translation id="7434509671034404296">開發人員</translation>
+<translation id="7441893334850316481">歡迎使用 Compass</translation>
+<translation id="7444132137170905439">使用 WebKit 播放受保護的影片</translation>
+<translation id="7444914713980996044">點擊任意位置即可搜尋或輸入網址</translation>
+<translation id="7445029764808004633">編輯文字</translation>
+<translation id="7448246423176001363">復原命名</translation>
+<translation id="7449434675539281867">無法複製連結。</translation>
+<translation id="7450541714075000668">文字已複製</translation>
+<translation id="7454076025937897361">擁有單獨權限的網站</translation>
+<translation id="7461924472993315131">釘選</translation>
+<translation id="7466250348252411476">如果您允許，即可使用您在 <ph name="SITE"/> 上的工作階段</translation>
+<translation id="7467701961797595112">圖片中未找到文字</translation>
+<translation id="7470355939673458291">「<ph name="TYPED"/>」不是網站域名，請輸入類似 github.com 的內容。</translation>
+<translation id="7471795923020738053">同步伺服器拒絕了此設定檔（它可能僅為受邀者提供服務）。請讓伺服器擁有者允許它。</translation>
+<translation id="7472833984533529659">詢問是否翻譯頁面</translation>
+<translation id="7476624783493207333">為 <ph name="SITE"/> 製作預覽…</translation>
+<translation id="7479871205284689761">此頁面無法使用子母畫面。</translation>
+<translation id="7480017530288157767">開始共享</translation>
+<translation id="7480409128665406104">將從您的所有裝置中移除「<ph name="PROFILE_NAME"/>」，包括其在每部裝置上的空間、分頁、瀏覽記錄、密碼和其他資料。請先將您想保留的空間移到其他設定檔。</translation>
+<translation id="7481312909269577407">前進</translation>
+<translation id="7483887492353119400"><ph name="BROWSER"/> 已開啟。請離開後再從中匯入。</translation>
+<translation id="7486154820050725584">突出顯示獲得焦點的對象</translation>
+<translation id="7499034446907987365">連線方式</translation>
+<translation id="7503385091416076152">柔和</translation>
+<translation id="7507604095951736240">表情符號</translation>
+<translation id="7514365320538308">下載</translation>
+<translation id="7518044788376258799">這部電腦上您自己的 Claude Code，使用您的 Claude 訂閱登入。Compass 會為每次聊天執行它，並且僅提供 Compass 的工具。</translation>
+<translation id="7518126057640663803">執行 JavaScript</translation>
+<translation id="7518308086406150270">拆分分頁</translation>
+<translation id="7521387064766892559">JavaScript</translation>
+<translation id="7525067979554623046">建立</translation>
+<translation id="7529841777205072277">這裡無法使用 Easel。</translation>
+<translation id="7533713677136042911">此視窗中無法使用 Easel。</translation>
+<translation id="7535499150921873849">各個網站之間能夠了解到的關於您的資訊。</translation>
+<translation id="7536815228183532290">已登入為 <ph name="EMAIL"/></translation>
+<translation id="7545784002486079427">忘記一條記憶</translation>
+<translation id="7548295153675666409">請求網站不要追蹤您</translation>
+<translation id="7551887455303282491">{COUNT, plural, other {項新變化}}</translation>
+<translation id="7554791636758816595">新分頁</translation>
+<translation id="7558699022767696369">保持分頁活躍</translation>
+<translation id="7561196759112975576">始終</translation>
+<translation id="7563346045159503571">已更新外掛程式 <ph name="PLUGIN"/></translation>
+<translation id="7577843574270491439">要移除 <ph name="PLUGIN"/> 嗎？</translation>
+<translation id="757941033127302446">已登入</translation>
+<translation id="7579873081974322025">ChatGPT 已不再識別 Compass 的註冊。請重新登入。</translation>
+<translation id="7580882273601391802">無法從這裡更新此伺服器。</translation>
+<translation id="758214770293999375">工具列顏色</translation>
+<translation id="7583436053078418709">請在 Compass 的 AI 設定中使用 ChatGPT 登入。</translation>
+<translation id="7585418164575067110">該網址的外掛程式此後已發生變更。請在安裝前重新查看。</translation>
+<translation id="7597622525967669386">尚無 Easel。建立一個，在畫板上收集文字、繪圖、圖片和連結。</translation>
+<translation id="7602258109737525975">您授予或拒絕網站的權限。</translation>
+<translation id="7608619752233383356">重設同步</translation>
+<translation id="7610541582755894669">漸變</translation>
+<translation id="761261689936461781">粗</translation>
+<translation id="7618629676709048510">在這部裝置上新增空間</translation>
+<translation id="7621951248021169624"><ph name="SPACE_NAME"/> 的設定檔</translation>
+<translation id="7628318183237446928">目前無法使用 ChatGPT 方案額度。請稍後再試。</translation>
+<translation id="7636005979076590071">再次點擊即可移除</translation>
+<translation id="7638605456503525968">串行端口</translation>
+<translation id="7641339528570811325">清除瀏覽資料…</translation>
+<translation id="7649048509953377670">這部裝置上未安裝此資料夾的外掛程式。</translation>
+<translation id="765482162807599866">整理</translation>
+<translation id="7654829590078009226">此 Easel 不在這部裝置上。它可能已被刪除，或尚未同步到這裡。</translation>
+<translation id="7656721520530864426">沒有網站</translation>
+<translation id="7658239707568436148">取消</translation>
+<translation id="7667688382394913014">開啟或關閉擴充功能，並變更它們的權限。</translation>
+<translation id="7671025490851026264">即使在使用相同按鍵的網站（例如 Notion 和 Figma）上，下方的快速鍵也會生效。「後退」和「前進」的按鍵始終留給網站使用。</translation>
+<translation id="7671561314074826499">已儲存至 <ph name="FOLDER"/>，檔名為 <ph name="FILE_NAME"/></translation>
+<translation id="76794590093075959">此 Easel 已滿（<ph name="MAX_OBJECTS"/> 個物件）。請先刪除一些。</translation>
+<translation id="7683107057190447527">請重新啟動 Compass 以開始同步。</translation>
+<translation id="7690167852428743010">空間、釘選的分頁、資料夾、我的最愛</translation>
+<translation id="7692562451301609900">AI 截取的螢幕截圖</translation>
+<translation id="7692933911733272557">Boost 仍在載入。請稍後再試。</translation>
+<translation id="7694937476463719623">昨天</translation>
+<translation id="7695222520002067396">已找到 <ph name="BROWSERS"/></translation>
+<translation id="7701040980221191251">無</translation>
+<translation id="7703619668341200165">該資料夾已不再是即時資料夾。</translation>
+<translation id="7708748879768138586">進階：使用您在 <ph name="SITE"/> 上的工作階段</translation>
+<translation id="7709409599894053055">留空則使用 Claude API。如果您使用提供 Anthropic Messages API 的閘道器或代理（Amazon Bedrock、Google Cloud Vertex AI 或您自己的），請在這裡填寫。</translation>
+<translation id="7710261013602146449">新增 Boost</translation>
+<translation id="771214943062280012">正在設定同步。</translation>
+<translation id="771481336578429817">它與頁面自身的指令碼一起執行，因此可以查看和變更這些指令碼所做的一切。</translation>
+<translation id="7717845620320228976">檢查更新</translation>
+<translation id="7719367874908701697">網頁縮放</translation>
+<translation id="7726604568245462338">已變更設定 <ph name="SETTING"/></translation>
+<translation id="7726868193114633669">您已達到 ChatGPT 方案的使用上限（或您為 Compass 設定的上限）。請查看 <ph name="URL"/>，或改用 API 金鑰。</translation>
+<translation id="7727767323564772013">切換到 <ph name="PROFILE"/> 中的空間</translation>
+<translation id="7738002763364269068">在 <ph name="HOST"/> 上封鎖廣告和追蹤器</translation>
+<translation id="7738229778050710943">AI 可以做什麼</translation>
+<translation id="7740996059027112821">標準</translation>
+<translation id="7741186643569134904">這是來自 `claude setup-token` 的權杖，會使用您的 Claude 訂閱。要使用它，請在 Claude 面板的選單（「設定」）中開啟「接受訂閱權杖的風險」。</translation>
+<translation id="7742823318685035397">在您的供應商支援時，透過加密連線尋找網站。</translation>
+<translation id="7745027336158917280">{COUNT, plural, other {已連線：有 # 個可用模型。}}</translation>
+<translation id="7748528009589593815">上一個分頁</translation>
+<translation id="77500115973946281">與 <ph name="ASSISTANT"/> 聊天</translation>
+<translation id="7750228210027921155">子母畫面</translation>
+<translation id="7754741045574622661">端到端加密。</translation>
+<translation id="7758884017823246335">新增網站搜尋</translation>
+<translation id="7769672763586021400">模型 ID</translation>
+<translation id="7771452384635174008">佈局</translation>
+<translation id="7771623002908559441">Compass 會在您自己的 Cloudflare 帳號中設定同步伺服器。它是免費的，只有您的裝置和您邀請的朋友可以使用。</translation>
+<translation id="7776655046049081920">此同步鏈的伺服器空間已滿：新的變更會保留在這部裝置上。請移除不需要的資料，或請伺服器擁有者提高限額。</translation>
+<translation id="7786264040692138312">Cloudflare 登入未完成。請重試。</translation>
+<translation id="7787718555996147343">Apple Intelligence（在此 Mac 上）</translation>
+<translation id="7788285100073966898">Claude Code 的自帶工具也可在該資料夾中使用：讀取和編輯檔案、執行指令以及從網路取得內容。在每次變更、執行每個非只讀指令以及存取網路之前，它都會先詢問。網頁可能會試圖向 Claude 下達自己的指令，因此請仔細閱讀您所允許的內容。</translation>
+<translation id="7788551103220294929">{COUNT, plural, other {「今天」中的 # 個分頁}}</translation>
+<translation id="7789341492474846932">在 Compass 尋找的位置未安裝 Claude Code。請安裝 (claude.com/claude-code)，或設定其路徑。</translation>
+<translation id="7791543448312431591">新增</translation>
+<translation id="7796265757024910571">始終允許：</translation>
+<translation id="7796805306130231371">請登入以進行同步。</translation>
+<translation id="7809881903870848034">此 Mac 上還有其他設定檔。請選擇每個設定檔與您其他裝置上的哪個設定檔同步。</translation>
+<translation id="7817365913807418989">已複製</translation>
+<translation id="7817715832587516921">點擊可顯示釘選的分頁，按兩下可編輯空間</translation>
+<translation id="7820623889708833244">讓釘選的分頁和我的最愛保持活躍</translation>
+<translation id="7822645360236629076">嚴格</translation>
+<translation id="7823847462678318479">僅以加密形式儲存在這部裝置上；絕不會同步，網頁也絕不會看到。要使用您的 Claude 訂閱，請改為透過 Claude Code 連線，或在接受下方風險後使用來自 <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/> 的權杖。</translation>
+<translation id="7826260384602491611">正在新增連結…</translation>
+<translation id="7829039058281146647">未共享。</translation>
+<translation id="7831662313141728543">暮色</translation>
+<translation id="7837376463646278825">沒有已儲存的地址。</translation>
+<translation id="783843852374664855">列出「<ph name="PATH"/>」</translation>
+<translation id="784934925303690534">時間範圍</translation>
+<translation id="785175666795830171">圖片</translation>
+<translation id="7851768487828137624">Canary 版</translation>
+<translation id="7854828454628913325">正在啟動：正在準備要同步的資料…</translation>
+<translation id="7857032427665811647">寫入擴充功能檔案 <ph name="PATH"/></translation>
+<translation id="7860662379979510270">在頁面繪製之前新增。</translation>
+<translation id="786230567054323225">{COUNT, plural, other {還可使用 # 次}}</translation>
+<translation id="7882689957034389473">拍照</translation>
+<translation id="7887334752153342268">製作副本</translation>
+<translation id="7897327921693450144">即時資料夾</translation>
+<translation id="7910272758515933537">金鑰被拒絕 (401)。請檢查金鑰和身分驗證方式。來自 `claude setup-token` 的權杖可能已過期：請重新產生。</translation>
+<translation id="7912974581251770345">翻譯</translation>
+<translation id="7913412408804940318">效能、無障礙功能和開發人員工具。</translation>
+<translation id="7921782882718083488">總結此頁面</translation>
+<translation id="7932002473555099401">在您的所有裝置上，將 CSS 和 JavaScript 加入您要求變更的網站。</translation>
+<translation id="7939701596679934868">JavaScript 執行方式</translation>
+<translation id="7942349550061667556">紅色</translation>
+<translation id="7945802445585266559"><ph name="APP_NAME"/> 想要控制 Compass</translation>
+<translation id="794594318472354809">清除 <ph name="STORE"/></translation>
+<translation id="7947461296570559291">記憶體、電池、圖形和網路。</translation>
+<translation id="7952825963680094007">這裡無法使用外掛程式。</translation>
+<translation id="7956713633345437162">行動裝置書籤</translation>
+<translation id="7957068142919636676">某個共享 Easel：您已被移除。您的副本會保留在這裡。</translation>
+<translation id="7957772484344594409">在這部裝置上新增空間</translation>
+<translation id="7960093823042091370">搜尋或輸入網址</translation>
+<translation id="7961015016161918242">永不</translation>
+<translation id="796159126539588268">刪除 <ph name="PROFILE_NAME"/></translation>
+<translation id="796281803081951391">請將該鍵與 Ctrl、Alt 或 Shift 搭配使用，不要使用 Windows 鍵。</translation>
+<translation id="797373157200374638">請輸入伺服器的網址，例如 https://sync.example.com/v2。</translation>
+<translation id="7977037237260541008">某個共享資料夾：您已被移除。您的副本會保留在這裡。</translation>
+<translation id="7978475852467505434">搜尋框更小，結果排列更緊密，一次可顯示更多內容。</translation>
+<translation id="7981618239258666414">這裡無法使用付款方式。</translation>
+<translation id="7985526276593045142">傳送匿名使用計數</translation>
+<translation id="798675201183004721">該代碼已被使用。請索取新代碼。</translation>
+<translation id="7990196946418362116">另一個瀏覽器快速鍵</translation>
+<translation id="7998918019931843664">重新開啟關閉的分頁</translation>
+<translation id="799923393800005025">可查看</translation>
+<translation id="8003788771789520329">上帝模式</translation>
+<translation id="8004582292198964060">瀏覽器</translation>
+<translation id="8006773947694595726">還沒有其他人。</translation>
+<translation id="8008205591583053221">新增圖片…</translation>
+<translation id="8008962279553443490">適用於您僅儲存了一個密碼的網站。</translation>
+<translation id="8009841817986102013">{COUNT, plural, other {# 個清單}}</translation>
+<translation id="8018604808640026629">您的資料和伺服器上的成員保持不變。</translation>
+<translation id="8026334261755873520">清除瀏覽資料</translation>
+<translation id="8035152190676905274">畫筆</translation>
+<translation id="8037713009824540257">新增網站</translation>
+<translation id="8046256977801423555">{COUNT, plural, other {年}}</translation>
+<translation id="8048509848464187445">允許 AI 建立 Boost</translation>
+<translation id="805181077187484544">在聊天中詢問</translation>
+<translation id="8054237048964238968">{COUNT, plural, other {# 個密碼}}</translation>
+<translation id="8061060515697549685">在無痕視窗和訪客視窗中無法使用 Easel。</translation>
+<translation id="8063788318014544742">省電模式</translation>
+<translation id="8066924012267618490">輸入「<ph name="TEXT"/>」</translation>
+<translation id="8070439594494267500">應用程式圖示</translation>
+<translation id="8076492880354921740">分頁</translation>
+<translation id="8079104328114104305">無法複製圖片</translation>
+<translation id="8079918807287864209">搜尋或輸入網址…</translation>
+<translation id="8087351450667352040">未新增：另一部裝置拒絕了請求。</translation>
+<translation id="8094063690054284293">Compass 意外離開</translation>
+<translation id="8100066750428135993">加入「<ph name="NAME"/>」</translation>
+<translation id="810278524783785480">在網上搜尋「<ph name="QUERY"/>」</translation>
+<translation id="8103186246529958600">ChatGPT 拒絕了登入 (<ph name="ERROR"/>)。</translation>
+<translation id="8105368624971345109">關閉</translation>
+<translation id="8106024110623051095">與 AI 聊天</translation>
+<translation id="8111142250381622108">內建</translation>
+<translation id="8114748585010498570">沒有此外掛程式。</translation>
+<translation id="8120105058480869583">位於電腦的網路設定中。</translation>
+<translation id="8120561134259377409">點擊 <ph name="ELEMENT"/></translation>
+<translation id="812549962360031312">無襯線</translation>
+<translation id="8127664950361097944">建立 Boost</translation>
+<translation id="8129803802959652133">正在使用 <ph name="TAB_TITLE"/></translation>
+<translation id="813082847718468539">查看網站資訊</translation>
+<translation id="8135718035471773335">遇到問題</translation>
+<translation id="813696222308132938">檢查 <ph name="ELEMENT"/></translation>
+<translation id="8137559199583651773">管理擴充功能</translation>
+<translation id="8143660160623733249">資料夾名稱</translation>
+<translation id="8151185429379586178">開發人員工具</translation>
+<translation id="8165673703188275761">JavaScript 優化</translation>
+<translation id="8166012928370654420">課本</translation>
+<translation id="8166436916382378279">AI 在執行 <ph name="COUNT"/> 個步驟後停止了。傳送「繼續」可讓它接著執行。</translation>
+<translation id="8171495127005546367">無法連線 Cloudflare。請檢查網路連線，然後重試。</translation>
+<translation id="8171847249810167345">請貼上完整的邀請連結，例如 <ph name="EXAMPLE_LINK"/>。</translation>
+<translation id="8177926270319638702">目前活躍</translation>
+<translation id="8185983096524157161">新增即時資料夾</translation>
+<translation id="8192938004161728644">讓您的空間、分頁和密碼在電腦和手機上保持一致，並採用端到端加密。您可以在這裡開始同步，或使用其他裝置上的代碼加入。</translation>
+<translation id="8194520587210949989">其開啟的分頁會關閉；釘選的分頁和「今天」的分頁會隨之移動。</translation>
+<translation id="8194789002308781382">搜尋、輸入網址或指令…</translation>
+<translation id="8195265224453131880">強度</translation>
+<translation id="8197543752516192074">翻譯頁面</translation>
+<translation id="8202211518884578496">建議名稱</translation>
+<translation id="8207986400090336327">正在啟動同步…</translation>
+<translation id="8210170396681840271">當視窗被遮擋或最小化，或您切換到其他應用程式時，正在播放的影片或通話會進入子母畫面。</translation>
+<translation id="8210837227269712628">目前位於 <ph name="SITE"/></translation>
+<translation id="8212388460228771668">讀取擴充功能的請求</translation>
+<translation id="8213146275062996953">Apple Intelligence 已在「系統設定」中關閉。</translation>
+<translation id="8220662252685623823">{COUNT, plural, other {# 分鐘後}}</translation>
+<translation id="8223295325435703569">伺服器已設定，但尚無回應。請過幾分鐘再試。</translation>
+<translation id="8230418182145941647">閱讀、翻譯和拼寫。</translation>
+<translation id="8232343889385851481">使用復原碼加入</translation>
+<translation id="8244200047679906502">沒有與「<ph name="QUERY"/>」匹配的設定。</translation>
+<translation id="8245543299390666212">列出網路請求</translation>
+<translation id="8249615410597138718">傳送到您的裝置</translation>
+<translation id="8254478691983715239">安全瀏覽已關閉</translation>
+<translation id="8254539844940591042">釘選到網址列</translation>
+<translation id="8258999165172757081">已新增</translation>
+<translation id="8260409764490354661">新增設定檔…</translation>
+<translation id="8261506727792406068">刪除</translation>
+<translation id="8264843526797595757">正在等待伺服器上線…</translation>
+<translation id="8266862848225348053">下載位置</translation>
+<translation id="826761105961287955">請在開啟的分頁中完成登入，然後返回這裡。</translation>
+<translation id="8268597460038610895">正在檢查更新…</translation>
+<translation id="8275038454117074363">匯入</translation>
+<translation id="8281614478206966466">Compass 的新變化</translation>
+<translation id="8281886186245836920">跳過</translation>
+<translation id="8290530410213615062">無法截取此頁面。</translation>
+<translation id="8298695361254434964">新增空間</translation>
+<translation id="830247782007612376">邀請他人加入此 Easel。所有人都能即時看到變更。內容始終採用端到端加密：您的同步伺服器無法讀取。</translation>
+<translation id="8308024039615003152">草甸</translation>
+<translation id="830868413617744215">Beta 版</translation>
+<translation id="8316244843236921103">空間的顏色，或您目前所在頁面的顏色。</translation>
+<translation id="8316618172731049784">傳送到 <ph name="DEVICE_NAME"/></translation>
+<translation id="8317831860107453716">人數不限</translation>
+<translation id="8318708350188170959">儲存新檔案</translation>
+<translation id="8320787289384440190">{COUNT, plural, other {# 小時後}}</translation>
+<translation id="8329391358793414637">匯入其他瀏覽器</translation>
+<translation id="8338539353319426688">為所有設定檔選擇 Compass 圖示。程式塢會立即更新。「應用程式」可能需要稍等片刻才會重新整理。</translation>
+<translation id="8338916808261596820">分享您的名片</translation>
+<translation id="8341676022749656704">您的伺服器不在您登入的 Cloudflare 帳號中。請使用設定伺服器時所用的帳號登入。</translation>
+<translation id="8350528915702776841">為英語音訊和影片提供字幕。</translation>
+<translation id="8351360009969548307">即時資料夾只能放在「已釘選」中。</translation>
+<translation id="8351794942980758798">{COUNT, plural, other {個版本}}</translation>
+<translation id="8355868920847152686">Compass 會自動檢查更新。</translation>
+<translation id="8361063900365781893">聊天和側邊欄的請求會根據 Gemini API 的條款傳送到 Google，而不是 Anthropic。</translation>
+<translation id="8361561710528318587">移到最後面</translation>
+<translation id="8362834414749413363">搜尋引擎、權限、啟動設定等。</translation>
+<translation id="8363277452449582220">海洋</translation>
+<translation id="8364128140894476573">請使用不含查詢參數的 https:// 網址（僅連線至本機時可用 http://）。</translation>
+<translation id="8378700355051703741">允許 AI 使用整個瀏覽器</translation>
+<translation id="8379402577559514411">更新記錄中包含每個版本的全部詳細資訊。</translation>
+<translation id="8380259244767927100">網站可使用的功能：位置資訊、攝影機、通知…</translation>
+<translation id="8381271682459941874"><ph name="NAME"/> · 已邀請</translation>
+<translation id="8385500265431723580">顆粒</translation>
+<translation id="8390235743299843332">移除圖片</translation>
+<translation id="8390458944898117985">設定並開始同步</translation>
+<translation id="8395594263414118357">新增系統資訊（處理器、記憶體、顯示卡、顯示器）</translation>
+<translation id="8396800432334765796">AI 可以將其為您建立的新檔案（例如筆記或表格）儲存至一個資料夾中。它不會讀取或替換您的檔案。</translation>
+<translation id="8399081361364049555">跳過設定</translation>
+<translation id="8399216072420872376">您的「下載」資料夾是空的。</translation>
+<translation id="8400810462515711810">多彩</translation>
+<translation id="8406956725893220738">文字樣式</translation>
+<translation id="8407020161007589814">限制背景活動和視覺效果。</translation>
+<translation id="8410124232336907181">讓點擊穿透子母畫面視窗</translation>
+<translation id="8420026328282322025">寫入「<ph name="FILE"/>」</translation>
+<translation id="8420385443970146510">模擬 <ph name="DEVICE"/></translation>
+<translation id="8428213095426709021">設定</translation>
+<translation id="8439531342979843587">無法讀取其密碼：Compass 未獲得 <ph name="BROWSER_NAME"/> 用於加密密碼的金鑰。</translation>
+<translation id="8442963866262615124"><ph name="SPACE_NAME"/> · 僅在這部裝置上</translation>
+<translation id="8448095027118594308">AI 因發生錯誤而停止。</translation>
+<translation id="8452356681901363775"><ph name="PROFILE"/> 設定檔中的空間。</translation>
+<translation id="8453280337250758604">沒有開啟的分頁。</translation>
+<translation id="8453758888479322331">請開啟一個 Compass 視窗，然後重試。</translation>
+<translation id="845666147596255853">將刪除「<ph name="SPACE_NAME"/>」及其釘選的分頁、「今天」的分頁和封存內容。這是 <ph name="PROFILE_NAME"/> 的最後一個空間：該設定檔會從切換器中消失，但仍保留在「設定檔」中。</translation>
+<translation id="8458341576712814616">快速字詞</translation>
+<translation id="8460932807646981183">管理搜尋引擎和網站搜尋</translation>
+<translation id="8464390458713201041">您的下一個週年紀念日：<ph name="DATE"/></translation>
+<translation id="8473813720773506490">伺服器的金鑰（如果需要）。僅以加密形式儲存在這部裝置上；絕不會同步，網頁也絕不會看到。</translation>
+<translation id="8476630625611024297">頁面周圍採用空間顏色的邊框。</translation>
+<translation id="8480278969520874264">使用 PlayReady 播放受保護的影片</translation>
+<translation id="8482554408173620660">空間可將您的分頁分開：一個用於工作，一個用於生活。為這個空間設定名稱、顏色和圖示吧。</translation>
+<translation id="8482923895804769934">您伺服器上的成員</translation>
+<translation id="8485495885322879324">AI 使用工具的時間過長；請再次詢問以繼續。</translation>
+<translation id="848600252204583786">用於構建此網站的工具</translation>
+<translation id="8489395929536105765">正在下載更新… <ph name="PERCENT"/>%</translation>
+<translation id="8503839850505171724">按空間在側邊欄中的位置跳轉到該空間。</translation>
+<translation id="8504640708321980506">資料</translation>
+<translation id="8506109060459931511">接受訂閱權杖的風險</translation>
+<translation id="8506588452663512829">開啟</translation>
+<translation id="851482324516517211">由上方的供應商使用其金鑰回答。</translation>
+<translation id="8517759303731677493">編輯…</translation>
+<translation id="8518974992966685636">緊湊我的最愛</translation>
+<translation id="8525977470951498441">將此內容貼上到其 MCP 設定中。</translation>
+<translation id="8529650686415184954">此同步伺服器無法移除裝置。請更新伺服器，然後重試。</translation>
+<translation id="8530347813696990521">無法開啟 Cloudflare 的登入頁面。</translation>
+<translation id="8544700999768741367">返回釘選的網址</translation>
+<translation id="855081842937141170">釘選分頁</translation>
+<translation id="8571213806525832805">過去 4 週</translation>
+<translation id="8572145142076760732">始終允許 <ph name="APP_NAME"/></translation>
+<translation id="8573136103127082416">點擊可隱藏釘選的分頁，按兩下可編輯空間</translation>
+<translation id="8586353611925512169">設定檔名稱</translation>
+<translation id="8590646061339311678">聊天和側邊欄的請求會傳送到 Anthropic，或「進階」下設定的端點。</translation>
+<translation id="8598627376160226608">新增即時資料夾</translation>
+<translation id="8599620347995667236">向右旋轉</translation>
+<translation id="8608958384383621626">請選擇此 Mac 上其他設定檔的同步方式，然後點擊「繼續」。</translation>
+<translation id="8609465669617005112">上移</translation>
+<translation id="8610663643996535156">檢查更新</translation>
+<translation id="8614369608875475727">分頁預覽</translation>
+<translation id="8614568598675326316">金鑰傳送方式</translation>
+<translation id="8615686055445576434">連結可能沒有複製完整。請索取新的連結。</translation>
+<translation id="8617861055215681616">在分頁中開啟</translation>
+<translation id="8627706565932943526">同步發生錯誤</translation>
+<translation id="8641493952932121152">{COUNT, plural, other {「我的最愛」中的 # 個項目}}</translation>
+<translation id="8652261476525324440">{COUNT, plural, =0 {將刪除「<ph name="PROFILE_NAME"/>」及其在這部裝置上的分頁、瀏覽記錄、密碼和其他資料。請先將您想保留的空間移到其他設定檔。} other {將刪除「<ph name="PROFILE_NAME"/>」及其在這部裝置上的 # 個空間、分頁、瀏覽記錄、密碼和其他資料。請先將您想保留的空間移到其他設定檔。}}</translation>
+<translation id="8653132349465493117">從網址列取消釘選</translation>
+<translation id="8653232100250783262">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推送中繼 (<ph name="HOST"/>) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。</translation>
+<translation id="8659695481752184272">加入我的最愛</translation>
+<translation id="8662811608048051533">會讓您從大多數網站登出。</translation>
+<translation id="8663443940740857915">還可存取 <ph name="HOSTS"/></translation>
+<translation id="8666962006003616716">編輯主題…</translation>
+<translation id="8669645917807055957">每天傳送一次少量匿名計數：哪些功能被使用，以及 Compass 的當機頻率。絕不包含您的瀏覽內容或任何可識別您身分的資訊。</translation>
+<translation id="868267321614495108">name@company.com</translation>
+<translation id="8684219221442559847">一覽</translation>
+<translation id="8687328751627386390">對方的名稱（僅您可見）</translation>
+<translation id="8688706170638369410">等待 <ph name="SECONDS"/> 秒</translation>
+<translation id="8701399662802177995">關閉此網站的深色模式</translation>
+<translation id="8703045067677613374">傳送 (Enter)</translation>
+<translation id="8709247564481747770">沒有封存內容。此空間已關閉自動封存。</translation>
+<translation id="8715548065732069095">將頁面另存為</translation>
+<translation id="8717864919010420084">複製連結</translation>
+<translation id="8722486278020359084">還包括 Cookie 通知</translation>
+<translation id="8725066075913043281">重試</translation>
+<translation id="8730621377337864115">完成</translation>
+<translation id="8731135078616123223">您在設定中選擇的清單</translation>
+<translation id="8733050537916468860">瀏覽記錄保留 3 個月。</translation>
+<translation id="8733780080311790950">當您將指標停在分頁上時，外掛程式會顯示新內容。</translation>
+<translation id="8736596651031144127">向手機傳送分頁時的手機通知，透過 Compass 位於 push.compassbrowser.org 的推送中繼傳送</translation>
+<translation id="875245935258283837">尚無 Boost。</translation>
+<translation id="8768501464145778474">建立您的第一個空間</translation>
+<translation id="876881689113390001">Claude API 或閘道器，費用計入金鑰所屬的 Console 帳號。</translation>
+<translation id="877515298105563553">左右並排</translation>
+<translation id="8776764111818767760">某個共享資料夾已停止共享。您的副本會保留在這裡。</translation>
+<translation id="8779284704003916015">允許 Claude Code 使用其自帶工具</translation>
+<translation id="8795009078151969223">匯出此空間</translation>
+<translation id="8797199551262878789">預設瀏覽器由您的組織管理。</translation>
+<translation id="8797459392481275117">從不翻譯此網站</translation>
+<translation id="8798099450830957504">預設</translation>
+<translation id="8802459921616481935">移到垃圾桶</translation>
+<translation id="8803266205232132210">某個共享空間已停止共享。您的副本會保留在這裡。</translation>
+<translation id="8807632654848257479">穩定版</translation>
+<translation id="8810401171221482340">正在上傳新版本…</translation>
+<translation id="8811014714276397257">新增：<ph name="FEATURES"/>。</translation>
+<translation id="8815308813364929077">{COUNT, plural, other {已開啟 · # 條記憶}}</translation>
+<translation id="8817661305367224590">霓虹</translation>
+<translation id="8820817407110198400">書籤</translation>
+<translation id="8823213626364929502">關閉 (Esc)</translation>
+<translation id="8826007068782654809">謝謝</translation>
+<translation id="8830435042134294110">擁有者的同步儲存空間已滿。</translation>
+<translation id="8831155644516632144">在這些網站上，重新載入始終會取得最新副本，而不使用快取；頁面上方的工具列會顯示完整網址，並提供用於開啟主控台、網路面板、檢查元素和複製網址的按鈕。網路面板還會列出在您開啟它之前發出的請求。一個網站涵蓋所有端口，因此 localhost 包含 localhost:3000；*.example.com 還包含其子網域。您也可以透過網站資訊彈出視窗、指令列或 Cmd+Shift+D（在 Windows 和 Linux 上為 Ctrl+Shift+D）開啟或關閉開發模式。</translation>
+<translation id="8837873878543653615">{COUNT, plural, other {# 個書籤}}</translation>
+<translation id="883848425547221593">其他書籤</translation>
+<translation id="884863242877005805">已被<ph name="SHORTCUT"/>使用。</translation>
+<translation id="8853683656243573436">{COUNT, plural, other {# 條新內容}}</translation>
+<translation id="8872907179091400901">「<ph name="NAME"/>」已停止共享。您的副本會保留在這裡。</translation>
+<translation id="887522248138723771">您在其他應用程式中開啟的連結將在 Compass 中開啟。</translation>
+<translation id="888761996574972645">編輯網址</translation>
+<translation id="8899298590590826096">Arc 已開啟。請離開 Arc 後再從中匯入。</translation>
+<translation id="8899648395211850023">邀請</translation>
+<translation id="8903921497873541725">放大</translation>
+<translation id="8909135823018751308">共享…</translation>
+<translation id="8925161336885365847">詢問有關目前頁面的問題，或任何其他問題。</translation>
+<translation id="8926389886865778422">不再詢問</translation>
+<translation id="8945347590910771381">更多符號</translation>
+<translation id="8946542003033106993">讀取 <ph name="HOSTS"/> 上的頁面，以便在您將指標停留在其分頁上時顯示新內容。它與頁面分開執行，無法將讀取的內容傳送到任何地方。</translation>
+<translation id="8948921437293947092">複製設定</translation>
+<translation id="8950138573749474912">{COUNT, plural, =1 {將分頁靜音} other {將 # 個分頁靜音}}</translation>
+<translation id="8957762313041272117">即時字幕</translation>
+<translation id="8960368101973517544">從封存中移除</translation>
+<translation id="8963580025412941296">重新載入時忽略快取；顯示開發人員工具列</translation>
+<translation id="8964002759665641417">其他應用程式</translation>
+<translation id="8964195771575594081">迷你播放器</translation>
+<translation id="8969400708948035547">沒有此截圖。</translation>
+<translation id="8970887620466824814">出了點問題。</translation>
+<translation id="8971545611707025079">重新檢查</translation>
+<translation id="897169307670417321">設定和搜尋引擎</translation>
+<translation id="897223055171908363">您受邀加入 <ph name="SERVER"/> 上的共享空間。您可以編輯還是僅能查看，由共享者決定。</translation>
+<translation id="8973278202283893640">減少一種顏色</translation>
+<translation id="8973340033933075450">請在 Compass 的 AI 設定中新增您的 API 金鑰。</translation>
+<translation id="89752048262566563">只能新增 PNG、JPEG 和 WebP 圖片。</translation>
+<translation id="8975236366668379102">{COUNT, plural, other {已有 # 個 Boost。請先刪除一個不再需要的。}}</translation>
+<translation id="8985404158302914257">該 Easel 已被刪除。</translation>
+<translation id="8986362086234534611">忘記</translation>
+<translation id="8987297082315099635">餘燼</translation>
+<translation id="8992117551007229513">{COUNT, plural, other {# 個項目}}</translation>
+<translation id="8993069092174683065">伺服器繁忙。請過幾分鐘再試。</translation>
+<translation id="8993764040348158697">該網址沒有回應 (404)。請檢查端點網址。</translation>
+<translation id="8994818212670330826">未選擇圖片</translation>
+<translation id="8997665313128081133">已刪除 <ph name="SITES"/> 的 Boost</translation>
+<translation id="9000620965499140325">外掛程式 manifest.json 的網址</translation>
+<translation id="901056932090678152">在 Apple TV+ 和 Netflix 等網站上，受保護的影片會使用 Safari 的引擎播放，因此可以使用 FairPlay。這些網站會將 Compass 識別為 Safari。您可以在網站資訊中為某個網站開啟或關閉此功能。</translation>
+<translation id="9017226189772857979">沒有擴充功能。</translation>
+<translation id="90225200903131772">書籤選單</translation>
+<translation id="9022960397079651925">儲存檔案…</translation>
+<translation id="9023999686706355812">隱藏此網站上的元素…</translation>
+<translation id="9024402680736796789">由較新版本的 Compass 建立</translation>
+<translation id="90248473525993402">為側邊欄留出更多空間。點擊網址左側的圖示即可使用。</translation>
+<translation id="9025022469265568065">無法啟動子母畫面。</translation>
+<translation id="9025712724764615808">下次存取時，某些網站的載入速度可能會變慢。</translation>
+<translation id="9029929042460528792">已加入</translation>
+<translation id="9030118611786831005">同步伺服器正在限制這部裝置（同步鏈中的裝置過多，或請求過多）。Compass 會自動重試。</translation>
+<translation id="9030265603405983977">單色</translation>
+<translation id="9030403843445143218">使用 <ph name="ENGINE"/></translation>
+<translation id="9031680777287747543">您可以查看。</translation>
+<translation id="9036951813041791370">已封存</translation>
+<translation id="9037965129289936994">顯示原文</translation>
+<translation id="9038940927403120310">進入或離開全螢幕</translation>
+<translation id="9042392629331729113">對方會在一分鐘內停止在您的伺服器上同步，其資料會保留在自己的裝置上。您可以重新邀請對方。</translation>
+<translation id="9042972173784383443">網址及其旁邊的按鈕。</translation>
+<translation id="9048450944153000477">關閉</translation>
+<translation id="9049053975478547443">完整更新記錄</translation>
+<translation id="9052550255752724686">改進 Compass</translation>
+<translation id="9052940263575499111">允許使用來自 <ph name="BEGIN_CODE"/>claude setup-token<ph name="END_CODE"/> 的權杖 (sk-ant-oat…) 作為金鑰，它會使用您的 Claude 訂閱。Compass 隨後會像 Claude Code 那樣傳送權杖，並聲明自己是 Claude Code。Anthropic 不向其他應用程式提供這些權杖：它們可能隨時失效，以這種方式使用也可能違反您的訂閱條款。關閉後，此類權杖會被拒絕。</translation>
+<translation id="9056518516891761955">由執行 Compass 同步伺服器的朋友傳送。您會在其伺服器上擁有自己的同步鏈；對方無法讀取您的資料。</translation>
+<translation id="9065203028668620118">編輯</translation>
+<translation id="9066188856419487407">同步：需要登入</translation>
+<translation id="9078732837198607167">這是目前裝置。要停止同步它，請退出同步。</translation>
+<translation id="9080794110430656043">其中的文字、繪圖、圖片和連結會在所有裝置上刪除。顯示它的分頁會保留，並提示其已不存在。</translation>
+<translation id="9081066935355166402">設定已重設。</translation>
+<translation id="9081310785685058225">按兩下可返回「我的最愛」中的網址</translation>
+<translation id="9094205627643854977">已刪除外掛程式 <ph name="PLUGIN"/></translation>
+<translation id="9095188814789335916">編輯空間</translation>
+<translation id="9097988179186722185">Compass</translation>
+<translation id="9105551344003405415">移到最前面</translation>
+<translation id="9107556185885624016">檢查元素</translation>
+<translation id="9111369260826717714">該外掛程式沒有預覽</translation>
+<translation id="9119576041302273322">{COUNT, plural, other {空間 <ph name="SPACES"/>}}</translation>
+<translation id="9123765890101703993">正在回答…</translation>
+<translation id="9135184565200914668">如果今天傳送，報告的完整內容如下：</translation>
+<translation id="91385883005153514">清單網址</translation>
+<translation id="9142099284621707158">將您自己的 CSS 和 JavaScript 加入您選擇的網站。</translation>
+<translation id="9159638582305559665">這裡無法使用 Boost。</translation>
+<translation id="9162023655591839435">指令列開啟時的外觀。</translation>
+<translation id="916607977885256133">子母畫面</translation>
+<translation id="9173024898238803623">下一個匹配項</translation>
+<translation id="9177379755782054630">已無法讀取儲存的金鑰。請重新輸入。</translation>
+<translation id="9184391345404614246">您瀏覽過的頁面</translation>
+<translation id="9184717099298555218">要停止共享此資料夾並從其他所有人那裡移除嗎？您會保留它。</translation>
+<translation id="9188721853700323394">將書籤、開啟的分頁、瀏覽記錄和密碼匯入 Compass。選擇一個瀏覽器即可查看可匯入的內容。</translation>
+<translation id="9190759836923321259">展平分頁</translation>
+<translation id="9193358561666151450">點擊可返回釘選的網址</translation>
+<translation id="9195969872938728258">請在另一部裝置上輸入此代碼。</translation>
+<translation id="9201618910683146432">此 Easel 已滿（1,000 個物件）。請先刪除一些。</translation>
+<translation id="920304563499053307">上次查看時間：<ph name="TIME"/></translation>
+<translation id="9203478404496196495">取消分頁靜音</translation>
+<translation id="9211248832374917901">將外掛程式的資料夾（含 manifest.json）放入其中</translation>
+<translation id="921370331585860420">此設定檔無法使用記憶功能。</translation>
+<translation id="921570806912691482">同步已關閉。</translation>
+<translation id="9218862835815261815">在這裡使用</translation>
+<translation id="9219103736887031265">圖片</translation>
+<translation id="9220706868804405335">這裡的所有選項也都在「設定」中，您可以隨時變更。</translation>
+<translation id="923902771988129402">將刪除「<ph name="SPACE_NAME"/>」及其釘選的分頁、「今天」的分頁和封存內容。</translation>
+<translation id="934621439145216398">移至空間</translation>
+<translation id="939736085109172342">新增資料夾</translation>
+<translation id="945522503751344254">提供意見</translation>
+<translation id="948276827484905248">建立 QR Code</translation>
+<translation id="953528549361617206">頁面在載入時停止執行。</translation>
+<translation id="959734673649236087">各空間的 AI</translation>
+<translation id="970001844932067105">在指令列中輸入它即可在該處搜尋。</translation>
+<translation id="976728743571063168">聊天和側邊欄的請求會根據 OpenAI 的條款傳送到 OpenAI，而不是 Anthropic。</translation>
+<translation id="979777051149545690">請選擇這部電腦上其他設定檔的同步方式。</translation>
+<translation id="984275831282074731">付款方式</translation>
+<translation id="98712151346258009">已在 <ph name="SERVER"/> 上共享。</translation>
+<translation id="987264212798334818">通用</translation>
+<translation id="987998337666333864">有哪些要點？</translation>
+<translation id="992256792861109788">粉色</translation>
+<translation id="993783357012305462">匯出空間</translation>
+<translation id="995617890222990316">{COUNT, plural, other {# 小時前}}</translation>
+</translationbundle>

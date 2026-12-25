@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "Boost 需要名称。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boost 需要名稱。"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boost 的 CSS 和 JavaScript 合计最大为 %lld KB。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boost 的 CSS 和 JavaScript 合計最大為 %lld KB。"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "Boost 的名称最多为 %lld 个字符。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boost 的名稱最多為 %lld 個字元。"
+          }
         }
       }
     },
@@ -138,6 +156,12 @@
             "state" : "translated",
             "value" : "已有 %lld 个 Boost。请先删除一个。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已有 %lld 個 Boost。請先刪除一個。"
+          }
         }
       }
     },
@@ -171,6 +195,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "此 Boost 不含 CSS 或 JavaScript。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "此 Boost 不含 CSS 或 JavaScript。"
           }
         }
@@ -208,6 +238,12 @@
             "state" : "translated",
             "value" : "此 Boost 太大，无法添加。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此 Boost 太大，無法新增。"
+          }
         }
       }
     },
@@ -242,6 +278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此 Boost 由较新版本的 Compass 创建。请更新 Compass 后再添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此 Boost 由較新版本的 Compass 建立。請更新 Compass 後再新增。"
           }
         }
       }
@@ -278,6 +320,12 @@
             "state" : "translated",
             "value" : "此链接或文件不包含 Boost。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此連結或檔案不包含 Boost。"
+          }
         }
       }
     },
@@ -313,6 +361,12 @@
             "state" : "translated",
             "value" : "此链接或文件不包含 Boost。复制时可能未复制完整。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此連結或檔案不包含 Boost。複製時可能未複製完整。"
+          }
         }
       }
     },
@@ -347,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”不是有效的网站格式。请使用主机名（“example.com”，也涵盖 www.），或使用“*.example.com”表示该域名及其所有子网域，后面可以加上路径前缀（“github.com/settings”）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「%@」不是有效的網站格式。請使用主機名（「example.com」，也涵蓋 www.），或使用「*.example.com」表示該域名及其所有子網域，後面可以加上路徑前綴（「github.com/settings」）。"
           }
         }
       }

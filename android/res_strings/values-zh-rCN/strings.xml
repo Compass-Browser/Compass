@@ -51,18 +51,18 @@
   <string name="compass_claude_change_key">更改密钥</string>
   <string name="compass_claude_back_to_chat">返回聊天</string>
   <string name="compass_claude_feature_name_link_folders">命名链接文件夹</string>
-  <string name="compass_claude_feature_name_link_folders_about">根据标签页的标题为文件夹起简短的名称。可在文件夹的菜单中选择“建议名称”。</string>
-  <string name="compass_claude_feature_tidy_today">整理“今天”</string>
-  <string name="compass_claude_feature_tidy_today_about">“今天”标题栏中的“整理”会将标签页归入已命名的文件夹，并可撤消。</string>
+  <string name="compass_claude_feature_name_link_folders_about">根据标签页的标题为文件夹起简短的名称。可在文件夹的菜单中选择「建议名称」。</string>
+  <string name="compass_claude_feature_tidy_today">整理「今天」</string>
+  <string name="compass_claude_feature_tidy_today_about">「今天」标题栏中的「整理」会将标签页归入已命名的文件夹，并可撤消。</string>
   <string name="compass_claude_feature_short_tab_titles">缩短标签页标题</string>
   <string name="compass_claude_feature_short_tab_titles_about">较长的标签页标题在侧边栏中会显示得更短。仅限侧边栏：页面标题保持不变。</string>
   <string name="compass_claude_feature_command_bar_ask">在命令栏中回答问题</string>
   <string name="compass_claude_feature_command_bar_ask_about">在命令栏中输入问题，即可在那里获得简短的回答。</string>
-  <string name="compass_claude_sidebar_privacy">向 %1$s 发送的小型请求，仅包含标签页的标题和主机名，绝不包含页面本身，也绝不会在无痕模式下发送。</string>
-  <string name="compass_claude_sidebar_set_up_first">请先在“设置”中设置 %1$s。</string>
+  <string name="compass_claude_sidebar_privacy">向 %1$s 发送的小型请求，包含标签页的标题和主机名，绝不包含页面本身，也绝不会在无痕模式下发送。</string>
+  <string name="compass_claude_sidebar_set_up_first">请先在「设置」中设置 %1$s。</string>
   <string name="compass_claude_model_label">模型：%1$s</string>
   <string name="compass_claude_use_memory">使用记忆</string>
-  <string name="compass_claude_use_memory_about">AI 记住的内容会随每个新对话一起发送。</string>
+  <string name="compass_claude_use_memory_about">AI 记住的内容会带入每个新对话。</string>
   <string name="compass_claude_save_memories">允许 AI 保存记忆</string>
   <string name="compass_claude_what_claude_remembers">AI 记住的内容</string>
   <string name="compass_claude_memories_empty">聊天时，AI 会将关于您的信息保存在这里：您的偏好、您正在做的事情。每次保存您都能看到，并可撤消。</string>
@@ -74,7 +74,7 @@
   <string name="compass_claude_provider">提供商</string>
   <string name="compass_claude_server">服务器</string>
   <string name="compass_claude_server_url">服务器网址</string>
-  <string name="compass_claude_server_url_about">其 API 的基础网址，即 chat/completions 之前的部分（OpenRouter、Ollama、LM Studio 或公司网关）：使用 https，仅限此设备时可用 http。</string>
+  <string name="compass_claude_server_url_about">其 API 的基础网址，即 chat/completions 之前的部分（OpenRouter、Ollama、LM Studio 或公司网关）：使用 https，仅连接到本机时可用 http。</string>
   <string name="compass_claude_model_id">模型 ID</string>
   <string name="compass_claude_chatgpt_plan">ChatGPT 套餐</string>
   <string name="compass_claude_sign_out">退出登录</string>
@@ -86,8 +86,8 @@
   <string name="compass_claude_api_key">API 密钥</string>
   <string name="compass_claude_api_key_optional">API 密钥（如果服务器需要）</string>
   <string name="compass_claude_save_key">保存密钥</string>
-  <string name="compass_claude_key_note">以加密形式保存在此设备上。每个提供商使用各自的密钥。</string>
-  <string name="compass_claude_key_note_other">以加密形式保存在此设备上。每个提供商使用各自的密钥。Compass 的提示词和工具专为 Claude 设计：其他模型使用浏览器的效果可能较差。</string>
+  <string name="compass_claude_key_note">以加密形式保存在此设备上。各提供商的密钥分别保存。</string>
+  <string name="compass_claude_key_note_other">以加密形式保存在此设备上。各提供商的密钥分别保存。Compass 的提示词和工具专为 Claude 设计：其他模型使用浏览器的效果可能较差。</string>
   <string name="compass_claude_connection">连接</string>
   <string name="compass_claude_server_about_anthropic">留空则使用 Claude API；否则填写网关（Amazon Bedrock、Google Vertex AI）的网址。</string>
   <string name="compass_claude_server_about_other">留空则使用 %1$s 自己的 API；否则填写网关的网址。</string>
@@ -97,10 +97,10 @@
   <string name="compass_claude_files_off">关闭</string>
   <string name="compass_claude_files_off_about">AI 无法保存或读取文件。</string>
   <string name="compass_claude_files_save">保存文件</string>
-  <string name="compass_claude_files_save_about">AI 可以在“下载”中保存新文件。</string>
+  <string name="compass_claude_files_save_about">AI 可以在「下载」中保存新文件。</string>
   <string name="compass_claude_files_folder">使用文件夹</string>
-  <string name="compass_claude_files_folder_about">AI 可以在“下载”的一个文件夹中列出、读取和写入文件。</string>
-  <string name="compass_claude_folder_in_downloads">“下载”中的文件夹</string>
+  <string name="compass_claude_files_folder_about">AI 可以在「下载」的一个文件夹中列出、读取和写入文件。</string>
+  <string name="compass_claude_folder_in_downloads">「下载」中的文件夹</string>
   <string name="compass_claude_use">使用</string>
   <string name="compass_claude_files_note">AI 每次保存或写入文件之前，都需要您批准。</string>
   <string name="compass_claude_advanced">高级</string>
@@ -120,7 +120,7 @@
   </plurals>
   <string name="compass_claude_queued_sends_after">将在此回复后发送</string>
   <string name="compass_claude_queued_paused">已暂停：发送消息即可继续</string>
-  <string name="compass_claude_compatible_intro">Compass 会向您选择的兼容 OpenAI 的服务器提问。请先在“设置”中添加其网址和要使用的模型。</string>
+  <string name="compass_claude_compatible_intro">Compass 会向您选择的兼容 OpenAI 的服务器提问。请先在「设置」中添加其网址和要使用的模型。</string>
   <string name="compass_claude_open_settings">打开设置</string>
   <string name="compass_claude_key_intro_anthropic">Claude 会和您一起阅读页面。请先添加 Anthropic API 密钥；密钥会以加密形式保存在此设备上。</string>
   <string name="compass_claude_key_intro_other">%1$s 会和您一起阅读页面。请先添加您的 %1$s API 密钥；密钥会以加密形式保存在此设备上。</string>
@@ -129,7 +129,7 @@
   <string name="compass_claude_suggest_key_points">有哪些要点？</string>
   <string name="compass_claude_suggest_explain">用简单的话解释</string>
   <string name="compass_claude_ask_about_page">询问此页面</string>
-  <string name="compass_claude_empty_about">总结、解释，或了解页面对某事的说法。开启“整个浏览器”后，AI 还可以处理您的标签页和空间。</string>
+  <string name="compass_claude_empty_about">总结、解释，或了解页面对某事的说法。开启「整个浏览器」后，AI 还可以处理您的标签页和空间。</string>
   <string name="compass_claude_this_page">此页面</string>
   <string name="compass_claude_whole_browser">整个浏览器</string>
   <string name="compass_claude_send_after_reply">在此回复后发送</string>
@@ -194,7 +194,7 @@
   <string name="compass_sync_new_in_3">向手机发送标签页时的手机通知，通过 Compass 位于 push.compassbrowser.org 的推送中继发送</string>
   <string name="compass_sync_update_note_adds">新增：%1$s。您的数据和服务器上的成员保持不变。</string>
   <string name="compass_sync_update_note">您的数据和服务器上的成员保持不变。</string>
-  <string name="compass_sync_push_relay_details">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (%1$s) 会立即通知手机。它只会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。</string>
+  <string name="compass_sync_push_relay_details">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (%1$s) 会立即通知手机。它会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。</string>
   <string name="compass_sync_member_joined">加入时间：%1$s</string>
   <plurals name="compass_sync_member_joined_linked">
     <item quantity="other">加入时间：%1$s · %2$d 个关联账号</item>
@@ -217,7 +217,7 @@
   <string name="compass_sync_leave_chain">退出同步链</string>
   <string name="compass_sync_pairing">正在配对…</string>
   <string name="compass_sync_approve_on_other">请在您的另一台设备上批准此设备。</string>
-  <string name="compass_sync_enter_code_on_other">在您的另一台设备上，选择“加入”并输入：</string>
+  <string name="compass_sync_enter_code_on_other">在您的另一台设备上，选择「加入」并输入：</string>
   <string name="compass_sync_let_join">要允许“%1$s”加入此同步链吗？</string>
   <string name="compass_sync_allow">允许</string>
   <string name="compass_sync_deny">拒绝</string>
@@ -231,7 +231,7 @@
   <string name="compass_sync_intro">同步会加入由您的设备组成的同步链：所有内容都在设备上加密，服务器无法读取。无需账号。</string>
   <string name="compass_sync_server">同步服务器</string>
   <string name="compass_sync_pair_with_device">与设备配对</string>
-  <string name="compass_sync_pair_instructions">在已同步的设备上选择“添加设备”，然后在此处输入其代码。</string>
+  <string name="compass_sync_pair_instructions">在已同步的设备上选择「添加设备」，然后在此处输入其代码。</string>
   <string name="compass_sync_pairing_code">配对码</string>
   <string name="compass_sync_join">加入</string>
   <string name="compass_sync_or_recovery_code">或使用您的恢复码</string>
@@ -247,7 +247,7 @@
   <string name="compass_sync_cloudflare_title">Cloudflare 上的免费服务器</string>
   <string name="compass_sync_cloudflare_intro">Compass 会在您自己的 Cloudflare 账号中设置同步服务器。它是免费的，只有您的设备和您邀请的朋友可以使用。</string>
   <string name="compass_sync_phone_notifications">手机通知</string>
-  <string name="compass_sync_setup_push_relay">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (push.compassbrowser.org) 会立即通知手机。它只会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。您以后可以更改此设置。</string>
+  <string name="compass_sync_setup_push_relay">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (push.compassbrowser.org) 会立即通知手机。它会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。您以后可以更改此设置。</string>
   <string name="compass_sync_sign_in_with_cloudflare">使用 Cloudflare 登录</string>
   <string name="compass_sync_no_cloudflare_account">没有 Cloudflare 账号？您可以在登录页面上免费创建一个。Compass 仅将访问权限用于设置服务器，不会保留。</string>
   <string name="compass_sync_use_api_token">改用 API 令牌</string>
@@ -269,17 +269,17 @@
   <string name="compass_sync_invite">邀请</string>
   <string name="compass_sync_invite_for">给 %1$s 的邀请</string>
   <string name="compass_sync_invite_unused">尚未使用 · %1$s 过期</string>
-  <string name="compass_sync_revoke">撤消</string>
+  <string name="compass_sync_revoke">撤销</string>
   <string name="compass_sync_no_one_else">还没有其他人。</string>
   <string name="compass_sync_invite_friend">邀请朋友</string>
   <string name="compass_sync_invite_name_hint">对方的名称（仅您可见）</string>
   <string name="compass_sync_make_invite_link">创建邀请链接</string>
-  <string name="compass_sync_send_invite_link">将此链接发送给您的朋友。链接在 7 天内有效，且只能使用一次。对方需要在 Compass 中选择“同步”，然后选择“我有邀请”。</string>
+  <string name="compass_sync_send_invite_link">将此链接发送给您的朋友。链接在 7 天内有效，且只能使用一次。对方需要在 Compass 中选择「同步」，然后选择「我有邀请」。</string>
   <string name="compass_sync_server_update_ready">您的服务器有新版本可用。</string>
   <string name="compass_sync_update_with_cloudflare">使用 Cloudflare 更新</string>
   <string name="compass_sync_update">更新</string>
   <string name="compass_sync_remove_friend_text">对方会在一分钟内停止在您的服务器上同步，其数据会保留在自己的设备上。您可以重新邀请对方。</string>
-  <string name="compass_sync_remove_device_text">该设备会停止同步，并从您的设备列表中消失。其中的内容会保留，它也可以使用配对码重新加入。拥有您恢复码的人仍可加入：要阻止所有人，请在计算机上使用“重置同步”。</string>
+  <string name="compass_sync_remove_device_text">该设备会停止同步，并从您的设备列表中消失。其中的内容会保留，它也可以使用配对码重新加入。拥有您恢复码的人仍可加入：要阻止所有人，请在计算机上使用「重置同步」。</string>
   <string name="compass_sync_save_words_text">请将这 12 个单词保存在安全的地方，例如密码管理工具中。仅当您丢失了所有同步设备时才需要它们：如果没有这些单词，同步的数据将无法找回。</string>
   <string name="compass_sync_your_recovery_code">您的恢复码</string>
   <string name="compass_sync_i_saved_it">我已保存</string>
@@ -316,7 +316,7 @@
   <string name="compass_share_up_to_25">最多 25 次</string>
   <string name="compass_share_copy_invite_link">复制邀请链接</string>
   <string name="compass_share_copy_new_link">复制新链接</string>
-  <string name="compass_share_link_copied">已复制。在链接过期或您撤消之前，任何拥有链接的人都可以加入。</string>
+  <string name="compass_share_link_copied">已复制。在链接过期或您撤销之前，任何拥有链接的人都可以加入。</string>
   <string name="compass_share_invite_by_email">通过电子邮件邀请</string>
   <string name="compass_share_email_hint">name@company.com</string>
   <string name="compass_share_invite">邀请</string>
@@ -330,7 +330,7 @@
   <plurals name="compass_share_invite_uses_left">
     <item quantity="other">%1$s，还可使用 %2$d 次</item>
   </plurals>
-  <string name="compass_share_revoke">撤消</string>
+  <string name="compass_share_revoke">撤销</string>
   <string name="compass_share_your_name">您在共享时使用的名称</string>
   <string name="compass_share_save_name">保存名称</string>
   <string name="compass_share_your_name_details">与您共享的人会看到此名称，除非您公司的登录信息提供了您的姓名。</string>
@@ -372,7 +372,7 @@
   <string name="compass_settings_profile_this_window">%1$s · 此窗口</string>
   <string name="compass_settings_profile_other_devices">仅在您的其他设备上</string>
   <string name="compass_settings_profile_remove_title">要从您的所有设备中移除“%1$s”吗？</string>
-  <string name="compass_settings_profile_remove_text">每台设备上的空间、标签页、历史记录、密码和其他数据都会一并移除。请先将您想保留的空间移到其他个人资料。</string>
+  <string name="compass_settings_profile_remove_text">该个人资料在每台设备上的空间、标签页、历史记录、密码和其他数据都会一并移除。请先将您想保留的空间移到其他个人资料。</string>
   <string name="compass_settings_profile_remove">从所有设备中移除</string>
   <string name="compass_settings_browsing">浏览</string>
   <string name="compass_settings_default_browser">默认浏览器</string>
@@ -392,10 +392,10 @@
   <string name="compass_settings_on_launch_sidebar">侧边栏</string>
   <string name="compass_settings_on_launch_last_tab">上个标签页</string>
   <string name="compass_settings_sidebar_button">侧边栏按钮</string>
-  <string name="compass_settings_sidebar_button_summary">从工具栏显示侧边栏。在地址上向上滑动也可打开</string>
+  <string name="compass_settings_sidebar_button_summary">从工具栏显示侧边栏。在地址栏向上滑动也可打开</string>
   <string name="compass_settings_favorites_per_space">为每个空间使用单独的收藏</string>
   <string name="compass_settings_favorites_per_space_summary">新收藏只属于添加它的空间。长按收藏，可在所有空间中显示</string>
-  <string name="compass_settings_on_launch_summary">“上个标签页”会打开您上次查看的标签页（如果仍处于打开状态）。</string>
+  <string name="compass_settings_on_launch_summary">「上个标签页」会打开您上次查看的标签页（如果仍处于打开状态）。</string>
   <string name="compass_settings_dark_sites">网站深色模式</string>
   <string name="compass_settings_dark_sites_chosen">仅限您选择的网站</string>
   <string name="compass_settings_dark_sites_when_dark">Compass 为深色时的所有网站</string>
@@ -433,11 +433,11 @@
   <string name="compass_settings_do_not_track">发送“不跟踪”请求</string>
   <string name="compass_settings_do_not_track_summary">请求网站不要跟踪您；许多网站会忽略</string>
   <string name="compass_settings_clean_copied_links">移除所复制链接中的跟踪信息</string>
-  <string name="compass_settings_clean_copied_links_summary">“复制网址”会去除仅用于跟踪链接分享位置的参数</string>
+  <string name="compass_settings_clean_copied_links_summary">「复制网址」会去除仅用于跟踪链接分享位置的参数</string>
   <string name="compass_settings_more_privacy">更多隐私设置</string>
   <string name="compass_settings_managed">其中部分设置由您的组织管理。</string>
   <string name="compass_settings_block_ads">拦截广告和跟踪器</string>
-  <string name="compass_settings_block_ads_summary">在所有网站上启用，除非您在“网站”面板中为某个网站关闭</string>
+  <string name="compass_settings_block_ads_summary">在所有网站上启用，除非您在「网站」面板中为某个网站关闭</string>
   <string name="compass_settings_filter_lists">过滤列表</string>
   <string name="compass_settings_add_list">添加列表</string>
   <string name="compass_settings_filter_lists_updating">正在更新…</string>
@@ -452,7 +452,7 @@
   <string name="compass_settings_all_sites">所有网站和例外情况</string>
   <string name="compass_settings_all_sites_summary">每个网站可以执行的操作及其数据</string>
   <string name="compass_settings_sites_in_spaces_header">来自其他应用的链接打开位置</string>
-  <string name="compass_settings_sites_in_spaces_empty">尚无网站。请添加一个，或在小窗口的菜单中选择“始终在以下空间中打开”。</string>
+  <string name="compass_settings_sites_in_spaces_empty">尚无网站。请添加一个，或在小窗口的菜单中选择「始终在以下空间中打开」。</string>
   <string name="compass_settings_space">空间</string>
   <string name="compass_settings_space_deleted">空间已删除</string>
   <string name="compass_settings_add_site">添加网站</string>
@@ -477,9 +477,9 @@
     <item quantity="other">%1$s 条规则 · %2$s更新</item>
   </plurals>
   <string name="compass_settings_license_mpl2_title">Firefox 的 strip-on-share 列表 (MPL 2.0)</string>
-  <string name="compass_settings_license_mpl2_about">“移除所复制链接中的跟踪信息”所去除的跟踪参数。</string>
+  <string name="compass_settings_license_mpl2_about">「移除所复制链接中的跟踪信息」所去除的跟踪参数。</string>
   <string name="compass_settings_license_lgpl_title">Firefox 的 strip-on-share 列表，来自 ClearURLs (LGPL 3.0)</string>
-  <string name="compass_settings_license_lgpl_about">用于“移除所复制链接中的跟踪信息”的更多跟踪参数。</string>
+  <string name="compass_settings_license_lgpl_about">用于「移除所复制链接中的跟踪信息」的更多跟踪参数。</string>
   <string name="compass_settings_license_unicode_title">Unicode 表情符号数据 (Unicode License V3)</string>
   <string name="compass_settings_license_unicode_about">空间表情符号选择器中的表情符号及其名称和关键字。</string>
   <string name="compass_settings_license_solar_title">Solar 图标，由 480 Design 制作 (CC BY 4.0)</string>
@@ -561,7 +561,7 @@
   <string name="compass_sidebar_move_space_message">其标签页会从网站退出登录，因为每个个人资料都有各自的 Cookie。</string>
   <string name="compass_sidebar_move">移动</string>
   <string name="compass_sidebar_delete_space_title">要删除“%1$s”吗？</string>
-  <string name="compass_sidebar_delete_space_message">其固定的标签页和“今天”的标签页会在所有设备上一并删除。</string>
+  <string name="compass_sidebar_delete_space_message">其固定的标签页和「今天」的标签页会在所有设备上一并删除。</string>
   <string name="compass_sidebar_nothing_archived">没有归档内容</string>
   <plurals name="compass_sidebar_hours">
     <item quantity="other">%d 小时</item>
@@ -810,7 +810,7 @@
   <string name="compass_widget_other_devices">其他设备</string>
   <string name="compass_widget_today">今天</string>
   <string name="compass_widget_no_device_tabs">其他设备上没有标签页</string>
-  <string name="compass_widget_nothing_in_today">“今天”中没有内容</string>
+  <string name="compass_widget_nothing_in_today">「今天」中没有内容</string>
   <string name="compass_widget_search_hint">搜索或输入网址</string>
   <string name="compass_widget_incognito">无痕模式</string>
   <string name="compass_widget_sidebar">侧边栏</string>
@@ -862,7 +862,7 @@
   <string name="compass_update_tap_to_open">点按即可打开 Compass</string>
   <!-- First-run onboarding (OnboardingUi.kt). -->
   <string name="compass_onboarding_welcome_title">欢迎使用 Compass</string>
-  <string name="compass_onboarding_welcome_text">让我们来完成几项设置。只需一分钟，以后随时可以在“设置”中更改。</string>
+  <string name="compass_onboarding_welcome_text">让我们来完成几项设置。只需一分钟，以后随时可以在「设置」中更改。</string>
   <string name="compass_onboarding_start">开始</string>
   <string name="compass_onboarding_skip_setup">跳过设置</string>
   <string name="compass_onboarding_skip">跳过</string>
@@ -889,7 +889,7 @@
   <string name="compass_onboarding_ai_text">与 AI 聊聊您正在浏览的页面。使用您自己的提供商：Anthropic、OpenAI、Gemini 或兼容的服务器。</string>
   <string name="compass_onboarding_ai_button">设置 AI…</string>
   <string name="compass_onboarding_done_title">一切就绪</string>
-  <string name="compass_onboarding_done_text">这里的所有选项也都在“设置”中，您可以随时更改。</string>
+  <string name="compass_onboarding_done_text">这里的所有选项也都在「设置」中，您可以随时更改。</string>
   <string name="compass_onboarding_done_button">开始浏览</string>
   <string name="compass_read_aloud">朗读</string>
   <string name="compass_read_aloud_play">播放</string>
@@ -900,10 +900,10 @@
   <string name="compass_analytics_text">每天发送一次少量匿名计数：哪些功能被使用，以及 Compass 的崩溃频率。绝不会发送您访问的网站、搜索或输入的内容，或任何可识别您或此设备的信息。</string>
   <string name="compass_analytics_toggle">发送匿名使用计数</string>
   <string name="compass_analytics_whats_sent">查看发送的内容</string>
-  <string name="compass_analytics_whats_sent_note">以下是今天将会发送的完整报告：</string>
-  <string name="compass_analytics_note">您可以随时在“设置”›“隐私”中更改此设置。</string>
+  <string name="compass_analytics_whats_sent_note">如果今天发送，报告的完整内容如下：</string>
+  <string name="compass_analytics_note">您可以随时在「设置」›「隐私」中更改此设置。</string>
   <string name="compass_settings_analytics_detail">每天发送一次少量匿名计数：哪些功能被使用，以及 Compass 的崩溃频率。绝不包含您的浏览内容或任何可识别您身份的信息。</string>
-  <string name="compass_settings_analytics_next">以下是今天将会发送的下一份报告：</string>
+  <string name="compass_settings_analytics_next">如果今天发送，下一份报告的内容如下：</string>
   <string name="compass_settings_analytics_last">上次发送的报告：</string>
   <string name="compass_settings_analytics_none_sent">尚未发送。</string>
   <string name="compass_feedback_send_feedback">发送反馈…</string>

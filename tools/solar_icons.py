@@ -672,7 +672,7 @@ SPACE_GLYPH_HEADER = (
 
 # The languages of the catalog's labels, as Chromium names them: Compass's
 # (strings/translations/). English first, the fallback.
-GLYPH_LANGUAGES = ('en', 'it', 'es', 'fr', 'pt-BR', 'zh-CN')
+GLYPH_LANGUAGES = ('en', 'it', 'es', 'fr', 'pt-BR', 'zh-CN', 'zh-TW')
 
 
 def _labels(label):
@@ -769,13 +769,12 @@ def space_glyph_table(kind, config, catalog, bodies):
             '        return when (locale.language) {',
             *(f'            "{language.split("-")[0]}" -> {i}'
               for i, language in enumerate(GLYPH_LANGUAGES)
-              if language not in ('en', 'zh-CN')),
-            '            // Simplified only, as values-zh-rCN: Traditional shows English.',
+              if language != 'en' and not language.startswith('zh-')),
             '            "zh" ->',
             '                if (locale.script == "Hant" ||',
             '                    (locale.script.isEmpty() && locale.country in setOf("TW", "HK", "MO"))',
             '                ) {',
-            '                    0',
+            f'                    {GLYPH_LANGUAGES.index("zh-TW")}',
             '                } else {',
             f'                    {GLYPH_LANGUAGES.index("zh-CN")}',
             '                }',
@@ -820,6 +819,7 @@ def space_glyph_table(kind, config, catalog, bodies):
         ]
         return '\n'.join(lines)
     if kind == 'ios':
+        scripts = {'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant'}
         lines = [f'// {line}' for line in copyright_lines] + [
             '',
             f'// {generated}',
@@ -830,7 +830,7 @@ def space_glyph_table(kind, config, catalog, bodies):
             'enum SpaceGlyphs {',
             '  /// The labels\' languages, as the app\'s String Catalog names them.',
             '  private static let languages = [' + ', '.join(
-                _label('zh-Hans' if language == 'zh-CN' else language)
+                _label(scripts.get(language, language))
                 for language in GLYPH_LANGUAGES) + ']',
             '',
             '  /// The app\'s language\'s place in `languages`.',

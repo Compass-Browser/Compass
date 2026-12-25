@@ -378,6 +378,7 @@ android_resources("strings_resources") {
     "res_strings/values-it/strings.xml",
     "res_strings/values-pt/strings.xml",
     "res_strings/values-zh-rCN/strings.xml",
+    "res_strings/values-zh-rTW/strings.xml",
     "res_strings/values/strings.xml",
   ]
 }

@@ -45,7 +45,9 @@ export function glyphLanguage(): keyof SpaceGlyphLabel {
     case 'pt':
       return 'pt-BR';
     case 'zh':
-      // Simplified only: Traditional (zh-TW, zh-HK) shows English.
+      if (lang === 'zh-tw') {
+        return 'zh-TW';
+      }
       return lang === 'zh-cn' ? 'zh-CN' : 'en';
     default:
       return 'en';

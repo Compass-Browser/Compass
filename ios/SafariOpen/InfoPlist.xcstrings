@@ -40,6 +40,12 @@
             "state": "translated",
             "value": "在 Compass 中打开"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在 Compass 中開啟"
+          }
         }
       }
     },
@@ -81,6 +87,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Compass 中打开"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "在 Compass 中開啟"
           }
         }
       }

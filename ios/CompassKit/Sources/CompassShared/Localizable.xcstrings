@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "此页面没有文章。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此頁面沒有文章。"
+          }
         }
       }
     }

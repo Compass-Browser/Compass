@@ -40,6 +40,12 @@
             "state": "translated",
             "value": "Compass 会扫描 Mac 上显示的配对码，并允许您授权的网站使用相机。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compass 會掃描 Mac 上顯示的配對碼，並允許您授權的網站使用相機。"
+          }
         }
       }
     },
@@ -82,6 +88,12 @@
             "state": "translated",
             "value": "Compass 在显示您的恢复码之前会要求使用面容 ID。"
           }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compass 在顯示您的復原碼之前會要求使用 Face ID。"
+          }
         }
       }
     },
@@ -123,6 +135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compass 允许您授权的网站使用麦克风进行通话和录音。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compass 允許您授權的網站使用麥克風進行通話和錄音。"
           }
         }
       }

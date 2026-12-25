@@ -93,10 +93,11 @@ public class SpaceGlyphSearchTest {
     public void labelsFollowTheLocale() {
         assertEquals("Casa", SpaceSymbols.INSTANCE.find("home").getLabel());
         Locale.setDefault(Locale.SIMPLIFIED_CHINESE);
-        assertEquals("家", SpaceSymbols.INSTANCE.find("home").getLabel());
-        // Traditional Chinese has no translation, nor has German.
+        assertEquals("代码", SpaceSymbols.INSTANCE.find("code").getLabel());
         Locale.setDefault(Locale.TRADITIONAL_CHINESE);
-        assertEquals("Home", SpaceSymbols.INSTANCE.find("home").getLabel());
+        assertEquals("程式碼", SpaceSymbols.INSTANCE.find("code").getLabel());
+        Locale.setDefault(Locale.forLanguageTag("zh-Hant"));
+        assertEquals("程式碼", SpaceSymbols.INSTANCE.find("code").getLabel());
         Locale.setDefault(Locale.GERMAN);
         assertEquals("Home", SpaceSymbols.INSTANCE.find("home").getLabel());
     }
@@ -107,6 +108,9 @@ public class SpaceGlyphSearchTest {
         // The category's label, "美食和饮品".
         assertTrue(names("饮品").contains("cup_hot"));
         assertFalse(names("饮品").contains("home"));
+        Locale.setDefault(Locale.TRADITIONAL_CHINESE);
+        assertTrue(names("飲品").contains("cup_hot"));
+        assertFalse(names("飲品").contains("home"));
     }
 
     @Test
