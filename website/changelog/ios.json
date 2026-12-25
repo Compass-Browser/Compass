@@ -2,6 +2,40 @@
  "platform": "ios",
  "releases": [
   {
+   "version": "20261225.1739",
+   "channel": "beta",
+   "date": "2026-12-25",
+   "chromium": "",
+   "lead": "Videos keep playing when you leave Compass.",
+   "items": [
+    {
+     "title": "Background sound",
+     "text": "A video’s sound goes on when you lock the screen or go to another app. The switch is in Settings.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Picture in picture when you leave",
+     "text": "Swipe to the Home Screen and the video you’re watching moves to a small window, then back to the page when you return.",
+     "glyph": "pip"
+    },
+    {
+     "title": "Separate favorites for each space",
+     "text": "A new switch in Settings gives every space its own favorites.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "Switching tabs while a video plays no longer jumps back to the video’s tab.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "In a split, moving to the other page leaves a playing video where it is.",
+     "glyph": "video"
+    }
+   ]
+  },
+  {
    "version": "20261223.2345",
    "channel": "beta",
    "date": "2026-12-23",

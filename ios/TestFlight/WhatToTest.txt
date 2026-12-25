@@ -1,5 +1,6 @@
-Pick Compass's icon, and safer rooms and easels.
+Videos keep playing when you leave Compass.
 
-- App icon: choose one of twelve in Settings, or go back to the usual one.
-- Rooms and easels: what other people share is checked more strictly before Compass uses it. Please try joining a room, and opening and refreshing an easel someone shared.
-- If something in a room or a shared easel stops working, tell us with Send Feedback in the page menu.
+- Background sound: play a video with sound, then lock the screen or go to another app. The sound goes on. The switch is in Settings, Background Sound.
+- Picture in picture: with a video playing, swipe to the Home Screen or to another tab. It moves to a small window, and goes back to the page when you return. Please try the sites you watch videos on.
+- Separate favorites for each space: a new switch in Settings, off unless you turn it on.
+- If a video stops or its window closes by itself, open Settings, tap Copy Diagnostics under Background Sound, and paste it in Send Feedback with the site's name.

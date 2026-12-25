@@ -1,5 +1,6 @@
-Scegli l’icona di Compass, e stanze ed Easel più sicuri.
+I video continuano quando esci da Compass.
 
-- Icona dell’app: scegline una tra dodici nelle Impostazioni, o torna a quella solita.
-- Stanze ed Easel: ciò che condividono gli altri viene controllato di più prima che Compass lo usi. Prova a entrare in una stanza, e ad aprire e aggiornare un Easel condiviso da qualcuno.
-- Se qualcosa in una stanza o in un Easel condiviso smette di funzionare, diccelo con Invia feedback dal menu della pagina.
+- Audio in background: avvia un video con l’audio, poi blocca lo schermo o passa a un’altra app. L’audio continua. L’interruttore è nelle Impostazioni, Audio in background.
+- Picture in Picture: con un video in riproduzione, scorri verso la schermata Home o un’altra scheda. Il video passa in una piccola finestra e torna nella pagina quando rientri. Prova i siti su cui guardi i video.
+- Preferiti separati per ogni spazio: un nuovo interruttore nelle Impostazioni, spento finché non lo attivi.
+- Se un video si ferma o la sua finestra si chiude da sola, apri le Impostazioni, tocca Copia dati diagnostici sotto Audio in background e incolla il testo in Invia feedback con il nome del sito.
