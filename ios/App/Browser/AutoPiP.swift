@@ -39,7 +39,7 @@ enum AutoPiP {
     recent.append("\(time) \(line)")
     if recent.count > 60 { recent.removeFirst(recent.count - 60) }
     #if DEBUG
-      print("AutoPiP: \(line)")
+      NSLog("AutoPiP: %@", line)
     #endif
   }
   static let handler = "compassPiP"
@@ -136,13 +136,43 @@ enum AutoPiP {
           }
           // A call starts and ends with no media event of its own.
           if (globalThis.compassCallPip) setInterval(update, 1000);
-          document.addEventListener("webkitpresentationmodechanged", (event) => {
+          // The page doesn't hear of a move Compass made, there or back:
+          // YouTube's iPhone player takes its video out of the window as
+          // soon as it's told of it, and pauses.
+          const quiet = (event) => {
+            if (event.target.__compassMoved) event.stopImmediatePropagation();
+          };
+          for (const type of ["webkitbeginfullscreen", "webkitendfullscreen", "enterpictureinpicture",
+            "leavepictureinpicture"]) {
+            window.addEventListener(type, quiet, true);
+          }
+          window.addEventListener("webkitpresentationmodechanged", (event) => {
+            quiet(event);
             const video = event.target;
             const mode = video.webkitPresentationMode;
+            // The other events of coming back follow this one.
+            const move = video.__compassMoved;
+            if (mode === "inline" && move) {
+              setTimeout(() => { if (video.__compassMoved === move) video.__compassMoved = null; }, 1000);
+            }
             if (video === window.__compassAutoPiP) post("log:mode " + mode);
             // Any video's window, the user's or Compass's (analytics).
             if (mode === "picture-in-picture") post("pip");
-            if (mode === "picture-in-picture" && video === window.__compassAutoPiP) video.__compassInWindow = true;
+            // Opened by iOS: there was no request to resolve.
+            if (mode === "picture-in-picture" && window.__compassAutoPiPLeaving === video) {
+              video.__compassInWindow = true;
+              video.__compassAway = true;
+              post("log:in window");
+            }
+            // The window's "back to the page" brings back the fullscreen
+            // Compass left the app with.
+            if (window.__compassAutoPiPLeaving === video) {
+              if (mode === "fullscreen" && video.__compassAway) window.__compassAutoPiPBack(video);
+              if (mode === "inline") {
+                window.__compassAutoPiPLeaving = null;
+                video.__compassAway = false;
+              }
+            }
             // Back inline after being in the window, still playing: the
             // window's "back to the page" (not a start that failed).
             if (mode !== "inline" || !video.__compassInWindow) return;
@@ -158,6 +188,17 @@ enum AutoPiP {
             }
             setTimeout(() => { if (!video.paused) post("restore"); }, 400);
           }, true);
+
+          // Out of the fullscreen Compass left the app with. AVKit pauses a
+          // video once it's out of it: it plays on.
+          window.__compassAutoPiPBack = (video) => {
+            if (!video.paused) {
+              const on = () => { video.play().catch(() => {}); };
+              video.addEventListener("pause", on, { once: true });
+              setTimeout(() => video.removeEventListener("pause", on), 1500);
+            }
+            video.webkitSetPresentationMode("inline");
+          };
 
           const ratios = new WeakMap();
           const held = new WeakSet();
@@ -225,9 +266,11 @@ enum AutoPiP {
 
   /// "entered" when it moved a video to picture-in-picture, else why not.
   /// `scroll`: moved for leaving the screen (it comes back on scroll:in).
-  static func enterSource(scroll: Bool) -> String {
+  /// `leaving`: the app is on its way to the background, too late to ask for
+  /// the window (leaveApp): the video goes fullscreen, for iOS to open it.
+  static func enterSource(scroll: Bool, leaving: Bool = false) -> String {
     """
-    ((scroll) => {
+    ((scroll, leaving) => {
       const videos = [...document.querySelectorAll("video")];
       if (!videos.length) return "no video";
       // A video's own mode, not document.pictureInPictureElement, which
@@ -248,31 +291,43 @@ enum AutoPiP {
       video.__compassEntering = true;
       setTimeout(() => { video.__compassEntering = false; }, 3000);
       window.__compassAutoPiP = video;
+      if (leaving && !video.webkitSupportsPresentationMode?.("fullscreen")) return "fullscreen not supported";
+      video.__compassMoved = {};
       if (scroll) window.__compassAutoPiPScroll = video;
+      if (leaving) {
+        window.__compassAutoPiPLeaving = video;
+        video.__compassAway = false;
+        video.webkitSetPresentationMode("fullscreen");
+        return "entered";
+      }
       if (video.requestPictureInPicture) {
         // Resolved once the window is really up (the mode changes as it's
-        // asked for): leaving the app, Compass then tells WebKit again
-        // that the page is seen.
+        // asked for): BackgroundSound then leaves the view where it is.
         video.requestPictureInPicture().then(() => {
+          if (video.webkitPresentationMode === "picture-in-picture") video.__compassInWindow = true;
           window.webkit.messageHandlers.\(handler).postMessage("log:in window");
         }, (e) => {
           window.webkit.messageHandlers.\(handler).postMessage("log:request failed " + e.name + ": " + e.message);
           if (video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode("picture-in-picture")) {
+            video.__compassInWindow = true;
             video.webkitSetPresentationMode("picture-in-picture");
           } else {
             window.__compassAutoPiP = null;
             window.__compassAutoPiPScroll = null;
+            video.__compassMoved = null;
           }
         });
       } else if (video.webkitSupportsPresentationMode && video.webkitSupportsPresentationMode("picture-in-picture")) {
+        video.__compassInWindow = true;
         video.webkitSetPresentationMode("picture-in-picture");
       } else {
         window.__compassAutoPiP = null;
         window.__compassAutoPiPScroll = null;
+        video.__compassMoved = null;
         return "PiP not supported";
       }
       return "entered";
-    })(\(scroll))
+    })(\(scroll), \(leaving))
     """
   }
 
@@ -283,7 +338,10 @@ enum AutoPiP {
       window.__compassAutoPiP = null;
       window.__compassAutoPiPScroll = null;
       video.__compassInWindow = false;
-      if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => {});
+      // Never away (the app switcher).
+      if (video.webkitPresentationMode === "fullscreen") {
+        if (window.__compassAutoPiPLeaving === video) window.__compassAutoPiPBack(video);
+      } else if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => {});
       else if (video.webkitPresentationMode === "picture-in-picture") video.webkitSetPresentationMode("inline");
       return true;
     })()
@@ -326,6 +384,9 @@ enum AutoPiP {
   /// it, in the window but not visible, until it's shown again or the
   /// window closes.
   private static var parking: UIView?
+  /// Where each parked view was: that container gets it back only once its
+  /// tab is shown again.
+  private static let homes = NSMapTable<WKWebView, UIView>.weakToWeakObjects()
 
   @MainActor static func park(_ view: WKWebView) {
     // The window the tab is in (SwiftUI drops it on this update), else the
@@ -349,10 +410,32 @@ enum AutoPiP {
       return lot
     }()
     if lot.superview !== window { window.insertSubview(lot, at: 0) }
+    // Where the page was (beside the iPad's sidebar): the window grows from
+    // its video there.
+    lot.frame.origin = view.window == nil ? .zero : view.convert(view.bounds.origin, to: window)
     let size = view.bounds.size
+    homes.setObject(view.superview, forKey: view)
     lot.addSubview(view)
     view.frame = CGRect(origin: .zero, size: size)
     note("parked the tab's view")
+  }
+
+  /// Whether `view` stays in the lot though `container`, the one it was
+  /// parked from, asks for it.
+  static func holds(_ view: WKWebView, for container: UIView) -> Bool {
+    guard let parking, view.superview === parking else { return false }
+    return homes.object(forKey: view) === container
+  }
+
+  /// Its tab is shown again: back in its container if that's still there,
+  /// else SwiftUI's new one takes it.
+  private static func leaveLot(_ view: WKWebView) {
+    guard let parking, view.superview === parking else { return }
+    let home = homes.object(forKey: view)
+    homes.removeObject(forKey: view)
+    guard let home, home.window != nil else { return }
+    home.addSubview(view)
+    home.setNeedsLayout()
   }
 
   /// Its window closed (or the tab came back, SwiftUI moved it): out of
@@ -363,87 +446,114 @@ enum AutoPiP {
 
   static func exit(_ view: WKWebView?) {
     guard let view else { return }
+    windowClosed(view)
+    leaveLot(view)
     view.evaluateJavaScript(exitSource, in: nil, in: world, completionHandler: nil)
   }
 
   // MARK: Leaving the app
 
-  /// WebKit in an app never starts picture-in-picture by itself for a
-  /// video playing in the page: AVKit's "start automatically" is only
-  /// armed for a video in fullscreen (or standing by under an element in
-  /// fullscreen), not from inline, and `autoPictureInPicture` is ignored.
-  /// So Compass starts it on the way out, as early as iOS says (the app
-  /// resigning active: the home swipe's first move, before the app is in
-  /// the background), from an app-evaluated script (a gesture for WebKit).
+  /// WebKit in an app never starts picture-in-picture by itself for a video
+  /// playing in the page (`autoPictureInPicture` is ignored), and AVKit
+  /// refuses a start once the scene is inactive, which it is from the Home
+  /// swipe's first move. What iOS does do is open the window itself for a
+  /// video that is in WebKit's fullscreen as the swipe ends, if AVKit knows
+  /// where on the screen it is; and it only looks while the scene is active.
   ///
-  /// What most likely ended it before (started on scenePhase going
-  /// inactive): the window takes a few hundred milliseconds to come up,
-  /// and if the app reaches the background first, WebKit counts the web
-  /// view as unseen (only a window already up keeps it seen), hides the
-  /// page and freezes it, and the window closed, the video paused. So the app holds a background task while it starts, and once
-  /// the window is up (the page's `log:in window`) with the app already in
-  /// the background, the web view is put back in its place, which has
-  /// WebKit look again: a page whose video is in picture-in-picture counts
-  /// as seen.
-  private static weak var leaving: WKWebView?
-  private static var leavingTask: UIBackgroundTaskIdentifier = .invalid
+  /// So, as the scene is about to deactivate for a Home swipe, the video
+  /// goes fullscreen, unanimated, and Compass keeps iOS waiting until it is
+  /// (some 150 ms). iOS takes it from there: a window on the Home Screen,
+  /// none in the app switcher. Back in the app, the video goes back in the
+  /// page (`exit`, AppModel.appActiveChanged).
+  ///
+  /// Control Center, an alert or the side button deactivate the scene too:
+  /// only a touch that began at the bottom edge counts as leaving.
   private static var observers: [NSObjectProtocol] = []
 
   /// `candidate`: the web view of the tab shown in the window the user is
   /// in, if its page plays a video with sound (or a call).
   static func watchLeavingTheApp(_ candidate: @escaping @MainActor @Sendable () -> WKWebView?) {
     guard observers.isEmpty else { return }
-    let center = NotificationCenter.default
-    observers.append(
-      center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
-        MainActor.assumeIsolated { leaveApp(candidate()) }
-      })
-    observers.append(
-      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
-        MainActor.assumeIsolated {
-          if leaving != nil { note("in the background") }
-        }
-      })
+    func on(_ name: Notification.Name, _ run: @escaping @MainActor @Sendable (AnyObject?) -> Void) {
+      observers.append(
+        NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { note in
+          nonisolated(unsafe) let object = note.object as AnyObject?
+          MainActor.assumeIsolated { run(object) }
+        })
+    }
+    on(UIWindow.didBecomeKeyNotification) { if let window = $0 as? UIWindow { HomeSwipe.shared.watch(window) } }
+    on(UIScene.willDeactivateNotification) { scene in
+      guard isOn, HomeSwipe.shared.began() else { return }
+      if let view = candidate(), let window = view.window, window.windowScene === scene { leaveApp(view, window) }
+    }
   }
 
-  static func leaveApp(_ view: WKWebView?) {
-    guard isOn, let view, view.window != nil else { return }
-    leaving = view
-    if leavingTask == .invalid {
-      leavingTask = UIApplication.shared.beginBackgroundTask(withName: "Auto Picture in Picture") {
-        MainActor.assumeIsolated { endLeavingTask() }
-      }
-      Task { @MainActor in
-        try? await Task.sleep(for: .seconds(10))
-        endLeavingTask()
+  private static func leaveApp(_ view: WKWebView, _ window: UIWindow) {
+    // While it animates to fullscreen, AVKit has no place for the video.
+    UIView.setAnimationsEnabled(false)
+    defer { UIView.setAnimationsEnabled(true) }
+    var asked = true
+    view.evaluateJavaScript(enterSource(scroll: false, leaving: true), in: nil, in: world) { result in
+      let outcome = (try? result.get()) as? String ?? "failed"
+      MainActor.assumeIsolated {
+        asked = outcome == "entered"
+        note("leaving the app: \(outcome)")
       }
     }
-    enter(view)
+    // WebKit's fullscreen has a window of its own. The run loop's touch mode
+    // leaves out what the app does by default (timers); WebKit answers in it.
+    let start = Date(), windows = window.windowScene?.windows ?? []
+    var fullscreen: UIWindow?
+    while asked, Date().timeIntervalSince(start) < 0.3 {
+      RunLoop.current.run(mode: .tracking, before: Date().addingTimeInterval(0.005))
+      fullscreen = fullscreen ?? window.windowScene?.windows.first { !windows.contains($0) }
+      if let shown = fullscreen?.rootViewController?.presentedViewController, !shown.isBeingPresented { break }
+    }
+    note("waited \(Int(Date().timeIntervalSince(start) * 1000)) ms\(fullscreen == nil ? ", not fullscreen" : "")")
   }
 
-  /// Back in the app: what was moved on the way out is the tab's again.
-  static func backInApp() {
-    leaving = nil
-    endLeavingTask()
-  }
-
-  private static func endLeavingTask() {
-    guard leavingTask != .invalid else { return }
-    UIApplication.shared.endBackgroundTask(leavingTask)
-    leavingTask = .invalid
-  }
+  /// The web views whose window is up.
+  private static let withWindow = NSHashTable<WKWebView>.weakObjects()
+  static func windowIsUp(_ view: WKWebView) -> Bool { withWindow.contains(view) }
+  static func windowClosed(_ view: WKWebView) { withWindow.remove(view) }
 
   /// The page's window is up (`log:in window`).
-  static func inWindow(_ view: WKWebView) {
-    guard view === leaving else { return }
-    defer { endLeavingTask() }
-    guard UIApplication.shared.applicationState == .background, let superview = view.superview,
-      let index = superview.subviews.firstIndex(of: view)
-    else { return }
-    // The window came up after the app reached the background: WebKit
-    // checks whether the page is seen when the view moves to a window.
-    view.removeFromSuperview()
-    superview.insertSubview(view, at: index)
-    note("window up in the background: the page counts as seen again")
+  static func inWindow(_ view: WKWebView) { withWindow.add(view) }
+}
+
+/// Knows the Home swipe by where the last touch began. Its recognizer never
+/// recognizes anything and takes no touch from anyone.
+@MainActor
+private final class HomeSwipe: NSObject, UIGestureRecognizerDelegate {
+  static let shared = HomeSwipe()
+  private var touched: Date?
+
+  /// Whether a touch began at the bottom edge just now (asked once).
+  func began() -> Bool {
+    defer { touched = nil }
+    return touched.map { Date().timeIntervalSince($0) < 1 } ?? false
+  }
+
+  func watch(_ window: UIWindow) {
+    guard !(window.gestureRecognizers ?? []).contains(where: { $0 is Recognizer }) else { return }
+    let recognizer = Recognizer()
+    recognizer.cancelsTouchesInView = false
+    recognizer.delaysTouchesEnded = false
+    recognizer.delegate = self
+    window.addGestureRecognizer(recognizer)
+  }
+
+  func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+    true
+  }
+
+  private final class Recognizer: UIGestureRecognizer {
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+      if let touch = touches.first, let window = touch.window {
+        let fromBottom = window.bounds.height - touch.location(in: window).y
+        HomeSwipe.shared.touched = fromBottom < 50 ? Date() : nil
+      }
+      state = .failed
+    }
   }
 }

@@ -531,7 +531,8 @@ final class AppModel {
     if let shown { AutoPiP.exit(tabs.live[shown]) }
     // Kept in the window first (SwiftUI drops it on this update), or its
     // window would end at once.
-    if let left {
+    // The other pane of a split is still on screen: its video stays.
+    if let left, !displayedTabIDs.contains(left) {
       let playing = tabs.playingVideo.contains(left), view = tabs.live[left]
       AutoPiP.note(
         "left \(left.prefix(8)): playing \(playing), on \(AutoPiP.isOn), here \(hasPage(left)), view \(view != nil), in a window \(view?.window != nil)")
@@ -577,7 +578,6 @@ final class AppModel {
   /// back. Leaving it starts one (`leavingAppVideo`, AutoPiP).
   func appActiveChanged(_ active: Bool) {
     guard active else { return }
-    AutoPiP.backInApp()
     guard let id = shownTab?.id else { return }
     AutoPiP.exit(tabs.live[id])
   }

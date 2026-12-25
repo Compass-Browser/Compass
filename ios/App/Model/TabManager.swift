@@ -220,6 +220,7 @@ final class TabManager: NSObject {
       }
       configuration.userContentController.addUserScript(AutoPiP.inlineScript)
       configuration.userContentController.addUserScript(AutoPiP.script)
+      BackgroundSound.attach(configuration.userContentController)
       // Claude's read_console (ClaudeTools.swift).
       configuration.userContentController.addUserScript(ConsoleCapture.script)
       // Copy Text from Image: where the page was last touched.
@@ -326,6 +327,7 @@ final class TabManager: NSObject {
     observations[id] = nil
     connecting.remove(id)
     live[id]?.stopLoading()
+    if let view = live[id] { BackgroundSound.drop(view) }
     live[id] = nil
     snapshots[id] = nil
     recent.removeAll { $0 == id }
@@ -919,7 +921,10 @@ final class MessageProxy: NSObject, WKScriptMessageHandler {
         }
         if let log = message.body as? String, log.hasPrefix("log:") {
           // The window closed: a parked view leaves the lot.
-          if log == "log:mode inline" { DispatchQueue.main.async { AutoPiP.unpark(view) } }
+          if log == "log:mode inline" {
+            AutoPiP.windowClosed(view)
+            DispatchQueue.main.async { AutoPiP.unpark(view) }
+          }
           if log == "log:in window" { AutoPiP.inWindow(view) }
           AutoPiP.note("page \(id.prefix(8)): \(log.dropFirst(4))")
           return

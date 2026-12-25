@@ -46,8 +46,13 @@ struct WebView: UIViewRepresentable {
 
   private func adopt(into container: Container) {
     if webView.superview !== container {
-      webView.removeFromSuperview()
-      container.addSubview(webView)
+      // Playing on in the background: it comes to the container by itself.
+      // Parked for picture-in-picture: SwiftUI updates the container of the
+      // tab left once more before it takes it down.
+      if !BackgroundSound.holds(webView, for: container), !AutoPiP.holds(webView, for: container) {
+        webView.removeFromSuperview()
+        container.addSubview(webView)
+      }
       container.watch(webView)
     }
     if #available(iOS 26.0, *) { container.topInset = topInset } else { container.statusHeight = topInset }

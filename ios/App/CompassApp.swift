@@ -35,6 +35,8 @@ struct CompassApp: App {
     // Leaving the app moves a playing video to picture-in-picture, from the
     // first moment iOS says so (scenePhase comes later).
     AutoPiP.watchLeavingTheApp { [weak services] in services?.active?.leavingAppVideo() }
+    // Without a window, a video's sound goes on.
+    BackgroundSound.watchLeavingTheApp()
     // A best-effort sync while in the background, beside the server's
     // silent pushes (AppDelegate) and as their fallback.
     // On the main queue: the handler is written in the App's init, so Swift

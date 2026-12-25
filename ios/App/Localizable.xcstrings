@@ -2450,36 +2450,70 @@
         }
       }
     },
-    "A video playing with sound keeps playing in a window when you leave its tab" : {
+    "A video playing with sound keeps playing in a window when you leave its tab or Compass" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un vídeo que se reproduce con sonido sigue en una ventana cuando sales de su pestaña"
+            "value" : "Un vídeo que se reproduce con sonido sigue en una ventana cuando sales de su pestaña o de Compass"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une vidéo lue avec le son continue dans une fenêtre lorsque vous quittez son onglet"
+            "value" : "Une vidéo lue avec le son continue dans une fenêtre lorsque vous quittez son onglet ou Compass"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un video in riproduzione con l’audio continua in una finestra quando lasci la sua scheda"
+            "value" : "Un video in riproduzione con l’audio continua in una finestra quando lasci la sua scheda o Compass"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um vídeo em reprodução com som continua em uma janela quando você sai da guia dele"
+            "value" : "Um vídeo em reprodução com som continua em uma janela quando você sai da guia dele ou do Compass"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "离开标签页时，正在播放且有声音的视频会在窗口中继续播放"
+            "value" : "离开标签页或 Compass 时，正在播放且有声音的视频会在窗口中继续播放"
+          }
+        }
+      }
+    },
+    "A video's sound keeps playing when you leave Compass or lock the screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sonido de un vídeo sigue cuando sales de Compass o bloqueas la pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le son d’une vidéo continue lorsque vous quittez Compass ou verrouillez l’écran"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’audio di un video continua quando esci da Compass o blocchi lo schermo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O som de um vídeo continua quando você sai do Compass ou bloqueia a tela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离开 Compass 或锁定屏幕时，视频的声音会继续播放"
           }
         }
       }
@@ -5611,6 +5645,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "后台 App 刷新已关闭"
+          }
+        }
+      }
+    },
+    "Background Sound" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido en segundo plano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son en arrière-plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio in background"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som em segundo plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台声音"
           }
         }
       }

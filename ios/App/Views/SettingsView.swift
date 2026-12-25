@@ -35,6 +35,7 @@ struct SettingsView: View {
   @AppStorage(Spotlight.enabledKey) private var spotlight = true
   @AppStorage(AutoPiP.enabledKey) private var autoPiP = true
   @AppStorage(AutoPiP.scrollKey) private var autoPiPScroll = true
+  @AppStorage(BackgroundSound.enabledKey) private var backgroundSound = true
   @AppStorage(StartScreen.key) private var startScreen = StartScreen.lastTab
   @AppStorage(SidebarButton.key) private var showSidebarButton = true
   @AppStorage(FavoritesPerSpace.key) private var favoritesPerSpace = false
@@ -169,7 +170,7 @@ struct SettingsView: View {
           Toggle(isOn: $autoPiP) {
             VStack(alignment: .leading, spacing: 2) {
               SettingsLabel("Auto Picture in Picture", "icon.pip", .teal)
-              Text("A video playing with sound keeps playing in a window when you leave its tab")
+              Text("A video playing with sound keeps playing in a window when you leave its tab or Compass")
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
@@ -181,6 +182,13 @@ struct SettingsView: View {
             }
           }
           .disabled(!autoPiP)
+          Toggle(isOn: $backgroundSound) {
+            VStack(alignment: .leading, spacing: 2) {
+              SettingsLabel("Background Sound", "icon.music", .teal)
+              Text("A video's sound keeps playing when you leave Compass or lock the screen")
+                .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
+            }
+          }
           Button("Copy Diagnostics") {
             UIPasteboard.general.string = AutoPiP.recent.isEmpty
               ? "No auto picture-in-picture activity since Compass started."
@@ -261,6 +269,7 @@ struct SettingsView: View {
       .onChange(of: removeTracking) { Analytics.shared.countSettingsChange(.privacy) }
       .onChange(of: autoPiP) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: autoPiPScroll) { Analytics.shared.countSettingsChange(.tabs) }
+      .onChange(of: backgroundSound) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: littleWindows) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: shareOpensLittleWindow) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: spotlight) { Analytics.shared.countSettingsChange(.system) }
