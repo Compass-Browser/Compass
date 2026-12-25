@@ -926,6 +926,7 @@ final class MessageProxy: NSObject, WKScriptMessageHandler {
             AutoPiP.windowClosed(view)
             DispatchQueue.main.async { AutoPiP.unpark(view) }
           }
+          if log == "log:mode picture-in-picture" { AutoPiP.windowStarts() }
           if log == "log:in window" { AutoPiP.inWindow(view) }
           AutoPiP.note("page \(id.prefix(8)): \(log.dropFirst(4))")
           return

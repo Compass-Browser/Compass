@@ -109,19 +109,18 @@ final class AutoPiPTests: XCTestCase {
     checkBack()
   }
 
-  /// So does a quick flick, whose finger lifts before the video could be
-  /// ready if it only started once the app hears it's leaving (then every
-  /// flick fails here). It's a race with iOS, which a busy Mac can lose:
-  /// one of three has to do.
+  /// So does a quick flick, whose finger lifts before iOS could open the
+  /// window: Compass asks for it. Twice, as the app's first fullscreen is
+  /// slower, and the way back has to leave the video fit for another.
   func testQuickFlick() throws {
     try open()
-    for _ in 0..<3 {
+    for _ in 0..<2 {
       swipeHome(15000, to: 0.6)
       sleep(4)
       app.activate()
-      if status("pip-seen", timeout: 3) { break }
+      sleep(2)
+      checkBack()
     }
-    checkBack()
   }
 
   /// A tap where the swipe begins: the video stays, playing.

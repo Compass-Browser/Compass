@@ -579,7 +579,7 @@ final class AppModel {
   func appActiveChanged(_ active: Bool) {
     guard active else { return }
     guard let id = shownTab?.id else { return }
-    AutoPiP.exit(tabs.live[id])
+    AutoPiP.back(tabs.live[id])
   }
 
   /// Leaving the app: the web view of the tab shown, if its page plays a
