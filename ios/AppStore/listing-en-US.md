@@ -117,7 +117,7 @@ Compass Browser is a web browser. No account is needed and nothing is required t
 - Web extensions (Settings > Extensions) run only in web content through WebKit's WKWebExtension API, as in other browsers on the App Store; they don't change the app's own code (guideline 2.5.2).
 - Copy Link removes tracking parameters using Firefox's public list, bundled in the app.
 - Usage counts are anonymous and off until the user turns them on; crash reports and feedback are sent only when the user chooses to (Settings).
-- Background audio (UIBackgroundModes): videos and music in web pages keep playing when you leave the app or lock the screen. To see it: open a page with a video, play it with sound, then lock the screen; the sound goes on. If you swipe to the Home Screen instead, the video moves to a picture-in-picture window and keeps playing there. Both are on by default (Settings > Background Sound, Settings > Auto Picture in Picture).
+- Background audio (UIBackgroundModes): videos and music in web pages keep playing when you leave the app or lock the screen. To see it: open a page with a video (for example m.youtube.com), play it with sound, then go to the Home Screen or lock the screen; the sound goes on, with its controls in the Dynamic Island and Control Center. The attached screen recording shows this on an iPhone. When you swipe to the Home Screen, the video can also move to a picture-in-picture window. Both are on by default (Settings > Background Sound, Settings > Auto Picture in Picture).
 - The app isn't available in mainland China.
 ```
 
