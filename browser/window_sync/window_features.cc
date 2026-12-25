@@ -1336,7 +1336,7 @@ void SetNewProfileMaker(NewProfileMaker maker) {
 
 void CreateProfileForSpaces(base::OnceCallback<void(Profile*)> loaded) {
   // In the sync chain at once, when it runs here.
-  if (g_new_profile_maker && g_new_profile_maker(std::move(loaded))) {
+  if (g_new_profile_maker && g_new_profile_maker(loaded)) {
     return;
   }
   ProfileAttributesStorage& storage =

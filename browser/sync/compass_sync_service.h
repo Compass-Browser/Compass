@@ -131,9 +131,9 @@ class CompassSyncService : public KeyedService,
   // profiles sync brings are (CompassProfileCreator: its sync prefs are
   // written before it loads), so it syncs at once, without a restart, and
   // |loaded| runs with it once it's listed (null if that failed). Returns
-  // false, without running |loaded|, when sync doesn't run here: the caller
+  // false, without taking |loaded|, when sync doesn't run here: the caller
   // makes a plain profile, which joins the chain from the next launch.
-  static bool CreateProfileInChain(base::OnceCallback<void(Profile*)> loaded);
+  static bool CreateProfileInChain(base::OnceCallback<void(Profile*)>& loaded);
 
   // The profile's sync UUID (compass.sync.profile_uuid).
   std::string GetProfileUuid() const;

@@ -2568,7 +2568,7 @@ TestingProfileManager* g_maker_profile_manager = nullptr;
 int g_maker_calls = 0;
 Profile* g_made_profile = nullptr;
 
-bool MakeTestingProfile(base::OnceCallback<void(Profile*)> loaded) {
+bool MakeTestingProfile(base::OnceCallback<void(Profile*)>& loaded) {
   ++g_maker_calls;
   TestingProfile* made =
       g_maker_profile_manager->CreateTestingProfile("made-in-chain");

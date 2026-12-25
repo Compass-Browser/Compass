@@ -117,6 +117,31 @@ IN_PROC_BROWSER_TEST_F(MoveEntryToProfileBrowserTest, ThePageLoadsThere) {
   EXPECT_EQ(&WindowFeatures::From(browser())->space_model(), home_.get());
 }
 
+// A space given to a new profile, without sync: that profile is made here, not
+// by the maker sync sets, and the space moves into it.
+IN_PROC_BROWSER_TEST_F(MoveEntryToProfileBrowserTest,
+                       ASpaceMovesIntoANewProfile) {
+  SpaceModel* space =
+      SpaceService::Get(profile_)->space_list().AddSpace(1, u"Office");
+  space->AddTab(space->pinned_root(), 0, GURL("https://o.test/"), u"O");
+  const base::Uuid id = space->id();
+
+  AssignSpaceToProfile(id, std::nullopt);
+
+  SpaceDirectory* directory = SpaceDirectory::Get();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    const SpaceDirectory::Entry entry = directory->FindSpace(id);
+    return entry.space && entry.profile != profile_;
+  }));
+  const SpaceDirectory::Entry entry = directory->FindSpace(id);
+  EXPECT_NE(entry.profile, other_);
+  EXPECT_TRUE(directory->IsListed(entry.profile));
+  EXPECT_EQ(entry.space->name(), u"Office");
+  EXPECT_EQ(entry.space->pinned_root()->children().size(), 1u);
+  // Without the empty space the profile started with.
+  EXPECT_EQ(SpaceService::Get(entry.profile)->space_list().spaces().size(), 1u);
+}
+
 IN_PROC_BROWSER_TEST_F(MoveEntryToProfileBrowserTest, APageThatAsksCanStay) {
   SidebarNode* entry = Open("/beforeunload.html");
   ASSERT_TRUE(entry);

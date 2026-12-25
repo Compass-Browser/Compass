@@ -322,11 +322,11 @@ void AssignSpaceToProfile(const base::Uuid& space_id,
                           std::optional<base::FilePath> profile_path);
 
 // Makes the new profile AssignSpaceToProfile() asks for, and runs |loaded|
-// with it (null if that failed); returns false, without running |loaded|, to
+// with it (null if that failed); returns false, without taking |loaded|, to
 // leave it to a plain CreateMultiProfileAsync(). Sync sets one
 // (CompassSyncService::CreateProfileInChain()), so that a profile made while
 // the chain runs is made in it and syncs without a restart.
-using NewProfileMaker = bool (*)(base::OnceCallback<void(Profile*)> loaded);
+using NewProfileMaker = bool (*)(base::OnceCallback<void(Profile*)>& loaded);
 void SetNewProfileMaker(NewProfileMaker maker);
 
 // Makes a new profile, as AssignSpaceToProfile() does (in the sync chain when

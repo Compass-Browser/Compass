@@ -2558,7 +2558,7 @@ CompassSyncService::SpaceProfileCreation::~SpaceProfileCreation() = default;
 
 // static
 bool CompassSyncService::CreateProfileInChain(
-    base::OnceCallback<void(Profile*)> loaded) {
+    base::OnceCallback<void(Profile*)>& loaded) {
   CompassSyncService* home = FindHome();
   if (!home || !home->seed_ || !home->IsChainRunning() ||
       home->prefs_->GetBoolean(prefs::kProfilesPending)) {
