@@ -11,6 +11,8 @@
 #include <vector>
 
 #include "base/files/file_util.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/numerics/safe_conversions.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
@@ -73,6 +75,9 @@
 #include "third_party/blink/public/common/input/web_mouse_wheel_event.h"
 #include "third_party/blink/public/common/page/page_zoom.h"
 #include "compass/browser/ui/views/frame/title_bar_auto_hide.h"
+#if BUILDFLAG(IS_MAC)
+#include "ui/views/controls/menu/menu_cocoa_watcher_mac.h"
+#endif
 #if BUILDFLAG(IS_WIN)
 #include "ui/aura/window.h"
 #endif
@@ -2395,6 +2400,16 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AppMenuIsBeforeTheSpaces) {
                    attribute))
         .ExtractBool();
   };
+#if BUILDFLAG(IS_MAC)
+  // An open menu closes when another app comes to the front, such as a browser
+  // test that starts meanwhile.
+  views::MenuCocoaWatcherMac::SetNotificationFilterForTesting(
+      views::MacNotificationFilter::IgnoreWorkspaceNotifications);
+  base::ScopedClosureRunner reset_filter(base::BindOnce([] {
+    views::MenuCocoaWatcherMac::SetNotificationFilterForTesting(
+        views::MacNotificationFilter::DontIgnoreNotifications);
+  }));
+#endif
   // A click opens upstream's menu, and the button shows it.
   EXPECT_FALSE(has("open"));
   ASSERT_TRUE(content::ExecJs(contents, R"(
@@ -2403,7 +2418,7 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AppMenuIsBeforeTheSpaces) {
   EXPECT_TRUE(base::test::RunUntil([&] { return button->IsMenuShowing(); }));
   EXPECT_TRUE(base::test::RunUntil([&] { return has("open"); }));
   // With the hover's background, the top buttons' color and size.
-  EXPECT_EQ(true, content::EvalJs(contents, R"(
+  const std::string look = content::EvalJs(contents, R"(
     (async () => {
       const menu = document.querySelector('compass-sidebar-app').shadowRoot
                        .querySelector('#appMenu');
@@ -2416,10 +2431,15 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, AppMenuIsBeforeTheSpaces) {
       document.body.append(probe);
       const color = getComputedStyle(probe).backgroundColor;
       probe.remove();
-      return color !== 'rgba(0, 0, 0, 0)' &&
-          getComputedStyle(menu).backgroundColor === color &&
+      const background = getComputedStyle(menu).backgroundColor;
+      const good = color !== 'rgba(0, 0, 0, 0)' && background === color &&
           menu.offsetWidth === 32 && menu.offsetHeight === 32;
-    })())"));
+      return [good, menu.hasAttribute('open'), background, color,
+              menu.offsetWidth, menu.offsetHeight].join(' ');
+    })())").ExtractString();
+  EXPECT_TRUE(look.starts_with("true ")) << look << ", menu showing: "
+                                         << button->IsMenuShowing()
+                                         << ", state: " << button->GetState();
   button->CloseMenu();
   EXPECT_TRUE(base::test::RunUntil([&] { return !has("open"); }));
 
