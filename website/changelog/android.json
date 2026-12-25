@@ -2,6 +2,50 @@
  "platform": "android",
  "releases": [
   {
+   "version": "20261225.0216",
+   "channel": "canary",
+   "date": "2026-12-25",
+   "chromium": "159.0.8154.113",
+   "lead": "Dark mode for websites, favorites that can belong to one space, and an APK that updates itself.",
+   "items": [
+    {
+     "title": "Dark mode for websites",
+     "text": "Settings › Dark Mode for Websites darkens only the sites you choose, all of them while Compass is dark, or all of them always. Sites with a dark theme of their own show that. You can change it for one site in its site information.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Separate favorites for each space",
+     "text": "Turn it on in Settings, and a new favorite belongs to the space you add it in. Long-press one to show it in every space.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Keep a space on this device",
+     "text": "Turn off “Sync to your other devices” in a space’s menu, and the space and its open tabs stay here.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "The APK updates itself",
+     "text": "A copy installed from the APK on GitHub now gets new versions by itself, after you allow it once. Install this version by hand; the next ones come on their own. Settings › Updates has the switch. From Google Play, nothing changes.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Changing space shows that space’s own page, not the one you were on. Deleting a space closes its tabs.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "The bar no longer covers the end of pages that don’t scroll, such as a video’s controls, and a video in fullscreen takes the whole screen.",
+     "glyph": "video"
+    },
+    {
+     "title": "",
+     "text": "With the keyboard open, the bar goes away and a page’s text field stays in place.",
+     "glyph": "keyboard"
+    }
+   ]
+  },
+  {
    "version": "20261223.2346",
    "channel": "beta",
    "date": "2026-12-23",

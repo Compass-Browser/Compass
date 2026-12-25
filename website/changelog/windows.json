@@ -2,6 +2,65 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20261225.0216",
+   "channel": "canary",
+   "date": "2026-12-25",
+   "chromium": "159.0.8154.113",
+   "lead": "Links and tabs go to spaces in any of your profiles, favorites can belong to one space, and Peek moves and resizes.",
+   "items": [
+    {
+     "title": "Links and tabs across profiles",
+     "text": "A link rule can send a site to a space in any of your profiles, and so can the little window. To move a tab there, right-click it and choose Move to Space, or drag it onto the space. The page opens again with that profile’s sign-ins.",
+     "glyph": "share"
+    },
+    {
+     "title": "Separate favorites for each space",
+     "text": "Turn it on in Settings › Design › Sidebar, and a new favorite belongs to the space you add it in. Right-click one to show it in every space.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Move and resize Peek",
+     "text": "Drag its title to move it, or its edges to resize it. Settings › Tabs & Links can keep the size and place for the next one.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Back to the pinned page in one click",
+     "text": "When a pinned tab or a favorite has moved on to another page, point at its icon and click the arrow.",
+     "glyph": "folder"
+    },
+    {
+     "title": "More looks for the sidebar",
+     "text": "A soft or solid active tab, compact mini players, and mini players at the top or the bottom, in Settings › Design › Sidebar. The space you’re in stands out more, too.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "After a restart, tabs come back in their own space, and windows show the tab they showed before.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "The open tabs of a space that doesn’t sync no longer show up on your other devices.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "A space given to a new profile moves into it when sync is off, too.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Picture in picture of a region opens on a page where nothing moves, too.",
+     "glyph": "pip"
+    },
+    {
+     "title": "",
+     "text": "The page no longer jumps as the sidebar slides in or out with a thin frame.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261224.0134",
    "channel": "stable",
    "date": "2026-12-24",
@@ -1373,35 +1432,6 @@
     {
      "title": "",
      "text": "Fixed: a new profile could stay at “Starting…” forever when syncing with a server that lists its allowed chains.",
-     "glyph": "sync"
-    }
-   ]
-  },
-  {
-   "version": "20261120.2050",
-   "channel": "beta",
-   "date": "2026-11-20",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Easels",
-     "text": "Boards of notes, shapes, drawings, images, link cards and captures of pages, in the sidebar like a tab. Make one with the Pinned header’s easel button or “New Easel” in the command bar. “Capture to Easel” (the command bar or a page’s right-click menu) lets you drag over part of a page and add it to a board; Refresh on a capture takes it again. Easels sync with your other devices.",
-     "glyph": "camera"
-    },
-    {
-     "title": "Manifest V2 extensions keep working",
-     "text": "Manifest V2 extensions keep working, among them the full uBlock Origin: they install from their developers (the Chrome Web Store no longer lists them), and ones Chromium had turned off come back.",
-     "glyph": "puzzle"
-    },
-    {
-     "title": "Remove a device from sync",
-     "text": "Settings → Sync, Remove next to a device. It stops syncing and leaves your list; what’s on it stays there, and it can join again with a pairing code.",
-     "glyph": "sync"
-    },
-    {
-     "title": "",
-     "text": "Fixed: a device that left sync and joined again came back with its old identity.",
      "glyph": "sync"
     }
    ]

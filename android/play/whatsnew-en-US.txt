@@ -1,2 +1,5 @@
-- Security fixes from the latest Chrome release (Chromium 159.0.8154.113).
-- Rooms and easels: what other people share is checked more strictly before Compass uses it.
+- Dark mode for websites, for every site or only the ones you choose: Settings, Dark Mode for Websites.
+- Separate favorites for each space, if you turn it on in Settings.
+- Changing space now shows that space's own page.
+- Keep a space on this device only: "Sync to your other devices" in its menu.
+- The bar no longer covers video controls or the page above the keyboard.

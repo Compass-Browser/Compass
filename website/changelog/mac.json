@@ -2,6 +2,60 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261225.0216",
+   "channel": "canary",
+   "date": "2026-12-25",
+   "chromium": "159.0.8154.113",
+   "lead": "Links and tabs go to spaces in any of your profiles, favorites can belong to one space, and Peek moves and resizes.",
+   "items": [
+    {
+     "title": "Links and tabs across profiles",
+     "text": "A link rule can send a site to a space in any of your profiles, and so can the little window. To move a tab there, right-click it and choose Move to Space, or drag it onto the space. The page opens again with that profile’s sign-ins.",
+     "glyph": "share"
+    },
+    {
+     "title": "Separate favorites for each space",
+     "text": "Turn it on in Settings › Design › Sidebar, and a new favorite belongs to the space you add it in. Right-click one to show it in every space.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Move and resize Peek",
+     "text": "Drag its title to move it, or its edges to resize it. Settings › Tabs & Links can keep the size and place for the next one.",
+     "glyph": "settings"
+    },
+    {
+     "title": "Back to the pinned page in one click",
+     "text": "When a pinned tab or a favorite has moved on to another page, point at its icon and click the arrow.",
+     "glyph": "folder"
+    },
+    {
+     "title": "More looks for the sidebar",
+     "text": "A soft or solid active tab, compact mini players, and mini players at the top or the bottom, in Settings › Design › Sidebar. The space you’re in stands out more, too.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "After a restart, tabs come back in their own space, and windows show the tab they showed before.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "The open tabs of a space that doesn’t sync no longer show up on your other devices.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "A space given to a new profile moves into it when sync is off, too.",
+     "glyph": "sync"
+    },
+    {
+     "title": "",
+     "text": "Picture in picture of a region opens on a page where nothing moves, too.",
+     "glyph": "pip"
+    }
+   ]
+  },
+  {
    "version": "20261224.0134",
    "channel": "stable",
    "date": "2026-12-24",
@@ -1379,35 +1433,6 @@
      "title": "",
      "text": "Fixed: menus in the Share sheet closed as soon as they opened.",
      "glyph": "share"
-    }
-   ]
-  },
-  {
-   "version": "20261121.1035",
-   "channel": "canary",
-   "date": "2026-11-21",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Share spaces, folders and easels with other people",
-     "text": "Right-click a pinned folder and choose Share…, choose Share space… in a space’s menu, or Share Easel… on an easel’s tab. Invite people as editors or viewers with a link (it can expire or be limited to a number of people), or by email on a server with company sign-in. Everyone sees the same tabs and boards, end-to-end encrypted: the sync server can’t read them. Opening an invite link in Compass shows what it is and lets you pick the space to put it in.",
-     "glyph": "share"
-    },
-    {
-     "title": "Company sign-in for sync servers",
-     "text": "A self-hosted sync server can ask for a sign-in with your company’s identity provider (OIDC). Compass shows “Sign in to … to sync” and a code to check, and remembers the sign-in for the chain. Servers without it work as before.",
-     "glyph": "sync"
-    },
-    {
-     "title": "Install a .crx from its developer",
-     "text": "With Developer mode on in chrome://extensions, a .crx opened from a link installs like one dropped on that page (uBlock Origin’s GitHub builds, for example). With Developer mode off, the message now says to turn it on.",
-     "glyph": "puzzle"
-    },
-    {
-     "title": "",
-     "text": "Fixed: a new profile could stay at “Starting…” forever when syncing with a server that lists its allowed chains.",
-     "glyph": "sync"
     }
    ]
   }

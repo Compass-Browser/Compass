@@ -1,2 +1,5 @@
-- Correzioni di sicurezza dell’ultima versione di Chrome (Chromium 159.0.8154.113).
-- Stanze ed Easel: ciò che condividono gli altri viene controllato di più prima che Compass lo usi.
+- Modalità scura per i siti web, per tutti o solo per quelli che scegli: Impostazioni, Modalità scura per i siti web.
+- Preferiti separati per ogni spazio, se li attivi nelle Impostazioni.
+- Cambiando spazio, ora vedi la pagina di quello spazio.
+- Tieni uno spazio solo su questo dispositivo: “Sincronizza con gli altri tuoi dispositivi” nel suo menu.
+- La barra non copre più i controlli dei video o la pagina sopra la tastiera.
