@@ -1035,7 +1035,11 @@ In incognito, which has no Pinned, Pin and Unpin are left out (see
 - **Pin** adds to the end of Pinned; **Unpin** puts the entry at the top of
   Today, which keeps its tab where it was in the strip.
 - **Move to Space** lists the other spaces and is left out with only one. It
-  moves as dragging onto a space button does (`MoveEntryToSpace()`).
+  moves as dragging onto a space button does (`MoveEntryToSpace()`). Other
+  profiles' spaces follow, each profile's under the title "Reopen in
+  <profile>": the page loads again there ([spaces.md](spaces.md), "Moving
+  entries to another profile"). A profile that can't take the entry isn't
+  listed.
 - **Duplicate** copies a tab that's live in this window with its history
   (`chrome::DuplicateTabAt()`); the bridge puts the copy's Today entry after
   it. Otherwise it opens a new Today entry for the URL, after the entry in

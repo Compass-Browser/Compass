@@ -376,9 +376,9 @@ struct Space {
   // The profile it belongs to: its ID (as ProfileOption's) and name.
   string profile_id;
   string profile_name;
-  // Whether it belongs to the window's profile. Entries can't move to the
-  // others, and switching to one swaps the window (docs/design/spaces.md,
-  // slice 3).
+  // Whether it belongs to the window's profile. An entry that moves to
+  // another's loads again there, and switching to one swaps the window
+  // (docs/design/spaces.md, slice 3).
   bool own_profile;
   // Sharing (docs/design/sync.md, "Rooms: clients"): whether the menu offers
   // Share, whether the space is shared, and whether it's a viewer's.
@@ -542,7 +542,8 @@ interface PageHandler {
   // slot among the spaces SetSpaces() sent, counted with it still in place.
   MoveSpace(string id, uint32 index);
   // Moves an entry and its subtree, with its live tabs, to another space: to
-  // the end of the same section there.
+  // the end of the same section there. In another profile's space its pages
+  // load again; an entry that can't go there stays.
   MoveNodeToSpace(string id, string space_id);
   // Space |id|'s pinned and Today entries, for a swipe to show before it
   // switches (docs/design/spaces.md, "Swiping"), with the entry the switch
@@ -960,10 +961,14 @@ struct LinkRuleSpace {
   string name;
   SpaceColor? color;
   SpaceIcon? icon;
+  // The profile it belongs to. The name is empty while the switcher has one
+  // profile's spaces only.
+  string profile_id;
+  string profile_name;
 };
 
 // Links from other apps on |domain| (and its subdomains) open in the space
-// |space_id|. |broken|: the profile has no such space any more (it was
+// |space_id|. |broken|: no profile has such a space any more (it was
 // deleted), so the rule routes nothing.
 struct LinkRule {
   string domain;
@@ -1018,16 +1023,20 @@ interface SettingsHandler {
   // replaces a Boost. The saved Boost, or null and why not.
   AddSharedBoost(string payload) => (Boost? saved, string error);
 
-  // Link routing (compass://settings/links): the profile's rules, by domain,
-  // and its spaces in the switcher's order.
+  // Link routing (compass://settings/links): every listed profile's rules, by
+  // domain (two profiles' for the same domain: the one that applies first),
+  // and the spaces in the switcher's order, this profile's first, each
+  // profile's together.
   GetLinkRules() => (array<LinkRule> rules, array<LinkRuleSpace> spaces);
   // Gives |domain| (as typed: a domain or a URL, normalized here) the rule
-  // for |space_id|, and removes |replacing|'s rule if it's another domain
-  // (an edited rule). Returns the normalized domain, or null (and changes
-  // nothing) if |domain| isn't one or there's no space |space_id|.
-  SetLinkRule(string domain, string space_id, string replacing)
+  // for |space_id|, in place of any other it has, and removes |replacing|,
+  // the edited rule, if there's one. Returns the normalized domain, or null
+  // (and changes nothing) if |domain| isn't one or there's no space
+  // |space_id|.
+  SetLinkRule(string domain, string space_id, LinkRule? replacing)
       => (string? domain);
-  RemoveLinkRule(string domain) => ();
+  // Removes the rule for |domain| that names |space_id|.
+  RemoveLinkRule(string domain, string space_id) => ();
 
   // Development mode (compass://settings/devMode, docs/design/dev-mode.md):
   // the sites, as host patterns, in the order they were added.

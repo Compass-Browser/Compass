@@ -169,6 +169,24 @@ click-through does, from the first Compass window on
 - Test: `LittleWindowBrowserTest.HotKeyFromAnyApp` (macOS, Linux). Windows:
   not yet tried on a device.
 
+## Other profiles' spaces
+
+With spaces of several profiles in the switcher, the space menu (⌄) and its
+"Always Open <domain> in" list all of them, under their profiles' names: the
+window's profile's first, then the others in the switcher's order (#75).
+"Open in <space>" stays with the window's own profile.
+
+A tab can't change profile, so picking another profile's space opens the page's
+address anew there (`OpenLinkInSpace()`, as a routed link: the window used last
+switches to the space in place) and closes the little window. The page's
+sign-ins are then that profile's; what was typed in it and its back history
+don't come along. A page that asks before it closes ("Leave site?") asks
+first (`LeavePage()`, `browser/window_sync/leave_page.h`): if the user stays,
+nothing opens. Profiles that can't show the page aren't listed
+(`CanReopenInProfile()`: an extension's page without the extension there, a
+board, a `blob:` page). An incognito little window lists only its own
+spaces.
+
 ## Windows and Linux
 
 Links from other apps arrive on the command line: Windows starts Compass
@@ -200,8 +218,6 @@ web pages and files opens as upstream does.
 
 ## Not done
 
-- Other profiles' spaces in the picker (the page would have to reload in
-  that profile).
 - A File menu item.
 - A new little window starts on the new tab page (with the address
   focused) instead of Arc's command bar.

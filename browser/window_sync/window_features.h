@@ -274,6 +274,11 @@ void MoveEntry(Profile* profile,
                SidebarNode* new_parent,
                size_t index);
 
+// Each window that shows one of |leaving| shows another of its tabs: the
+// nearest before it that isn't leaving, else the first after it, else an empty
+// one.
+void ShowTabsOtherThan(const std::vector<tabs::TabHandle>& leaving);
+
 // Moves the live tab of |favorite|, if only one space shows it, out of a window
 // that shows another space: to one showing that space, else to the parking
 // window. Not the tab a window shows. See docs/design/sidebar.md, "Favorites
@@ -300,6 +305,7 @@ void DeleteSpace(Profile* profile, SpaceModel& space);
 // move between the profiles' accounts), name, color, entries and archive.
 // Its live tabs can't change profile: they close, their entries stay, and
 // windows showing it swap to a window of |to| that loads the entry it showed.
+// Link rules for it go along (MoveLinkRulesToProfile()).
 // |from| leaves the switcher if that was its last space. See
 // docs/design/spaces.md, "Assigning a profile".
 // |new_profile|: |to| was just made for it, so its empty starting spaces go
@@ -410,6 +416,11 @@ bool IsInUnsyncedSpace(content::WebContents* contents);
 // |profile|'s most recently active window the user can see tabs in (normal,
 // not parking, not closing or swapped away), or null.
 BrowserWindowInterface* FindLastActiveWindow(Profile* profile);
+
+// The same among all windows that can switch to a space of |profile|: its own
+// and, if it can be listed in the switcher (SpaceDirectory), other such
+// profiles'. Never an off-the-record one.
+BrowserWindowInterface* FindLastActiveWindowFor(Profile* profile);
 
 // Held while creating a window whose tabs stay out of the sidebar (a little
 // window, docs/design/little-window.md): its bridge mirrors nothing, so its

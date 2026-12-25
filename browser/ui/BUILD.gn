@@ -783,6 +783,7 @@ source_set("browser_tests") {
     "views/frame/profile_switch_browsertest.cc",
     "views/little_window/little_window_browsertest.cc",
     "views/little_window/little_window_browsertest.h",
+    "views/little_window/other_profiles_browsertest.cc",
     "views/peek/peek_browsertest.cc",
     "views/reader/reader_mode_browsertest.cc",
     "views/settings_window/settings_window_browsertest.cc",
@@ -878,6 +879,7 @@ source_set("browser_tests") {
     "//components/content_settings/core/browser",
     "//components/content_settings/core/common",
     "//components/history/core/browser",
+    "//components/javascript_dialogs",
     "//components/os_crypt/async/browser",
     "//components/os_crypt/async/common",
     "//components/strings",
@@ -907,6 +909,7 @@ source_set("browser_tests") {
     "//url",
 
     # Headers these sources include directly (gn check).
+    "//chrome/browser:chrome_browser_main",
     "//chrome/browser/autofill",
     "//chrome/browser/devtools",
     "//chrome/browser/favicon",

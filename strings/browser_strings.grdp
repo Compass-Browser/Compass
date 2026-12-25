@@ -573,6 +573,9 @@
   <message name="IDS_COMPASS_SIDEBAR_MENU_MOVE_TO_SPACE" desc="Sidebar context menu: submenu listing the other spaces (groups of tabs) to move the item to.">
     Move to Space
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_REOPEN_IN_PROFILE" desc="Sidebar context menu, in the Move to Space submenu: title above the spaces (groups of tabs) of another browser profile. The page can&#x27;t move there as it is: it loads again with that profile&#x27;s sign-ins.">
+    Reopen in <ph name="PROFILE_NAME">$1<ex>Work</ex></ph>
+  </message>
   <message name="IDS_COMPASS_SIDEBAR_MENU_SEND_TO_DEVICES" desc="Sidebar context menu: submenu listing the user&#x27;s other synced devices to send the tab to.">
     Send to Your Devices
   </message>

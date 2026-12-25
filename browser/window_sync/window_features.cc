@@ -40,6 +40,7 @@
 #include "compass/browser/sidebar/sidebar_store.h"
 #include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/last_active_profiles.h"
+#include "compass/browser/window_sync/link_routing.h"
 #include "compass/browser/window_sync/move_tab.h"
 #include "compass/browser/window_sync/restored_tab_matcher.h"
 #include "compass/browser/window_sync/space_directory.h"
@@ -1001,15 +1002,23 @@ void MoveEntry(Profile* profile,
   CollectLiveTabs(registry, node, moving);
 
   // The tabs that leave a window mustn't be the one it shows: a placeholder
-  // would take its place. Show another tab, or a new one.
+  // would take its place.
+  ShowTabsOtherThan(moving);
+
+  source->MoveToSpace(node, target, new_parent, index);
+  SendTabsToSpace(*service, moving, target);
+}
+
+void ShowTabsOtherThan(const std::vector<tabs::TabHandle>& leaving) {
   auto is_moving = [&](const tabs::TabInterface* tab) {
-    return std::ranges::any_of(moving, [&](const tabs::TabHandle& handle) {
+    return std::ranges::any_of(leaving, [&](const tabs::TabHandle& handle) {
       return handle.Get() == tab;
     });
   };
-  for (const tabs::TabHandle& handle : moving) {
+  for (const tabs::TabHandle& handle : leaving) {
     tabs::TabInterface* tab = handle.Get();
-    BrowserWindowInterface* window = tab->GetBrowserWindowInterface();
+    BrowserWindowInterface* window =
+        tab ? tab->GetBrowserWindowInterface() : nullptr;
     WindowFeatures* features = window ? WindowFeatures::From(window) : nullptr;
     if (!features || features->is_parking_window() ||
         window->GetActiveTabInterface() != tab) {
@@ -1037,9 +1046,6 @@ void MoveEntry(Profile* profile,
       strip->ActivateTabAt(staying);
     }
   }
-
-  source->MoveToSpace(node, target, new_parent, index);
-  SendTabsToSpace(*service, moving, target);
 }
 
 void SendFavoriteTabHome(SpaceService& service, const SidebarNode& favorite) {
@@ -1233,6 +1239,7 @@ void MoveSpaceToProfile(Profile* from,
   for (const ArchivedEntry& entry : space.archive()) {
     moved.AddArchived(entry);
   }
+  MoveLinkRulesToProfile(from, space, to, moved);
   if (!same_id) {
     directory->PlaceAfter(moved, space);
   }
@@ -1615,6 +1622,23 @@ BrowserWindowInterface* FindLastActiveWindow(Profile* profile) {
   return found;
 }
 
+BrowserWindowInterface* FindLastActiveWindowFor(Profile* profile) {
+  BrowserWindowInterface* found = nullptr;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        if (IsUsableNormalWindow(browser) &&
+            !browser->GetProfile()->IsOffTheRecord() &&
+            (browser->GetProfile() == profile ||
+             (SpaceDirectory::IsListable(profile) &&
+              SpaceDirectory::IsListable(browser->GetProfile())))) {
+          found = browser;
+        }
+        return !found;
+      },
+      BrowserCollection::Order::kActivation);
+  return found;
+}
+
 BrowserWindowInterface* FindLastActiveWindowShowing(Profile* profile,
                                                     const SpaceModel& space) {
   return FindWindowShowing(profile, space, /*except=*/nullptr);
@@ -1652,20 +1676,7 @@ bool RevealParkedTab(content::WebContents* contents) {
     // Never shows the parking window.
     return true;
   }
-  // The window the user was in last, of any listed profile.
-  BrowserWindowInterface* window = nullptr;
-  GlobalBrowserCollection::GetInstance()->ForEach(
-      [&](BrowserWindowInterface* browser) {
-        if (IsUsableNormalWindow(browser) &&
-            !browser->GetProfile()->IsOffTheRecord() &&
-            (browser->GetProfile() == profile ||
-             (SpaceDirectory::IsListable(profile) &&
-              SpaceDirectory::IsListable(browser->GetProfile())))) {
-          window = browser;
-        }
-        return !window;
-      },
-      BrowserCollection::Order::kActivation);
+  BrowserWindowInterface* window = FindLastActiveWindowFor(profile);
   if (!window) {
     return true;
   }

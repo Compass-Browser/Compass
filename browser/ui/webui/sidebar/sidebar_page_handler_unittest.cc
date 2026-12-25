@@ -2424,12 +2424,6 @@ TEST_F(SidebarPageHandlerTest, ListsAndSwapsToAnotherProfilesSpace) {
   ASSERT_TRUE(tree.Get());
   EXPECT_THAT(Hosts(*tree.Get()->pinned), ElementsAre("w.test"));
 
-  // Entries can't go there.
-  handler_remote_->MoveNodeToSpace(TodayId(0), work->id().AsLowercaseString());
-  Settle();
-  EXPECT_THAT(work->today_root()->children(), IsEmpty());
-  EXPECT_EQ(space_model().today_root()->children().size(), 2u);
-
   std::unique_ptr<BrowserWindowInterface> swapped;
   SetSwapWindowFactoryForTesting(base::BindLambdaForTesting(
       [&](Profile* profile, const gfx::Rect& bounds,
@@ -2448,6 +2442,82 @@ TEST_F(SidebarPageHandlerTest, ListsAndSwapsToAnotherProfilesSpace) {
   EXPECT_TRUE(tab_strip_model()->empty());
   handler_.reset();
   swapped->GetTabStripModel()->CloseAllTabs();
+}
+
+// docs/design/spaces.md, "Moving entries to another profile".
+TEST_F(SidebarPageHandlerTest, MovesToAnotherProfilesSpaceFromTheMenu) {
+  TestingProfile* other = profile_manager()->CreateTestingProfile("other");
+  SpaceDirectory::Get()->List(other);
+  std::unique_ptr<BrowserWindowInterface> other_parking;
+  SpaceService::Get(other)->SetParkingWindowFactoryForTesting(
+      base::BindLambdaForTesting([&](Profile* profile) {
+        other_parking = CreateBrowser(profile,
+                                      BrowserWindowInterface::TYPE_POPUP,
+                                      /*hosted_app=*/false);
+        return other_parking.get();
+      }));
+  Settle();
+  SpaceList& other_list = SpaceService::Get(other)->space_list();
+  SpaceModel* work = other_list.AddSpace(1, u"Work");
+  WindowFeatures::From(browser())->service().space_list().AddSpace(1, u"Play");
+  Settle();
+
+  // The profile's own spaces, then the other profile's under a title that
+  // says the page opens again there.
+  const std::string a = TodayId(0);
+  std::unique_ptr<ui::SimpleMenuModel> menu = handler_->CreateContextMenu(a);
+  std::optional<size_t> index =
+      menu->GetIndexOfCommandId(Command::kMoveToSpace);
+  ASSERT_TRUE(index);
+  ui::MenuModel* spaces = menu->GetSubmenuModelAt(*index);
+  ASSERT_EQ(spaces->GetItemCount(), 4u);
+  EXPECT_EQ(spaces->GetLabelAt(0), u"Play");
+  EXPECT_EQ(spaces->GetTypeAt(1), ui::MenuModel::TYPE_TITLE);
+  EXPECT_EQ(spaces->GetLabelAt(1),
+            u"Reopen in " + SpaceDirectory::GetProfileName(other));
+  EXPECT_EQ(spaces->GetLabelAt(2), u"Home");
+  EXPECT_EQ(spaces->GetLabelAt(3), u"Work");
+  spaces->ActivatedAt(3);
+  Settle();
+
+  ASSERT_EQ(work->today_root()->children().size(), 1u);
+  EXPECT_EQ(work->today_root()->children()[0]->url(), GURL("https://a.test/"));
+  EXPECT_EQ(space_model().today_root()->children().size(), 1u);
+  ASSERT_TRUE(other_parking);
+  EXPECT_EQ(other_parking->GetTabStripModel()->count(), 1);
+  EXPECT_EQ(tab_strip_model()->count(), 1);
+
+  // Several entries, one of which can't go: the others do. (An extension's
+  // page, with no such extension in the other profile.)
+  SidebarNode* page = space_model().AddTab(
+      space_model().today_root(), 0,
+      GURL("chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/page.html"),
+      u"Page");
+  const std::string page_id = page->id().AsLowercaseString();
+  std::unique_ptr<ui::SimpleMenuModel> page_menu =
+      handler_->CreateContextMenu(page_id);
+  index = page_menu->GetIndexOfCommandId(Command::kMoveToSpace);
+  ASSERT_TRUE(index);
+  EXPECT_EQ(page_menu->GetSubmenuModelAt(*index)->GetItemCount(), 1u);
+  handler_remote_->MoveNodeToSpace(page_id, work->id().AsLowercaseString());
+  Settle();
+  EXPECT_EQ(space_model().today_root()->children().size(), 2u);
+
+  std::unique_ptr<ui::SimpleMenuModel> selection =
+      handler_->CreateSelectionMenu({page_id, TodayId(1)});
+  ASSERT_TRUE(selection);
+  index = selection->GetIndexOfCommandId(Command::kMoveToSpace);
+  ASSERT_TRUE(index);
+  ui::MenuModel* targets = selection->GetSubmenuModelAt(*index);
+  ASSERT_EQ(targets->GetItemCount(), 4u);
+  targets->ActivatedAt(3);
+  Settle();
+  EXPECT_EQ(work->today_root()->children().size(), 2u);
+  ASSERT_EQ(space_model().today_root()->children().size(), 1u);
+  EXPECT_EQ(TodayId(0), page_id);
+
+  handler_.reset();
+  other_parking->GetTabStripModel()->CloseAllTabs();
 }
 
 TEST_F(SidebarPageHandlerTest, ReordersSpacesAcrossProfiles) {

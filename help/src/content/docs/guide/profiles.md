@@ -35,6 +35,23 @@ What happens when a space changes profile:
 - You may need to sign in to sites again, since the new profile has its
   own cookies.
 
+## Move a tab to another profile
+
+On a Mac, Windows or Linux computer, right-click a tab in the sidebar, choose
+**Move to Space**, and pick a space under **Reopen in** followed by the
+profile's name. Or drag the tab onto that space's button in the switcher.
+
+The page opens again in the other space, at the address it was on, with that
+profile's sign-ins, and the original tab closes. A pinned tab stays pinned,
+with its name and pinned address.
+
+- What you typed in the page and its back history don't come along. If a page
+  asks before it closes and you choose to stay, the tab doesn't move.
+- Split views move together. Folders move with everything in them, and their
+  tabs load when you click them.
+- Favorites, shared folders and tabs, easels, and pages of an extension the
+  other profile doesn't have can't move to another profile.
+
 ## What changes when you switch to another profile's space
 
 - **Favorites** are the profile's, so the Favorites grid changes to that
@@ -47,15 +64,15 @@ What happens when a space changes profile:
 
 ## Things to know
 
-- Tabs can't move between spaces of different profiles. **Move to Space**
-  lists only spaces of the same profile, and dragging a tab onto another
-  profile's space does nothing.
+- When a tab moves to a space of another profile, its page opens again there,
+  with that profile's sign-ins. See
+  [Move a tab to another profile](#move-a-tab-to-another-profile).
 - When you start Compass and your spaces use more than one profile, the
   window opens on the first space in the switcher, unless Compass restores
   your previous session.
 - Incognito windows only show their own spaces.
-- On a computer, [link routing](/guide/link-routing/) rules are kept per
-  profile.
+- On a computer, [link routing](/guide/link-routing/) can send links from
+  other apps to a space of any profile.
 
 ## On iPhone, iPad and Android
 

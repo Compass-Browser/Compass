@@ -3142,6 +3142,46 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   EXPECT_FALSE(PressSpaceShortcut(browser_view(), 2));
 }
 
+// An entry dragged onto another profile's space goes there too; its page loads
+// again with that profile, and the window stays (docs/design/spaces.md,
+// "Moving entries to another profile").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       DraggingOntoAnotherProfilesSpace) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>One</title>")));
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("data:text/html,<title>Two</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  SpaceModel* home = &WindowFeatures::From(browser())->space_model();
+  ProfileManager* profile_manager = g_browser_process->profile_manager();
+  Profile& other = profiles::testing::CreateProfileSync(
+      profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
+  SpaceDirectory::Get()->List(&other);
+  ASSERT_TRUE(
+      base::test::RunUntil([] { return SpaceDirectory::Get()->IsLoaded(); }));
+  SpaceModel& work = SpaceService::Get(&other)->space_list().active_space();
+
+  ASSERT_EQ(true,
+            content::EvalJs(
+                sidebar_contents(),
+                content::JsReplace(kDrag, "Two",
+                                   ".space[data-space-id='" +
+                                       work.id().AsLowercaseString() + "']",
+                                   0.5)));
+
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return work.today_root()->children().size() == 1u; }));
+  SidebarNode* moved = work.today_root()->children()[0].get();
+  EXPECT_EQ(moved->title(), u"Two");
+  tabs::TabInterface* tab = SpaceService::Get(&other)->registry().GetTab(moved);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ(tab->GetContents()->GetBrowserContext(), &other);
+  EXPECT_EQ(home->today_root()->children().size(), 1u);
+  EXPECT_EQ(browser()->tab_strip_model()->count(), 1);
+  EXPECT_EQ(&WindowFeatures::From(browser())->space_model(), home);
+}
+
 // Drags the space button titled $1 onto the one titled $2, at fraction $3 of
 // its width, using synthetic drag events.
 constexpr char kDragSpace[] = R"(

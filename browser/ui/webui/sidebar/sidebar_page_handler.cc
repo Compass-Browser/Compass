@@ -77,6 +77,7 @@
 #include "compass/browser/ui/webui/sidebar/space_mojo.h"
 #include "compass/browser/ui/webui/sidebar/update_notice.h"
 #include "compass/browser/ui/webui/whats_new/whats_new_ui.h"
+#include "compass/browser/window_sync/move_entry_to_profile.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/undo_close.h"
@@ -315,6 +316,35 @@ std::unique_ptr<Menu> WithIcons(std::unique_ptr<Menu> menu) {
   return menu;
 }
 
+// Lists |spaces| in |menu|, "Move to Space"'s: the profile's own come first,
+// then each other profile's under a title that says the page loads again there
+// ("Reopen in <profile>"). Returns their IDs, by command from
+// kMoveToSpaceFirst.
+std::vector<std::string> FillSpacesMenu(
+    const std::vector<SpaceDirectory::Entry>& spaces,
+    const Profile* own_profile,
+    ui::SimpleMenuModel& menu) {
+  constexpr size_t kMaxSpaces = SidebarPageHandler::kSendToDeviceFirst -
+                                SidebarPageHandler::kMoveToSpaceFirst;
+  std::vector<std::string> ids;
+  const Profile* group = own_profile;
+  for (const SpaceDirectory::Entry& entry : spaces) {
+    if (ids.size() == kMaxSpaces) {
+      break;
+    }
+    if (entry.profile != group) {
+      group = entry.profile;
+      menu.AddTitle(l10n_util::GetStringFUTF16(
+          IDS_COMPASS_SIDEBAR_MENU_REOPEN_IN_PROFILE,
+          SpaceDirectory::GetProfileName(group)));
+    }
+    menu.AddItem(SidebarPageHandler::kMoveToSpaceFirst + ids.size(),
+                 entry.space->name());
+    ids.push_back(entry.space->id().AsLowercaseString());
+  }
+  return ids;
+}
+
 // A node's context menu. Commands go to the handler by the node's ID, so a
 // node that's gone by then is left alone.
 class NodeMenu : public ui::SimpleMenuModel,
@@ -332,19 +362,11 @@ class NodeMenu : public ui::SimpleMenuModel,
   NodeMenu& operator=(const NodeMenu&) = delete;
   ~NodeMenu() override = default;
 
-  // Adds "Move to Space" with |spaces| other than the window's, if there are
+  // Adds "Move to Space" with |spaces| (GetSpacesToMoveTo()), if there are
   // any.
-  void AddMoveToSpace(const std::vector<std::unique_ptr<SpaceModel>>& spaces,
-                      const SpaceModel& current) {
-    for (const auto& space : spaces) {
-      if (space.get() == &current) {
-        continue;
-      }
-      spaces_menu_.AddItem(
-          SidebarPageHandler::kMoveToSpaceFirst + space_ids_.size(),
-          space->name());
-      space_ids_.push_back(space->id().AsLowercaseString());
-    }
+  void AddMoveToSpace(const std::vector<SpaceDirectory::Entry>& spaces,
+                      const Profile* own_profile) {
+    space_ids_ = FillSpacesMenu(spaces, own_profile, spaces_menu_);
     if (!space_ids_.empty()) {
       AddSubMenu(
           SidebarPageHandler::kMoveToSpace,
@@ -529,17 +551,9 @@ class SelectionMenu : public ui::SimpleMenuModel,
   ~SelectionMenu() override = default;
 
   // As NodeMenu's.
-  void AddMoveToSpace(const std::vector<std::unique_ptr<SpaceModel>>& spaces,
-                      const SpaceModel& current) {
-    for (const auto& space : spaces) {
-      if (space.get() == &current) {
-        continue;
-      }
-      spaces_menu_.AddItem(
-          SidebarPageHandler::kMoveToSpaceFirst + space_ids_.size(),
-          space->name());
-      space_ids_.push_back(space->id().AsLowercaseString());
-    }
+  void AddMoveToSpace(const std::vector<SpaceDirectory::Entry>& spaces,
+                      const Profile* own_profile) {
+    space_ids_ = FillSpacesMenu(spaces, own_profile, spaces_menu_);
     if (!space_ids_.empty()) {
       AddSubMenu(
           SidebarPageHandler::kMoveToSpace,
@@ -1202,7 +1216,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateSelectionMenu(
                       IDS_COMPASS_SIDEBAR_MENU_NEW_FOLDER_WITH_SELECTION,
                       count));
   }
-  menu->AddMoveToSpace(features_->service().space_list().spaces(), space);
+  menu->AddMoveToSpace(GetSpacesToMoveTo(entries), browser_->GetProfile());
   menu->AddSeparator(ui::NORMAL_SEPARATOR);
   menu->AddItem(kCloseTab,
                 l10n_util::GetPluralStringFUTF16(
@@ -1282,10 +1296,6 @@ void SidebarPageHandler::ExecuteSelectionCommand(
 
 void SidebarPageHandler::MoveNodesToSpace(const std::vector<std::string>& ids,
                                           const std::string& space_id) {
-  SpaceModel* target = FindSpace(space_id);
-  if (!target) {
-    return;
-  }
   // By ID: each leaves the tree as it goes. In order: each goes to the end
   // of its section there.
   std::vector<base::Uuid> entries;
@@ -1294,7 +1304,7 @@ void SidebarPageHandler::MoveNodesToSpace(const std::vector<std::string>& ids,
   }
   for (const base::Uuid& id : entries) {
     if (SidebarNode* node = space_model().FindById(id)) {
-      MoveEntryToSpace(browser_->GetProfile(), node, *target);
+      MoveNodeToAnySpace(node, space_id);
     }
   }
 }
@@ -1686,10 +1696,71 @@ void SidebarPageHandler::MoveNodeToSpace(const std::string& id,
   if (IsViewOnly(node)) {
     return;
   }
-  SpaceModel* space = FindSpace(space_id);
-  if (node && space) {
-    MoveEntryToSpace(browser_->GetProfile(), node, *space);
+  if (node) {
+    MoveNodeToAnySpace(node, space_id);
   }
+}
+
+void SidebarPageHandler::MoveNodeToAnySpace(SidebarNode* node,
+                                            const std::string& space_id) {
+  Profile* profile = browser_->GetProfile();
+  const SpaceDirectory::Entry target = FindAnySpace(space_id);
+  if (!target.space) {
+    return;
+  }
+  if (target.profile == profile) {
+    MoveEntryToSpace(profile, node, *target.space);
+  } else if (CanMoveToProfile(*node, target.profile) &&
+             !IsViewOnlySpace(target.profile, *target.space)) {
+    MoveEntryToProfile(profile, *node, target);
+  }
+}
+
+std::vector<SpaceDirectory::Entry> SidebarPageHandler::GetSpacesToMoveTo(
+    const std::vector<SidebarNode*>& entries) {
+  Profile* profile = browser_->GetProfile();
+  std::vector<SpaceDirectory::Entry> spaces;
+  for (const auto& space : features_->service().space_list().spaces()) {
+    if (space.get() != &space_model()) {
+      spaces.push_back({profile, space.get()});
+    }
+  }
+  SpaceDirectory* directory = this->directory();
+  if (!directory || !directory->IsListed(profile)) {
+    return spaces;
+  }
+  const std::vector<SpaceDirectory::Entry> all = directory->GetSpaces();
+  std::vector<Profile*> others;
+  for (const SpaceDirectory::Entry& entry : all) {
+    if (entry.profile != profile &&
+        !std::ranges::contains(others, entry.profile.get()) &&
+        std::ranges::any_of(entries, [&](const SidebarNode* node) {
+          return CanMoveToProfile(*node, entry.profile);
+        })) {
+      others.push_back(entry.profile);
+    }
+  }
+  for (Profile* other : others) {
+    for (const SpaceDirectory::Entry& entry : all) {
+      if (entry.profile == other && !IsViewOnlySpace(other, *entry.space)) {
+        spaces.push_back(entry);
+      }
+    }
+  }
+  return spaces;
+}
+
+bool SidebarPageHandler::CanMoveToProfile(const SidebarNode& node,
+                                          Profile* profile) {
+  // Shared ones are their room's, in this profile's account.
+  auto is_shared = [this](auto& self, const SidebarNode& entry) -> bool {
+    return IsShared(&entry) ||
+           std::ranges::any_of(entry.children(), [&](const auto& child) {
+             return self(self, *child);
+           });
+  };
+  return space_model().Contains(&node) && !is_shared(is_shared, node) &&
+         CanMoveEntryToProfile(node, profile);
 }
 
 void SidebarPageHandler::SetArchiveAfter(const std::string& space_id,
@@ -1968,7 +2039,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
           pinned ? l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_UNPIN)
                  : l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_PIN));
     }
-    menu->AddMoveToSpace(space_list.spaces(), space_model());
+    menu->AddMoveToSpace(GetSpacesToMoveTo({node}), browser_->GetProfile());
     // Sharing a pinned folder with other people.
     if (pinned && !node->is_live_folder() && CanShare()) {
       menu->AddSeparator(ui::NORMAL_SEPARATOR);
@@ -2109,7 +2180,7 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
           kAddToFavorites,
           l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_ADD_TO_FAVORITES));
     }
-    menu->AddMoveToSpace(space_list.spaces(), space_model());
+    menu->AddMoveToSpace(GetSpacesToMoveTo({node}), browser_->GetProfile());
   }
   menu->AddSeparator(ui::NORMAL_SEPARATOR);
   if (live) {

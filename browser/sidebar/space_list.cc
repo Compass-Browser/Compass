@@ -209,8 +209,12 @@ bool SpaceList::RemoveLinkRule(std::string_view domain) {
 }
 
 SpaceModel* SpaceList::FindRoutedSpace(const GURL& url) const {
-  const std::optional<LinkRule> rule = link_rules_.Match(url);
-  return rule ? FindSpace(rule->space_id) : nullptr;
+  for (const LinkRule& rule : link_rules_.MatchAll(url)) {
+    if (SpaceModel* space = FindSpace(rule.space_id)) {
+      return space;
+    }
+  }
+  return nullptr;
 }
 
 void SpaceList::AddObserver(Observer* observer) {

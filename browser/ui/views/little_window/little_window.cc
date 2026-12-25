@@ -6,6 +6,7 @@
 #include "compass/browser/ui/views/little_window/little_window.h"
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -49,8 +50,13 @@
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "compass/browser/ui/views/sidebar/space_icon_image.h"
+#include "compass/browser/window_sync/leave_page.h"
+#include "compass/browser/window_sync/link_routing.h"
+#include "compass/browser/window_sync/move_entry_to_profile.h"
 #include "compass/browser/window_sync/move_tab.h"
+#include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/startup_space.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/vector_icons/vector_icons.h"
@@ -160,6 +166,32 @@ gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near_bounds) {
 // Centered on |point|'s display, as a link's (GetNewWindowBounds()).
 gfx::Rect GetNewWindowBoundsAt(const gfx::Point& point) {
   return GetNewWindowBounds(gfx::Rect(point, gfx::Size(1, 1)));
+}
+
+// The spaces to open |browser|'s page in, in the switcher's order: its
+// profile's first, then the other listed profiles' that can show the page,
+// each profile's together.
+std::vector<SpaceDirectory::Entry> GetSpacesToOpenIn(
+    BrowserWindowInterface* browser) {
+  Profile* own = browser->GetProfile();
+  content::WebContents* page =
+      browser->GetTabStripModel()->GetActiveWebContents();
+  const std::vector<SpaceDirectory::Entry> all = GetSwitchableSpaces(browser);
+  std::vector<Profile*> profiles = {own};
+  for (const SpaceDirectory::Entry& entry : all) {
+    if (page && !std::ranges::contains(profiles, entry.profile.get()) &&
+        CanReopenInProfile(page->GetVisibleURL(), entry.profile)) {
+      profiles.push_back(entry.profile);
+    }
+  }
+  std::vector<SpaceDirectory::Entry> spaces;
+  for (Profile* profile : profiles) {
+    std::ranges::copy_if(all, std::back_inserter(spaces),
+                         [&](const SpaceDirectory::Entry& entry) {
+                           return entry.profile == profile;
+                         });
+  }
+  return spaces;
 }
 
 // A space's name, or "Space <n>" for one without a name, as the switcher.
@@ -380,8 +412,9 @@ DEFINE_USER_DATA(LittleWindowButton);
 BEGIN_METADATA(LittleWindowButton)
 END_METADATA
 
-// Beside "Open in": a menu of the profile's spaces, to open the page in
-// another one than the last active window's. Hidden while there's only one.
+// Beside "Open in": a menu of the switcher's spaces, to open the page in
+// another one than the last active window's. Another profile's are under its
+// name; the page loads again there. Hidden while there's only one.
 class LittleSpaceMenuButton : public views::ImageButton,
                               public ui::SimpleMenuModel::Delegate,
                               public views::WidgetObserver {
@@ -412,9 +445,7 @@ class LittleSpaceMenuButton : public views::ImageButton,
 
   // Shown with more than one space to pick, or a site to make a rule for.
   void Update() {
-    SpaceService* service = SpaceService::Get(browser_->GetProfile());
-    SetVisible(service && (service->space_list().spaces().size() > 1 ||
-                           GetRuleDomain()));
+    SetVisible(GetSpacesToOpenIn(browser_).size() > 1 || GetRuleDomain());
   }
 
   // ui::SimpleMenuModel::Delegate:
@@ -422,12 +453,12 @@ class LittleSpaceMenuButton : public views::ImageButton,
     if (command_id >= kAlwaysOpenCommand) {
       // The space the site's rule already names.
       const size_t index = command_id - kAlwaysOpenCommand;
-      SpaceService* service = SpaceService::Get(browser_->GetProfile());
-      const base::Uuid* ruled =
-          service && !rule_domain_.empty()
-              ? service->space_list().link_rules().Find(rule_domain_)
-              : nullptr;
-      return ruled && index < space_ids_.size() && *ruled == space_ids_[index];
+      const SpaceDirectory::Entry ruled =
+          rule_domain_.empty()
+              ? SpaceDirectory::Entry()
+              : FindLinkRuleSpace(browser_->GetProfile(), rule_domain_);
+      return ruled.space && index < space_ids_.size() &&
+             ruled.space->id() == space_ids_[index];
     }
     const SpaceModel* target = GetTargetSpace(browser_->GetProfile());
     return target && command_id >= 0 &&
@@ -444,15 +475,67 @@ class LittleSpaceMenuButton : public views::ImageButton,
     // "Always Open <domain> in <space>": a link rule
     // (docs/design/link-routing.md), then the page moves there too.
     if (always && !rule_domain_.empty()) {
-      if (SpaceService* service = SpaceService::Get(browser_->GetProfile())) {
-        service->space_list().SetLinkRule(rule_domain_, space_ids_[index]);
-      }
+      SetLinkRule(browser_->GetProfile(), rule_domain_,
+                  FindSwitchableSpace(browser_, space_ids_[index]));
     }
     // After the menu: the window closes.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE,
         base::BindOnce(&LittleSpaceMenuButton::OpenIn,
                        weak_factory_.GetWeakPtr(), space_ids_[index]));
+  }
+
+  // The menu for the page and the spaces as they are now, or null if there's
+  // no space to list.
+  ui::SimpleMenuModel* BuildMenu() {
+    const std::vector<SpaceDirectory::Entry> spaces =
+        GetSpacesToOpenIn(browser_);
+    if (spaces.empty()) {
+      return nullptr;
+    }
+    model_ = std::make_unique<ui::SimpleMenuModel>(this);
+    always_model_ = std::make_unique<ui::SimpleMenuModel>(this);
+    space_ids_.clear();
+    rule_domain_ = GetRuleDomain().value_or(std::string());
+    // Under their profiles' names, if there's more than one.
+    const bool several_profiles =
+        spaces.front().profile != spaces.back().profile;
+    // A space without a name goes by its place in the switcher.
+    const std::vector<SpaceDirectory::Entry> switcher =
+        GetSwitchableSpaces(browser_);
+    const Profile* group = nullptr;
+    for (size_t i = 0; i < spaces.size(); ++i) {
+      const SpaceModel& space = *spaces[i].space;
+      const std::u16string space_name = GetSpaceName(
+          space, std::ranges::find(switcher, spaces[i].space,
+                                   &SpaceDirectory::Entry::space) -
+                     switcher.begin());
+      if (several_profiles && spaces[i].profile != group) {
+        group = spaces[i].profile;
+        const std::u16string name = SpaceDirectory::GetProfileName(group);
+        model_->AddTitle(name);
+        always_model_->AddTitle(name);
+      }
+      space_ids_.push_back(space.id());
+      model_->AddCheckItem(static_cast<int>(i), space_name);
+      always_model_->AddCheckItem(kAlwaysOpenCommand + static_cast<int>(i),
+                                  space_name);
+      // Its icon, as the switcher shows it (docs/design/spaces.md).
+      ui::ImageModel icon = GetSpaceIconImage(space.icon(), kSpaceIconSize);
+      if (!icon.IsEmpty()) {
+        model_->SetIcon(model_->GetItemCount() - 1, icon);
+        always_model_->SetIcon(always_model_->GetItemCount() - 1, icon);
+      }
+    }
+    if (!rule_domain_.empty()) {
+      model_->AddSeparator(ui::NORMAL_SEPARATOR);
+      model_->AddSubMenu(
+          kAlwaysOpenSubmenuCommand,
+          l10n_util::GetStringFUTF16(IDS_COMPASS_LITTLE_WINDOW_ALWAYS_OPEN_IN,
+                                     base::UTF8ToUTF16(rule_domain_)),
+          always_model_.get());
+    }
+    return model_.get();
   }
 
   // views::View:
@@ -488,36 +571,8 @@ class LittleSpaceMenuButton : public views::ImageButton,
   }
 
   void ShowMenu() {
-    SpaceService* service = SpaceService::Get(browser_->GetProfile());
-    if (!service) {
+    if (!BuildMenu()) {
       return;
-    }
-    model_ = std::make_unique<ui::SimpleMenuModel>(this);
-    always_model_ = std::make_unique<ui::SimpleMenuModel>(this);
-    space_ids_.clear();
-    rule_domain_ = GetRuleDomain().value_or(std::string());
-    const auto& spaces = service->space_list().spaces();
-    for (size_t i = 0; i < spaces.size(); ++i) {
-      space_ids_.push_back(spaces[i]->id());
-      model_->AddCheckItem(static_cast<int>(i),
-                           GetSpaceName(*spaces[i], i));
-      always_model_->AddCheckItem(kAlwaysOpenCommand + static_cast<int>(i),
-                                  GetSpaceName(*spaces[i], i));
-      // Its icon, as the switcher shows it (docs/design/spaces.md).
-      ui::ImageModel icon =
-          GetSpaceIconImage(spaces[i]->icon(), kSpaceIconSize);
-      if (!icon.IsEmpty()) {
-        model_->SetIcon(i, icon);
-        always_model_->SetIcon(i, icon);
-      }
-    }
-    if (!rule_domain_.empty()) {
-      model_->AddSeparator(ui::NORMAL_SEPARATOR);
-      model_->AddSubMenu(
-          kAlwaysOpenSubmenuCommand,
-          l10n_util::GetStringFUTF16(IDS_COMPASS_LITTLE_WINDOW_ALWAYS_OPEN_IN,
-                                     base::UTF8ToUTF16(rule_domain_)),
-          always_model_.get());
     }
     runner_ = std::make_unique<views::MenuRunner>(
         model_.get(), views::MenuRunner::HAS_MNEMONICS);
@@ -528,11 +583,9 @@ class LittleSpaceMenuButton : public views::ImageButton,
   }
 
   void OpenIn(const base::Uuid& space_id) {
-    SpaceService* service = SpaceService::Get(browser_->GetProfile());
-    SpaceModel* space =
-        service ? service->space_list().FindSpace(space_id) : nullptr;
-    if (space) {
-      OpenLittleWindowInSpace(browser_, space);
+    const SpaceDirectory::Entry entry = FindSwitchableSpace(browser_, space_id);
+    if (entry.space) {
+      OpenLittleWindowInSpace(browser_, entry.space, entry.profile);
     }
   }
 
@@ -618,38 +671,30 @@ bool OpenInLittleWindows(const std::vector<StartupTab>& tabs,
   for (const StartupTab& tab : tabs) {
     urls.push_back(tab.url);
   }
-  // The rules come with the spaces' file: until it's in (a cold start), the
-  // links wait for it.
-  SpaceService* service =
-      profile->IsOffTheRecord() ? nullptr : SpaceService::Get(profile);
-  if (service && !service->loaded()) {
-    service->RunWhenLoaded(base::BindOnce(
-        [](base::WeakPtr<Profile> profile, std::vector<GURL> urls) {
-          if (profile) {
-            for (const GURL& url : urls) {
-              OpenLinkFromAnotherApp(profile.get(), url);
+  // The rules come with the spaces' files: until those are in (a cold start),
+  // the links wait for them.
+  RunWhenLinkRulesKnown(
+      profile, urls,
+      base::BindOnce(
+          [](base::WeakPtr<Profile> profile, std::vector<GURL> urls) {
+            if (profile) {
+              for (const GURL& url : urls) {
+                OpenLinkFromAnotherApp(profile.get(), url);
+              }
             }
-          }
-        },
-        profile->GetWeakPtr(), std::move(urls)));
-    return true;
-  }
-  for (const GURL& url : urls) {
-    OpenLinkFromAnotherApp(profile, url);
-  }
+          },
+          profile->GetWeakPtr(), urls));
   return true;
 }
 
 BrowserWindowInterface* OpenLinkFromAnotherApp(Profile* profile,
                                                const GURL& url) {
-  // Never off the record: rules are the profile's, and an incognito window
-  // is never a target.
-  SpaceService* service =
-      profile->IsOffTheRecord() ? nullptr : SpaceService::GetIfExists(profile);
-  SpaceModel* space =
-      service ? service->space_list().FindRoutedSpace(url) : nullptr;
-  if (space) {
-    if (BrowserWindowInterface* routed = OpenLinkInSpace(profile, url, *space)) {
+  // Never off the record: that has no rules, and an incognito window is never
+  // a target.
+  if (const SpaceDirectory::Entry entry = FindRoutedSpace(profile, url);
+      entry.space) {
+    if (BrowserWindowInterface* routed =
+            OpenLinkInSpace(entry.profile, url, *entry.space)) {
       return routed;
     }
   }
@@ -691,7 +736,28 @@ BrowserWindowInterface* OpenLinkInSpace(Profile* profile,
   if (profile->IsOffTheRecord()) {
     return nullptr;
   }
-  BrowserWindowInterface* target = GetWindowForSpace(profile, &space);
+  KeepSpaceAtStartup();
+  BrowserWindowInterface* target =
+      FindLastActiveWindowShowing(profile, space);
+  if (!target) {
+    // The window used last switches to it, whichever profile it's in.
+    BrowserWindowInterface* last = FindLastActiveWindowFor(profile);
+    if (last && last->GetProfile() != profile) {
+      // Before the switch: the window that comes in takes the native window,
+      // and must not show on its own.
+      last->GetWindow()->Show();
+      last->GetWindow()->Activate();
+      target = SwitchWindowToSpace(last, profile, space);
+      if (target) {
+        NavigateParams navigate(target, url, ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
+        navigate.disposition = WindowOpenDisposition::kNewForegroundTab;
+        navigate.window_action = NavigateParams::WindowAction::kNoAction;
+        Navigate(&navigate);
+        return target;
+      }
+    }
+    target = GetWindowForSpace(profile, &space);
+  }
   if (!target) {
     return nullptr;
   }
@@ -940,13 +1006,69 @@ bool IsOnLittleWindowCaption(views::View* view, const gfx::Point& point) {
          target == static_cast<views::View*>(browser_view->top_container());
 }
 
+namespace {
+
+// Opens the page of |browser|, a little window, in |space|, another
+// profile's, and closes |browser|. A tab can't change profile, so the page
+// loads again there. One that asks before it closes asks first: if the user
+// stays on it, nothing opens.
+void ReopenInProfile(BrowserWindowInterface* browser,
+                     const SpaceDirectory::Entry& space) {
+  content::WebContents* page =
+      browser->GetTabStripModel()->GetActiveWebContents();
+  const GURL url = page->GetVisibleURL();
+  if (browser->GetProfile()->IsOffTheRecord() ||
+      !CanReopenInProfile(url, space.profile)) {
+    return;
+  }
+  LeavePage(
+      page,
+      base::BindOnce(
+          [](base::WeakPtr<content::WebContents> page, const GURL& url,
+             base::WeakPtr<Profile> profile, const base::Uuid& space_id,
+             LeaveAnswer answer) {
+            if (answer == LeaveAnswer::kStaying) {
+              return;
+            }
+            base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+                FROM_HERE,
+                base::BindOnce(
+                    [](base::WeakPtr<content::WebContents> page,
+                       const GURL& url, base::WeakPtr<Profile> profile,
+                       const base::Uuid& space_id, bool closing) {
+                      SpaceModel* space =
+                          profile ? SpaceService::Get(profile.get())
+                                        ->space_list()
+                                        .FindSpace(space_id)
+                                  : nullptr;
+                      if (!space ||
+                          !OpenLinkInSpace(profile.get(), url, *space) ||
+                          closing || !page) {
+                        return;
+                      }
+                      page->ClosePage();
+                    },
+                    std::move(page), url, std::move(profile), space_id,
+                    answer == LeaveAnswer::kLeaving));
+          },
+          page->GetWeakPtr(), url, space.profile->GetWeakPtr(),
+          space.space->id()));
+}
+
+}  // namespace
+
 BrowserWindowInterface* OpenLittleWindowInSpace(BrowserWindowInterface* browser,
-                                                SpaceModel* space) {
+                                                SpaceModel* space,
+                                                Profile* profile) {
   if (!IsLittleWindow(browser)) {
     return nullptr;
   }
   TabStripModel* from = browser->GetTabStripModel();
   if (from->empty()) {
+    return nullptr;
+  }
+  if (space && profile && profile != browser->GetProfile()) {
+    ReopenInProfile(browser, {profile, space});
     return nullptr;
   }
   BrowserWindowInterface* target =
@@ -962,6 +1084,17 @@ BrowserWindowInterface* OpenLittleWindowInSpace(BrowserWindowInterface* browser,
   target->GetWindow()->Show();
   target->GetWindow()->Activate();
   return target;
+}
+
+ui::SimpleMenuModel* BuildLittleWindowSpaceMenuForTesting(
+    BrowserWindowInterface* browser) {
+  for (views::View* view :
+       BrowserView::GetBrowserViewForBrowser(browser)->toolbar()->children()) {
+    if (auto* button = views::AsViewClass<LittleSpaceMenuButton>(view)) {
+      return button->BuildMenu();
+    }
+  }
+  return nullptr;
 }
 
 bool HandleLittleWindowCommand(BrowserWindowInterface* browser, int id) {

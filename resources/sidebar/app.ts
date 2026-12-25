@@ -810,11 +810,20 @@ export class CompassSidebarAppElement extends CrLitElement {
     }
   }
 
-  // Entries dragged onto another space's button move there, but not to
-  // another profile's space: their tabs can't.
+  // Entries dragged onto another space's button move there. In another
+  // profile's space their pages load again (docs/design/spaces.md, "Moving
+  // entries to another profile"), which favorites and shared entries don't do.
   protected isDropSpace_(id: string): boolean {
-    return id !== this.activeSpaceId_ &&
-        !!this.spaces_.find(space => space.id === id)?.ownProfile;
+    const space = this.spaces_.find(space => space.id === id);
+    if (!space || id === this.activeSpaceId_) {
+      return false;
+    }
+    if (space.ownProfile) {
+      return true;
+    }
+    const node = this.nodes_.get(this.draggingId_ ?? '');
+    return !!node && !node.shared && !space.viewOnly &&
+        !this.getFavorites_().includes(node);
   }
 
   // A finger that presses the trackpad while two fingers scroll makes a

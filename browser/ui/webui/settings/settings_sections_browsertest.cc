@@ -5,9 +5,13 @@
 #include <string>
 
 #include "base/memory/raw_ptr.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "base/uuid.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/profiles/profile_test_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -20,6 +24,7 @@
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/views/settings_window/settings_window.h"
+#include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
@@ -169,6 +174,70 @@ IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, LinksSection) {
                       "\"gitlab.com\"] button:last-child').click();"));
   ASSERT_TRUE(base::test::RunUntil(
       [&] { return !spaces.link_rules().Find("gitlab.com"); }));
+}
+
+// With another profile in the switcher (docs/design/link-routing.md, "Several
+// profiles"): its rules are listed too, the picker groups the spaces by
+// profile, and a rule moves to the profile of the space picked for it.
+IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, LinksOfEveryProfile) {
+  Profile* profile = browser()->GetProfile();
+  SpaceList& spaces = SpaceService::Get(profile)->space_list();
+  SpaceModel& home = spaces.active_space();
+  home.SetName(u"Home");
+  ProfileManager* manager = g_browser_process->profile_manager();
+  Profile& other = profiles::testing::CreateProfileSync(
+      manager, manager->GenerateNextProfileDirectoryPath());
+  SpaceDirectory::Get()->List(&other);
+  ASSERT_TRUE(
+      base::test::RunUntil([] { return SpaceDirectory::Get()->IsLoaded(); }));
+  SpaceList& other_spaces = SpaceService::Get(&other)->space_list();
+  SpaceModel& work = other_spaces.active_space();
+  work.SetName(u"Work");
+  ASSERT_TRUE(other_spaces.SetLinkRule("github.com", work.id()));
+  ASSERT_TRUE(spaces.SetLinkRule("gitlab.com", home.id()));
+  const std::string other_name =
+      base::UTF16ToUTF8(SpaceDirectory::GetProfileName(&other));
+
+  OpenSection("links");
+  EXPECT_EQ(WaitFor("deepQuery('compass-links-page li[data-domain="
+                    "\"github.com\"] .links-space span:nth-of-type(2)')"
+                    "?.textContent"),
+            "Work");
+  EXPECT_EQ(WaitFor("deepQuery('compass-links-page li[data-domain="
+                    "\"github.com\"] .links-profile')?.textContent"),
+            other_name);
+
+  // Edit gitlab.com's: the picker has a group per profile.
+  ASSERT_TRUE(content::ExecJs(
+      contents(), std::string(kDeepQuery) +
+                      "deepQuery('compass-links-page li[data-domain="
+                      "\"gitlab.com\"] button').click();"));
+  EXPECT_EQ(WaitFor("deepQuery('compass-links-page #linkSpace')"
+                    "?.querySelectorAll('optgroup').length"),
+            2);
+  EXPECT_EQ(WaitFor("deepQuery('compass-links-page #linkSpace "
+                    "optgroup:last-of-type')?.label"),
+            other_name);
+  ASSERT_TRUE(content::ExecJs(
+      contents(), std::string(kDeepQuery) +
+                      "deepQuery('compass-links-page #linkSpace').value = '" +
+                      work.id().AsLowercaseString() +
+                      "'; deepQuery('compass-links-page #saveLinkRule')"
+                      ".click();"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return other_spaces.link_rules().Find("gitlab.com"); }));
+  EXPECT_FALSE(spaces.link_rules().Find("gitlab.com"));
+
+  // Delete reaches the other profile's rule.
+  EXPECT_EQ(WaitFor("deepQuery('compass-links-page li[data-domain="
+                    "\"gitlab.com\"] .links-profile')?.textContent"),
+            other_name);
+  ASSERT_TRUE(content::ExecJs(
+      contents(), std::string(kDeepQuery) +
+                      "deepQuery('compass-links-page li[data-domain="
+                      "\"github.com\"] button:last-child').click();"));
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return !other_spaces.link_rules().Find("github.com"); }));
 }
 
 // compass://settings/devMode (docs/design/dev-mode.md): adding a site keeps

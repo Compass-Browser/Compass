@@ -13,6 +13,7 @@
 
 #include "base/callback_list.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/timer/timer.h"
@@ -140,6 +141,12 @@ class TabStripBridge : public TabStripModelObserver,
   // node or a favorite goes back to its saved page, unloaded. A window left
   // without tabs stays, on an empty tab. Returns null if |tab| isn't here.
   std::unique_ptr<tabs::TabModel> ReleaseTab(tabs::TabInterface* tab);
+
+  // |tab|, of this window, is about to close, and its node, if it has one,
+  // goes on without it (it moves to another profile, move_entry_to_profile.h):
+  // the node becomes unloaded with |tab|'s page, and |tab| doesn't get another
+  // one until it's gone.
+  void DisownClosingTab(tabs::TabInterface* tab);
 
   // The strip just emptied (see compass::KeepWindowWithNoTabs()). Returns
   // true if the window stays: its last tab was closed, not moved away, and
@@ -350,6 +357,9 @@ class TabStripBridge : public TabStripModelObserver,
   // Tabs closing because their node was removed for a step ClosedEntries
   // recorded, and their nodes: their history goes to that step.
   base::flat_map<tabs::TabHandle, base::Uuid> closing_for_step_;
+
+  // Tabs without a node on their way out (DisownClosingTab()).
+  base::flat_set<tabs::TabHandle> disowned_;
 
   // This window's placeholder tabs, and the nodes they stand for.
   base::flat_map<tabs::TabHandle, base::Uuid> placeholders_;

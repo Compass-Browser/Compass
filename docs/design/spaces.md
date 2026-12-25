@@ -811,7 +811,54 @@ waits for the profile and its sidebar file to load, then
    list, and gets a fresh "Home" for when a window of it opens again.
 
 A profile new to the list (a new profile's) comes with the assigned space
-only: the empty spaces it starts with are dropped.
+only: the empty spaces it starts with are dropped. The link rules that name the
+space go along ([link-routing.md](link-routing.md), "Several profiles").
+
+### Moving entries to another profile
+
+An entry can move to a space of another listed profile (#71):
+`MoveEntryToProfile()` (`browser/window_sync/move_entry_to_profile.h`), from
+"Move to Space" and by dragging it onto the space's button. It's one entry's
+version of assigning a space: the same node goes over
+(`SpaceModel::MoveToSpace()`), so its name, pinned URL, icon and ID stay, and
+its page loads again in the other profile, with that profile's sign-ins. A
+pinned entry goes to the end of Pinned there, a Today entry to the end of
+Today, as within a profile. The window stays on its space.
+
+1. Pages that ask before they close ask first (`LeavePage()`): with "Leave
+   site?" refused, nothing moves. A split asks for one pane after another; if
+   the user stays on one, the panes that had closed open again and the split
+   stays.
+2. Windows that show one of its tabs show another (`ShowTabsOtherThan()`, as
+   for a move within the profile).
+3. Its tabs let go of the entry (`TabStripBridge::DisownClosingTab()`), which
+   takes the page they show, and it moves.
+4. The page opens there in the background: in a window showing the space, else
+   in that profile's parking window, so it's loaded when the user gets there.
+5. The tabs here close.
+
+What each kind does:
+
+| Entry | |
+|---|---|
+| Tab, pinned tab | As above. The page is the one it showed; a pinned tab's pinned URL stays its pinned URL. |
+| Unloaded entry | Moves, and stays unloaded. |
+| Split | Its panes stay a split; the ones that were open open again. |
+| Folder, tab tree | Moves whole; its entries arrive unloaded, as when a space is assigned, rather than load a folder's worth of pages. A live folder only goes to Pinned, as within a profile. |
+| Several selected | Each in turn, in order. One that can't go stays. |
+| Favorite | Not offered: Favorites are the profile's, and have no "Move to Space". |
+| Shared with others ([sync.md](sync.md), "Rooms: clients") | Not offered: the room is in this profile's account. |
+
+A page that would not be the same page there isn't offered that profile
+(`CanReopenInProfile()`): an extension's page when the extension isn't on in the
+other profile, a board (it's its profile's), and `blob:` and `filesystem:` pages,
+which exist only in their tab. `chrome://`, `file://` and `data:` pages open again.
+Dropped on the space's button, such an entry stays where it is.
+
+What was typed in the page, its scroll position and its back history don't come along.
+A space that doesn't sync needs nothing special: what moves out of it syncs from
+where it goes, and what moves into it leaves the other devices, as within a
+profile. Never to or from an incognito, guest or system profile.
 
 ### Swapping the window
 
@@ -894,9 +941,9 @@ only to a window of the same space, and closes them if there's none.
 `SetSpaces()` also sends the profiles a space can be assigned to (none off
 the record), refreshed when profiles are added, renamed or removed. A
 button's tooltip names the profile once the list has more than one. "+" adds
-a space of the window's profile. An entry can't move to another profile's
-space (its tab can't): dragging onto such a button shows no drop target, and
-"Move to Space" offers only the profile's own spaces. Swipe previews and the
+a space of the window's profile. "Move to Space" lists the other profiles'
+spaces after the profile's own, under "Reopen in <profile>", and an entry can be
+dragged onto their buttons ("Moving entries to another profile"). Swipe previews and the
 tint work for any space. Ctrl+1–9 follow the list. The command bar offers
 every listed space, but only the window's profile's entries.
 
@@ -917,6 +964,8 @@ profile (`compass::MaybeShowFirstSpaceAtStartup()`, `startup_space.cc`):
   `SwitchWindowToSpace()`: a rebind for a space of the window's profile, a
   swap for another profile's.
 - With one profile the window keeps the space used last.
+- Not once a link from another app has opened in a space (`KeepSpaceAtStartup()`,
+  [link-routing.md](link-routing.md)): the window stays there.
 
 ### Restarting
 
@@ -941,7 +990,8 @@ next start reads.
   switch to another profile (a new `windowId`): it is that profile's.
 - Assigning a profile reloads only the page the space showed; its other tabs
   come back unloaded, and their page state is lost.
-- Entries can't move between spaces of different profiles.
+- Entries can't be dragged to a place among another profile's entries, only
+  to its space.
 
 ## Known gaps (slice 1)
 
@@ -981,13 +1031,21 @@ handler tests for rename, color, moving an entry with its tab and deleting
 the menu, dragging onto a space and the shortcuts.
 
 Slice 3: `SpaceSwapTest` (one list in order, profiles listed by windows,
-moving a space to a profile reloading it there and keeping its place,
+moving a space to a profile reloading it there and keeping its place
+(`LinkRoutingTest.RulesGoWithASpaceThatChangesProfile` for its link rules),
 deleting a profile's last space, deleting the shown space swapping to its
 neighbor, off-the-record windows, swapping and back, parked tabs outliving
 their profile's last window), page handler tests (listing, previews, entries
 kept from other profiles, swapping, assigning a profile), and the
 `AnotherProfilesSpaceSwapsTheWindow` and `SpaceEditorAssignsAProfile` browser
 tests.
+
+Entries to another profile: `MoveEntryToProfileTest` (a tab, the shown one, the
+only one, pinned with its URL and name, unloaded, a folder, a split, a window
+that shows the space, never off the record, which pages can reopen),
+`MoveEntryToProfileBrowserTest` (the page loads there; a page that asks, refused
+and accepted, one pane of a split refusing), and the menu and drag in
+`SidebarPageHandlerTest` and `CompassSidebarBrowserTest`.
 
 Export: `SpaceExportTest` (folders, splits, saved URLs, escaping, the
 browser's own pages left out, favorites first) and the `SpacesPaneExports`

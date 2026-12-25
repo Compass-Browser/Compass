@@ -157,6 +157,7 @@
 <translation id="1581244049498330979">用于添加手机的二维码</translation>
 <translation id="1581962803218266616">在访达中显示</translation>
 <translation id="1585682912603379747">未导入任何内容。</translation>
+<translation id="1597200985275482062">在 <ph name="PROFILE_NAME"/> 中重新打开</translation>
 <translation id="1603149561072820996">自动查找</translation>
 <translation id="1605658421715042784">复制图片</translation>
 <translation id="1617978453340422212">{COUNT, plural, other {有 # 个新空间可添加。其 Cookie、历史记录和密码会保持首次导入时的状态。}}</translation>

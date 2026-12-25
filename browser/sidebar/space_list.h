@@ -133,7 +133,9 @@ class SpaceList : public SpaceModel::Observer {
   // and returns whether it changed anything.
   bool SetLinkRule(std::string_view domain, const base::Uuid& space_id);
   bool RemoveLinkRule(std::string_view domain);
-  // The space |url| goes to by the rules, if its rule's space exists.
+  // The space |url| goes to: the most specific rule's whose space exists.
+  // Null if none does. The desktop looks through every profile's rules
+  // (compass/browser/window_sync/link_routing.h).
   SpaceModel* FindRoutedSpace(const GURL& url) const;
 
   void AddObserver(Observer* observer);

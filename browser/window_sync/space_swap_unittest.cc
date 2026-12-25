@@ -25,6 +25,7 @@
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/startup_space.h"
+#include "compass/browser/window_sync/two_profile_test.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/test/compass_browser_window_test.h"
 #include "components/prefs/pref_service.h"
@@ -40,107 +41,8 @@ namespace {
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
 
-// Hosts of the pages in |strip|, left to right.
-std::vector<std::string> Hosts(TabStripModel* strip) {
-  std::vector<std::string> hosts;
-  for (int i = 0; i < strip->count(); ++i) {
-    hosts.push_back(
-        std::string(strip->GetWebContentsAt(i)->GetLastCommittedURL().host()));
-  }
-  return hosts;
-}
-
 // Switching to spaces of another profile (docs/design/spaces.md, slice 3).
-class SpaceSwapTest : public CompassBrowserWindowTest {
- protected:
-  SpaceSwapTest()
-      : CompassBrowserWindowTest(
-            base::test::TaskEnvironment::TimeSource::MOCK_TIME) {}
-
-  void SetUp() override {
-    // The tests switch spaces themselves.
-    SetShowFirstSpaceAtStartupForTesting(false);
-    CompassBrowserWindowTest::SetUp();
-    other_profile_ = profile_manager()->CreateTestingProfile("other");
-    // Test windows can't be created the production way.
-    for (Profile* p : std::vector<Profile*>{profile(), other_profile_.get()}) {
-      SpaceService::Get(p)->SetParkingWindowFactoryForTesting(
-          base::BindLambdaForTesting([this](Profile* profile) {
-            windows_.push_back(CreateBrowser(
-                profile, BrowserWindowInterface::TYPE_POPUP,
-                /*hosted_app=*/false));
-            return windows_.back().get();
-          }));
-    }
-    SetSwapWindowFactoryForTesting(base::BindLambdaForTesting(
-        [this](Profile* profile, const gfx::Rect& bounds,
-            ui::mojom::WindowShowState show_state) {
-          windows_.push_back(CreateBrowser(profile,
-                                           BrowserWindowInterface::TYPE_NORMAL,
-                                           /*hosted_app=*/false));
-          return windows_.back().get();
-        }));
-    // The directory lists the profiles in a posted task.
-    Settle();
-    other_home_ = &other_list().active_space();
-  }
-
-  void TearDown() override {
-    SetSwapWindowFactoryForTesting({});
-    for (auto& window : windows_) {
-      window->GetTabStripModel()->CloseAllTabs();
-    }
-    windows_.clear();
-    CompassBrowserWindowTest::TearDown();
-  }
-
-  // Opens tabs so the strip reads |hosts|, left to right.
-  void OpenTabs(BrowserWindowInterface* window,
-                const std::vector<std::string>& hosts) {
-    // AddTab() inserts at the front and activates.
-    for (auto it = hosts.rbegin(); it != hosts.rend(); ++it) {
-      AddTab(window, GURL("https://" + *it + "/"));
-    }
-    Settle();
-  }
-
-  // Runs pending tasks and Browser's coalesced UI updates.
-  void Settle() { task_environment()->FastForwardBy(base::Seconds(1)); }
-
-  SpaceList& list() { return SpaceService::Get(profile())->space_list(); }
-  SpaceList& other_list() {
-    return SpaceService::Get(other_profile_)->space_list();
-  }
-  BrowserWindowInterface* parking() {
-    return SpaceService::Get(profile())->parking_window();
-  }
-  SpaceDirectory& directory() { return *SpaceDirectory::Get(); }
-  // The other profile has no window: it's listed once asked.
-  void ListOther() {
-    directory().List(other_profile_);
-    Settle();
-  }
-  // The last window a swap opened, or null.
-  BrowserWindowInterface* swapped() {
-    for (auto it = windows_.rbegin(); it != windows_.rend(); ++it) {
-      if ((*it)->GetType() == BrowserWindowInterface::TYPE_NORMAL) {
-        return it->get();
-      }
-    }
-    return nullptr;
-  }
-  std::vector<SpaceModel*> Spaces() {
-    std::vector<SpaceModel*> spaces;
-    for (const SpaceDirectory::Entry& entry : directory().GetSpaces()) {
-      spaces.push_back(entry.space);
-    }
-    return spaces;
-  }
-
-  raw_ptr<TestingProfile> other_profile_ = nullptr;
-  raw_ptr<SpaceModel> other_home_ = nullptr;
-  std::vector<std::unique_ptr<BrowserWindowInterface>> windows_;
-};
+using SpaceSwapTest = TwoProfileTest;
 
 TEST_F(SpaceSwapTest, ListsProfilesWithWindowsInOneOrder) {
   SpaceModel* home = &list().active_space();

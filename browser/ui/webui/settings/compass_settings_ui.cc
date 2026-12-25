@@ -30,12 +30,12 @@
 #include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/sidebar/link_rules.h"
-#include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/ui/webui/localized_strings/localized_strings.h"
 #include "compass/browser/ui/webui/settings/settings_sections.h"
 #include "compass/browser/ui/webui/settings/settings_window_handler.h"
-#include "compass/browser/window_sync/space_service.h"
+#include "compass/browser/window_sync/link_routing.h"
+#include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/grit/compass_sidebar_resources.h"
 #include "compass/grit/compass_sidebar_resources_map.h"
@@ -504,12 +504,6 @@ void ShortcutsPageHandler::ResetAllShortcuts(
 
 WEB_UI_CONTROLLER_TYPE_IMPL(CompassSettingsUI)
 
-SpaceList* ShortcutsPageHandler::GetSpaceList() {
-  Profile* profile = profile_ ? profile_->GetOriginalProfile() : nullptr;
-  SpaceService* service = profile ? SpaceService::Get(profile) : nullptr;
-  return service ? &service->space_list() : nullptr;
-}
-
 namespace {
 
 // Null for grey, as the sidebar page has it.
@@ -538,51 +532,69 @@ sidebar::mojom::SpaceIconPtr LinkRuleSpaceIcon(const SpaceIcon& icon) {
 }  // namespace
 
 void ShortcutsPageHandler::GetLinkRules(GetLinkRulesCallback callback) {
+  Profile* profile = profile_->GetOriginalProfile();
   std::vector<sidebar::mojom::LinkRulePtr> rules;
+  std::vector<ProfileLinkRule> all = compass::GetLinkRules(profile);
+  std::ranges::stable_sort(all, {}, [](const ProfileLinkRule& rule) {
+    return rule.rule.domain;
+  });
+  for (const ProfileLinkRule& rule : all) {
+    rules.push_back(sidebar::mojom::LinkRule::New(
+        rule.rule.domain, rule.rule.space_id.AsLowercaseString(),
+        !rule.space.space));
+  }
   std::vector<sidebar::mojom::LinkRuleSpacePtr> spaces;
-  if (SpaceList* list = GetSpaceList()) {
-    for (const LinkRule& rule : list->link_rules().rules()) {
-      rules.push_back(sidebar::mojom::LinkRule::New(
-          rule.domain, rule.space_id.AsLowercaseString(),
-          !list->FindSpace(rule.space_id)));
-    }
-    for (size_t i = 0; i < list->spaces().size(); ++i) {
-      const SpaceModel& space = *list->spaces()[i];
-      spaces.push_back(sidebar::mojom::LinkRuleSpace::New(
-          space.id().AsLowercaseString(),
-          space.name().empty()
-              ? l10n_util::GetStringFUTF8(IDS_COMPASS_SPACE_NUMBERED_NAME,
-                                          base::NumberToString16(i + 1))
-              : base::UTF16ToUTF8(space.name()),
-          LinkRuleSpaceColor(space.color()), LinkRuleSpaceIcon(space.icon())));
-    }
+  const std::vector<LinkRuleSpace> targets = GetLinkRuleSpaces(profile);
+  const bool several_profiles =
+      !targets.empty() &&
+      targets.front().entry.profile != targets.back().entry.profile;
+  for (const LinkRuleSpace& target : targets) {
+    const SpaceModel& space = *target.entry.space;
+    spaces.push_back(sidebar::mojom::LinkRuleSpace::New(
+        space.id().AsLowercaseString(),
+        space.name().empty()
+            ? l10n_util::GetStringFUTF8(
+                  IDS_COMPASS_SPACE_NUMBERED_NAME,
+                  base::NumberToString16(target.index + 1))
+            : base::UTF16ToUTF8(space.name()),
+        LinkRuleSpaceColor(space.color()), LinkRuleSpaceIcon(space.icon()),
+        target.entry.profile->GetBaseName().AsUTF8Unsafe(),
+        several_profiles ? base::UTF16ToUTF8(SpaceDirectory::GetProfileName(
+                               target.entry.profile))
+                         : std::string()));
   }
   std::move(callback).Run(std::move(rules), std::move(spaces));
 }
 
 void ShortcutsPageHandler::SetLinkRule(const std::string& domain,
                                        const std::string& space_id,
-                                       const std::string& replacing,
+                                       sidebar::mojom::LinkRulePtr replacing,
                                        SetLinkRuleCallback callback) {
-  SpaceList* list = GetSpaceList();
+  Profile* profile = profile_->GetOriginalProfile();
   const std::optional<std::string> normalized = NormalizeLinkRuleDomain(domain);
   const base::Uuid id = base::Uuid::ParseLowercase(space_id);
-  if (!list || !normalized || !id.is_valid() || !list->FindSpace(id)) {
+  const std::vector<LinkRuleSpace> spaces = GetLinkRuleSpaces(profile);
+  const auto space =
+      std::ranges::find_if(spaces, [&](const LinkRuleSpace& target) {
+        return target.entry.space->id() == id;
+      });
+  if (!normalized || space == spaces.end()) {
     std::move(callback).Run(std::nullopt);
     return;
   }
-  if (!replacing.empty() && replacing != *normalized) {
-    list->RemoveLinkRule(replacing);
+  if (replacing) {
+    compass::RemoveLinkRule(profile, replacing->domain,
+                            base::Uuid::ParseLowercase(replacing->space_id));
   }
-  list->SetLinkRule(*normalized, id);
+  compass::SetLinkRule(profile, *normalized, space->entry);
   std::move(callback).Run(*normalized);
 }
 
 void ShortcutsPageHandler::RemoveLinkRule(const std::string& domain,
+                                          const std::string& space_id,
                                           RemoveLinkRuleCallback callback) {
-  if (SpaceList* list = GetSpaceList()) {
-    list->RemoveLinkRule(domain);
-  }
+  compass::RemoveLinkRule(profile_->GetOriginalProfile(), domain,
+                          base::Uuid::ParseLowercase(space_id));
   std::move(callback).Run();
 }
 

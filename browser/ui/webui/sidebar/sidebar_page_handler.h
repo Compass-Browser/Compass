@@ -415,6 +415,17 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // edits the handler refuses).
   bool CanShare();
   bool IsShared(const SidebarNode* node);
+  // The spaces "Move to Space" lists for |entries|, of the window's space: the
+  // profile's others, then, each profile's together, other listed profiles'
+  // that at least one of |entries| can move to.
+  std::vector<SpaceDirectory::Entry> GetSpacesToMoveTo(
+      const std::vector<SidebarNode*>& entries);
+  // Whether |node|, an entry of the window's space, can move to a space of
+  // |profile|, another one (docs/design/spaces.md, "Moving entries to another
+  // profile").
+  bool CanMoveToProfile(const SidebarNode& node, Profile* profile);
+  // Moves |node| to the listed space |space_id|, of any profile.
+  void MoveNodeToAnySpace(SidebarNode* node, const std::string& space_id);
   bool IsViewOnly(const SidebarNode* node);
   // The space with |id|, of any profile, unless it's a viewer's.
   SpaceModel* FindEditableSpace(const std::string& id);

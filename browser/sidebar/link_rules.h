@@ -60,6 +60,8 @@ class LinkRules {
   // Only http(s) URLs with a domain (not an IP address) match; ports, paths
   // and the host's case don't matter.
   std::optional<LinkRule> Match(const GURL& url) const;
+  // Every rule that matches, the most specific first.
+  std::vector<LinkRule> MatchAll(const GURL& url) const;
 
   // By domain.
   std::vector<LinkRule> rules() const;

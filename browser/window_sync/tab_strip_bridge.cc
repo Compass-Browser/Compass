@@ -479,6 +479,13 @@ std::unique_ptr<tabs::TabModel> TabStripBridge::ReleaseTab(
   return detached;
 }
 
+void TabStripBridge::DisownClosingTab(tabs::TabInterface* tab) {
+  // The page it shows: a navigation reaches the node up to 200 ms late.
+  UpdateNode(tab);
+  registry_->Unregister(tab);
+  disowned_.insert(tab->GetHandle());
+}
+
 void TabStripBridge::OnTabStripModelChanged(
     TabStripModel* tab_strip_model,
     const TabStripModelChange& change,
@@ -590,7 +597,8 @@ void TabStripBridge::OnTabChangedAt(tabs::TabInterface* tab,
   // An empty tab that navigated to a page (upstream opens some pages in
   // place of a new tab page): it gets its entry now.
   if (!updating_ && tab_strip_model_ && !GetNode(tab) &&
-      !IsPlaceholder(tab) && !IsEmptyTab(tab)) {
+      !IsPlaceholder(tab) && !IsEmptyTab(tab) &&
+      !disowned_.contains(tab->GetHandle())) {
     const int index = tab_strip_model_->GetIndexOfTab(tab);
     if (index != TabStripModel::kNoTab) {
       AddNodeForTab(tab, index);
@@ -1211,6 +1219,7 @@ void TabStripBridge::RemoveNodeForTab(tabs::TabInterface* tab,
                                       bool shown,
                                       std::optional<SessionID> history) {
   seen_.erase(tab->GetHandle());
+  disowned_.erase(tab->GetHandle());
   auto placeholder = placeholders_.find(tab->GetHandle());
   if (placeholder != placeholders_.end()) {
     const base::Uuid node_id = placeholder->second;

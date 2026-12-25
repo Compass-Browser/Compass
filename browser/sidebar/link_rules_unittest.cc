@@ -144,6 +144,35 @@ TEST(LinkRulesTest, SpaceListRoutesToExistingSpaces) {
   EXPECT_TRUE(list.link_rules().empty());
 }
 
+TEST(LinkRulesTest, MatchAllListsParentDomainsToo) {
+  LinkRules rules;
+  const base::Uuid work = base::Uuid::GenerateRandomV4();
+  const base::Uuid notes = base::Uuid::GenerateRandomV4();
+  ASSERT_TRUE(rules.Set("github.com", work));
+  ASSERT_TRUE(rules.Set("gist.github.com", notes));
+  ASSERT_TRUE(rules.Set("example.com", work));
+  const std::vector<LinkRule> matches =
+      rules.MatchAll(GURL("https://raw.gist.github.com/x"));
+  ASSERT_EQ(matches.size(), 2u);
+  EXPECT_EQ(matches[0].domain, "gist.github.com");
+  EXPECT_EQ(matches[0].space_id, notes);
+  EXPECT_EQ(matches[1].domain, "github.com");
+  EXPECT_TRUE(rules.MatchAll(GURL("https://other.test/")).empty());
+  EXPECT_TRUE(rules.MatchAll(GURL("file:///github.com")).empty());
+}
+
+TEST(LinkRulesTest, ARuleWhoseSpaceIsGoneGivesWayToTheParentDomains) {
+  SpaceList list;
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  SpaceModel* notes = list.AddSpace(2, u"Notes");
+  ASSERT_TRUE(list.SetLinkRule("github.com", work->id()));
+  ASSERT_TRUE(list.SetLinkRule("gist.github.com", notes->id()));
+  const GURL gist("https://gist.github.com/x");
+  EXPECT_EQ(list.FindRoutedSpace(gist), notes);
+  list.RemoveSpace(*notes);
+  EXPECT_EQ(list.FindRoutedSpace(gist), work);
+}
+
 class RulesRecorder : public SpaceList::Observer {
  public:
   void OnLinkRulesChanged() override { ++changes; }

@@ -16,14 +16,15 @@ import {CompassSettingsPage} from './page_base.js';
 // link-routing.md). A rule sends links from other apps on a domain (and its
 // subdomains) to a space, instead of a little window. Rules are listed by
 // domain with their space's icon and color; one whose space was deleted is
-// listed as broken. "links?add=<domain>" (the command bar's "Route this site
-// to space…") opens the form for that domain.
+// listed as broken. With more than one profile, the rules are every
+// profile's, and the spaces are grouped by profile. "links?add=<domain>" (the
+// command bar's "Route this site to space…") opens the form for that domain.
 export class CompassLinksPageElement extends CompassSettingsPage {
   private handler_ = SettingsHandler.getRemote();
   private rules_: LinkRule[] = [];
   private spaces_: LinkRuleSpace[] = [];
-  // The domain of the rule being edited; empty while adding one.
-  private editing_ = '';
+  // The rule being edited; null while adding one.
+  private editing_: LinkRule|null = null;
 
   protected get pageTitle() {
     return i18n('linksPageTitle');
@@ -90,6 +91,12 @@ export class CompassLinksPageElement extends CompassSettingsPage {
       const name = document.createElement('span');
       name.textContent = space.name;
       target.append(name);
+      if (space.profileName) {
+        const profile = document.createElement('span');
+        profile.className = 'links-profile';
+        profile.textContent = space.profileName;
+        target.append(profile);
+      }
     } else {
       target.classList.add('links-broken');
       target.textContent = i18n('linksPageSpaceDeleted');
@@ -106,8 +113,9 @@ export class CompassLinksPageElement extends CompassSettingsPage {
     remove.setAttribute(
         'aria-label', i18nF('linksPageDeleteSite', rule.domain));
     remove.addEventListener('click', async () => {
-      await this.handler_.removeLinkRule(rule.domain);
-      if (this.editing_ === rule.domain) {
+      await this.handler_.removeLinkRule(rule.domain, rule.spaceId);
+      if (this.editing_?.domain === rule.domain &&
+          this.editing_.spaceId === rule.spaceId) {
         this.closeForm_();
       }
       await this.refresh_();
@@ -142,14 +150,26 @@ export class CompassLinksPageElement extends CompassSettingsPage {
 
   // Adding a rule for |domain| (empty: typed), or editing |rule|.
   private openForm_(domain = '', rule: LinkRule|null = null) {
-    this.editing_ = rule ? rule.domain : '';
+    this.editing_ = rule;
     const select = this.$<HTMLSelectElement>('linkSpace');
-    select.replaceChildren(...this.spaces_.map(space => {
+    select.replaceChildren();
+    // Each profile's spaces are together, under its name if there's more
+    // than one.
+    let group: HTMLElement = select;
+    let groupProfile = '';
+    for (const space of this.spaces_) {
+      if (space.profileName && space.profileId !== groupProfile) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = space.profileName;
+        select.append(optgroup);
+        group = optgroup;
+        groupProfile = space.profileId;
+      }
       const option = document.createElement('option');
       option.value = space.id;
       option.textContent = space.name;
-      return option;
-    }));
+      group.append(option);
+    }
     const existing = rule ?? this.rules_.find(r => r.domain === domain);
     if (existing && this.findSpace_(existing.spaceId)) {
       select.value = existing.spaceId;
@@ -163,7 +183,7 @@ export class CompassLinksPageElement extends CompassSettingsPage {
   }
 
   private closeForm_() {
-    this.editing_ = '';
+    this.editing_ = null;
     this.show('linkRuleForm', false);
     this.show('addLinkRule', true);
   }

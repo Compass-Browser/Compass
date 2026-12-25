@@ -95,13 +95,19 @@ const base::Uuid* LinkRules::Find(std::string_view domain) const {
 }
 
 std::optional<LinkRule> LinkRules::Match(const GURL& url) const {
+  std::vector<LinkRule> rules = MatchAll(url);
+  return rules.empty() ? std::nullopt : std::optional(std::move(rules[0]));
+}
+
+std::vector<LinkRule> LinkRules::MatchAll(const GURL& url) const {
+  std::vector<LinkRule> rules;
   const std::string domain = DomainOf(url);
   std::string_view host = domain;
-  // The host, then each parent domain: the most specific rule first.
+  // The host, then each parent domain.
   while (!host.empty()) {
     auto it = rules_.find(std::string(host));
     if (it != rules_.end()) {
-      return LinkRule{it->first, it->second};
+      rules.push_back({it->first, it->second});
     }
     const size_t dot = host.find('.');
     if (dot == std::string_view::npos) {
@@ -109,7 +115,7 @@ std::optional<LinkRule> LinkRules::Match(const GURL& url) const {
     }
     host.remove_prefix(dot + 1);
   }
-  return std::nullopt;
+  return rules;
 }
 
 std::vector<LinkRule> LinkRules::rules() const {

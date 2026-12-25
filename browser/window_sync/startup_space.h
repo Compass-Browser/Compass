@@ -20,6 +20,10 @@ namespace compass {
 // Called by WindowFeatures for each window it's created for.
 void MaybeShowFirstSpaceAtStartup(BrowserWindowInterface* browser);
 
+// The window has shown something else by now (a link another app opened in its
+// space, link_routing.h): it won't switch to the first space any more.
+void KeepSpaceAtStartup();
+
 // Tests: whether the next first window is considered (default true).
 void SetShowFirstSpaceAtStartupForTesting(bool enabled);
 

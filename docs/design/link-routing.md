@@ -29,10 +29,38 @@ GitHub links from Slack go to Work, YouTube links from Mail to Home.
   bare public suffixes (`com`, `co.uk`), which would take a whole top-level
   domain. Unknown suffixes (`router.internal`) and private registries
   (`github.io`) are fine.
-- One rule per domain. Rules belong to the **profile** and outlive their
-  spaces: a rule whose space was deleted is ignored (the link opens in a
+- One rule per domain. A rule outlives its space: one whose space was
+  deleted is ignored (the next best rule applies, else the link opens in a
   little window) and settings list it as broken until it's edited or
   deleted.
+
+## Several profiles
+
+A rule can name any space in the switcher, whatever its profile (#75), and a
+link is checked against the rules of every listed profile
+(`SpaceDirectory`), wherever the user was last. `browser/window_sync/
+link_routing.h` has the code.
+
+- **A rule is kept by the profile that owns its space**: in that profile's
+  `SpaceList`, file and sync account. It's where the space is, so on every
+  device a rule and its space come together, and the profile's older
+  versions read a rule for a space they know. A rule in the profile the user
+  made it from would name a space that profile's account doesn't have:
+  broken on every other device and in older versions. iOS keeps them the
+  same way.
+- So one rule per domain is one **across the profiles**: making a rule
+  (`SetLinkRule()`) removes any other listed profile's rule for exactly that
+  domain. Pointing a rule at another profile's space moves it there.
+- **Which rule wins**: the most specific domain among all profiles' rules. If
+  two profiles have one for the same domain (made on two devices, or in an
+  older version, which only sees its own profile's), the last used
+  profile's, then the switcher's order. Rules whose space is gone don't
+  count.
+- A space assigned to another profile takes its rules along
+  (`MoveLinkRulesToProfile()`), unless that profile has a working one for the
+  domain. Android and iOS leave them behind, broken.
+- **Never** off the record, guest or system profiles: neither their rules (they
+  have none) nor their windows.
 
 ## What a link from another app does
 
@@ -45,20 +73,29 @@ stay where they open, as in Arc.
 - A link whose domain matches a rule whose space exists opens as a **new
   Today tab of that space**, active, in:
   1. the last active window showing that space, if there is one;
-  2. else the frontmost normal window, switched to that space;
+  2. else the window used last, of any listed profile
+     (`FindLastActiveWindowFor()`), switched to that space: if it's another
+     profile's, the window changes profile in place, as when switching by
+     hand ([profiles-in-place.md](profiles-in-place.md));
   3. else a new window, showing that space.
 
   Then the window is activated (Compass comes to the front).
 - Any other link opens in a little window, as before.
 - **Never incognito.** Off the record (an incognito-only launch, a forced
   incognito profile) nothing is routed: rules are the original profile's,
-  and an incognito window is never a target (the windows are looked up in
-  the profile itself, `FindLastActiveWindow()`).
-- At a cold start the rules come with the spaces' file; links that arrive
-  before it has loaded wait for it (`SpaceService::RunWhenLoaded()`).
+  and an incognito window is never a target.
+- **At a cold start** the rules come with the spaces' files. Links that arrive
+  earlier wait (`RunWhenLinkRulesKnown()`) until every listed profile's are
+  in, which the switcher loads at startup anyway. They don't wait when the
+  last used profile has a rule for the link's exact host, since no other rule
+  can beat it, and at most 5 seconds (`kLinkRulesTimeout`): a profile that
+  can't load doesn't lose the link, which goes by the rules that are in. With
+  one profile that's only its own file, as before.
+- A routed link decides the space the first window shows: it no longer switches
+  to the switcher's first space at startup (`KeepSpaceAtStartup()`,
+  [spaces.md](spaces.md), "Startup with several profiles").
 - `compass::OpenLinkFromAnotherApp()` decides per link;
-  `compass::OpenLinkInSpace()` finds the window (`GetWindowForSpace()`,
-  shared with the little window's "Open in <space>") and navigates a new
+  `compass::OpenLinkInSpace()` finds the window and navigates a new
   foreground tab there, which the window's `TabStripBridge` makes a Today
   entry as any new tab.
 
@@ -68,11 +105,15 @@ stay where they open, as in Arc.
   ([settings.md](settings.md)). The rules by domain, each with its space's
   icon on its color and name (a broken rule says "Space deleted"), **Edit**
   and **Delete**; **Add Site** opens a form: the domain (or a URL) and a
-  space. A domain that isn't one gets a note under the form.
+  space. A domain that isn't one gets a note under the form. With more than
+  one profile, the rules are every profile's, each naming its space's profile, and the space picker groups the spaces
+  under their profiles' names. **Delete** removes only that row's rule.
 - **The little window**: its space menu (⌄ beside "Open in <space>") has
-  **Always Open <domain> in ›** with the profile's spaces, the space the
+  **Always Open <domain> in ›** with the switcher's spaces, the space the
   domain's rule names checked. Picking one makes (or changes) the rule and
-  moves the page into that space, as picking the space above does. The ⌄
+  moves the page into that space, as picking the space above does; in
+  another profile's space the page loads again
+  ([little-window.md](little-window.md), "Other profiles' spaces"). The ⌄
   button now also shows with one space when the page has a domain, so the
   rule can be made there too.
 - **The command bar**: **Route this site to space…** (symbol `alt_route`),
@@ -82,8 +123,8 @@ stay where they open, as in Arc.
 
 ## Storage
 
-`SpaceList` (`browser/sidebar/space_list.h`) holds the rules
-(`LinkRules`, `link_rules.h`), next to the spaces and Favorites, so they're
+Each profile's `SpaceList` (`browser/sidebar/space_list.h`) holds the rules
+for its spaces (`LinkRules`, `link_rules.h`), next to the spaces and Favorites, so they're
 saved in `Compass Sidebar.json`:
 
 ```json
@@ -107,7 +148,7 @@ A new entity in the spaces type, `CompassLinkRule link_rule = 6` in
 | `domain = 2` | Normalized, as above. |
 | `space_uuid = 3` | The space's ID (`CompassSpace.uuid`). |
 
-- One entity per domain, keyed by it, so two devices that make a rule for
+- One entity per domain and profile, keyed by it, so two devices that make a rule for
   the same domain write the same entity; the later commit wins (also for
   a change of space). A delete removes the rule everywhere.
 - In the account of the rule's profile, like its spaces.
@@ -136,8 +177,10 @@ A new entity in the spaces type, `CompassLinkRule link_rule = 6` in
 iPhone and iPad route too: see [ios.md](ios.md), "Links routed to
 spaces". Default-browser links and the share sheet's little-window action
 are routed. Where it differs from the desktop: a small built-in
-public-suffix list instead of Chromium's, and matching across every
-profile's rules (the shown space's profile wins, else the home profile).
+public-suffix list instead of Chromium's; a tie between two profiles goes to
+the shown space's profile, else the home profile; and a most specific rule
+whose space is gone opens a little window, where the desktop goes on to a
+parent domain's rule.
 
 ## Tests
 
@@ -146,7 +189,13 @@ profile's rules (the shown space's profile wins, else the home profile).
   single names, public suffixes, wildcards in the middle), matching
   (subdomains, the most specific first, look-alike domains, case, ports and
   paths, IDN, only web pages), `SpaceList`'s routing to existing spaces and
-  its observers.
+  its observers; every match in order, and a rule whose space is gone giving
+  way to a parent domain's.
+- `LinkRoutingTest.*` (compass_unittests, two or three profiles): another
+  profile's rule, the most specific one, ties, the switcher's order, rules
+  whose space is gone, off the record, setting and removing rules across
+  profiles, rules going with a space that changes profile, and links waiting
+  for profiles that are loading, but not forever.
 - `SidebarSerializerTest.LinkRulesRoundTrip`, `LinkRulesMissingOrUnreadable`.
 - `CompassSpacesSyncBridgeTest.LinkRulesSync`, `LinkRuleOutlivesItsSpace`,
   `LinkRuleOfLocalSpaceStaysHere`, `LinkRuleEntities` (keys, validity, an
@@ -164,7 +213,7 @@ profile's rules (the shown space's profile wins, else the home profile).
 ## Not done
 
 - Rules by path or by the app the link came from (Arc routes by app too).
-- Routing to another profile's space on the desktop: rules name the
-  profile's own spaces.
+- Android routes only by the shown profile's rules
+  (`browser/android/spaces_bridge.cc`).
 - The settings page doesn't follow changes made while it's shown (it
   refreshes when it's shown again).

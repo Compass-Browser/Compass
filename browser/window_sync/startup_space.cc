@@ -34,6 +34,9 @@ constexpr base::TimeDelta kTimeout = base::Seconds(10);
 
 bool g_considered = false;
 
+// KeepSpaceAtStartup() was called.
+bool g_keep_space = false;
+
 // Waits for the directory, then switches the window once and goes.
 class StartupSpaceSwitcher : public SpaceDirectory::Observer {
  public:
@@ -52,7 +55,7 @@ class StartupSpaceSwitcher : public SpaceDirectory::Observer {
   // SpaceDirectory::Observer:
   void OnDirectoryChanged() override {
     SpaceDirectory* directory = SpaceDirectory::GetIfExists();
-    if (!directory || !browser_) {
+    if (!directory || !browser_ || g_keep_space) {
       Done();
       return;
     }
@@ -134,8 +137,13 @@ void MaybeShowFirstSpaceAtStartup(BrowserWindowInterface* browser) {
                      browser->GetWeakPtr()));
 }
 
+void KeepSpaceAtStartup() {
+  g_keep_space = true;
+}
+
 void SetShowFirstSpaceAtStartupForTesting(bool enabled) {
   g_considered = !enabled;
+  g_keep_space = false;
 }
 
 }  // namespace compass

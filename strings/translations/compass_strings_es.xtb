@@ -157,6 +157,7 @@
 <translation id="1581244049498330979">Código QR para añadir un teléfono</translation>
 <translation id="1581962803218266616">Mostrar en el Finder</translation>
 <translation id="1585682912603379747">No se ha importado nada.</translation>
+<translation id="1597200985275482062">Volver a abrir en <ph name="PROFILE_NAME"/></translation>
 <translation id="1603149561072820996">Se encuentra automáticamente</translation>
 <translation id="1605658421715042784">Copiar imagen</translation>
 <translation id="1617978453340422212">{COUNT, plural, =1 {1 espacio nuevo por añadir. Sus cookies, historial y contraseñas se quedan como se importaron la primera vez.} other {# espacios nuevos por añadir. Sus cookies, historial y contraseñas se quedan como se importaron la primera vez.}}</translation>

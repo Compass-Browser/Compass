@@ -19,8 +19,14 @@ if (!is_android) {
       "empty_tab.h",
       "last_active_profiles.cc",
       "last_active_profiles.h",
+      "leave_page.cc",
+      "leave_page.h",
+      "link_routing.cc",
+      "link_routing.h",
       "live_tab_registry.cc",
       "live_tab_registry.h",
+      "move_entry_to_profile.cc",
+      "move_entry_to_profile.h",
       "move_tab.cc",
       "move_tab.h",
       "pin_tab.cc",
@@ -85,20 +91,27 @@ if (!is_android) {
       "//components/sync_sessions",
       "//components/viz/common",
       "//content/public/browser",
+      "//extensions/browser",
+      "//extensions/common",
       "//skia",
       "//ui/base",
       "//ui/gfx",
       "//ui/gfx/codec",
+      "//url",
     ]
   }
 
   source_set("unit_tests") {
     testonly = true
     sources = [
+      "link_routing_unittest.cc",
+      "move_entry_to_profile_unittest.cc",
       "space_directory_unittest.cc",
       "space_swap_unittest.cc",
       "space_switch_unittest.cc",
       "tab_strip_bridge_unittest.cc",
+      "two_profile_test.cc",
+      "two_profile_test.h",
     ]
     deps = [
       ":window_sync",
@@ -113,9 +126,13 @@ if (!is_android) {
       "//chrome/test/base:browser_with_test_window_test",
       "//compass/browser/claude:prefs",
       "//compass/browser/prefs",
+      "//compass/browser/sidebar",
       "//compass/test:browser_window_test",
+      "//components/tabs:public",
       "//content/public/browser",
       "//content/public/common",
+      "//extensions/browser",
+      "//extensions/common",
       "//testing/gmock",
       "//testing/gtest",
       "//ui/base",
@@ -130,6 +147,7 @@ if (!is_android) {
     testonly = true
     defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
     sources = [
+      "move_entry_to_profile_browsertest.cc",
       "session_spaces_browsertest.cc",
       "session_sync_browsertest.cc",
     ]
@@ -141,6 +159,7 @@ if (!is_android) {
       "//chrome/browser/prefs",
       "//chrome/browser/prefs:util",
       "//chrome/browser/profiles:profile",
+      "//chrome/browser/profiles:profile_test_util",
       "//chrome/browser/sync",
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/sync",
@@ -149,14 +168,18 @@ if (!is_android) {
       "//chrome/test:test_support_ui",
       "//compass/browser/sidebar",
       "//compass/browser/ui",
+      "//components/javascript_dialogs",
       "//components/sync/protocol",
       "//components/sync_device_info",
       "//components/sync_sessions",
       "//components/sync_sessions:test_support",
+      "//components/tabs:public",
       "//content/public/browser",
       "//content/test:test_support",
+      "//net:test_support",
       "//testing/gmock",
       "//testing/gtest",
+      "//ui/base",
       "//url",
     ]
   }

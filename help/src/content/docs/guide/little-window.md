@@ -23,9 +23,11 @@ you quit.
   reloading, into your last used window as a new tab in Today, and the
   little window closes.
 - To pick another space, click the **⌄** button next to it (**Open in
-  Another Space**) and choose a space. The menu lists the spaces of the
-  same profile. It shows when you have more than one space, or when the
-  page is on a website.
+  Another Space**) and choose a space. It shows when you have more than one
+  space, or when the page is on a website. Spaces of your other
+  [profiles](/guide/profiles/) are listed under their profile's name: in one
+  of those the page opens again, with that profile's sign-ins, so what you
+  typed in it doesn't come along.
 
 If you always want a site's links in a particular space, choose **Always
 Open** followed by the site's name, such as **Always Open github.com in**,

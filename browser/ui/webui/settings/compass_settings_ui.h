@@ -35,7 +35,6 @@ namespace compass {
 class CompassSettingsUI;
 class SettingsSections;
 class SettingsWindowHandler;
-class SpaceList;
 
 namespace boosts {
 class BoostStore;
@@ -112,9 +111,10 @@ class ShortcutsPageHandler : public sidebar::mojom::SettingsHandler,
   void GetLinkRules(GetLinkRulesCallback callback) override;
   void SetLinkRule(const std::string& domain,
                    const std::string& space_id,
-                   const std::string& replacing,
+                   sidebar::mojom::LinkRulePtr replacing,
                    SetLinkRuleCallback callback) override;
   void RemoveLinkRule(const std::string& domain,
+                      const std::string& space_id,
                       RemoveLinkRuleCallback callback) override;
   void GetDevModeHosts(GetDevModeHostsCallback callback) override;
   void AddDevModeHost(const std::string& host,
@@ -176,9 +176,6 @@ class ShortcutsPageHandler : public sidebar::mojom::SettingsHandler,
   // long.
   std::string ShareLinkFor(const std::string& id);
   void OnBoostFileRead(std::string contents);
-  // The profile's spaces, if it has them (not off the record: the rules
-  // are the original profile's).
-  SpaceList* GetSpaceList();
   // The profile's Boosts, once loaded; null for none (Guest).
   boosts::BoostStore* GetBoostStore();
 
