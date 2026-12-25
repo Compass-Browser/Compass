@@ -158,7 +158,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@（可選）"
+            "value" : "%@（選填）"
           }
         }
       }
@@ -2066,7 +2066,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "12 個單詞"
+            "value" : "12 個單字"
           }
         }
       }
@@ -2269,7 +2269,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "來自「檔案」或 iCloud 雲盤的 .compassboost 檔案。"
+            "value" : "來自「檔案」或 iCloud 雲碟的 .compassboost 檔案。"
           }
         }
       }
@@ -2351,7 +2351,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "來自 aistudio.google.com 的 Gemini API 金鑰，儲存在這部裝置的鑰匙串中。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。"
+            "value" : "來自 aistudio.google.com 的 Gemini API 金鑰，儲存在這部裝置的鑰匙圈中。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。"
           }
         }
       }
@@ -2879,7 +2879,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "離開分頁時，正在播放且有聲音的影片會在視窗中繼續播放"
+            "value" : "離開 Compass 或鎖定螢幕時，影片的聲音會繼續播放"
           }
         }
       }
@@ -3160,7 +3160,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "來自 platform.openai.com 的 OpenAI API 金鑰，或在上方使用 ChatGPT 登入。金鑰儲存在這部裝置的鑰匙串中。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。"
+            "value" : "來自 platform.openai.com 的 OpenAI API 金鑰，或在上方使用 ChatGPT 登入。金鑰儲存在這部裝置的鑰匙圈中。Compass 的提示詞和工具專為 Claude 設計：其他模型使用瀏覽器的效果可能較差。"
           }
         }
       }
@@ -5176,7 +5176,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "來自 console.anthropic.com 的 Anthropic API 金鑰，或用於「進階」下所設端點的金鑰。金鑰儲存在這部裝置的鑰匙串中。來自 `claude setup-token` 的權杖會使用您的 Claude 訂閱，僅在接受下方風險後可用。"
+            "value" : "來自 console.anthropic.com 的 Anthropic API 金鑰，或用於「進階」下所設端點的金鑰。金鑰儲存在這部裝置的鑰匙圈中。來自 `claude setup-token` 的權杖會使用您的 Claude 訂閱，僅在接受下方風險後可用。"
           }
         }
       }
@@ -5540,7 +5540,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "任何擁有這些單詞的人都可以讀取您同步的資料。"
+            "value" : "任何擁有這些單字的人都可以讀取您同步的資料。"
           }
         }
       }
@@ -7807,7 +7807,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "截取"
+            "value" : "擷取"
           }
         }
       }
@@ -7888,7 +7888,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "要截取此區域嗎？"
+            "value" : "要擷取此區域嗎？"
           }
         }
       }
@@ -7970,7 +7970,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已截取到「%@」"
+            "value" : "已擷取到「%@」"
           }
         }
       }
@@ -8253,7 +8253,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "請檢查這 12 個單詞。"
+            "value" : "請檢查這 12 個單字。"
           }
         }
       }
@@ -8576,7 +8576,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Chrome 應用程式商店"
+            "value" : "Chrome 線上應用程式商店"
           }
         }
       }
@@ -13225,7 +13225,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "拖曳選擇要截取的內容"
+            "value" : "拖曳選擇要擷取的內容"
           }
         }
       }
@@ -14031,7 +14031,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "電子郵件或其他聯繫方式"
+            "value" : "電子郵件或其他聯絡方式"
           }
         }
       }
@@ -16314,7 +16314,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "全局網站設定"
+            "value" : "全域網站設定"
           }
         }
       }
@@ -16394,7 +16394,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "漸變色 %lld"
+            "value" : "漸層色 %lld"
           }
         }
       }
@@ -16435,7 +16435,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "漸變"
+            "value" : "漸層"
           }
         }
       }
@@ -19753,7 +19753,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "佈局"
+            "value" : "版面配置"
           }
         }
       }
@@ -20317,7 +20317,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "許可"
+            "value" : "授權條款"
           }
         }
       }
@@ -20925,7 +20925,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "較長的分頁標題在側邊欄中會顯示為短標題，例如將拉取請求的完整標題顯示為「PR #123：修復登入」。僅限側邊欄中的條目，絕不會儲存或同步；您為分頁設定的名稱優先。"
+            "value" : "較長的分頁標題在側邊欄中會顯示為短標題，例如將 Pull Request 的完整標題顯示為「PR #123：修復登入」。僅限側邊欄中的項目，絕不會儲存或同步；您為分頁設定的名稱優先。"
           }
         }
       }
@@ -23961,7 +23961,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iPhone 上沒有可通信的原生 App。"
+            "value" : "iPhone 上沒有可通訊的原生 App。"
           }
         }
       }
@@ -24530,7 +24530,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不是域名：請輸入類似 example.com 的域名或連結。"
+            "value" : "不是網域：請輸入類似 example.com 的網域或連結。"
           }
         }
       }
@@ -25420,7 +25420,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在這些網站上，重新載入始終會取得最新副本，而不使用快取；頁面上方的工具列會顯示完整網址和「複製」按鈕。一個網站涵蓋所有端口，因此 localhost 包含 localhost:3000；*.example.com 還包含其子網域。您也可以透過頁面選單或鍵盤上的 ⌘⇧D 開啟或關閉。"
+            "value" : "在這些網站上，重新載入始終會取得最新副本，而不使用快取；頁面上方的工具列會顯示完整網址和「複製」按鈕。一個網站涵蓋所有連接埠，因此 localhost 包含 localhost:3000；*.example.com 還包含其子網域。您也可以透過頁面選單或鍵盤上的 ⌘⇧D 開啟或關閉。"
           }
         }
       }
@@ -25743,7 +25743,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "只能截取網頁。"
+            "value" : "只能擷取網頁。"
           }
         }
       }
@@ -25985,7 +25985,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "開啟 Firefox 附加組件"
+            "value" : "開啟 Firefox 附加元件"
           }
         }
       }
@@ -26346,7 +26346,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "開啟 [API Tokens](https://dash.cloudflare.com/profile/api-tokens)，選擇 Create Token，然後使用 Edit Cloudflare Workers 模板。在這裡貼上權杖。"
+            "value" : "開啟 [API Tokens](https://dash.cloudflare.com/profile/api-tokens)，選擇 Create Token，然後使用 Edit Cloudflare Workers 範本。在這裡貼上權杖。"
           }
         }
       }
@@ -26872,7 +26872,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "開啟 Chrome 應用程式商店"
+            "value" : "開啟 Chrome 線上應用程式商店"
           }
         }
       }
@@ -27194,7 +27194,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "可選"
+            "value" : "選填"
           }
         }
       }
@@ -27235,7 +27235,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "可選。"
+            "value" : "選填。"
           }
         }
       }
@@ -27276,7 +27276,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "可選：僅當您希望收到回覆時填寫。"
+            "value" : "選填：僅當您希望收到回覆時填寫。"
           }
         }
       }
@@ -27882,7 +27882,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "貼上 Chrome 應用程式商店或 Firefox 附加組件的連結，或開啟商店，前往擴充功能的頁面，然後在選單中選擇「加入 Compass」。擴充功能會在所有設定檔中執行；桌面版擴充功能的部分功能在 iPhone 上不可用。"
+            "value" : "貼上 Chrome 線上應用程式商店或 Firefox 附加元件的連結，或開啟商店，前往擴充功能的頁面，然後在選單中選擇「加入 Compass」。擴充功能會在所有設定檔中執行；桌面版擴充功能的部分功能在 iPhone 上不可用。"
           }
         }
       }
@@ -31261,7 +31261,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "請將這 12 個單詞儲存在安全的地方，例如密碼管理工具中。僅當您丟失了所有同步裝置時才需要它們：如果沒有這些單詞，同步的資料將無法找回。"
+            "value" : "請將這 12 個單字儲存在安全的地方，例如密碼管理工具中。僅當您遺失了所有同步裝置時才需要它們：如果沒有這些單字，同步的資料將無法找回。"
           }
         }
       }
@@ -31884,7 +31884,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "分區"
+            "value" : "區段"
           }
         }
       }
@@ -36914,7 +36914,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "輕掃導航"
+            "value" : "輕掃導覽"
           }
         }
       }
@@ -38336,7 +38336,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "如果您丟失了所有裝置，可以用這 12 個單詞找回資料。Compass 會先要求您使用 Face ID 或輸入密碼。"
+            "value" : "如果您遺失了所有裝置，可以用這 12 個單字找回資料。Compass 會先要求您使用 Face ID 或輸入密碼。"
           }
         }
       }
@@ -39470,7 +39470,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此版本缺少許可文字。"
+            "value" : "此版本缺少授權條款文字。"
           }
         }
       }
@@ -39634,7 +39634,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "無法截取頁面。"
+            "value" : "無法擷取頁面。"
           }
         }
       }
@@ -40009,7 +40009,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "伺服器返回的不是模型清單。"
+            "value" : "伺服器傳回的不是模型清單。"
           }
         }
       }
@@ -40050,7 +40050,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "伺服器的金鑰（如果需要），儲存在這部裝置的鑰匙串中。"
+            "value" : "伺服器的金鑰（如果需要），儲存在這部裝置的鑰匙圈中。"
           }
         }
       }
@@ -40376,7 +40376,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "這些單詞不構成有效的復原碼。"
+            "value" : "這些單字不構成有效的復原碼。"
           }
         }
       }
@@ -40536,7 +40536,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "第三方許可"
+            "value" : "第三方授權條款"
           }
         }
       }
@@ -43923,7 +43923,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "請使用 https（僅連線至本機時可用 http），且不含查詢參數或憑據。"
+            "value" : "請使用 https（僅連線至本機時可用 http），且不含查詢參數或登入資訊。"
           }
         }
       }
@@ -44895,7 +44895,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "當分頁傳送到 iPhone 或 Android 手機時，Compass 的推送中繼 (%@) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。"
+            "value" : "當分頁傳送到 iPhone 或 Android 手機時，Compass 的推播中繼 (%@) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。"
           }
         }
       }
@@ -46475,7 +46475,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "向手機傳送分頁時的手機通知，透過 Compass 位於 push.compassbrowser.org 的推送中繼傳送"
+            "value" : "向手機傳送分頁時的手機通知，透過 Compass 位於 push.compassbrowser.org 的推播中繼傳送"
           }
         }
       }
@@ -47014,7 +47014,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "與其他 App 通信"
+            "value" : "與其他 App 通訊"
           }
         }
       }

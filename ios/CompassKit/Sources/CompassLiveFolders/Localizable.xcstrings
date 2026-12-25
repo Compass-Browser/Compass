@@ -201,7 +201,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不允許重定向到 %@"
+            "value" : "不允許重新導向到 %@"
           }
         }
       }
@@ -570,7 +570,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "重定向次數過多"
+            "value" : "重新導向次數過多"
           }
         }
       }

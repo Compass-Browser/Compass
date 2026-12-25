@@ -191,10 +191,10 @@
   <!-- Sync and sharing -->
   <!-- SyncScreenState.kt -->
   <string name="compass_sync_new_in_2">與他人共享空間、資料夾和 Easel</string>
-  <string name="compass_sync_new_in_3">向手機傳送分頁時的手機通知，透過 Compass 位於 push.compassbrowser.org 的推送中繼傳送</string>
+  <string name="compass_sync_new_in_3">向手機傳送分頁時的手機通知，透過 Compass 位於 push.compassbrowser.org 的推播中繼傳送</string>
   <string name="compass_sync_update_note_adds">新增：%1$s。您的資料和伺服器上的成員保持不變。</string>
   <string name="compass_sync_update_note">您的資料和伺服器上的成員保持不變。</string>
-  <string name="compass_sync_push_relay_details">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推送中繼 (%1$s) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。</string>
+  <string name="compass_sync_push_relay_details">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推播中繼 (%1$s) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。</string>
   <string name="compass_sync_member_joined">加入時間：%1$s</string>
   <plurals name="compass_sync_member_joined_linked">
     <item quantity="other">加入時間：%1$s · %2$d 個關聯帳號</item>
@@ -247,11 +247,11 @@
   <string name="compass_sync_cloudflare_title">Cloudflare 上的免費伺服器</string>
   <string name="compass_sync_cloudflare_intro">Compass 會在您自己的 Cloudflare 帳號中設定同步伺服器。它是免費的，只有您的裝置和您邀請的朋友可以使用。</string>
   <string name="compass_sync_phone_notifications">手機通知</string>
-  <string name="compass_sync_setup_push_relay">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推送中繼 (push.compassbrowser.org) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。您以後可以變更此設定。</string>
+  <string name="compass_sync_setup_push_relay">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推播中繼 (push.compassbrowser.org) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。您以後可以變更此設定。</string>
   <string name="compass_sync_sign_in_with_cloudflare">使用 Cloudflare 登入</string>
   <string name="compass_sync_no_cloudflare_account">沒有 Cloudflare 帳號？您可以在登入頁面上免費建立一個。Compass 僅將存取權用於設定伺服器，不會保留。</string>
   <string name="compass_sync_use_api_token">改用 API 權杖</string>
-  <string name="compass_sync_token_step_1">1. 開啟 API Tokens，選擇 Create Token，然後使用 Edit Cloudflare Workers 模板。</string>
+  <string name="compass_sync_token_step_1">1. 開啟 API Tokens，選擇 Create Token，然後使用 Edit Cloudflare Workers 範本。</string>
   <string name="compass_sync_open_api_tokens">開啟 API Tokens</string>
   <string name="compass_sync_token_step_2">2. 在這裡貼上權杖。</string>
   <string name="compass_sync_cloudflare_api_token">Cloudflare API 權杖</string>
@@ -280,12 +280,12 @@
   <string name="compass_sync_update">更新</string>
   <string name="compass_sync_remove_friend_text">對方會在一分鐘內停止在您的伺服器上同步，其資料會保留在自己的裝置上。您可以重新邀請對方。</string>
   <string name="compass_sync_remove_device_text">該裝置會停止同步，並從您的裝置清單中消失。其中的內容會保留，它也可以使用配對碼重新加入。擁有您復原碼的人仍可加入：要封鎖所有人，請在電腦上使用「重設同步」。</string>
-  <string name="compass_sync_save_words_text">請將這 12 個單詞儲存在安全的地方，例如密碼管理工具中。僅當您丟失了所有同步裝置時才需要它們：如果沒有這些單詞，同步的資料將無法找回。</string>
+  <string name="compass_sync_save_words_text">請將這 12 個單字儲存在安全的地方，例如密碼管理工具中。僅當您遺失了所有同步裝置時才需要它們：如果沒有這些單字，同步的資料將無法找回。</string>
   <string name="compass_sync_your_recovery_code">您的復原碼</string>
   <string name="compass_sync_i_saved_it">我已儲存</string>
   <string name="compass_sync_recovery_code_intro">任何裝置都可以使用它加入此同步鏈。Compass 會先要求您解鎖螢幕。</string>
   <string name="compass_sync_show_recovery_code">顯示復原碼</string>
-  <string name="compass_sync_no_screen_lock">這部裝置沒有設定螢幕鎖定，因此 Compass 未要求解鎖。任何拿到這部裝置的人都能看到這些單詞。</string>
+  <string name="compass_sync_no_screen_lock">這部裝置沒有設定螢幕鎖定，因此 Compass 未要求解鎖。任何拿到這部裝置的人都能看到這些單字。</string>
   <string name="compass_sync_hide">隱藏</string>
   <!-- SyncScreen.java -->
   <string name="compass_sync_summary_off">關閉</string>
@@ -400,7 +400,7 @@
   <string name="compass_settings_dark_sites_chosen">僅限您選擇的網站</string>
   <string name="compass_settings_dark_sites_when_dark">Compass 為深色時的所有網站</string>
   <string name="compass_settings_dark_sites_all">所有網站</string>
-  <string name="compass_settings_dark_sites_summary">自帶深色主題的網站會顯示其深色主題；Compass 會將其他網站調暗。您可以在網站資訊中為單個網站變更此設定。</string>
+  <string name="compass_settings_dark_sites_summary">網站若有自己的深色主題，就會使用該主題；Compass 會將其他網站調暗。您可以在網站資訊中為個別網站變更此設定。</string>
   <string name="compass_settings_clear_data">清除瀏覽資料</string>
   <string name="compass_settings_downloads">下載項目</string>
   <string name="compass_settings_privacy">隱私權</string>
@@ -413,7 +413,7 @@
   <string name="compass_settings_accessibility">無障礙</string>
   <string name="compass_settings_languages">語言</string>
   <string name="compass_settings_more_settings">更多設定</string>
-  <string name="compass_settings_licenses">第三方許可</string>
+  <string name="compass_settings_licenses">第三方授權條款</string>
   <string name="compass_settings_version">Compass %1$s</string>
   <string name="compass_settings_search_engine_managed">搜尋引擎由您的組織選擇。</string>
   <string name="compass_settings_search_with">搜尋時使用</string>
@@ -457,7 +457,7 @@
   <string name="compass_settings_space_deleted">空間已刪除</string>
   <string name="compass_settings_add_site">新增網站</string>
   <string name="compass_settings_site">網站</string>
-  <string name="compass_settings_site_invalid">這不是網站域名（例如 github.com）。</string>
+  <string name="compass_settings_site_invalid">這不是網站的網域（例如 github.com）。</string>
   <string name="compass_settings_site_subdomains">指向 %1$s 及其子網域的連結</string>
   <!-- CompassSettings.java -->
   <string name="compass_settings_permission_ask">先詢問</string>
@@ -466,7 +466,7 @@
   <string name="compass_settings_permission_camera">攝影機</string>
   <string name="compass_settings_permission_microphone">麥克風</string>
   <string name="compass_settings_permission_notifications">通知</string>
-  <string name="compass_settings_permission_popups">彈出式視窗和重定向</string>
+  <string name="compass_settings_permission_popups">彈出式視窗和重新導向</string>
   <string name="compass_settings_permission_automatic_downloads">自動下載</string>
   <string name="compass_settings_permission_sound">聲音</string>
   <string name="compass_settings_permission_javascript">JavaScript</string>
@@ -483,26 +483,26 @@
   <string name="compass_settings_license_unicode_title">Unicode 表情符號資料 (Unicode License V3)</string>
   <string name="compass_settings_license_unicode_about">空間表情符號選擇器中的表情符號及其名稱和關鍵字。</string>
   <string name="compass_settings_license_solar_title">Solar 圖示，由 480 Design 製作 (CC BY 4.0)</string>
-  <string name="compass_settings_license_solar_about">Compass 的圖示，已轉換為矢量可繪製對象並重新著色。</string>
+  <string name="compass_settings_license_solar_about">Compass 的圖示，已轉換為向量可繪製物件並重新著色。</string>
   <string name="compass_settings_license_about">%1$s 來源：%2$s。</string>
-  <string name="compass_settings_license_missing">此版本缺少許可文字。</string>
+  <string name="compass_settings_license_missing">此版本缺少授權條款文字。</string>
   <!-- ExtensionsUi.kt, Extensions.java -->
   <string name="compass_ext_title">擴充功能</string>
   <string name="compass_ext_unavailable">此視窗中無法使用擴充功能。</string>
-  <string name="compass_ext_empty">尚無擴充功能。請從 Chrome 應用程式商店新增。</string>
+  <string name="compass_ext_empty">尚無擴充功能。請從 Chrome 線上應用程式商店新增。</string>
   <string name="compass_ext_manage">管理擴充功能</string>
-  <string name="compass_ext_unlock_saved">使用您的指紋或面孔解鎖</string>
+  <string name="compass_ext_unlock_saved">使用指紋或臉部辨識解鎖</string>
   <string name="compass_ext_forget_password">刪除已儲存的密碼</string>
   <string name="compass_ext_unnamed">該擴充功能</string>
   <!-- ExtensionUnlock.kt -->
-  <string name="compass_ext_unlock_off_title">已關閉生物識別解鎖</string>
-  <string name="compass_ext_unlock_off_message">為 %1$s 已儲存的密碼無效。請輸入一次密碼以重新開啟生物識別解鎖。</string>
+  <string name="compass_ext_unlock_off_title">已關閉生物辨識解鎖</string>
+  <string name="compass_ext_unlock_off_message">為 %1$s 已儲存的密碼無效。請輸入一次密碼以重新開啟生物辨識解鎖。</string>
   <string name="compass_ext_unlock_prompt_title">解鎖 %1$s</string>
   <string name="compass_ext_unlock_type_password">輸入密碼</string>
-  <string name="compass_ext_unlock_offer_title">要使用生物識別解鎖 %1$s 嗎？</string>
-  <string name="compass_ext_unlock_offer_message">Compass 會將密碼儲存在這部裝置上，由您的指紋或面孔保護，並在 %1$s 要求時填寫。</string>
+  <string name="compass_ext_unlock_offer_title">要使用生物辨識解鎖 %1$s 嗎？</string>
+  <string name="compass_ext_unlock_offer_message">Compass 會將密碼儲存在這部裝置上，由指紋或臉部辨識保護，並在 %1$s 要求時填寫。</string>
   <string name="compass_ext_unlock_not_now">以後再說</string>
-  <string name="compass_ext_unlock_use_biometrics">使用生物識別</string>
+  <string name="compass_ext_unlock_use_biometrics">使用生物辨識</string>
   <!-- PasswordPickerActivity.kt, PasswordSaveActivity.java, CompassAutofillService.java -->
   <string name="compass_passwords_unlock_title">填寫 Compass 密碼</string>
   <string name="compass_passwords_start_failed">無法啟動 Compass。</string>
@@ -522,7 +522,7 @@
   <string name="compass_pwm_auto_sign_in_summary">使用您儲存的資訊登入網站，無需詢問</string>
   <string name="compass_pwm_saved">已儲存的密碼</string>
   <string name="compass_pwm_none">當您登入網站時，Compass 會詢問是否儲存密碼。已儲存的密碼會顯示在這裡。</string>
-  <string name="compass_pwm_no_results">沒有匹配的密碼</string>
+  <string name="compass_pwm_no_results">沒有符合的密碼</string>
   <string name="compass_pwm_unlock_title">顯示您的密碼</string>
   <string name="compass_pwm_username">使用者名稱</string>
   <string name="compass_pwm_password">密碼</string>
@@ -585,8 +585,8 @@
   <string name="compass_sidebar_split_with_ellipsis">分割畫面對象…</string>
   <string name="compass_sidebar_add_to_split_ellipsis">加入分割畫面…</string>
   <string name="compass_sidebar_separate_tabs">拆分分頁</string>
-  <string name="compass_split_layout">佈局</string>
-  <string name="compass_split_layout_ellipsis">佈局…</string>
+  <string name="compass_split_layout">版面配置</string>
+  <string name="compass_split_layout_ellipsis">版面配置…</string>
   <string name="compass_split_layout_side_by_side">左右並排</string>
   <string name="compass_split_layout_stacked">上下堆疊</string>
   <string name="compass_split_layout_grid">網格</string>
@@ -663,7 +663,7 @@
   <string name="compass_theme_more_colors">增加顏色</string>
   <string name="compass_theme_colors">顏色</string>
   <string name="compass_theme_lightness">亮度</string>
-  <string name="compass_theme_gradients">漸變</string>
+  <string name="compass_theme_gradients">漸層</string>
   <string name="compass_theme_color_pad">顏色面板</string>
   <!-- UndoToast.java -->
   <string name="compass_sidebar_closed_tab">已關閉「%1$s」</string>
@@ -677,10 +677,10 @@
   <string name="compass_sidebar_space_today">%1$s · 今天</string>
   <!-- Easels.java -->
   <string name="compass_easel_new_failed">無法建立 Easel。</string>
-  <string name="compass_easel_capture_web_only">只能截取網頁。</string>
+  <string name="compass_easel_capture_web_only">只能擷取網頁。</string>
   <string name="compass_easel_capture_title">擷取到 Easel</string>
   <string name="compass_easel_added_to">已加入「%1$s」</string>
-  <string name="compass_easel_capture_failed">無法截取頁面。</string>
+  <string name="compass_easel_capture_failed">無法擷取頁面。</string>
 
   <!-- Menus, bars, screens, widgets -->
   <!-- LinkMenu.java -->
@@ -705,14 +705,14 @@
   <string name="compass_site_microphone">麥克風</string>
   <string name="compass_site_notifications">通知</string>
   <string name="compass_site_clipboard">剪貼簿</string>
-  <string name="compass_site_motion_sensors">動作傳感器</string>
+  <string name="compass_site_motion_sensors">動作感應器</string>
   <string name="compass_site_midi_devices">MIDI 裝置</string>
   <string name="compass_site_nfc_devices">NFC 裝置</string>
   <string name="compass_site_ad_blocker">廣告封鎖工具</string>
   <string name="compass_site_dark_mode">深色模式</string>
   <string name="compass_site_desktop_site">桌面版網站</string>
   <string name="compass_site_sound">聲音</string>
-  <string name="compass_site_popups">彈出式視窗和重定向</string>
+  <string name="compass_site_popups">彈出式視窗和重新導向</string>
   <string name="compass_site_auto_pip">自動子母畫面</string>
   <string name="compass_site_javascript">JavaScript</string>
   <string name="compass_site_allowed">已允許</string>
@@ -752,7 +752,7 @@
   <string name="compass_command_continue_in_chat">在聊天中繼續</string>
   <string name="compass_command_about_this_page">關於此頁面：%1$s</string>
   <string name="compass_command_open_address">開啟網址</string>
-  <string name="compass_command_search_web">在網上搜尋</string>
+  <string name="compass_command_search_web">在網路上搜尋</string>
   <string name="compass_command_today">今天</string>
   <string name="compass_command_switch_to_tab">切換到分頁</string>
   <string name="compass_command_search_suggestions">搜尋建議</string>
@@ -798,7 +798,7 @@
   <string name="compass_peek_space">空間</string>
   <!-- FindBarUi.kt -->
   <string name="compass_find_placeholder">在頁面上尋找</string>
-  <string name="compass_find_no_matches">沒有匹配項</string>
+  <string name="compass_find_no_matches">沒有相符項目</string>
   <string name="compass_find_count">第 %1$d 個，共 %2$d 個</string>
   <!-- TabPickerUi.kt -->
   <string name="compass_tabs_no_incognito_tabs">沒有無痕分頁</string>
@@ -919,7 +919,7 @@
   <string name="compass_feedback_add_images">新增圖片…</string>
   <string name="compass_feedback_remove_image">移除圖片</string>
   <string name="compass_feedback_image_failed">無法讀取該圖片。請嘗試使用 PNG 或 JPEG。</string>
-  <string name="compass_feedback_system">新增系統資訊（裝置、處理器、記憶體、顯示卡、顯示屏）</string>
+  <string name="compass_feedback_system">新增系統資訊（裝置、處理器、記憶體、顯示卡、顯示器）</string>
   <string name="compass_feedback_privacy_note">傳送時不包含您的地址或任何可識別您身分的資訊。我們會閱讀每一份報告，其中一些會成為 GitHub 上的公開問題，但絕不會附上您的電子郵件地址。</string>
   <string name="compass_feedback_whats_sent_picture">以及上述頁面的圖片（JPEG 格式）。</string>
   <string name="compass_feedback_whats_sent_images">以及您新增的圖片（JPEG 格式），不包含拍攝地點或時間。</string>
@@ -936,7 +936,7 @@
   <string name="compass_feedback_crash_browser">Compass</string>
   <string name="compass_feedback_crash_page">某個頁面</string>
   <string name="compass_feedback_crash_gpu">圖形</string>
-  <string name="compass_feedback_crash_other">某個輔助進程</string>
-  <string name="compass_feedback_crash_note">您當時在做什麼？（可選）</string>
+  <string name="compass_feedback_crash_other">某個輔助處理程序</string>
+  <string name="compass_feedback_crash_note">您當時在做什麼？（選填）</string>
   <string name="compass_feedback_crash_memory_note">當機報告可能包含 Compass 記憶體中的部分內容，例如您開啟的網頁片段。報告會保密，並在 90 天後刪除。</string>
 </resources>
