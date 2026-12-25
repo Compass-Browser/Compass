@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "所有密码"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "所有密碼"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -99,6 +111,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Compass"
           }
         }
@@ -136,6 +154,12 @@
             "state" : "translated",
             "value" : "个人资料"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "設定檔"
+          }
         }
       }
     },
@@ -169,6 +193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "建議"
           }
         }
       }

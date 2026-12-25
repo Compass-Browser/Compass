@@ -1021,9 +1021,10 @@ Design and the desktop and server parts: [send-tab.md](send-tab.md).
 
 ## Localization
 
-English, Italian, Spanish, French, Brazilian Portuguese and Simplified
-Chinese (`en`, `it`, `es`, `fr`, `pt-BR`, `zh-Hans`; `developmentLanguage: en`; the project's
-`knownRegions`, which XcodeGen reads from the catalogs).
+English, Italian, Spanish, French, Brazilian Portuguese, Simplified Chinese
+and Traditional Chinese (`en`, `it`, `es`, `fr`, `pt-BR`, `zh-Hans`, `zh-Hant`).
+The development language is English. XcodeGen reads the project's
+`knownRegions` from the catalogs.
 
 - **String Catalogs per bundle:** `Localizable.xcstrings` in App, Widgets,
   Share, AutoFill, PushService and each CompassKit target with UI text
@@ -1031,7 +1032,7 @@ Chinese (`en`, `it`, `es`, `fr`, `pt-BR`, `zh-Hans`; `developmentLanguage: en`; 
   `defaultLocalization: "en"` and `.process` in `Package.swift`). CompassKit
   strings pass `bundle: .module`, or they'd look in the app's catalog.
   `InfoPlist.xcstrings` in App (camera, microphone, Face ID) and SafariOpen
-  (its name); the Safari popup uses `browser.i18n` with `_locales/{en,it,es,fr,pt_BR,zh_CN}`.
+  (its name); the Safari popup uses `browser.i18n` with `_locales/{en,it,es,fr,pt_BR,zh_CN,zh_TW}`.
 - **In code:** SwiftUI literals are keys already; `String` values use
   `String(localized:comment:)`, App Intents `LocalizedStringResource`.
   Counts are plural variations; sentences that name a kind (space, folder,

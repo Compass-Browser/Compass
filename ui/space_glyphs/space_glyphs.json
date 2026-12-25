@@ -8,6 +8,7 @@
     "en": "Places",
     "it": "Luoghi",
     "zh-CN": "地点",
+    "zh-TW": "地點",
     "pt-BR": "Lugares",
     "es": "Lugares",
     "fr": "Lieux"
@@ -19,6 +20,7 @@
     "en": "Work & study",
     "it": "Lavoro e studio",
     "zh-CN": "工作和学习",
+    "zh-TW": "工作和學習",
     "pt-BR": "Trabalho e estudo",
     "es": "Trabajo y estudios",
     "fr": "Travail et études"
@@ -30,6 +32,7 @@
     "en": "People",
     "it": "Persone",
     "zh-CN": "人物",
+    "zh-TW": "人物",
     "pt-BR": "Pessoas",
     "es": "Personas",
     "fr": "Personnes"
@@ -41,6 +44,7 @@
     "en": "Media & games",
     "it": "Media e giochi",
     "zh-CN": "媒体和游戏",
+    "zh-TW": "媒體和遊戲",
     "pt-BR": "Mídia e jogos",
     "es": "Multimedia y juegos",
     "fr": "Médias et jeux"
@@ -52,6 +56,7 @@
     "en": "Creative",
     "it": "Creatività",
     "zh-CN": "创意",
+    "zh-TW": "創意",
     "pt-BR": "Criatividade",
     "es": "Creatividad",
     "fr": "Création"
@@ -63,6 +68,7 @@
     "en": "Technology",
     "it": "Tecnologia",
     "zh-CN": "科技",
+    "zh-TW": "科技",
     "pt-BR": "Tecnologia",
     "es": "Tecnología",
     "fr": "Technologie"
@@ -74,6 +80,7 @@
     "en": "Money & shopping",
     "it": "Soldi e acquisti",
     "zh-CN": "理财和购物",
+    "zh-TW": "理財和購物",
     "pt-BR": "Dinheiro e compras",
     "es": "Dinero y compras",
     "fr": "Argent et achats"
@@ -85,6 +92,7 @@
     "en": "Travel",
     "it": "Viaggi",
     "zh-CN": "旅行",
+    "zh-TW": "旅行",
     "pt-BR": "Viagem",
     "es": "Viajes",
     "fr": "Voyages"
@@ -96,6 +104,7 @@
     "en": "Nature & weather",
     "it": "Natura e meteo",
     "zh-CN": "自然和天气",
+    "zh-TW": "自然和天氣",
     "pt-BR": "Natureza e clima",
     "es": "Naturaleza y tiempo",
     "fr": "Nature et météo"
@@ -107,6 +116,7 @@
     "en": "Food & drink",
     "it": "Cibo e bevande",
     "zh-CN": "美食和饮品",
+    "zh-TW": "美食和飲品",
     "pt-BR": "Comida e bebida",
     "es": "Comida y bebida",
     "fr": "Nourriture et boissons"
@@ -118,6 +128,7 @@
     "en": "Health & sport",
     "it": "Salute e sport",
     "zh-CN": "健康和运动",
+    "zh-TW": "健康和運動",
     "pt-BR": "Saúde e esporte",
     "es": "Salud y deporte",
     "fr": "Santé et sport"
@@ -129,6 +140,7 @@
     "en": "Time",
     "it": "Tempo",
     "zh-CN": "时间",
+    "zh-TW": "時間",
     "pt-BR": "Tempo",
     "es": "Hora y fecha",
     "fr": "Temps"
@@ -140,6 +152,7 @@
     "en": "Objects",
     "it": "Oggetti",
     "zh-CN": "物品",
+    "zh-TW": "物品",
     "pt-BR": "Objetos",
     "es": "Objetos",
     "fr": "Objets"
@@ -151,6 +164,7 @@
     "en": "Symbols",
     "it": "Simboli",
     "zh-CN": "符号",
+    "zh-TW": "符號",
     "pt-BR": "Símbolos",
     "es": "Símbolos",
     "fr": "Symboles"
@@ -166,6 +180,7 @@
     "en": "Home",
     "it": "Casa",
     "zh-CN": "家",
+    "zh-TW": "家",
     "pt-BR": "Início",
     "es": "Hogar",
     "fr": "Accueil"
@@ -179,6 +194,7 @@
     "en": "Work",
     "it": "Lavoro",
     "zh-CN": "工作",
+    "zh-TW": "工作",
     "pt-BR": "Trabalho",
     "es": "Trabajo",
     "fr": "Travail"
@@ -192,6 +208,7 @@
     "en": "Personal",
     "it": "Personale",
     "zh-CN": "个人",
+    "zh-TW": "個人",
     "pt-BR": "Pessoal",
     "es": "Personal",
     "fr": "Personnel"
@@ -205,6 +222,7 @@
     "en": "Code",
     "it": "Codice",
     "zh-CN": "代码",
+    "zh-TW": "程式碼",
     "pt-BR": "Código",
     "es": "Código",
     "fr": "Code"
@@ -218,6 +236,7 @@
     "en": "Database",
     "it": "Database",
     "zh-CN": "数据库",
+    "zh-TW": "資料庫",
     "pt-BR": "Banco de dados",
     "es": "Base de datos",
     "fr": "Base de données"
@@ -231,6 +250,7 @@
     "en": "Tools",
     "it": "Strumenti",
     "zh-CN": "工具",
+    "zh-TW": "工具",
     "pt-BR": "Ferramentas",
     "es": "Herramientas",
     "fr": "Outils"
@@ -244,6 +264,7 @@
     "en": "School",
     "it": "Scuola",
     "zh-CN": "学业",
+    "zh-TW": "學業",
     "pt-BR": "Escola",
     "es": "Estudios",
     "fr": "École"
@@ -257,6 +278,7 @@
     "en": "Book",
     "it": "Libro",
     "zh-CN": "书籍",
+    "zh-TW": "書籍",
     "pt-BR": "Livro",
     "es": "Libro",
     "fr": "Livre"
@@ -270,6 +292,7 @@
     "en": "Idea",
     "it": "Idea",
     "zh-CN": "想法",
+    "zh-TW": "想法",
     "pt-BR": "Ideia",
     "es": "Idea",
     "fr": "Idée"
@@ -283,6 +306,7 @@
     "en": "Art",
     "it": "Arte",
     "zh-CN": "艺术",
+    "zh-TW": "藝術",
     "pt-BR": "Arte",
     "es": "Arte",
     "fr": "Art"
@@ -296,6 +320,7 @@
     "en": "Photos",
     "it": "Foto",
     "zh-CN": "照片",
+    "zh-TW": "照片",
     "pt-BR": "Fotos",
     "es": "Fotos",
     "fr": "Photos"
@@ -309,6 +334,7 @@
     "en": "Music",
     "it": "Musica",
     "zh-CN": "音乐",
+    "zh-TW": "音樂",
     "pt-BR": "Música",
     "es": "Música",
     "fr": "Musique"
@@ -322,6 +348,7 @@
     "en": "Podcast",
     "it": "Podcast",
     "zh-CN": "播客",
+    "zh-TW": "Podcast",
     "pt-BR": "Podcast",
     "es": "Pódcast",
     "fr": "Podcast"
@@ -335,6 +362,7 @@
     "en": "Video",
     "it": "Video",
     "zh-CN": "视频",
+    "zh-TW": "影片",
     "pt-BR": "Vídeo",
     "es": "Vídeo",
     "fr": "Vidéo"
@@ -348,6 +376,7 @@
     "en": "Games",
     "it": "Giochi",
     "zh-CN": "游戏",
+    "zh-TW": "遊戲",
     "pt-BR": "Jogos",
     "es": "Juegos",
     "fr": "Jeux"
@@ -361,6 +390,7 @@
     "en": "Travel",
     "it": "Viaggi",
     "zh-CN": "旅行",
+    "zh-TW": "旅行",
     "pt-BR": "Viagem",
     "es": "Viajes",
     "fr": "Voyage"
@@ -374,6 +404,7 @@
     "en": "World",
     "it": "Mondo",
     "zh-CN": "世界",
+    "zh-TW": "世界",
     "pt-BR": "Mundo",
     "es": "Mundo",
     "fr": "Monde"
@@ -387,6 +418,7 @@
     "en": "Compass",
     "it": "Bussola",
     "zh-CN": "指南针",
+    "zh-TW": "指南針",
     "pt-BR": "Bússola",
     "es": "Brújula",
     "fr": "Boussole"
@@ -400,6 +432,7 @@
     "en": "Car",
     "it": "Auto",
     "zh-CN": "汽车",
+    "zh-TW": "汽車",
     "pt-BR": "Carro",
     "es": "Coche",
     "fr": "Voiture"
@@ -413,6 +446,7 @@
     "en": "Shopping",
     "it": "Acquisti",
     "zh-CN": "购物",
+    "zh-TW": "購物",
     "pt-BR": "Compras",
     "es": "Compras",
     "fr": "Shopping"
@@ -426,6 +460,7 @@
     "en": "Wallet",
     "it": "Portafoglio",
     "zh-CN": "钱包",
+    "zh-TW": "錢包",
     "pt-BR": "Carteira",
     "es": "Cartera",
     "fr": "Portefeuille"
@@ -439,6 +474,7 @@
     "en": "Finance",
     "it": "Finanza",
     "zh-CN": "财务",
+    "zh-TW": "財務",
     "pt-BR": "Finanças",
     "es": "Finanzas",
     "fr": "Finance"
@@ -452,6 +488,7 @@
     "en": "Science",
     "it": "Scienza",
     "zh-CN": "科学",
+    "zh-TW": "科學",
     "pt-BR": "Ciência",
     "es": "Ciencia",
     "fr": "Science"
@@ -465,6 +502,7 @@
     "en": "Law",
     "it": "Legge",
     "zh-CN": "法律",
+    "zh-TW": "法律",
     "pt-BR": "Direito",
     "es": "Derecho",
     "fr": "Droit"
@@ -478,6 +516,7 @@
     "en": "Security",
     "it": "Sicurezza",
     "zh-CN": "安全",
+    "zh-TW": "安全",
     "pt-BR": "Segurança",
     "es": "Seguridad",
     "fr": "Sécurité"
@@ -491,6 +530,7 @@
     "en": "Private",
     "it": "Privato",
     "zh-CN": "私密",
+    "zh-TW": "私密",
     "pt-BR": "Privado",
     "es": "Privado",
     "fr": "Privé"
@@ -504,6 +544,7 @@
     "en": "Party",
     "it": "Festa",
     "zh-CN": "派对",
+    "zh-TW": "派對",
     "pt-BR": "Festa",
     "es": "Fiesta",
     "fr": "Fête"
@@ -517,6 +558,7 @@
     "en": "Energy",
     "it": "Energia",
     "zh-CN": "能量",
+    "zh-TW": "能量",
     "pt-BR": "Energia",
     "es": "Energía",
     "fr": "Énergie"
@@ -530,6 +572,7 @@
     "en": "House",
     "it": "Abitazione",
     "zh-CN": "房屋",
+    "zh-TW": "房屋",
     "pt-BR": "Casa",
     "es": "Casa",
     "fr": "Maison"
@@ -543,6 +586,7 @@
     "en": "Happy home",
     "it": "Casa felice",
     "zh-CN": "幸福之家",
+    "zh-TW": "幸福之家",
     "pt-BR": "Lar feliz",
     "es": "Hogar feliz",
     "fr": "Foyer heureux"
@@ -556,6 +600,7 @@
     "en": "Buildings",
     "it": "Edifici",
     "zh-CN": "楼房",
+    "zh-TW": "樓房",
     "pt-BR": "Prédios",
     "es": "Edificios",
     "fr": "Immeubles"
@@ -569,6 +614,7 @@
     "en": "City",
     "it": "Città",
     "zh-CN": "城市",
+    "zh-TW": "城市",
     "pt-BR": "Cidade",
     "es": "Ciudad",
     "fr": "Ville"
@@ -582,6 +628,7 @@
     "en": "Shop",
     "it": "Negozio",
     "zh-CN": "商店",
+    "zh-TW": "商店",
     "pt-BR": "Loja",
     "es": "Tienda",
     "fr": "Boutique"
@@ -595,6 +642,7 @@
     "en": "Hospital",
     "it": "Ospedale",
     "zh-CN": "医院",
+    "zh-TW": "醫院",
     "pt-BR": "Hospital",
     "es": "Hospital",
     "fr": "Hôpital"
@@ -608,6 +656,7 @@
     "en": "Classroom",
     "it": "Aula",
     "zh-CN": "教室",
+    "zh-TW": "教室",
     "pt-BR": "Sala de aula",
     "es": "Aula",
     "fr": "Salle de classe"
@@ -621,6 +670,7 @@
     "en": "Library",
     "it": "Biblioteca",
     "zh-CN": "图书馆",
+    "zh-TW": "圖書館",
     "pt-BR": "Biblioteca",
     "es": "Biblioteca",
     "fr": "Bibliothèque"
@@ -634,6 +684,7 @@
     "en": "Map",
     "it": "Mappa",
     "zh-CN": "地图",
+    "zh-TW": "地圖",
     "pt-BR": "Mapa",
     "es": "Mapa",
     "fr": "Carte"
@@ -647,6 +698,7 @@
     "en": "Place",
     "it": "Luogo",
     "zh-CN": "位置",
+    "zh-TW": "位置",
     "pt-BR": "Lugar",
     "es": "Lugar",
     "fr": "Lieu"
@@ -660,6 +712,7 @@
     "en": "Flag",
     "it": "Bandiera",
     "zh-CN": "旗帜",
+    "zh-TW": "旗幟",
     "pt-BR": "Bandeira",
     "es": "Bandera",
     "fr": "Drapeau"
@@ -673,6 +726,7 @@
     "en": "Garage",
     "it": "Garage",
     "zh-CN": "车库",
+    "zh-TW": "車庫",
     "pt-BR": "Garagem",
     "es": "Garaje",
     "fr": "Garage"
@@ -686,6 +740,7 @@
     "en": "Living room",
     "it": "Soggiorno",
     "zh-CN": "客厅",
+    "zh-TW": "客廳",
     "pt-BR": "Sala de estar",
     "es": "Salón",
     "fr": "Salon"
@@ -699,6 +754,7 @@
     "en": "Bedroom",
     "it": "Camera da letto",
     "zh-CN": "卧室",
+    "zh-TW": "臥室",
     "pt-BR": "Quarto",
     "es": "Dormitorio",
     "fr": "Chambre"
@@ -712,6 +768,7 @@
     "en": "Armchair",
     "it": "Poltrona",
     "zh-CN": "扶手椅",
+    "zh-TW": "扶手椅",
     "pt-BR": "Poltrona",
     "es": "Sillón",
     "fr": "Fauteuil"
@@ -725,6 +782,7 @@
     "en": "Lamp",
     "it": "Lampada",
     "zh-CN": "台灯",
+    "zh-TW": "檯燈",
     "pt-BR": "Luminária",
     "es": "Lámpara",
     "fr": "Lampe"
@@ -738,6 +796,7 @@
     "en": "Door",
     "it": "Porta",
     "zh-CN": "门",
+    "zh-TW": "門",
     "pt-BR": "Porta",
     "es": "Puerta",
     "fr": "Porte"
@@ -751,6 +810,7 @@
     "en": "Key",
     "it": "Chiave",
     "zh-CN": "钥匙",
+    "zh-TW": "鑰匙",
     "pt-BR": "Chave",
     "es": "Llave",
     "fr": "Clé"
@@ -764,6 +824,7 @@
     "en": "Smart home",
     "it": "Casa intelligente",
     "zh-CN": "智能家居",
+    "zh-TW": "智慧家庭",
     "pt-BR": "Casa inteligente",
     "es": "Casa inteligente",
     "fr": "Maison connectée"
@@ -777,6 +838,7 @@
     "en": "Chandelier",
     "it": "Lampadario",
     "zh-CN": "吊灯",
+    "zh-TW": "吊燈",
     "pt-BR": "Lustre",
     "es": "Lámpara de araña",
     "fr": "Lustre"
@@ -790,6 +852,7 @@
     "en": "Briefcase",
     "it": "Valigetta",
     "zh-CN": "公文包",
+    "zh-TW": "公文包",
     "pt-BR": "Maleta",
     "es": "Maletín",
     "fr": "Mallette"
@@ -803,6 +866,7 @@
     "en": "Calendar",
     "it": "Calendario",
     "zh-CN": "日历",
+    "zh-TW": "行事曆",
     "pt-BR": "Calendário",
     "es": "Calendario",
     "fr": "Calendrier"
@@ -816,6 +880,7 @@
     "en": "Checklist",
     "it": "Lista di controllo",
     "zh-CN": "核对清单",
+    "zh-TW": "核對清單",
     "pt-BR": "Lista de verificação",
     "es": "Lista de control",
     "fr": "Liste de contrôle"
@@ -829,6 +894,7 @@
     "en": "Tasks",
     "it": "Attività",
     "zh-CN": "任务",
+    "zh-TW": "待辦事項",
     "pt-BR": "Tarefas",
     "es": "Tareas",
     "fr": "Tâches"
@@ -842,6 +908,7 @@
     "en": "Document",
     "it": "Documento",
     "zh-CN": "文档",
+    "zh-TW": "文件",
     "pt-BR": "Documento",
     "es": "Documento",
     "fr": "Document"
@@ -855,6 +922,7 @@
     "en": "Documents",
     "it": "Documenti",
     "zh-CN": "多份文档",
+    "zh-TW": "多份文件",
     "pt-BR": "Documentos",
     "es": "Documentos",
     "fr": "Documents"
@@ -868,6 +936,7 @@
     "en": "Folder",
     "it": "Cartella",
     "zh-CN": "文件夹",
+    "zh-TW": "資料夾",
     "pt-BR": "Pasta",
     "es": "Carpeta",
     "fr": "Dossier"
@@ -881,6 +950,7 @@
     "en": "Archive",
     "it": "Archivio",
     "zh-CN": "归档",
+    "zh-TW": "封存",
     "pt-BR": "Arquivo",
     "es": "Archivo",
     "fr": "Archive"
@@ -894,6 +964,7 @@
     "en": "Notebook",
     "it": "Quaderno",
     "zh-CN": "笔记本",
+    "zh-TW": "筆記本",
     "pt-BR": "Caderno",
     "es": "Cuaderno",
     "fr": "Carnet"
@@ -907,6 +978,7 @@
     "en": "Pen",
     "it": "Penna",
     "zh-CN": "钢笔",
+    "zh-TW": "鋼筆",
     "pt-BR": "Caneta",
     "es": "Bolígrafo",
     "fr": "Stylo"
@@ -920,6 +992,7 @@
     "en": "Writing",
     "it": "Scrittura",
     "zh-CN": "写作",
+    "zh-TW": "寫作",
     "pt-BR": "Escrita",
     "es": "Escritura",
     "fr": "Écriture"
@@ -933,6 +1006,7 @@
     "en": "Presentation",
     "it": "Presentazione",
     "zh-CN": "演示文稿",
+    "zh-TW": "簡報",
     "pt-BR": "Apresentação",
     "es": "Presentación",
     "fr": "Présentation"
@@ -946,6 +1020,7 @@
     "en": "Chart",
     "it": "Grafico",
     "zh-CN": "图表",
+    "zh-TW": "圖表",
     "pt-BR": "Gráfico",
     "es": "Gráfico",
     "fr": "Graphique"
@@ -959,6 +1034,7 @@
     "en": "Pie chart",
     "it": "Grafico a torta",
     "zh-CN": "饼图",
+    "zh-TW": "圓餅圖",
     "pt-BR": "Gráfico de pizza",
     "es": "Gráfico circular",
     "fr": "Camembert"
@@ -972,6 +1048,7 @@
     "en": "Growth",
     "it": "Crescita",
     "zh-CN": "增长",
+    "zh-TW": "成長",
     "pt-BR": "Crescimento",
     "es": "Crecimiento",
     "fr": "Croissance"
@@ -985,6 +1062,7 @@
     "en": "Goal",
     "it": "Obiettivo",
     "zh-CN": "目标",
+    "zh-TW": "目標",
     "pt-BR": "Meta",
     "es": "Objetivo",
     "fr": "Objectif"
@@ -998,6 +1076,7 @@
     "en": "Inbox",
     "it": "Posta in arrivo",
     "zh-CN": "收件箱",
+    "zh-TW": "收件匣",
     "pt-BR": "Caixa de entrada",
     "es": "Bandeja de entrada",
     "fr": "Boîte de réception"
@@ -1011,6 +1090,7 @@
     "en": "Mail",
     "it": "Posta",
     "zh-CN": "邮件",
+    "zh-TW": "郵件",
     "pt-BR": "E-mail",
     "es": "Correo",
     "fr": "E-mail"
@@ -1024,6 +1104,7 @@
     "en": "Printer",
     "it": "Stampante",
     "zh-CN": "打印机",
+    "zh-TW": "印表機",
     "pt-BR": "Impressora",
     "es": "Impresora",
     "fr": "Imprimante"
@@ -1037,6 +1118,7 @@
     "en": "Attachment",
     "it": "Allegato",
     "zh-CN": "附件",
+    "zh-TW": "附件",
     "pt-BR": "Anexo",
     "es": "Adjunto",
     "fr": "Pièce jointe"
@@ -1050,6 +1132,7 @@
     "en": "Design",
     "it": "Progettazione",
     "zh-CN": "设计",
+    "zh-TW": "設計",
     "pt-BR": "Design",
     "es": "Diseño",
     "fr": "Design"
@@ -1063,6 +1146,7 @@
     "en": "Diploma",
     "it": "Diploma",
     "zh-CN": "证书",
+    "zh-TW": "證書",
     "pt-BR": "Diploma",
     "es": "Diploma",
     "fr": "Diplôme"
@@ -1076,6 +1160,7 @@
     "en": "Reading",
     "it": "Lettura",
     "zh-CN": "阅读",
+    "zh-TW": "閱讀",
     "pt-BR": "Leitura",
     "es": "Lectura",
     "fr": "Lecture"
@@ -1089,6 +1174,7 @@
     "en": "Bookmark",
     "it": "Segnalibro",
     "zh-CN": "书签",
+    "zh-TW": "書籤",
     "pt-BR": "Marcador",
     "es": "Marcador",
     "fr": "Signet"
@@ -1102,6 +1188,7 @@
     "en": "Notes",
     "it": "Appunti",
     "zh-CN": "笔记",
+    "zh-TW": "筆記",
     "pt-BR": "Anotações",
     "es": "Notas",
     "fr": "Notes"
@@ -1115,6 +1202,7 @@
     "en": "Sticky note",
     "it": "Post-it",
     "zh-CN": "便利贴",
+    "zh-TW": "便利貼",
     "pt-BR": "Nota adesiva",
     "es": "Nota adhesiva",
     "fr": "Pense-bête"
@@ -1128,6 +1216,7 @@
     "en": "Board",
     "it": "Bacheca",
     "zh-CN": "看板",
+    "zh-TW": "看板",
     "pt-BR": "Quadro",
     "es": "Tablero",
     "fr": "Tableau"
@@ -1141,6 +1230,7 @@
     "en": "Topic",
     "it": "Argomento",
     "zh-CN": "话题",
+    "zh-TW": "話題",
     "pt-BR": "Tópico",
     "es": "Tema",
     "fr": "Sujet"
@@ -1154,6 +1244,7 @@
     "en": "Group",
     "it": "Gruppo",
     "zh-CN": "群组",
+    "zh-TW": "群組",
     "pt-BR": "Grupo",
     "es": "Grupo",
     "fr": "Groupe"
@@ -1167,6 +1258,7 @@
     "en": "Loved one",
     "it": "Persona cara",
     "zh-CN": "心爱的人",
+    "zh-TW": "心愛的人",
     "pt-BR": "Pessoa querida",
     "es": "Ser querido",
     "fr": "Être cher"
@@ -1180,6 +1272,7 @@
     "en": "Profile",
     "it": "Profilo",
     "zh-CN": "个人资料",
+    "zh-TW": "個人資料",
     "pt-BR": "Perfil",
     "es": "Perfil",
     "fr": "Profil"
@@ -1193,6 +1286,7 @@
     "en": "Partnership",
     "it": "Collaborazione",
     "zh-CN": "合作",
+    "zh-TW": "合作",
     "pt-BR": "Parceria",
     "es": "Colaboración",
     "fr": "Partenariat"
@@ -1206,6 +1300,7 @@
     "en": "Charity",
     "it": "Beneficenza",
     "zh-CN": "公益",
+    "zh-TW": "公益",
     "pt-BR": "Caridade",
     "es": "Solidaridad",
     "fr": "Solidarité"
@@ -1219,6 +1314,7 @@
     "en": "Heart",
     "it": "Cuore",
     "zh-CN": "爱心",
+    "zh-TW": "愛心",
     "pt-BR": "Coração",
     "es": "Corazón",
     "fr": "Cœur"
@@ -1232,6 +1328,7 @@
     "en": "Smile",
     "it": "Sorriso",
     "zh-CN": "微笑",
+    "zh-TW": "微笑",
     "pt-BR": "Sorriso",
     "es": "Sonrisa",
     "fr": "Sourire"
@@ -1245,6 +1342,7 @@
     "en": "Surprise",
     "it": "Sorpresa",
     "zh-CN": "惊喜",
+    "zh-TW": "驚喜",
     "pt-BR": "Surpresa",
     "es": "Sorpresa",
     "fr": "Surprise"
@@ -1258,6 +1356,7 @@
     "en": "Family",
     "it": "Famiglia",
     "zh-CN": "家人",
+    "zh-TW": "家人",
     "pt-BR": "Família",
     "es": "Familia",
     "fr": "Famille"
@@ -1271,6 +1370,7 @@
     "en": "Clothes",
     "it": "Vestiti",
     "zh-CN": "衣服",
+    "zh-TW": "衣服",
     "pt-BR": "Roupas",
     "es": "Ropa",
     "fr": "Vêtements"
@@ -1284,6 +1384,7 @@
     "en": "Crown",
     "it": "Corona",
     "zh-CN": "皇冠",
+    "zh-TW": "皇冠",
     "pt-BR": "Coroa",
     "es": "Corona",
     "fr": "Couronne"
@@ -1297,6 +1398,7 @@
     "en": "Award",
     "it": "Premio",
     "zh-CN": "奖牌",
+    "zh-TW": "獎牌",
     "pt-BR": "Prêmio",
     "es": "Premio",
     "fr": "Récompense"
@@ -1310,6 +1412,7 @@
     "en": "Trophy",
     "it": "Trofeo",
     "zh-CN": "奖杯",
+    "zh-TW": "獎盃",
     "pt-BR": "Troféu",
     "es": "Trofeo",
     "fr": "Trophée"
@@ -1323,6 +1426,7 @@
     "en": "Chat",
     "it": "Chat",
     "zh-CN": "聊天",
+    "zh-TW": "聊天",
     "pt-BR": "Chat",
     "es": "Chat",
     "fr": "Discussion"
@@ -1336,6 +1440,7 @@
     "en": "Feedback",
     "it": "Opinioni",
     "zh-CN": "反馈",
+    "zh-TW": "意見回饋",
     "pt-BR": "Feedback",
     "es": "Comentarios",
     "fr": "Commentaires"
@@ -1349,6 +1454,7 @@
     "en": "Call",
     "it": "Chiamata",
     "zh-CN": "通话",
+    "zh-TW": "通話",
     "pt-BR": "Ligação",
     "es": "Llamada",
     "fr": "Appel"
@@ -1362,6 +1468,7 @@
     "en": "Conversation",
     "it": "Conversazione",
     "zh-CN": "对话",
+    "zh-TW": "對話",
     "pt-BR": "Conversa",
     "es": "Conversación",
     "fr": "Conversation"
@@ -1375,6 +1482,7 @@
     "en": "Mailbox",
     "it": "Cassetta postale",
     "zh-CN": "信箱",
+    "zh-TW": "信箱",
     "pt-BR": "Caixa de correio",
     "es": "Buzón",
     "fr": "Boîte aux lettres"
@@ -1388,6 +1496,7 @@
     "en": "Gift",
     "it": "Regalo",
     "zh-CN": "礼物",
+    "zh-TW": "禮物",
     "pt-BR": "Presente",
     "es": "Regalo",
     "fr": "Cadeau"
@@ -1401,6 +1510,7 @@
     "en": "Balloon",
     "it": "Palloncino",
     "zh-CN": "气球",
+    "zh-TW": "氣球",
     "pt-BR": "Balão",
     "es": "Globo",
     "fr": "Ballon"
@@ -1414,6 +1524,7 @@
     "en": "Headphones",
     "it": "Cuffie",
     "zh-CN": "耳机",
+    "zh-TW": "耳機",
     "pt-BR": "Fones de ouvido",
     "es": "Auriculares",
     "fr": "Casque audio"
@@ -1427,6 +1538,7 @@
     "en": "Radio",
     "it": "Radio",
     "zh-CN": "收音机",
+    "zh-TW": "收音機",
     "pt-BR": "Rádio",
     "es": "Radio",
     "fr": "Radio"
@@ -1440,6 +1552,7 @@
     "en": "Play",
     "it": "Riproduci",
     "zh-CN": "播放",
+    "zh-TW": "播放",
     "pt-BR": "Reproduzir",
     "es": "Reproducir",
     "fr": "Lire"
@@ -1453,6 +1566,7 @@
     "en": "Movies",
     "it": "Film",
     "zh-CN": "电影",
+    "zh-TW": "電影",
     "pt-BR": "Filmes",
     "es": "Cine",
     "fr": "Cinéma"
@@ -1466,6 +1580,7 @@
     "en": "TV",
     "it": "TV",
     "zh-CN": "电视",
+    "zh-TW": "電視",
     "pt-BR": "TV",
     "es": "TV",
     "fr": "Télé"
@@ -1479,6 +1594,7 @@
     "en": "Playlist",
     "it": "Playlist",
     "zh-CN": "播放列表",
+    "zh-TW": "播放清單",
     "pt-BR": "Playlist",
     "es": "Lista de reproducción",
     "fr": "Playlist"
@@ -1492,6 +1608,7 @@
     "en": "Music library",
     "it": "Libreria musicale",
     "zh-CN": "音乐库",
+    "zh-TW": "音樂庫",
     "pt-BR": "Biblioteca de músicas",
     "es": "Biblioteca musical",
     "fr": "Bibliothèque musicale"
@@ -1505,6 +1622,7 @@
     "en": "Vinyl",
     "it": "Vinile",
     "zh-CN": "黑胶唱片",
+    "zh-TW": "黑膠唱片",
     "pt-BR": "Vinil",
     "es": "Vinilo",
     "fr": "Vinyle"
@@ -1518,6 +1636,7 @@
     "en": "Camera",
     "it": "Fotocamera",
     "zh-CN": "相机",
+    "zh-TW": "相機",
     "pt-BR": "Câmera",
     "es": "Cámara",
     "fr": "Appareil photo"
@@ -1531,6 +1650,7 @@
     "en": "Panorama",
     "it": "Panorama",
     "zh-CN": "全景",
+    "zh-TW": "全景",
     "pt-BR": "Panorama",
     "es": "Panorama",
     "fr": "Panorama"
@@ -1544,6 +1664,7 @@
     "en": "Tickets",
     "it": "Biglietti",
     "zh-CN": "门票",
+    "zh-TW": "門票",
     "pt-BR": "Ingressos",
     "es": "Entradas",
     "fr": "Billets"
@@ -1557,6 +1678,7 @@
     "en": "Controller",
     "it": "Controller",
     "zh-CN": "手柄",
+    "zh-TW": "遊戲手把",
     "pt-BR": "Controle",
     "es": "Mando",
     "fr": "Manette"
@@ -1570,6 +1692,7 @@
     "en": "Board games",
     "it": "Giochi da tavolo",
     "zh-CN": "桌游",
+    "zh-TW": "桌遊",
     "pt-BR": "Jogos de tabuleiro",
     "es": "Juegos de mesa",
     "fr": "Jeux de société"
@@ -1583,6 +1706,7 @@
     "en": "Puzzle",
     "it": "Puzzle",
     "zh-CN": "拼图",
+    "zh-TW": "拼圖",
     "pt-BR": "Quebra-cabeça",
     "es": "Rompecabezas",
     "fr": "Puzzle"
@@ -1596,6 +1720,7 @@
     "en": "Broadcast",
     "it": "Trasmissione",
     "zh-CN": "广播",
+    "zh-TW": "廣播",
     "pt-BR": "Transmissão",
     "es": "Emisión",
     "fr": "Diffusion"
@@ -1609,6 +1734,7 @@
     "en": "Streaming",
     "it": "Streaming",
     "zh-CN": "流媒体",
+    "zh-TW": "串流",
     "pt-BR": "Streaming",
     "es": "Streaming",
     "fr": "Streaming"
@@ -1622,6 +1748,7 @@
     "en": "Studio",
     "it": "Studio",
     "zh-CN": "录音室",
+    "zh-TW": "錄音室",
     "pt-BR": "Estúdio",
     "es": "Estudio",
     "fr": "Studio"
@@ -1635,6 +1762,7 @@
     "en": "Turntable",
     "it": "Giradischi",
     "zh-CN": "唱机",
+    "zh-TW": "唱機",
     "pt-BR": "Toca-discos",
     "es": "Tocadiscos",
     "fr": "Platine"
@@ -1648,6 +1776,7 @@
     "en": "Theatre",
     "it": "Teatro",
     "zh-CN": "戏剧",
+    "zh-TW": "戲劇",
     "pt-BR": "Teatro",
     "es": "Teatro",
     "fr": "Théâtre"
@@ -1661,6 +1790,7 @@
     "en": "Magic",
     "it": "Magia",
     "zh-CN": "魔术",
+    "zh-TW": "魔術",
     "pt-BR": "Mágica",
     "es": "Magia",
     "fr": "Magie"
@@ -1674,6 +1804,7 @@
     "en": "Brush",
     "it": "Pennello",
     "zh-CN": "画笔",
+    "zh-TW": "畫筆",
     "pt-BR": "Pincel",
     "es": "Pincel",
     "fr": "Pinceau"
@@ -1687,6 +1818,7 @@
     "en": "Colors",
     "it": "Colori",
     "zh-CN": "颜色",
+    "zh-TW": "顏色",
     "pt-BR": "Cores",
     "es": "Colores",
     "fr": "Couleurs"
@@ -1700,6 +1832,7 @@
     "en": "Color picker",
     "it": "Contagocce",
     "zh-CN": "取色器",
+    "zh-TW": "滴管",
     "pt-BR": "Conta-gotas",
     "es": "Cuentagotas",
     "fr": "Pipette"
@@ -1713,6 +1846,7 @@
     "en": "Drawing",
     "it": "Disegno",
     "zh-CN": "绘画",
+    "zh-TW": "繪畫",
     "pt-BR": "Desenho",
     "es": "Dibujo",
     "fr": "Dessin"
@@ -1726,6 +1860,7 @@
     "en": "Crafts",
     "it": "Fai da te",
     "zh-CN": "手工",
+    "zh-TW": "手工",
     "pt-BR": "Artesanato",
     "es": "Manualidades",
     "fr": "Loisirs créatifs"
@@ -1739,6 +1874,7 @@
     "en": "Layers",
     "it": "Livelli",
     "zh-CN": "图层",
+    "zh-TW": "圖層",
     "pt-BR": "Camadas",
     "es": "Capas",
     "fr": "Calques"
@@ -1752,6 +1888,7 @@
     "en": "Crop",
     "it": "Ritaglio",
     "zh-CN": "裁剪",
+    "zh-TW": "裁切",
     "pt-BR": "Recorte",
     "es": "Recortar",
     "fr": "Recadrage"
@@ -1765,6 +1902,7 @@
     "en": "Prototype",
     "it": "Prototipo",
     "zh-CN": "原型",
+    "zh-TW": "原型",
     "pt-BR": "Protótipo",
     "es": "Prototipo",
     "fr": "Prototype"
@@ -1778,6 +1916,7 @@
     "en": "Typography",
     "it": "Tipografia",
     "zh-CN": "字体排印",
+    "zh-TW": "字型排印",
     "pt-BR": "Tipografia",
     "es": "Tipografía",
     "fr": "Typographie"
@@ -1791,6 +1930,7 @@
     "en": "Sketch",
     "it": "Schizzo",
     "zh-CN": "草图",
+    "zh-TW": "草圖",
     "pt-BR": "Esboço",
     "es": "Boceto",
     "fr": "Croquis"
@@ -1804,6 +1944,7 @@
     "en": "Sparkle",
     "it": "Scintille",
     "zh-CN": "闪耀",
+    "zh-TW": "閃耀",
     "pt-BR": "Brilho",
     "es": "Destellos",
     "fr": "Éclat"
@@ -1817,6 +1958,7 @@
     "en": "Wand",
     "it": "Bacchetta",
     "zh-CN": "魔杖",
+    "zh-TW": "魔杖",
     "pt-BR": "Varinha",
     "es": "Varita",
     "fr": "Baguette magique"
@@ -1830,6 +1972,7 @@
     "en": "Photography",
     "it": "Fotografia",
     "zh-CN": "摄影",
+    "zh-TW": "攝影",
     "pt-BR": "Fotografia",
     "es": "Fotografía",
     "fr": "Photographie"
@@ -1843,6 +1986,7 @@
     "en": "Video editing",
     "it": "Montaggio video",
     "zh-CN": "视频剪辑",
+    "zh-TW": "影片剪輯",
     "pt-BR": "Edição de vídeo",
     "es": "Edición de vídeo",
     "fr": "Montage vidéo"
@@ -1856,6 +2000,7 @@
     "en": "Frame",
     "it": "Cornice",
     "zh-CN": "画框",
+    "zh-TW": "畫框",
     "pt-BR": "Moldura",
     "es": "Marco",
     "fr": "Cadre"
@@ -1869,6 +2014,7 @@
     "en": "Decorating",
     "it": "Decorazione",
     "zh-CN": "装修",
+    "zh-TW": "裝潢",
     "pt-BR": "Decoração",
     "es": "Decoración",
     "fr": "Décoration"
@@ -1882,6 +2028,7 @@
     "en": "Layout",
     "it": "Impaginazione",
     "zh-CN": "布局",
+    "zh-TW": "版面配置",
     "pt-BR": "Layout",
     "es": "Disposición",
     "fr": "Mise en page"
@@ -1895,6 +2042,7 @@
     "en": "Fashion",
     "it": "Moda",
     "zh-CN": "时尚",
+    "zh-TW": "時尚",
     "pt-BR": "Moda",
     "es": "Moda",
     "fr": "Mode"
@@ -1908,6 +2056,7 @@
     "en": "Programming",
     "it": "Programmazione",
     "zh-CN": "编程",
+    "zh-TW": "程式設計",
     "pt-BR": "Programação",
     "es": "Programación",
     "fr": "Programmation"
@@ -1921,6 +2070,7 @@
     "en": "Terminal",
     "it": "Terminale",
     "zh-CN": "终端",
+    "zh-TW": "終端機",
     "pt-BR": "Terminal",
     "es": "Terminal",
     "fr": "Terminal"
@@ -1934,6 +2084,7 @@
     "en": "Server",
     "it": "Server",
     "zh-CN": "服务器",
+    "zh-TW": "伺服器",
     "pt-BR": "Servidor",
     "es": "Servidor",
     "fr": "Serveur"
@@ -1947,6 +2098,7 @@
     "en": "Cloud",
     "it": "Cloud",
     "zh-CN": "云",
+    "zh-TW": "雲端",
     "pt-BR": "Nuvem",
     "es": "Nube",
     "fr": "Cloud"
@@ -1960,6 +2112,7 @@
     "en": "Chip",
     "it": "Chip",
     "zh-CN": "芯片",
+    "zh-TW": "晶片",
     "pt-BR": "Chip",
     "es": "Chip",
     "fr": "Puce"
@@ -1973,6 +2126,7 @@
     "en": "Computer",
     "it": "Computer",
     "zh-CN": "电脑",
+    "zh-TW": "電腦",
     "pt-BR": "Computador",
     "es": "Ordenador",
     "fr": "Ordinateur"
@@ -1986,6 +2140,7 @@
     "en": "Laptop",
     "it": "Portatile",
     "zh-CN": "笔记本电脑",
+    "zh-TW": "筆記型電腦",
     "pt-BR": "Notebook",
     "es": "Portátil",
     "fr": "Ordinateur portable"
@@ -1999,6 +2154,7 @@
     "en": "Phone",
     "it": "Smartphone",
     "zh-CN": "手机",
+    "zh-TW": "手機",
     "pt-BR": "Celular",
     "es": "Teléfono",
     "fr": "Téléphone"
@@ -2012,6 +2168,7 @@
     "en": "Tablet",
     "it": "Tablet",
     "zh-CN": "平板电脑",
+    "zh-TW": "平板電腦",
     "pt-BR": "Tablet",
     "es": "Tableta",
     "fr": "Tablette"
@@ -2025,6 +2182,7 @@
     "en": "Keyboard",
     "it": "Tastiera",
     "zh-CN": "键盘",
+    "zh-TW": "鍵盤",
     "pt-BR": "Teclado",
     "es": "Teclado",
     "fr": "Clavier"
@@ -2038,6 +2196,7 @@
     "en": "Mouse",
     "it": "Mouse",
     "zh-CN": "鼠标",
+    "zh-TW": "滑鼠",
     "pt-BR": "Mouse",
     "es": "Ratón",
     "fr": "Souris"
@@ -2051,6 +2210,7 @@
     "en": "Bug",
     "it": "Bug",
     "zh-CN": "错误",
+    "zh-TW": "程式錯誤",
     "pt-BR": "Bug",
     "es": "Error",
     "fr": "Bug"
@@ -2064,6 +2224,7 @@
     "en": "Git",
     "it": "Git",
     "zh-CN": "Git",
+    "zh-TW": "Git",
     "pt-BR": "Git",
     "es": "Git",
     "fr": "Git"
@@ -2077,6 +2238,7 @@
     "en": "Branches",
     "it": "Rami",
     "zh-CN": "分支",
+    "zh-TW": "分支",
     "pt-BR": "Ramificações",
     "es": "Ramas",
     "fr": "Branches"
@@ -2090,6 +2252,7 @@
     "en": "Plug-in",
     "it": "Plug-in",
     "zh-CN": "插件",
+    "zh-TW": "外掛程式",
     "pt-BR": "Plug-in",
     "es": "Complemento",
     "fr": "Plugin"
@@ -2103,6 +2266,7 @@
     "en": "Network",
     "it": "Rete",
     "zh-CN": "网络",
+    "zh-TW": "網路",
     "pt-BR": "Rede",
     "es": "Red",
     "fr": "Réseau"
@@ -2116,6 +2280,7 @@
     "en": "Spooky",
     "it": "Spettrale",
     "zh-CN": "惊悚",
+    "zh-TW": "驚悚",
     "pt-BR": "Assustador",
     "es": "Escalofriante",
     "fr": "Effrayant"
@@ -2129,6 +2294,7 @@
     "en": "SIM",
     "it": "SIM",
     "zh-CN": "SIM 卡",
+    "zh-TW": "SIM 卡",
     "pt-BR": "SIM",
     "es": "SIM",
     "fr": "SIM"
@@ -2142,6 +2308,7 @@
     "en": "Storage",
     "it": "Archiviazione",
     "zh-CN": "存储",
+    "zh-TW": "儲存",
     "pt-BR": "Armazenamento",
     "es": "Almacenamiento",
     "fr": "Stockage"
@@ -2155,6 +2322,7 @@
     "en": "Battery",
     "it": "Batteria",
     "zh-CN": "电池",
+    "zh-TW": "電池",
     "pt-BR": "Bateria",
     "es": "Batería",
     "fr": "Batterie"
@@ -2168,6 +2336,7 @@
     "en": "USB",
     "it": "USB",
     "zh-CN": "USB",
+    "zh-TW": "USB",
     "pt-BR": "USB",
     "es": "USB",
     "fr": "USB"
@@ -2181,6 +2350,7 @@
     "en": "Merge",
     "it": "Unione",
     "zh-CN": "合并",
+    "zh-TW": "合併",
     "pt-BR": "Mesclagem",
     "es": "Fusión",
     "fr": "Fusion"
@@ -2194,6 +2364,7 @@
     "en": "Command",
     "it": "Comando",
     "zh-CN": "命令",
+    "zh-TW": "指令",
     "pt-BR": "Comando",
     "es": "Comando",
     "fr": "Commande"
@@ -2207,6 +2378,7 @@
     "en": "Settings",
     "it": "Impostazioni",
     "zh-CN": "设置",
+    "zh-TW": "設定",
     "pt-BR": "Configurações",
     "es": "Ajustes",
     "fr": "Paramètres"
@@ -2220,6 +2392,7 @@
     "en": "Atom",
     "it": "Atomo",
     "zh-CN": "原子",
+    "zh-TW": "原子",
     "pt-BR": "Átomo",
     "es": "Átomo",
     "fr": "Atome"
@@ -2233,6 +2406,7 @@
     "en": "Satellite",
     "it": "Satellite",
     "zh-CN": "卫星",
+    "zh-TW": "衛星",
     "pt-BR": "Satélite",
     "es": "Satélite",
     "fr": "Satellite"
@@ -2246,6 +2420,7 @@
     "en": "Antenna",
     "it": "Antenna",
     "zh-CN": "天线",
+    "zh-TW": "天線",
     "pt-BR": "Antena",
     "es": "Antena",
     "fr": "Antenne"
@@ -2259,6 +2434,7 @@
     "en": "Data center",
     "it": "Data center",
     "zh-CN": "数据中心",
+    "zh-TW": "資料中心",
     "pt-BR": "Data center",
     "es": "Centro de datos",
     "fr": "Centre de données"
@@ -2272,6 +2448,7 @@
     "en": "Card",
     "it": "Carta",
     "zh-CN": "银行卡",
+    "zh-TW": "銀行卡",
     "pt-BR": "Cartão",
     "es": "Tarjeta",
     "fr": "Carte bancaire"
@@ -2285,6 +2462,7 @@
     "en": "Cash",
     "it": "Contanti",
     "zh-CN": "现金",
+    "zh-TW": "現金",
     "pt-BR": "Dinheiro",
     "es": "Efectivo",
     "fr": "Espèces"
@@ -2298,6 +2476,7 @@
     "en": "Dollar",
     "it": "Dollaro",
     "zh-CN": "美元",
+    "zh-TW": "美元",
     "pt-BR": "Dólar",
     "es": "Dólar",
     "fr": "Dollar"
@@ -2311,6 +2490,7 @@
     "en": "Euro",
     "it": "Euro",
     "zh-CN": "欧元",
+    "zh-TW": "歐元",
     "pt-BR": "Euro",
     "es": "Euro",
     "fr": "Euro"
@@ -2324,6 +2504,7 @@
     "en": "Bills",
     "it": "Bollette",
     "zh-CN": "账单",
+    "zh-TW": "帳單",
     "pt-BR": "Contas",
     "es": "Facturas",
     "fr": "Factures"
@@ -2337,6 +2518,7 @@
     "en": "Savings",
     "it": "Risparmi",
     "zh-CN": "储蓄",
+    "zh-TW": "儲蓄",
     "pt-BR": "Poupança",
     "es": "Ahorros",
     "fr": "Épargne"
@@ -2350,6 +2532,7 @@
     "en": "Budget",
     "it": "Budget",
     "zh-CN": "预算",
+    "zh-TW": "預算",
     "pt-BR": "Orçamento",
     "es": "Presupuesto",
     "fr": "Budget"
@@ -2363,6 +2546,7 @@
     "en": "Price",
     "it": "Prezzo",
     "zh-CN": "价格",
+    "zh-TW": "價格",
     "pt-BR": "Preço",
     "es": "Precio",
     "fr": "Prix"
@@ -2376,6 +2560,7 @@
     "en": "Shopping bag",
     "it": "Borsa della spesa",
     "zh-CN": "购物袋",
+    "zh-TW": "購物袋",
     "pt-BR": "Sacola de compras",
     "es": "Bolsa de la compra",
     "fr": "Sac de shopping"
@@ -2389,6 +2574,7 @@
     "en": "Cart",
     "it": "Carrello",
     "zh-CN": "购物车",
+    "zh-TW": "購物車",
     "pt-BR": "Carrinho",
     "es": "Carrito",
     "fr": "Panier"
@@ -2402,6 +2588,7 @@
     "en": "Groceries",
     "it": "Spesa",
     "zh-CN": "食品杂货",
+    "zh-TW": "食品雜貨",
     "pt-BR": "Supermercado",
     "es": "Supermercado",
     "fr": "Courses"
@@ -2415,6 +2602,7 @@
     "en": "Sale",
     "it": "Saldi",
     "zh-CN": "促销",
+    "zh-TW": "促銷",
     "pt-BR": "Promoção",
     "es": "Oferta",
     "fr": "Soldes"
@@ -2428,6 +2616,7 @@
     "en": "Stocks",
     "it": "Borsa",
     "zh-CN": "股票",
+    "zh-TW": "股票",
     "pt-BR": "Ações",
     "es": "Bolsa de valores",
     "fr": "Bourse"
@@ -2441,6 +2630,7 @@
     "en": "Trends",
     "it": "Andamento",
     "zh-CN": "趋势",
+    "zh-TW": "趨勢",
     "pt-BR": "Tendências",
     "es": "Tendencias",
     "fr": "Tendances"
@@ -2454,6 +2644,7 @@
     "en": "Crypto",
     "it": "Cripto",
     "zh-CN": "加密货币",
+    "zh-TW": "加密貨幣",
     "pt-BR": "Cripto",
     "es": "Criptomonedas",
     "fr": "Crypto"
@@ -2467,6 +2658,7 @@
     "en": "Currency",
     "it": "Valuta",
     "zh-CN": "货币",
+    "zh-TW": "貨幣",
     "pt-BR": "Moeda",
     "es": "Divisas",
     "fr": "Devise"
@@ -2480,6 +2672,7 @@
     "en": "Package",
     "it": "Pacco",
     "zh-CN": "包裹",
+    "zh-TW": "包裹",
     "pt-BR": "Pacote",
     "es": "Paquete",
     "fr": "Colis"
@@ -2493,6 +2686,7 @@
     "en": "Delivery",
     "it": "Consegna",
     "zh-CN": "配送",
+    "zh-TW": "配送",
     "pt-BR": "Entrega",
     "es": "Reparto",
     "fr": "Livraison"
@@ -2506,6 +2700,7 @@
     "en": "Balance",
     "it": "Bilancia",
     "zh-CN": "天平",
+    "zh-TW": "天平",
     "pt-BR": "Balança",
     "es": "Balance",
     "fr": "Équilibre"
@@ -2519,6 +2714,7 @@
     "en": "Payment",
     "it": "Pagamento",
     "zh-CN": "付款",
+    "zh-TW": "付款",
     "pt-BR": "Pagamento",
     "es": "Pago",
     "fr": "Paiement"
@@ -2532,6 +2728,7 @@
     "en": "Send",
     "it": "Invia",
     "zh-CN": "发送",
+    "zh-TW": "傳送",
     "pt-BR": "Enviar",
     "es": "Enviar",
     "fr": "Envoyer"
@@ -2545,6 +2742,7 @@
     "en": "Bus",
     "it": "Autobus",
     "zh-CN": "公交车",
+    "zh-TW": "公車",
     "pt-BR": "Ônibus",
     "es": "Autobús",
     "fr": "Bus"
@@ -2558,6 +2756,7 @@
     "en": "Train",
     "it": "Treno",
     "zh-CN": "火车",
+    "zh-TW": "火車",
     "pt-BR": "Trem",
     "es": "Tren",
     "fr": "Train"
@@ -2571,6 +2770,7 @@
     "en": "Bike",
     "it": "Bici",
     "zh-CN": "自行车",
+    "zh-TW": "自行車",
     "pt-BR": "Bicicleta",
     "es": "Bicicleta",
     "fr": "Vélo"
@@ -2584,6 +2784,7 @@
     "en": "Scooter",
     "it": "Monopattino",
     "zh-CN": "滑板车",
+    "zh-TW": "滑板車",
     "pt-BR": "Patinete",
     "es": "Patinete",
     "fr": "Scooter"
@@ -2597,6 +2798,7 @@
     "en": "Ship",
     "it": "Nave",
     "zh-CN": "轮船",
+    "zh-TW": "輪船",
     "pt-BR": "Navio",
     "es": "Barco",
     "fr": "Bateau"
@@ -2610,6 +2812,7 @@
     "en": "Luggage",
     "it": "Bagagli",
     "zh-CN": "行李",
+    "zh-TW": "行李",
     "pt-BR": "Bagagem",
     "es": "Equipaje",
     "fr": "Bagages"
@@ -2623,6 +2826,7 @@
     "en": "Passport",
     "it": "Passaporto",
     "zh-CN": "护照",
+    "zh-TW": "護照",
     "pt-BR": "Passaporte",
     "es": "Pasaporte",
     "fr": "Passeport"
@@ -2636,6 +2840,7 @@
     "en": "Route",
     "it": "Percorso",
     "zh-CN": "路线",
+    "zh-TW": "路線",
     "pt-BR": "Rota",
     "es": "Ruta",
     "fr": "Itinéraire"
@@ -2649,6 +2854,7 @@
     "en": "Explore",
     "it": "Esplora",
     "zh-CN": "探索",
+    "zh-TW": "探索",
     "pt-BR": "Explorar",
     "es": "Explorar",
     "fr": "Explorer"
@@ -2662,6 +2868,7 @@
     "en": "Visited",
     "it": "Visitati",
     "zh-CN": "去过的地方",
+    "zh-TW": "去過的地方",
     "pt-BR": "Visitados",
     "es": "Visitado",
     "fr": "Visité"
@@ -2675,6 +2882,7 @@
     "en": "Wardrobe",
     "it": "Armadio",
     "zh-CN": "衣柜",
+    "zh-TW": "衣櫃",
     "pt-BR": "Guarda-roupa",
     "es": "Armario",
     "fr": "Garde-robe"
@@ -2688,6 +2896,7 @@
     "en": "Mountains",
     "it": "Montagna",
     "zh-CN": "山",
+    "zh-TW": "山",
     "pt-BR": "Montanhas",
     "es": "Montañas",
     "fr": "Montagnes"
@@ -2701,6 +2910,7 @@
     "en": "Beach",
     "it": "Spiaggia",
     "zh-CN": "海滩",
+    "zh-TW": "海灘",
     "pt-BR": "Praia",
     "es": "Playa",
     "fr": "Plage"
@@ -2714,6 +2924,7 @@
     "en": "Hotel",
     "it": "Hotel",
     "zh-CN": "酒店",
+    "zh-TW": "飯店",
     "pt-BR": "Hotel",
     "es": "Hotel",
     "fr": "Hôtel"
@@ -2727,6 +2938,7 @@
     "en": "Streets",
     "it": "Strade",
     "zh-CN": "街道",
+    "zh-TW": "街道",
     "pt-BR": "Ruas",
     "es": "Calles",
     "fr": "Rues"
@@ -2740,6 +2952,7 @@
     "en": "Fuel",
     "it": "Carburante",
     "zh-CN": "加油",
+    "zh-TW": "加油",
     "pt-BR": "Combustível",
     "es": "Combustible",
     "fr": "Carburant"
@@ -2753,6 +2966,7 @@
     "en": "Directions",
     "it": "Indicazioni",
     "zh-CN": "导航",
+    "zh-TW": "導航",
     "pt-BR": "Direções",
     "es": "Indicaciones",
     "fr": "Direction"
@@ -2766,6 +2980,7 @@
     "en": "EV charging",
     "it": "Ricarica elettrica",
     "zh-CN": "电动汽车充电",
+    "zh-TW": "電動車充電",
     "pt-BR": "Recarga elétrica",
     "es": "Carga eléctrica",
     "fr": "Recharge électrique"
@@ -2779,6 +2994,7 @@
     "en": "Walking",
     "it": "Camminata",
     "zh-CN": "步行",
+    "zh-TW": "步行",
     "pt-BR": "Caminhada",
     "es": "Caminar",
     "fr": "Marche"
@@ -2792,6 +3008,7 @@
     "en": "Sun",
     "it": "Sole",
     "zh-CN": "太阳",
+    "zh-TW": "太陽",
     "pt-BR": "Sol",
     "es": "Sol",
     "fr": "Soleil"
@@ -2805,6 +3022,7 @@
     "en": "Moon",
     "it": "Luna",
     "zh-CN": "月亮",
+    "zh-TW": "月亮",
     "pt-BR": "Lua",
     "es": "Luna",
     "fr": "Lune"
@@ -2818,6 +3036,7 @@
     "en": "Rain",
     "it": "Pioggia",
     "zh-CN": "雨",
+    "zh-TW": "雨",
     "pt-BR": "Chuva",
     "es": "Lluvia",
     "fr": "Pluie"
@@ -2831,6 +3050,7 @@
     "en": "Snow",
     "it": "Neve",
     "zh-CN": "雪",
+    "zh-TW": "雪",
     "pt-BR": "Neve",
     "es": "Nieve",
     "fr": "Neige"
@@ -2844,6 +3064,7 @@
     "en": "Storm",
     "it": "Temporale",
     "zh-CN": "雷雨",
+    "zh-TW": "雷雨",
     "pt-BR": "Tempestade",
     "es": "Tormenta",
     "fr": "Orage"
@@ -2857,6 +3078,7 @@
     "en": "Wind",
     "it": "Vento",
     "zh-CN": "风",
+    "zh-TW": "風",
     "pt-BR": "Vento",
     "es": "Viento",
     "fr": "Vent"
@@ -2870,6 +3092,7 @@
     "en": "Water",
     "it": "Acqua",
     "zh-CN": "水",
+    "zh-TW": "水",
     "pt-BR": "Água",
     "es": "Agua",
     "fr": "Eau"
@@ -2883,6 +3106,7 @@
     "en": "Fire",
     "it": "Fuoco",
     "zh-CN": "火",
+    "zh-TW": "火",
     "pt-BR": "Fogo",
     "es": "Fuego",
     "fr": "Feu"
@@ -2896,6 +3120,7 @@
     "en": "Leaf",
     "it": "Foglia",
     "zh-CN": "叶子",
+    "zh-TW": "葉子",
     "pt-BR": "Folha",
     "es": "Hoja",
     "fr": "Feuille"
@@ -2909,6 +3134,7 @@
     "en": "Tree",
     "it": "Albero",
     "zh-CN": "树",
+    "zh-TW": "樹",
     "pt-BR": "Árvore",
     "es": "Árbol",
     "fr": "Arbre"
@@ -2922,6 +3148,7 @@
     "en": "Flower",
     "it": "Fiore",
     "zh-CN": "花",
+    "zh-TW": "花",
     "pt-BR": "Flor",
     "es": "Flor",
     "fr": "Fleur"
@@ -2935,6 +3162,7 @@
     "en": "Cat",
     "it": "Gatto",
     "zh-CN": "猫",
+    "zh-TW": "貓",
     "pt-BR": "Gato",
     "es": "Gato",
     "fr": "Chat"
@@ -2948,6 +3176,7 @@
     "en": "Dog",
     "it": "Cane",
     "zh-CN": "狗",
+    "zh-TW": "狗",
     "pt-BR": "Cachorro",
     "es": "Perro",
     "fr": "Chien"
@@ -2961,6 +3190,7 @@
     "en": "Pet",
     "it": "Animale domestico",
     "zh-CN": "宠物",
+    "zh-TW": "寵物",
     "pt-BR": "Animal de estimação",
     "es": "Mascota",
     "fr": "Animal de compagnie"
@@ -2974,6 +3204,7 @@
     "en": "Planet",
     "it": "Pianeta",
     "zh-CN": "行星",
+    "zh-TW": "行星",
     "pt-BR": "Planeta",
     "es": "Planeta",
     "fr": "Planète"
@@ -2987,6 +3218,7 @@
     "en": "Star",
     "it": "Stella",
     "zh-CN": "星星",
+    "zh-TW": "星星",
     "pt-BR": "Estrela",
     "es": "Estrella",
     "fr": "Étoile"
@@ -3000,6 +3232,7 @@
     "en": "Winter",
     "it": "Inverno",
     "zh-CN": "冬天",
+    "zh-TW": "冬天",
     "pt-BR": "Inverno",
     "es": "Invierno",
     "fr": "Hiver"
@@ -3013,6 +3246,7 @@
     "en": "Temperature",
     "it": "Temperatura",
     "zh-CN": "温度",
+    "zh-TW": "溫度",
     "pt-BR": "Temperatura",
     "es": "Temperatura",
     "fr": "Température"
@@ -3026,6 +3260,7 @@
     "en": "Sunrise",
     "it": "Alba",
     "zh-CN": "日出",
+    "zh-TW": "日出",
     "pt-BR": "Nascer do sol",
     "es": "Amanecer",
     "fr": "Lever du soleil"
@@ -3039,6 +3274,7 @@
     "en": "Earth",
     "it": "Terra",
     "zh-CN": "地球",
+    "zh-TW": "地球",
     "pt-BR": "Terra",
     "es": "Tierra",
     "fr": "Terre"
@@ -3052,6 +3288,7 @@
     "en": "Coffee",
     "it": "Caffè",
     "zh-CN": "咖啡",
+    "zh-TW": "咖啡",
     "pt-BR": "Café",
     "es": "Café",
     "fr": "Café"
@@ -3065,6 +3302,7 @@
     "en": "Tea",
     "it": "Tè",
     "zh-CN": "茶",
+    "zh-TW": "茶",
     "pt-BR": "Chá",
     "es": "Té",
     "fr": "Thé"
@@ -3078,6 +3316,7 @@
     "en": "Wine",
     "it": "Vino",
     "zh-CN": "葡萄酒",
+    "zh-TW": "葡萄酒",
     "pt-BR": "Vinho",
     "es": "Vino",
     "fr": "Vin"
@@ -3091,6 +3330,7 @@
     "en": "Bottle",
     "it": "Bottiglia",
     "zh-CN": "瓶子",
+    "zh-TW": "瓶子",
     "pt-BR": "Garrafa",
     "es": "Botella",
     "fr": "Bouteille"
@@ -3104,6 +3344,7 @@
     "en": "Cooking",
     "it": "Cucina",
     "zh-CN": "烹饪",
+    "zh-TW": "烹飪",
     "pt-BR": "Culinária",
     "es": "Cocina",
     "fr": "Cuisine"
@@ -3117,6 +3358,7 @@
     "en": "Treats",
     "it": "Dolci",
     "zh-CN": "甜点",
+    "zh-TW": "甜點",
     "pt-BR": "Doces",
     "es": "Dulces",
     "fr": "Gourmandises"
@@ -3130,6 +3372,7 @@
     "en": "Ice cream",
     "it": "Gelato",
     "zh-CN": "冰淇淋",
+    "zh-TW": "冰淇淋",
     "pt-BR": "Sorvete",
     "es": "Helado",
     "fr": "Glace"
@@ -3143,6 +3386,7 @@
     "en": "Cake",
     "it": "Torta",
     "zh-CN": "蛋糕",
+    "zh-TW": "蛋糕",
     "pt-BR": "Bolo",
     "es": "Tarta",
     "fr": "Gâteau"
@@ -3156,6 +3400,7 @@
     "en": "Home cooking",
     "it": "Cucina di casa",
     "zh-CN": "家常菜",
+    "zh-TW": "家常菜",
     "pt-BR": "Comida caseira",
     "es": "Cocina casera",
     "fr": "Cuisine maison"
@@ -3169,6 +3414,7 @@
     "en": "Cookie",
     "it": "Biscotto",
     "zh-CN": "曲奇",
+    "zh-TW": "餅乾",
     "pt-BR": "Cookie",
     "es": "Galleta",
     "fr": "Biscuit"
@@ -3182,6 +3428,7 @@
     "en": "Fridge",
     "it": "Frigorifero",
     "zh-CN": "冰箱",
+    "zh-TW": "冰箱",
     "pt-BR": "Geladeira",
     "es": "Frigorífico",
     "fr": "Réfrigérateur"
@@ -3195,6 +3442,7 @@
     "en": "Dinner",
     "it": "Cena",
     "zh-CN": "晚餐",
+    "zh-TW": "晚餐",
     "pt-BR": "Jantar",
     "es": "Cena",
     "fr": "Dîner"
@@ -3208,6 +3456,7 @@
     "en": "Takeaway",
     "it": "Da asporto",
     "zh-CN": "外卖",
+    "zh-TW": "外帶",
     "pt-BR": "Para viagem",
     "es": "Para llevar",
     "fr": "À emporter"
@@ -3221,6 +3470,7 @@
     "en": "Restaurant",
     "it": "Ristorante",
     "zh-CN": "餐厅",
+    "zh-TW": "餐廳",
     "pt-BR": "Restaurante",
     "es": "Restaurante",
     "fr": "Restaurant"
@@ -3234,6 +3484,7 @@
     "en": "Snack",
     "it": "Spuntino",
     "zh-CN": "零食",
+    "zh-TW": "零食",
     "pt-BR": "Lanche",
     "es": "Tentempié",
     "fr": "En-cas"
@@ -3247,6 +3498,7 @@
     "en": "Pizza",
     "it": "Pizza",
     "zh-CN": "披萨",
+    "zh-TW": "披薩",
     "pt-BR": "Pizza",
     "es": "Pizza",
     "fr": "Pizza"
@@ -3260,6 +3512,7 @@
     "en": "Health",
     "it": "Salute",
     "zh-CN": "健康",
+    "zh-TW": "健康",
     "pt-BR": "Saúde",
     "es": "Salud",
     "fr": "Santé"
@@ -3273,6 +3526,7 @@
     "en": "Heart rate",
     "it": "Battito cardiaco",
     "zh-CN": "心率",
+    "zh-TW": "心率",
     "pt-BR": "Batimentos cardíacos",
     "es": "Frecuencia cardíaca",
     "fr": "Rythme cardiaque"
@@ -3286,6 +3540,7 @@
     "en": "Medicine",
     "it": "Medicine",
     "zh-CN": "药物",
+    "zh-TW": "藥物",
     "pt-BR": "Remédios",
     "es": "Medicamentos",
     "fr": "Médicaments"
@@ -3299,6 +3554,7 @@
     "en": "Doctor",
     "it": "Medico",
     "zh-CN": "医生",
+    "zh-TW": "醫師",
     "pt-BR": "Médico",
     "es": "Médico",
     "fr": "Médecin"
@@ -3312,6 +3568,7 @@
     "en": "Gym",
     "it": "Palestra",
     "zh-CN": "健身房",
+    "zh-TW": "健身房",
     "pt-BR": "Academia",
     "es": "Gimnasio",
     "fr": "Salle de sport"
@@ -3325,6 +3582,7 @@
     "en": "Running",
     "it": "Corsa",
     "zh-CN": "跑步",
+    "zh-TW": "跑步",
     "pt-BR": "Corrida",
     "es": "Correr",
     "fr": "Course à pied"
@@ -3338,6 +3596,7 @@
     "en": "Swimming",
     "it": "Nuoto",
     "zh-CN": "游泳",
+    "zh-TW": "游泳",
     "pt-BR": "Natação",
     "es": "Natación",
     "fr": "Natation"
@@ -3351,6 +3610,7 @@
     "en": "Football",
     "it": "Calcio",
     "zh-CN": "足球",
+    "zh-TW": "足球",
     "pt-BR": "Futebol",
     "es": "Fútbol",
     "fr": "Football"
@@ -3364,6 +3624,7 @@
     "en": "Basketball",
     "it": "Pallacanestro",
     "zh-CN": "篮球",
+    "zh-TW": "籃球",
     "pt-BR": "Basquete",
     "es": "Baloncesto",
     "fr": "Basket-ball"
@@ -3377,6 +3638,7 @@
     "en": "Tennis",
     "it": "Tennis",
     "zh-CN": "网球",
+    "zh-TW": "網球",
     "pt-BR": "Tênis",
     "es": "Tenis",
     "fr": "Tennis"
@@ -3390,6 +3652,7 @@
     "en": "Golf",
     "it": "Golf",
     "zh-CN": "高尔夫",
+    "zh-TW": "高爾夫",
     "pt-BR": "Golfe",
     "es": "Golf",
     "fr": "Golf"
@@ -3403,6 +3666,7 @@
     "en": "Table tennis",
     "it": "Ping pong",
     "zh-CN": "乒乓球",
+    "zh-TW": "桌球",
     "pt-BR": "Tênis de mesa",
     "es": "Tenis de mesa",
     "fr": "Tennis de table"
@@ -3416,6 +3680,7 @@
     "en": "Meditation",
     "it": "Meditazione",
     "zh-CN": "冥想",
+    "zh-TW": "冥想",
     "pt-BR": "Meditação",
     "es": "Meditación",
     "fr": "Méditation"
@@ -3429,6 +3694,7 @@
     "en": "Sleep",
     "it": "Sonno",
     "zh-CN": "睡眠",
+    "zh-TW": "睡眠",
     "pt-BR": "Sono",
     "es": "Sueño",
     "fr": "Sommeil"
@@ -3442,6 +3708,7 @@
     "en": "Strength",
     "it": "Forza",
     "zh-CN": "力量",
+    "zh-TW": "力量",
     "pt-BR": "Força",
     "es": "Fuerza",
     "fr": "Force"
@@ -3455,6 +3722,7 @@
     "en": "First aid",
     "it": "Pronto soccorso",
     "zh-CN": "急救",
+    "zh-TW": "急救",
     "pt-BR": "Primeiros socorros",
     "es": "Primeros auxilios",
     "fr": "Premiers secours"
@@ -3468,6 +3736,7 @@
     "en": "Pharmacy",
     "it": "Farmacia",
     "zh-CN": "药房",
+    "zh-TW": "藥局",
     "pt-BR": "Farmácia",
     "es": "Farmacia",
     "fr": "Pharmacie"
@@ -3481,6 +3750,7 @@
     "en": "Cycling",
     "it": "Ciclismo",
     "zh-CN": "骑行",
+    "zh-TW": "騎自行車",
     "pt-BR": "Ciclismo",
     "es": "Ciclismo",
     "fr": "Cyclisme"
@@ -3494,6 +3764,7 @@
     "en": "Clock",
     "it": "Orologio",
     "zh-CN": "时钟",
+    "zh-TW": "時鐘",
     "pt-BR": "Relógio",
     "es": "Reloj",
     "fr": "Horloge"
@@ -3507,6 +3778,7 @@
     "en": "Alarm",
     "it": "Sveglia",
     "zh-CN": "闹钟",
+    "zh-TW": "鬧鐘",
     "pt-BR": "Alarme",
     "es": "Alarma",
     "fr": "Réveil"
@@ -3520,6 +3792,7 @@
     "en": "Hourglass",
     "it": "Clessidra",
     "zh-CN": "沙漏",
+    "zh-TW": "沙漏",
     "pt-BR": "Ampulheta",
     "es": "Reloj de arena",
     "fr": "Sablier"
@@ -3533,6 +3806,7 @@
     "en": "Stopwatch",
     "it": "Cronometro",
     "zh-CN": "秒表",
+    "zh-TW": "秒錶",
     "pt-BR": "Cronômetro",
     "es": "Cronómetro",
     "fr": "Chronomètre"
@@ -3546,6 +3820,7 @@
     "en": "Event",
     "it": "Evento",
     "zh-CN": "活动",
+    "zh-TW": "活動",
     "pt-BR": "Evento",
     "es": "Evento",
     "fr": "Événement"
@@ -3559,6 +3834,7 @@
     "en": "History",
     "it": "Cronologia",
     "zh-CN": "历史记录",
+    "zh-TW": "歷史記錄",
     "pt-BR": "Histórico",
     "es": "Historial",
     "fr": "Historique"
@@ -3572,6 +3848,7 @@
     "en": "Reminder",
     "it": "Promemoria",
     "zh-CN": "提醒",
+    "zh-TW": "提醒",
     "pt-BR": "Lembrete",
     "es": "Recordatorio",
     "fr": "Rappel"
@@ -3585,6 +3862,7 @@
     "en": "Watch",
     "it": "Orologio da polso",
     "zh-CN": "手表",
+    "zh-TW": "手錶",
     "pt-BR": "Relógio de pulso",
     "es": "Reloj de pulsera",
     "fr": "Montre"
@@ -3598,6 +3876,7 @@
     "en": "Hammer",
     "it": "Martello",
     "zh-CN": "锤子",
+    "zh-TW": "鐵鎚",
     "pt-BR": "Martelo",
     "es": "Martillo",
     "fr": "Marteau"
@@ -3611,6 +3890,7 @@
     "en": "Toolbox",
     "it": "Cassetta degli attrezzi",
     "zh-CN": "工具箱",
+    "zh-TW": "工具箱",
     "pt-BR": "Caixa de ferramentas",
     "es": "Caja de herramientas",
     "fr": "Boîte à outils"
@@ -3624,6 +3904,7 @@
     "en": "Box",
     "it": "Scatola",
     "zh-CN": "盒子",
+    "zh-TW": "盒子",
     "pt-BR": "Caixa",
     "es": "Caja",
     "fr": "Boîte"
@@ -3637,6 +3918,7 @@
     "en": "Bright idea",
     "it": "Lampo di genio",
     "zh-CN": "好点子",
+    "zh-TW": "好點子",
     "pt-BR": "Ideia brilhante",
     "es": "Idea brillante",
     "fr": "Idée brillante"
@@ -3650,6 +3932,7 @@
     "en": "Magnet",
     "it": "Magnete",
     "zh-CN": "磁铁",
+    "zh-TW": "磁鐵",
     "pt-BR": "Ímã",
     "es": "Imán",
     "fr": "Aimant"
@@ -3663,6 +3946,7 @@
     "en": "Flashlight",
     "it": "Torcia",
     "zh-CN": "手电筒",
+    "zh-TW": "手電筒",
     "pt-BR": "Lanterna",
     "es": "Linterna",
     "fr": "Lampe torche"
@@ -3676,6 +3960,7 @@
     "en": "Glasses",
     "it": "Occhiali",
     "zh-CN": "眼镜",
+    "zh-TW": "眼鏡",
     "pt-BR": "Óculos",
     "es": "Gafas",
     "fr": "Lunettes"
@@ -3689,6 +3974,7 @@
     "en": "Umbrella",
     "it": "Ombrello",
     "zh-CN": "雨伞",
+    "zh-TW": "雨傘",
     "pt-BR": "Guarda-chuva",
     "es": "Paraguas",
     "fr": "Parapluie"
@@ -3702,6 +3988,7 @@
     "en": "Wishlist",
     "it": "Lista dei desideri",
     "zh-CN": "心愿单",
+    "zh-TW": "心願單",
     "pt-BR": "Lista de desejos",
     "es": "Lista de deseos",
     "fr": "Liste d’envies"
@@ -3715,6 +4002,7 @@
     "en": "Backpack",
     "it": "Zaino",
     "zh-CN": "背包",
+    "zh-TW": "背包",
     "pt-BR": "Mochila",
     "es": "Mochila",
     "fr": "Sac à dos"
@@ -3728,6 +4016,7 @@
     "en": "Trash",
     "it": "Cestino",
     "zh-CN": "垃圾桶",
+    "zh-TW": "垃圾桶",
     "pt-BR": "Lixeira",
     "es": "Papelera",
     "fr": "Corbeille"
@@ -3741,6 +4030,7 @@
     "en": "Saved",
     "it": "Salvati",
     "zh-CN": "已保存",
+    "zh-TW": "已儲存",
     "pt-BR": "Salvos",
     "es": "Guardado",
     "fr": "Enregistré"
@@ -3754,6 +4044,7 @@
     "en": "Paint",
     "it": "Vernice",
     "zh-CN": "油漆",
+    "zh-TW": "油漆",
     "pt-BR": "Tinta",
     "es": "Pintura",
     "fr": "Peinture"
@@ -3767,6 +4058,7 @@
     "en": "Cleaning",
     "it": "Pulizie",
     "zh-CN": "清洁",
+    "zh-TW": "清潔",
     "pt-BR": "Limpeza",
     "es": "Limpieza",
     "fr": "Ménage"
@@ -3780,6 +4072,7 @@
     "en": "Laundry",
     "it": "Bucato",
     "zh-CN": "洗衣",
+    "zh-TW": "洗衣",
     "pt-BR": "Lavanderia",
     "es": "Colada",
     "fr": "Lessive"
@@ -3793,6 +4086,7 @@
     "en": "Justice",
     "it": "Giustizia",
     "zh-CN": "正义",
+    "zh-TW": "正義",
     "pt-BR": "Justiça",
     "es": "Justicia",
     "fr": "Justice"
@@ -3806,6 +4100,7 @@
     "en": "Lab",
     "it": "Laboratorio",
     "zh-CN": "实验室",
+    "zh-TW": "實驗室",
     "pt-BR": "Laboratório",
     "es": "Laboratorio",
     "fr": "Laboratoire"
@@ -3819,6 +4114,7 @@
     "en": "Chemistry",
     "it": "Chimica",
     "zh-CN": "化学",
+    "zh-TW": "化學",
     "pt-BR": "Química",
     "es": "Química",
     "fr": "Chimie"
@@ -3832,6 +4128,7 @@
     "en": "Astronomy",
     "it": "Astronomia",
     "zh-CN": "天文",
+    "zh-TW": "天文",
     "pt-BR": "Astronomia",
     "es": "Astronomía",
     "fr": "Astronomie"
@@ -3845,6 +4142,7 @@
     "en": "Launch",
     "it": "Lancio",
     "zh-CN": "发射",
+    "zh-TW": "發射",
     "pt-BR": "Lançamento",
     "es": "Lanzamiento",
     "fr": "Lancement"
@@ -3858,6 +4156,7 @@
     "en": "Circle",
     "it": "Cerchio",
     "zh-CN": "圆形",
+    "zh-TW": "圓形",
     "pt-BR": "Círculo",
     "es": "Círculo",
     "fr": "Cercle"
@@ -3871,6 +4170,7 @@
     "en": "Square",
     "it": "Quadrato",
     "zh-CN": "方形",
+    "zh-TW": "方形",
     "pt-BR": "Quadrado",
     "es": "Cuadrado",
     "fr": "Carré"
@@ -3884,6 +4184,7 @@
     "en": "Diamond",
     "it": "Diamante",
     "zh-CN": "菱形",
+    "zh-TW": "菱形",
     "pt-BR": "Diamante",
     "es": "Rombo",
     "fr": "Losange"
@@ -3897,6 +4198,7 @@
     "en": "Infinity",
     "it": "Infinito",
     "zh-CN": "无限",
+    "zh-TW": "無限",
     "pt-BR": "Infinito",
     "es": "Infinito",
     "fr": "Infini"
@@ -3910,6 +4212,7 @@
     "en": "Question",
     "it": "Domanda",
     "zh-CN": "问题",
+    "zh-TW": "問題",
     "pt-BR": "Pergunta",
     "es": "Pregunta",
     "fr": "Question"
@@ -3923,6 +4226,7 @@
     "en": "Warning",
     "it": "Avviso",
     "zh-CN": "警告",
+    "zh-TW": "警告",
     "pt-BR": "Aviso",
     "es": "Advertencia",
     "fr": "Avertissement"
@@ -3936,6 +4240,7 @@
     "en": "Done",
     "it": "Fatto",
     "zh-CN": "完成",
+    "zh-TW": "完成",
     "pt-BR": "Concluído",
     "es": "Hecho",
     "fr": "Terminé"
@@ -3949,6 +4254,7 @@
     "en": "Like",
     "it": "Mi piace",
     "zh-CN": "赞",
+    "zh-TW": "讚",
     "pt-BR": "Curtir",
     "es": "Me gusta",
     "fr": "J’aime"
@@ -3962,6 +4268,7 @@
     "en": "Favorite",
     "it": "Preferito",
     "zh-CN": "收藏",
+    "zh-TW": "我的最愛",
     "pt-BR": "Favorito",
     "es": "Favorito",
     "fr": "Favori"
@@ -3975,6 +4282,7 @@
     "en": "Protection",
     "it": "Protezione",
     "zh-CN": "保护",
+    "zh-TW": "保護",
     "pt-BR": "Proteção",
     "es": "Protección",
     "fr": "Protection"
@@ -3988,6 +4296,7 @@
     "en": "Watching",
     "it": "Da guardare",
     "zh-CN": "关注",
+    "zh-TW": "關注",
     "pt-BR": "Acompanhando",
     "es": "En seguimiento",
     "fr": "À suivre"
@@ -4001,6 +4310,7 @@
     "en": "Done archive",
     "it": "Archivio completato",
     "zh-CN": "已完成归档",
+    "zh-TW": "已完成封存",
     "pt-BR": "Arquivo concluído",
     "es": "Archivo completado",
     "fr": "Archive terminée"
@@ -4014,6 +4324,7 @@
     "en": "Incoming",
     "it": "In arrivo",
     "zh-CN": "接收",
+    "zh-TW": "接收",
     "pt-BR": "Recebidos",
     "es": "Entrante",
     "fr": "Entrant"
@@ -4027,6 +4338,7 @@
     "en": "Links",
     "it": "Link",
     "zh-CN": "链接",
+    "zh-TW": "連結",
     "pt-BR": "Links",
     "es": "Enlaces",
     "fr": "Liens"
@@ -4040,6 +4352,7 @@
     "en": "Pinned",
     "it": "Fissati",
     "zh-CN": "已固定",
+    "zh-TW": "已釘選",
     "pt-BR": "Fixado",
     "es": "Fijado",
     "fr": "Épinglé"
@@ -4053,6 +4366,7 @@
     "en": "Label",
     "it": "Etichetta",
     "zh-CN": "标签",
+    "zh-TW": "標籤",
     "pt-BR": "Etiqueta",
     "es": "Etiqueta",
     "fr": "Étiquette"
@@ -4066,6 +4380,7 @@
     "en": "UFO",
     "it": "UFO",
     "zh-CN": "飞碟",
+    "zh-TW": "飛碟",
     "pt-BR": "OVNI",
     "es": "Ovni",
     "fr": "OVNI"
@@ -4079,6 +4394,7 @@
     "en": "Ghost",
     "it": "Fantasmino",
     "zh-CN": "幽灵",
+    "zh-TW": "幽靈",
     "pt-BR": "Fantasma",
     "es": "Fantasma",
     "fr": "Fantôme"
@@ -4092,6 +4408,7 @@
     "en": "Spark",
     "it": "Scintilla",
     "zh-CN": "火花",
+    "zh-TW": "火花",
     "pt-BR": "Faísca",
     "es": "Chispa",
     "fr": "Étincelle"
@@ -4105,6 +4422,7 @@
     "en": "Hot",
     "it": "Di tendenza",
     "zh-CN": "热门",
+    "zh-TW": "熱門",
     "pt-BR": "Em alta",
     "es": "Candente",
     "fr": "Brûlant"

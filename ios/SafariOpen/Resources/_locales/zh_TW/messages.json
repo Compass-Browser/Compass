@@ -1,0 +1,32 @@
+{
+  "extension_name": {
+    "message": "在 Compass 中開啟"
+  },
+  "extension_description": {
+    "message": "在 Compass 中開啟目前的網頁，或將網頁釘選到空間。"
+  },
+  "open_button": {
+    "message": "在 Compass 中開啟",
+    "description": "The popup's main button."
+  },
+  "pin_label": {
+    "message": "釘選到空間",
+    "description": "Above the list of spaces."
+  },
+  "only_web_pages": {
+    "message": "只有網頁可以傳送到 Compass。"
+  },
+  "page_not_taken": {
+    "message": "Compass 無法接收此頁面。"
+  },
+  "pinned_in": {
+    "message": "已釘選至「$SPACE$」。",
+    "description": "After pinning the page; SPACE is the space's name.",
+    "placeholders": {
+      "space": {
+        "content": "$1",
+        "example": "Work"
+      }
+    }
+  }
+}

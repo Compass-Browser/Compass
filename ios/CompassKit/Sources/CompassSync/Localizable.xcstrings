@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "无法连接同步服务器（%@）。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法連線同步伺服器（%@）。"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在检查您的 Cloudflare 账号…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在檢查您的 Cloudflare 帳號…"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "Cloudflare 未接受该令牌。请检查令牌是否完整，以及是否可以编辑 Workers。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cloudflare 未接受該權杖。請檢查權杖是否完整，以及是否可以編輯 Workers。"
+          }
         }
       }
     },
@@ -137,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cloudflare 拒绝设置服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cloudflare 拒絕設定伺服器。"
           }
         }
       }
@@ -173,6 +197,12 @@
             "state" : "translated",
             "value" : "Cloudflare 拒绝了请求：%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cloudflare 拒絕了請求：%@"
+          }
         }
       }
     },
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法连接 Cloudflare。请检查网络连接，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法連線 Cloudflare。請檢查網路連線，然後重試。"
           }
         }
       }
@@ -243,6 +279,12 @@
             "state" : "translated",
             "value" : "无法连接同步服务器。请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法連線同步伺服器。請重試。"
+          }
         }
       }
     },
@@ -277,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在 Cloudflare 上查找您的服务器…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在 Cloudflare 上尋找您的伺服器…"
           }
         }
       }
@@ -313,6 +361,12 @@
             "state" : "translated",
             "value" : "正在创建您的 workers.dev 地址…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在建立您的 workers.dev 網址…"
+          }
         }
       }
     },
@@ -347,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚无设备在此同步链上开始同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚無裝置在此同步鏈上開始同步。"
           }
         }
       }
@@ -383,6 +443,12 @@
             "state" : "translated",
             "value" : "只有服务器的所有者可以执行此操作。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只有伺服器的擁有者可以執行此操作。"
+          }
         }
       }
     },
@@ -417,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空間"
           }
         }
       }
@@ -453,6 +525,12 @@
             "state" : "translated",
             "value" : "服务器上的邀请或成员过多。请先移除一些。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "伺服器上的邀請或成員過多。請先移除一些。"
+          }
         }
       }
     },
@@ -487,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器已设置，但尚无响应。请过几分钟再试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "伺服器已設定，但尚無回應。請過幾分鐘再試。"
           }
         }
       }
@@ -523,6 +607,12 @@
             "state" : "translated",
             "value" : "服务器拒绝了此设备。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "伺服器拒絕了這部裝置。"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步服务器要求您登录。请在电脑上登录，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同步伺服器要求您登入。請在電腦上登入，然後重試。"
           }
         }
       }
@@ -593,6 +689,12 @@
             "state" : "translated",
             "value" : "同步服务器未接受此设备的密钥。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同步伺服器未接受這部裝置的金鑰。"
+          }
         }
       }
     },
@@ -627,6 +729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步服务器拒绝了请求 (HTTP %lld)。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同步伺服器拒絕了請求 (HTTP %lld)。"
           }
         }
       }
@@ -663,6 +771,12 @@
             "state" : "translated",
             "value" : "同步服务器拒绝了此设备的同步链（它可能仅为受邀者提供服务）。请让服务器所有者允许它。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同步伺服器拒絕了這部裝置的同步鏈（它可能僅為受邀者提供服務）。請讓伺服器擁有者允許它。"
+          }
         }
       }
     },
@@ -697,6 +811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同步服务器拒绝了此个人资料（它可能仅为受邀者提供服务）。请让服务器所有者允许它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "同步伺服器拒絕了此設定檔（它可能僅為受邀者提供服務）。請讓伺服器擁有者允許它。"
           }
         }
       }
@@ -733,6 +853,12 @@
             "state" : "translated",
             "value" : "无法理解同步服务器的响应。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法理解同步伺服器的回應。"
+          }
         }
       }
     },
@@ -767,6 +893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该令牌无法使用任何 Cloudflare 账号。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該權杖無法使用任何 Cloudflare 帳號。"
           }
         }
       }
@@ -803,6 +935,12 @@
             "state" : "translated",
             "value" : "此设备已在另一台设备上被移出同步。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "這部裝置已在另一部裝置上被移出同步。"
+          }
         }
       }
     },
@@ -837,6 +975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此邀请不存在。请检查链接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此邀請不存在。請檢查連結。"
           }
         }
       }
@@ -873,6 +1017,12 @@
             "state" : "translated",
             "value" : "此邀请已被使用或已过期。请索取新的邀请。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此邀請已被使用或已過期。請索取新的邀請。"
+          }
         }
       }
     },
@@ -908,6 +1058,12 @@
             "state" : "translated",
             "value" : "此服务器不接受邀请。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此伺服器不接受邀請。"
+          }
         }
       }
     },
@@ -941,7 +1097,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要停止同步此设备，请使用“退出同步”。"
+            "value" : "要停止同步此设备，请使用「退出同步」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要停止同步這部裝置，請使用「退出同步」。"
           }
         }
       }
@@ -978,6 +1140,12 @@
             "state" : "translated",
             "value" : "正在上传新版本…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在上傳新版本…"
+          }
         }
       }
     },
@@ -1012,6 +1180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在上传同步服务器…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在上傳同步伺服器…"
           }
         }
       }
@@ -1048,6 +1222,12 @@
             "state" : "translated",
             "value" : "正在等待 Mac 开始同步此个人资料。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在等待 Mac 開始同步此設定檔。"
+          }
         }
       }
     },
@@ -1082,6 +1262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在等待新版本响应…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在等待新版本回應…"
           }
         }
       }
@@ -1118,6 +1304,12 @@
             "state" : "translated",
             "value" : "正在等待服务器上线…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在等待伺服器上線…"
+          }
         }
       }
     },
@@ -1152,6 +1344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的服务器不在您登录的 Cloudflare 账号中。请使用设置服务器时所用的账号登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的伺服器不在您登入的 Cloudflare 帳號中。請使用設定伺服器時所用的帳號登入。"
           }
         }
       }

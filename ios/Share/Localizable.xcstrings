@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "操作"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "操作"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
             "state" : "translated",
             "value" : "添加"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新增"
+          }
         }
       }
     },
@@ -99,7 +111,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加到“已固定”"
+            "value" : "添加到「已固定」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加入「已釘選」"
           }
         }
       }
@@ -136,6 +154,12 @@
             "state" : "translated",
             "value" : "已添加到 %@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已加入 %@"
+          }
         }
       }
     },
@@ -170,6 +194,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -202,6 +232,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Compass"
           }
         }
@@ -239,6 +275,12 @@
             "state" : "translated",
             "value" : "无法保存链接。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法儲存連結。"
+          }
         }
       }
     },
@@ -273,6 +315,12 @@
             "state" : "translated",
             "value" : "文件夹"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "資料夾"
+          }
         }
       }
     },
@@ -306,6 +354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有链接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沒有連結"
           }
         }
       }
@@ -342,6 +396,12 @@
             "state" : "translated",
             "value" : "打开"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟"
+          }
         }
       }
     },
@@ -375,6 +435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将在新标签页中打开。请先打开一次 Compass，之后即可从此处选择空间和固定链接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "將在新分頁中開啟。請先開啟一次 Compass，之後即可從這裡選擇空間和釘選連結。"
           }
         }
       }
@@ -411,6 +477,12 @@
             "state" : "translated",
             "value" : "已固定"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已釘選"
+          }
         }
       }
     },
@@ -445,6 +517,12 @@
             "state" : "translated",
             "value" : "空间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空間"
+          }
         }
       }
     },
@@ -478,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可共享的网页链接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沒有可共享的網頁連結。"
           }
         }
       }

@@ -32,6 +32,12 @@
             "state" : "translated",
             "value" : "%@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@"
+          }
         }
       }
     },
@@ -139,6 +145,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "還有 %lld 個"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -173,6 +191,12 @@
             "state" : "translated",
             "value" : "空间的收藏和固定的标签页。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空間的我的最愛和釘選的分頁。"
+          }
         }
       }
     },
@@ -206,6 +230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空间中最近的标签页。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空間中最近的分頁。"
           }
         }
       }
@@ -242,6 +272,12 @@
             "state" : "translated",
             "value" : "日历"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "行事曆"
+          }
         }
       }
     },
@@ -276,6 +312,12 @@
             "state" : "translated",
             "value" : "取消下载"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取消下載"
+          }
         }
       }
     },
@@ -308,6 +350,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Compass"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Compass"
           }
         }
@@ -345,6 +393,12 @@
             "state" : "translated",
             "value" : "文档"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "文件"
+          }
         }
       }
     },
@@ -378,6 +432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下載"
           }
         }
       }
@@ -413,6 +473,12 @@
             "state" : "translated",
             "value" : "下载失败"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "下載失敗"
+          }
         }
       }
     },
@@ -446,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已下载 · %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已下載 · %@"
           }
         }
       }
@@ -482,6 +554,12 @@
             "state" : "translated",
             "value" : "正在后台下载 · %@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在背景下載 · %@"
+          }
         }
       }
     },
@@ -517,6 +595,12 @@
             "state" : "translated",
             "value" : "主页"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "首頁"
+          }
         }
       }
     },
@@ -551,6 +635,12 @@
             "state" : "translated",
             "value" : "链接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "連結"
+          }
         }
       }
     },
@@ -584,6 +674,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "MacBook"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "MacBook"
           }
         }
@@ -621,6 +717,12 @@
             "state" : "translated",
             "value" : "邮件"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "郵件"
+          }
         }
       }
     },
@@ -655,6 +757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "地图"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "地圖"
           }
         }
       }
@@ -691,6 +799,12 @@
             "state" : "translated",
             "value" : "音乐"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "音樂"
+          }
         }
       }
     },
@@ -725,6 +839,12 @@
             "state" : "translated",
             "value" : "名称"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "名稱"
+          }
         }
       }
     },
@@ -758,6 +878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建 Compass 标签页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新增 Compass 分頁"
           }
         }
       }
@@ -794,6 +920,12 @@
             "state" : "translated",
             "value" : "新标签页"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新分頁"
+          }
         }
       }
     },
@@ -828,6 +960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新闻"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新聞"
           }
         }
       }
@@ -864,6 +1002,12 @@
             "state" : "translated",
             "value" : "您的其他设备上没有打开的标签页。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的其他裝置上沒有開啟的分頁。"
+          }
         }
       }
     },
@@ -897,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天没有标签页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今天沒有分頁"
           }
         }
       }
@@ -932,6 +1082,12 @@
             "state" : "translated",
             "value" : "尚无固定内容"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚無釘選內容"
+          }
         }
       }
     },
@@ -965,6 +1121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开 Compass 链接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟 Compass 連結"
           }
         }
       }
@@ -1001,6 +1163,12 @@
             "state" : "translated",
             "value" : "请打开 Compass 设置您的空间。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "請開啟 Compass 設定您的空間。"
+          }
         }
       }
     },
@@ -1034,6 +1202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开空间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟空間"
           }
         }
       }
@@ -1069,6 +1243,12 @@
             "state" : "translated",
             "value" : "打开 Compass 并新建标签页。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟 Compass 並新增分頁。"
+          }
         }
       }
     },
@@ -1103,6 +1283,12 @@
             "state" : "translated",
             "value" : "打开 Compass 并显示空间的侧边栏。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開啟 Compass 並顯示空間的側邊欄。"
+          }
         }
       }
     },
@@ -1136,6 +1322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其他裝置"
           }
         }
       }
@@ -1172,6 +1364,12 @@
             "state" : "translated",
             "value" : "已暂停 · 请打开 Compass 以完成"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已暫停 · 請開啟 Compass 以完成"
+          }
         }
       }
     },
@@ -1205,6 +1403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快捷操作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "快速操作"
           }
         }
       }
@@ -1240,6 +1444,12 @@
             "state" : "translated",
             "value" : "搜索"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜尋"
+          }
         }
       }
     },
@@ -1273,6 +1483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索 Compass"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜尋 Compass"
           }
         }
       }
@@ -1308,6 +1524,12 @@
             "state" : "translated",
             "value" : "搜索或输入地址"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜尋或輸入網址"
+          }
         }
       }
     },
@@ -1341,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索、打开新标签页或前往您的空间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "搜尋、開啟新分頁或前往您的空間。"
           }
         }
       }
@@ -1376,6 +1604,12 @@
             "state" : "translated",
             "value" : "空间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空間"
+          }
         }
       }
     },
@@ -1409,6 +1643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此小组件显示的空间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此小工具顯示的空間。"
           }
         }
       }
@@ -1444,6 +1684,12 @@
             "state" : "translated",
             "value" : "您的 Mac 和其他设备上打开的标签页。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的 Mac 和其他裝置上開啟的分頁。"
+          }
         }
       }
     },
@@ -1476,6 +1722,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "今天"
           }
         }
@@ -1512,6 +1764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Compass 中开启同步，即可查看其他设备的标签页。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 Compass 中開啟同步，即可查看其他裝置的分頁。"
           }
         }
       }

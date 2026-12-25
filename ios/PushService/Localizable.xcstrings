@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "有标签页发送到了您的另一台设备。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "有分頁傳送到了您的另一部裝置。"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "来自 %@ 的标签页"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "來自 %@ 的分頁"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "来自另一台设备的标签页"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "來自另一部裝置的分頁"
+          }
         }
       }
     },
@@ -137,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标签页已发送"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分頁已傳送"
           }
         }
       }

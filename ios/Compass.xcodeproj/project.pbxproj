@@ -1303,6 +1303,7 @@
 				it,
 				"pt-BR",
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = C6DD3C1D2CFB12FABAF3C401;
 			minimizedProjectReferenceProxies = 1;

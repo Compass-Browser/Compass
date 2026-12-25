@@ -33,6 +33,12 @@
             "state" : "translated",
             "value" : "询问 %@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "詢問 %@"
+          }
         }
       }
     },
@@ -67,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "询问 AI"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "詢問 AI"
           }
         }
       }
@@ -103,6 +115,12 @@
             "state" : "translated",
             "value" : "与 %@ 聊天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "與 %@ 聊天"
+          }
         }
       }
     },
@@ -137,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "与 AI 聊天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "與 AI 聊天"
           }
         }
       }
@@ -173,6 +197,12 @@
             "state" : "translated",
             "value" : "ChatGPT 响应的是其他注册，而非 Compass 的注册。请尝试重新登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 回應的是其他註冊，而非 Compass 的註冊。請嘗試重新登入。"
+          }
         }
       }
     },
@@ -207,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT 未接受您的登录。如果您在 ChatGPT 的设置中断开了与 Compass 的连接，请重新登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 未接受您的登入。如果您在 ChatGPT 的設定中斷開了與 Compass 的連線，請重新登入。"
           }
         }
       }
@@ -243,6 +279,12 @@
             "state" : "translated",
             "value" : "ChatGPT 未完成 Compass 的注册。请尝试重新登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 未完成 Compass 的註冊。請嘗試重新登入。"
+          }
         }
       }
     },
@@ -277,6 +319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT 未向 Compass 提供长期登录凭据。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 未向 Compass 提供長期登入憑據。請重試。"
           }
         }
       }
@@ -313,6 +361,12 @@
             "state" : "translated",
             "value" : "ChatGPT 已不再识别 Compass 的注册。请重新登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 已不再識別 Compass 的註冊。請重新登入。"
+          }
         }
       }
     },
@@ -347,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前无法使用 ChatGPT 套餐额度。请稍后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "目前無法使用 ChatGPT 方案額度。請稍後再試。"
           }
         }
       }
@@ -383,6 +443,12 @@
             "state" : "translated",
             "value" : "ChatGPT 拒绝了请求 (%@)。请尝试重新使用 ChatGPT 登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 拒絕了請求 (%@)。請嘗試重新使用 ChatGPT 登入。"
+          }
         }
       }
     },
@@ -417,6 +483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT 拒绝了登录 (%@)。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 拒絕了登入 (%@)。"
           }
         }
       }
@@ -453,6 +525,12 @@
             "state" : "translated",
             "value" : "ChatGPT 已让您登录，但未允许 Compass 使用您的套餐。请重新登录并允许使用，或检查您的套餐是否支持在其他应用中使用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 已讓您登入，但未允許 Compass 使用您的方案。請重新登入並允許使用，或檢查您的方案是否支援在其他應用程式中使用。"
+          }
         }
       }
     },
@@ -487,6 +565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT 的响应中没有登录代码。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 的回應中沒有登入碼。請重試。"
           }
         }
       }
@@ -523,6 +607,12 @@
             "state" : "translated",
             "value" : "ChatGPT 的登录服务目前不可用。请稍后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 的登入服務目前不可用。請稍後再試。"
+          }
         }
       }
     },
@@ -557,6 +647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取 ChatGPT 的登录响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法讀取 ChatGPT 的登入回應。"
           }
         }
       }
@@ -593,6 +689,12 @@
             "state" : "translated",
             "value" : "ChatGPT 的登录响应已过期。请检查此设备的时钟，然后重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 的登入回應已過期。請檢查這部裝置的時鐘，然後重試。"
+          }
         }
       }
     },
@@ -628,6 +730,12 @@
             "state" : "translated",
             "value" : "ChatGPT 的登录响应不属于此次登录。请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ChatGPT 的登入回應不屬於此次登入。請重試。"
+          }
         }
       }
     },
@@ -661,7 +769,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聊天和侧边栏的请求会发送到 Anthropic，或“高级”下设置的端点。"
+            "value" : "聊天和侧边栏的请求会发送到 Anthropic，或「高级」下设置的端点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "聊天和側邊欄的請求會傳送到 Anthropic，或「進階」下設定的端點。"
           }
         }
       }
@@ -698,6 +812,12 @@
             "state" : "translated",
             "value" : "聊天和侧边栏的请求会根据 Gemini API 的条款发送到 Google，而不是 Anthropic。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "聊天和側邊欄的請求會根據 Gemini API 的條款傳送到 Google，而不是 Anthropic。"
+          }
         }
       }
     },
@@ -732,6 +852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "聊天和侧边栏的请求会根据 OpenAI 的条款发送到 OpenAI，而不是 Anthropic。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "聊天和側邊欄的請求會根據 OpenAI 的條款傳送到 OpenAI，而不是 Anthropic。"
           }
         }
       }
@@ -768,6 +894,12 @@
             "state" : "translated",
             "value" : "聊天和侧边栏的请求会发送到下方的服务器，而不是 Anthropic。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "聊天和側邊欄的請求會傳送到下方的伺服器，而不是 Anthropic。"
+          }
         }
       }
     },
@@ -802,6 +934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude 过载 (529)。请稍后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Claude 過載 (529)。請稍後再試。"
           }
         }
       }
@@ -838,6 +976,12 @@
             "state" : "translated",
             "value" : "Compass 现在可以使用您的 ChatGPT 套餐了。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compass 現在可以使用您的 ChatGPT 方案了。"
+          }
         }
       }
     },
@@ -872,6 +1016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compass 无法在此设备上接收 ChatGPT 的响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Compass 無法在這部裝置上接收 ChatGPT 的回應。"
           }
         }
       }
@@ -908,6 +1058,12 @@
             "state" : "translated",
             "value" : "无法连接 ChatGPT。请检查网络连接。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法連線 ChatGPT。請檢查網路連線。"
+          }
         }
       }
     },
@@ -943,6 +1099,12 @@
             "state" : "translated",
             "value" : "无法连接服务器。请检查网络连接和端点网址。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法連線伺服器。請檢查網路連線和端點網址。"
+          }
         }
       }
     },
@@ -976,7 +1138,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理“今天”。"
+            "value" : "无法整理「今天」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法整理「今天」。"
           }
         }
       }
@@ -1011,7 +1179,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理“今天”：无法连接 AI。"
+            "value" : "无法整理「今天」：无法连接 AI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法整理「今天」：無法連線 AI。"
           }
         }
       }
@@ -1046,7 +1220,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理“今天”：尚未设置 AI。"
+            "value" : "无法整理「今天」：尚未设置 AI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法整理「今天」：尚未設定 AI。"
           }
         }
       }
@@ -1081,7 +1261,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理“今天”：AI 用时过长。"
+            "value" : "无法整理「今天」：AI 用时过长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法整理「今天」：AI 用時過長。"
           }
         }
       }
@@ -1118,6 +1304,12 @@
             "state" : "translated",
             "value" : "密钥（如果服务器需要）"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金鑰（如果伺服器需要）"
+          }
         }
       }
     },
@@ -1151,6 +1343,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "未收到回答。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "未收到回答。"
           }
         }
@@ -1188,6 +1386,12 @@
             "state" : "translated",
             "value" : "该网址没有响应 (404)。请检查端点网址。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該網址沒有回應 (404)。請檢查端點網址。"
+          }
         }
       }
     },
@@ -1222,6 +1426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他（兼容 OpenAI）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其他（相容 OpenAI）"
           }
         }
       }
@@ -1258,6 +1468,12 @@
             "state" : "translated",
             "value" : "请在 Compass 的 AI 设置中使用 ChatGPT 登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "請在 Compass 的 AI 設定中使用 ChatGPT 登入。"
+          }
         }
       }
     },
@@ -1292,6 +1508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登录未成功"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "登入未成功"
           }
         }
       }
@@ -1328,6 +1550,12 @@
             "state" : "translated",
             "value" : "AI 未找到可分组的内容。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 未找到可分組的內容。"
+          }
         }
       }
     },
@@ -1362,6 +1590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 用时过长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI 用時過長。"
           }
         }
       }
@@ -1398,6 +1632,12 @@
             "state" : "translated",
             "value" : "该密钥无权执行此操作 (403)。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "該金鑰無權執行此操作 (403)。"
+          }
         }
       }
     },
@@ -1432,6 +1672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "密钥被拒绝 (401)。请检查密钥和身份验证方式。来自 `claude setup-token` 的令牌可能已过期：请重新生成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金鑰被拒絕 (401)。請檢查金鑰和身分驗證方式。來自 `claude setup-token` 的權杖可能已過期：請重新產生。"
           }
         }
       }
@@ -1468,6 +1714,12 @@
             "state" : "translated",
             "value" : "密钥被拒绝 (401)。请检查密钥。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金鑰被拒絕 (401)。請檢查金鑰。"
+          }
         }
       }
     },
@@ -1502,6 +1754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回复失败。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "回覆失敗。"
           }
         }
       }
@@ -1538,6 +1796,12 @@
             "state" : "translated",
             "value" : "服务器返回了 HTTP %lld。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "伺服器返回了 HTTP %lld。"
+          }
         }
       }
     },
@@ -1572,6 +1836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "服务器过载 (%lld)。请稍后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "伺服器過載 (%lld)。請稍後再試。"
           }
         }
       }
@@ -1608,6 +1878,12 @@
             "state" : "translated",
             "value" : "登录代码被拒绝。请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "登入碼被拒絕。請重試。"
+          }
         }
       }
     },
@@ -1642,6 +1918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法存储登录信息：系统的安全存储拒绝了请求。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法儲存登入資訊：系統的安全儲存拒絕了請求。"
           }
         }
       }
@@ -1678,6 +1960,12 @@
             "state" : "translated",
             "value" : "登录超时。请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "登入超時。請重試。"
+          }
         }
       }
     },
@@ -1711,7 +1999,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是来自 `claude setup-token` 的令牌，会使用您的 Claude 订阅。要使用它，请在“设置”→“AI”中开启“接受订阅令牌的风险”。"
+            "value" : "这是来自 `claude setup-token` 的令牌，会使用您的 Claude 订阅。要使用它，请在「设置」→「AI」中开启「接受订阅令牌的风险」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "這是來自 `claude setup-token` 的權杖，會使用您的 Claude 訂閱。要使用它，請在「設定」→「AI」中開啟「接受訂閱權杖的風險」。"
           }
         }
       }
@@ -1748,6 +2042,12 @@
             "state" : "translated",
             "value" : "此页面不属于 Compass 当前的登录流程。请返回 Compass 重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此頁面不屬於 Compass 目前的登入流程。請返回 Compass 重試。"
+          }
         }
       }
     },
@@ -1782,6 +2082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此请求使用了您的 ChatGPT 套餐在此处不支持的功能。请尝试其他模型或使用 API 密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此請求使用了您的 ChatGPT 方案在這裡不支援的功能。請嘗試其他模型或使用 API 金鑰。"
           }
         }
       }
@@ -1890,6 +2196,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "已整理到 %lld 個資料夾中"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1924,6 +2242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "请求过多 (429)。请稍候再试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "請求過多 (429)。請稍候再試。"
           }
         }
       }
@@ -1960,6 +2284,12 @@
             "state" : "translated",
             "value" : "您未允许 Compass 使用 ChatGPT。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您未允許 Compass 使用 ChatGPT。"
+          }
         }
       }
     },
@@ -1994,6 +2324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您已登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您已登入"
           }
         }
       }
@@ -2030,6 +2366,12 @@
             "state" : "translated",
             "value" : "您已达到 ChatGPT 套餐的使用上限（或您为 Compass 设置的上限）。请查看 %@，或改用 API 密钥。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您已達到 ChatGPT 方案的使用上限（或您為 Compass 設定的上限）。請查看 %@，或改用 API 金鑰。"
+          }
         }
       }
     },
@@ -2064,6 +2406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的 ChatGPT 套餐无法在其他应用中使用。请改用 OpenAI API 密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的 ChatGPT 方案無法在其他應用程式中使用。請改用 OpenAI API 金鑰。"
           }
         }
       }
@@ -2100,6 +2448,12 @@
             "state" : "translated",
             "value" : "您的 ChatGPT 登录已失效。请在 Compass 的 AI 设置中重新登录。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的 ChatGPT 登入已失效。請在 Compass 的 AI 設定中重新登入。"
+          }
         }
       }
     },
@@ -2134,6 +2488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的 ChatGPT 登录已失效。请重新登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "您的 ChatGPT 登入已失效。請重新登入。"
           }
         }
       }

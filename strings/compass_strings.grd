@@ -123,6 +123,7 @@ rebrand_strings.py (docs/design/branding.md). -->
     <file path="translations/compass_strings_pt-BR.xtb" lang="pt-BR" />
     <file path="translations/compass_strings_pt-PT.xtb" lang="pt-PT" />
     <file path="translations/compass_strings_zh-CN.xtb" lang="zh-CN" />
+    <file path="translations/compass_strings_zh-TW.xtb" lang="zh-TW" />
   </translations>
   <release seq="1">
     <messages fallback_to_english="true">

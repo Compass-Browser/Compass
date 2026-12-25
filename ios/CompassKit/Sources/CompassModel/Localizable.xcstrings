@@ -105,6 +105,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "needs_review",
+                  "value" : "%lld 個分頁"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -140,6 +152,12 @@
             "state" : "translated",
             "value" : "极光"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "極光"
+          }
         }
       }
     },
@@ -173,6 +191,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "暮色"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "暮色"
           }
         }
@@ -210,6 +234,12 @@
             "state" : "translated",
             "value" : "余烬"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "餘燼"
+          }
         }
       }
     },
@@ -243,6 +273,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "潟湖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "潟湖"
           }
         }
@@ -280,6 +316,12 @@
             "state" : "translated",
             "value" : "链接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "連結"
+          }
         }
       }
     },
@@ -313,6 +355,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "草甸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "草甸"
           }
         }
@@ -350,6 +398,12 @@
             "state" : "translated",
             "value" : "新建文件夹"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新增資料夾"
+          }
         }
       }
     },
@@ -383,6 +437,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "海洋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "海洋"
           }
         }
@@ -420,6 +480,12 @@
             "state" : "translated",
             "value" : "蜜桃"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "蜜桃"
+          }
         }
       }
     },
@@ -455,6 +521,12 @@
             "state" : "translated",
             "value" : "沙色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "沙色"
+          }
         }
       }
     },
@@ -488,6 +560,12 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "石板"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "石板"
           }
         }

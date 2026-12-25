@@ -128,12 +128,13 @@ noun's gender; the same English that needs two translations gets a
   Pages use `$i18n{}` in markup and `i18n()`, `i18nF()` and `i18nPlural()`
   (`resources/sidebar/i18n.ts`, Easel's own copy) in code. A key that isn't
   registered, or `$N` in a `$i18n{}` message, hits a CHECK.
-- **Translations:** Italian, Spanish, French, Brazilian Portuguese and
-  Simplified Chinese, `strings/translations/compass_strings_<lang>.xtb`
-  (`it`, `es`, `fr`, `pt-BR`, `zh-CN`), each listed in
+- **Translations:** Italian, Spanish, French, Brazilian Portuguese,
+  Simplified Chinese and Traditional Chinese (Taiwan) in
+  `strings/translations/compass_strings_<lang>.xtb`
+  (`it`, `es`, `fr`, `pt-BR`, `zh-CN`, `zh-TW`), each listed in
   `strings/compass_strings.grd`. The tool also writes `es-419`, `fr-CA` and
   `pt-PT` as copies of `es`, `fr` and `pt-BR` (`REGIONAL_COPIES`), or those
-  browsers would show English; Traditional Chinese stays English.
+  browsers would show English.
   IDs are grit's fingerprints of the English, so changing a message's text
   needs a new translation. `strings/update_translations.py --xtb <xtb>
   <tsv>` (from `src/`) merges `NAME<TAB>translation` lines, checks
