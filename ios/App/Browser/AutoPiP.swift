@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import AVFoundation
+import AVKit
 import WebKit
 
 /// Auto picture-in-picture, as on the desktop (docs/design/picture-in-
@@ -167,7 +168,9 @@ enum AutoPiP {
             // The window's "back to the page" brings back the fullscreen
             // Compass left the app with.
             if (window.__compassAutoPiPLeaving === video) {
-              if (mode === "fullscreen" && video.__compassAway) window.__compassAutoPiPBack(video);
+              if (mode === "fullscreen" && (video.__compassAway || video.__compassCalledOff)) {
+                window.__compassAutoPiPBack(video);
+              }
               if (mode === "inline") {
                 window.__compassAutoPiPLeaving = null;
                 video.__compassAway = false;
@@ -297,6 +300,7 @@ enum AutoPiP {
       if (leaving) {
         window.__compassAutoPiPLeaving = video;
         video.__compassAway = false;
+        video.__compassCalledOff = false;
         video.webkitSetPresentationMode("fullscreen");
         return "entered";
       }
@@ -338,9 +342,11 @@ enum AutoPiP {
       window.__compassAutoPiP = null;
       window.__compassAutoPiPScroll = null;
       video.__compassInWindow = false;
-      // Never away (the app switcher).
-      if (video.webkitPresentationMode === "fullscreen") {
-        if (window.__compassAutoPiPLeaving === video) window.__compassAutoPiPBack(video);
+      // Never away (the app switcher, a tap at the bottom edge), or not
+      // fullscreen yet: back as soon as it is.
+      if (window.__compassAutoPiPLeaving === video && video.webkitPresentationMode !== "picture-in-picture") {
+        if (video.webkitPresentationMode === "fullscreen") window.__compassAutoPiPBack(video);
+        else video.__compassCalledOff = true;
       } else if (document.pictureInPictureElement === video) document.exitPictureInPicture().catch(() => {});
       else if (video.webkitPresentationMode === "picture-in-picture") video.webkitSetPresentationMode("inline");
       return true;
@@ -460,11 +466,16 @@ enum AutoPiP {
   /// video that is in WebKit's fullscreen as the swipe ends, if AVKit knows
   /// where on the screen it is; and it only looks while the scene is active.
   ///
-  /// So, as the scene is about to deactivate for a Home swipe, the video
-  /// goes fullscreen, unanimated, and Compass keeps iOS waiting until it is
-  /// (some 150 ms). iOS takes it from there: a window on the Home Screen,
-  /// none in the app switcher. Back in the app, the video goes back in the
-  /// page (`exit`, AppModel.appActiveChanged).
+  /// So for a Home swipe the video goes fullscreen, unanimated, and as the
+  /// scene is about to deactivate Compass keeps iOS waiting until it is.
+  /// iOS takes it from there: a window on the Home Screen, none in the app
+  /// switcher. Back in the app, the video goes back in the page (`exit`,
+  /// AppModel.appActiveChanged).
+  ///
+  /// iOS decides on the window as the finger lifts, which in a quick flick
+  /// is some 50 ms after the scene deactivates, before the video is ready.
+  /// The touch itself gets here 60 to 100 ms before that: a finger down on
+  /// the bottom edge starts it. A tap there puts the video back.
   ///
   /// Control Center, an alert or the side button deactivate the scene too:
   /// only a touch that began at the bottom edge counts as leaving.
@@ -482,34 +493,103 @@ enum AutoPiP {
         })
     }
     on(UIWindow.didBecomeKeyNotification) { if let window = $0 as? UIWindow { HomeSwipe.shared.watch(window) } }
+    HomeSwipe.shared.atEdge = { touched in
+      guard isOn, leaving == nil, let view = candidate(), let window = view.window, window === touched else { return }
+      startLeaving(view, window)
+    }
+    HomeSwipe.shared.lifted = { moved in
+      // The quickest flicks end before iOS takes the touch.
+      guard moved, let this = leaving else { return callOff() }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { if leaving === this { callOff() } }
+    }
     on(UIScene.willDeactivateNotification) { scene in
       guard isOn, HomeSwipe.shared.began() else { return }
-      if let view = candidate(), let window = view.window, window.windowScene === scene { leaveApp(view, window) }
+      if leaving == nil, let view = candidate(), let window = view.window, window.windowScene === scene {
+        startLeaving(view, window)
+      }
+      if let leaving, leaving.window.windowScene === scene { waitForFullscreen(leaving) }
     }
   }
 
-  private static func leaveApp(_ view: WKWebView, _ window: UIWindow) {
+  /// A video on its way to fullscreen for a Home swipe.
+  private final class Leaving {
+    let view: WKWebView
+    let window: UIWindow
+    let start = Date()
+    /// WebKit's fullscreen has a window of its own.
+    let windows: [UIWindow]
+    var entered = true
+
+    init(_ view: WKWebView, _ window: UIWindow) {
+      self.view = view
+      self.window = window
+      windows = window.windowScene?.windows ?? []
+    }
+
+    /// The page hears "fullscreen" before the video is up.
+    var shown: Bool {
+      let fullscreen = window.windowScene?.windows.first { !windows.contains($0) }
+      return fullscreen?.rootViewController?.presentedViewController.map { !$0.isBeingPresented } ?? false
+    }
+  }
+  private static var leaving: Leaving?
+
+  /// The app's first fullscreen takes longer, loading AVKit's player: too
+  /// long for a quick flick. So it's loaded (some 30 ms) once a video plays.
+  static func warmUp() {
+    guard isOn, player == nil else { return }
+    player = AVPlayerViewController()
+    player?.loadViewIfNeeded()
+  }
+  private static var player: AVPlayerViewController?
+
+  private static func startLeaving(_ view: WKWebView, _ window: UIWindow) {
+    let this = Leaving(view, window)
+    leaving = this
     // While it animates to fullscreen, AVKit has no place for the video.
     UIView.setAnimationsEnabled(false)
-    defer { UIView.setAnimationsEnabled(true) }
-    var asked = true
     view.evaluateJavaScript(enterSource(scroll: false, leaving: true), in: nil, in: world) { result in
       let outcome = (try? result.get()) as? String ?? "failed"
       MainActor.assumeIsolated {
-        asked = outcome == "entered"
+        this.entered = outcome == "entered"
         note("leaving the app: \(outcome)")
       }
     }
-    // WebKit's fullscreen has a window of its own. The run loop's touch mode
-    // leaves out what the app does by default (timers); WebKit answers in it.
-    let start = Date(), windows = window.windowScene?.windows ?? []
-    var fullscreen: UIWindow?
-    while asked, Date().timeIntervalSince(start) < 0.3 {
+    // The finger rests there, or iOS made something else of the swipe.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { if leaving === this { callOff() } }
+  }
+
+  /// The scene stays active while this runs. The run loop's touch mode
+  /// leaves out what the app does by default (timers); WebKit answers in it.
+  private static func waitForFullscreen(_ this: Leaving) {
+    leaving = nil
+    let start = Date()
+    var shown = false
+    while this.entered, !shown, Date().timeIntervalSince(start) < 0.3 {
       RunLoop.current.run(mode: .tracking, before: Date().addingTimeInterval(0.005))
-      fullscreen = fullscreen ?? window.windowScene?.windows.first { !windows.contains($0) }
-      if let shown = fullscreen?.rootViewController?.presentedViewController, !shown.isBeingPresented { break }
+      shown = this.shown
     }
-    note("waited \(Int(Date().timeIntervalSince(start) * 1000)) ms\(fullscreen == nil ? ", not fullscreen" : "")")
+    UIView.setAnimationsEnabled(true)
+    let ms = { (from: Date, to: Date) in Int(to.timeIntervalSince(from) * 1000) }
+    note("started \(ms(this.start, start)) ms before, waited \(ms(start, Date())) ms\(shown ? "" : ", not fullscreen")")
+  }
+
+  /// Not leaving after all. WebKit ignores the way back while the video is
+  /// still on its way up.
+  private static func callOff() {
+    guard let this = leaving else { return }
+    leaving = nil
+    Task { @MainActor in
+      let start = Date()
+      while this.entered, !this.shown, Date().timeIntervalSince(start) < 1 { try? await Task.sleep(for: .milliseconds(10)) }
+      // Gone by a second swipe meanwhile.
+      guard leaving == nil, this.window.windowScene?.activationState == .foregroundActive else { return }
+      note("not leaving, after \(Int(Date().timeIntervalSince(this.start) * 1000)) ms")
+      exit(this.view)
+      // Back unanimated, too.
+      try? await Task.sleep(for: .milliseconds(400))
+      if leaving == nil { UIView.setAnimationsEnabled(true) }
+    }
   }
 
   /// The web views whose window is up.
@@ -526,6 +606,11 @@ enum AutoPiP {
 @MainActor
 private final class HomeSwipe: NSObject, UIGestureRecognizerDelegate {
   static let shared = HomeSwipe()
+  /// A finger is down on the very edge, where a Home swipe begins and the
+  /// app has nothing to tap.
+  var atEdge: ((UIWindow) -> Void)?
+  /// It lifted, and iOS hadn't taken the touch; whether it had moved.
+  var lifted: ((Bool) -> Void)?
   private var touched: Date?
 
   /// Whether a touch began at the bottom edge just now (asked once).
@@ -548,12 +633,23 @@ private final class HomeSwipe: NSObject, UIGestureRecognizerDelegate {
   }
 
   private final class Recognizer: UIGestureRecognizer {
+    private var from: CGFloat = 0
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-      if let touch = touches.first, let window = touch.window {
-        let fromBottom = window.bounds.height - touch.location(in: window).y
-        HomeSwipe.shared.touched = fromBottom < 50 ? Date() : nil
-      }
-      state = .failed
+      guard let touch = touches.first, let window = touch.window else { return state = .failed }
+      let fromBottom = window.bounds.height - touch.location(in: window).y
+      HomeSwipe.shared.touched = fromBottom < 50 ? Date() : nil
+      guard fromBottom < 20 else { return state = .failed }
+      from = fromBottom
+      HomeSwipe.shared.atEdge?(window)
     }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+      state = .failed
+      guard let touch = touches.first, let window = touch.window else { return }
+      HomeSwipe.shared.lifted?(window.bounds.height - touch.location(in: window).y - from > 10)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .failed }
   }
 }

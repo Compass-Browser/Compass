@@ -103,11 +103,39 @@ final class AutoPiPTests: XCTestCase {
   /// touch begins.
   func testLeaveApp() throws {
     try open()
-    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999)).press(
-      forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)),
-      withVelocity: 4500, thenHoldForDuration: 0)
+    swipeHome(4500, to: 0.3)
     sleep(4)
     app.activate()
     checkBack()
+  }
+
+  /// So does a quick flick, whose finger lifts before the video could be
+  /// ready if it only started once the app hears it's leaving (then every
+  /// flick fails here). It's a race with iOS, which a busy Mac can lose:
+  /// one of three has to do.
+  func testQuickFlick() throws {
+    try open()
+    for _ in 0..<3 {
+      swipeHome(15000, to: 0.6)
+      sleep(4)
+      app.activate()
+      if status("pip-seen", timeout: 3) { break }
+    }
+    checkBack()
+  }
+
+  /// A tap where the swipe begins: the video stays, playing.
+  func testTapAtTheEdge() throws {
+    try open()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.995)).tap()
+    sleep(3)
+    XCTAssertTrue(status("paused=false mode=inline"), "in the page, playing")
+    XCTAssertFalse(status("pip-seen", timeout: 1), "never left it")
+  }
+
+  private func swipeHome(_ speed: CGFloat, to height: CGFloat) {
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999)).press(
+      forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height)),
+      withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: 0)
   }
 }

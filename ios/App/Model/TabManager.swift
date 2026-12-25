@@ -912,6 +912,7 @@ final class MessageProxy: NSObject, WKScriptMessageHandler {
         if let state = message.body as? String, state.hasPrefix("state:") {
           if state == "state:playing" { target.playingVideo.insert(id) } else { target.playingVideo.remove(id) }
           AutoPiP.note("page \(id.prefix(8)): \(state.dropFirst(6))")
+          if state == "state:playing" { AutoPiP.warmUp() }
           return
         }
         if let scroll = message.body as? String, scroll.hasPrefix("scroll:") {
