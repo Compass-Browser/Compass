@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 1289aceab092fc63029505440315fb241c4f5c1c..c1c6bf9e63183b2a559cf72d78c2046acf988b8c 100644
+index 1289aceab092fc63029505440315fb241c4f5c1c..5bd4426cc05d1a1cedf39fe6bb53dda29f5cc50b 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -254,6 +254,8 @@
@@ -35,13 +35,21 @@ index 1289aceab092fc63029505440315fb241c4f5c1c..c1c6bf9e63183b2a559cf72d78c2046a
  #endif
  
  #if BUILDFLAG(ENABLE_GUEST_VIEW)
-@@ -5055,6 +5063,13 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
+@@ -5055,6 +5063,21 @@ void ChromeContentBrowserClient::OverrideWebPreferences(
        GetPreferredColorScheme(*web_prefs,
                                main_frame_site.GetSecurityPrincipal(),
                                web_contents, *profile);
-+#if !BUILDFLAG(IS_ANDROID)
 +  // Compass: the sites darkened (docs/design/dark-mode.md), once the
-+  // preferred color scheme is known.
++  // preferred color scheme is known. On Android, pages that follow the night
++  // mode (tabs and previews: those with a theme client, which has set
++  // force_dark_mode_enabled above).
++#if BUILDFLAG(IS_ANDROID)
++  if (web_contents &&
++      night_mode::WebContentsThemeClient::FromWebContents(web_contents)) {
++    compass::dark_mode::OverrideWebPreferences(
++        web_contents, web_prefs->force_dark_mode_enabled, web_prefs);
++  }
++#else
 +  compass::dark_mode::OverrideWebPreferences(
 +      web_contents, prefs->GetBoolean(prefs::kWebKitForceDarkModeEnabled),
 +      web_prefs);
@@ -49,13 +57,18 @@ index 1289aceab092fc63029505440315fb241c4f5c1c..c1c6bf9e63183b2a559cf72d78c2046a
  
    web_prefs->root_scrollbar_theme_color =
        GetRootScrollbarThemeColor(web_contents);
-@@ -5222,6 +5237,14 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
+@@ -5222,6 +5245,19 @@ bool ChromeContentBrowserClient::OverrideWebPreferencesAfterNavigation(
    }
  #endif
  
-+#if !BUILDFLAG(IS_ANDROID)
 +  // Compass: the sites the user darkened, for the page navigated to
 +  // (docs/design/dark-mode.md).
++#if BUILDFLAG(IS_ANDROID)
++  if (night_mode::WebContentsThemeClient::FromWebContents(web_contents)) {
++    prefs_changed |= compass::dark_mode::OverrideWebPreferences(
++        web_contents, web_prefs->force_dark_mode_enabled, web_prefs);
++  }
++#else
 +  prefs_changed |= compass::dark_mode::OverrideWebPreferences(
 +      web_contents,
 +      profile->GetPrefs()->GetBoolean(prefs::kWebKitForceDarkModeEnabled),
@@ -64,7 +77,7 @@ index 1289aceab092fc63029505440315fb241c4f5c1c..c1c6bf9e63183b2a559cf72d78c2046a
    return prefs_changed;
  }
  
-@@ -5254,6 +5277,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
+@@ -5254,6 +5290,9 @@ ChromeContentBrowserClient::GetForcedColorsForWebContents(
  
  void ChromeContentBrowserClient::BrowserURLHandlerCreated(
      BrowserURLHandler* handler) {
