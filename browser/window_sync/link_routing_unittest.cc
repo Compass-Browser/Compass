@@ -242,10 +242,11 @@ TEST_F(LinkRoutingTest, LinksWaitForProfilesThatAreLoading) {
 }
 
 TEST_F(LinkRoutingTest, LinksDontWaitForeverForAProfile) {
-  // A listed profile that can't load: its service went with it.
+  // A listed profile that can't load: its service is gone. The profile itself
+  // stays, as the directory keeps it alive.
   TestingProfile* third = profile_manager()->CreateTestingProfile("third");
   directory().List(third);
-  profile_manager()->DeleteTestingProfile("third");
+  directory().OnServiceDestroyed(SpaceService::Get(third));
   ASSERT_FALSE(directory().IsLoaded());
 
   bool known = false;
