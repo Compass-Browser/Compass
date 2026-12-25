@@ -769,7 +769,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "聊天和侧边栏的请求会发送到 Anthropic，或「高级」下设置的端点。"
+            "value" : "聊天和侧边栏的请求会发送到 Anthropic，或“高级”下设置的端点。"
           }
         },
         "zh-Hant" : {
@@ -1138,7 +1138,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理「今天」。"
+            "value" : "无法整理“今天”。"
           }
         },
         "zh-Hant" : {
@@ -1179,7 +1179,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理「今天」：无法连接 AI。"
+            "value" : "无法整理“今天”：无法连接 AI。"
           }
         },
         "zh-Hant" : {
@@ -1220,7 +1220,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理「今天」：尚未设置 AI。"
+            "value" : "无法整理“今天”：尚未设置 AI。"
           }
         },
         "zh-Hant" : {
@@ -1261,7 +1261,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法整理「今天」：AI 用时过长。"
+            "value" : "无法整理“今天”：AI 用时过长。"
           }
         },
         "zh-Hant" : {
@@ -1999,7 +1999,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是来自 `claude setup-token` 的令牌，会使用您的 Claude 订阅。要使用它，请在「设置」→「AI」中开启「接受订阅令牌的风险」。"
+            "value" : "这是来自 `claude setup-token` 的令牌，会使用您的 Claude 订阅。要使用它，请在“设置”→“AI”中开启“接受订阅令牌的风险”。"
           }
         },
         "zh-Hant" : {

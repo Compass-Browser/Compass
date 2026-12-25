@@ -1097,7 +1097,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要停止同步此设备，请使用「退出同步」。"
+            "value" : "要停止同步此设备，请使用“退出同步”。"
           }
         },
         "zh-Hant" : {

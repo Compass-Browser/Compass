@@ -2263,7 +2263,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "来自「文件」或 iCloud 云盘的 .compassboost 文件。"
+            "value" : "来自“文件”或 iCloud 云盘的 .compassboost 文件。"
           }
         },
         "zh-Hant" : {
@@ -2629,7 +2629,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在命令栏中输入问题时会出现「%@」行，简短的回答会显示在输入框下方；「在聊天中继续」可从那里接着聊。「关于此页面」会发送页面的标题和网站，绝不会发送页面内容。"
+            "value" : "在命令栏中输入问题时会出现“%@”行，简短的回答会显示在输入框下方；“在聊天中继续”可从那里接着聊。“关于此页面”会发送页面的标题和网站，绝不会发送页面内容。"
           }
         },
         "zh-Hant" : {
@@ -2834,6 +2834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "离开标签页或 Compass 时，正在播放且有声音的视频会在窗口中继续播放"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "離開分頁或 Compass 時，正在播放且有聲音的影片會在視窗中繼續播放"
           }
         }
       }
@@ -3831,7 +3837,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置」→「AI」中添加 API 密钥。"
+            "value" : "请在“设置”→“AI”中添加 API 密钥。"
           }
         },
         "zh-Hant" : {
@@ -3911,7 +3917,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从「文件」添加…"
+            "value" : "从“文件”添加…"
           }
         },
         "zh-Hant" : {
@@ -3991,7 +3997,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「添加」会将其作为新的 Boost 存入此设备并开启，而不仅限于此无痕标签页：关闭无痕模式后它仍会保留，并应用于您的其他标签页，但不应用于无痕标签页。当您的空间同步时，它会像您的其他 Boost 一样随之同步。"
+            "value" : "“添加”会将其作为新的 Boost 存入此设备并开启，而不仅限于此无痕标签页：关闭无痕模式后它仍会保留，并应用于您的其他标签页，但不应用于无痕标签页。当您的空间同步时，它会像您的其他 Boost 一样随之同步。"
           }
         },
         "zh-Hant" : {
@@ -4031,7 +4037,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「添加」会将其作为新的 Boost 存入此设备并开启。当您的空间同步时，它会像您的其他 Boost 一样随之同步。"
+            "value" : "“添加”会将其作为新的 Boost 存入此设备并开启。当您的空间同步时，它会像您的其他 Boost 一样随之同步。"
           }
         },
         "zh-Hant" : {
@@ -4474,7 +4480,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将网页添加到空间：放入「已固定」，或作为「今天」的标签页。Compass 不会打开。"
+            "value" : "将网页添加到空间：放入“已固定”，或作为“今天”的标签页。Compass 不会打开。"
           }
         },
         "zh-Hant" : {
@@ -5164,7 +5170,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "来自 console.anthropic.com 的 Anthropic API 密钥，或用于「高级」下所设端点的密钥。密钥保存在此设备的钥匙串中。来自 `claude setup-token` 的令牌会使用您的 Claude 订阅，仅在接受下方风险后可用。"
+            "value" : "来自 console.anthropic.com 的 Anthropic API 密钥，或用于“高级”下所设端点的密钥。密钥保存在此设备的钥匙串中。来自 `claude setup-token` 的令牌会使用您的 Claude 订阅，仅在接受下方风险后可用。"
           }
         },
         "zh-Hant" : {
@@ -5688,7 +5694,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 智能会在此设备上处理「命名链接文件夹」、「整理『今天』」和「缩短标签页标题」：无需密钥，标题和网站绝不会离开此设备。它比上方的 AI 小，因此起的名称更平淡，整理时也会留下更多未分组的标签页。「回答问题」仍由上方的 AI 处理，它只会收到您的问题；在无痕模式下绝不发送。"
+            "value" : "Apple 智能会在此设备上处理“命名链接文件夹”、“整理‘今天’”和“缩短标签页标题”：无需密钥，标题和网站绝不会离开此设备。它比上方的 AI 小，因此起的名称更平淡，整理时也会留下更多未分组的标签页。“回答问题”仍由上方的 AI 处理，它只会收到您的问题；在无痕模式下绝不发送。"
           }
         },
         "zh-Hant" : {
@@ -5770,7 +5776,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 智能已在「系统设置」中关闭。"
+            "value" : "Apple 智能已在“系统设置”中关闭。"
           }
         },
         "zh-Hant" : {
@@ -6585,6 +6591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "后台声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "背景播放聲音"
           }
         }
       }
@@ -8073,7 +8085,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此处的更改仅适用于此网站。所有网站的默认设置位于「设置」中。"
+            "value" : "此处的更改仅适用于此网站。所有网站的默认设置位于“设置”中。"
           }
         },
         "zh-Hant" : {
@@ -9856,7 +9868,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compass 无法读取剪贴板。请在「设置」中允许「从其他 App 粘贴」。"
+            "value" : "Compass 无法读取剪贴板。请在“设置”中允许“从其他 App 粘贴”。"
           }
         },
         "zh-Hant" : {
@@ -10392,7 +10404,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compass 自己的模型可翻译大多数语言；Apple 的模型用于翻译 Compass 不支持的语言，您也可以选择优先使用。Apple 的模型与 Safari 浏览器共享，并在「设置」App 中管理。两者都只在此设备上运行。"
+            "value" : "Compass 自己的模型可翻译大多数语言；Apple 的模型用于翻译 Compass 不支持的语言，您也可以选择优先使用。Apple 的模型与 Safari 浏览器共享，并在“设置”App 中管理。两者都只在此设备上运行。"
           }
         },
         "zh-Hant" : {
@@ -11034,7 +11046,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「复制链接」会根据 Firefox 的列表，去除仅用于跟踪链接分享位置的参数。"
+            "value" : "“复制链接”会根据 Firefox 的列表，去除仅用于跟踪链接分享位置的参数。"
           }
         },
         "zh-Hant" : {
@@ -14379,7 +14391,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空间「已固定」中的所有标签页和文件夹，包括文件夹中的内容。"
+            "value" : "空间“已固定”中的所有标签页和文件夹，包括文件夹中的内容。"
           }
         },
         "zh-Hant" : {
@@ -14419,7 +14431,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空间「今天」中的所有标签页和文件夹，最新的在前。"
+            "value" : "空间“今天”中的所有标签页和文件夹，最新的在前。"
           }
         },
         "zh-Hant" : {
@@ -14500,7 +14512,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这里的所有选项也都在「设置」中，您可以随时更改。"
+            "value" : "这里的所有选项也都在“设置”中，您可以随时更改。"
           }
         },
         "zh-Hant" : {
@@ -16174,7 +16186,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "获取「今天」的标签页"
+            "value" : "获取“今天”的标签页"
           }
         },
         "zh-Hant" : {
@@ -16256,7 +16268,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "获取 ${space} 中「今天」的标签页"
+            "value" : "获取 ${space} 中“今天”的标签页"
           }
         },
         "zh-Hant" : {
@@ -16621,7 +16633,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将「今天」的内容分组到文件夹中"
+            "value" : "将“今天”的内容分组到文件夹中"
           }
         },
         "zh-Hant" : {
@@ -17798,7 +17810,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「文件」中手动安装"
+            "value" : "在“文件”中手动安装"
           }
         },
         "zh-Hant" : {
@@ -18644,7 +18656,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "该设备会停止同步，并从您的设备列表中消失。其中的内容会保留，它也可以使用配对码重新加入。拥有您恢复码的人仍可加入：要阻止所有人，请在电脑上使用「重置同步」。"
+            "value" : "该设备会停止同步，并从您的设备列表中消失。其中的内容会保留，它也可以使用配对码重新加入。拥有您恢复码的人仍可加入：要阻止所有人，请在电脑上使用“重置同步”。"
           }
         },
         "zh-Hant" : {
@@ -20219,7 +20231,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让我们来完成几项设置。只需一分钟，以后随时可以在「设置」中更改。"
+            "value" : "让我们来完成几项设置。只需一分钟，以后随时可以在“设置”中更改。"
           }
         },
         "zh-Hant" : {
@@ -20541,7 +20553,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将 Compass 设为默认浏览器后，来自其他 App 的链接会在 Compass 中打开（「设置」→「App」→「默认浏览器 App」）。"
+            "value" : "将 Compass 设为默认浏览器后，来自其他 App 的链接会在 Compass 中打开（“设置”→“App”→“默认浏览器 App”）。"
           }
         },
         "zh-Hant" : {
@@ -20663,7 +20675,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您手动安装的实时文件夹插件。\n\n将插件的文件夹拷贝到此处。请将 manifest.json 和它指定的脚本、图标放在同一目录下。Compass 下次切换到前台时会加载该插件，并将其列在「新建实时文件夹」中。删除该文件夹即可移除插件。\n\n请仅安装您信任的插件：插件可以看到其访问的页面。\n"
+            "value" : "您手动安装的实时文件夹插件。\n\n将插件的文件夹拷贝到此处。请将 manifest.json 和它指定的脚本、图标放在同一目录下。Compass 下次切换到前台时会加载该插件，并将其列在“新建实时文件夹”中。删除该文件夹即可移除插件。\n\n请仅安装您信任的插件：插件可以看到其访问的页面。\n"
           }
         },
         "zh-Hant" : {
@@ -22204,7 +22216,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「今天」中需要有 5 个未分组的标签页"
+            "value" : "“今天”中需要有 5 个未分组的标签页"
           }
         },
         "zh-Hant" : {
@@ -25039,7 +25051,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭：将其添加到「今天」。"
+            "value" : "关闭：将其添加到“今天”。"
           }
         },
         "zh-Hant" : {
@@ -25322,7 +25334,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在已同步的设备上，打开「同步」并选择「添加设备」。"
+            "value" : "在已同步的设备上，打开“同步”并选择“添加设备”。"
           }
         },
         "zh-Hant" : {
@@ -25402,7 +25414,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在这些网站上，重新加载始终会获取最新副本，而不使用缓存；页面上方的工具栏会显示完整地址和「复制」按钮。一个网站涵盖所有端口，因此 localhost 包含 localhost:3000；*.example.com 还包含其子网域。您也可以通过页面菜单或键盘上的 ⌘⇧D 开启或关闭。"
+            "value" : "在这些网站上，重新加载始终会获取最新副本，而不使用缓存；页面上方的工具栏会显示完整地址和“复制”按钮。一个网站涵盖所有端口，因此 localhost 包含 localhost:3000；*.example.com 还包含其子网域。您也可以通过页面菜单或键盘上的 ⌘⇧D 开启或关闭。"
           }
         },
         "zh-Hant" : {
@@ -27339,7 +27351,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "或将插件的文件夹（其 manifest.json、脚本和图标）拷贝到「文件」›「我的 iPhone」› Compass › Live Folder Plugins。"
+            "value" : "或将插件的文件夹（其 manifest.json、脚本和图标）拷贝到“文件”›“我的 iPhone”› Compass › Live Folder Plugins。"
           }
         },
         "zh-Hant" : {
@@ -27864,7 +27876,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "粘贴 Chrome 应用商店或 Firefox 附加组件的链接，或打开商店，前往扩展程序的页面，然后在菜单中选择「添加到 Compass」。扩展程序会在所有个人资料中运行；桌面版扩展程序的部分功能在 iPhone 上不可用。"
+            "value" : "粘贴 Chrome 应用商店或 Firefox 附加组件的链接，或打开商店，前往扩展程序的页面，然后在菜单中选择“添加到 Compass”。扩展程序会在所有个人资料中运行；桌面版扩展程序的部分功能在 iPhone 上不可用。"
           }
         },
         "zh-Hant" : {
@@ -32352,7 +32364,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将此链接发送给您的朋友。链接在 7 天内有效，且只能使用一次。对方需要在 Compass 中选择「同步」，然后选择「我有邀请」。"
+            "value" : "将此链接发送给您的朋友。链接在 7 天内有效，且只能使用一次。对方需要在 Compass 中选择“同步”，然后选择“我有邀请”。"
           }
         },
         "zh-Hant" : {
@@ -33262,7 +33274,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「分享匿名使用情况」已关闭，因此不会发送任何内容。"
+            "value" : "“分享匿名使用情况”已关闭，因此不会发送任何内容。"
           }
         },
         "zh-Hant" : {
@@ -37789,7 +37801,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点「浏览器 App」，然后选择 Compass。"
+            "value" : "轻点“浏览器 App”，然后选择 Compass。"
           }
         },
         "zh-Hant" : {
@@ -37830,7 +37842,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点「默认浏览器 App」，然后选择 Compass。"
+            "value" : "轻点“默认浏览器 App”，然后选择 Compass。"
           }
         },
         "zh-Hant" : {
@@ -38681,7 +38693,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 将「今天」中未分组的标签页归入已命名的文件夹"
+            "value" : "AI 将“今天”中未分组的标签页归入已命名的文件夹"
           }
         },
         "zh-Hant" : {
@@ -38721,7 +38733,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 正在为「今天」的标签页分组"
+            "value" : "AI 正在为“今天”的标签页分组"
           }
         },
         "zh-Hant" : {
@@ -38842,7 +38854,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 会根据标签页的标题和网站，为收集页面链接的文件夹命名；文件夹菜单中还会提供「建议名称」。每个新名称都可以从文件夹的菜单中撤消。"
+            "value" : "AI 会根据标签页的标题和网站，为收集页面链接的文件夹命名；文件夹菜单中还会提供“建议名称”。每个新名称都可以从文件夹的菜单中撤消。"
           }
         },
         "zh-Hant" : {
@@ -41418,7 +41430,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "整理「今天」"
+            "value" : "整理“今天”"
           }
         },
         "zh-Hant" : {
@@ -41579,7 +41591,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要将 Safari 浏览器中的页面在 Compass 中打开，请在 Safari 浏览器 →「扩展」中开启「在 Compass 中打开」。"
+            "value" : "要将 Safari 浏览器中的页面在 Compass 中打开，请在 Safari 浏览器 →“扩展”中开启“在 Compass 中打开”。"
           }
         },
         "zh-Hant" : {
@@ -41661,7 +41673,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「今天」的标题栏提供「整理」：AI 会根据标题和网站，将「今天」中未分组的标签页归入已命名的文件夹。「撤消」可将所有标签页恢复原位。"
+            "value" : "“今天”的标题栏提供“整理”：AI 会根据标题和网站，将“今天”中未分组的标签页归入已命名的文件夹。“撤消”可将所有标签页恢复原位。"
           }
         },
         "zh-Hant" : {
@@ -42193,7 +42205,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「设置」中开启"
+            "value" : "在“设置”中开启"
           }
         },
         "zh-Hant" : {
@@ -42234,7 +42246,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置」›「Compass」›「后台 App 刷新」中开启。"
+            "value" : "请在“设置”›“Compass”›“后台 App 刷新”中开启。"
           }
         },
         "zh-Hant" : {
@@ -42274,7 +42286,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在「设置」中开启同步，然后再加入共享项目。"
+            "value" : "请在“设置”中开启同步，然后再加入共享项目。"
           }
         },
         "zh-Hant" : {
@@ -43544,7 +43556,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用「下载」文件夹"
+            "value" : "使用“下载”文件夹"
           }
         },
         "zh-Hant" : {
@@ -43945,7 +43957,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由「移除所复制链接中的跟踪信息」使用"
+            "value" : "由“移除所复制链接中的跟踪信息”使用"
           }
         },
         "zh-Hant" : {
@@ -43985,7 +43997,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由「移除所复制链接中的跟踪信息」使用。来源：https://github.com/mozilla-firefox/firefox，toolkit/components/antitracking/StripOnShareLists。"
+            "value" : "由“移除所复制链接中的跟踪信息”使用。来源：https://github.com/mozilla-firefox/firefox，toolkit/components/antitracking/StripOnShareLists。"
           }
         },
         "zh-Hant" : {
@@ -45122,7 +45134,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您可以随时在「设置」›「隐私」中更改此设置。"
+            "value" : "您可以随时在“设置”›“隐私”中更改此设置。"
           }
         },
         "zh-Hant" : {

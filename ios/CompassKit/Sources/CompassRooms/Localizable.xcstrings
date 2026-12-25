@@ -564,7 +564,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有者无法退出。请改用「为所有人删除」。"
+            "value" : "所有者无法退出。请改用“为所有人删除”。"
           }
         },
         "zh-Hant" : {

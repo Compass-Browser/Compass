@@ -134,7 +134,8 @@ noun's gender; the same English that needs two translations gets a
   (`it`, `es`, `fr`, `pt-BR`, `zh-CN`, `zh-TW`), each listed in
   `strings/compass_strings.grd`. The tool also writes `es-419`, `fr-CA` and
   `pt-PT` as copies of `es`, `fr` and `pt-BR` (`REGIONAL_COPIES`), or those
-  browsers would show English.
+  browsers would show English. Labels are quoted with “ ” in Simplified
+  Chinese and with 「 」 in Traditional Chinese, on every platform.
   IDs are grit's fingerprints of the English, so changing a message's text
   needs a new translation. `strings/update_translations.py --xtb <xtb>
   <tsv>` (from `src/`) merges `NAME<TAB>translation` lines, checks
