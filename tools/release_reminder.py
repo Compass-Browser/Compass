@@ -5,13 +5,13 @@
 """Says when a beta, a stable release or a Chromium update is late
 (docs/release-schedule.md).
 
-  release_reminder.py [--send]
+  release_reminder.py [--send | --test]
 
 Prints what's due this week. With --send it posts what's late to the Discord
 webhook in $CHROME_ALARM_WEBHOOK, the release alarm's. The daily workflow
 (.github/workflows/release-reminder.yml) runs it, so what stays late is said
 once a day. Days are UTC's, and something is late from the day after it was
-due.
+due. --test posts one message that says it's a test, and nothing else.
 
 Exits with 1 when a feed can't be read or the message wasn't taken: silence
 must never mean "nothing is late" by mistake.
@@ -38,6 +38,18 @@ def message(late):
         alarm.escape(t.what), schedule.day_text(t.due),
         ': ' + alarm.escape(t.detail) if t.detail else ''))
   return '\n'.join(lines)[:2000]
+
+
+def send_test(post=alarm.post_to_discord):
+  webhook = os.environ.get(alarm.WEBHOOK_VARIABLE, '').strip()
+  if not webhook:
+    print('$%s is not set' % alarm.WEBHOOK_VARIABLE)
+    return 1
+  if not post(webhook, 'Test: Compass\'s release reminder and Chrome release '
+              'alarm can post here. Nothing is wrong.'):
+    return 1
+  print('Sent a test message.')
+  return 0
 
 
 def run(send, now, fetch=alarm.fetch_json, post=alarm.post_to_discord,
@@ -67,10 +79,15 @@ def run(send, now, fetch=alarm.fetch_json, post=alarm.post_to_discord,
 def main():
   parser = argparse.ArgumentParser(
       description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument('--send', action='store_true',
-                      help='post what\'s late to the Discord webhook in $%s' %
-                      alarm.WEBHOOK_VARIABLE)
+  which = parser.add_mutually_exclusive_group()
+  which.add_argument('--send', action='store_true',
+                     help='post what\'s late to the Discord webhook in $%s' %
+                     alarm.WEBHOOK_VARIABLE)
+  which.add_argument('--test', action='store_true',
+                     help='post one test message there instead')
   args = parser.parse_args()
+  if args.test:
+    return send_test()
   return run(args.send, datetime.datetime.now(datetime.timezone.utc))
 
 

@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "41 7 * * *"
   workflow_dispatch:
+    inputs:
+      test:
+        description: Only post a test message
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,4 +36,4 @@ jobs:
       - name: Compare the releases with the schedule
         env:
           CHROME_ALARM_WEBHOOK: ${{ secrets.CHROME_ALARM_WEBHOOK }}
-        run: python3 tools/release_reminder.py --send
+        run: python3 tools/release_reminder.py ${{ inputs.test && '--test' || '--send' }}
