@@ -69,11 +69,13 @@ Details: [docs/design/sync.md](docs/design/sync.md).
 
 ## Download
 
-| Platform              | Status          | Get it                                                     |
-|-----------------------|-----------------|------------------------------------------------------------|
-| macOS 13 or later     | Stable and beta | [compassbrowser.org](https://compassbrowser.org/#download) |
-| Windows 10/11, 64-bit | Beta            | [compassbrowser.org](https://compassbrowser.org/#download) |
-| iPhone                | Beta            | [TestFlight](https://testflight.apple.com/join/SE4bmbk1)   |
+| Platform                                | Status          | Get it                                                                                                                                    |
+|-----------------------------------------|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| macOS 13 or later                       | Stable and beta | [compassbrowser.org](https://compassbrowser.org/#download)                                                                                |
+| Windows 10/11, x64 and ARM (Windows 11) | Stable          | [compassbrowser.org](https://compassbrowser.org/#download)                                                                                |
+| Linux, x64                              | Stable          | Flatpak or tarball, from [compassbrowser.org](https://compassbrowser.org/#download)                                                       |
+| iPhone and iPad                         | Stable and beta | [App Store](https://apps.apple.com/us/app/compass-browser/id6829415585), beta on [TestFlight](https://testflight.apple.com/join/SE4bmbk1) |
+| Android, 64-bit ARM                     | Beta            | [Google Play](https://play.google.com/apps/testing/it.cipi1965.compass)                                                                   |
 
 Or with a package manager:
 
@@ -81,6 +83,10 @@ Or with a package manager:
 brew install --cask compass-browser/tap/compass   # macOS, Homebrew
 winget install Compass.Browser                    # Windows (once winget-pkgs accepts it)
 ```
+
+On Arch Linux, there is a community-maintained AUR package,
+[compass-browser-bin](https://aur.archlinux.org/packages/compass-browser-bin).
+It isn't published by the Compass project.
 
 The desktop builds update themselves: Sparkle on macOS, Compass's own
 updater on Windows ([docs/design/updates.md](docs/design/updates.md)).
