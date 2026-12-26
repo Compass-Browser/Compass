@@ -227,6 +227,13 @@ input[type='text']:focus {
   --icon-stroke: 1.8;
 }
 
+/* It opens the picker: a filled circle, not an icon to choose, until it
+ * shows the glyph chosen there. */
+#glyphButton:not([selected]) {
+  background: var(--chip);
+  border-radius: 50%;
+}
+
 /* The space's glyph from the picker, not in the row. */
 #glyphButton[selected] {
   background: var(--chip);

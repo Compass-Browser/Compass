@@ -219,6 +219,21 @@ select {
   color: var(--accent);
 }
 
+/* The buttons that open a picker aren't icons to choose: a filled circle,
+ * until they show the one chosen there. */
+#glyphButton:not([selected]),
+#emojiButton:not([selected]) {
+  background: var(--track);
+  border-radius: 50%;
+  color: var(--text-dim);
+}
+
+#glyphButton:not([selected]):hover:not(:disabled),
+#emojiButton:not([selected]):hover:not(:disabled) {
+  background: var(--hairline);
+  color: var(--text);
+}
+
 /* The chosen symbol's icon is Bold (app.html.ts). */
 .icon-choice compass-icon {
   --icon-size: 18px;
