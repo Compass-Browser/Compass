@@ -28,6 +28,7 @@ file that isn't there yet.
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
@@ -117,6 +118,31 @@ def find(manifest: Dict, version: str) -> Dict:
     if release['version'] == version:
       return release
   raise ReleaseError('no release %s' % version)
+
+
+def now_text() -> str:
+  return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
+def put_on(release: Dict, channel: str, when: str = '') -> None:
+  """Moves |release| to |channel| and keeps when ("channels"), which the
+  schedule counts from (schedule.py)."""
+  # Before "channels" existed only the first channel's time was kept.
+  release.setdefault('channels', {release['channel']: release['date']}
+                     if release.get('channel') else {})
+  release['channel'] = channel
+  release['channels'][channel] = when or now_text()
+
+
+def reached(release: Dict, channel: str) -> Optional[datetime.datetime]:
+  """When |channel|'s users first got |release|: when it reached that channel
+  or a more tested one. None if it hasn't."""
+  times = release.get('channels') or {release['channel']: release['date']}
+  found = [t for c, t in times.items() if gets(channel, c)]
+  if not found:
+    return None
+  return datetime.datetime.strptime(min(found), '%Y-%m-%dT%H:%M:%SZ').replace(
+      tzinfo=datetime.timezone.utc)
 
 
 def gets(channel: str, release_channel: str) -> bool:
@@ -406,6 +432,7 @@ def add_mac_release(manifest: Dict, dmg: Path, channel: str, commit: str,
       'notes': notes,
       'mac': mac,
   }
+  put_on(release, channel, release['date'])
   manifest['releases'].append(release)
   return release
 
@@ -538,6 +565,7 @@ def add_win_release(manifest: Dict, installer: Path, version: str,
         'date': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'notes': '',
     }
+    put_on(release, channel, release['date'])
     manifest['releases'].append(release)
   release['win'] = win
   return release
@@ -579,6 +607,7 @@ def add_android_release(manifest: Dict, apk: Path, version: str,
         'date': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'notes': notes,
     }
+    put_on(release, channel, release['date'])
     manifest['releases'].append(release)
   release['android'] = android
   return release

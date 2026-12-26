@@ -6,6 +6,7 @@ code, where each check runs, and who sees what it finds.
 | Check | Runs | Result goes to |
 | --- | --- | --- |
 | Chrome release alarm | GitHub, hourly | private Discord webhook |
+| Release reminder ([release-schedule.md](release-schedule.md)) | GitHub, daily | private Discord webhook |
 | Trial update | Linux build machine | private folder |
 | Dependencies: Dependabot | GitHub, weekly | alerts: admins; update PRs: public |
 | Dependencies: `govulncheck` (`tools/server_vulnerabilities.py`) | GitHub, server changes and Mondays | public log |

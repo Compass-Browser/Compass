@@ -1,0 +1,34 @@
+# Says on Discord when a beta, a stable release or a Chromium update is late
+# (tools/release_reminder.py; docs/release-schedule.md, "What enforces it").
+# Without the CHROME_ALARM_WEBHOOK secret it only prints. A run fails when a
+# feed can't be read, not when something is late.
+name: release-reminder
+
+on:
+  schedule:
+    - cron: "41 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-reminder
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Compass-Browser/Compass' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            config
+      - name: Compare the releases with the schedule
+        env:
+          CHROME_ALARM_WEBHOOK: ${{ secrets.CHROME_ALARM_WEBHOOK }}
+        run: python3 tools/release_reminder.py --send
