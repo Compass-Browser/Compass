@@ -76,12 +76,41 @@ persistence"). Not a privacy matter, listed here with the other startup bar.
 |---|---|
 | Chrome Web Store and extension updates (`clients2.google.com/service/update2/crx`) | Extensions, and their security fixes |
 | Web push (GCM/FCM, `mtalk.google.com`) | Sites' notifications while closed. Starts only once a site or extension registers |
-| Safe Browsing (`safebrowsing.googleapis.com`) | Phishing and malware protection. Without an API key it sends `key=dummytoken`, so Google likely rejects the list updates: it needs a key or a proxy to work (open item) |
+| Safe Browsing (`safebrowsing.googleapis.com`), desktop | Phishing and malware protection, with Compass's own key ("Safe Browsing" below) |
 | Component updater (`update.googleapis.com`, `edgedl.me.gvt1.com`) | CRLSet revocations, Certificate Transparency logs, file type policies, origin trials. Not Google's subresource filter ruleset: the ad blocker's lists take its place (docs/design/ad-blocker.md) |
 | The Android APK's update checks (`updates.compassbrowser.org`, downloads from GitHub) | Security fixes for copies installed from GitHub; the Google Play version has no updater. Every 4 hours at most, while in use; the user agent is only "Compass/<version> (Android)" (docs/design/updates.md) |
 | Filter list downloads (`easylist.to`, `secure.fanboy.co.nz`, lists the user adds) | The ad blocker, at most once a day for each list, without cookies; none while it's off (docs/design/ad-blocker.md) |
 | Translation languages (`assets.compassbrowser.org/translation/`, Compass's mirror of Firefox's models, on Cloudflare R2) | On-device page translation: a language (about 45 MB) the first time a page or a site needs it, without cookies, and only once the user agreed ("Download translation languages?", or Settings › Languages › Translation; local state `compass.translate.model_downloads_allowed`, off). The server sees the IP address and which language, never the page; translation itself runs on the device (docs/design/translation.md) |
 | Google as the default search engine, with suggestions | The user's choice; any engine can be set in Settings |
+
+## Safe Browsing
+
+Chromium downloads Google's lists of dangerous sites and compares addresses
+with them on the device. Only when one matches does it ask Google about that
+entry, with the start of the address's hash, never the address. Google sees the
+IP address of the list downloads, about every half hour.
+This is the Standard level. Enhanced is upstream's, which also sends addresses
+to Google to check; it hasn't been tested in Compass.
+
+- **The key:** Google answers only with a valid API key, and
+  `google_api_key` would turn on every other service that waits for one. So
+  Compass has a key for this API alone, `compass_safe_browsing_api_key`
+  (`browser/safe_browsing/`), which three overrides
+  (`chromium_src/components/safe_browsing/core/browser/db/`) put in place of
+  `GetAPIKey()`: the lists' downloads and the hash lookups. Nothing else that
+  calls `GetAPIKey()` gets it, Safe Browsing's reports and download checks
+  included.
+- **Where it comes from:** not the repository; docs/building.md, "The Safe
+  Browsing key". It can be read out of the app, so it's restricted to this
+  API. If someone uses up its quota, make another and release.
+- **A build without it** gets no lists, so it warns about nothing.
+- **Android:** not covered. Chromium leaves it to Google Play services
+  through a handler that isn't in its public code
+  (`SafeBrowsingApiBridge.setSafeBrowsingApiHandler()`), and Compass has none.
+- **To check:** `chrome://safe-browsing` shows the lists and their last update;
+  `https://testsafebrowsing.appspot.com/` has pages that must be blocked.
+
+Tests: `SafeBrowsingApiKeyTest.*`, `SafeBrowsingKeyTest` (tools).
 
 ## Analytics, feedback and crash reports (opt-in)
 

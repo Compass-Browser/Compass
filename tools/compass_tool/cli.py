@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -383,6 +384,7 @@ def cmd_package(layout: Layout, args) -> None:
   require_package_host(layout, args.cpu)
   out_dir = layout.out_dir(args.config, args.cpu)
   if args.build:
+    safe_browsing_key(layout, required=True)
     build(layout, args.config, LINUX_PACKAGE_TARGETS, args.jobs,
           args.skip_patches, args.cpu)
   version = args.version or release.new_version()
@@ -454,6 +456,7 @@ def build(layout: Layout, config: str, targets, jobs: int | None = None,
     # headers (docs/design/updates.md).
     sparkle.ensure(layout.root)
   sync_cc_wrapper(layout, out_dir / 'args.gn')
+  sync_safe_browsing_key(layout, out_dir / 'args.gn', cpu)
   minor = win_build(out_dir / 'args.gn')
   sync_chrome_version(layout.src, minor)
   sync_mojom_salt(layout.src, out_dir, minor)
@@ -645,6 +648,8 @@ def sign_build(layout: Layout, args) -> Path:
   the folder with the .dmg."""
   if sys.platform != 'darwin':
     raise CommandError('compass sign is for macOS builds')
+  if not args.skip_build and not args.no_notarize:
+    safe_browsing_key(layout, required=True)
   targets = [DEFAULT_TARGET, mac_sign.PACKAGING_TARGET]
   if args.universal:
     if not args.skip_build:
@@ -794,6 +799,41 @@ def sync_mojom_salt(src: Path, out_dir: Path, minor: int) -> None:
   value = '//compass/' + MOJOM_SALT
   if gn_arg(args_file, MOJOM_SALT_ARG) != value:
     set_gn_arg(args_file, MOJOM_SALT_ARG, value)
+
+
+SAFE_BROWSING_KEY_ARG = 'compass_safe_browsing_api_key'
+SAFE_BROWSING_KEY_ENV = 'COMPASS_SAFE_BROWSING_API_KEY'
+SAFE_BROWSING_KEY_FILE = 'safe_browsing_api_key'
+
+
+def safe_browsing_key(layout: Layout, required: bool = False) -> str:
+  """The Google key for Safe Browsing's lists (docs/building.md, "The Safe
+  Browsing key"): from the environment, or a file beside the Chromium
+  checkout, never in the repository. "none" builds without one on purpose;
+  |required| (a release) stops when there's neither."""
+  path = layout.chromium_dir / SAFE_BROWSING_KEY_FILE
+  key = os.environ.get(SAFE_BROWSING_KEY_ENV, '').strip()
+  if not key and path.is_file():
+    key = path.read_text().strip()
+  if key == 'none':
+    return ''
+  if not key and required:
+    raise CommandError(
+        'no Safe Browsing key, so this release would not warn about dangerous '
+        'sites: put it in %s or %s, or set %s=none to build without it '
+        '(docs/building.md, "The Safe Browsing key")' %
+        (path, SAFE_BROWSING_KEY_ENV, SAFE_BROWSING_KEY_ENV))
+  if key and not re.fullmatch(r'[\w-]+', key):
+    raise CommandError('the Safe Browsing key has characters a key has not')
+  return key
+
+
+def sync_safe_browsing_key(layout: Layout, args_file: Path,
+                           cpu: str | None) -> None:
+  # Android has no lists of its own to download.
+  key = '' if android.is_android(cpu) else safe_browsing_key(layout)
+  if (gn_arg(args_file, SAFE_BROWSING_KEY_ARG) or '') != key:
+    set_gn_arg(args_file, SAFE_BROWSING_KEY_ARG, key)
 
 
 def git_commit(root: Path, short: bool = True,
@@ -1275,6 +1315,7 @@ def build_win(layout: Layout, args) -> Path:
   if args.universal and (sys.platform != 'win32' or args.cpu):
     raise CommandError('build-win --universal runs on an x64 Windows '
                        'machine, without --cpu')
+  safe_browsing_key(layout, required=True)
   version = args.version or release.new_version()
   manifest = release.fetch_manifest()
   if any(r['version'] == version and r.get('win')

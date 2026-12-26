@@ -1,0 +1,41 @@
+# Copyright 2026 The Compass Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+import("//build/buildflag_header.gni")
+
+# Safe Browsing's key (docs/design/privacy.md, "Safe Browsing").
+
+declare_args() {
+  # A Google API key for the Safe Browsing API only. Never in the repository:
+  # the compass tool writes it into args.gn from the machine's own copy.
+  # Empty: no warnings about dangerous sites.
+  compass_safe_browsing_api_key = ""
+}
+
+buildflag_header("buildflags") {
+  header = "buildflags.h"
+  flags =
+      [ "COMPASS_SAFE_BROWSING_API_KEY=\"$compass_safe_browsing_api_key\"" ]
+}
+
+source_set("api_key") {
+  sources = [ "api_key.h" ]
+  public_deps = [
+    "//base",
+    "//google_apis",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "api_key_unittest.cc" ]
+  deps = [
+    ":api_key",
+    "//components/safe_browsing/core/browser/db:sb_protocol_config",
+    "//components/safe_browsing/core/browser/db:v5_search_hashes_util",
+    "//google_apis",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

@@ -23,6 +23,19 @@
   "chromium_src/components/password_manager/core/browser/split_stores_and_local_upm.cc": {
     "manual": "On Android with sync on and Passwords selected, on a device without Google Play services (or an old one), sync shows no \"update Google Play services\" error."
   },
+  "chromium_src/components/safe_browsing/core/browser/db/sb_protocol_config.cc": {
+    "tests": [
+      "SafeBrowsingApiKeyTest.OnlySafeBrowsingGetsTheKey"
+    ]
+  },
+  "chromium_src/components/safe_browsing/core/browser/db/v5_search_hashes_util.cc": {
+    "tests": [
+      "SafeBrowsingApiKeyTest.OnlySafeBrowsingGetsTheKey"
+    ]
+  },
+  "chromium_src/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc": {
+    "gap": "SafeBrowsingApiKeyTest: with SafeBrowsingLocalListsUseSBv5 on, V5UpdateProtocolManager's hashLists:batchGet request carries Compass's key."
+  },
   "chromium_src/components/sync/base/data_type.cc": {
     "tests": [
       "CompassHistorySyncTypesTest.HistoryEncryptableAndInLocalSync",
