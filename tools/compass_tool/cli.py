@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import argparse
+import copy
+import datetime
 import hashlib
 import os
 import re
@@ -17,8 +19,8 @@ from typing import Optional
 
 from . import (android, checkout, flatpak_remote, linux_builder,
                linux_package, mac_sign, overrides, package_managers,
-               patch_tests, patches, play, release, sparkle, symbols,
-               sync_server)
+               patch_tests, patches, play, release, schedule, sparkle,
+               symbols, sync_server)
 from .layout import (CONFIGS, CROSS_TARGETS, LINUX_TOOLCHAIN_DIR, Layout,
                      detect, host_cpu)
 from .process import CommandError, depot_tool, run
@@ -920,6 +922,10 @@ def publish_linux(args) -> None:
           print('would write %s on the %s branch' %
                 (path, flatpak_remote.SITE_BRANCH))
       return
+    if channel == 'stable':
+      # The desktop release it belongs to says how long it was on beta.
+      schedule.check(release.fetch_manifest(), version, chromium, channel,
+                     ['linux'], args.urgent)
     release.publish_assets({'version': version, 'chromium': chromium,
                             'channel': channel}, paths,
                            info.get('commit', '').replace('-dirty', ''))
@@ -1033,6 +1039,8 @@ def publish_android(layout: Layout, args) -> None:
   # From the server's releases, as every command that writes the feeds.
   manifest = release.load()
   release.check_against_server(manifest, release.fetch_manifest())
+  schedule.check(manifest, version, layout.chromium_version(), args.channel,
+                 ['android'], args.urgent)
   added = release.add_android_release(
       manifest, signed, version, code, layout.chromium_version(),
       args.channel, git_commit(layout.root),
@@ -1066,7 +1074,21 @@ def promote_android(version: str, channel: str, dry_run: bool) -> None:
     print('warning: Android on Play: %s (redo it with `%s`)' % (e, command))
 
 
+def release_next() -> None:
+  """`release next`: what's on each channel and what the schedule asks for
+  this week (docs/release-schedule.md)."""
+  now = datetime.datetime.now().astimezone()
+  overview, tasks = schedule.current(now)
+  print('\n'.join(overview + [''] + schedule.describe(tasks, now.date())))
+  print('\nNot in releases.json, so check them yourself: Linux, and iOS '
+        '(TestFlight is its canary; stable goes to App Review on the same '
+        'Thursday as the others).')
+
+
 def _release(layout: Layout, args) -> None:
+  if args.action == 'next':
+    release_next()
+    return
   if args.action == 'build-linux':
     build_linux(args)
     return
@@ -1110,7 +1132,10 @@ def _release(layout: Layout, args) -> None:
     if not release.gets(found['channel'], to) or to == found['channel']:
       raise CommandError('%s is on %s: it can only go to a more tested '
                          'channel' % (args.version, found['channel']))
-    found['channel'] = to
+    schedule.check(manifest, args.version, found['chromium'], to,
+                   [p for p in release.PLATFORMS if found.get(p)],
+                   args.urgent, dry_run=args.no_upload, joins=False)
+    release.put_on(found, to)
     feeds = release.write_feeds(manifest)
     if not args.no_upload:
       release.promote_on_github(found)
@@ -1148,6 +1173,8 @@ def _release(layout: Layout, args) -> None:
       raise CommandError('publish-win: no %s next to the installer (%s '
                          'names it)' % (arm64.name,
                                         installer.with_suffix('.json').name))
+    schedule.check(manifest, version, chromium, args.channel, ['win'],
+                   args.urgent, dry_run=args.no_upload)
     tools = sparkle.ensure(layout.root) / 'bin'
     added = release.add_win_release(manifest, installer, version, chromium,
                                     args.channel,
@@ -1173,6 +1200,9 @@ def _release(layout: Layout, args) -> None:
   tools = sparkle.ensure(layout.root) / 'bin'
   if not args.skip_build:
     version = args.version or release.new_version()
+    # Before the hours of building.
+    schedule.check(manifest, version, layout.chromium_version(), args.channel,
+                   ['mac'], args.urgent, dry_run=args.no_upload)
     for cpu in (CPUS if args.universal else (args.cpu,)):
       set_gn_arg(layout.out_dir(args.config, cpu) / 'args.gn',
                  COMPASS_VERSION_ARG, version)
@@ -1188,9 +1218,18 @@ def _release(layout: Layout, args) -> None:
   manifest = release.load()
   if not args.no_upload:
     release.check_against_server(manifest, release.fetch_manifest())
+  before = copy.deepcopy(manifest)
   added = release.add_mac_release(manifest, dmgs[0], args.channel,
                                   git_commit(layout.root), tools,
                                   notes=args.notes or '')
+  # Again: another release may have come out during the build. What it must
+  # pass for stable was checked above, unless there was no build.
+  if args.skip_build:
+    schedule.check(before, added['version'], added['chromium'], args.channel,
+                   ['mac'], args.urgent, dry_run=args.no_upload)
+  else:
+    schedule.check_chromium(before, added['version'], added['chromium'],
+                            added['channel'], ['mac'])
   feeds = release.write_feeds(manifest)
   if not args.no_upload:
     release.publish_assets(added, release.mac_release_files(added),
@@ -1476,6 +1515,37 @@ def play_promote(args, version: str, track: str) -> None:
     raise CommandError(str(e) + ('\n' + hint if hint else ''))
 
 
+def check_play(layout: Layout, args, version: str, track: str,
+               uploading: bool) -> None:
+  """The schedule's checks for a Play track that is a channel's; the others
+  (internal, say) are for trying a build. Play gives testers the highest
+  versionCode of the tracks they're on, as the feeds do."""
+  channel = next((c for c, t in play.CHANNEL_TRACKS.items() if t == track),
+                 None)
+  if not channel:
+    return
+  try:
+    manifest = release.fetch_manifest()
+    known = [r for r in manifest['releases'] if r['version'] == version]
+    if known:
+      chromium = known[0]['chromium']
+    elif uploading:
+      chromium = layout.chromium_version()
+    elif channel == 'stable':
+      raise CommandError('promote: releases.json has no %s, so its time on '
+                         'beta and its Chromium aren\'t known: run `compass '
+                         'release publish-android %s` first' % (version,
+                                                               version))
+    else:
+      print('warning: releases.json has no %s, so its Chromium isn\'t '
+            'compared' % version)
+      return
+    schedule.check(manifest, version, chromium, channel, ['android'],
+                   args.urgent, joins=False)
+  except release.ReleaseError as e:
+    raise CommandError(str(e))
+
+
 def cmd_play(layout: Layout, args) -> None:
   if args.action == 'status':
     try:
@@ -1521,7 +1591,9 @@ def cmd_play(layout: Layout, args) -> None:
     if not args.version or not (args.channel or args.track):
       raise CommandError('promote: give the --version and the --channel (or '
                          '--track) to put it on')
-    play_promote(args, version, args.track or play.track_for(args.channel))
+    track = args.track or play.track_for(args.channel)
+    check_play(layout, args, version, track, uploading=False)
+    play_promote(args, version, track)
     return
   # upload
   if not args.version:
@@ -1547,6 +1619,8 @@ def cmd_play(layout: Layout, args) -> None:
     for line in play.describe(args.package, aab, body):
       print(line)
     return
+  if not args.validate_only:
+    check_play(layout, args, version, track, uploading=True)
   client, info = play_client(args)
   print('uploading as %s to %s, track %s' % (info['client_email'],
                                              args.package, track))
@@ -1801,6 +1875,13 @@ def add_universal_argument(p: argparse.ArgumentParser) -> None:
                  '(out/<Config>-arm64), for an installer that carries both')
 
 
+def add_urgent_argument(p: argparse.ArgumentParser) -> None:
+  p.add_argument('--urgent', metavar='REASON',
+                 help='release to stable before the schedule allows it '
+                 '(docs/release-schedule.md); the reason is kept on this '
+                 'machine. Never skips the check for an older Chromium')
+
+
 def add_jobs_argument(p: argparse.ArgumentParser) -> None:
   default = os.environ.get('COMPASS_JOBS')
   p.add_argument('-j', '--jobs', type=int,
@@ -1941,11 +2022,12 @@ def parser() -> argparse.ArgumentParser:
   s = sub.add_parser('release', help='publish a macOS release to the update '
                      'feeds, build or publish a Windows or a Linux one, '
                      'promote one (canary to beta, beta to stable), '
+                     'say what the schedule asks for (next), '
                      'list them, redo one\'s Homebrew cask and winget '
                      'pull request (packages), or symbolicate a crash from one')
   s.add_argument('action', choices=['publish', 'build-win', 'publish-win',
                                     'build-linux', 'publish-linux',
-                                    'publish-android', 'promote', 'list',
+                                    'publish-android', 'promote', 'next', 'list',
                                     'feeds', 'packages', 'symbolicate'],
                  nargs='?', default='publish')
   s.add_argument('version', nargs='?',
@@ -1984,6 +2066,7 @@ def parser() -> argparse.ArgumentParser:
   s.add_argument('--win-build', type=int, default=0,
                  help='build-win, publish-win: the Windows build number '
                  '(default: the next one, or the .json\'s)')
+  add_urgent_argument(s)
   s.add_argument('--no-upload', action='store_true',
                  help='write the feeds locally only (packages: print the '
                  'cask and the winget manifests)')
@@ -2059,6 +2142,7 @@ def parser() -> argparse.ArgumentParser:
   s.add_argument('--not-sent-for-review', action='store_true',
                  help='upload: commit with changesNotSentForReview (when Play '
                  'asks for it)')
+  add_urgent_argument(s)
   s.set_defaults(func=cmd_play)
 
   s = sub.add_parser('ios', help='Compass for iOS: gen the Xcode project, '

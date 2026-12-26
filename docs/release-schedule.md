@@ -52,7 +52,7 @@ Chromium than `main` has, apart from an urgent fix in those days.
 | Mac, Windows | as above |
 | Linux | the same days. `release promote` doesn't cover it: package and publish it for each channel |
 | Android | canary: closed testing, and the APK on GitHub. Beta: open testing. Stable: not started |
-| iOS | no canary. Beta: TestFlight, when there's something new. Stable: sent to App Review on a Thursday when there's something new, out when Apple approves |
+| iOS | canary: TestFlight, any day. No beta. Stable: sent to App Review on Thursday, the same day as the others, and out when Apple approves |
 
 iOS uses the system's WebKit, so Chromium's dates don't matter there. Google
 reviews Android releases too, so they can arrive later than the others.
@@ -63,7 +63,8 @@ reviews Android releases too, so they can arrive later than the others.
 no known crash at launch or loss of data.
 
 **To stable:** the above, and
-- new features had three days on beta, and the build itself a day;
+- new features had three days on beta, and the build itself a night (16
+  hours);
 - no new crash that keeps coming back in the reports;
 - the manual checks: `tools/compass patches tests --manual`;
 - the release alarm finds no missing fix (`tools/chrome_release_alarm.py`);
@@ -82,6 +83,25 @@ don't wait for the next Thursday.
 | A crash many people get | 3 days |
 
 These skip the waiting times, not the tests. Fix only that problem.
+
+## What enforces it
+
+- **`compass release` and `compass play`** refuse a release to stable from
+  Friday to Sunday, one that wasn't on beta for 16 hours, one that lacks
+  Chrome's security fixes, and one with no changelog entry. `--urgent
+  "<reason>"` skips these; the reason is kept in the release folder on that
+  machine (`urgent-releases.jsonl`), not in public.
+- They refuse, on every channel and always, a release that would move anyone
+  to an older Chromium.
+- **`compass release next`** says what's on each channel and what's due this
+  week.
+- **`tools/release_reminder.py`** runs every morning on GitHub
+  (`release-reminder.yml`) and posts to the release alarm's private Discord
+  webhook when a beta, a stable release or a Chromium update is late.
+
+The rules are in `tools/compass_tool/schedule.py`. **Not checked:** three days
+on beta for new features, the tests, the manual checks, crash reports, and iOS.
+For Linux, only the way to stable is checked, and the reminder doesn't see it.
 
 ## Never move people to an older Chromium
 
