@@ -181,13 +181,6 @@ object CompassSettingsUi {
         @JvmField val managed: Boolean,
     )
 
-    /** Safe Browsing's levels (Chrome's SafeBrowsingState). */
-    object SafeBrowsing {
-        const val OFF = 0
-        const val STANDARD = 1
-        const val ENHANCED = 2
-    }
-
     /** The switches on the Privacy page. */
     enum class PrivacySwitch {
         BLOCK_THIRD_PARTY_COOKIES,
@@ -208,9 +201,6 @@ object CompassSettingsUi {
 
         /** Makes the engine with |keyword| the default search engine. */
         fun onSetSearchEngine(keyword: String)
-
-        /** Privacy: Safe Browsing's level (SafeBrowsing). */
-        fun onSetSafeBrowsing(level: Int)
 
         /** Privacy: one of its switches. */
         fun onSetPrivacySwitch(which: PrivacySwitch, on: Boolean)
@@ -325,9 +315,6 @@ object CompassSettingsUi {
         var searchEngine by mutableStateOf("")
         /** Set by policy: it can't be changed here. */
         var searchEngineManaged by mutableStateOf(false)
-        /** Privacy: Safe Browsing's level (SafeBrowsing), and whether policy sets it. */
-        var safeBrowsing by mutableStateOf(SafeBrowsing.STANDARD)
-        var safeBrowsingManaged by mutableStateOf(false)
         /** Privacy: the switches that are on, and those policy sets. */
         var privacyOn by mutableStateOf<Set<PrivacySwitch>>(emptySet())
         var privacyManaged by mutableStateOf<Set<PrivacySwitch>>(emptySet())
@@ -718,33 +705,13 @@ private fun SearchEnginePage(state: CompassSettingsUi.State, listener: CompassSe
 }
 
 /**
- * Settings → Privacy and Security, Compass's own page (docs/design/android.md, P8): Safe
- * Browsing's level and the switches people look for, as on the desktop's privacy page; the rest
- * on Chrome's page (More Privacy Settings).
+ * Settings → Privacy and Security, Compass's own page (docs/design/android.md, P8): the
+ * switches people look for, as on the desktop's privacy page; the rest on Chrome's page (More
+ * Privacy Settings). No Safe Browsing, which does nothing on Android (docs/design/privacy.md).
  */
 @Composable
 private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSettingsUi.Listener) {
     SubPage(stringResource(R.string.compass_settings_privacy_and_security), listener) {
-        CardSection(stringResource(R.string.compass_settings_safe_browsing)) {
-            val levels = listOf(
-                Triple(CompassSettingsUi.SafeBrowsing.ENHANCED, stringResource(R.string.compass_settings_safe_browsing_enhanced),
-                    stringResource(R.string.compass_settings_safe_browsing_enhanced_summary)),
-                Triple(CompassSettingsUi.SafeBrowsing.STANDARD, stringResource(R.string.compass_settings_safe_browsing_standard),
-                    stringResource(R.string.compass_settings_safe_browsing_standard_summary)),
-                Triple(CompassSettingsUi.SafeBrowsing.OFF, stringResource(R.string.compass_settings_safe_browsing_off),
-                    stringResource(R.string.compass_settings_safe_browsing_off_summary)),
-            )
-            for ((level, title, subtitle) in levels) {
-                RadioRow(
-                    title,
-                    subtitle,
-                    selected = state.safeBrowsing == level,
-                    enabled = !state.safeBrowsingManaged,
-                ) {
-                    listener.onSetSafeBrowsing(level)
-                }
-            }
-        }
         CardSection(stringResource(R.string.compass_settings_browsing)) {
             val switches = listOf(
                 Triple(CompassSettingsUi.PrivacySwitch.BLOCK_THIRD_PARTY_COOKIES, stringResource(R.string.compass_settings_third_party_cookies),
@@ -780,7 +747,7 @@ private fun PrivacyPage(state: CompassSettingsUi.State, listener: CompassSetting
                 listener.onRow(CompassSettingsUi.Row.MORE_PRIVACY)
             }
         }
-        if (state.safeBrowsingManaged || state.privacyManaged.isNotEmpty()) {
+        if (state.privacyManaged.isNotEmpty()) {
             Text(
                 stringResource(R.string.compass_settings_managed),
                 style = MaterialTheme.typography.bodyMedium,

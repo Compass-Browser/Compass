@@ -72,5 +72,16 @@ TEST(PrefDefaultsTest, NoPinnedActionsWithoutTheToolbar) {
   EXPECT_FALSE(prefs.FindPreference("toolbar.pinned_actions"));
 }
 
+// Android's notification that suggests Enhanced Safe Browsing. Desktop doesn't
+// register the pref.
+TEST(PrefDefaultsTest, NoEnhancedSafeBrowsingTip) {
+  constexpr char kTipShown[] = "android.tips.notifications.esb_shown";
+  TestingPrefServiceSimple prefs;
+  RegisterUpstreamProfilePrefs(prefs);
+  prefs.registry()->RegisterBooleanPref(kTipShown, false);
+  OverrideProfilePrefDefaults(prefs.registry());
+  EXPECT_TRUE(prefs.GetBoolean(kTipShown));
+}
+
 }  // namespace
 }  // namespace compass

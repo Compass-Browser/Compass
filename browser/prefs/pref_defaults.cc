@@ -25,6 +25,11 @@ namespace {
 constexpr char kPinnedActions[] = "toolbar.pinned_actions";
 constexpr char kShowDownloadsAction[] = "kActionShowDownloads";
 
+// tips::prefs::kAndroidTipNotificationShownESB (chrome/browser/tips/core/
+// tips_prefs.h). Android only: desktop doesn't register it.
+constexpr char kEnhancedSafeBrowsingTipShown[] =
+    "android.tips.notifications.esb_shown";
+
 // ProfilePicker::AvailabilityOnStartup::kDisabled, as the pref stores it
 // (chrome/browser/ui/profiles/profile_picker.cc, GetAvailabilityOnStartup()).
 constexpr int kProfilePickerDisabledOnStartup = 1;
@@ -49,6 +54,15 @@ void OverrideProfilePrefDefaults(PrefRegistrySimple* registry) {
   // Error pages ask Google Public DNS and gstatic.com what went wrong.
   registry->SetDefaultPrefValue(embedder_support::kAlternateErrorPagesEnabled,
                                 base::Value(false));
+  // The notification that suggests Enhanced Safe Browsing, which Compass
+  // doesn't have, counts as already shown (docs/design/privacy.md, "Safe
+  // Browsing").
+  const base::Value* tip_shown = nullptr;
+  if (registry->defaults()->GetValue(kEnhancedSafeBrowsingTipShown,
+                                     &tip_shown)) {
+    registry->SetDefaultPrefValue(kEnhancedSafeBrowsingTipShown,
+                                  base::Value(true));
+  }
   // The downloads button stays in the sidebar's header, also with no recent
   // downloads: its bubble lists the download folder and the screenshots
   // (docs/design/downloads-bubble.md). It can't be unpinned

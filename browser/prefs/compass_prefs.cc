@@ -161,6 +161,14 @@ void MigrateCompassProfilePrefs(PrefService* prefs) {
     prefs->SetList(prefs::kAddressActions, std::move(address_actions));
   }
 
+  // Safe Browsing's Enhanced level is gone (docs/design/privacy.md, "Safe
+  // Browsing"): a profile that has it goes to Standard, which
+  // safebrowsing.enabled alone means. safe_browsing::prefs'
+  // kSafeBrowsingEnhanced, by name (this target stays clear of its).
+  if (prefs->FindPreference("safebrowsing.enhanced")) {
+    prefs->ClearPref("safebrowsing.enhanced");
+  }
+
   // Tab search and the tab groups menu are removed (IsRemovedCommand(),
   // browser/ui/compass_command_ids.h: the command bar finds tabs, folders
   // are the groups), but a profile can still have them pinned to the

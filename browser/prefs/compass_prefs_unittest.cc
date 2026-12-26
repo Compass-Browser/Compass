@@ -64,6 +64,22 @@ class ProfilePrefs : public TestingPrefServiceBase<PrefService, PrefRegistry> {
   scoped_refptr<ProfileStore> store_;
 };
 
+TEST(CompassPrefsTest, EnhancedSafeBrowsingBecomesStandard) {
+  ProfilePrefs prefs;
+  RegisterCompassProfilePrefs(prefs.registry());
+  prefs.registry()->RegisterBooleanPref("safebrowsing.enabled", true);
+  prefs.registry()->RegisterBooleanPref("safebrowsing.enhanced", false);
+  prefs.SetBoolean("safebrowsing.enhanced", true);
+  prefs.Load(/*new_profile=*/false);
+  EXPECT_TRUE(prefs.GetBoolean("safebrowsing.enabled"));
+  EXPECT_FALSE(prefs.GetBoolean("safebrowsing.enhanced"));
+
+  // Off stays off.
+  prefs.SetBoolean("safebrowsing.enabled", false);
+  prefs.Load(/*new_profile=*/false);
+  EXPECT_FALSE(prefs.GetBoolean("safebrowsing.enabled"));
+}
+
 TEST(CompassPrefsTest, ToolbarActionsInSiteInfoForNewProfiles) {
   ProfilePrefs prefs;
   RegisterCompassProfilePrefs(prefs.registry());

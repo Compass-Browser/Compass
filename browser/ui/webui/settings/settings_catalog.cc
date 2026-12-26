@@ -76,11 +76,9 @@ constexpr CatalogPref kCatalog[] = {
      "Always use secure connections (warn before HTTP sites).", true},
     {::prefs::kDnsOverHttpsMode, Type::STRING, true,
      "Secure DNS: \"automatic\" or \"off\".", true},
-    // Read here; set with SetSafeBrowsingLevel(), which keeps them coherent.
+    // Read here; set with SetSafeBrowsingLevel().
     {::prefs::kSafeBrowsingEnabled, Type::BOOLEAN, false,
      "Safe Browsing protection (read-only here).", true},
-    {::prefs::kSafeBrowsingEnhanced, Type::BOOLEAN, false,
-     "Enhanced Safe Browsing protection (read-only here).", true},
     // Passwords.
     {::password_manager::prefs::kCredentialsEnableService, Type::BOOLEAN, false,
      "Offer to save passwords.", true},
@@ -362,7 +360,6 @@ bool IsReadOnly(std::string_view name) {
   // The start page's picture: chosen with a file picker, which copies it in.
   // The first use: recorded once (compass::EnsureFirstUseTime()).
   return name == ::prefs::kSafeBrowsingEnabled ||
-         name == ::prefs::kSafeBrowsingEnhanced ||
          name == compass::prefs::kNewTabImage ||
          name == compass::prefs::kFirstUseTime;
 }

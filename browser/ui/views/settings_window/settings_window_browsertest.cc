@@ -952,10 +952,15 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, PrivacyPrefsAndClearing) {
   ASSERT_TRUE(content::ExecJs(window()->web_contents(), R"(
       const level = document.querySelector(
           'select[aria-label="Safe Browsing"]');
-      level.value = '2';
+      level.value = '0';
       level.dispatchEvent(new Event('change'));)"));
   ASSERT_TRUE(base::test::RunUntil(
-      [&] { return prefs->GetBoolean(::prefs::kSafeBrowsingEnhanced); }));
+      [&] { return !prefs->GetBoolean(::prefs::kSafeBrowsingEnabled); }));
+  // No Enhanced level (docs/design/privacy.md, "Safe Browsing").
+  EXPECT_EQ(content::EvalJs(window()->web_contents(), R"(
+      Array.from(document.querySelector('select[aria-label="Safe Browsing"]')
+                     .options, o => o.value).join())"),
+            "1,0");
 
   // Clearing is on Browsing data's page itself.
   chrome::ShowSettingsSubPage(browser(), "clearBrowserData");

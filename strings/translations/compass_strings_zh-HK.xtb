@@ -137,7 +137,6 @@
 <translation id="1521442365706402292">管理憑證</translation>
 <translation id="1526288599742582355">{COUNT, plural, other {「已釘選」中的 # 個分頁}}</translation>
 <translation id="1528327906945420709">上一個相符項目 (⇧⏎)</translation>
-<translation id="1533504033546950929">會檢查危險的網站、下載項目和擴充功能。</translation>
 <translation id="1536390784834419204">翻譯頁面</translation>
 <translation id="1538102350034063929">正在下載更新…</translation>
 <translation id="154481917498777711">目前無法連線 <ph name="PROVIDER"/>。請重試。</translation>
@@ -478,6 +477,7 @@
 <translation id="2772117313891188952">已加入「<ph name="EASEL_TITLE"/>」</translation>
 <translation id="2795035501472213941">移除 <ph name="NAME"/></translation>
 <translation id="2799223571221894425">重新啟動</translation>
+<translation id="2807207596709069674">針對危險的網站和擴充功能發出警告。</translation>
 <translation id="2819825363981426447">無法讀取圖片。</translation>
 <translation id="2822534109256647529">說明文字</translation>
 <translation id="2822885248135586738">允許 AI 儲存記憶</translation>
@@ -592,7 +592,6 @@
 <translation id="330005531863250919">Compass 現在可以使用您的 ChatGPT 方案了。您可以關閉此分頁。</translation>
 <translation id="3308012418169790893">基礎網址</translation>
 <translation id="3308296529151984264">儲存「<ph name="FILE"/>」</translation>
-<translation id="3312300514034250578">增強型安全瀏覽</translation>
 <translation id="3319851601097956013">正在建立您的 workers.dev 網址…</translation>
 <translation id="3321495423948739063">無法儲存同步金鑰。</translation>
 <translation id="3326655241685890930">空間</translation>
@@ -643,6 +642,7 @@
 <translation id="3547954654003013442">代理設定</translation>
 <translation id="3548542983669789793">復原碼</translation>
 <translation id="3549256142498751140">無法讀取該圖片。請嘗試使用 PNG 或 JPEG。</translation>
+<translation id="3550115353166117883">已關閉：遇到危險的網站時不會向您發出警告。</translation>
 <translation id="3551320343578183772">關閉分頁</translation>
 <translation id="3554812199404765922">下移 <ph name="SPACE_NAME"/></translation>
 <translation id="3560029392810655872">{COUNT, plural, =1 {取消分頁靜音} other {取消 # 個分頁的靜音}}</translation>
@@ -1162,6 +1162,7 @@
 <translation id="5667639527098082632">旗幟</translation>
 <translation id="5671279481592612157">已複製</translation>
 <translation id="5676728057842334490">沙色</translation>
+<translation id="5678547643538599793">會檢查危險的網站和擴充功能。</translation>
 <translation id="5680440394442803286">已封鎖第三方 Cookie。</translation>
 <translation id="5700820324282820431">{COUNT, plural, other {# 條通知}}</translation>
 <translation id="5702519963175866649">未找到符號</translation>
@@ -1235,7 +1236,6 @@
 <translation id="5975083100439434680">縮小</translation>
 <translation id="5977075683515131567">新增…</translation>
 <translation id="5978993583445158266">裝置已新增。重新啟動後開始同步。</translation>
-<translation id="5985899926376570122">增強型</translation>
 <translation id="5986991083941117787">該區域位於頁面之外。</translation>
 <translation id="5988477933491693127">在上方的網址列中搜尋或輸入網址</translation>
 <translation id="5994099745472015862">顯示其預覽</translation>
@@ -1323,7 +1323,6 @@
 <translation id="6309212483627290550">活動</translation>
 <translation id="6312084234782715237">沒有 Cloudflare 帳戶？您可以在登入頁面上免費建立一個。Compass 僅將存取權用於設定伺服器，不會保留。</translation>
 <translation id="6318347498470163884">更清爽的 GitHub</translation>
-<translation id="6319409722831204615">針對危險的網站、下載項目和擴充功能發出警告。</translation>
 <translation id="6323787833510129719">已共享（僅限查看）</translation>
 <translation id="6324159959454948135">此邀請不存在。請檢查連結。</translation>
 <translation id="6327653052522436195">城市</translation>
@@ -1522,7 +1521,6 @@
 <translation id="709070703247193920">傳送「不追蹤」請求；網站可能會忽略。</translation>
 <translation id="7095611235714992124">離開 Arc</translation>
 <translation id="7096097777977140023">顯示您的同步復原碼</translation>
-<translation id="7098535021507524021">已關閉：遇到危險的網站和下載項目時不會向您發出警告。</translation>
 <translation id="7108338896283013870">隱藏</translation>
 <translation id="7111936354095905437">開啟主控台</translation>
 <translation id="7117639729200589003">新設定檔 <ph name="PROFILE"/></translation>

@@ -78,9 +78,9 @@ deletion. Don't claim an independent security review.
 
 - **Chromium's Google services.** Extension and component updates and the
   Chrome Web Store send the browser's version and the installed extensions'
-  IDs to Google, as every Chromium browser does; Safe Browsing (when it
-  works without an API key, privacy.md) sends URL hash prefixes. They are
-  treated here as the browser's own updates, not user data. A stricter
+  IDs to Google, as every Chromium browser does. They are treated here as the
+  browser's own updates, not user data. (Safe Browsing does nothing on
+  Android, so it sends nothing: docs/design/privacy.md.) A stricter
   reading declares **App activity → Installed apps** (shared with Google, for
   App functionality and Security).
 - **Device list entries.** The device's name could be the user's name ("Ada's

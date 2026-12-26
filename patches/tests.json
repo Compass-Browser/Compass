@@ -14,11 +14,31 @@
   "chromium_src/chrome/browser/password_manager/factories/password_store_backend_factory.cc": {
     "manual": "On Android (docs/design/android.md, \"Passwords\"): signing in to a site offers \"Save password?\"; after Save, tapping the form's username offers the saved login; the password is still listed in Settings › Passwords after force-stopping the app."
   },
+  "chromium_src/chrome/browser/profiles/profile_avatar_downloader.cc": {
+    "tests": [
+      "ProfilePictureBrowserTest.NotDownloaded"
+    ]
+  },
+  "chromium_src/chrome/browser/safe_browsing/download_protection/check_client_download_request_base.cc": {
+    "tests": [
+      "SafeBrowsingBrowserTest.DownloadsArentSentToGoogle"
+    ]
+  },
   "chromium_src/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt.cc": {
     "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: without --no-default-browser-check and not default, startup shows no default-browser infobar/prompt."
   },
   "chromium_src/chrome/browser/ui/views/session_crashed_bubble_view.cc": {
     "gap": "removed_features_browsertest.cc CompassRemovedFeaturesBrowserTest: after a PRE_ test that leaves the exit type crashed, no session-crashed bubble shows."
+  },
+  "chromium_src/chrome/browser/ui/webui/devtools/devtools_ui_data_source.cc": {
+    "tests": [
+      "GoogleFileBrowserTest.NoCssDescriptionsInDevTools"
+    ]
+  },
+  "chromium_src/components/omnibox/browser/omnibox_field_trial.cc": {
+    "tests": [
+      "PrivacyDefaultsBrowserTest.GoogleServicesOff"
+    ]
   },
   "chromium_src/components/password_manager/core/browser/split_stores_and_local_upm.cc": {
     "manual": "On Android with sync on and Passwords selected, on a device without Google Play services (or an old one), sync shows no \"update Google Play services\" error."
@@ -35,6 +55,26 @@
   },
   "chromium_src/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc": {
     "gap": "SafeBrowsingApiKeyTest: with SafeBrowsingLocalListsUseSBv5 on, V5UpdateProtocolManager's hashLists:batchGet request carries Compass's key."
+  },
+  "chromium_src/components/safe_browsing/core/common/safe_browsing_prefs.cc": {
+    "tests": [
+      "SafeBrowsingLevelTest.EnhancedBecomesStandard"
+    ]
+  },
+  "chromium_src/components/security_interstitials/content/ssl_blocking_page_base.cc": {
+    "tests": [
+      "SafeBrowsingBrowserTest.WarningsDontOfferEnhanced"
+    ]
+  },
+  "chromium_src/components/security_interstitials/core/safe_browsing_loud_error_ui.cc": {
+    "tests": [
+      "SafeBrowsingBrowserTest.WarningsDontOfferEnhanced"
+    ]
+  },
+  "chromium_src/components/signin/public/identity_manager/identity_manager.cc": {
+    "tests": [
+      "GoogleAccountListBrowserTest.NotAskedAtLaunch"
+    ]
   },
   "chromium_src/components/sync/base/data_type.cc": {
     "tests": [
@@ -144,6 +184,9 @@
   },
   "patches/chrome-android-java-src-org-chromium-chrome-browser-notifications-NotificationPlatformBridge.java.patch": {
     "manual": "Tapping a web notification opens the page in its profile's window."
+  },
+  "patches/chrome-android-java-src-org-chromium-chrome-browser-privacy-settings-PrivacySettings.java.patch": {
+    "manual": "On Android, Safe Browsing isn't shown: no row in Settings > Privacy and Security > More Privacy Settings, and searching Chrome's settings for it finds nothing."
   },
   "patches/chrome-android-java-src-org-chromium-chrome-browser-settings-SettingsActivity.java.patch": {
     "manual": "Chrome's settings screens opened from the shell work and look right."
@@ -427,6 +470,9 @@
       "AdBlockBrowserTest.OffEverywhere"
     ]
   },
+  "patches/chrome-browser-privacy_guide-android-java-src-org-chromium-chrome-browser-privacy_guide-StepDisplayHandlerImpl.java.patch": {
+    "manual": "On Android, Safe Browsing isn't shown: the Privacy Guide (More Privacy Settings) has no step for it."
+  },
   "patches/chrome-browser-process_singleton_posix.cc.patch": {
     "manual": "On an installed Linux package, launching compass again opens a window in the running browser instead of a second instance."
   },
@@ -474,6 +520,9 @@
     ]
   },
   "patches/chrome-browser-resources-intro-images-refresh_showcase_illustration_chromium.png.patch": "build",
+  "patches/chrome-browser-safety_hub-android-java-src-org-chromium-chrome-browser-safety_hub-SafetyHubFragment.java.patch": {
+    "manual": "On Android, Safe Browsing isn't shown: Safety check (More) opens and has no card for it, nor a tip when Safety tips is expanded."
+  },
   "patches/chrome-browser-send_tab_to_self-send_tab_to_self_client_service_factory.cc.patch": {
     "manual": "On Android with two profiles, a tab sent to the second profile opens from its notification in that profile's window."
   },
@@ -486,6 +535,9 @@
   },
   "patches/chrome-browser-signin-account_consistency_mode_manager.cc.patch": {
     "gap": "PrivacyDefaultsBrowserTest: with an OAuth client faked as configured, DICE is off and signin.allowed stays false."
+  },
+  "patches/chrome-browser-spellchecker-spellcheck_hunspell_dictionary.cc.patch": {
+    "manual": "On Linux with a fresh profile, a misspelled word in a text field is underlined, and the net log shows the dictionary coming from assets.compassbrowser.org. tools/spellcheck/mirror_dictionaries.py finds every dictionary."
   },
   "patches/chrome-browser-subresource_filter-chrome_content_subresource_filter_web_contents_helper_factory.cc.patch": {
     "tests": [

@@ -421,13 +421,6 @@
   <string name="compass_settings_version">Compass %1$s</string>
   <string name="compass_settings_search_engine_managed">Sua organização escolheu o mecanismo de pesquisa.</string>
   <string name="compass_settings_search_with">Pesquisar com</string>
-  <string name="compass_settings_safe_browsing">Navegação segura</string>
-  <string name="compass_settings_safe_browsing_enhanced">Proteção reforçada</string>
-  <string name="compass_settings_safe_browsing_enhanced_summary">Verifica sites e downloads em tempo real com o Google</string>
-  <string name="compass_settings_safe_browsing_standard">Proteção padrão</string>
-  <string name="compass_settings_safe_browsing_standard_summary">Avisa sobre sites e downloads que são sabidamente perigosos</string>
-  <string name="compass_settings_safe_browsing_off">Sem proteção</string>
-  <string name="compass_settings_safe_browsing_off_summary">Não recomendado</string>
   <string name="compass_settings_third_party_cookies">Bloquear cookies de terceiros</string>
   <string name="compass_settings_third_party_cookies_summary">Os sites não podem usar cookies para acompanhar você em outros sites</string>
   <string name="compass_settings_https_only">Sempre usar conexões seguras</string>

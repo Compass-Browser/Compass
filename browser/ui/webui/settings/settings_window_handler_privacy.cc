@@ -347,7 +347,8 @@ void SettingsWindowHandler::ClearBrowsingData(
 void SettingsWindowHandler::SetSafeBrowsingLevel(int32_t level) {
   CountChange();
   if (level < 0 ||
-      level > static_cast<int>(safe_browsing::SafeBrowsingState::kMaxValue)) {
+      level > static_cast<int>(
+                  safe_browsing::SafeBrowsingState::STANDARD_PROTECTION)) {
     return;
   }
   PrefService* prefs = profile_->GetPrefs();

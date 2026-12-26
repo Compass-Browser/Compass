@@ -424,13 +424,6 @@
   <string name="compass_settings_version">Compass %1$s</string>
   <string name="compass_settings_search_engine_managed">Your organization chose the search engine.</string>
   <string name="compass_settings_search_with">Search with</string>
-  <string name="compass_settings_safe_browsing">Safe Browsing</string>
-  <string name="compass_settings_safe_browsing_enhanced">Enhanced Protection</string>
-  <string name="compass_settings_safe_browsing_enhanced_summary">Checks sites and downloads in real time with Google</string>
-  <string name="compass_settings_safe_browsing_standard">Standard Protection</string>
-  <string name="compass_settings_safe_browsing_standard_summary">Warns about sites and downloads known to be dangerous</string>
-  <string name="compass_settings_safe_browsing_off">No Protection</string>
-  <string name="compass_settings_safe_browsing_off_summary">Not recommended</string>
   <string name="compass_settings_third_party_cookies">Block Third-Party Cookies</string>
   <string name="compass_settings_third_party_cookies_summary">Sites can\'t use cookies to follow you across sites</string>
   <string name="compass_settings_https_only">Always Use Secure Connections</string>

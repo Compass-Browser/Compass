@@ -137,7 +137,6 @@
 <translation id="1521442365706402292">Gérer les certificats</translation>
 <translation id="1526288599742582355">{COUNT, plural, =1 {1 onglet dans Épinglés} other {# onglets dans Épinglés}}</translation>
 <translation id="1528327906945420709">Résultat précédent (⇧⏎)</translation>
-<translation id="1533504033546950929">Les sites, téléchargements et extensions dangereux sont détectés.</translation>
 <translation id="1536390784834419204">Traduire la page</translation>
 <translation id="1538102350034063929">Téléchargement de la mise à jour…</translation>
 <translation id="154481917498777711">Impossible de joindre <ph name="PROVIDER"/> pour le moment. Réessayez.</translation>
@@ -478,6 +477,7 @@
 <translation id="2772117313891188952">Ajouté à « <ph name="EASEL_TITLE"/> »</translation>
 <translation id="2795035501472213941">Retirer <ph name="NAME"/></translation>
 <translation id="2799223571221894425">Relancer</translation>
+<translation id="2807207596709069674">Avertit des sites et extensions dangereux.</translation>
 <translation id="2819825363981426447">Impossible de lire l’image.</translation>
 <translation id="2822534109256647529">Légende</translation>
 <translation id="2822885248135586738">Laisser l’IA enregistrer des souvenirs</translation>
@@ -592,7 +592,6 @@
 <translation id="330005531863250919">Compass peut maintenant utiliser votre abonnement ChatGPT. Vous pouvez fermer cet onglet.</translation>
 <translation id="3308012418169790893">URL de base</translation>
 <translation id="3308296529151984264">Enregistrer « <ph name="FILE"/> »</translation>
-<translation id="3312300514034250578">Navigation sécurisée renforcée</translation>
 <translation id="3319851601097956013">Création de votre adresse workers.dev…</translation>
 <translation id="3321495423948739063">Impossible de stocker la clé de synchronisation.</translation>
 <translation id="3326655241685890930">Espaces</translation>
@@ -643,6 +642,7 @@
 <translation id="3547954654003013442">Paramètres de proxy</translation>
 <translation id="3548542983669789793">Code de récupération</translation>
 <translation id="3549256142498751140">Impossible de lire cette image. Essayez un fichier PNG ou JPEG.</translation>
+<translation id="3550115353166117883">Désactivée : rien ne vous avertit des sites dangereux.</translation>
 <translation id="3551320343578183772">Fermer l’onglet</translation>
 <translation id="3554812199404765922">Descendre <ph name="SPACE_NAME"/></translation>
 <translation id="3560029392810655872">{COUNT, plural, =1 {Réactiver le son de l’onglet} other {Réactiver le son de # onglets}}</translation>
@@ -1162,6 +1162,7 @@
 <translation id="5667639527098082632">Drapeaux</translation>
 <translation id="5671279481592612157">Copié</translation>
 <translation id="5676728057842334490">Sable</translation>
+<translation id="5678547643538599793">Les sites et extensions dangereux sont détectés.</translation>
 <translation id="5680440394442803286">Cookies tiers bloqués.</translation>
 <translation id="5700820324282820431">{COUNT, plural, =1 {1 notification} other {# notifications}}</translation>
 <translation id="5702519963175866649">Aucun symbole trouvé</translation>
@@ -1235,7 +1236,6 @@
 <translation id="5975083100439434680">Zoom arrière</translation>
 <translation id="5977075683515131567">Ajouter…</translation>
 <translation id="5978993583445158266">Appareil ajouté. Sa synchronisation démarre après un redémarrage.</translation>
-<translation id="5985899926376570122">Renforcée</translation>
 <translation id="5986991083941117787">La zone se trouve en dehors de la page.</translation>
 <translation id="5988477933491693127">Recherchez ou saisissez une URL dans la barre d’adresse ci-dessus</translation>
 <translation id="5994099745472015862">Afficher ses aperçus</translation>
@@ -1323,7 +1323,6 @@
 <translation id="6309212483627290550">Activités</translation>
 <translation id="6312084234782715237">Pas de compte Cloudflare ? Vous pouvez en créer un gratuitement sur la page de connexion. Compass utilise cet accès uniquement pour configurer le serveur, et ne le conserve pas.</translation>
 <translation id="6318347498470163884">GitHub plus sobre</translation>
-<translation id="6319409722831204615">Avertit des sites, téléchargements et extensions dangereux.</translation>
 <translation id="6323787833510129719">Partagé (lecture seule)</translation>
 <translation id="6324159959454948135">Cette invitation n’existe pas. Vérifiez le lien.</translation>
 <translation id="6327653052522436195">Ville</translation>
@@ -1522,7 +1521,6 @@
 <translation id="709070703247193920">Envoie Do Not Track ; les sites peuvent l’ignorer.</translation>
 <translation id="7095611235714992124">Quitter Arc</translation>
 <translation id="7096097777977140023">révéler votre code de récupération de synchronisation</translation>
-<translation id="7098535021507524021">Désactivée : rien ne vous avertit des sites et téléchargements dangereux.</translation>
 <translation id="7108338896283013870">Masquer</translation>
 <translation id="7111936354095905437">Ouvrir la console</translation>
 <translation id="7117639729200589003">Nouveau profil <ph name="PROFILE"/></translation>

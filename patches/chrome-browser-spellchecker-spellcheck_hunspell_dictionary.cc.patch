@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc b/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+index db88601fb7e8a7aadd52b1bfd113f2c49ac4f33f..79e5826ef48e9ecad833cf543f4bb1860dec7d66 100644
+--- a/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
++++ b/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+@@ -277,8 +277,10 @@ GURL SpellcheckHunspellDictionary::GetDictionaryURL() {
+   std::string bdict_file = dictionary_file_.path.BaseName().MaybeAsASCII();
+   CHECK(!bdict_file.empty(), base::NotFatalUntil::M163);
+ 
++  // Compass: its own mirror, which tools/spellcheck/mirror_dictionaries.py fills
++  // (compass/docs/design/privacy.md).
+   static const char kDownloadServerUrl[] =
+-      "https://redirector.gvt1.com/edgedl/chrome/dict/";
++      "https://assets.compassbrowser.org/spellcheck/";
+ 
+   return GURL(std::string(kDownloadServerUrl) +
+               base::ToLowerASCII(bdict_file));
