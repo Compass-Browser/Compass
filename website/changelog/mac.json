@@ -2,6 +2,50 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261226.2229",
+   "channel": "canary",
+   "date": "2026-12-26",
+   "chromium": "159.0.8154.113",
+   "lead": "Compass warns you about dangerous sites, contacts Google less, and speaks Traditional Chinese.",
+   "items": [
+    {
+     "title": "Warnings about dangerous sites",
+     "text": "Safe Browsing’s lists of dangerous sites load now, so Compass warns you before it opens one. Downloaded files aren’t sent to Google.",
+     "glyph": "download"
+    },
+    {
+     "title": "Traditional Chinese",
+     "text": "Compass speaks it now, with wording of its own for Taiwan and for Hong Kong. Simplified Chinese reads better, too.",
+     "glyph": "sparkle"
+    },
+    {
+     "title": "Search settings with /",
+     "text": "Press / in Settings to search them. ⌘F still works, and the search field shows its shortcut.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Compass contacts Google less: no more requests about AI Mode and accounts at launch, or to the search engine before you use the address bar.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "The loading bar sits over the page with the sidebar on the right, too.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "Choosing a space’s icon: the buttons that open more icons and emoji no longer look like icons to choose.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "A device that joins sync no longer keeps an extra empty space when Compass isn’t in English.",
+     "glyph": "sync"
+    }
+   ]
+  },
+  {
    "version": "20261225.0216",
    "channel": "canary",
    "date": "2026-12-25",
@@ -1384,55 +1428,6 @@
      "title": "",
      "text": "Fixed: a new profile could stay at “Starting…” forever when syncing with a server that lists its allowed chains.",
      "glyph": "sync"
-    }
-   ]
-  },
-  {
-   "version": "20261121.1535",
-   "channel": "canary",
-   "date": "2026-11-21",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "Tab previews in the sidebar",
-     "text": "Hover a tab and its card shows what’s on the page instead of a screenshot. A Google Calendar tab shows your next events (calendars in English for now), a GitHub tab your latest notifications. Plugins can add previews for other sites; they read the page apart from it and can’t send what they read anywhere.",
-     "glyph": "sidebar"
-    },
-    {
-     "title": "Notification counts on tabs",
-     "text": "A GitHub tab shows how many notifications you haven’t read, as a count at the end of its row (a dot on a favorite), kept current in the background. To see the count and the notifications from any GitHub page, turn on “Advanced: use your session on github.com” for GitHub in Settings › Plugins; without it, the tab shows a dot when something is unread.",
-     "glyph": "bell"
-    },
-    {
-     "title": "Settings › Plugins",
-     "text": "Every live folder and tab preview plugin in one place, with the sites each one reads, its own settings, its source, and Install and Remove.",
-     "glyph": "settings"
-    },
-    {
-     "title": "Claude can make plugins",
-     "text": "With “Let Claude make plugins” on in Settings › Claude, right-click a tab and choose Make a Preview for…, or describe a live folder to Claude. It looks at the page, tests the plugin on your tab, and asks before saving it; you can undo it in the chat.",
-     "glyph": "ai"
-    },
-    {
-     "title": "Development mode, for web developers",
-     "text": "Press Cmd+Shift+D on a site you’re working on (or use its switch in the site information popup, the command bar, or Settings › Development Mode). On that site, reload always skips the cache, a bar above the page shows the full address (which you can edit) with buttons for the Console, the Network panel, picking an element and copying the address, and the Network panel lists the requests made before DevTools opened.",
-     "glyph": "settings"
-    },
-    {
-     "title": "",
-     "text": "Fixed: saving a key for OpenAI or another provider no longer erases your Anthropic key, endpoint and model.",
-     "glyph": "bug"
-    },
-    {
-     "title": "",
-     "text": "Fixed: a call could stay out of picture-in-picture when you left its tab right after a video tile turned.",
-     "glyph": "pip"
-    },
-    {
-     "title": "",
-     "text": "Fixed: menus in the Share sheet closed as soon as they opened.",
-     "glyph": "share"
     }
    ]
   }
