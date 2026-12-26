@@ -92,8 +92,25 @@ final class AppModel {
   /// one or the other, never both. Opens on the window's (`isIncognito`).
   var pickerIncognito = false
   /// The picker is closing onto a card: it stays up (the card full screen,
-  /// over its page) until the switch underneath has drawn.
+  /// over its page) until the switch underneath has drawn. Also as it's
+  /// about to open by itself: there, still shut.
   var pickerHolding = false
+  /// How far the finger opening the picker has the card off its place, so
+  /// the card stays under it (`dragPicker`).
+  private(set) var pickerLift: CGSize = .zero
+  /// The centered card is the page itself, shut: the picker covers the page
+  /// from the first moment and nothing has to fade.
+  private(set) var pickerSolid = false
+  /// The page as it was on screen when the picker started to open, for its
+  /// card until its snapshot (which takes a moment) is there.
+  private(set) var pickerPicture: PagePicture?
+  /// What's on screen of the picker while it animates, noted each frame.
+  @ObservationIgnored let pickerPresented = PickerPresented()
+  /// How far open the picker was when a finger took it.
+  @ObservationIgnored private(set) var pickerDragBase: CGFloat = 0
+  /// Counts the picker's openings and closings: one taken over by a finger
+  /// no longer finishes.
+  @ObservationIgnored private var pickerRun = 0
   /// For splits: which pane is in front.
   var selectedPane = 0 { didSet { shownTabChanged() } }
   /// The tab shown last: leaving it starts auto picture-in-picture.
@@ -733,12 +750,59 @@ final class AppModel {
   }
 
   /// The picker's cards are set up (the shown tab centered) as a finger
-  /// starts opening it.
+  /// starts opening it. Still closing, it's taken as it is on screen.
   func preparePicker() {
+    pickerRun += 1
+    if pickerHolding || showingPicker, pickerPresented.progress > 0.01 {
+      pickerDragBase = min(pickerPresented.progress, 1)
+      pickerPosition = pickerPresented.position
+      pickerDrag = pickerDragBase
+      pickerLift = .zero
+      showingPicker = false
+      pickerHolding = false
+      return
+    }
+    pickerDragBase = 0
     pickerHolding = false
-    if let shown = shownTab { tabs.snapshot(shown.id) }
+    pickerLift = .zero
+    pickerPicture = nil
+    if let shown = shownTab {
+      // The web view's own copy, at once; the snapshot follows.
+      if !incognitoPageHidden, let view = tabs.live[shown.id], hasPage(shown.id), view.window != nil,
+        let copy = view.snapshotView(afterScreenUpdates: false)
+      {
+        pickerPicture = PagePicture(id: shown.id, view: copy, size: view.bounds.size)
+      }
+      tabs.snapshot(shown.id) { [weak self] in self?.pickerPicture = nil }
+    }
     pickerIncognito = isIncognito
     loadPickerTabs()
+    // A split, an article, an Easel or a locked incognito page isn't what
+    // its card shows, and an iPad's page isn't the whole window: there the
+    // picker fades in.
+    pickerSolid = !isWide && pickerPicture != nil && selectedNode?.isSplit != true && shownReader == nil
+  }
+
+  /// A finger opens the picker (or takes it closing), `move` from `start`
+  /// on screen: the card shrinks as it goes up, and stays under the finger.
+  func dragPicker(by move: CGSize, from start: CGPoint) {
+    let progress = min(max(pickerDragBase - move.height / TabPicker.travel, 0), 1)
+    pickerDrag = progress
+    // The spot the finger took moves as the card shrinks about the middle
+    // of the screen; the rest of the way is the lift.
+    let shrunk = (1 - TabPicker.scale) * (progress - pickerDragBase)
+    let (x, y) = (start.x - SidebarPanel.screenWidth / 2, start.y - SidebarPanel.screenHeight / 2)
+    let grip = min(progress / 0.1, 1)
+    pickerLift = CGSize(
+      width: (move.width + shrunk * x) * grip, height: min(move.height + shrunk * y, 0) * grip)
+  }
+
+  /// The bar's drag ended without a release (the system took the touch):
+  /// what it was opening goes to the nearer end.
+  func abandonBarDrag() {
+    if let drag = pickerDrag { settlePicker(predicted: drag, velocity: .zero) }
+    if let drag = sidebarDrag { settleSidebar(at: drag, predicted: drag) }
+    if newTabPull != nil { settleNewTabPull(predicted: 0) }
   }
 
   /// The picker's cards: incognito's tabs or the regular spaces', as
@@ -821,45 +885,74 @@ final class AppModel {
 
   func openPicker() {
     preparePicker()
-    withAnimation(.snappy(duration: 0.35)) { showingPicker = true }
+    let run = pickerRun
+    // There first, shut, so it opens out of the page.
+    pickerHolding = true
+    Task { [weak self] in
+      try? await Task.sleep(for: .milliseconds(30))
+      guard let self, self.pickerRun == run else { return }
+      withAnimation(TabPicker.opening) { self.showingPicker = true }
+      self.pickerHolding = false
+    }
   }
 
-  /// A finger let go of the opening (or closing) picker at `position`,
-  /// heading for `predicted` (both 0...1). Closed, it shows the centered card.
-  func settlePicker(predicted: CGFloat) {
-    if predicted > 0.5 {
-      withAnimation(.snappy(duration: 0.35)) {
-        pickerDrag = nil
-        showingPicker = true
-      }
-    } else {
-      pickTab(at: pickerTabs.isEmpty ? nil : Int(pickerPosition.rounded()))
+  /// A finger let go of the opening (or closing) picker at `pickerDrag`,
+  /// heading for `predicted` (both 0...1), at `velocity` points a second.
+  /// Closed, it shows the centered card.
+  func settlePicker(predicted: CGFloat, velocity: CGSize) {
+    let speed = -velocity.height / TabPicker.travel
+    guard predicted > 0.5 else {
+      return pickTab(at: pickerTabs.isEmpty ? nil : Int(pickerPosition.rounded()), speed: speed)
+    }
+    pickerRun += 1
+    withAnimation(.handoff(from: pickerProgress, to: 1, velocity: speed, duration: 0.42, bounce: 0.12)) {
+      pickerDrag = nil
+      showingPicker = true
+      // Taken mid-scroll, the row may be between two cards.
+      pickerPosition = pickerPosition.rounded()
+    }
+    dropPickerLift(velocity: velocity)
+  }
+
+  /// The card falls back into its place, as fast as the finger left it.
+  private func dropPickerLift(velocity: CGSize) {
+    guard pickerLift != .zero else { return }
+    withAnimation(.handoff(from: pickerLift.height, to: 0, velocity: velocity.height, duration: 0.42, bounce: 0.12)) {
+      pickerLift = .zero
     }
   }
 
   /// The picker closes onto card `index` (it grows back to the page), or
   /// onto what's shown when nil. The card grows first; the tab switches
   /// under it once it fills the screen (attaching a web view and updating
-  /// the sidebar mid-animation made it stutter), and the picker goes a
-  /// moment later, when the page has drawn.
-  func pickTab(at index: Int?, then after: (() -> Void)? = nil) {
+  /// the sidebar mid-animation made it stutter), and the picker fades off
+  /// a moment later, when the page has drawn. A finger that takes the
+  /// picker again before that keeps the tab.
+  func pickTab(at index: Int?, speed: CGFloat = 0, then after: (() -> Void)? = nil) {
     var target: SidebarNode?
     if let index, pickerTabs.indices.contains(index) {
       target = store.node(id: pickerTabs[index])
     }
+    let switches = target != nil && target !== shownTab
+    pickerRun += 1
+    let run = pickerRun
     pickerHolding = true
-    withAnimation(.snappy(duration: 0.35)) {
+    // Closing onto another tab, the old page mustn't show around the
+    // growing card. Onto no card, the picker fades off the page instead.
+    pickerSolid = target != nil && (switches || pickerSolid)
+    withAnimation(.handoff(from: pickerProgress, to: 0, velocity: speed, duration: TabPicker.closing)) {
       if let index { pickerPosition = CGFloat(index) }
+      pickerLift = .zero
       pickerDrag = nil
       showingPicker = false
     } completion: { [weak self] in
-      guard let self else { return }
+      guard let self, self.pickerRun == run else { return }
       if let target, target !== self.shownTab, self.store.node(id: target.id) != nil { self.show(target) }
       after?()
       Task { [weak self] in
-        try? await Task.sleep(for: .milliseconds(120))
-        guard let self, !self.showingPicker, self.pickerDrag == nil else { return }
-        self.pickerHolding = false
+        try? await Task.sleep(for: .milliseconds(switches ? 120 : 30))
+        guard let self, self.pickerRun == run else { return }
+        withAnimation(.easeOut(duration: 0.15)) { self.pickerHolding = false }
       }
     }
   }
@@ -914,13 +1007,13 @@ final class AppModel {
   /// The swipe settled: the order holds a moment longer, for the next one.
   func endSwipe() { swipeOrderTouched = .now }
 
-  /// The tab `delta` cards from the shown one in the picker's order (the
-  /// bar's swipe): 1 more recent, -1 less.
-  func swipeNeighbor(_ delta: Int) -> SidebarNode? {
-    guard let shown = shownTab else { return nil }
-    let order = swipeTabs()
-    guard let index = order.firstIndex(of: shown.id), order.indices.contains(index + delta) else { return nil }
-    return store.node(id: order[index + delta])
+  /// The row the bar's swipe runs through, in the picker's order (less
+  /// recently shown first), and the shown tab's place in it. Empty with no
+  /// tab shown.
+  func swipeRow() -> (tabs: [SidebarNode], shown: Int) {
+    let row = swipeTabs().compactMap { store.node(id: $0) }
+    guard let shown = shownTab, let index = row.firstIndex(where: { $0 === shown }) else { return ([], 0) }
+    return (row, index)
   }
 
   /// A space's entries in the sidebar's order (⌃Tab): pinned, then Today;

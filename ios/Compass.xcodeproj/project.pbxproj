@@ -88,6 +88,7 @@
 		509A6D0B9A0D859C86D6CA43 /* sidebar_prompts.md in Resources */ = {isa = PBXBuildFile; fileRef = D1A8E3FC238CF362ACBF6CB3 /* sidebar_prompts.md */; };
 		51492114B538E15FEFB0A18E /* DevMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54B1A436A55667B98211937 /* DevMode.swift */; };
 		52CAE07BC110A1BA1D083B48 /* BoostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2288FA33F3EB3596A5878C2A /* BoostStore.swift */; };
+		5312C61FA9225E0429559B7D /* TabSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 516CC9A1C07C453067DDF43A /* TabSwipe.swift */; };
 		53FC4E8AFD76D21BB8E10B22 /* DownloadActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217A2B9DD3B37AE3A8F454AC /* DownloadActivityAttributes.swift */; };
 		549B4B7B3DB4F37CEEC7E7AC /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = BFD9AB04219FDCF10F4B4639 /* popup.css */; };
 		5587E7C3A13BDEE5D9B5C8DD /* QuickWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C26E8DD20C168CA5D31BE92 /* QuickWidgets.swift */; };
@@ -355,6 +356,7 @@
 		4E455C53F4AADF06D3632F37 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPaneGeometry.swift; sourceTree = "<group>"; };
 		5085FFC3751F86EF3C6DB743 /* alpha.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = alpha.html; sourceTree = "<group>"; };
+		516CC9A1C07C453067DDF43A /* TabSwipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwipe.swift; sourceTree = "<group>"; };
 		5180289473628BDE5AE95581 /* AppIconPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconPicker.swift; sourceTree = "<group>"; };
 		54766CC135CD4027B4B800FE /* compass-sync.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "compass-sync.js"; sourceTree = "<group>"; };
 		5503B813A562DF2DFAA58581 /* CommandBarCommandsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBarCommandsTests.swift; sourceTree = "<group>"; };
@@ -1002,6 +1004,7 @@
 				27B64020D5018ABB32C63EBF /* Peek.swift */,
 				A7AF403DBCF719F2BAF33C80 /* Reader.swift */,
 				4E4AD58741E5CC4A699DA77C /* SplitPaneGeometry.swift */,
+				516CC9A1C07C453067DDF43A /* TabSwipe.swift */,
 				66530F3A0CD37F4F9A5685FE /* Translation.swift */,
 				32AD0FC2A4DD49EA6D182F11 /* WebView.swift */,
 			);
@@ -1519,6 +1522,7 @@
 				B36EBEC54E877CBB5562C9BB /* SystemBridge.swift in Sources */,
 				AF89E53001D58CBCE4F6FBC5 /* TabManager.swift in Sources */,
 				5C6419DC7D700689132E42F4 /* TabPicker.swift in Sources */,
+				5312C61FA9225E0429559B7D /* TabSwipe.swift in Sources */,
 				E6C727C91BCCA20BC86B8CB1 /* TextFromImage.swift in Sources */,
 				017915037F4DAC4C17921D93 /* Theme.swift in Sources */,
 				DFB02BF326D4B44B34C55AF8 /* ThemeEditor.swift in Sources */,

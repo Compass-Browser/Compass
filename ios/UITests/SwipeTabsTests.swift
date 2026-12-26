@@ -63,4 +63,23 @@ final class SwipeTabsTests: XCTestCase {
     swipeBar(app, from: 0.85, to: 0.15)
     XCTAssertTrue(field.waitForExistence(timeout: 3))
   }
+
+  /// The new tab cancelled, the tab before comes back, its bar in place and
+  /// swiping on as before.
+  func testCancelledNewTabGoesBack() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-CompassOpenURLs", "https://example.org/ https://example.com/"]
+    app.launch()
+    XCTAssertTrue(address(app, is: "example.com"))
+    swipeBar(app, from: 0.85, to: 0.15)
+    let field = app.textFields["Search or enter address"]
+    XCTAssertTrue(field.waitForExistence(timeout: 3))
+    app.buttons["Cancel"].firstMatch.tap()
+    XCTAssertTrue(field.waitForNonExistence(timeout: 3))
+    sleep(1)
+    XCTAssertEqual(app.buttons["Address"].value as? String, "example.com")
+    XCTAssertTrue(app.buttons["Address"].isHittable)
+    swipeBar(app, from: 0.15, to: 0.85)
+    XCTAssertTrue(address(app, is: "example.org"))
+  }
 }

@@ -6,6 +6,7 @@
 // profile's BrowserView takes the native window (BrowserViewExchange). See
 // docs/design/profiles-in-place.md, "Tests".
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -86,8 +87,10 @@
 #include "ui/events/event_constants.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/image/image.h"
+#include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
+#include "ui/views/widget/root_view.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
 #include "url/gurl.h"
@@ -667,6 +670,31 @@ IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
             std::vector<int>{extensions::ExtensionTabUtil::GetWindowId(
                 shown)});
   EXPECT_TRUE(get_all(profile_).empty());
+}
+
+// Announcements to screen readers go through a hidden view the native window
+// makes with the first one and keeps. A switch deleted it: the next
+// announcement, as for a download, crashed on Windows and Linux.
+IN_PROC_BROWSER_TEST_F(CompassProfileSwitchBrowserTest,
+                       AnnouncementsWorkAfterASwitch) {
+  auto* root_view =
+      static_cast<views::internal::RootView*>(widget()->GetRootView());
+  // On macOS announcements take another way, so the view is asked for here.
+  views::View* announce_view = root_view->GetAnnounceViewForTesting();
+  ASSERT_TRUE(std::ranges::contains(root_view->children(), announce_view));
+
+  BrowserWindowInterface* shown = browser();
+  for (const bool back : {false, true}) {
+    shown = back ? SwitchBack(shown) : SwitchToOther(shown);
+    ASSERT_TRUE(shown);
+    ASSERT_EQ(widget()->GetRootView(), root_view);
+    EXPECT_EQ(widget()->GetContentsView(), widget()->non_client_view());
+    ASSERT_TRUE(std::ranges::contains(root_view->children(),
+                                      root_view->GetAnnounceViewForTesting()));
+    BrowserView::GetBrowserViewForBrowser(shown)
+        ->GetViewAccessibility()
+        .AnnounceText(u"Download started");
+  }
 }
 
 // An extension shortcut of the new profile works in the window: it moved to

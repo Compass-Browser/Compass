@@ -151,15 +151,22 @@ final class TabManager: NSObject {
   var loadedOrder: [String] { recent.filter { live[$0] != nil } }
 
   /// Takes the tab's snapshot (if it's live and on screen), at a card's
-  /// resolution.
-  func snapshot(_ id: String) {
+  /// resolution. A page that hadn't drawn yet (left while it loaded) gets
+  /// none: its card shows its icon, not a white page. `done`: once it's
+  /// there.
+  func snapshot(_ id: String, done: (() -> Void)? = nil) {
     guard let view = live[id], view.window != nil, view.bounds.width > 0 else { return }
     let configuration = WKSnapshotConfiguration()
     configuration.afterScreenUpdates = false
     configuration.snapshotWidth = NSNumber(value: Double(min(view.bounds.width, 420)))
     view.takeSnapshot(with: configuration) { [weak self] image, _ in
-      guard let self, let image, self.live[id] != nil else { return }
-      self.snapshots[id] = image
+      guard let image else { return }
+      Task { [weak self] in
+        let blank = await Task.detached { image.isBlank }.value
+        guard let self, self.live[id] != nil else { return }
+        self.snapshots[id] = blank ? nil : image
+        done?()
+      }
     }
   }
 
@@ -936,5 +943,26 @@ final class MessageProxy: NSObject, WKScriptMessageHandler {
       }
       target.onPasswordMessage?(message.body, id, view.url)
     }
+  }
+}
+
+extension UIImage {
+  /// One flat color all over, as a page before its first paint.
+  nonisolated fileprivate var isBlank: Bool {
+    guard let cgImage else { return true }
+    let (width, height) = (64, 128)
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+      guard
+        let context = CGContext(
+          data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+      else { return false }
+      context.interpolationQuality = .medium
+      context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+      return true
+    }
+    guard drawn else { return false }
+    return !pixels.indices.contains { $0 % 4 != 3 && abs(Int(pixels[$0]) - Int(pixels[$0 % 4])) > 2 }
   }
 }

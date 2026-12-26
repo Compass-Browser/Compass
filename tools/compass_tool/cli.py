@@ -1466,6 +1466,11 @@ def cmd_play(layout: Layout, args) -> None:
     # release starts there). Promotions keep the build, and so this.
     channel = args.channel or 'canary'
     set_gn_arg(args_file, PLAY_CHANNEL_ARG, channel)
+    # On Android the Compass version comes from the versionCode, so a new one
+    # needs no native code built again. Set here it would win over that
+    # (reports_bridge.cc), and every later release would report it.
+    if gn_arg(args_file, COMPASS_VERSION_ARG):
+      set_gn_arg(args_file, COMPASS_VERSION_ARG, '')
     if gn_arg(args_file, ANDROID_TEST_SERVER_ARG):
       set_gn_arg(args_file, ANDROID_TEST_SERVER_ARG, '')
     print('version %s, versionCode %d, channel %s (%s)' % (version, code,

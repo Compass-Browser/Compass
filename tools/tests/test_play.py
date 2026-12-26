@@ -13,11 +13,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from compass_tool import play  # noqa: E402
-from compass_tool.cli import main, parser  # noqa: E402
+from compass_tool.cli import gn_arg, main, parser  # noqa: E402
+from compass_tool.layout import Layout  # noqa: E402
 from compass_tool.process import CommandError  # noqa: E402
 
 
@@ -370,6 +372,22 @@ class CliTest(unittest.TestCase):
     args = parser().parse_args(['play', 'promote', '--version',
                                 '20261114.1530', '--channel', 'beta'])
     self.assertEqual(('promote', 'beta'), (args.action, args.channel))
+
+  def test_prepare_clears_a_left_over_version(self):
+    # reports_bridge.cc would take it over the versionCode's.
+    work = Path(tempfile.mkdtemp())
+    self.addCleanup(shutil.rmtree, work)
+    args_file = work / 'args.gn'
+    args_file.write_text('target_os = "android"\n'
+                         'compass_version = "20261128.2009"\n')
+    with mock.patch.object(Layout, 'out_dir', return_value=work), \
+        contextlib.redirect_stdout(io.StringIO()):
+      self.assertEqual(0, main(['play', 'prepare', '--version',
+                                '20261225.0216', '--channel', 'beta']))
+    self.assertEqual('', gn_arg(args_file, 'compass_version'))
+    self.assertEqual(str(play.version_code('20261225.0216')),
+                     gn_arg(args_file, 'compass_android_version_code'))
+    self.assertEqual('beta', gn_arg(args_file, 'compass_android_channel'))
 
   def test_dry_run_uses_the_channels_track(self):
     work = Path(tempfile.mkdtemp())

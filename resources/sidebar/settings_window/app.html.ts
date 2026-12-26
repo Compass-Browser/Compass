@@ -19,8 +19,10 @@ export function getHtml(this: CompassSettingsWindowAppElement) {
       <compass-settings-icon name="search"></compass-settings-icon>
       <input id="searchInput" type="search" placeholder="${i18n('settingsWindowSearch')}"
           aria-label="${i18n('settingsWindowSearchLabel')}" spellcheck="false" autocomplete="off"
+          aria-keyshortcuts="${IS_MAC ? 'Meta+F' : 'Control+F'} /"
           .value="${this.query_}" @input="${this.onSearchInput_}"
           @keydown="${this.onSearchKeydown_}">
+      <kbd id="searchShortcut" aria-hidden="true">${IS_MAC ? '⌘F' : 'Ctrl+F'}</kbd>
     </label>
   </div>
   <nav id="tabs" role="tablist" aria-label="${i18n('settingsWindowTitle')}">

@@ -12,10 +12,10 @@ import WebKit
 /// pill (opens the command bar), with the load progress along the page's
 /// top edge (sweeping back and forth while connecting),
 /// forward when there's somewhere to go, and the sidebar. Swiping the bar
-/// left or right moves between the space's entries, as in Safari: the page
-/// and the bar follow the finger and the next entry's (its last snapshot
-/// and its bar) slides in beside them; let go past a third of the screen,
-/// or flick, and it takes over, else both spring back. Swiping it up opens,
+/// left or right moves between the tabs, as in Safari: the page and the bar
+/// follow the finger and the next tab's (its last snapshot and its bar)
+/// slides in beside them; let go past a third of the screen, or flick, and
+/// it takes over, else both spring back (TabSwipe). Swiping it up opens,
 /// by where the finger starts: on its left third the tab picker, in the
 /// middle the sidebar (both follow the finger), on its right third the
 /// command bar for a new tab. With no entry selected it's an empty page in
@@ -32,14 +32,14 @@ struct BrowserScreen: View {
   @State private var dragAxis: Axis?
   /// Where a swipe up on the bar started: what it opens.
   @State private var dragZone: Zone = .center
-  /// A sideways swipe on the bar: how far the page and bar have moved.
-  @State private var swipeX: CGFloat = 0
-  /// The neighbors are drawn: from the swipe's start until it settles.
-  @State private var swiping = false
-  /// The tab a swipe just landed on: its snapshot stays over the page a
-  /// moment, until the web view (attached in the same frame) has drawn,
-  /// or the page flashes blank in between.
-  @State private var landing: SidebarNode?
+  /// How far the finger had moved when the drag picked its axis: the page
+  /// follows it from there, without a jump.
+  @State private var dragOrigin: CGSize = .zero
+  /// A finger is on the bar. It falls back to false by itself when the
+  /// system takes the touch away, without the drag's end.
+  @GestureState private var touching = false
+  /// A sideways swipe on the bar: the tabs as a row of pages.
+  @State private var swipe = TabSwipe()
   enum Zone { case left, center, right }
   /// The address pill's frame on screen: a swipe up starting on it opens
   /// the sidebar; left of it (back, forward) the tab picker, right of it
@@ -139,54 +139,95 @@ struct BrowserScreen: View {
       .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusInset = $0 }
       .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { barInset = $0 }
       .overlay(alignment: .top) {
-        if let progress = loadProgress, !swiping {
+        if let progress = loadProgress, !swipe.active {
           LoadBar(progress: progress, connecting: isConnecting, tint: tint)
             .transition(.opacity)
         }
       }
       .animation(.easeOut(duration: 0.2), value: loadProgress == nil)
       .overlay {
-        if swiping {
-          ZStack {
-            if let next = neighbor(1) { preview(next).offset(x: width) }
-            if let previous = neighbor(-1) { preview(previous).offset(x: -width) }
-          }
-          .allowsHitTesting(false)
-        }
-        if let landing {
+        if let landing = swipe.landing {
           preview(landing).allowsHitTesting(false).transition(.opacity)
         }
       }
-      .offset(x: swipeX)
+      .modifier(RowSlot(swipe: swipe, index: nil, step: step, corners: pageCorners))
+      .overlay {
+        ForEach(swipe.neighbors) { neighbor in
+          preview(neighbor.tab)
+            .modifier(RowSlot(swipe: swipe, index: neighbor.id, step: step, corners: pageCorners))
+        }
+        .allowsHitTesting(false)
+        if let place = swipe.newTabPlace {
+          NewTabPage(swipe: swipe, place: place, theme: app.selectedSpace?.theme, step: step)
+            .padding(.top, -statusInset)
+            .padding(.bottom, -barInset)
+            .modifier(RowSlot(swipe: swipe, index: place, step: step, corners: pageCorners))
+            .allowsHitTesting(false)
+        }
+      }
+      // Between the cards: what the tab picker has behind its own.
+      .background { if swipe.active { CardBackdrop(theme: app.selectedSpace?.theme) } }
+      .onChange(of: app.shownTab?.id) { swipe.shownChanged(to: app.shownTab?.id) }
+      // Swiped past the newest tab, the command bar is over the new tab's
+      // page: cancelled, the tab before comes back.
+      .onChange(of: app.showingCommandBar) { if !app.showingCommandBar { swipe.leaveNewTab() } }
+      // The touch went away without the drag's end (an alert, a call).
+      .onChange(of: touching) {
+        guard !touching, dragAxis != nil else { return }
+        dragAxis = nil
+        swipe.abandon()
+        app.abandonBarDrag()
+      }
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {
           if let pending = app.passwords.pendingSave { saveBanner(pending) }
-          bar
-            .overlay {
-              if swiping {
-                ZStack {
-                  if let next = neighbor(1) { ghostBar(next).offset(x: width) }
-                  if let previous = neighbor(-1) { ghostBar(previous).offset(x: -width) }
-                }
-                .allowsHitTesting(false)
-              }
-            }
-            .offset(x: swipeX)
+          barRow
         }
         .animation(.snappy(duration: 0.25), value: app.passwords.pendingSave == nil)
-        // The tab picker opening over it: the bar is gone by a quarter of
-        // the way, or it shows through the picker's tint (and its glass
-        // buttons) mid-way.
-        .opacity(max(0, 1 - app.pickerProgress * 4))
+        .modifier(PickerBarFade())
         // Incognito's bar is dark (the page keeps its own look).
         .environment(\.colorScheme, app.shownTab.map { app.tabs.isIncognito($0.id) } == true ? .dark : colorScheme)
       }
     }
   }
 
-  private static var width: CGFloat { SidebarPanel.screenWidth }
-  /// How far a swipe moves a whole page.
-  private var width: CGFloat { pageWidth > 0 ? pageWidth : Self.width }
+  /// From one page to the next in the swipe's row.
+  private var step: CGFloat { (pageWidth > 0 ? pageWidth : SidebarPanel.screenWidth) + TabSwipe.gap }
+
+  /// The pages as cards while the row moves: they reach under the status
+  /// bar and the bottom bar.
+  private var pageCorners: PageCorners {
+    PageCorners(radius: ScreenCorners.radius, top: statusInset, bottom: barInset)
+  }
+
+  /// The bar in the swipe's row, its neighbors' beside it. The drag is on
+  /// the place the bars pass through, not on the bar: that has moved away
+  /// when a second swipe comes before the first has settled.
+  private var barRow: some View {
+    bar
+      .modifier(RowSlot(swipe: swipe, index: nil, step: step))
+      .overlay {
+        if swipe.active {
+          ForEach(swipe.neighbors) { neighbor in
+            if let tab = tab(of: neighbor.tab) {
+              GhostBar(tab: tab)
+                .modifier(RowSlot(swipe: swipe, index: neighbor.id, step: step))
+            }
+          }
+          .allowsHitTesting(false)
+          if let place = swipe.newTabPlace {
+            GhostBar(tab: nil)
+              .modifier(RowSlot(swipe: swipe, index: place, step: step))
+              .allowsHitTesting(false)
+          }
+          Color.clear.contentShape(Rectangle())
+        }
+      }
+      // Over the buttons' own gestures (the address pill covers most of the
+      // bar): a tap never moves 12 pt, so buttons still get taps. Collapsed,
+      // the pill only takes taps.
+      .highPriorityGesture(barDrag, including: app.barCollapsed ? .subviews : .all)
+  }
 
   /// A split's panes shown together (`AppModel.showsPanesTogether`), laid
   /// out as `AppModel.paneLayout` says: on the phone side by side in
@@ -360,12 +401,14 @@ struct BrowserScreen: View {
   /// was left, or its icon and title when it has no snapshot (not loaded).
   private func preview(_ node: SidebarNode) -> some View {
     let tab = tab(of: node)
+    let image = tab.flatMap { app.tabs.snapshots[$0.id] }
     return ZStack {
-      Color(.systemBackground)
-      if let tab, let image = app.tabs.snapshots[tab.id] {
+      // Not behind the picture: it would show through it, a white flash,
+      // as the picture fades off the page.
+      if image == nil { Color(.systemBackground) }
+      if let image {
         // At the page's width, from the screen's top, where the web view
-        // drew it: the space this is laid out in reaches past the screen's
-        // edges, and filling it would scale the page up and shift it.
+        // drew it.
         GeometryReader { geo in
           Image(uiImage: image)
             .resizable()
@@ -380,33 +423,11 @@ struct BrowserScreen: View {
         .padding(32)
       }
     }
-    .ignoresSafeArea()
-  }
-
-  /// A neighbor entry's bar while the bar is swiped: the same capsule, its
-  /// site in the pill.
-  private func ghostBar(_ node: SidebarNode) -> some View {
-    let tab = tab(of: node)
-    return HStack(spacing: 2) {
-      BarIcon(symbol: "icon.chevron-left").opacity(0.3)
-      BarIcon(symbol: "icon.chevron-right").opacity(0.3)
-      HStack(spacing: 7) {
-        if let tab { SiteIcon(url: tab.url, size: 16) }
-        Text(tab.map { host(of: $0.url) } ?? "").font(.system(size: 16, weight: .medium)).lineLimit(1)
-      }
-      .padding(.horizontal, 14)
-      .frame(maxWidth: .infinity)
-      .frame(height: 44)
-      .addressPillBackground()
-      BarIcon(symbol: "icon.add")
-      BarIcon(symbol: "icon.more")
-    }
-    .foregroundStyle(.primary)
-    .padding(5)
-    .floatingGlass(in: Capsule())
-    .padding(.horizontal, 12)
-    .padding(.bottom, 2)
-    .accessibilityHidden(true)
+    // Under the status bar and the bar, as the page. Measured, not
+    // ignoresSafeArea: in the swipe's row it's off to the side, where the
+    // whole screen counts as safe area and it would grow.
+    .padding(.top, -statusInset)
+    .padding(.bottom, -barInset)
   }
 
   private var emptyPage: some View {
@@ -524,7 +545,10 @@ struct BrowserScreen: View {
             .opacity(canForward ? 1 : 0.3)
             .accessibilityLabel("Forward")
           addressPill
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pillFrame = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+              // Where it rests, not where a swipe has it.
+              if !swipe.active { pillFrame = $0 }
+            }
           keyButton
           Button { app.openCommandBar(newTab: true) } label: { BarIcon(symbol: "icon.add") }
             .accessibilityLabel("New tab")
@@ -575,72 +599,102 @@ struct BrowserScreen: View {
     .clipShape(Capsule())
     .padding(.horizontal, 12)
     .padding(.bottom, 2)
-    // Over the buttons' own gestures (the address pill covers most of the
-    // bar): a tap never moves 12 pt, so buttons still get taps.
-    .highPriorityGesture(
-      DragGesture(minimumDistance: 12, coordinateSpace: .global)
-        .onChanged { value in
-          let (dx, dy) = (value.translation.width, value.translation.height)
-          if dragAxis == nil {
-            dragAxis = abs(dx) > abs(dy) ? .horizontal : .vertical
-            let x = value.startLocation.x
-            if let pill = pillFrame, pill.width > 0 {
-              dragZone = x < pill.minX ? .left : x > pill.maxX ? .right : .center
-            } else {
-              let third = SidebarPanel.screenWidth / 3
-              dragZone = x < third ? .left : x > 2 * third ? .right : .center
-            }
-            if dragAxis == .vertical, dragZone == .left { app.preparePicker() }
+  }
+
+  /// The bar's drag: sideways between the tabs, up by where it starts.
+  private var barDrag: some Gesture {
+    DragGesture(minimumDistance: 12, coordinateSpace: .global)
+      .updating($touching) { _, touching, _ in touching = true }
+      .onChanged { value in
+        if dragAxis == nil { startDrag(value) }
+        let (dx, dy) = (value.translation.width - dragOrigin.width, value.translation.height - dragOrigin.height)
+        if dragAxis == .horizontal {
+          swipe.drag(-dx / step)
+          return
+        }
+        switch dragZone {
+        case .left: app.dragPicker(by: CGSize(width: dx, height: dy), from: value.startLocation)
+        case .center: if !app.isWide { app.sidebarDrag = sidebarPosition(at: value.location.y) }
+        // The command bar comes up with the finger (CommandBarPull); an
+        // iPad's is a centered sheet, opened on letting go.
+        case .right: if !app.isWide { app.newTabPull = CommandBarPull.position(at: value.location.y) }
+        }
+      }
+      .onEnded { value in
+        defer { dragAxis = nil }
+        if dragAxis == .horizontal {
+          let opensTab = swipe.release(
+            moved: -(value.translation.width - dragOrigin.width) / step,
+            predicted: -(value.predictedEndTranslation.width - dragOrigin.width) / step,
+            velocity: -value.velocity.width / step)
+          app.endSwipe()
+          // Past the most recent tab, as Safari: a new tab (the command bar,
+          // over the page the row settles on).
+          if opensTab { openNewTab() }
+          return
+        }
+        switch dragZone {
+        case .left:
+          if app.pickerDrag != nil {
+            app.settlePicker(
+              predicted: app.pickerDragBase - (value.predictedEndTranslation.height - dragOrigin.height) / TabPicker.travel,
+              velocity: value.velocity)
           }
-          if dragAxis == .horizontal {
-            if !swiping { app.beginSwipe() }
-            swiping = true
-            landing = nil
-            // Past the picker's ends it only gives a little.
-            swipeX = neighbor(dx < 0 ? 1 : -1) == nil ? dx / 4 : dx
+        case .center:
+          // A wide window: a swipe up shows the sidebar column.
+          if app.isWide {
+            if value.translation.height < -30 || value.predictedEndTranslation.height < -80 {
+              app.showingSidebarColumn = true
+            }
             return
           }
-          guard dragAxis == .vertical else { return }
-          switch dragZone {
-          case .left: app.pickerDrag = min(max(-dy / TabPicker.travel, 0), 1)
-          case .center: if !app.isWide { app.sidebarDrag = sidebarPosition(at: value.location.y) }
-          // The command bar comes up with the finger (CommandBarPull); an
-          // iPad's is a centered sheet, opened on letting go.
-          case .right: if !app.isWide { app.newTabPull = CommandBarPull.position(at: value.location.y) }
+          if let drag = app.sidebarDrag {
+            app.settleSidebar(at: drag, predicted: sidebarPosition(at: value.predictedEndLocation.y))
+          }
+        case .right:
+          if !app.isWide {
+            app.settleNewTabPull(predicted: CommandBarPull.position(at: value.predictedEndLocation.y))
+          } else if value.translation.height < -30 || value.predictedEndTranslation.height < -80 {
+            app.openCommandBar(newTab: true)
           }
         }
-        .onEnded { value in
-          defer { dragAxis = nil }
-          if dragAxis == .horizontal {
-            settleSwipe(value.translation.width, predicted: value.predictedEndTranslation.width)
-            return
-          }
-          switch dragZone {
-          case .left:
-            if app.pickerDrag != nil {
-              app.settlePicker(predicted: -value.predictedEndTranslation.height / TabPicker.travel)
-            }
-          case .center:
-            // A wide window: a swipe up shows the sidebar column.
-            if app.isWide {
-              if value.translation.height < -30 || value.predictedEndTranslation.height < -80 {
-                app.showingSidebarColumn = true
-              }
-              return
-            }
-            if let drag = app.sidebarDrag {
-              app.settleSidebar(at: drag, predicted: sidebarPosition(at: value.predictedEndLocation.y))
-            }
-          case .right:
-            if !app.isWide {
-              app.settleNewTabPull(predicted: CommandBarPull.position(at: value.predictedEndLocation.y))
-            } else if value.translation.height < -30 || value.predictedEndTranslation.height < -80 {
-              app.openCommandBar(newTab: true)
-            }
-          }
-        },
-      // Collapsed, the pill only takes taps.
-      including: app.barCollapsed ? .subviews : .all)
+      }
+  }
+
+  /// The command bar over the new tab's page, once the row has all but
+  /// arrived there: a sheet coming up holds the main thread for a moment,
+  /// and the row with it.
+  private func openNewTab() {
+    Task {
+      try? await Task.sleep(for: .milliseconds(200))
+      if swipe.waitsOnNewTab { app.openCommandBar(newTab: true) }
+    }
+  }
+
+  /// The drag picks its axis, and by where it starts, what a swipe up opens.
+  private func startDrag(_ value: DragGesture.Value) {
+    dragAxis = abs(value.translation.width) > abs(value.translation.height) ? .horizontal : .vertical
+    dragOrigin = value.translation
+    if dragAxis == .horizontal {
+      app.beginSwipe()
+      let row = app.swipeRow()
+      swipe.grab(tabs: row.tabs, live: row.shown) { [app] tab in
+        // Not closed or archived since.
+        if app.store.node(id: tab.id) != nil { app.show(tab) }
+        app.endSwipe()
+      }
+      return
+    }
+    // Up right after a sideways swipe: that one lands first.
+    swipe.land()
+    let x = value.startLocation.x
+    if let pill = pillFrame, pill.width > 0 {
+      dragZone = x < pill.minX ? .left : x > pill.maxX ? .right : .center
+    } else {
+      let third = SidebarPanel.screenWidth / 3
+      dragZone = x < third ? .left : x > 2 * third ? .right : .center
+    }
+    if dragZone == .left { app.preparePicker() }
   }
 
   /// The sidebar's 0...1 position with its top edge under the finger (at
@@ -826,60 +880,22 @@ struct BrowserScreen: View {
   }
 
   private var host: String {
-    guard let tab = app.shownTab else { return String(localized: "Search or enter address", comment: "Address bar placeholder with no tab shown.") }
-    return host(of: tab.url)
+    guard let tab = app.shownTab else { return Self.placeholder }
+    return Self.host(of: tab.url)
   }
 
-  private func host(of url: String) -> String {
+  static var placeholder: String {
+    String(localized: "Search or enter address", comment: "Address bar placeholder with no tab shown.")
+  }
+
+  /// What a bar shows for an address: its host, or an Easel's title.
+  static func host(of url: String) -> String {
     if let board = EaselURL.uuid(from: url) {
       let title = EaselStore.shared.easel(board)?.title ?? ""
       return title.isEmpty ? String(localized: "Easel", comment: "Address bar: an untitled Easel (a canvas board; a feature name).") : title
     }
     if EaselURL.isList(url) { return String(localized: "Easels", comment: "Address bar: the list of Easels (canvas boards; a feature name).") }
     return URL(string: url)?.host()?.replacingOccurrences(of: "www.", with: "") ?? url
-  }
-
-  /// The tab right (1, more recently shown) or left (-1) of the shown one
-  /// in the tab picker's order.
-  private func neighbor(_ delta: Int) -> SidebarNode? {
-    app.swipeNeighbor(delta)
-  }
-
-  /// The swipe let go `dx` from where it started: past a third of the
-  /// screen (or flicked past half) the neighbor slides in and is shown, or
-  /// past the most recent tab the command bar opens for a new tab;
-  /// otherwise the page springs back.
-  private func settleSwipe(_ dx: CGFloat, predicted: CGFloat) {
-    let delta = dx < 0 ? 1 : -1
-    let flicked = abs(predicted) > width / 2 && (predicted < 0) == (dx < 0)
-    let spring = Animation.spring(duration: 0.32, bounce: 0)
-    let far = abs(dx) > width / 3 || flicked
-    guard let next = neighbor(delta), far else {
-      withAnimation(spring) { swipeX = 0 } completion: { swiping = false }
-      app.endSwipe()
-      // Past the most recent tab, as Safari: a new tab (the command bar).
-      if far, delta == 1, neighbor(1) == nil { app.openCommandBar(newTab: true) }
-      return
-    }
-    withAnimation(spring) { swipeX = -CGFloat(delta) * width } completion: {
-      // The neighbor is where the page was: swap them in one frame.
-      var instant = Transaction()
-      instant.disablesAnimations = true
-      withTransaction(instant) {
-        app.show(next)
-        swipeX = 0
-        swiping = false
-        landing = next
-      }
-      app.endSwipe()
-      // As the tab picker's closing does (AppModel.pickTab): the page has
-      // drawn by now, and the snapshot fades off it.
-      Task {
-        try? await Task.sleep(for: .milliseconds(150))
-        guard landing === next else { return }
-        withAnimation(.easeOut(duration: 0.15)) { landing = nil }
-      }
-    }
   }
 }
 
@@ -892,6 +908,86 @@ extension View {
       Capsule().fill(Color(.systemBackground).opacity(0.3))
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5))
     }
+  }
+}
+
+/// Another tab's bar, as it will look once it's shown (nil: with no tab
+/// yet): beside the bar while it's swiped, and on the page as the tab picker
+/// opens and closes. Laid out as the bar (BrowserScreen), so the real one
+/// can take its place unseen.
+struct GhostBar: View {
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(AppModel.self) private var app
+  @AppStorage(SidebarButton.key) private var showSidebarButton = true
+  let tab: SidebarNode?
+
+  var body: some View {
+    let view = tab.flatMap { app.tabs.live[$0.id] }
+    HStack(spacing: 2) {
+      if app.isWide || showSidebarButton { BarIcon(symbol: "icon.sidebar") }
+      BarIcon(symbol: "icon.chevron-left").opacity(view?.canGoBack == true ? 1 : 0.3)
+      BarIcon(symbol: "icon.chevron-right").opacity(view?.canGoForward == true ? 1 : 0.3)
+      HStack(spacing: 7) {
+        if let tab {
+          SiteIcon(url: tab.url, size: 16)
+        } else {
+          Icon("icon.search").font(.system(size: 14, weight: .semibold)).opacity(0.5)
+        }
+        Text(tab.map { BrowserScreen.host(of: $0.url) } ?? BrowserScreen.placeholder)
+          .font(.system(size: 16, weight: tab == nil ? .regular : .medium))
+          .foregroundStyle(tab == nil ? .secondary : .primary)
+          .lineLimit(1)
+      }
+      .padding(.horizontal, 14)
+      .frame(maxWidth: .infinity)
+      .frame(height: 44)
+      .addressPillBackground()
+      if hasLogins { BarIcon(symbol: "icon.key") }
+      BarIcon(symbol: "icon.add")
+      BarIcon(symbol: "icon.more")
+    }
+    .foregroundStyle(.primary)
+    .padding(5)
+    .floatingGlass(in: Capsule())
+    .padding(.horizontal, 12)
+    .padding(.bottom, 2)
+    // Incognito's bar is dark, whatever the shown tab's.
+    .environment(\.colorScheme, tab.map { app.tabs.isIncognito($0.id) } == true ? .dark : colorScheme)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+
+  /// The bar's key button shows (BrowserScreen.keyButton).
+  private var hasLogins: Bool {
+    guard let tab, app.passwords.hasForm(tab.id), let url = app.tabs.live[tab.id]?.url else { return false }
+    return !app.passwords.matches(for: url, profile: app.accountProfile(ofTab: tab.id)).isEmpty
+  }
+}
+
+/// Behind pages that show as cards (the bar's swipe, the tab picker): the
+/// space's tint, darkened.
+struct CardBackdrop: View {
+  let theme: SpaceTheme?
+
+  var body: some View {
+    SpaceTint(theme: theme ?? .blue)
+      .overlay(Color.black.opacity(0.18))
+      .ignoresSafeArea()
+      .accessibilityHidden(true)
+  }
+}
+
+/// The bar under the tab picker: gone by a quarter of the way, or it shows
+/// through the picker's tint where that fades in over the page (TabPicker).
+/// Also where the picker covers it from the start: still there, it would
+/// keep the menu of the picker's + from opening, and stay in VoiceOver. Its
+/// own modifier, so a finger moving the picker doesn't lay out the whole
+/// browser screen.
+private struct PickerBarFade: ViewModifier {
+  @Environment(AppModel.self) private var app
+
+  func body(content: Content) -> some View {
+    content.opacity(max(0, 1 - app.pickerProgress * 4))
   }
 }
 

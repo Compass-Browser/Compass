@@ -547,7 +547,8 @@ a "More symbols" button (the space's glyph when the row doesn't have it,
 else a plus) that opens the glyph picker, and an emoji button (the
 space's emoji, or a smiley) that opens the emoji picker, both in the
 bubble's place, as Theme does; the settings window's Spaces pane and the
-welcome page open them below the icons.
+welcome page open them below the icons. The two buttons are filled circles,
+so they don't read as icons to choose, until they show the one chosen.
 
 The glyph picker (`<compass-glyph-picker>`, `resources/sidebar/
 glyph_picker.ts`) has a search field and every glyph in its category's

@@ -331,6 +331,43 @@ IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SearchFindsRows) {
             "Third-party cookies,Clear browsing data");
 }
 
+// "/" focuses search, unless it's typed in a field or pressed with a
+// modifier; the field shows its shortcut until it's in use.
+IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SlashFocusesSearch) {
+  chrome::ShowSettings(browser());
+  ASSERT_TRUE(window());
+  ASSERT_TRUE(content::WaitForLoadStop(window()->web_contents()));
+  ASSERT_TRUE(
+      WaitFor("!!document.querySelector('#searchInput')").ExtractBool());
+  EXPECT_EQ("", content::EvalJs(window()->web_contents(), R"((() => {
+      const input = document.querySelector('#searchInput');
+      const hint = document.querySelector('#searchShortcut');
+      const shown = () => getComputedStyle(hint).display !== 'none';
+      // Whether the page took the key.
+      const press = (target, init) => !target.dispatchEvent(new KeyboardEvent(
+          'keydown',
+          {key: '/', bubbles: true, composed: true, cancelable: true,
+           ...init}));
+      input.blur();
+      if (!shown()) return 'no hint';
+      if (press(document.body, {ctrlKey: true})) return 'took Ctrl+/';
+      const field = document.body.appendChild(document.createElement('input'));
+      field.focus();
+      if (press(field) || document.activeElement !== field)
+        return 'took it from a field';
+      field.type = 'checkbox';
+      if (!press(field) || document.activeElement !== input)
+        return 'not focused';
+      field.remove();
+      // Typed in the search itself, it's text.
+      if (press(input)) return 'took it from the search';
+      input.value = 'a';
+      input.blur();
+      if (shown()) return 'hint over the text';
+      return '';
+    })())"));
+}
+
 // A tab loading Compass's settings opens the window instead, and a tab opened
 // only for it closes.
 IN_PROC_BROWSER_TEST_F(SettingsWindowBrowserTest, SettingsURLOpensTheWindow) {

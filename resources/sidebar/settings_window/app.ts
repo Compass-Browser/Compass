@@ -82,6 +82,16 @@ function writeLastPage(path: string) {
   }
 }
 
+// Whether typing in |target| writes text there (not a switch or a slider).
+function isTextField(target?: EventTarget): boolean {
+  if (target instanceof HTMLInputElement) {
+    return !['button', 'checkbox', 'color', 'radio', 'range'].includes(
+        target.type);
+  }
+  return target instanceof HTMLTextAreaElement ||
+      (target instanceof HTMLElement && target.isContentEditable);
+}
+
 // The settings window (docs/design/settings-window.md): a toolbar with the
 // sections as tabs (and search), the section's pages on the left, and the
 // shown page. Its elements are kept once made; Compass UI's window sheets
@@ -619,6 +629,13 @@ export class CompassSettingsWindowAppElement extends CrLitElement {
     const command = this.isMac ? e.metaKey : e.ctrlKey;
     // Cmd+F (Ctrl+F): search.
     if (command && e.key === 'f') {
+      e.preventDefault();
+      this.querySelector<HTMLInputElement>('#searchInput')?.focus();
+      return;
+    }
+    // "/" too, as on many sites, unless it's being typed in a field.
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey &&
+        !e.defaultPrevented && !isTextField(e.composedPath()[0])) {
       e.preventDefault();
       this.querySelector<HTMLInputElement>('#searchInput')?.focus();
       return;

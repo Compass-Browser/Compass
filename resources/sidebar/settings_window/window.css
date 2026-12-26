@@ -81,13 +81,26 @@ compass-settings-icon {
   right: 12px;
   top: 5px;
   transition: width 150ms;
-  width: 160px;
+  width: 180px;
 }
 
 #search:focus-within {
   background: var(--field);
   box-shadow: 0 0 0 3px var(--accent-ring);
-  width: 200px;
+  width: 220px;
+}
+
+/* The shortcut that focuses it, until it's in use. */
+#searchShortcut {
+  color: var(--fg-dim);
+  flex: none;
+  font: inherit;
+  font-size: 11px;
+}
+
+#search:focus-within #searchShortcut,
+#searchInput:not(:placeholder-shown) + #searchShortcut {
+  display: none;
 }
 
 #search compass-settings-icon {
@@ -579,6 +592,21 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   background: var(--accent-soft);
   outline: 1.5px solid var(--accent);
   outline-offset: -1.5px;
+}
+
+/* The buttons that open a picker aren't icons to choose: a filled circle,
+ * until they show the one chosen there. */
+.space-icons .glyph-choice:not([selected]),
+.space-icons .emoji-choice:not([selected]) {
+  background: var(--press);
+  border-radius: 50%;
+  color: var(--fg-dim);
+}
+
+.space-icons .glyph-choice:not([selected]):hover:not(:disabled),
+.space-icons .emoji-choice:not([selected]):hover:not(:disabled) {
+  background: var(--line-strong);
+  color: var(--fg);
 }
 
 /* The chosen symbol's icon is Bold (spaces_pane.html.ts). */
