@@ -165,6 +165,22 @@ tools/compass gen release
 tools/compass build -c release chrome
 ```
 
+### The Safe Browsing key
+
+Warnings about dangerous sites need a Google API key (docs/design/privacy.md,
+"Safe Browsing"). Google's terms keep keys out of open-source projects, so it's
+never in the repository: `compass build` takes it from
+`<chromium dir>/safe_browsing_api_key` (`compass info` prints the folder), or
+from the environment variable `COMPASS_SAFE_BROWSING_API_KEY`, and writes it
+into the build's `args.gn`. Each machine that builds releases needs it.
+
+To make one: in the [Google Cloud console](https://console.cloud.google.com/),
+create a project, enable the **Safe Browsing API**, and create an API key
+restricted to that API. It's free, for non-commercial use.
+
+Other builds work without it. `sign` (when it notarizes), `release build-win`
+and `package --build` stop, unless the variable is `none`.
+
 ### Universal builds (macOS)
 
 `--cpu` on `gen`, `build`, `run` and `test` picks a build for one CPU in its

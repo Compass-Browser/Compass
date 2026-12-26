@@ -22,6 +22,9 @@
 #if BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/flags/android/chrome_feature_list.h"
 #include "components/content_settings/core/common/features.h"
+#else
+#include "compass/browser/safe_browsing/api_key.h"
+#include "compass/browser/safe_browsing/buildflags.h"
 #endif
 
 #if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
@@ -119,6 +122,12 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   UseBundledTranslateKit(*base::CommandLine::ForCurrentProcess());
   // And page translation runs on it, without Google's keys.
   translate::EnablePageTranslation();
+#endif
+
+#if !BUILDFLAG(IS_ANDROID)
+  // Not a feature either, and also needed early: before the Safe Browsing
+  // service asks for its lists.
+  SetSafeBrowsingApiKey(BUILDFLAG(COMPASS_SAFE_BROWSING_API_KEY));
 #endif
 }
 

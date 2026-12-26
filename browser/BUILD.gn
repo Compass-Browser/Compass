@@ -57,6 +57,11 @@ source_set("feature_overrides") {
       "//chrome/browser/flags:flags_android",
       "//components/content_settings/core/common:features",
     ]
+  } else {
+    deps += [
+      "//compass/browser/safe_browsing:api_key",
+      "//compass/browser/safe_browsing:buildflags",
+    ]
   }
   if (enable_on_device_translation) {
     deps += [

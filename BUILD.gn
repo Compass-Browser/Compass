@@ -26,6 +26,7 @@ test("compass_unittests") {
     "//compass/browser/picture_in_picture:unit_tests",
     "//compass/browser/prefs:unit_tests",
     "//compass/browser/rooms:unit_tests",
+    "//compass/browser/safe_browsing:unit_tests",
     "//compass/browser/shortcuts:unit_tests",
     "//compass/browser/sidebar:unit_tests",
     "//compass/browser/site_search:unit_tests",

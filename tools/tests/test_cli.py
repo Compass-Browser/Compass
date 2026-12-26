@@ -178,6 +178,51 @@ class StablePythonTest(unittest.TestCase):
       self.assertEqual(text, self.args.read_text())
 
 
+class SafeBrowsingKeyTest(unittest.TestCase):
+
+  def setUp(self):
+    tmp = tempfile.TemporaryDirectory()
+    self.addCleanup(tmp.cleanup)
+    base = Path(tmp.name)
+    self.layout = Layout(base / 'compass', base, in_tree=False)
+    self.file = base / cli.SAFE_BROWSING_KEY_FILE
+    self.args = base / 'args.gn'
+    self.args.write_text('target_cpu = "x64"\n')
+    env = mock.patch.dict(os.environ)
+    env.start()
+    self.addCleanup(env.stop)
+    os.environ.pop(cli.SAFE_BROWSING_KEY_ENV, None)
+
+  def test_from_the_file_or_the_environment(self):
+    self.file.write_text('from-file\n')
+    self.assertEqual(cli.safe_browsing_key(self.layout), 'from-file')
+    os.environ[cli.SAFE_BROWSING_KEY_ENV] = 'from_env'
+    self.assertEqual(cli.safe_browsing_key(self.layout), 'from_env')
+
+  def test_only_a_release_needs_one(self):
+    self.assertEqual(cli.safe_browsing_key(self.layout), '')
+    with self.assertRaises(CommandError):
+      cli.safe_browsing_key(self.layout, required=True)
+    os.environ[cli.SAFE_BROWSING_KEY_ENV] = 'none'
+    self.assertEqual(cli.safe_browsing_key(self.layout, required=True), '')
+
+  def test_a_wrong_key_isnt_shown(self):
+    self.file.write_text('a"b')
+    with self.assertRaises(CommandError) as raised:
+      cli.safe_browsing_key(self.layout)
+    self.assertNotIn('a"b', str(raised.exception))
+
+  def test_goes_into_args_gn_but_not_on_android(self):
+    before = self.args.read_text()
+    cli.sync_safe_browsing_key(self.layout, self.args, None)
+    self.assertEqual(self.args.read_text(), before)
+    self.file.write_text('key')
+    cli.sync_safe_browsing_key(self.layout, self.args, None)
+    self.assertEqual(cli.gn_arg(self.args, cli.SAFE_BROWSING_KEY_ARG), 'key')
+    cli.sync_safe_browsing_key(self.layout, self.args, 'android-arm64')
+    self.assertEqual(cli.gn_arg(self.args, cli.SAFE_BROWSING_KEY_ARG), '')
+
+
 class DetectTest(unittest.TestCase):
 
   def test_in_tree_clone_before_init(self):
