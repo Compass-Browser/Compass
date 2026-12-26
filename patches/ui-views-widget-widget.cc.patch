@@ -1,8 +1,8 @@
 diff --git a/ui/views/widget/widget.cc b/ui/views/widget/widget.cc
-index ffeaab73573bdb9ec589df6f56735feabd4ab76e..4ced3039ad80701c07d343c2a3daca5eedfb3758 100644
+index ffeaab73573bdb9ec589df6f56735feabd4ab76e..fb7e53b9bc152964adf0671bdf00eb2f3d13ae56 100644
 --- a/ui/views/widget/widget.cc
 +++ b/ui/views/widget/widget.cc
-@@ -1566,6 +1566,38 @@ void* Widget::GetNativeWindowProperty(const char* name) const {
+@@ -1566,6 +1566,41 @@ void* Widget::GetNativeWindowProperty(const char* name) const {
                          : nullptr;
  }
  
@@ -34,14 +34,17 @@ index ffeaab73573bdb9ec589df6f56735feabd4ab76e..4ced3039ad80701c07d343c2a3daca5e
 +  // the views are added and ask for them.
 +  non_client_view_->SetFrameView(CreateFrameView());
 +  other.non_client_view_->SetFrameView(other.CreateFrameView());
-+  root_view_->SetContentsView(non_client_view_);
-+  other.root_view_->SetContentsView(other.non_client_view_);
++  // In front, where the contents view is. Not SetContentsView(): it deletes the
++  // other child, the view that makes announcements, which the root view keeps
++  // a pointer to.
++  root_view_->AddChildViewAt(non_client_view_.get(), 0);
++  other.root_view_->AddChildViewAt(other.non_client_view_.get(), 0);
 +}
 +
  void Widget::UpdateWindowTitle() {
    if (!native_widget_ || !non_client_view_) {
      return;
-@@ -2301,6 +2333,10 @@ void Widget::OnNativeWidgetPaint(const ui::PaintContext& context) {
+@@ -2301,6 +2336,10 @@ void Widget::OnNativeWidgetPaint(const ui::PaintContext& context) {
  }
  
  int Widget::GetNonClientComponent(const gfx::Point& point) {
