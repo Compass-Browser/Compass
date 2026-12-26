@@ -162,8 +162,11 @@ void LoadBar::UpdateBounds() {
     SetBoundsRect(gfx::Rect());
     return;
   }
-  gfx::Rect bounds =
-      views::View::ConvertRectToTarget(card, parent(), card->GetLocalBounds());
+  // Converting gives where the card is drawn; SetBoundsRect() mirrors what
+  // it's given in a mirrored parent (the sidebar on the right, or a language
+  // read right to left), so mirror it back first.
+  gfx::Rect bounds = parent()->GetMirroredRect(
+      views::View::ConvertRectToTarget(card, parent(), card->GetLocalBounds()));
   // With the toolbar as the card's top ("Show the toolbar"), along its
   // bottom edge, over its hairline, the card's full width.
   if (HasToolbarInCard(browser_view)) {

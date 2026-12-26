@@ -5539,6 +5539,54 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LoadBarAlongToolbar) {
   ASSERT_TRUE(content::WaitForLoadStop(contents));
 }
 
+// The load bar stays over the page with the sidebar on the right too, with the
+// toolbar and without (#85).
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LoadBarSidebarOnRight) {
+  net::test_server::ControllableHttpResponse response(embedded_test_server(),
+                                                      "/slow");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kSidebarOnRight, true);
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  LoadBar* bar = FindDescendant<LoadBar>(browser_view());
+  ASSERT_TRUE(bar);
+  content::WebContents* contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  ASSERT_TRUE(base::test::RunUntil([&] { return !bar->IsShownForTesting(); }));
+
+  contents->GetController().LoadURL(embedded_test_server()->GetURL("/slow"),
+                                    content::Referrer(),
+                                    ui::PAGE_TRANSITION_TYPED, std::string());
+  response.WaitForRequest();
+  ASSERT_TRUE(base::test::RunUntil([&] { return bar->IsShownForTesting(); }));
+
+  // On the screen: where a view is drawn, whichever way its parent lays out.
+  views::View* card =
+      BrowserView::GetBrowserViewForBrowser(browser())->multi_contents_view();
+  gfx::Rect card_bounds = card->GetBoundsInScreen();
+  gfx::Rect bar_bounds = bar->GetBoundsInScreen();
+  EXPECT_EQ(bar_bounds.x(), card_bounds.x());
+  EXPECT_EQ(bar_bounds.width(), card_bounds.width());
+  EXPECT_EQ(bar_bounds.bottom(), card_bounds.y());
+
+  prefs->SetBoolean(prefs::kShowToolbar, false);
+  browser_view()->GetWidget()->LayoutRootViewIfNecessary();
+  // It follows at its next tick.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    card_bounds = card->GetBoundsInScreen();
+    bar_bounds = bar->GetBoundsInScreen();
+    return bar_bounds.width() > 0 &&
+           bar_bounds.width() < card_bounds.width() &&
+           bar_bounds.CenterPoint().x() == card_bounds.CenterPoint().x();
+  })) << bar_bounds.ToString()
+      << " over " << card_bounds.ToString();
+
+  response.Send("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n");
+  response.Done();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+}
+
 // The load bar sits in the frame's gap above the page: sweeping while the
 // server hasn't answered, then a line that fills, then gone.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, LoadBarSweepsWhileConnecting) {
