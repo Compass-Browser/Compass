@@ -328,6 +328,17 @@ class ReminderTest(unittest.TestCase):
     self.assertEqual((0, []), (code, sent))
     self.assertIn('is not set', out)
 
+  def test_the_test_message(self):
+    for webhook, took, code, count in (('https://x', True, 0, 1),
+                                       ('https://x', False, 1, 1),
+                                       ('', True, 1, 0)):
+      sent = []
+      with contextlib.redirect_stdout(io.StringIO()), \
+          mock.patch.dict(os.environ, {alarm.WEBHOOK_VARIABLE: webhook}):
+        self.assertEqual(code, release_reminder.send_test(
+            lambda url, text: sent.append(text) or took))
+      self.assertEqual(count, len(sent))
+
   def test_problems_fail(self):
     self.assertEqual(1, self.run_it('2027-01-15 07:41', {})[0])
     self.assertEqual(1, self.run_it('2027-01-15 07:41', self.LATE,
