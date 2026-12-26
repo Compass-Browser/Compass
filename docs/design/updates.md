@@ -21,6 +21,7 @@ know counts as stable).
 - Each channel also gets the releases of the channels above it, whenever
   one is newer: beta users get stable releases, canary users beta and
   stable ones.
+- When each channel gets a release: [release-schedule.md](../release-schedule.md).
 - Moving to a more stable channel never installs an older version: the app
   stays on its build until that channel passes it.
 

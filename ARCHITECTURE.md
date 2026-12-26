@@ -32,7 +32,7 @@ tabs, nested folders, split view, window sync and automatic picture-in-picture.
 - `config/chromium_version` pins one Chromium stable tag for every platform.
 - `compass update-chromium <version>` moves to a new tag: revert patches, fetch,
   sync DEPS, re-apply patches with a 3-way merge, report conflicts.
-- Chrome stable moves every 4 weeks, with security respins in between. Each
+- Chrome stable moves every 2 weeks, with security respins in between. Each
   rebase is a routine task, so it has to stay cheap. That's what the next
   section is about.
 

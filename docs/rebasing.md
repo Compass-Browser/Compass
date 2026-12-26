@@ -1,7 +1,8 @@
 # Updating Chromium
 
-Compass follows Chrome stable. Expect a new major version every 4 weeks and
-security respins in between. Security respins should ship within days.
+Compass follows Chrome stable. Expect a new major version every 2 weeks and
+security respins in between. Security respins should ship within days
+([release-schedule.md](release-schedule.md) has the dates).
 [security-checks.md](security-checks.md) has the trial update, which tries one
 on the Linux build machine, and the other checks.
 
