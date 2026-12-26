@@ -23,7 +23,6 @@ import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsBridge;
 import org.chromium.chrome.browser.prefetch.settings.PreloadPagesState;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.safe_browsing.SafeBrowsingBridge;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
 import org.chromium.chrome.browser.tab.TabLaunchType;
@@ -276,13 +275,10 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         return mActivity.getTabModelSelector().getModel(false).getProfile();
     }
 
-    // Privacy's page from Chrome's settings: Safe Browsing's level, and its switches.
+    // Privacy's page from Chrome's settings: its switches.
     private void loadPrivacy() {
         Profile profile = profile();
         PrefService prefs = UserPrefs.get(profile);
-        SafeBrowsingBridge safeBrowsing = new SafeBrowsingBridge(profile);
-        mState.setSafeBrowsing(safeBrowsing.getSafeBrowsingState());
-        mState.setSafeBrowsingManaged(safeBrowsing.isSafeBrowsingManaged());
         Set<CompassSettingsUi.PrivacySwitch> on = new HashSet<>();
         Set<CompassSettingsUi.PrivacySwitch> managed = new HashSet<>();
         if (prefs.getInteger(COOKIE_CONTROLS_MODE) == COOKIES_BLOCK_THIRD_PARTY) {
@@ -314,15 +310,6 @@ public class CompassSettings implements CompassSettingsUi.Listener {
         }
         mState.setPrivacyOn(on);
         mState.setPrivacyManaged(managed);
-    }
-
-    @Override
-    public void onSetSafeBrowsing(int level) {
-        SafeBrowsingBridge safeBrowsing = new SafeBrowsingBridge(profile());
-        if (safeBrowsing.isSafeBrowsingManaged()) return;
-        safeBrowsing.setSafeBrowsingState(level);
-        ReportsBridge.countSettingsChange(ReportsBridge.PANE_PRIVACY);
-        loadPrivacy();
     }
 
     @Override

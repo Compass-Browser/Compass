@@ -417,13 +417,6 @@
   <string name="compass_settings_version">Compass %1$s</string>
   <string name="compass_settings_search_engine_managed">搜尋引擎由您的組織選擇。</string>
   <string name="compass_settings_search_with">搜尋時使用</string>
-  <string name="compass_settings_safe_browsing">安全瀏覽</string>
-  <string name="compass_settings_safe_browsing_enhanced">增強型保護</string>
-  <string name="compass_settings_safe_browsing_enhanced_summary">透過 Google 即時檢查網站和下載項目</string>
-  <string name="compass_settings_safe_browsing_standard">標準保護</string>
-  <string name="compass_settings_safe_browsing_standard_summary">針對已知危險的網站和下載項目發出警告</string>
-  <string name="compass_settings_safe_browsing_off">不提供保護</string>
-  <string name="compass_settings_safe_browsing_off_summary">不建議</string>
   <string name="compass_settings_third_party_cookies">封鎖第三方 Cookie</string>
   <string name="compass_settings_third_party_cookies_summary">網站無法使用 Cookie 跨網站追蹤您</string>
   <string name="compass_settings_https_only">始終使用安全連線</string>

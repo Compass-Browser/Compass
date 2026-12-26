@@ -63,6 +63,9 @@ if (!is_android) {
       "//base/test:test_support",
       "//chrome/browser",
       "//chrome/browser:browser_process",
+      "//chrome/browser/interstitials:test_support",
+      "//chrome/browser/navigation_predictor",
+      "//chrome/browser/net",
       "//chrome/browser/profiles:profile",
       "//chrome/common",
       "//chrome/common:chrome_features",
@@ -72,20 +75,29 @@ if (!is_android) {
 
       # Headers these sources include directly (gn check).
       "//chrome/browser/ui/startup",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/browser/ui/webui/devtools",
 
       # Settings show in the settings window.
       "//compass/browser/ui",
       "//components/autofill/core/common:features",
       "//components/embedder_support",
       "//components/network_time",
+      "//components/omnibox/browser",
       "//components/omnibox/browser:aim_eligibility_service_features",
       "//components/password_manager/core/common",
       "//components/prefs",
       "//components/signin/public/base",
       "//components/signin/public/base:signin_switches",
       "//components/unified_consent",
+      "//content/public/browser",
       "//content/test:test_support",
+      "//net",
+      "//net:test_support",
+      "//services/network/public/cpp",
       "//testing/gtest",
+      "//ui/gfx",
+      "//url",
     ]
   }
 }

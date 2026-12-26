@@ -1238,19 +1238,16 @@
     Safe Browsing
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_DETAIL" desc="Explains Safe Browsing.">
-    Warns about dangerous sites, downloads and extensions.
-  </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_ENHANCED" desc="Safe Browsing level choice.">
-    Enhanced
+    Warns about dangerous sites and extensions.
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_OFF" desc="Safe Browsing level choice: no protection." meaning="Safe Browsing level">
     Off
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_OFF_DETAIL" desc="Safety check: Safe Browsing is off.">
-    Off: nothing warns you about dangerous sites and downloads.
+    Off: nothing warns you about dangerous sites.
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_ON" desc="Safety check: Safe Browsing is on.">
-    Dangerous sites, downloads and extensions are checked.
+    Dangerous sites and extensions are checked.
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_PRIVACY_SAFE_BROWSING_STANDARD" desc="Safe Browsing level choice.">
     Standard
@@ -1843,9 +1840,6 @@
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SAFE_BROWSING_STANDARD" desc="Settings window, Privacy › Overview: under Security, the Safe Browsing protection in use.">
     Standard Safe Browsing
-  </message>
-  <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SAFE_BROWSING_ENHANCED" desc="Settings window, Privacy › Overview: under Security, the Safe Browsing protection in use.">
-    Enhanced Safe Browsing
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GLANCE_SECURE_DNS" desc="Settings window, Privacy › Overview: under Security, after the Safe Browsing level and a dot, when secure DNS (DNS over HTTPS) is on. Lowercase in English as it follows another phrase.">
     secure DNS

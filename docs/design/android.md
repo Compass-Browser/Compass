@@ -1248,8 +1248,8 @@ It costs:
     Chrome offers (`TemplateUrlService`: its prepopulated ones, and the
     default if it's another), the default checked; a tap makes one the
     default (`setSearchEngine()`), unless policy set it. Privacy and
-    Security is Compass's own page too: Safe Browsing's level (Enhanced,
-    Standard, None; `SafeBrowsingBridge`), and switches for blocking
+    Security is Compass's own page too (no Safe Browsing, which does nothing
+    on Android: docs/design/privacy.md): switches for blocking
     third-party cookies (`profile.cookie_controls_mode`: block third-party,
     or Chrome's default of Incognito only), always using secure connections,
     preloading pages (`PreloadPagesSettingsBridge`: standard or none) and

@@ -1,0 +1,26 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
+index 512f512a828d63bad545ea4365ecc6f8bf9ded11..5056eef4a79c935f880668a28ecd166db0dca5e0 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
+@@ -180,6 +180,9 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+         maybeShowAdvancedProtectionSection();
+ 
+         Preference safeBrowsingPreference = findPreference(PREF_SAFE_BROWSING);
++        // Compass: Safe Browsing does nothing on Android, so it isn't offered
++        // (compass/docs/design/privacy.md, "Safe Browsing").
++        safeBrowsingPreference.setVisible(false);
+         safeBrowsingPreference.setSummary(
+                 SafeBrowsingSettingsFragment.getSafeBrowsingSummaryString(
+                         getContext(), getProfile()));
+@@ -644,9 +647,8 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+                         indexData.removeEntry(getUniqueId(PREF_ADVANCED_PROTECTION_INFO));
+                     }
+ 
+-                    // The summary in 'Safe Browsing' is a template string. Removes it.
+-                    indexData.updateEntrySummaryForKey(
+-                            frag, PREF_SAFE_BROWSING, /* summaryId= */ 0);
++                    // Compass: not offered (see onCreatePreferences()).
++                    indexData.removeEntry(getUniqueId(PREF_SAFE_BROWSING));
+                 }
+             };
+ }

@@ -120,6 +120,7 @@ test("compass_browsertests") {
     "//compass/browser/history:browser_tests",
     "//compass/browser/picture_in_picture:browser_tests",
     "//compass/browser/prefs:browser_tests",
+    "//compass/browser/safe_browsing:browser_tests",
     "//compass/browser/rooms:browser_tests",
     "//compass/browser/ui:browser_tests",
     "//compass/browser/ui/easels:browser_tests",

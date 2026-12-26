@@ -5,6 +5,8 @@
 #include "compass/browser/feature_overrides.h"
 
 #include "build/build_config.h"
+#include "chrome/browser/browser_features.h"
+#include "chrome/browser/navigation_predictor/search_engine_preconnector.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/common/chrome_features.h"
 #include "components/autofill/core/common/autofill_debug_features.h"
@@ -57,8 +59,14 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   // The clock check behind certificate errors, over plain HTTP to
   // clients2.google.com.
   overrides.DisableFeature(network_time::kNetworkTimeServiceQuerying);
-  // AI Mode eligibility, asked of google.com at startup.
+  // AI Mode eligibility, asked of google.com. The first only ignores the
+  // answer; the others are what asks: at startup, when the Google accounts
+  // change (two features) and when an AI Mode page opens.
   overrides.DisableFeature(omnibox::kAimServerEligibilityEnabled);
+  overrides.DisableFeature(omnibox::kAimServerRequestOnStartupEnabled);
+  overrides.DisableFeature(omnibox::kAimServerRequestOnIdentityChangeEnabled);
+  overrides.DisableFeature(omnibox::kAimEligibilityServiceIdentityImprovements);
+  overrides.DisableFeature(omnibox::kAimUrlNavigationFetchEnabled);
   // Form field type predictions from content-autofill.googleapis.com. Autofill
   // keeps its local heuristics.
   overrides.DisableFeature(
@@ -73,8 +81,19 @@ void RegisterFeatureOverrides(variations::FeatureOverrides& overrides) {
   overrides.DisableFeature(lens::features::kLensStandalone);
 #endif
   // Asks accounts.google.com which Google accounts the cookies hold only when
-  // a Google cookie changes, not at launch: there's no browser sign-in.
+  // a Google cookie changes: there's no browser sign-in. The question upstream
+  // still asks at launch is left out by an override of identity_manager.cc.
   overrides.EnableFeature(switches::kAvoidAutoTriggerListAccountsOnStale);
+  // The connection to the default search engine that upstream opens at launch
+  // and keeps open.
+  overrides.DisableFeature(features::kPreconnectToSearch);
+
+  // Certificates must be in public logs, as in Chrome (docs/design/privacy.md,
+  // "Certificate Transparency"), without asking Google about a sample of them.
+  overrides.EnableFeature(features::kCertificateTransparencyAskBeforeEnabling);
+#if !BUILDFLAG(IS_ANDROID)
+  overrides.DisableFeature(features::kSCTAuditingHashdance);
+#endif
 
 #if BUILDFLAG(IS_ANDROID)
   // Compass's own bar is the bottom bar (docs/design/android.md); Chrome's,

@@ -28,7 +28,6 @@ export const PREF_ADBLOCK = 'compass.adblock.enabled';
 export const PREF_ANALYTICS = 'compass.analytics.enabled';
 export const PREF_KEEP_HISTORY = 'compass.history.keep_days';
 const PREF_SAFE_BROWSING = 'safebrowsing.enabled';
-const PREF_SAFE_BROWSING_ENHANCED = 'safebrowsing.enhanced';
 const PREF_CLEAR_PERIOD = 'browser.clear_data.time_period';
 
 // Privacy › Clear browsing data: each choice and the pref it's kept in.
@@ -114,9 +113,9 @@ export const COOKIE_MODES: Choice[] = [
   {value: 1, label: i18n('privacyPaneBlock')},
 ];
 
-// safe_browsing::SafeBrowsingState.
+// safe_browsing::SafeBrowsingState, without Enhanced (docs/design/privacy.md,
+// "Safe Browsing").
 export const SAFE_BROWSING_LEVELS: Choice[] = [
-  {value: 2, label: i18n('privacyPaneSafeBrowsingEnhanced')},
   {value: 1, label: i18n('privacyPaneSafeBrowsingStandard')},
   {value: 0, label: i18n('privacyPaneSafeBrowsingOff')},
 ];
@@ -349,7 +348,6 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
           PREF_ANALYTICS,
           PREF_KEEP_HISTORY,
           PREF_SAFE_BROWSING,
-          PREF_SAFE_BROWSING_ENHANCED,
           PREF_CLEAR_PERIOD,
           ...CLEAR_CHOICES.map(c => c.pref),
         ])
@@ -630,15 +628,11 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
   }
 
   protected getSafeBrowsingLevel_(): number {
-    if (!this.getBool_(PREF_SAFE_BROWSING)) {
-      return 0;
-    }
-    return this.getBool_(PREF_SAFE_BROWSING_ENHANCED) ? 2 : 1;
+    return this.getBool_(PREF_SAFE_BROWSING) ? 1 : 0;
   }
 
   protected isSafeBrowsingEnforced_(): boolean {
-    return this.isEnforced_(PREF_SAFE_BROWSING) ||
-        this.isEnforced_(PREF_SAFE_BROWSING_ENHANCED);
+    return this.isEnforced_(PREF_SAFE_BROWSING);
   }
 
   protected getSecureDnsMode_(): string {
@@ -736,7 +730,6 @@ export class CompassSettingsPrivacyPaneElement extends CrLitElement {
     const safeBrowsing = [
       'settingsWindowGlanceSafeBrowsingOff',
       'settingsWindowGlanceSafeBrowsingStandard',
-      'settingsWindowGlanceSafeBrowsingEnhanced',
     ][this.getSafeBrowsingLevel_()]!;
     const parts = [i18n(safeBrowsing)];
     if (this.getSecureDnsMode_() !== 'off') {

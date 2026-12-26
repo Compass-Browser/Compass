@@ -1,0 +1,23 @@
+diff --git a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
+index b10c41f857a1eefbb1e22510bf83972fad951fdf..01d342b485bae9c588640f9a355b6bc146d3e294 100644
+--- a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
++++ b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
+@@ -8,7 +8,6 @@ import static org.chromium.chrome.browser.privacy_guide.PrivacyGuideUtils.canUpd
+ 
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.chrome.browser.profiles.Profile;
+-import org.chromium.chrome.browser.safe_browsing.SafeBrowsingState;
+ import org.chromium.components.browser_ui.site_settings.WebsitePreferenceBridge;
+ import org.chromium.components.content_settings.ContentSettingsType;
+ 
+@@ -28,8 +27,8 @@ class StepDisplayHandlerImpl implements StepDisplayHandler {
+ 
+     @Override
+     public boolean shouldDisplaySafeBrowsing() {
+-        return PrivacyGuideUtils.getSafeBrowsingState(mProfile)
+-                != SafeBrowsingState.NO_SAFE_BROWSING;
++        // Compass: Safe Browsing does nothing on Android (compass/docs/design/privacy.md).
++        return false;
+     }
+ 
+     @Override

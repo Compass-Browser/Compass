@@ -1,0 +1,43 @@
+diff --git a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
+index 480934e93d63720306bf74ca490148f1e82936df..3ec5b7b6cca6dcb4491003f09a226255eb2d2cf4 100644
+--- a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
++++ b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
+@@ -107,16 +107,15 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
+                         findPreference(PREF_UNUSED_PERMISSIONS),
+                         this,
+                         UnusedSitePermissionsBridge.getForProfile(getProfile()));
+-        SafetyHubModuleMediator safeBrowsingModuleMediator =
+-                new SafetyHubSafeBrowsingModuleMediator(
+-                        findPreference(PREF_SAFE_BROWSING), this, getProfile());
++        // Compass: Safe Browsing does nothing on Android, so it has no card here, nor a tip below
++        // (compass/docs/design/privacy.md, "Safe Browsing").
++        getPreferenceScreen().removePreferenceRecursively(PREF_SAFE_BROWSING);
+ 
+         mModuleMediators =
+                 new ArrayList<>(
+                         Arrays.asList(
+                                 updateCheckModuleMediator,
+-                                permissionsRevocationModuleMediator,
+-                                safeBrowsingModuleMediator));
++                                permissionsRevocationModuleMediator));
+ 
+         SafetyHubAccountPasswordsDataSource accountPasswordsDataSource =
+                 new SafetyHubAccountPasswordsDataSource(
+@@ -205,15 +204,8 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
+                             return true;
+                         });
+ 
+-        findPreference(PREF_SAFETY_TIPS_SAFE_BROWSING)
+-                .setOnPreferenceClickListener(
+-                        (preference) -> {
+-                            getCustomTabLauncher()
+-                                    .openUrlInCct(getContext(), SAFE_BROWSING_LEARN_MORE_URL);
+-                            recordDashboardInteractions(
+-                                    DashboardInteractions.OPEN_SAFE_BROWSING_INFO);
+-                            return true;
+-                        });
++        // Compass: removed, not hidden: expanding the category shows all it holds.
++        getPreferenceScreen().removePreferenceRecursively(PREF_SAFETY_TIPS_SAFE_BROWSING);
+     }
+ 
+     @Override

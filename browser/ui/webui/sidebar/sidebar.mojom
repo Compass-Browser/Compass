@@ -1565,7 +1565,7 @@ interface SettingsWindowHandler {
   // The site's cookies, storage and cache.
   ClearSiteData(string origin) => ();
   ClearBrowsingData(ClearBrowsingDataOptions options) => ();
-  // Safe Browsing: 0 off, 1 standard, 2 enhanced (SafeBrowsingState).
+  // Safe Browsing: 0 off, 1 standard (SafeBrowsingState).
   SetSafeBrowsingLevel(int32 level);
   GetSafetyCheck() => (SafetyCheckResult result);
   // The ad blocker's lists (its switch is the Local State pref

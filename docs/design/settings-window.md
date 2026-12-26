@@ -427,7 +427,7 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
   views, each with a ‹ back link:
   - **Main:** Clear browsing data…; third-party cookies (Allow, Block in
     Incognito, Block: `profile.cookie_controls_mode`) and Do Not Track;
-    Safe Browsing (Enhanced, Standard, Off), "Always use secure connections"
+    Safe Browsing (Standard, Off), "Always use secure connections"
     (HTTPS-Only), secure DNS (automatic or off; a custom provider set
     upstream is kept and said), Manage certificates
     (chrome://certificate-manager in a tab); the ad blocker's switch and
@@ -485,9 +485,9 @@ and short rows, and anything long or rarely used is one row away, behind a ›.
     `CalculateBeginDeleteTime()` for browsing data, `RemoveWithFilterAndReply()`
     with an origin filter for a site, each with an observer that answers the
     page once done.
-  - Safe Browsing: `safe_browsing::SetSafeBrowsingState()`, which keeps
-    `safebrowsing.enabled` and `.enhanced` coherent. Those two prefs are read
-    through the allowlist, which won't set them.
+  - Safe Browsing: `safe_browsing::SetSafeBrowsingState()`, which takes
+    Enhanced for Standard (docs/design/privacy.md).
+    `safebrowsing.enabled` is read through the allowlist, which won't set it.
 - **Not done:** the sites list shows only sites with permissions, not every
   site with stored data, as upstream's "All sites" does, nor its storage.
   Chooser permissions (the USB, serial or HID devices a site may use) and

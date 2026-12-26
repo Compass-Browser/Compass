@@ -29,13 +29,43 @@ source_set("api_key") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "api_key_unittest.cc" ]
+  sources = [
+    "api_key_unittest.cc",
+    "safe_browsing_level_unittest.cc",
+  ]
   deps = [
     ":api_key",
+    "//components/prefs:test_support",
     "//components/safe_browsing/core/browser/db:sb_protocol_config",
     "//components/safe_browsing/core/browser/db:v5_search_hashes_util",
+    "//components/safe_browsing/core/common:safe_browsing_prefs",
     "//google_apis",
     "//testing/gmock",
     "//testing/gtest",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+  sources = [ "safe_browsing_browsertest.cc" ]
+  deps = [
+    "//base",
+    "//chrome/browser",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/safe_browsing",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common",
+    "//chrome/test:test_support",
+    "//chrome/test:test_support_ui",
+    "//components/download/public/common:public",
+    "//components/prefs",
+    "//components/safe_browsing/core/common:safe_browsing_prefs",
+    "//components/webui/chrome_urls",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//url",
   ]
 }
