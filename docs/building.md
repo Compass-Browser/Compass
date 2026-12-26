@@ -448,7 +448,9 @@ tools/compass play status    # every track and its releases
   GitHub APKs had. `compass play prepare` writes it to args.gn as
   `compass_android_version_code` (android/BUILD.gn), which sets every module of the bundle
   and the APK; it changes no native code, so the build after it only
-  repackages. The **versionName** stays Chromium's (`159.0.8154.34`):
+  repackages. The app's Compass version (What's new, reports, analytics) is
+  read back from the versionCode, so `prepare` clears a `compass_version` left
+  in args.gn: that one would win, and every later release would report it. The **versionName** stays Chromium's (`159.0.8154.34`):
   Android's `version_info` reads the browser's version from the manifest,
   so it's what the user agent, extensions' `minimum_chrome_version` and the
   Web Store see. The Compass version is the name of the release on Play.
