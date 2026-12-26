@@ -81,13 +81,26 @@ compass-settings-icon {
   right: 12px;
   top: 5px;
   transition: width 150ms;
-  width: 160px;
+  width: 180px;
 }
 
 #search:focus-within {
   background: var(--field);
   box-shadow: 0 0 0 3px var(--accent-ring);
-  width: 200px;
+  width: 220px;
+}
+
+/* The shortcut that focuses it, until it's in use. */
+#searchShortcut {
+  color: var(--fg-dim);
+  flex: none;
+  font: inherit;
+  font-size: 11px;
+}
+
+#search:focus-within #searchShortcut,
+#searchInput:not(:placeholder-shown) + #searchShortcut {
+  display: none;
 }
 
 #search compass-settings-icon {

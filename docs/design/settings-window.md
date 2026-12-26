@@ -37,7 +37,8 @@ the window's, Chrome's included, and nothing shows upstream's settings page.
   - Passwords: Passwords, Cards, Addresses
   - System: About (with Reset), Downloads, Languages, Performance,
     Accessibility, Developers (development mode)
-- **Search** (Cmd+F) is at the title row's right. It lists the matching
+- **Search** (Cmd+F, or "/" outside a field) is at the title row's right,
+  with the shortcut shown in it until it's in use. It lists the matching
   sections and rows across panes, and picking one (or Enter for the first)
   goes there and highlights it.
 - The window is as tall as the pane needs, up to 85% of the screen; a taller
@@ -158,7 +159,8 @@ sections, and never shown.
   - The page reports its toolbar's height plus its content's (a
     `ResizeObserver`).
   - Esc clears the search, else closes the window when focus isn't in a
-    section. Cmd+W closes it; Cmd+F focuses search.
+    section. Cmd+W closes it; Cmd+F, or "/" outside a text field, focuses
+    search.
 
 ## Sections and pages
 
