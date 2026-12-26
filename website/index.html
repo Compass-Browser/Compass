@@ -183,6 +183,19 @@ h1 .serif { color: var(--accent-ink); }
 /* Three cards to a row, the last row's centered; two, then one, on narrower screens. */
 .platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .platforms .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 0 1 calc((100% - 32px) / 3); }
+/* Security */
+.security { margin-top: 140px; }
+.security .head { max-width: 680px; }
+.security .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 40px; }
+.security h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+.security .card p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.security .limits { margin-top: 16px; background: var(--bg2); }
+.security .limits ul { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.security .limits li + li { margin-top: 6px; }
+.security .limits strong { color: var(--text); font-weight: 600; }
+.security .more { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 24px 0 0; font-size: 15px; }
+.security .more a { color: var(--accent-ink); font-weight: 500; }
+
 @media (max-width: 900px) { .platforms .card { flex-basis: calc((100% - 16px) / 2); } }
 @media (max-width: 600px) { .platforms .card { flex-basis: 100%; } }
 .platforms h3 { margin: 0; font-size: 19px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -237,6 +250,7 @@ details p { margin: 6px 0; }
       <a href="#features">Features</a>
       <a href="#mobile">Mobile</a>
       <a href="#privacy">Privacy</a>
+      <a href="#security">Security</a>
       <a href="/compare">Compare</a>
       <a href="/changelog/mac">Changelog</a>
     </div>
@@ -392,6 +406,30 @@ details p { margin: 6px 0; }
     </div>
   </section>
 
+  <section class="security wrap reveal" id="security">
+    <div class="head">
+      <div class="eyebrow">Security</div>
+      <h2 class="h2">Your browser sees everything. We take that <span class="serif">seriously.</span></h2>
+      <p class="body">Your passwords, your messages, your bank: it all goes through your browser. This is what's done to keep Compass safe, and what's still missing.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Built on Chromium</h3><p>On your computer and on Android, sites run in Chromium's sandbox, kept apart from each other and from your files. On iPhone and iPad, Compass uses Apple's WebKit.</p></div>
+      <div class="card"><h3>Watching for Chrome's fixes</h3><p>An automatic check compares Compass for Mac and Windows with Chrome every hour, and raises an alarm when a security fix is missing: at once if the bug is known to be exploited.</p></div>
+      <div class="card"><h3>Updates you can trust</h3><p>On Mac and Windows, and for the Android app from GitHub, Compass installs an update only if it's signed with the project's own key.</p></div>
+      <div class="card"><h3>Warnings about dangerous sites</h3><p>On Mac, Windows and Linux, Compass checks sites against Google's lists of phishing and malware. With the Standard level, the check happens on your computer and Google doesn't get the address.</p></div>
+      <div class="card"><h3>Attacked on purpose, every night</h3><p>Automatic tests throw hostile data at the code that reads what others send you, like shared links and synced tabs. The libraries Compass relies on are checked for known holes.</p></div>
+      <div class="card"><h3>You decide what gets in</h3><p>An AI app can't control Compass until you allow it. Usage statistics are off unless you turn them on, and a crash report is sent only if you choose to.</p></div>
+    </div>
+    <div class="card limits">
+      <h3>What Compass doesn't have yet</h3>
+      <ul>
+        <li><strong>Phishing warnings on Android.</strong> The part of Chrome that does this on Android isn't public, so Compass can't warn you there yet.</li>
+        <li><strong>An independent audit.</strong> No outside security firm has reviewed Compass. The code is public, so anyone can check it.</li>
+      </ul>
+    </div>
+    <p class="more"><a href="https://github.com/Compass-Browser/Compass/blob/main/docs/security-checks.md">See every security check →</a><a href="https://github.com/Compass-Browser/Compass/security/policy">Found a problem? Report it privately →</a></p>
+  </section>
+
   <section class="wrap" id="download">
     <header class="reveal">
       <div class="eyebrow">Download</div>
@@ -481,6 +519,7 @@ details p { margin: 6px 0; }
     <a href="/compare">Compare</a>
     <a href="/changelog/mac">Changelog</a>
     <a href="/privacy">Privacy</a>
+    <a href="https://github.com/Compass-Browser/Compass/security/policy">Report a security problem</a>
     <span class="note">No cookies. No trackers.</span>
   </div>
 </footer>

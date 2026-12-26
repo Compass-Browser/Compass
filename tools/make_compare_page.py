@@ -64,6 +64,7 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
       <a href="/#features">Features</a>
       <a href="/#mobile">Mobile</a>
       <a href="/#privacy">Privacy</a>
+      <a href="/#security">Security</a>
       <a href="/compare" aria-current="page">Compare</a>
       <a href="/changelog/mac">Changelog</a>
     </div>
