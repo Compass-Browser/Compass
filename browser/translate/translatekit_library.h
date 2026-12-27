@@ -21,9 +21,11 @@ base::FilePath GetBundledTranslateKitLibrary();
 
 // Points upstream's on-device translation service at the bundled library:
 // sets --translate-kit-binary-path on `command_line`, the browser's, unless
-// it's already there. Every upstream consumer (the installer, the service
-// launcher, the sandbox) reads that switch first, so Google's TranslateKit
-// component is never registered or downloaded.
+// it already names a library of the user's. One of Compass's own (a relaunch
+// passes on the previous version's) or a missing one is replaced. Every
+// upstream consumer (the installer, the service launcher, the sandbox) reads
+// that switch first, so Google's TranslateKit component is never registered or
+// downloaded.
 void UseBundledTranslateKit(base::CommandLine& command_line);
 
 }  // namespace compass

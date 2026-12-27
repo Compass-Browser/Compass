@@ -207,7 +207,10 @@ startup (`UseBundledTranslateKit()`, `browser/translate/
 translatekit_library.cc`, from `compass::RegisterFeatureOverrides()`),
 unless the user gave one: the service loads Compass's library, and
 Google's TranslateKit component is never registered or downloaded, with
-no change to upstream's files. Packaging: the framework's `bundle_deps`
+no change to upstream's files. A relaunch copies the browser's switches,
+so after an update this one names the old version's folder; startup
+replaces a path to Compass's own library, and one that doesn't exist.
+Packaging: the framework's `bundle_deps`
 and `parts.py`'s dylibs (Mac), `chrome.release` (Windows), the `chrome`
 executable's `data_deps` (Windows, Linux) and `linux_package.py`'s
 `LIBRARIES`.
