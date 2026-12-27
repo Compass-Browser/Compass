@@ -287,6 +287,21 @@ class PatchSyncTest(unittest.TestCase):
     self.assertEqual(self.build_gn.read_text(), 'deps = [\n  ":a",\n]\n')
     self.assertFalse((self.src / 'chrome' / 'new.h').exists())
 
+  def test_going_to_an_older_branch_undoes_newer_patches(self):
+    # As for a release branch: its history lacks the patches the checkout
+    # still has from main.
+    old = 'deps = [\n  ":a",\n  ":b",\n]\n'
+    self.commit_patches(old, keep_applied=True)
+    git(self.base, 'branch', 'release')
+    self.commit_patches('deps = [\n  ":c",\n  ":a",\n]\n',
+                        new_h='// main only\n', keep_applied=True)
+    git(self.base, 'checkout', '-q', 'release')
+
+    problems = self.quietly(patches.sync, self.patches_dir, self.src)
+    self.assertEqual(problems, [])
+    self.assertEqual(self.build_gn.read_text(), old)
+    self.assertFalse((self.src / 'chrome' / 'new.h').exists())
+
   def test_leaves_unexported_edits_of_unpatched_files(self):
     (self.src / 'chrome' / 'other.cc').write_text('// mine\n')
     problems = self.quietly(patches.sync, self.patches_dir, self.src)

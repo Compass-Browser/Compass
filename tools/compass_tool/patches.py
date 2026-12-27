@@ -161,14 +161,15 @@ def target_path(patch: Path) -> str:
 
 def past_versions(patches_dir: Path, patch: Path) -> List[bytes]:
   """Every committed version of |patch| (which may be gone now), newest
-  first, from the history of the repository holding |patches_dir|. Empty if
-  that isn't a git repository."""
+  first, from the history of the repository holding |patches_dir|, on any
+  branch: going from main to a release branch, the checkout has patches the
+  branch never had. Empty if that isn't a git repository."""
   root = patches_dir.parent
   if git(['rev-parse', '--git-dir'], root, check=False).returncode != 0:
     return []
   relative = patch.relative_to(root).as_posix()
-  revisions = git(['log', '--format=%H', '--', relative], root,
-                  check=False).stdout.split()
+  revisions = git(['log', '--branches', '--remotes', '--tags', '--format=%H',
+                   'HEAD', '--', relative], root, check=False).stdout.split()
   versions = []
   for revision in revisions:
     result = subprocess.run(['git', 'show', revision + ':' + relative],
