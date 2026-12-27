@@ -31,6 +31,14 @@ constexpr base::FilePath::CharType kLibraryName[] =
     FILE_PATH_LITERAL("libcompass_translatekit.so");
 #endif
 
+// Whether the path on the command line isn't the user's to keep. Relaunching
+// (to update, or from chrome://restart) copies the browser's switches, ours
+// too: after an update that path is in the old version's folder, which goes
+// away, and on Windows the service crashes when its library isn't there.
+bool IsStale(const base::FilePath& path) {
+  return path.BaseName().value() == kLibraryName || !base::PathExists(path);
+}
+
 }  // namespace
 
 base::FilePath GetBundledTranslateKitLibrary() {
@@ -71,12 +79,18 @@ base::FilePath GetBundledTranslateKitLibrary() {
 }
 
 void UseBundledTranslateKit(base::CommandLine& command_line) {
-  if (command_line.HasSwitch(on_device_translation::kTranslateKitBinaryPath)) {
+  const bool has_switch =
+      command_line.HasSwitch(on_device_translation::kTranslateKitBinaryPath);
+  if (has_switch && !IsStale(command_line.GetSwitchValuePath(
+                        on_device_translation::kTranslateKitBinaryPath))) {
     return;
   }
   base::FilePath library = GetBundledTranslateKitLibrary();
   if (library.empty()) {
     return;
+  }
+  if (has_switch) {
+    command_line.RemoveSwitch(on_device_translation::kTranslateKitBinaryPath);
   }
   command_line.AppendSwitchPath(on_device_translation::kTranslateKitBinaryPath,
                                 library);

@@ -8,9 +8,11 @@
 #include <optional>
 #include <string>
 
+#include "base/base_paths.h"
 #include "base/command_line.h"
 #include "base/environment.h"
 #include "base/files/file_path.h"
+#include "base/path_service.h"
 #include "base/strings/strcat.h"
 #include "base/threading/thread_restrictions.h"
 #include "chrome/browser/profiles/profile.h"
@@ -69,6 +71,28 @@ IN_PROC_BROWSER_TEST_F(TranslateKitBrowserTest, UsesTheBundledLibrary) {
   EXPECT_EQ(base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(
                 on_device_translation::kTranslateKitBinaryPath),
             library);
+}
+
+// Started as a relaunch to update does: with the old version's path, whose
+// folder is gone.
+class TranslateKitAfterUpdateBrowserTest : public TranslateKitBrowserTest {
+ protected:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    TranslateKitBrowserTest::SetUpCommandLine(command_line);
+    command_line->AppendSwitchPath(
+        on_device_translation::kTranslateKitBinaryPath,
+        base::PathService::CheckedGet(base::DIR_MODULE)
+            .AppendASCII("1.2.3.4")
+            .Append(GetBundledTranslateKitLibrary().BaseName()));
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(TranslateKitAfterUpdateBrowserTest,
+                       UsesTheBundledLibrary) {
+  base::ScopedAllowBlockingForTesting allow_blocking;  // It looks on disk.
+  EXPECT_EQ(base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(
+                on_device_translation::kTranslateKitBinaryPath),
+            GetBundledTranslateKitLibrary());
 }
 
 // The web Translator API, through the sandboxed service, translates with

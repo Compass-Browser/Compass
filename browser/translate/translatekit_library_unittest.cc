@@ -7,6 +7,7 @@
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
+#include "base/files/scoped_temp_dir.h"
 #include "components/on_device_translation/features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -33,10 +34,46 @@ TEST(TranslateKitLibraryTest, SetsTheSwitch) {
 
 TEST(TranslateKitLibraryTest, KeepsTheUsersSwitch) {
   base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
-  const base::FilePath mine(FILE_PATH_LITERAL("/somewhere/libmine.so"));
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  const base::FilePath mine = dir.GetPath().AppendASCII("libmine.so");
+  ASSERT_TRUE(base::WriteFile(mine, ""));
   command_line.AppendSwitchPath(kTranslateKitBinaryPath, mine);
   UseBundledTranslateKit(command_line);
   EXPECT_EQ(command_line.GetSwitchValuePath(kTranslateKitBinaryPath), mine);
+}
+
+// A relaunch to update passes on the old version's path, whose folder may
+// already be gone, or go later.
+TEST(TranslateKitLibraryTest, ReplacesAnOldVersionsLibrary) {
+  const base::FilePath library = GetBundledTranslateKitLibrary();
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  const base::FilePath old_library = dir.GetPath().Append(library.BaseName());
+  for (bool exists : {false, true}) {
+    SCOPED_TRACE(exists);
+    if (exists) {
+      ASSERT_TRUE(base::WriteFile(old_library, ""));
+    }
+    base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+    command_line.AppendSwitchPath(kTranslateKitBinaryPath, old_library);
+    UseBundledTranslateKit(command_line);
+    EXPECT_EQ(command_line.GetSwitchValuePath(kTranslateKitBinaryPath),
+              library);
+    // Once: the program and the switch.
+    EXPECT_EQ(command_line.argv().size(), 2u);
+  }
+}
+
+TEST(TranslateKitLibraryTest, ReplacesAMissingLibrary) {
+  base::ScopedTempDir dir;
+  ASSERT_TRUE(dir.CreateUniqueTempDir());
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchPath(kTranslateKitBinaryPath,
+                                dir.GetPath().AppendASCII("libmine.so"));
+  UseBundledTranslateKit(command_line);
+  EXPECT_EQ(command_line.GetSwitchValuePath(kTranslateKitBinaryPath),
+            GetBundledTranslateKitLibrary());
 }
 
 }  // namespace
