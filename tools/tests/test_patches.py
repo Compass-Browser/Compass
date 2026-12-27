@@ -302,6 +302,24 @@ class PatchSyncTest(unittest.TestCase):
     self.assertEqual(self.build_gn.read_text(), old)
     self.assertFalse((self.src / 'chrome' / 'new.h').exists())
 
+  def test_going_to_an_older_branch_undoes_what_a_newer_patch_adds(self):
+    # main's version has all of the branch's and more, so the branch's looks
+    # applied.
+    lines = ['"//l%d",' % i for i in range(20)]
+    def text(*added):
+      return '\n'.join(lines[:3] + list(added[:1]) + lines[3:16] +
+                       list(added[1:]) + lines[16:]) + '\n'
+    self.build_gn.write_text(text())
+    git(self.src, 'commit', '-qam', 'longer')
+    self.commit_patches(text('":b",'), keep_applied=True)
+    git(self.base, 'branch', 'release')
+    self.commit_patches(text('":b",', '":main_only",'), keep_applied=True)
+    git(self.base, 'checkout', '-q', 'release')
+
+    problems = self.quietly(patches.sync, self.patches_dir, self.src)
+    self.assertEqual(problems, [])
+    self.assertEqual(self.build_gn.read_text(), text('":b",'))
+
   def test_leaves_unexported_edits_of_unpatched_files(self):
     (self.src / 'chrome' / 'other.cc').write_text('// mine\n')
     problems = self.quietly(patches.sync, self.patches_dir, self.src)

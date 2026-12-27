@@ -252,6 +252,13 @@ def sync(patches_dir: Path, src: Path) -> List[str]:
       if current == APPLIED:
         if same_edits(diff(repo, path), patch.read_bytes()):
           continue
+        if matches_a_version(diff(repo, path),
+                             past_versions(patches_dir, patch)):
+          # Another version, with all of this one's edits and more.
+          restore(repo, path)
+          git(['apply', patch], repo)
+          print('updated   ' + _display(patch, patches_dir))
+          continue
         # The patch reverses, but the file has more: when a new version's
         # hunks still fit around the old version's, the old one stays
         # underneath (it kept an ungated dep in chrome/browser/ui/startup).
