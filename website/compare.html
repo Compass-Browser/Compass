@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compass compared with Arc, Dia and other browsers</title>
-<meta name="description" content="How Compass Browser compares with Arc, Dia, Crest, Ardia, Cra, Zen, Vivaldi, Edge, Orion and the other browsers people move to from Arc.">
+<meta name="description" content="How Compass Browser compares with Arc, Dia, Crest, Ardia, Cra, Aven, Zen, Vivaldi, Edge, Orion and the other browsers people move to from Arc.">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/compass.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
@@ -62,12 +62,12 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <header class="page-head">
 <p class="eyebrow">Compare</p>
 <h1>Compass compared with other browsers</h1>
-<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; the other columns checked on 14 November 2026, the Ardia and Cra columns added on 25 November 2026, the Compass column updated on 6 December 2026, and Crest's platforms and Compass's import from Crest on 20 December 2026. Other browsers change quickly, so check their sites before relying on a cell.</p>
+<p>How Compass compares with Arc, its successor Dia, and the browsers people move to from Arc. Written on 10 November 2026; every column updated on 27 December 2026, though not every cell could be checked again. Other browsers change quickly, so check their sites before relying on a cell.</p>
 </header>
-<ul><li>The Compass column comes from this repository's code (<code>main</code>).</li><li>The Crest column comes from its site, changelog and repository; the Ardia and Cra columns from their repositories (25 November 2026).</li><li>The other columns come from public reviews and the vendors' sites.</li></ul>
+<ul><li>The Compass column comes from this repository's code (<code>main</code>).</li><li>The Crest, Ardia, Cra and Lilo columns come from their repositories, sites and release notes.</li><li>The Aven column comes from its repository, releases and site, for the Mac: 1.0.1, with what only its nightly builds have marked.</li><li>The Phi column is its Mac version, not the Windows and Linux previews.</li><li>The Arc column is Arc as it was until it shut down.</li><li>The other columns come from the vendors' sites, release notes and help pages, and public reviews.</li></ul>
 <p class="legend">✅ yes · ~ partial or different · ❌ no · ? not confirmed by any source found · — not applicable</p>
 <h2>Arc's status</h2>
-<p>The Browser Company announced on 22 October 2026 that Arc <strong>stops working on 22 December 2026</strong>: no updates, and all accounts deactivated. New Arc accounts are already blocked, Arc Search loses its AI features, sign-in and tab sync on 23 November, account data requests close on 15 December, and Arc Search for Android leaves Google Play on 22 December. Personal data is deleted within 30 days of the shutdown. The team's successor is Dia, on Mac and, since October 2026, Windows (The Browser Company is part of Atlassian since October 2025).</p>
+<p>Arc <strong>stopped working on 22 December 2026</strong>, as The Browser Company had announced on 22 October. The Mac and Windows apps get no more updates and open to a signed-out screen, which can only export tabs as a list of links. All accounts were deactivated, and their personal data is deleted within 30 days. Arc Search lost its AI features, sign-in and tab sync on 23 November: on iPhone it still works as a simple browser, and on Android it left Google Play on 22 December. The team's successor is Dia, on Mac and, since October 2026, Windows (The Browser Company is part of Atlassian since October 2025).</p>
 <h2>Platform and basics</h2>
 <div class="table"><table>
 <thead><tr>
@@ -87,72 +87,72 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr>
 <td><strong>Crest</strong></td>
 <td>Chromium by default on Mac, WebKit for any site; Chromium on Windows; WebKit only on iPhone/iPad</td>
-<td>macOS 26.1+ (Apple silicon), Windows (x64, alpha), iPhone, iPad</td>
+<td>macOS 15+ (Apple silicon and Intel), Windows (x64, alpha), iPhone, iPad (iOS 26.1+)</td>
 <td>MPL-2.0, free</td>
-<td>Stable on Mac (0.13); Windows in development releases</td>
+<td>Stable on Mac (0.14); Windows in development releases</td>
 </tr>
 <tr>
 <td><strong>Ardia</strong></td>
-<td>Chromium (Helium's patches); WebKit for streaming sites on the Mac</td>
-<td>macOS 14+ (Apple silicon), Linux; iPhone (TestFlight), Android (APK); Windows not released</td>
+<td>Chromium (Helium's patches); WebKit on the Mac for streaming sites and any site you choose</td>
+<td>macOS 14+ (Apple silicon and Intel), Windows 10/11 (x64 and Arm, not signed yet), Linux (x64 and Arm); iPhone (TestFlight), Android (APK)</td>
 <td>GPL-3.0 (its own code Apache-2.0), free</td>
-<td>Active (0.2.48)</td>
+<td>Active (0.2.53)</td>
 </tr>
 <tr>
 <td><strong>Cra</strong></td>
-<td>Chromium; WebKit for DRM pages on the Mac, and on iPhone/iPad</td>
+<td>Chromium; WebKit on the Mac for DRM pages and any site you choose, and on iPhone/iPad</td>
 <td>macOS 14+ (Apple silicon and Intel), iPhone and iPad (App Store, iOS 17+)</td>
 <td>MIT, free</td>
-<td>Early (0.1.56)</td>
+<td>Stable (1.0.6)</td>
+</tr>
+<tr>
+<td><strong>Aven</strong></td>
+<td>Chromium; WebKit for protected video on the Mac in nightly builds</td>
+<td>macOS 14+ (Apple silicon); Windows, Linux, iPhone and iPad in its code, not released</td>
+<td>MPL-2.0, free</td>
+<td>Early (1.0.1, first release 21 December 2026)</td>
 </tr>
 <tr>
 <td><strong>Arc</strong></td>
 <td>Chromium</td>
-<td>macOS, Windows; Arc Search on iOS/Android</td>
+<td>Was on macOS and Windows; Arc Search still on iPhone, off Google Play</td>
 <td>Free, closed</td>
-<td>Shuts down 22 Dec 2026</td>
+<td>Shut down on 22 December 2026</td>
 </tr>
 <tr>
 <td><strong>Dia</strong></td>
 <td>Chromium</td>
 <td>macOS (Apple silicon), Windows</td>
-<td>Free core features, paid Pro tier, closed</td>
-<td>Active, adding Arc features</td>
+<td>Free browser without AI; AI plans at $10 and $100 a month; closed</td>
+<td>Active; iOS and Android planned for 2027</td>
 </tr>
 <tr>
 <td><strong>Phi</strong></td>
 <td>Chromium, native AppKit/SwiftUI shell</td>
-<td>macOS 14+ (Apple silicon)</td>
-<td>Apache-2.0, free</td>
-<td>Active</td>
+<td>macOS 14+ (Apple silicon); Windows and Linux technical previews</td>
+<td>Apache-2.0 app (its Chromium build is not published), free</td>
+<td>Active (2.23)</td>
 </tr>
 <tr>
 <td><strong>Zen</strong></td>
 <td>Firefox</td>
 <td>macOS, Windows, Linux</td>
 <td>MPL-2.0, free</td>
-<td>Active</td>
+<td>Active (1.28b)</td>
 </tr>
 <tr>
 <td><strong>Vivaldi</strong></td>
 <td>Chromium</td>
 <td>Desktop, Android, iOS</td>
 <td>Free, UI closed</td>
-<td>Active</td>
+<td>Active (8.3)</td>
 </tr>
 <tr>
 <td><strong>Edge</strong></td>
 <td>Chromium</td>
-<td>All</td>
+<td>Windows, macOS, Linux, Android, iOS</td>
 <td>Free, closed</td>
-<td>Active</td>
-</tr>
-<tr>
-<td><strong>SigmaOS</strong></td>
-<td>WebKit</td>
-<td>macOS</td>
-<td>Free + paid</td>
-<td>Active</td>
+<td>Active (159)</td>
 </tr>
 <tr>
 <td><strong>Lilo</strong></td>
@@ -165,8 +165,8 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td><strong>Orion</strong></td>
 <td>WebKit (runs Chrome and Firefox extensions)</td>
 <td>macOS, iPhone, iPad; Linux beta, no updates since 2 Oct 2026</td>
-<td>Free, paid Orion+, closed</td>
-<td>Active on Mac and iPhone; Kagi stopped Linux and Windows in October 2026</td>
+<td>Free, paid Orion+, closed; Linux and Windows code Apache-2.0</td>
+<td>Active on Mac (1.1.6) and iPhone; Kagi stopped Linux and Windows in October 2026</td>
 </tr>
 </tbody></table></div>
 <h2>Features</h2>
@@ -177,13 +177,13 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <th>Crest</th>
 <th>Ardia</th>
 <th>Cra</th>
+<th>Aven</th>
 <th>Arc</th>
 <th>Dia</th>
 <th>Phi</th>
 <th>Zen</th>
 <th>Vivaldi</th>
 <th>Edge</th>
-<th>SigmaOS</th>
 <th>Lilo</th>
 <th>Orion</th>
 </tr></thead><tbody>
@@ -194,13 +194,13 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ Crest Studio emblems, gradients</td>
 <td>✅ gradients, grain, blur</td>
 <td>✅ emoji or symbol, accent colors, noise</td>
+<td>✅ colors, gradients, grain, opacity, icons</td>
 <td>✅</td>
-<td>~</td>
+<td>✅ profiles as spaces, color themes</td>
+<td>✅ colors, gradients, noise, icons or emoji</td>
 <td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>~</td>
-<td>✅</td>
+<td>~ workspaces with icons; themes are for the whole browser</td>
+<td>~ workspaces with a color</td>
 <td>✅</td>
 <td>~ profiles and tab groups</td>
 </tr>
@@ -210,47 +210,47 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ plus Sub-Spaces that share sign-ins</td>
 <td>✅ spaces are profiles; profiles can share data</td>
 <td>✅ spaces sit on profiles</td>
+<td>✅ spaces share a profile or have their own</td>
 <td>✅</td>
-<td>?</td>
+<td>✅ spaces are profiles</td>
 <td>✅</td>
 <td>✅ containers</td>
 <td>❌</td>
 <td>❌</td>
-<td>?</td>
 <td>✅</td>
-<td>✅ profiles, containers</td>
+<td>~ containers per tab or site; profiles run as separate apps</td>
 </tr>
 <tr>
 <td>Locked private spaces</td>
 <td class="compass">~ incognito lock on iOS and Android</td>
 <td>✅ Face ID / Touch ID</td>
 <td>?</td>
-<td>❌</td>
-<td>❌</td>
-<td>?</td>
-<td>?</td>
-<td>❌</td>
-<td>❌</td>
+<td>~ a Touch ID lock in its code, not released</td>
+<td>✅ encrypted, Touch ID or password, recovery key; Mac</td>
 <td>❌</td>
 <td>?</td>
 <td>?</td>
-<td>?</td>
+<td>✅ any space; Touch ID, Windows Hello or password; hidden, not encrypted as far as its notes say</td>
+<td>❌</td>
+<td>❌</td>
+<td>~ private spaces; folders lock with a password or Touch ID</td>
+<td>~ private tabs lock on iPhone and iPad</td>
 </tr>
 <tr>
 <td>Favorites shared across spaces</td>
-<td class="compass">✅</td>
+<td class="compass">✅ or separate for each space, as an option</td>
 <td>~ a Sub-Space group's pinned tabs</td>
 <td>~ Top Apps, between profiles that share data</td>
 <td>✅ per profile</td>
+<td>~ an option, in nightly builds; otherwise per space</td>
 <td>✅</td>
 <td>?</td>
-<td>?</td>
+<td>✅ per space, per profile or everywhere</td>
 <td>✅ Essentials</td>
 <td>~</td>
 <td>❌</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>❌ per space</td>
+<td>~ windows share pinned tabs; tab groups keep their own</td>
 </tr>
 <tr>
 <td>Pinned tabs in nested folders</td>
@@ -258,31 +258,31 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>✅ nested groups; folders in Top Apps</td>
 <td>✅ in Pinned and Today</td>
+<td>~ one level; nested in nightly builds</td>
 <td>✅</td>
 <td>✅ nested groups, 8 levels</td>
-<td>✅ groups</td>
+<td>✅ bookmarks in nested folders; tab groups</td>
 <td>✅</td>
 <td>~ stacks</td>
 <td>~ groups</td>
-<td>✅</td>
 <td>✅</td>
 <td>~ pinned tabs, tab groups</td>
 </tr>
 <tr>
 <td>Pinned tabs go back to their pinned URL</td>
 <td class="compass">✅ from the menu or a double-click on the favicon; pinned tabs keep their page's icon; favorites show the site they moved to</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ from the menu or a double-click on its saved-location mark</td>
+<td>✅ ⌘↩ or the hover card; a double-click on a Top App</td>
+<td>✅ from the menu; a double-click on a favorite; at launch, as an option</td>
+<td>✅ from the menu</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ a double-click</td>
 <td>✅</td>
 <td>?</td>
 <td>?</td>
-<td>✅</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ from the menu, or when reopened</td>
+<td>✅ when you switch back to them</td>
 </tr>
 <tr>
 <td>Auto-archive of unused tabs</td>
@@ -290,61 +290,61 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ Space cleanup, 12 h–30 days</td>
 <td>✅ 12 h–30 days or custom</td>
 <td>✅ Today, 12 h–180 days</td>
+<td>✅ 12 h–30 days, per profile</td>
 <td>✅</td>
-<td>~ Clean Up Tabs on Windows</td>
-<td>?</td>
+<td>✅ cleans up unused tabs, 8 h as an option</td>
+<td>✅ 12 h–30 days, off by default</td>
 <td>❌</td>
 <td>❌</td>
 <td>❌</td>
-<td>~</td>
 <td>✅ 12 h</td>
-<td>?</td>
+<td>❌ planned</td>
 </tr>
 <tr>
 <td>Rename tabs, mute entries, undo close</td>
 <td class="compass">✅</td>
-<td>~ rename, mute</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>~ rename</td>
-<td>?</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ mutes by site</td>
+<td>✅</td>
 <td>✅</td>
 <td>✅</td>
 <td>~</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>Split view</td>
-<td class="compass">✅ up to 4 panes, side by side or stacked</td>
-<td>✅ 2–4 panes</td>
+<td class="compass">✅ up to 4 panes, side by side, stacked or in a grid</td>
+<td>✅ 2–4 panes, side by side</td>
 <td>✅ up to 3, side by side or stacked</td>
 <td>✅ up to 4, side by side or stacked</td>
+<td>✅ up to 4, side by side, stacked or a grid</td>
 <td>✅ up to 4</td>
-<td>✅</td>
+<td>✅ tabs, chats and notes as panes</td>
 <td>✅ up to 4, side by side or stacked</td>
 <td>✅ up to 4</td>
 <td>✅ tiling</td>
 <td>✅</td>
-<td>✅</td>
 <td>✅ up to 4</td>
-<td>?</td>
+<td>❌ planned</td>
 </tr>
 <tr>
 <td>Tree-style tabs</td>
-<td class="compass">✅ a page's background links go under it, as deep as they go; collapsible; desktop, iOS and Android</td>
+<td class="compass">✅ a page's background links go under it, as deep as they go; collapsible; or a flat list; desktop, iOS and Android</td>
 <td>~</td>
 <td>~ ⌘-click groups a link with its opener</td>
-<td>~ nested folders, made by hand</td>
+<td>~ nested folders; ⌘-clicked links grouped with their page, as an option</td>
+<td>~ a page's links open next to it, as a group, in nightly builds</td>
 <td>~</td>
 <td>~ nested groups, made by hand</td>
 <td>❌</td>
 <td>~</td>
 <td>~</td>
 <td>❌</td>
-<td>~</td>
 <td>~</td>
 <td>✅ vertical tree tabs</td>
 </tr>
@@ -359,57 +359,57 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>❌</td>
-<td>?</td>
 <td>✅</td>
-<td>?</td>
+<td>❌</td>
+<td>✅</td>
+<td>~ through macOS's settings</td>
 </tr>
 <tr>
 <td>Ctrl+Tab in recently used order</td>
 <td class="compass">✅ with cards of each tab's preview; W closes one; can be turned off</td>
-<td>?</td>
-<td>✅ an option</td>
-<td>✅ with cards; across spaces with ⌃⌥Tab</td>
+<td>✅ with previews; W closes one; can be turned off</td>
+<td>✅ with page previews; can include every space</td>
+<td>✅ with cards, across spaces or in one; W closes one</td>
+<td>✅ as a list or a gallery</td>
 <td>✅ tab switcher</td>
-<td>?</td>
-<td>?</td>
+<td>✅ last 5 tabs</td>
+<td>✅ last 5 tabs, across spaces as an option</td>
 <td>✅ an option</td>
 <td>✅ with previews</td>
 <td>?</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ across spaces, an option</td>
+<td>✅ an option</td>
 </tr>
 <tr>
 <td>Select several tabs and act on them together</td>
 <td class="compass">✅ Shift+click and Cmd/Ctrl+click: pin, mute, move to a space, new folder, drag, close as one undo; desktop</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
-<td>✅</td>
-<td>?</td>
-<td>?</td>
+<td>✅ save, group, move, archive, pin, drag; iPhone and iPad too</td>
 <td>✅</td>
 <td>✅</td>
+<td>✅ move or close</td>
 <td>✅</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ group, bookmark, copy links</td>
+<td>✅ group, split, move to a space, close</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>~ in its code, not released</td>
+<td>❌ planned for 1.2</td>
 </tr>
 <tr>
 <td>Cmd+D pins or unpins the tab, as in Arc</td>
 <td class="compass">✅ desktop; Android, iPhone and iPad with a keyboard</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
 <td>✅</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>~ ⌥⇧⌘D; ⌘D bookmarks, can be changed</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>~ Cmd+Shift+D pins to Favorites</td>
+<td>❌ bookmarks</td>
+<td>~ Cmd+Shift+D</td>
 <td>?</td>
 <td>❌ bookmarks</td>
-<td>?</td>
-<td>?</td>
+<td>~ with its Arc shortcuts preset</td>
 <td>?</td>
 </tr>
 <tr class="group"><td colspan="14"><span><strong>Arc-style extras</strong></span></td></tr>
@@ -420,44 +420,44 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
+<td>✅</td>
 <td>~</td>
-<td>?</td>
+<td>✅ in one of its layouts</td>
 <td>✅</td>
 <td>✅ Quick Commands</td>
 <td>❌</td>
 <td>✅</td>
-<td>✅</td>
-<td>?</td>
+<td>~ Focus Mode hides the toolbar; no command bar</td>
 </tr>
 <tr>
 <td>Start page for new tabs</td>
 <td class="compass">✅ an option: empty, a picture or a website (otherwise New Tab opens the command bar); desktop</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>~ at launch and after closing a tab; New Tab opens the command bar on the Mac</td>
+<td>✅ a New Tab page, your own address, or the command bar</td>
+<td>✅ an option: its home page or a web page</td>
 <td>❌ New Tab opens the command bar</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>❌ New Tab opens the command bar</td>
+<td>✅ command bar, shortcuts, suggestions</td>
+<td>✅ search or ask, widgets</td>
+<td>~ New Tab opens the address bar; Firefox's page through about:config</td>
 <td>✅</td>
 <td>✅</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>~ command bar over a blank tab; an extension can replace it</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>Peek (preview a link without a tab)</td>
-<td class="compass">✅</td>
+<td class="compass">✅ can be moved, resized and opened in a split</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
+<td>✅ Quick View</td>
 <td>✅</td>
-<td>?</td>
+<td>✅</td>
 <td>✅ Peek View</td>
 <td>✅ Glance</td>
+<td>~ on Android; a follower tab beside the page on desktop</td>
 <td>❌</td>
-<td>❌</td>
-<td>?</td>
 <td>✅</td>
 <td>✅ link preview</td>
 </tr>
@@ -467,107 +467,107 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ Quick Window</td>
 <td>✅ Little Ardia</td>
 <td>✅ Little Window</td>
+<td>✅ Glance</td>
 <td>✅ Little Arc</td>
-<td>?</td>
+<td>❌ planned</td>
 <td>✅ Kiosk</td>
+<td>✅ Little Zen</td>
 <td>❌</td>
 <td>❌</td>
-<td>❌</td>
-<td>?</td>
 <td>✅ Little window</td>
 <td>✅ link preview from any app</td>
 </tr>
 <tr>
 <td>Link routing to spaces (Air Traffic Control)</td>
-<td class="compass">✅ links from other apps, by domain</td>
+<td class="compass">✅ links from other apps, by domain; desktop, iPhone, iPad and Android</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
+<td>✅ Traffic Control, by host, URL or text</td>
 <td>✅</td>
 <td>✅ Link Rules to profiles</td>
 <td>✅ URL Rules</td>
 <td>✅ Space Routing</td>
-<td>❌</td>
-<td>❌</td>
-<td>?</td>
+<td>✅ Workspace Rules, by URL</td>
+<td>~ chosen sites open in a chosen profile</td>
 <td>✅</td>
-<td>?</td>
+<td>~ sites to containers</td>
 </tr>
 <tr>
 <td>Auto picture-in-picture</td>
 <td class="compass">✅ including Teams, Meet and Zoom calls; iPhone and iPad on leaving the app; any region of a page, live</td>
 <td>✅</td>
-<td>✅ Meet, YouTube</td>
+<td>✅ videos and calls (Meet); Mac and Linux</td>
 <td>✅ including Meet</td>
+<td>✅ video, and calls whose site offers its own window (Meet, Zoom)</td>
 <td>✅</td>
-<td>✅ Meet</td>
+<td>✅ videos and meetings; Mac</td>
+<td>✅ video</td>
+<td>~ an option, off by default</td>
 <td>?</td>
 <td>~</td>
-<td>?</td>
-<td>~</td>
-<td>?</td>
-<td>~ picture-in-picture</td>
-<td>~ picture-in-picture</td>
+<td>✅ videos and calls</td>
+<td>✅ videos, set per site</td>
 </tr>
 <tr>
 <td>Live folders</td>
 <td class="compass">✅ JavaScript plugins (RSS, GitHub, web list, calendar); plugins also show a tab's content in its hover card (Google Calendar's next events, GitHub's notifications) and unread counts on tabs; Claude can write them</td>
-<td>?</td>
+<td>❌ planned</td>
 <td>✅ GitHub and Bitbucket pull requests, Notion, Confluence, Drive, meetings; plugins</td>
-<td>✅ JavaScript plugins (GitHub, GitLab, Jira, Azure DevOps), your own as a ZIP</td>
+<td>✅ JavaScript plugins (GitHub, GitLab, Jira, Azure DevOps, RSS, Google Docs, Notion), your own as a ZIP</td>
+<td>✅ GitHub, GitLab, Linear, Jira, feeds; no plugins</td>
 <td>✅</td>
-<td>❌</td>
+<td>✅ GitHub pull requests, Notion, Google Drive, Confluence</td>
 <td>❌</td>
 <td>✅ GitHub, RSS</td>
 <td>~ feed reader</td>
-<td>❌</td>
 <td>❌</td>
 <td>❌</td>
 <td>?</td>
 </tr>
 <tr>
 <td>Per-site CSS/JS (Boosts)</td>
-<td class="compass">✅ by hand or by Claude, synced; Zap elements from the command bar; desktop and iOS</td>
+<td class="compass">✅ by hand or by AI, synced; Zap elements from the command bar; desktop and iOS; on Android made by AI only</td>
 <td>❌</td>
 <td>~ TypeScript userscripts</td>
 <td>✅ Zap, share links, a gallery</td>
+<td>~ CSS; JavaScript and hiding elements in nightly builds</td>
 <td>✅</td>
 <td>❌</td>
 <td>❌</td>
-<td>✅ Boosts, Mods</td>
+<td>✅ Boosts (CSS, JavaScript, Zap, share links), Mods</td>
 <td>❌</td>
+<td>~ Remix: appearance controls or an AI prompt, no code</td>
 <td>❌</td>
-<td>❌</td>
-<td>❌</td>
-<td>?</td>
+<td>~ Page Tweaks: font, dark mode, remove elements; no CSS</td>
 </tr>
 <tr>
 <td>Share spaces and folders with other people</td>
 <td class="compass">✅ spaces, folders and easels; invite links or email; end-to-end encrypted</td>
 <td>?</td>
 <td>~ folders through a shared iCloud Drive or Dropbox folder</td>
-<td>~ a link to a copy of a folder</td>
+<td>~ a link to a copy of a folder or an easel</td>
+<td>~ copies a space's links as text</td>
 <td>✅</td>
+<td>~ exports tabs and groups as Markdown</td>
 <td>?</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
-<td>✅ Workspaces</td>
-<td>?</td>
+<td>~ a link to a copy, for 30 days</td>
+<td>~ copies a workspace's links as text</td>
+<td>❌ removed from Workspaces in 2026</td>
 <td>?</td>
 <td>?</td>
 </tr>
 <tr>
 <td>Development mode for a site</td>
 <td class="compass">✅ no cache on reload, full address bar, DevTools buttons; on for localhost by default; desktop and iOS</td>
-<td>?</td>
+<td>✅ a toolbar on localhost by itself, viewport sizes, DevTools; Mac</td>
 <td>❌ removed in 0.2.47, to return as a plugin</td>
 <td>✅</td>
+<td>~ a developer toolbar</td>
 <td>✅</td>
 <td>?</td>
 <td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ a toolbar with the full URL and DevTools; on for localhost by default</td>
 <td>?</td>
 <td>?</td>
 <td>?</td>
@@ -576,18 +576,18 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <tr>
 <td>Screenshots of a region or the full page</td>
 <td class="compass">✅ copied or saved; desktop</td>
-<td>?</td>
-<td>? only through its command line</td>
+<td>✅ copied; Mac</td>
+<td>✅ an area, an element or the full page</td>
 <td>✅</td>
-<td>✅</td>
-<td>?</td>
-<td>?</td>
-<td>✅</td>
-<td>✅</td>
+<td>✅ region; full page in nightly builds</td>
 <td>✅</td>
 <td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ both, with an editor</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ with an editor</td>
+<td>~ full page</td>
 </tr>
 <tr>
 <td>Notes / canvas (Easels)</td>
@@ -595,15 +595,15 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>❌</td>
 <td>❌</td>
 <td>✅ Easels, Mac</td>
+<td>~ Folio, in nightly builds; Mac</td>
+<td>✅</td>
+<td>~ a note pane in splits; Mac</td>
+<td>❌</td>
+<td>❌</td>
 <td>✅</td>
 <td>❌</td>
 <td>❌</td>
-<td>❌</td>
-<td>✅</td>
-<td>❌</td>
-<td>❌</td>
-<td>❌</td>
-<td>?</td>
+<td>~ text and Markdown notes</td>
 </tr>
 <tr>
 <td>Translucent sidebar</td>
@@ -612,14 +612,14 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>✅ an option</td>
 <td>✅</td>
+<td>✅</td>
 <td>?</td>
-<td>?</td>
+<td>✅</td>
 <td>✅ blur, transparency</td>
+<td>~ over the theme's background, not the desktop</td>
 <td>❌</td>
-<td>❌</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>✅ per space</td>
+<td>✅ on recent macOS</td>
 </tr>
 <tr class="group"><td colspan="14"><span><strong>Web content</strong></span></td></tr>
 <tr>
@@ -631,26 +631,26 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ / ❌</td>
 <td>✅ / ❌</td>
 <td>✅ / ❌</td>
+<td>✅ / ❌</td>
 <td>❌ Firefox add-ons</td>
-<td>✅ / ❌</td>
-<td>✅ / ❌</td>
-<td>~ / ❌</td>
+<td>✅ / ✅ Android</td>
+<td>✅ / ~ a selection</td>
 <td>✅ / ❌</td>
 <td>✅ / ✅ also Firefox add-ons</td>
 </tr>
 <tr>
 <td>Built-in ad blocker</td>
 <td class="compass">✅ EasyList, EasyPrivacy and cookie banners on desktop, Android and iPhone; your own lists on desktop and Android (docs/design/ad-blocker.md)</td>
-<td>✅ both engines, Mac, iPhone, iPad</td>
+<td>✅ both engines, your own lists; Mac, iPhone, iPad</td>
 <td>✅ uBlock Origin, cookie banners, your own lists</td>
-<td>✅ cookie banners, your own lists; Mac and iPhone</td>
+<td>✅ cookie banners, your own lists, uBlock Origin as an option; Mac and iPhone</td>
+<td>✅ EasyList and EasyPrivacy</td>
 <td>❌</td>
-<td>❌</td>
-<td>✅ per profile</td>
-<td>❌</td>
+<td>✅ ads and trackers, on by default</td>
+<td>✅ per profile, off by default; cookie banners, your own lists</td>
+<td>~ offers uBlock Origin at setup</td>
 <td>✅</td>
 <td>~</td>
-<td>✅</td>
 <td>✅</td>
 <td>✅</td>
 </tr>
@@ -658,15 +658,15 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>Reader mode, on-device translation</td>
 <td class="compass">✅ Reader mode; on-device translation on desktop, Android, iPhone and iPad (Firefox's models, and Apple's on iOS)</td>
 <td>✅ Reader on WebKit pages, translation in both engines</td>
-<td>✅ translation on macOS 26</td>
-<td>~ Google translation on the Mac; Reader and on-device translation on iPhone</td>
+<td>✅ Reader; on-device translation on macOS 26</td>
+<td>✅ Reader; on-device translation on macOS 15+ and iPhone</td>
+<td>✅ Reader; translates its text only, macOS 15+</td>
 <td>❌</td>
 <td>?</td>
 <td>~ Reader View</td>
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>?</td>
 <td>✅</td>
 <td>✅ on-device on macOS 26+</td>
 </tr>
@@ -674,77 +674,93 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>Full-quality DRM video</td>
 <td class="compass">✅ FairPlay through WebKit on the Mac (Netflix up to 1080p), PlayReady as Edge on Windows 11 (Netflix 1080p; Disney+ and Prime Video as they play in Edge); sites whose Widevine fails move there by themselves; Linux: Widevine L3, as Chrome on Linux (Netflix, Disney+)</td>
 <td>✅ FairPlay through WebKit</td>
-<td>~ FairPlay through WebKit for streaming sites</td>
+<td>~ FairPlay through WebKit on the Mac; Widevine L3 on Linux</td>
 <td>✅ FairPlay through WebKit when Widevine fails</td>
+<td>❌ no Widevine; nightly builds can switch a site to WebKit by hand (Netflix unverified)</td>
 <td>✅</td>
 <td>✅</td>
 <td>~ Widevine since 2.13</td>
-<td>~</td>
-<td>✅</td>
+<td>~ Widevine since 1.28</td>
 <td>✅</td>
 <td>✅</td>
 <td>~ FairPlay, no Widevine</td>
-<td>?</td>
+<td>~ FairPlay</td>
 </tr>
 <tr>
 <td>Mail, calendar, web panels</td>
+<td class="compass">~ hover cards on tabs, from plugins (Google Calendar, GitHub)</td>
+<td>❌</td>
+<td>~ calendar preview on hover and meeting alerts, from the Mac's Calendar</td>
+<td>~ preview cards on favorites (Gmail, Outlook, Google Calendar…)</td>
+<td>~ previews on favorites (Gmail, Outlook, calendars…)</td>
+<td>❌</td>
+<td>~ calendar previews on hover</td>
+<td>~ previews on pinned tabs (Gmail, Google Calendar, Linear, Notion)</td>
+<td>~ previews on pinned tabs (Gmail, Google Calendar, Notion, Figma)</td>
+<td>✅</td>
+<td>~ sidebar apps, being retired</td>
+<td>❌</td>
+<td>?</td>
+</tr>
+<tr>
+<td>VPN for a space</td>
 <td class="compass">❌</td>
 <td>❌</td>
 <td>❌</td>
-<td>~ preview cards on favorites (Gmail, Outlook, Google Calendar…)</td>
 <td>❌</td>
+<td>✅ through your own company gateway (AnyConnect, GlobalProtect, Fortinet…); Mac</td>
+<td>?</td>
+<td>?</td>
 <td>❌</td>
-<td>❌</td>
-<td>❌</td>
-<td>✅</td>
-<td>~</td>
-<td>❌</td>
+<td>?</td>
+<td>?</td>
+<td>~ Secure Network, for the whole browser</td>
 <td>❌</td>
 <td>?</td>
 </tr>
 <tr class="group"><td colspan="14"><span><strong>AI</strong></span></td></tr>
 <tr>
 <td>AI chat panel that reads and acts on the page</td>
-<td class="compass">✅ Claude, with developer tools (network, elements, storage, performance) when allowed; god mode for settings and extensions</td>
+<td class="compass">✅ Claude, OpenAI, Gemini or any OpenAI-compatible server, with developer tools (network, elements, storage, performance) when allowed; god mode for settings and extensions</td>
 <td>❌</td>
 <td>❌ on desktop, by choice; summaries on the phone</td>
 <td>~ Ask on Page reads it, Apple Intelligence</td>
+<td>❌</td>
 <td>~ Arc Max</td>
 <td>✅</td>
 <td>✅</td>
 <td>❌</td>
 <td>❌ by choice</td>
 <td>✅ Copilot</td>
-<td>✅ Airis</td>
-<td>❌ agents through MCP</td>
-<td>?</td>
+<td>~ your own agents (Claude Agent, Codex, Gemini CLI) in a tab</td>
+<td>~ page summaries, with a Kagi subscription</td>
 </tr>
 <tr>
 <td>Agent across tabs and windows</td>
-<td class="compass">✅ desktop, iPhone and iPad; off by default</td>
+<td class="compass">✅ desktop, iPhone, iPad and Android; off by default</td>
 <td>❌</td>
-<td>~ outside agents through its command line</td>
+<td>~ outside agents through MCP or its command line</td>
 <td>❌</td>
 <td>❌</td>
+<td>❌</td>
+<td>✅ also scheduled tasks</td>
 <td>✅</td>
-<td>✅</td>
 <td>❌</td>
 <td>❌</td>
-<td>✅</td>
-<td>?</td>
-<td>❌</td>
+<td>~ Copilot Cowork, a preview for personal accounts</td>
+<td>~ your own agents, in the tabs of their folder</td>
 <td>❌ by choice</td>
 </tr>
 <tr>
 <td>MCP server for coding agents</td>
 <td class="compass">✅ macOS and Windows</td>
 <td>✅ Mac, per chosen space</td>
-<td>~ a command line and agent skill instead, macOS and Linux</td>
+<td>✅ through its command line; macOS, Windows, Linux</td>
 <td>✅ Mac, added to each agent's settings</td>
 <td>❌</td>
-<td>?</td>
-<td>✅</td>
 <td>❌</td>
+<td>?</td>
+<td>~ a skill and command line instead</td>
 <td>❌</td>
 <td>❌</td>
 <td>❌</td>
@@ -753,23 +769,24 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr>
 <tr>
 <td>Own API key, Bedrock/Vertex, or Claude subscription via Claude Code</td>
-<td class="compass">✅</td>
+<td class="compass">✅ also OpenAI and Gemini keys, a ChatGPT plan, and local models (Ollama, LM Studio)</td>
 <td>—</td>
 <td>~ ChatGPT plan or Gemini Nano, phone only</td>
 <td>❌ Apple Intelligence only</td>
-<td>❌</td>
-<td>❌</td>
-<td>~ local models (Ollama, LM Studio)</td>
-<td>—</td>
 <td>—</td>
 <td>❌</td>
 <td>❌</td>
+<td>~ own keys (OpenAI, OpenRouter, compatible), a ChatGPT plan, local models</td>
 <td>—</td>
-<td>?</td>
+<td>—</td>
+<td>❌</td>
+<td>~ your own subscriptions, through agents on the Mac; no API keys</td>
+<td>— no built-in AI</td>
 </tr>
 <tr>
 <td>AI memory across sessions</td>
-<td class="compass">✅ desktop, iPhone and iPad, synced end-to-end encrypted, each save shown with Undo</td>
+<td class="compass">✅ desktop, iPhone, iPad and Android, synced end-to-end encrypted, each save shown with Undo</td>
+<td>❌</td>
 <td>❌</td>
 <td>❌</td>
 <td>❌</td>
@@ -778,10 +795,9 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅ kept on the Mac</td>
 <td>❌</td>
 <td>❌</td>
-<td>✅</td>
-<td>?</td>
+<td>✅ Copilot Journeys, off by default</td>
 <td>❌</td>
-<td>?</td>
+<td>— no built-in AI</td>
 </tr>
 <tr class="group"><td colspan="14"><span><strong>Sync and devices</strong></span></td></tr>
 <tr>
@@ -789,16 +805,16 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td class="compass">✅ no account, end-to-end encrypted, self-hostable (with company sign-in, OIDC); a space can stay on one device</td>
 <td>✅ iCloud; passwords through iCloud Keychain</td>
 <td>✅ no account, end-to-end encrypted, through a synced folder (iCloud Drive, Dropbox, NAS)</td>
-<td>✅ no account, through iCloud Drive or a synced folder; sidebar and settings only</td>
-<td>Arc account</td>
-<td>account</td>
-<td>Phi account, experimental</td>
-<td>Firefox account</td>
-<td>Vivaldi account</td>
+<td>✅ no account, through iCloud or a synced folder; sidebar, settings and easels</td>
+<td>❌ a workspace backup file, by hand</td>
+<td>Arc account (closed 22 December 2026)</td>
+<td>account, end-to-end encrypted; Mac and Windows</td>
+<td>Phi account, end-to-end encrypted; Mac</td>
+<td>Mozilla account, end-to-end encrypted; spaces as an option</td>
+<td>Vivaldi account, end-to-end encrypted</td>
 <td>Microsoft account</td>
-<td>?</td>
-<td>?</td>
-<td>✅ Mac and iPhone</td>
+<td>❌ by choice</td>
+<td>✅ through iCloud; Mac, iPhone and iPad</td>
 </tr>
 <tr>
 <td>Send tab to phone</td>
@@ -807,28 +823,28 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>~ Handoff</td>
 <td>❌</td>
-<td>?</td>
-<td>?</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
 <td>❌</td>
 <td>?</td>
 <td>?</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+<td>❌ no phone app; a QR code of the page</td>
+<td>~ Handoff and synced tabs</td>
 </tr>
 <tr>
 <td>Phone app with the same spaces</td>
-<td class="compass">✅ iPhone and iPad (App Store), Android (beta, Google Play testing)</td>
+<td class="compass">✅ iPhone and iPad (App Store), Android (beta, Google Play open testing)</td>
 <td>✅ iPhone and iPad (App Store)</td>
-<td>~ iPhone (TestFlight) and Android (APK), synced tabs</td>
-<td>~ iPhone and iPad (App Store), Arc Search-style; the Mac's spaces read-only</td>
-<td>~ Arc Search is separate</td>
-<td>in progress</td>
+<td>~ iPhone (TestFlight) and Android (APK), with the computer's spaces and tabs</td>
+<td>~ iPhone and iPad (App Store), Arc Search-style, with the Mac's spaces</td>
+<td>❌ an iPhone and iPad app in its code, not released</td>
+<td>~ Arc Search was separate; still on iPhone, without sync</td>
+<td>❌ planned for 2027</td>
 <td>❌</td>
 <td>❌</td>
-<td>✅</td>
-<td>✅</td>
-<td>❌</td>
+<td>~ Android and iOS; no mention of workspaces there</td>
+<td>~ Android and iOS; workspaces last seen behind a flag on Android (2025)</td>
 <td>❌</td>
 <td>✅ iPhone and iPad</td>
 </tr>
@@ -837,28 +853,28 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>Import</td>
 <td class="compass">Arc (macOS, Windows): profiles, cookies, sidebar, archive; Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Cra, Crest, Yab: also as a whole new profile, cookies included (Yab's Chromium ones); Chrome, Edge, Brave, Vivaldi, Dia, Ardia, Firefox, Zen, Safari, Cra, Crest, Yab (Safari, Cra and Yab macOS; Crest macOS and Windows): bookmarks, open tabs, history, passwords, Zen, Vivaldi, Dia, Ardia, Cra, Crest and Yab spaces, Safari tab groups</td>
 <td>Arc, Zen, Chrome, Safari, Firefox, Brave, Edge, Vivaldi, Opera, Dia, Comet and more</td>
-<td>Arc spaces, splits and rules; Dia's sidebar; Zen spaces; Chrome, Edge, Brave, Opera, Vivaldi, Helium, Firefox, Safari and more: bookmarks, history, tabs, passwords, cookies, extensions</td>
-<td>Arc, Ardia and Yab spaces and sign-ins; Zen spaces; Dia, Chrome, Brave, Edge, Opera, Vivaldi, Helium: tabs, bookmarks, history, passwords, sign-ins; Firefox; Safari's export file</td>
+<td>Arc spaces, splits, rules and archive; Dia's sidebar; Zen spaces; Chrome, Edge, Brave, Opera, Vivaldi, Helium, Aside, Island, Firefox, Safari and more: bookmarks, history, tabs, passwords, cookies, extensions</td>
+<td>Arc (Boosts too), Ardia, Crest, Phi and Yab spaces and sign-ins; Zen spaces; Dia, Chrome, Brave, Edge, Opera, Vivaldi, Helium: tabs, bookmarks, history, passwords, sign-ins, extensions; Firefox; Safari's export file</td>
+<td>Arc spaces, favorites, pins, tabs, history, passwords, cookies; Zen's layout; Dia's sidebar from its export; Chrome, Brave, Opera, Vivaldi, Dia: bookmarks, history, passwords, cookies, extensions; Firefox; Safari bookmarks</td>
 <td>—</td>
-<td>Arc, Chrome</td>
-<td>Arc, Zen, Chrome</td>
-<td>Arc and Dia spaces and profiles</td>
+<td>Arc: profiles, folders, passwords, extensions; Chrome and other browsers</td>
+<td>Arc and Zen with spaces; Chrome, Dia, Safari, a bookmarks file</td>
+<td>Arc and Dia spaces and profiles; bookmarks, history, passwords from other browsers</td>
 <td>~</td>
 <td>~</td>
-<td>?</td>
-<td>~ bookmarks, history, sign-ins from many browsers</td>
-<td>Arc, Safari, Firefox, Brave</td>
+<td>Arc and Zen spaces; Safari, Firefox and Chromium browsers: bookmarks, open tabs, history, sign-ins, extensions; no passwords</td>
+<td>Arc (with spaces), Safari, Chrome, Firefox, Brave, Edge, Opera: bookmarks, history, passwords</td>
 </tr>
 <tr>
 <td>Export spaces</td>
 <td class="compass">✅ a bookmarks file any browser imports (desktop); plain-text tab lists on iPhone and iPad</td>
-<td>?</td>
+<td>✅ a Crest archive (spaces, folders, tabs, history); Mac</td>
 <td>~ a bookmarks file</td>
 <td>✅ a bookmarks file (Mac); tab lists on iPhone</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
-<td>?</td>
+<td>~ a workspace backup file, for Aven only</td>
+<td>~ a list of links, still possible from its signed-out screen</td>
+<td>✅ tabs, profiles and groups as Markdown</td>
+<td>✅ a space's bookmarks as HTML</td>
 <td>?</td>
 <td>?</td>
 <td>?</td>
@@ -871,26 +887,26 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 <td>✅</td>
 <td>✅</td>
 <td>✅</td>
-<td>❌</td>
-<td>❌</td>
 <td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅ the app; not its Chromium build or server</td>
 <td>✅</td>
 <td>~</td>
 <td>❌</td>
-<td>❌</td>
 <td>✅</td>
-<td>❌ Linux and Windows code to be released</td>
+<td>❌ on Mac and iPhone; the stopped Linux and Windows versions are (Apache-2.0)</td>
 </tr>
 </tbody></table></div>
 <h2>What only Compass has</h2>
 <p>As far as the sources show:</p>
-<ul><li>Sync without an account, end-to-end encrypted, on a server anyone can run.</li><li>Claude built in, with the user's own key, a compatible gateway, or a Claude subscription through Claude Code; the same tools as an MCP server.</li><li>Live folders as JavaScript plugins meant to run on desktop, Android and iPhone; the same plugins show a tab's content when you hover it (your next Google Calendar events, your GitHub notifications) and unread counts on tabs, reading the page apart from it, and Claude can write new ones.</li><li>Picture-in-picture for Teams, Meet and Zoom calls, with their controls.</li></ul>
+<ul><li>Sync without an account, end-to-end encrypted, on a server anyone can run.</li><li>An AI chat built in that runs on the user's own key (Anthropic, OpenAI, Gemini or a compatible server), a Claude subscription through Claude Code or a ChatGPT plan; the same tools as an MCP server.</li><li>Live folders as JavaScript plugins meant to run on desktop, Android and iPhone; the same plugins show a tab's content when you hover it (your next Google Calendar events, your GitHub notifications) and unread counts on tabs, reading the page apart from it, and Claude can write new ones.</li><li>Picture-in-picture for Teams, Meet and Zoom calls, with their controls.</li></ul>
 <h2>Compass and Crest</h2>
 <p>Crest is the closest project to Compass: also open source, also an Arc replacement, also with spaces, Peek, small windows, splits and an MCP server.</p>
 <p>Crest has, Compass doesn't:</p>
-<ul><li>A WebKit engine for any site (Compass uses WebKit only for protected video, on the Mac).</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>A Homebrew cask in Homebrew itself (Compass has its own tap).</li></ul>
+<ul><li>A WebKit engine for any site (Compass uses WebKit only for protected video, on the Mac).</li><li>Import from a few more browsers (Opera, Comet and others).</li><li>Private Spaces locked with Face ID or Touch ID, and Sub-Spaces.</li><li>A layout to customize: the address field, tabs, buttons and spaces on any edge of the window.</li><li>A Homebrew cask in Homebrew itself (Compass has its own tap).</li></ul>
 <p>Compass has, Crest doesn't:</p>
-<ul><li>Linux and Android, and a finished Windows version (Crest's is an alpha, in development releases).</li><li>Account-free, end-to-end encrypted, self-hostable sync (Crest uses iCloud).</li><li>A Claude chat panel in the browser (Crest has only the MCP server).</li><li>Chrome extensions on the phone.</li><li>Live folders and tab previews from plugins, call picture-in-picture, send tab to phone, favorites shared across all spaces.</li><li>Ctrl+Tab in recently used order, sharing with other people, and a development mode for sites you build.</li></ul>
+<ul><li>Linux and Android, and a finished Windows version (Crest's is an alpha, in development releases).</li><li>Account-free, end-to-end encrypted, self-hostable sync (Crest uses iCloud).</li><li>An AI chat panel in the browser (Crest has only the MCP server).</li><li>Chrome extensions on the phone.</li><li>Boosts, Easels, and live folders and tab previews from plugins.</li><li>Favorites shared across all spaces, and splits stacked or in a grid.</li></ul>
 <h2>Gaps</h2>
 <p>Features other browsers have that Compass doesn't, checked against the code:</p>
 <div class="table"><table>
@@ -901,12 +917,32 @@ tr.group span { display: inline-block; position: sticky; left: 10px; }
 </tr></thead><tbody>
 <tr>
 <td>Android release</td>
-<td>Vivaldi, Edge</td>
+<td>Vivaldi, Edge, Ardia (APK)</td>
 <td class="compass">In open testing on Google Play (beta); production needs 12 testers for 14 days first</td>
+</tr>
+<tr>
+<td>Locked private spaces</td>
+<td>Crest, Aven (encrypted), Zen; Lilo locks folders</td>
+<td class="compass">Only incognito locks, on iPhone, iPad and Android</td>
+</tr>
+<tr>
+<td>A VPN for one space</td>
+<td>Aven, on the Mac</td>
+<td class="compass">No</td>
+</tr>
+<tr>
+<td>WebKit for any site on the Mac</td>
+<td>Crest, Ardia, Cra</td>
+<td class="compass">Only for protected video</td>
+</tr>
+<tr>
+<td>A layout with every part on any edge</td>
+<td>Crest</td>
+<td class="compass">The sidebar on either side, and an optional toolbar</td>
 </tr>
 </tbody></table></div>
 <h2>Sources</h2>
-<ul><li>Arc: <a href="https://arc.net/">farewell page</a>, <a href="https://techcrunch.com/2026/10/22/arc-browser-sunsets-december-22-as-the-browser-company-doubles-down-on-dia/">TechCrunch</a>, <a href="https://www.androidauthority.com/arc-browser-shutting-down-december-2026-3726900/">Android Authority</a>, <a href="https://cyberinsider.com/arc-browser-to-stop-working-on-december-22-as-team-shifts-to-dia/">CyberInsider</a>, <a href="https://en.wikipedia.org/wiki/Arc_(web_browser">Wikipedia</a>)</li><li>Dia: <a href="https://www.diabrowser.com/updates">release log</a>, <a href="https://en.wikipedia.org/wiki/Dia_(web_browser">Wikipedia</a>), <a href="https://techcrunch.com/2025/11/03/dias-ai-browser-starts-adding-arcs-greatest-hits-to-its-feature-set">TechCrunch</a></li><li>Crest: <a href="https://crestbrowser.com/">crestbrowser.com</a>, <a href="https://crestbrowser.com/guides/engines/">engines</a>, <a href="https://crestbrowser.com/guides/sync-across-devices/">sync</a>, <a href="https://github.com/crest-browser/Crest">repository</a>, <a href="https://github.com/crest-browser/Crest/blob/main/CHANGELOG.md">changelog</a>, <a href="https://github.com/crest-browser/Crest/releases">releases</a></li><li>Ardia: <a href="https://ardia.dev">ardia.dev</a>, <a href="https://ardia.dev/release-notes">release notes</a>, <a href="https://github.com/ardia-browser/ardia">repository</a>, <a href="https://github.com/ardia-browser/plugins">plugins</a>, <a href="https://github.com/ardia-browser/ardia/blob/main/docs/dia-feature-parity.md">Dia feature parity</a></li><li>Cra: <a href="https://crabrowser.app">crabrowser.app</a>, <a href="https://crabrowser.app/release-notes">release notes</a>, <a href="https://github.com/VictorKildahl/cra">repository</a>, <a href="https://github.com/VictorKildahl/cra/releases">releases</a>, <a href="https://apps.apple.com/app/id6834101298">App Store</a></li><li>Phi: <a href="https://phibrowser.com/">phibrowser.com</a>, <a href="https://phibrowser.com/help/layouts/">layouts</a>, <a href="https://phibrowser.com/release-note/2.8.0">2.8.0</a>, <a href="https://phibrowser.com/release-note/2.10.0">2.10.0</a>, <a href="https://phibrowser.com/release-note/2.12.0">2.12.0</a>, <a href="https://phibrowser.com/release-note/2.13.0">2.13.0</a>, <a href="https://phibrowser.com/release-note/2.14.0">2.14.0</a>, <a href="https://phibrowser.com/release-note/2.17.0">2.17.0</a></li><li>Zen: <a href="https://zen-browser.app/release-notes">release notes</a>, <a href="https://alternativeto.net/news/2026/6/zen-browser-1-21b-adds-space-routing-and-updates-to-firefox-151-0-4/">Space Routing in 1.21b</a></li><li>Lilo: <a href="https://getlilo.app/">getlilo.app</a></li><li>Orion: <a href="https://orionbrowser.com/">orionbrowser.com</a>, <a href="https://orionbrowser.com/platforms/macos">macOS features</a>, <a href="https://orionbrowser.com/platforms/ios">iOS features</a>, <a href="https://orionbrowser.com/orionplus">Orion+</a>, <a href="https://blog.kagi.com/update-orion-linux-windows">Linux and Windows update</a>, <a href="https://alternativeto.net/news/2026/6/orion-1-1-brings-multi-account-containers-page-translation-redesigned-settings-and-more/">1.1 release</a>, <a href="https://fossforce.com/2026/08/no-ads-no-telemetry-no-ai-agent-orion-browser-does-linux/">FOSS Force</a></li><li>Vivaldi, SigmaOS and others: <a href="https://www.opensourcealternatives.to/alternative-to/arc">Open Source Alternatives</a>, <a href="https://go.tabbit.com/browsers-with-workspaces-like-arc">Tabbit migration guide</a></li></ul>
+<ul><li>Arc: <a href="https://arc.net/">farewell page</a>, <a href="https://techcrunch.com/2026/10/22/arc-browser-sunsets-december-22-as-the-browser-company-doubles-down-on-dia/">TechCrunch</a>, <a href="https://www.androidauthority.com/arc-browser-shutting-down-december-2026-3726900/">Android Authority</a>, <a href="https://cyberinsider.com/arc-browser-to-stop-working-on-december-22-as-team-shifts-to-dia/">CyberInsider</a>, <a href="https://en.wikipedia.org/wiki/Arc_%28web_browser%29">Wikipedia</a>, <a href="https://thenextweb.com/news/arc-browser-shut-down-browser-company-dia-data-deleted">The Next Web</a></li><li>Dia: <a href="https://www.diabrowser.com/changelog">changelog</a>, <a href="https://www.diabrowser.com/plans">plans</a>, <a href="https://piunikaweb.com/2026/11/16/dia-is-officially-coming-to-iphone-and-android-in-2027/">phone apps in 2027</a>, <a href="https://techcrunch.com/2025/11/03/dias-ai-browser-starts-adding-arcs-greatest-hits-to-its-feature-set">TechCrunch</a></li><li>Crest: <a href="https://crestbrowser.com/">crestbrowser.com</a>, <a href="https://crestbrowser.com/guides/engines/">engines</a>, <a href="https://crestbrowser.com/guides/sync-across-devices/">sync</a>, <a href="https://github.com/crest-browser/Crest">repository</a>, <a href="https://crestbrowser.com/guides/">guides</a>, <a href="https://crestbrowser.com/releases/">release notes</a>, <a href="https://github.com/crest-browser/Crest/releases">releases</a></li><li>Ardia: <a href="https://ardia.dev">ardia.dev</a>, <a href="https://ardia.dev/release-notes">release notes</a>, <a href="https://github.com/ardia-browser/ardia">repository</a>, <a href="https://github.com/ardia-browser/plugins">plugins</a>, <a href="https://github.com/ardia-browser/ardia/blob/main/spec/dia-parity.md">Dia feature parity</a>, <a href="https://ardia.dev/downloads/">downloads</a></li><li>Cra: <a href="https://crabrowser.app">crabrowser.app</a>, <a href="https://crabrowser.app/release-notes">release notes</a>, <a href="https://github.com/crabrowser/cra">repository</a>, <a href="https://github.com/crabrowser/cra/releases">releases</a>, <a href="https://apps.apple.com/app/id6834101298">App Store</a></li><li>Aven: <a href="https://aven.space/">aven.space</a>, <a href="https://aven.space/docs/space-vpn">Space VPN</a>, <a href="https://github.com/quiddance/aven">repository</a>, <a href="https://github.com/quiddance/aven/blob/main/docs/ARC_COMPARISON.md">Arc vs. Aven</a>, <a href="https://github.com/quiddance/aven/releases">releases</a></li><li>Phi: <a href="https://phibrowser.com/">phibrowser.com</a>, <a href="https://phibrowser.com/help/layouts/">layouts</a>, <a href="https://phibrowser.com/release-note/2.8.0">2.8.0</a>, <a href="https://phibrowser.com/release-note/2.10.0">2.10.0</a>, <a href="https://phibrowser.com/release-note/2.12.0">2.12.0</a>, <a href="https://phibrowser.com/release-note/2.13.0">2.13.0</a>, <a href="https://phibrowser.com/release-note/2.14.0">2.14.0</a>, <a href="https://phibrowser.com/release-note/2.17.0">2.17.0</a>, <a href="https://phibrowser.com/release-note/">all release notes</a>, <a href="https://github.com/phibrowser/help-center">help</a>, <a href="https://github.com/phibrowser/phibrowser-mac">repository</a></li><li>Zen: <a href="https://zen-browser.app/release-notes">release notes</a>, <a href="https://alternativeto.net/news/2026/6/zen-browser-1-21b-adds-space-routing-and-updates-to-firefox-151-0-4/">Space Routing in 1.21b</a></li><li>Vivaldi: <a href="https://help.vivaldi.com/desktop/tabs/workspaces/">workspaces</a>, <a href="https://vivaldi.com/blog/vivaldi-on-mobile-8-2/">8.2 on mobile</a>, <a href="https://vivaldi.com/blog/vivaldi-on-desktop-8-3/">8.3</a></li><li>Edge: <a href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel">release notes</a>, <a href="https://support.microsoft.com/en-us/edge/getting-started-with-microsoft-edge-workspaces">workspaces</a>, <a href="https://support.microsoft.com/en-us/edge/web-remix-in-microsoft-edge">Remix</a>, <a href="https://support.microsoft.com/en-us/edge/use-the-microsoft-edge-secure-network-to-protect-your-browsing">Secure Network</a></li><li>Lilo: <a href="https://getlilo.app/">getlilo.app</a>, <a href="https://docs.getlilo.app/">documentation</a>, <a href="https://github.com/Alexays/Lilo">repository</a></li><li>Orion: <a href="https://orionbrowser.com/">orionbrowser.com</a>, <a href="https://orionbrowser.com/updates/orion-release-notes.html">release notes</a>, <a href="https://help.kagi.com/orion/">help</a>, <a href="https://orionfeedback.org">feedback forum</a>, <a href="https://orionbrowser.com/platforms/macos">macOS features</a>, <a href="https://orionbrowser.com/platforms/ios">iOS features</a>, <a href="https://orionbrowser.com/orionplus">Orion+</a>, <a href="https://blog.kagi.com/update-orion-linux-windows">Linux and Windows update</a>, <a href="https://alternativeto.net/news/2026/6/orion-1-1-brings-multi-account-containers-page-translation-redesigned-settings-and-more/">1.1 release</a>, <a href="https://fossforce.com/2026/08/no-ads-no-telemetry-no-ai-agent-orion-browser-does-linux/">FOSS Force</a></li><li>Vivaldi and others: <a href="https://www.opensourcealternatives.to/alternative-to/arc">Open Source Alternatives</a>, <a href="https://go.tabbit.com/browsers-with-workspaces-like-arc">Tabbit migration guide</a></li></ul>
 <p class="legend">From <a href="https://github.com/Compass-Browser/Compass/blob/main/COMPARE.md">COMPARE.md</a> in the source code.</p>
 </main>
 <footer class="site-footer">
