@@ -129,8 +129,10 @@ class PatchSyncTest(unittest.TestCase):
     git(self.src, 'commit', '-qm', 'upstream')
     self.patches_dir.mkdir()
     git(self.base, 'init', '-q')
+    # As in the real repository: Windows keeps the patches' line endings.
+    (self.base / '.gitattributes').write_text('*.patch -text\n')
     (self.base / 'README').write_text('compass\n')
-    git(self.base, 'add', 'README')
+    git(self.base, 'add', '.gitattributes', 'README')
     git(self.base, 'commit', '-qm', 'compass')
 
   def tearDown(self):
