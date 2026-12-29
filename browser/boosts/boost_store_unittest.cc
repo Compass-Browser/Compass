@@ -49,12 +49,36 @@ TEST(BoostMatchTest, Parses) {
   EXPECT_EQ(Parse("127.0.0.1").ToString(), "127.0.0.1");
 }
 
+// Stored and shared Boosts are parsed again: the pattern must stay the same.
+TEST(BoostMatchTest, ParsesItsOwnPattern) {
+  const struct {
+    const char* match;
+    const char* pattern;
+  } kCases[] = {
+      {"www.example.com", "example.com"},
+      {"www.www.example.com", "www.www.example.com"},
+      {"www.Www.www.example.com.", "www.www.www.example.com"},
+      {"*.www.www.example.com", "*.www.www.example.com"},
+      {"https://web.archive.org/web/https://example.com/",
+       "web.archive.org/web/https://example.com"},
+  };
+  for (const auto& test : kCases) {
+    const BoostMatch match = Parse(test.match);
+    EXPECT_EQ(match.ToString(), test.pattern);
+    EXPECT_EQ(Parse(match.ToString()), match) << test.match;
+  }
+  EXPECT_TRUE(Parse("www.www.example.com")
+                  .Matches(GURL("https://www.www.example.com/")));
+  EXPECT_FALSE(
+      Parse("www.www.example.com").Matches(GURL("https://example.com/")));
+}
+
 TEST(BoostMatchTest, Refuses) {
   for (const char* match :
        {"", "  ", "*", "*.com", "*.", "exa*mple.com", "example.com:8080",
         "user@example.com", "ftp://example.com", "chrome://settings",
         "file:///etc", "example.com/a?b", "example.com/a#b",
-        "example.com/a*b", "*.127.0.0.1"}) {
+        "example.com/a*b", "example.com/a\t/", "*.127.0.0.1"}) {
     EXPECT_FALSE(BoostMatch::Parse(match).has_value()) << match;
   }
 }

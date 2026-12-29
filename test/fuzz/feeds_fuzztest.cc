@@ -113,7 +113,9 @@ void LiveUrl(const std::string& text) {
   if (LiveUrlAllowed(url, {"example.com", "*.example.org"})) {
     EXPECT_TRUE(url.SchemeIsHTTPOrHTTPS());
     EXPECT_FALSE(url.has_username());
-    EXPECT_TRUE(url.host() == "example.com" || url.DomainIs("example.org"));
+    // "example.com." is the same host, written in full.
+    EXPECT_TRUE(url.host() == "example.com" || url.host() == "example.com." ||
+                url.DomainIs("example.org"));
   }
 }
 FUZZ_TEST(FeedsFuzzTest, LiveUrl)

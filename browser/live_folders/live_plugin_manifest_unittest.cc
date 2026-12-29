@@ -74,6 +74,9 @@ TEST(LivePluginManifestTest, PlaceholdersConfigAndHostMatching) {
   EXPECT_TRUE(
       LiveUrlAllowed(GURL("http://feeds.example.com:8080/a"), allowed.hosts));
   EXPECT_TRUE(LiveUrlAllowed(GURL("https://cdn.com/"), allowed.hosts));
+  // The same host, written in full.
+  EXPECT_TRUE(
+      LiveUrlAllowed(GURL("https://feeds.example.com./"), allowed.hosts));
   EXPECT_FALSE(LiveUrlAllowed(GURL("https://evilcdn.com/"), allowed.hosts));
   EXPECT_FALSE(LiveUrlAllowed(GURL("https://feeds.example.com.evil.com/"),
                               allowed.hosts));

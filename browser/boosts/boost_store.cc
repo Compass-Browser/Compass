@@ -135,9 +135,11 @@ base::expected<BoostMatch, std::string> BoostMatch::Parse(
   if (rest.empty()) {
     return invalid();
   }
-  // A scheme typed or pasted: only the web's.
+  // A scheme typed or pasted: only the web's. A "://" further on is in the
+  // path ("web.archive.org/web/https://example.com").
   if (const size_t scheme_end = rest.find("://");
-      scheme_end != std::string_view::npos) {
+      scheme_end != std::string_view::npos &&
+      rest.find('/') == scheme_end + 1) {
     const std::string scheme =
         base::ToLowerASCII(rest.substr(0, scheme_end));
     if (scheme != url::kHttpScheme && scheme != url::kHttpsScheme &&
@@ -173,8 +175,11 @@ base::expected<BoostMatch, std::string> BoostMatch::Parse(
     return invalid();
   }
   if (!parsed.subdomains && name.starts_with(kWww) &&
-      name.size() > strlen(kWww)) {
-    // "www.example.com" is example.com, which covers it.
+      name.size() > strlen(kWww) &&
+      !std::string_view(name).substr(strlen(kWww)).starts_with(kWww)) {
+    // "www.example.com" is example.com, which covers it. But
+    // "www.www.example.com" stays: "www.example.com" would be read as
+    // example.com the next time.
     name = name.substr(strlen(kWww));
   }
   if (parsed.subdomains &&
@@ -188,7 +193,8 @@ base::expected<BoostMatch, std::string> BoostMatch::Parse(
   while (prefix.ends_with('*') || prefix.ends_with('/')) {
     prefix.pop_back();
   }
-  if (prefix.find_first_of("*?# ") != std::string::npos) {
+  if (prefix.find_first_of("*?#") != std::string::npos ||
+      prefix.find_first_of(base::kWhitespaceASCII) != std::string::npos) {
     return invalid();
   }
   parsed.path = std::move(prefix);
