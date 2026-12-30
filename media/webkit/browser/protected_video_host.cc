@@ -26,6 +26,7 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "compass/media/webkit/browser/webkit_player_factory_impl.h"
+#include "compass/media/webkit/browser/widevine_helper_offer.h"
 #endif
 
 namespace compass::webkit {
@@ -70,7 +71,8 @@ class ProtectedVideoHostImpl
   }
 
   void OnWidevineFailure(mojom::WidevineFailure failure,
-                         bool can_present_as_edge) override {
+                         bool can_present_as_edge,
+                         mojom::ProtectedMedia media) override {
     content::BrowserContext* context =
         render_frame_host().GetBrowserContext();
     content::RenderFrameHost* main_frame =
@@ -80,12 +82,38 @@ class ProtectedVideoHostImpl
       return;
     }
     const GURL& url = main_frame->GetLastCommittedURL();
-    // A video site that left the helper, on a machine without PlayReady:
-    // there's nowhere to move it.
-    if (IsWidevineHelperEnabled() && !can_present_as_edge &&
-        HasLeftWidevineHelper(user_prefs::UserPrefs::Get(context), url)) {
-      return;
+#if BUILDFLAG(IS_WIN)
+    if (IsWidevineHelperEnabled() && !IsBuiltInProtectedVideoSite(url)) {
+      PrefService* prefs = user_prefs::UserPrefs::Get(context);
+      if (media == mojom::ProtectedMedia::kVideo) {
+        LeaveWidevineHelperForVideo(prefs, url);
+      }
+      if (!HasLeftWidevineHelper(prefs, url)) {
+        MoveToWebKitPlayerAfterWidevineFailure(prefs, url, FromMojom(failure));
+        if (IsWidevineHelperSite(context, url)) {
+          VLOG(1) << "Protected audio: Widevine failed (" << failure << ") on "
+                  << url.host() << ", the helper's";
+          base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+              FROM_HERE,
+              base::BindOnce(
+                  [](base::WeakPtr<content::WebContents> web_contents) {
+                    if (web_contents) {
+                      OfferWidevineHelper(web_contents.get(),
+                                          /*user_asked=*/false);
+                    }
+                  },
+                  content::WebContents::FromRenderFrameHost(main_frame)
+                      ->GetWeakPtr()));
+        }
+        return;
+      }
+      // A video site, on a machine without PlayReady: there's nowhere to
+      // move it.
+      if (!can_present_as_edge) {
+        return;
+      }
     }
+#endif
     if (!MoveToWebKitPlayerAfterWidevineFailure(
             user_prefs::UserPrefs::Get(context), url, FromMojom(failure))) {
       return;
@@ -110,12 +138,7 @@ class ProtectedVideoHostImpl
                          web_contents->GetController().Reload(
                              content::ReloadType::NORMAL,
                              /*check_for_repost=*/true);
-                         // The pill names PlayReady, which a site moved to
-                         // the Widevine helper doesn't use.
-                         if (!IsWidevineHelperSite(
-                                 web_contents->GetBrowserContext(), url)) {
-                           NotifySiteMovedToWebKit(web_contents.get(), url);
-                         }
+                         NotifySiteMovedToWebKit(web_contents.get(), url);
                        },
                        web_contents->GetWeakPtr(), url));
   }

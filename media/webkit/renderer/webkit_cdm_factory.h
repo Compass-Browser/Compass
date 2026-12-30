@@ -10,6 +10,8 @@
 #include "base/functional/callback.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
+#include "compass/media/webkit/public/mojom/webkit_player.mojom-forward.h"
 #include "media/base/cdm_factory.h"
 #include "mojo/public/cpp/bindings/generic_pending_receiver.h"
 
@@ -41,6 +43,13 @@ class WebKitCdmFactory : public media::CdmFactory {
               media::CdmCreatedCB cdm_created_cb) override;
 
  private:
+  // How long a failure waits for the page's first SourceBuffer, which says
+  // whether the Widevine helper can play it: a page can ask for a licence
+  // before it has one.
+  static constexpr base::TimeDelta kWaitForMedia = base::Seconds(2);
+
+  void OnWidevineFailure(mojom::WidevineFailure failure);
+
   // Makes the CDM in `other_`, watched for failures if it's Widevine's and
   // there's somewhere else to play (WidevineWatch).
   void CreateOther(const media::CdmConfig& cdm_config,

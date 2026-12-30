@@ -4,23 +4,31 @@
 # found in the LICENSE file.
 """Packages the Widevine helper for Windows (docs/design/widevine-helper.md).
 
-  widevine_helper.py OUT [--icon ICO] [--cache DIR]
+  widevine_helper.py make FOLDER [--icon ICO] [--cache DIR]
+  widevine_helper.py pack FOLDER ZIP
 
-Run it on Windows (rcedit is a Windows program). OUT, which must not exist,
-becomes castlabs' Electron with the helper's files, its program named
+`make` runs on Windows (rcedit is a Windows program). FOLDER, which must not
+exist, becomes castlabs' Electron with the helper's files, its program named
 compass_widevine_helper.exe with Compass's name and icon: the Windows volume
-mixer shows them while it plays.
+mixer shows them while it plays. The downloads are pinned by SHA-256 and kept
+in the cache.
 
 Then, in this order: the Windows code signature, and last the VMP signature,
 which covers the program as it is and is lost with any change to it:
 
-  python -m castlabs_evs.vmp sign-pkg OUT
+  python -m castlabs_evs.vmp sign-pkg FOLDER
 
-The downloads are pinned by SHA-256 and kept in the cache.
+`pack`, anywhere, makes the archive Compass downloads and writes its size and
+hash in media/webkit/browser/widevine_helper.json, which is built into
+Compass: raise "version" there first, and "min_version" too if the new helper
+and an older Compass, or the other way around, don't understand each other.
+Upload the archive to its "url" before that Compass is released, and never
+change or remove one that was: older versions of Compass still download it.
 """
 
 import argparse
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -37,6 +45,10 @@ APP_FILES = ('main.js', 'package.json', 'player.html', 'player.js',
 # The repository is src/compass in the Chromium checkout.
 ICON = ROOT.parent / 'chrome/app/theme/chromium/win/chromium.ico'
 PROGRAM = 'compass_widevine_helper.exe'
+PIN = ROOT / 'media/webkit/browser/widevine_helper.json'
+URL = 'https://assets.compassbrowser.org/widevine-helper/%s-win-x64.zip'
+# The helper shows no text: Chromium only needs one language.
+LOCALE = 'en-US.pak'
 
 ECS_VERSION = '45.5.0'
 ECS_URL = ('https://github.com/castlabs/electron-releases/releases/download/'
@@ -93,6 +105,9 @@ def package(out, icon, ecs_zip, rcedit, run=subprocess.run):
     raise SystemExit(f'{out} exists')
   with zipfile.ZipFile(ecs_zip) as archive:
     archive.extractall(out)
+  for locale in (out / 'locales').iterdir():
+    if locale.name != LOCALE:
+      locale.unlink()
   program = out / PROGRAM
   (out / 'electron.exe').rename(program)
   app = out / 'resources/app'
@@ -103,19 +118,50 @@ def package(out, icon, ecs_zip, rcedit, run=subprocess.run):
   return program
 
 
+def pack(folder, archive, pin=PIN):
+  """The same folder always gives the same archive, so the same hash."""
+  folder = Path(folder)
+  for name in (PROGRAM, PROGRAM + '.sig'):
+    if not (folder / name).is_file():
+      raise SystemExit(f'{folder} has no {name}: is it signed?')
+  files = sorted((p.relative_to(folder).as_posix(), p)
+                 for p in folder.rglob('*') if p.is_file())
+  with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED,
+                       compresslevel=9) as out:
+    for name, path in files:
+      info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+      info.compress_type = zipfile.ZIP_DEFLATED
+      out.writestr(info, path.read_bytes())
+  values = json.loads(pin.read_text(encoding='utf-8'))
+  values['url'] = URL % values['version']
+  values['size'] = Path(archive).stat().st_size
+  values['sha256'] = sha256(archive)
+  pin.write_text(json.dumps(values, indent=2) + '\n', encoding='utf-8')
+  return values
+
+
 def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__.split('\n', 1)[0])
-  parser.add_argument('out')
-  parser.add_argument('--icon', default=ICON, type=Path)
-  parser.add_argument('--cache', type=Path,
-                      default=Path(tempfile.gettempdir()) /
-                      'compass-widevine-helper')
+  commands = parser.add_subparsers(dest='command', required=True)
+  make = commands.add_parser('make')
+  make.add_argument('folder')
+  make.add_argument('--icon', default=ICON, type=Path)
+  make.add_argument('--cache', type=Path,
+                    default=Path(tempfile.gettempdir()) /
+                    'compass-widevine-helper')
+  packing = commands.add_parser('pack')
+  packing.add_argument('folder')
+  packing.add_argument('archive')
   args = parser.parse_args(argv)
+  if args.command == 'pack':
+    values = pack(args.folder, args.archive)
+    print(f'{args.archive}: upload it to {values["url"]}')
+    return
   if sys.platform != 'win32':
     parser.error('rcedit needs Windows')
   if not args.icon.is_file():
     parser.error(f'no icon at {args.icon}')
-  program = package(args.out, args.icon,
+  program = package(args.folder, args.icon,
                     fetch(ECS_URL, ECS_SHA256, args.cache),
                     fetch(RCEDIT_URL, RCEDIT_SHA256, args.cache))
   print(f'{program}: ready to sign')

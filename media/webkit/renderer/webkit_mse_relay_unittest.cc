@@ -19,6 +19,28 @@ std::vector<uint8_t> Bytes(size_t size, uint8_t value) {
   return std::vector<uint8_t>(size, value);
 }
 
+TEST(WebKitMseRelayTest, MediaSeen) {
+  Relay audio;
+  audio.OnAddId("1", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+  // A moving cover beside it.
+  Relay cover;
+  cover.OnAddId("1", "video/mp4", "avc1.64001f");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+
+  Relay video;
+  video.OnAddId("1", "video/mp4", "avc1.64001f");
+  video.OnAddId("2", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kVideo);
+
+  Relay next;
+  next.OnAddId("1", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+  Relay both;
+  both.OnAddId("1", "video/mp4", "avc1.64001f, mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kVideo);
+}
+
 TEST(WebKitMseRelayTest, KeepsOpsInOrderUntilAttached) {
   Relay relay;
   relay.OnAddId("1", "video/mp4", "avc1.64001f");

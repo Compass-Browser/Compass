@@ -60,7 +60,8 @@ class ProtectedVideoHostBrowserTest : public InProcessBrowserTest {
     mojo::Remote<mojom::ProtectedVideoHost> host;
     BindProtectedVideoHost(web_contents()->GetPrimaryMainFrame(),
                            host.BindNewPipeAndPassReceiver());
-    host->OnWidevineFailure(failure, /*can_present_as_edge=*/true);
+    host->OnWidevineFailure(failure, /*can_present_as_edge=*/true,
+                            mojom::ProtectedMedia::kVideo);
     host.FlushForTesting();
   }
 

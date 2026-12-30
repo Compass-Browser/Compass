@@ -174,6 +174,47 @@
     For video that won&#x27;t play, or not in HD
   </message>
 
+  <!-- The audio player (docs/design/widevine-helper.md), Windows -->
+  <message name="IDS_COMPASS_AUDIO_PLAYER_DOWNLOAD_TITLE" desc="Windows: title of the dialog asking whether Compass may download an extra player for a site (such as a music service) whose protected audio it can't play itself.">
+    Download the audio player this site needs?
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_DOWNLOAD_MESSAGE" desc="Windows: body of the dialog asking whether Compass may download the audio player. Compass's server is where it's downloaded from.">
+    This site doesn't let Compass play its audio directly. Compass can download a player for it (about <ph name="SIZE">$1<ex>150</ex></ph> MB) and keep it up to date. Compass's server sees your IP address, never the site or what you play.
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_DOWNLOAD_ACCEPT" desc="Windows: button in the dialog asking whether Compass may download the audio player: agree.">
+    Download
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_DOWNLOAD_CANCEL" desc="Windows: button in the dialog asking whether Compass may download the audio player: don't. It isn't asked again until Compass restarts.">
+    Not Now
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_DOWNLOADING" desc="Windows: a notice while the audio player downloads, followed by how much of it has (62 of 146 MB) and a Cancel button.">
+    Downloading the audio player
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_PROGRESS" desc="Windows: how much of the audio player has been downloaded, after 'Downloading the audio player' in the same notice.">
+    <ph name="RECEIVED">$1<ex>62</ex></ph> of <ph name="TOTAL">$2<ex>146</ex></ph> MB
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_CANCEL" desc="Windows: button in the notice that the audio player is downloading: stops it.">
+    Cancel
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_READY" desc="Windows: a notice that the audio player was downloaded and installed; the page that needs it loads again by itself.">
+    The audio player is ready
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_FAILED" desc="Windows: a notice that the audio player's download or installation failed, with a Try Again button.">
+    Couldn't download the audio player
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_TRY_AGAIN" desc="Windows: button in the notice that the audio player couldn't be downloaded: downloads it again.">
+    Try Again
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_TITLE" desc="Windows: title of the row in the site information popup that makes the site's protected audio play in the audio player Compass downloaded, and its switch's accessible name.">
+    Audio player for this site
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_ON" desc="Windows: under the audio player row in the site information popup, when it's on: the site's audio failed with Widevine (Google's DRM; keep the name), so it plays in the extra player Compass downloaded.">
+    Widevine failed here, so its audio plays in Compass's player
+  </message>
+  <message name="IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_OFF" desc="Windows: under the audio player row in the site information popup, when it's off: when to turn it on.">
+    For audio that won't play
+  </message>
+
   <!-- Development mode bar -->
   <message name="IDS_COMPASS_DEV_MODE_BAR_ADDRESS" desc="Accessible name of the editable page address in the development mode bar.">
     Page address

@@ -87,6 +87,12 @@ inline constexpr char kWebKitPlayerAutoSites[] =
 // show (webkit_player_pref.h, LeaveWidevineHelperForVideo()).
 inline constexpr char kWidevineHelperSites[] =
     "compass.webkit_player.helper_sites";
+// Local State: the user agreed to download the helper, and the version
+// installed, if any (media/webkit/browser/widevine_helper_installer.h).
+inline constexpr char kWidevineHelperAllowed[] =
+    "compass.widevine_helper.allowed";
+inline constexpr char kWidevineHelperVersion[] =
+    "compass.widevine_helper.version";
 
 // Whether copying the page's link (Copy URL, the sidebar's Copy Link, and
 // Android's Copy URL) leaves out tracking parameters

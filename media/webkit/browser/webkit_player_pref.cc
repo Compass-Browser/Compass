@@ -43,10 +43,15 @@ bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url) {
 }
 
 bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url) {
-  return IsWidevineHelperEnabled() && IsWebKitPlayerSite(context, url) &&
-         IsWebKitPlayerAutoSite(user_prefs::UserPrefs::Get(context), url) &&
+  return IsWebKitPlayerSite(context, url) &&
+         IsWidevineHelperSiteByDefault(user_prefs::UserPrefs::Get(context),
+                                       url);
+}
+
+bool IsWidevineHelperSiteByDefault(const PrefService* prefs, const GURL& url) {
+  return IsWidevineHelperEnabled() && IsWebKitPlayerAutoSite(prefs, url) &&
          !IsBuiltInProtectedVideoSite(url) &&
-         !HasLeftWidevineHelper(user_prefs::UserPrefs::Get(context), url);
+         !HasLeftWidevineHelper(prefs, url);
 }
 
 void KeepWidevineHelperForAudio(PrefService* prefs, const GURL& url) {

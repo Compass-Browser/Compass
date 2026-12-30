@@ -49,6 +49,10 @@ renderer                       browser process            helper (ECS)
   with a video SourceBuffer it leaves the helper and is loaded again. Its
   next Widevine failure moves it to PlayReady as without the helper, if this
   machine has it.
+- **Before it's offered:** the renderer's failure report says what the page
+  gave its MediaSources (`WebKitMseRelay::MediaSeen()`, waiting up to 2
+  seconds for the first), so a video site moves to PlayReady at once and
+  nobody is asked to download a player it can't use. Unknown counts as audio.
 - **Memory on other pages:** any page could be one of the helper's, so a
   MediaSource's relay keeps what's appended until the browser has answered,
   then lets go (`WebKitMseRelay::OnSiteAnswered()`).
@@ -67,19 +71,59 @@ renderer                       browser process            helper (ECS)
   kept. A new media element for each player: Chromium doesn't let one that
   has played change its MediaKeys.
 
+## Installing it
+
+It isn't in Compass's installer (146 MB, for a few sites). On a site that
+needs it:
+
+1. Widevine fails, on a page that plays audio. The site is marked, and while
+   there's no helper it still gets Compass's own Widevine
+   (`WebKitPlayerFactoryImpl::IsWebKitPlayerSiteFor()`).
+2. `OfferWidevineHelper()` asks, on the tab. A no, a cancelled or a failed
+   download isn't offered again until Compass restarts, except by Try Again
+   or the site's switch. Leaving the page isn't an answer, nor is Esc.
+3. After a yes (`compass.widevine_helper.allowed`, for this computer's
+   Compass, not asked again), `WidevineHelperInstaller` downloads the zip
+   with a notice that counts, checks its size and SHA-256 against
+   `browser/widevine_helper.json`, built into Compass, and unpacks it in
+   `<user data>/Compass Audio Player/<version>/`. The hash decides: the
+   server can't make Compass install anything else.
+4. The page loads again, and plays in the helper.
+
+**Updates:** a Compass with a newer version in its `widevine_helper.json`
+downloads it, silently, the next time the helper starts, for the start after
+that. One older than `min_version` isn't used, so the site offers it again.
+
+**What the user sees** (`browser/ui/audio_player/`, "the audio player"): the
+question, a tab-modal dialog; the notice, upstream's toast view with a count,
+shown by Compass and not by the toast controller, whose toasts close after 8
+seconds and can't change; and the switch in the site information popup, in
+place of the PlayReady one on the helper's sites.
+
+## Making it
+
+On Windows, with `python tools\widevine_helper.py`:
+
+1. `make <folder> --icon <compass.ico>`: a pinned ECS release with
+   `media/webkit/widevine_helper/`'s files, only the English locale, its
+   program renamed and given Compass's name and icon (with rcedit, whose
+   project is archived; the file is pinned).
+2. Windows code signature, then
+   `python -m castlabs_evs.vmp sign-pkg <folder>`. The VMP signature covers
+   the program, not the app's files.
+3. `pack <folder> <zip>`: the zip, and its size and hash in
+   `widevine_helper.json`. Raise `version` there with each new one; the
+   server keeps the old ones, for the Compasses that name them.
+
 ## Trying it
 
 ```
 compass.exe --enable-features=CompassWidevineHelper
-    --compass-widevine-helper=<folder>\compass_widevine_helper.exe
 ```
 
-`python tools\widevine_helper.py <folder>`, on Windows, makes the folder: a
-pinned ECS release with `media/webkit/widevine_helper/`'s files, its program
-renamed and given Compass's name and icon (with rcedit, whose project is
-archived; the file is pinned). Then sign it with
-`python -m castlabs_evs.vmp sign-pkg <folder>`, after any Windows code
-signature. The VMP signature covers the program, not the app's files.
+`--compass-widevine-helper=<folder>\compass_widevine_helper.exe` uses a
+helper without installing it; `--compass-widevine-helper-url=<url>` downloads
+the same pinned zip from another server.
 
 ## Checking it
 
@@ -87,10 +131,12 @@ signature. The VMP signature covers the program, not the app's files.
   `node media/webkit/widevine_helper/test/helper_test.js <electron>
   <helper folder> <work folder> <encrypted.mp4>`.
 - `WidevineHelperBrowserTest`: which sites, and a helper that can't start.
+- `WidevineHelperInstallerTest`, `AudioPlayerUiBrowserTest`: the download, the
+  question and the notices.
 
 ## Left to do
 
-- castlabs' agreement.
-- Installing, updating and checking the helper's signature; the switch that
-  names the program is for development.
+- castlabs' agreement. Until then the zip isn't on the server and the feature
+  is off.
+- The helper's Windows code signature.
 - Limits on what waits in the pipe.

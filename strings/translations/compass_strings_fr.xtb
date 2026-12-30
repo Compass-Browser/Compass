@@ -40,6 +40,7 @@
 <translation id="1174133047236966407">Impossible de joindre le serveur (<ph name="TIME"/>).</translation>
 <translation id="1175668460741986770">Les dossiers dynamiques accèdent à <ph name="HOSTS"/></translation>
 <translation id="1176123604678140687">Mois d’expiration</translation>
+<translation id="1177973291224015059">Téléchargement du lecteur audio</translation>
 <translation id="1178581264944972037">Pause</translation>
 <translation id="1179882107795523482">Ses espaces ont déjà été importés, ils ont donc été laissés tels quels.</translation>
 <translation id="1181037720776840403">Retirer</translation>
@@ -91,6 +92,7 @@
 <translation id="1350189949292903547">Ajouter une liste</translation>
 <translation id="135085266245378412">Le code affiché sur l’autre appareil</translation>
 <translation id="1358515537560885005">Vos espaces, mots de passe, historique et plus encore sur tous vos appareils, chiffrés sur chacun d’eux : le serveur ne peut pas les lire.</translation>
+<translation id="1359441413468011716">Widevine a échoué ici, l’audio est donc lu dans le lecteur de Compass</translation>
 <translation id="1361051044821341372">Lien d’invitation</translation>
 <translation id="136408604613645594">Ajuster</translation>
 <translation id="1366434559813307610">Navigateurs sur cet ordinateur</translation>
@@ -197,6 +199,7 @@
 <translation id="1717218214683051432">Capteurs de mouvement</translation>
 <translation id="1718312936116502287">Utilisez une adresse Web ; <ph name="QUERY"/> y indique l’emplacement de la requête.</translation>
 <translation id="1718835860248848330">Dernière heure</translation>
+<translation id="1723367907378062077">Pour l’audio qui ne se lit pas</translation>
 <translation id="1726070693250684801">Rechercher « <ph name="PATTERN"/> » dans les fichiers</translation>
 <translation id="1742469581923031760">Connexion…</translation>
 <translation id="1744073868469054263">Mémoire mise à jour : <ph name="TEXT"/></translation>
@@ -341,6 +344,7 @@
 <translation id="2249734006322577433">Supprimer l’extension <ph name="EXTENSION"/></translation>
 <translation id="2251809247798634662">Nouvelle fenêtre de navigation privée</translation>
 <translation id="2252402250586745771">Cadre de la page</translation>
+<translation id="2268386157294651857">Impossible de télécharger le lecteur audio</translation>
 <translation id="2277348798695860037">Connecté à ChatGPT</translation>
 <translation id="2278678774801607906">Ce que vous faites dans une page.</translation>
 <translation id="2283340219607151381">Enregistrer et renseigner les adresses</translation>
@@ -592,6 +596,7 @@
 <translation id="330005531863250919">Compass peut maintenant utiliser votre abonnement ChatGPT. Vous pouvez fermer cet onglet.</translation>
 <translation id="3308012418169790893">URL de base</translation>
 <translation id="3308296529151984264">Enregistrer « <ph name="FILE"/> »</translation>
+<translation id="3316099321895659715">Ce site ne permet pas à Compass de lire directement son contenu audio. Compass peut télécharger un lecteur adapté (environ <ph name="SIZE"/> Mo) et le tenir à jour. Le serveur de Compass voit votre adresse IP, jamais le site ni ce que vous écoutez.</translation>
 <translation id="3319851601097956013">Création de votre adresse workers.dev…</translation>
 <translation id="3321495423948739063">Impossible de stocker la clé de synchronisation.</translation>
 <translation id="3326655241685890930">Espaces</translation>
@@ -683,6 +688,7 @@
 <translation id="3684154112210773576">Affichée sur toute la page</translation>
 <translation id="3685185363911132916">Lorsqu’une mise à jour est prête, proposer de relancer en bas de la barre latérale.</translation>
 <translation id="3686225439406983871">Facultatif.</translation>
+<translation id="3687087352877266500">Lecteur audio pour ce site</translation>
 <translation id="3691089693793767375">{COUNT, plural, =1 {1 onglet, dans Aujourd’hui} other {# onglets, dans Aujourd’hui}}</translation>
 <translation id="3693482992786874836">Ce numéro de carte n’est pas valide.</translation>
 <translation id="3712966523643024813">Nouveautés</translation>
@@ -1358,6 +1364,7 @@
 <translation id="6452212955424744272">Mini-lecteurs compacts</translation>
 <translation id="6461319642584297393">un nouveau profil</translation>
 <translation id="6464825623202322042">Cet appareil</translation>
+<translation id="646605772744094683"><ph name="RECEIVED"/> sur <ph name="TOTAL"/> Mo</translation>
 <translation id="6466938629278113267">Envoyer vos cookies pour <ph name="SITES"/>, afin que le plugin voie ce que vous voyez une fois connecté</translation>
 <translation id="6468485451923838994">Polices</translation>
 <translation id="6469702164109431067">Mots de passe et clés d’accès</translation>
@@ -1797,6 +1804,7 @@
 <translation id="8103186246529958600">ChatGPT a refusé la connexion (<ph name="ERROR"/>).</translation>
 <translation id="8105368624971345109">Désactiver</translation>
 <translation id="8106024110623051095">Discuter avec l’IA</translation>
+<translation id="8108767219709700126">Télécharger le lecteur audio requis par ce site ?</translation>
 <translation id="8111142250381622108">Intégré</translation>
 <translation id="8114748585010498570">Ce plugin n’existe pas.</translation>
 <translation id="8120105058480869583">Dans les réglages réseau de votre ordinateur.</translation>
@@ -1934,6 +1942,7 @@
 <translation id="8617861055215681616">S’ouvre dans un onglet</translation>
 <translation id="8627706565932943526">Erreur de synchronisation</translation>
 <translation id="8641493952932121152">{COUNT, plural, =1 {1 favori} other {# favoris}}</translation>
+<translation id="8651230225486118833">Le lecteur audio est prêt</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {Supprime « <ph name="PROFILE_NAME"/> » avec ses onglets, son historique, ses mots de passe et ses autres données sur cet appareil. Déplacez d’abord vers un autre profil les espaces que vous voulez conserver.} =1 {Supprime « <ph name="PROFILE_NAME"/> » avec son espace, ses onglets, son historique, ses mots de passe et ses autres données sur cet appareil. Déplacez d’abord vers un autre profil les espaces que vous voulez conserver.} other {Supprime « <ph name="PROFILE_NAME"/> » avec ses # espaces, ses onglets, son historique, ses mots de passe et ses autres données sur cet appareil. Déplacez d’abord vers un autre profil les espaces que vous voulez conserver.}}</translation>
 <translation id="8653132349465493117">Désépingler de la barre d’adresse</translation>
 <translation id="8653232100250783262">Lorsqu’un onglet est envoyé à un iPhone ou à un téléphone Android, le relais push de Compass (<ph name="HOST"/>) l’en informe aussitôt. Il reçoit le jeton de notification de chaque téléphone, jamais vos onglets ni vos données. Si l’option est désactivée, les onglets envoyés arrivent à la prochaine synchronisation du téléphone.</translation>

@@ -7,8 +7,10 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/task/sequenced_task_runner.h"
 #include "compass/media/webkit/common/webkit_player_features.h"
 #include "compass/media/webkit/public/mojom/webkit_player.mojom.h"
+#include "compass/media/webkit/renderer/webkit_mse_relay.h"
 #include "compass/media/webkit/renderer/webkit_renderer_hooks.h"
 #include "compass/media/webkit/renderer/widevine_watch.h"
 #include "media/base/cdm_config.h"
@@ -61,7 +63,8 @@ void ReportWidevineFailure(const BindInterfaceCallback& bind_interface,
   bind_interface.Run(host.BindNewPipeAndPassReceiver());
   // The message goes before the pipe closes.
   host->OnWidevineFailure(failure,
-                          IsPresentAsEdgeEnabled() && IsPlayReadyUsable());
+                          IsPresentAsEdgeEnabled() && IsPlayReadyUsable(),
+                          WebKitMseRelay::MediaSeen());
 }
 
 }  // namespace
@@ -117,6 +120,23 @@ void WebKitCdmFactory::Create(
       mojo::NullRemote(), nullptr));
 }
 
+void WebKitCdmFactory::OnWidevineFailure(mojom::WidevineFailure failure) {
+  base::OnceClosure report = base::BindOnce(
+      [](base::WeakPtr<WebKitCdmFactory> self, mojom::WidevineFailure failure) {
+        if (self) {
+          ReportWidevineFailure(self->bind_interface_, failure);
+        }
+      },
+      weak_factory_.GetWeakPtr(), failure);
+  if (IsWidevineHelperEnabled() &&
+      WebKitMseRelay::MediaSeen() == mojom::ProtectedMedia::kUnknown) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE, std::move(report), kWaitForMedia);
+    return;
+  }
+  std::move(report).Run();
+}
+
 void WebKitCdmFactory::CreateOther(
     const media::CdmConfig& cdm_config,
     const media::SessionMessageCB& session_message_cb,
@@ -138,7 +158,8 @@ void WebKitCdmFactory::CreateOther(
   // (docs/design/widevine-helper.md).
   if (!widevine_frame_) {
     widevine_frame_ = base::MakeRefCounted<WidevineFrame>(
-        base::BindOnce(&ReportWidevineFailure, bind_interface_));
+        base::BindOnce(&WebKitCdmFactory::OnWidevineFailure,
+                       weak_factory_.GetWeakPtr()));
   }
   auto watch = base::MakeRefCounted<WidevineWatch>(widevine_frame_);
   other_->Create(cdm_config, watch->WatchMessages(session_message_cb),

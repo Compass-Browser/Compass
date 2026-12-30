@@ -30,6 +30,10 @@
 #include "content/public/browser/gpu_service_registry.h"
 #endif
 
+#if BUILDFLAG(IS_WIN)
+#include "compass/media/webkit/browser/widevine_helper_win.h"
+#endif
+
 namespace compass::webkit {
 
 namespace {
@@ -144,7 +148,9 @@ bool WebKitPlayerFactoryImpl::IsWebKitPlayerSiteFor(
   const GURL& url =
       render_frame_host->GetOutermostMainFrame()->GetLastCommittedURL();
 #if BUILDFLAG(IS_WIN)
-  return IsWidevineHelperSite(context, url);
+  // Without the helper the site's own Widevine is tried, and watched, and
+  // its failure offers the helper (widevine_helper_offer.h).
+  return WidevineHelper::IsInstalled() && IsWidevineHelperSite(context, url);
 #else
   // (The free function, not the mojo method of the same name.)
   return ::compass::webkit::IsWebKitPlayerSite(context, url);

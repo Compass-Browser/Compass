@@ -40,6 +40,7 @@
 <translation id="1174133047236966407">無法連線伺服器（<ph name="TIME"/>）。</translation>
 <translation id="1175668460741986770">即時資料夾可存取 <ph name="HOSTS"/></translation>
 <translation id="1176123604678140687">到期月份</translation>
+<translation id="1177973291224015059">正在下載音訊播放器</translation>
 <translation id="1178581264944972037">暫停</translation>
 <translation id="1179882107795523482">之前已匯入其空間，因此保持原樣。</translation>
 <translation id="1181037720776840403">移除</translation>
@@ -91,6 +92,7 @@
 <translation id="1350189949292903547">新增清單</translation>
 <translation id="135085266245378412">另一部裝置上顯示的代碼</translation>
 <translation id="1358515537560885005">在您的所有裝置上同步空間、密碼、瀏覽記錄等內容。資料在每部裝置上加密：伺服器無法讀取。</translation>
+<translation id="1359441413468011716">Widevine 在這裡失敗，因此音訊會在 Compass 的播放器中播放</translation>
 <translation id="1361051044821341372">邀請連結</translation>
 <translation id="136408604613645594">符合視窗大小</translation>
 <translation id="1366434559813307610">這部電腦上的瀏覽器</translation>
@@ -197,6 +199,7 @@
 <translation id="1717218214683051432">動作感應器</translation>
 <translation id="1718312936116502287">請使用網址；其中的 <ph name="QUERY"/> 表示查詢內容的位置。</translation>
 <translation id="1718835860248848330">過去 1 小時</translation>
+<translation id="1723367907378062077">用於無法播放的音訊</translation>
 <translation id="1726070693250684801">在檔案中搜尋「<ph name="PATTERN"/>」</translation>
 <translation id="1742469581923031760">正在連線…</translation>
 <translation id="1744073868469054263">已更新記憶：<ph name="TEXT"/></translation>
@@ -341,6 +344,7 @@
 <translation id="2249734006322577433">移除擴充功能 <ph name="EXTENSION"/></translation>
 <translation id="2251809247798634662">新增無痕視窗</translation>
 <translation id="2252402250586745771">頁面邊框</translation>
+<translation id="2268386157294651857">無法下載音訊播放器</translation>
 <translation id="2277348798695860037">已登入 ChatGPT</translation>
 <translation id="2278678774801607906">您在頁面中執行的操作。</translation>
 <translation id="2283340219607151381">儲存並填寫地址</translation>
@@ -592,6 +596,7 @@
 <translation id="330005531863250919">Compass 現在可以使用您的 ChatGPT 方案了。您可以關閉此分頁。</translation>
 <translation id="3308012418169790893">基礎網址</translation>
 <translation id="3308296529151984264">儲存「<ph name="FILE"/>」</translation>
+<translation id="3316099321895659715">這個網站不允許 Compass 直接播放其音訊。Compass 可以為此下載一個播放器（約 <ph name="SIZE"/> MB），並讓它保持最新。Compass 的伺服器會看到您的 IP 位址，但絕不會看到該網站或您播放的內容。</translation>
 <translation id="3319851601097956013">正在建立您的 workers.dev 網址…</translation>
 <translation id="3321495423948739063">無法儲存同步金鑰。</translation>
 <translation id="3326655241685890930">空間</translation>
@@ -683,6 +688,7 @@
 <translation id="3684154112210773576">顯示在整個頁面上</translation>
 <translation id="3685185363911132916">更新就緒後，在側邊欄底部提示重新啟動。</translation>
 <translation id="3686225439406983871">選填。</translation>
+<translation id="3687087352877266500">這個網站的音訊播放器</translation>
 <translation id="3691089693793767375">{COUNT, plural, other {# 個分頁，位於「今天」中}}</translation>
 <translation id="3693482992786874836">該卡號無效。</translation>
 <translation id="3712966523643024813">新變化</translation>
@@ -1358,6 +1364,7 @@
 <translation id="6452212955424744272">緊湊迷你播放器</translation>
 <translation id="6461319642584297393">新的設定檔</translation>
 <translation id="6464825623202322042">這部裝置</translation>
+<translation id="646605772744094683"><ph name="RECEIVED"/>/<ph name="TOTAL"/> MB</translation>
 <translation id="6466938629278113267">傳送您在 <ph name="SITES"/> 的 Cookie，讓它能看到您登入後看到的內容</translation>
 <translation id="6468485451923838994">字型</translation>
 <translation id="6469702164109431067">密碼和通行金鑰</translation>
@@ -1797,6 +1804,7 @@
 <translation id="8103186246529958600">ChatGPT 拒絕了登入 (<ph name="ERROR"/>)。</translation>
 <translation id="8105368624971345109">關閉</translation>
 <translation id="8106024110623051095">與 AI 聊天</translation>
+<translation id="8108767219709700126">要下載這個網站所需的音訊播放器嗎？</translation>
 <translation id="8111142250381622108">內建</translation>
 <translation id="8114748585010498570">沒有此外掛程式。</translation>
 <translation id="8120105058480869583">位於電腦的網路設定中。</translation>
@@ -1934,6 +1942,7 @@
 <translation id="8617861055215681616">在分頁中開啟</translation>
 <translation id="8627706565932943526">同步發生錯誤</translation>
 <translation id="8641493952932121152">{COUNT, plural, other {「我的最愛」中的 # 個項目}}</translation>
+<translation id="8651230225486118833">音訊播放器已準備就緒</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {將刪除「<ph name="PROFILE_NAME"/>」及其在這部裝置上的分頁、瀏覽記錄、密碼和其他資料。請先將您想保留的空間移到其他設定檔。} other {將刪除「<ph name="PROFILE_NAME"/>」及其在這部裝置上的 # 個空間、分頁、瀏覽記錄、密碼和其他資料。請先將您想保留的空間移到其他設定檔。}}</translation>
 <translation id="8653132349465493117">從網址列取消釘選</translation>
 <translation id="8653232100250783262">當分頁傳送到 iPhone 或 Android 手機時，Compass 的推播中繼 (<ph name="HOST"/>) 會立即通知手機。它會取得每部手機的通知權杖，絕不會獲得您的分頁或資料。關閉後，傳送的分頁會在手機下次同步時到達。</translation>

@@ -73,6 +73,9 @@ class WebKitMseRelay : public media::ChunkDemuxerObserver {
   // A relay those answers apply to (SetChunkDemuxerObserverFactory()).
   static std::unique_ptr<WebKitMseRelay> CreateUntilAnswered();
 
+  // What the last MediaSource with sound in this process was given.
+  static mojom::ProtectedMedia MediaSeen();
+
   // The relay of the demuxer a renderer plays, or null.
   static WebKitMseRelay* FromChunkDemuxer(media::ChunkDemuxer* demuxer);
 
@@ -195,6 +198,10 @@ class WebKitMseRelay : public media::ChunkDemuxerObserver {
   void Send(Op op);
   // Drops the oldest appends of `id` (after its first) while over the bound.
   void TrimCache(const std::string& id) EXCLUSIVE_LOCKS_REQUIRED(lock_);
+
+  // The SourceBuffers added so far (OnAddId(), main thread only).
+  bool has_audio_ = false;
+  bool has_video_ = false;
 
   mutable base::Lock lock_;
   bool attached_ GUARDED_BY(lock_) = false;

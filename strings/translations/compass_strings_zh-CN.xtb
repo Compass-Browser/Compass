@@ -40,6 +40,7 @@
 <translation id="1174133047236966407">无法连接服务器（<ph name="TIME"/>）。</translation>
 <translation id="1175668460741986770">实时文件夹可访问 <ph name="HOSTS"/></translation>
 <translation id="1176123604678140687">到期月份</translation>
+<translation id="1177973291224015059">正在下载音频播放器</translation>
 <translation id="1178581264944972037">暂停</translation>
 <translation id="1179882107795523482">之前已导入其空间，因此保持原样。</translation>
 <translation id="1181037720776840403">移除</translation>
@@ -91,6 +92,7 @@
 <translation id="1350189949292903547">添加列表</translation>
 <translation id="135085266245378412">另一台设备上显示的代码</translation>
 <translation id="1358515537560885005">在您的所有设备上同步空间、密码、历史记录等内容。数据在每台设备上加密：服务器无法读取。</translation>
+<translation id="1359441413468011716">Widevine 在此处失败，因此音频会在 Compass 的播放器中播放</translation>
 <translation id="1361051044821341372">邀请链接</translation>
 <translation id="136408604613645594">适合窗口</translation>
 <translation id="1366434559813307610">此计算机上的浏览器</translation>
@@ -197,6 +199,7 @@
 <translation id="1717218214683051432">动作传感器</translation>
 <translation id="1718312936116502287">请使用网址；其中的 <ph name="QUERY"/> 表示查询内容的位置。</translation>
 <translation id="1718835860248848330">过去 1 小时</translation>
+<translation id="1723367907378062077">用于无法播放的音频</translation>
 <translation id="1726070693250684801">在文件中搜索“<ph name="PATTERN"/>”</translation>
 <translation id="1742469581923031760">正在连接…</translation>
 <translation id="1744073868469054263">已更新记忆：<ph name="TEXT"/></translation>
@@ -341,6 +344,7 @@
 <translation id="2249734006322577433">移除扩展程序 <ph name="EXTENSION"/></translation>
 <translation id="2251809247798634662">新建无痕窗口</translation>
 <translation id="2252402250586745771">页面边框</translation>
+<translation id="2268386157294651857">无法下载音频播放器</translation>
 <translation id="2277348798695860037">已登录 ChatGPT</translation>
 <translation id="2278678774801607906">您在页面中执行的操作。</translation>
 <translation id="2283340219607151381">保存并填写地址</translation>
@@ -592,6 +596,7 @@
 <translation id="330005531863250919">Compass 现在可以使用您的 ChatGPT 套餐了。您可以关闭此标签页。</translation>
 <translation id="3308012418169790893">基础网址</translation>
 <translation id="3308296529151984264">保存“<ph name="FILE"/>”</translation>
+<translation id="3316099321895659715">此网站不允许 Compass 直接播放其音频。Compass 可以为此下载一个播放器（约 <ph name="SIZE"/> MB），并使其保持最新。Compass 的服务器会看到您的 IP 地址，但绝不会看到该网站或您播放的内容。</translation>
 <translation id="3319851601097956013">正在创建您的 workers.dev 地址…</translation>
 <translation id="3321495423948739063">无法存储同步密钥。</translation>
 <translation id="3326655241685890930">空间</translation>
@@ -683,6 +688,7 @@
 <translation id="3684154112210773576">显示在整个页面上</translation>
 <translation id="3685185363911132916">更新就绪后，在侧边栏底部提示重新启动。</translation>
 <translation id="3686225439406983871">可选。</translation>
+<translation id="3687087352877266500">此网站的音频播放器</translation>
 <translation id="3691089693793767375">{COUNT, plural, other {# 个标签页，位于“今天”中}}</translation>
 <translation id="3693482992786874836">该卡号无效。</translation>
 <translation id="3712966523643024813">新变化</translation>
@@ -1358,6 +1364,7 @@
 <translation id="6452212955424744272">紧凑迷你播放器</translation>
 <translation id="6461319642584297393">新的个人资料</translation>
 <translation id="6464825623202322042">此设备</translation>
+<translation id="646605772744094683"><ph name="RECEIVED"/>/<ph name="TOTAL"/> MB</translation>
 <translation id="6466938629278113267">发送您在 <ph name="SITES"/> 的 Cookie，让它能看到您登录后看到的内容</translation>
 <translation id="6468485451923838994">字体</translation>
 <translation id="6469702164109431067">密码和通行密钥</translation>
@@ -1797,6 +1804,7 @@
 <translation id="8103186246529958600">ChatGPT 拒绝了登录 (<ph name="ERROR"/>)。</translation>
 <translation id="8105368624971345109">关闭</translation>
 <translation id="8106024110623051095">与 AI 聊天</translation>
+<translation id="8108767219709700126">要下载此网站所需的音频播放器吗？</translation>
 <translation id="8111142250381622108">内置</translation>
 <translation id="8114748585010498570">没有此插件。</translation>
 <translation id="8120105058480869583">位于计算机的网络设置中。</translation>
@@ -1934,6 +1942,7 @@
 <translation id="8617861055215681616">在标签页中打开</translation>
 <translation id="8627706565932943526">同步出错</translation>
 <translation id="8641493952932121152">{COUNT, plural, other {# 个收藏}}</translation>
+<translation id="8651230225486118833">音频播放器已准备就绪</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {将删除“<ph name="PROFILE_NAME"/>”及其在此设备上的标签页、历史记录、密码和其他数据。请先将您想保留的空间移到其他个人资料。} other {将删除“<ph name="PROFILE_NAME"/>”及其 # 个空间，以及在此设备上的标签页、历史记录、密码和其他数据。请先将您想保留的空间移到其他个人资料。}}</translation>
 <translation id="8653132349465493117">从地址栏取消固定</translation>
 <translation id="8653232100250783262">当标签页发送到 iPhone 或 Android 手机时，Compass 的推送中继 (<ph name="HOST"/>) 会立即通知手机。它会获得每部手机的通知令牌，绝不会获得您的标签页或数据。关闭后，发送的标签页会在手机下次同步时到达。</translation>

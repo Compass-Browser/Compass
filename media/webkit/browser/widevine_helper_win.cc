@@ -33,12 +33,13 @@
 #include "base/unguessable_token.h"
 #include "base/win/scoped_handle.h"
 #include "chrome/common/chrome_paths.h"
+#include "compass/media/webkit/browser/widevine_helper_installer.h"
 
 namespace compass::webkit {
 
 namespace {
 
-// The helper's program: development only, until Compass installs it.
+// Development: a helper that isn't the installed one.
 constexpr char kHelperSwitch[] = "compass-widevine-helper";
 
 constexpr base::TimeDelta kConnectTimeout = base::Seconds(30);
@@ -48,8 +49,10 @@ constexpr base::TimeDelta kIdleTimeout = base::Seconds(30);
 constexpr uint32_t kMaxIncomingFrame = 16 * 1024 * 1024;
 
 base::FilePath HelperPath() {
-  return base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(
-      kHelperSwitch);
+  const base::FilePath path =
+      base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(kHelperSwitch);
+  return path.empty() ? WidevineHelperInstaller::Get().InstalledProgram()
+                      : path;
 }
 
 }  // namespace
@@ -347,6 +350,7 @@ void WidevineHelper::Start() {
                           weak_factory_.GetWeakPtr()),
       base::BindOnce(&WidevineHelper::OnEnded, weak_factory_.GetWeakPtr()));
   channel_->Start(HelperPath(), user_data.AppendASCII("WidevineHelper"));
+  WidevineHelperInstaller::Get().UpdateIfOlder();
 }
 
 void WidevineHelper::Stop() {
@@ -379,6 +383,8 @@ void WidevineHelper::OnMessage(base::DictValue message) {
 
 void WidevineHelper::OnEnded() {
   Stop();
+  // In case it never started.
+  WidevineHelperInstaller::Get().CheckInstalled();
   // One at a time, as telling a page can close others, or open one in a new
   // helper (whose ids are past these).
   const int end = next_page_;

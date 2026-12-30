@@ -104,6 +104,21 @@ action("player_page") {
   ]
 }
 
+# The Widevine helper this build installs, as kWidevineHelperJson
+# (tools/widevine_helper.py writes it).
+action("widevine_helper_json") {
+  script = "//compass/build/embed_text.py"
+  inputs = [ "browser/widevine_helper.json" ]
+  outputs = [ "$target_gen_dir/widevine_helper_json.h" ]
+  args = [
+    "--out",
+    rebase_path(outputs[0], root_build_dir),
+    "--namespace",
+    "compass::webkit",
+    "kWidevineHelperJson=" + rebase_path(inputs[0], root_build_dir),
+  ]
+}
+
 source_set("browser") {
   # The Widevine failure report, on every platform with protected video
   # sites (macOS and Windows; nothing binds it elsewhere).
@@ -146,10 +161,22 @@ source_set("browser") {
   if (is_win) {
     sources += [
       "browser/webkit_player_page_win.cc",
+      "browser/widevine_helper_installer.cc",
+      "browser/widevine_helper_installer.h",
+      "browser/widevine_helper_offer.cc",
+      "browser/widevine_helper_offer.h",
       "browser/widevine_helper_win.cc",
       "browser/widevine_helper_win.h",
     ]
-    deps += [ "//chrome/common:constants" ]
+    deps += [
+      ":widevine_helper_json",
+      "//chrome/common:constants",
+      "//compass/browser/prefs",
+      "//components/prefs",
+      "//crypto",
+      "//services/network/public/cpp",
+      "//third_party/zlib/google:zip",
+    ]
   }
   if (is_mac) {
     sources += [ "browser/webkit_player_page.mm" ]
@@ -267,4 +294,16 @@ source_set("unit_tests") {
     "//ui/gfx/geometry",
     "//url",
   ]
+  if (is_win) {
+    sources += [ "browser/widevine_helper_installer_unittest.cc" ]
+    deps += [
+      ":browser",
+      ":widevine_helper_json",
+      "//crypto",
+      "//net",
+      "//services/network:test_support",
+      "//services/network/public/cpp",
+      "//third_party/zlib/google:zip",
+    ]
+  }
 }

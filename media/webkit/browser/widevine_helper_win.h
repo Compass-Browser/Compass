@@ -46,7 +46,8 @@ class WidevineHelper {
   WidevineHelper(const WidevineHelper&) = delete;
   WidevineHelper& operator=(const WidevineHelper&) = delete;
 
-  // Whether there's a helper to start (--compass-widevine-helper names it).
+  // Whether there's a helper to start: the installed one
+  // (WidevineHelperInstaller), or --compass-widevine-helper's.
   static bool IsInstalled();
 
   // Opens a page in the helper, starting it if it isn't running; returns the

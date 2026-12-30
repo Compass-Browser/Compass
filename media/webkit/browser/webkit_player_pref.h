@@ -42,6 +42,9 @@ bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url);
 // on Windows (docs/design/widevine-helper.md): Widevine failed there, and
 // the helper is on. Such a site doesn't present as Edge.
 bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url);
+// The same, also when the user turned the site off: its switch in the site
+// information popup is the helper's.
+bool IsWidevineHelperSiteByDefault(const PrefService* prefs, const GURL& url);
 
 // The helper plays a page's protected audio at `url`: the site stays there,
 // also if a video comes later (which plays without its picture).

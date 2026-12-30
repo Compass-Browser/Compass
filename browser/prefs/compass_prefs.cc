@@ -118,6 +118,8 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
   // translation.md, "Asking first"). By name, as above.
   registry->RegisterBooleanPref("compass.translate.model_downloads_allowed",
                                 false);
+  registry->RegisterBooleanPref(prefs::kWidevineHelperAllowed, false);
+  registry->RegisterStringPref(prefs::kWidevineHelperVersion, std::string());
   // The first-run onboarding was finished or skipped.
   registry->RegisterBooleanPref(prefs::kOnboardingDone, false);
   // Optional analytics: off until the user turns it on

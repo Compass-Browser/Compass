@@ -64,6 +64,8 @@ struct SiteAnswers {
   base::Lock lock;
   int waiting GUARDED_BY(lock) = 0;
   bool wanted GUARDED_BY(lock) = false;
+  mojom::ProtectedMedia media GUARDED_BY(lock) =
+      mojom::ProtectedMedia::kUnknown;
   std::set<WebKitMseRelay*> relays GUARDED_BY(lock);
 };
 
@@ -225,6 +227,13 @@ std::unique_ptr<WebKitMseRelay> WebKitMseRelay::CreateUntilAnswered() {
   return relay;
 }
 
+// static
+mojom::ProtectedMedia WebKitMseRelay::MediaSeen() {
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  return answers.media;
+}
+
 void WebKitMseRelay::Discard() {
   base::AutoLock lock(lock_);
   if (attached_) {
@@ -378,6 +387,22 @@ std::vector<WebKitMseRelay::Op> WebKitMseRelay::TakeCachedOpsForTesting() {
 void WebKitMseRelay::OnAddId(const std::string& id,
                              const std::string& content_type,
                              const std::string& codecs) {
+  {
+    SiteAnswers& answers = GetSiteAnswers();
+    base::AutoLock lock(answers.lock);
+    const bool video = content_type.starts_with("video/");
+    has_video_ |= video;
+    // "avc1..., mp4a...": both in one.
+    has_audio_ |= !video || codecs.contains(',');
+    if (has_audio_) {
+      answers.media = has_video_ ? mojom::ProtectedMedia::kVideo
+                                 : mojom::ProtectedMedia::kAudio;
+    } else if (answers.media == mojom::ProtectedMedia::kUnknown) {
+      // A picture without sound, such as a cover that moves, says nothing
+      // about a page that plays audio beside it.
+      answers.media = mojom::ProtectedMedia::kVideo;
+    }
+  }
   Send(AddSourceBuffer{id, content_type, codecs});
 }
 

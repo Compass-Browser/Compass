@@ -24,6 +24,10 @@
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "compass/browser/ui/audio_player/audio_player_ui.h"
+#endif
+
 namespace compass::toasts {
 namespace {
 
@@ -87,6 +91,10 @@ void RegisterCompassToasts(ToastRegistry* registry) {
           .Build());
   webkit::SetSiteMovedToWebKitCallback(
       base::BindRepeating(&ShowWebKitPlayerToast));
+
+#if BUILDFLAG(IS_WIN)
+  InstallAudioPlayerUi();
+#endif
 
   // Copy Text from Image (text_from_image/text_from_image.cc).
   registry->RegisterToast(
