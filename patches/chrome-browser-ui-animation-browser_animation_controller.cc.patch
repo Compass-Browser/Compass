@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/ui/animation/browser_animation_controller.cc b/chrome/browser/ui/animation/browser_animation_controller.cc
+index e8b59e5765b3fef28d33ab46d7a2a9a581d2e666..d2fba542c7fd992ac8a805cd230c5ff24105d2e3 100644
+--- a/chrome/browser/ui/animation/browser_animation_controller.cc
++++ b/chrome/browser/ui/animation/browser_animation_controller.cc
+@@ -488,6 +488,7 @@ class BrowserAnimationController::GroupData : public gfx::AnimationDelegate {
+   void Start(BrowserAnimationMotion motion, MotionInfo motion_info) {
+     const auto params = GetParamsLookup();
+     OnCancel(params);
++    ++starts_;
+     current_motion_ = motion;
+     current_motion_info_ = std::move(motion_info);
+     UpdateCurrentValues(base::Milliseconds(0), 0.0, params);
+@@ -619,7 +620,14 @@ class BrowserAnimationController::GroupData : public gfx::AnimationDelegate {
+       logger_->MaybeLog();
+       logger_.reset();
+     }
++    const size_t starts = starts_;
+     Notify(BrowserAnimationUpdate::kEnded);
++    // Compass: a listener may start the next motion, as the sidebar does when
++    // it opens on hover right as it closes. That already canceled this one and
++    // persisted its values; clearing the new one crashed on its first frame.
++    if (starts != starts_) {
++      return;
++    }
+     current_motion_ = BrowserAnimationMotion();
+     PersistCurrentValues(params);
+   }
+@@ -706,6 +714,8 @@ class BrowserAnimationController::GroupData : public gfx::AnimationDelegate {
+   ValueLookup current_values_;
+   BrowserAnimationMotion current_motion_;
+   MotionInfo current_motion_info_;
++  // Compass: how many motions were started (see OnAnimationEnded()).
++  size_t starts_ = 0;
+   std::optional<Animator> animator_;
+   std::optional<Logger> logger_;
+ 

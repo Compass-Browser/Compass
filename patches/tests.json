@@ -611,6 +611,11 @@
   "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-top-TopToolbarOverlayMediator.java.patch": {
     "manual": "On Android, no toolbar overlay (scrolling shadow/toolbar snapshot) shows under Compass's shell."
   },
+  "patches/chrome-browser-ui-animation-browser_animation_controller.cc.patch": {
+    "tests": [
+      "CompassSidebarMotionBrowserTest.OpensOnHoverAsItCloses"
+    ]
+  },
   "patches/chrome-browser-ui-browser.cc.patch": {
     "tests": [
       "CommandBarBrowserTest.ClosingTheLastTabKeepsTheWindow",
