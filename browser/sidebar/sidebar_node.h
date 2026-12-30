@@ -5,6 +5,8 @@
 #ifndef COMPASS_BROWSER_SIDEBAR_SIDEBAR_NODE_H_
 #define COMPASS_BROWSER_SIDEBAR_SIDEBAR_NODE_H_
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -13,6 +15,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
 #include "base/uuid.h"
+#include "compass/browser/sidebar/space_icon.h"
 #include "base/values.h"
 #include "url/gurl.h"
 
@@ -65,6 +68,9 @@ class SidebarNode {
     kTab,
     // One sidebar entry that shows its child tabs (panes) side by side.
     kSplit,
+    // A line between pinned entries, with an optional title and icon
+    // (docs/design/sidebar.md, "Dividers"). Has no children.
+    kDivider,
   };
 
   // How a split's panes are laid out (docs/design/sidebar.md, "Split
@@ -104,7 +110,8 @@ class SidebarNode {
   // Stable: saved with the node, and the same on every synced device.
   const base::Uuid& id() const { return id_; }
   Type type() const { return type_; }
-  // A tab's page title, a folder's name.
+  // A tab's page title, a folder's name, a divider's title (which can be
+  // empty).
   const std::u16string& title() const { return title_; }
   // The name the user gave a tab, or empty. Kept while its page's title
   // changes, and saved.
@@ -147,8 +154,17 @@ class SidebarNode {
   bool collapsed() const { return collapsed_; }
   // A folder's color (#35, docs/design/sidebar.md, "Folder colors"): a
   // palette index as CompassSpace.color numbers them, 2 blue to 8 green
-  // (kFolderColor*), or 0 for none. Saved and synced. 0 for other nodes.
+  // (kFolderColor*), or 0 for none. Saved and synced. A divider can have one
+  // too, for its icon; 0 for other nodes.
   int color() const { return color_; }
+  // A color of the user's own, off the palette, as 0xRRGGBB: color() is then
+  // the palette's closest to it, which is what older versions and clients
+  // show. nullopt otherwise. Saved and synced. See GetNodeColor()
+  // (space_model.h) for the one to show.
+  std::optional<uint32_t> custom_color() const { return custom_color_; }
+  // A folder's or divider's own icon; none for the usual folder, for a
+  // divider without one and for other nodes. Saved and synced.
+  const SpaceIcon& icon() const { return icon_; }
   // Whether a folder is a tab tree (docs/design/sidebar.md, "Tree-style
   // tabs"): drawn as its first entry, a tab or a split, with the rest of its
   // entries (the tabs opened from it) under that one, and no row of its own.
@@ -197,6 +213,10 @@ class SidebarNode {
     return children_;
   }
 
+  // How many children there are, dividers aside: a Today folder with none is
+  // an empty one.
+  size_t CountEntries() const;
+
   // Returns the position of |child|, which must be a child of this node.
   size_t GetIndexOf(const SidebarNode* child) const;
 
@@ -220,6 +240,8 @@ class SidebarNode {
   base::Time last_active_;
   bool collapsed_ = false;
   int color_ = 0;
+  std::optional<uint32_t> custom_color_;
+  SpaceIcon icon_;
   bool tab_tree_ = false;
   SplitLayout split_layout_ = SplitLayout::kSideBySide;
   std::vector<double> split_shares_;

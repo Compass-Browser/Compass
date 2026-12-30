@@ -155,6 +155,8 @@ std::optional<Type> TypeFromProto(int type) {
       return Type::kFolder;
     case kNodeSplit:
       return Type::kSplit;
+    case kNodeDivider:
+      return Type::kDivider;
     default:
       return std::nullopt;
   }
@@ -168,6 +170,8 @@ int TypeToProto(Type type) {
       return kNodeFolder;
     case Type::kSplit:
       return kNodeSplit;
+    case Type::kDivider:
+      return kNodeDivider;
     case Type::kRoot:
       break;
   }
@@ -236,6 +240,91 @@ std::optional<SidebarNode::NameSource> NameSourceFromProto(int value) {
   }
 }
 
+// Colors and icons, of spaces, folders and dividers (docs/design/sync.md,
+// "Space themes").
+constexpr uint32_t kMaxRgb = 0xFFFFFF;
+constexpr std::string_view kIconEmojiPrefix = "emoji:";
+constexpr std::string_view kIconSymbolPrefix = "symbol:";
+
+std::optional<SpaceColor> FromPaletteIndex(int index) {
+  if (index < 1 || index > static_cast<int>(kSpaceColorPalette.size())) {
+    return std::nullopt;
+  }
+  return kSpaceColorPalette[index - 1].color;
+}
+
+SpaceColor FromRgb(uint32_t rgb) {
+  return SpaceColor::FromSkColor(static_cast<SkColor>(rgb));
+}
+
+uint32_t ToRgb(SpaceColor color) {
+  return color.tint().value_or(SK_ColorBLACK) & kMaxRgb;
+}
+
+// The color of a space, folder or divider, or nullopt if the entity has none
+// this version reads.
+template <typename Proto>
+std::optional<SpaceColor> SpaceColorFromProto(const Proto& space) {
+  // `color_rgb` counts only while `color` still matches it: a client that
+  // predates it may have picked a palette color since.
+  if (space.has_color_rgb() && space.color_rgb() <= kMaxRgb &&
+      space.color() == GetNearestSpaceColorIndex(space.color_rgb())) {
+    return FromRgb(space.color_rgb());
+  }
+  return FromPaletteIndex(space.color());
+}
+
+template <typename Proto>
+void SpaceColorToProto(SpaceColor color, Proto& proto) {
+  if (const int index = GetSpaceColorIndex(color)) {
+    proto.set_color(index);
+    proto.clear_color_rgb();
+    return;
+  }
+  const uint32_t rgb = ToRgb(color);
+  proto.set_color(GetNearestSpaceColorIndex(rgb));
+  proto.set_color_rgb(rgb);
+}
+
+// nullopt for an icon this version can't read (another kind, or invalid).
+std::optional<SpaceIcon> IconFromProto(std::string_view value) {
+  if (value.empty()) {
+    return SpaceIcon();
+  }
+  if (base::StartsWith(value, kIconEmojiPrefix)) {
+    return SpaceIcon::Emoji(value.substr(kIconEmojiPrefix.size()));
+  }
+  if (base::StartsWith(value, kIconSymbolPrefix)) {
+    return SpaceIcon::Symbol(value.substr(kIconSymbolPrefix.size()));
+  }
+  return std::nullopt;
+}
+
+std::string IconToProto(const SpaceIcon& icon) {
+  switch (icon.kind()) {
+    case SpaceIcon::Kind::kNone:
+      return std::string();
+    case SpaceIcon::Kind::kEmoji:
+      return std::string(kIconEmojiPrefix) + icon.value();
+    case SpaceIcon::Kind::kSymbol:
+      return std::string(kIconSymbolPrefix) + icon.value();
+  }
+  NOTREACHED();
+}
+
+// A folder's or divider's color, grey for none.
+SpaceColor NodeColorFromProto(const sync_pb::CompassNode& node) {
+  return SpaceColorFromProto(node).value_or(SpaceColor());
+}
+
+void ApplyNodeLook(SpaceModel& model,
+                   SidebarNode* node,
+                   const sync_pb::CompassNode& remote) {
+  model.SetNodeColor(node, NodeColorFromProto(remote));
+  model.SetNodeIcon(node,
+                    IconFromProto(remote.icon()).value_or(SpaceIcon()));
+}
+
 // The node's own fields: what it shows, not where it is.
 void FillNodeContent(const SidebarNode& node, sync_pb::CompassNode& proto) {
   const bool tab = node.type() == Type::kTab;
@@ -255,15 +344,19 @@ void FillNodeContent(const SidebarNode& node, sync_pb::CompassNode& proto) {
   // Never space_uuid, which a client from before this field clears.
   COMPASS_SET_STRING(proto, favorite_space_uuid,
                      node.favorite_space().AsLowercaseString());
-  // A folder's color (#35); absent for none.
-  const int color =
-      node.type() == Type::kFolder ? node.color() : kFolderColorNone;
-  if (proto.color() != color) {
-    if (IsFolderColor(color)) {
-      proto.set_color(color);
-    } else {
+  // A folder's or divider's color (#35), absent for none, and icon, kept if
+  // this version can't read it.
+  if (const SpaceColor color = GetNodeColor(node);
+      NodeColorFromProto(proto) != color) {
+    if (color.is_grey()) {
       proto.clear_color();
+      proto.clear_color_rgb();
+    } else {
+      SpaceColorToProto(color, proto);
     }
+  }
+  if (IconFromProto(proto.icon()).value_or(SpaceIcon()) != node.icon()) {
+    COMPASS_SET_STRING(proto, icon, IconToProto(node.icon()));
   }
   const bool collapsed = node.type() == Type::kFolder && node.collapsed();
   if (proto.collapsed() != collapsed) {
@@ -453,74 +546,9 @@ void CollectSplits(const SidebarNode& node, std::vector<base::Uuid>& splits) {
 // equivalent encoding (an older client's, or a stale `color_rgb`) isn't
 // rewritten, and an applied remote value isn't committed back.
 
-constexpr uint32_t kMaxRgb = 0xFFFFFF;
-constexpr std::string_view kIconEmojiPrefix = "emoji:";
-constexpr std::string_view kIconSymbolPrefix = "symbol:";
 constexpr int kAppearanceAuto = 1;
 constexpr int kAppearanceLight = 2;
 constexpr int kAppearanceDark = 3;
-
-// |color|'s 1-based index in kSpaceColorPalette, or 0 if it's off it.
-int PaletteIndex(SpaceColor color) {
-  for (size_t i = 0; i < kSpaceColorPalette.size(); ++i) {
-    if (kSpaceColorPalette[i].color == color) {
-      return static_cast<int>(i) + 1;
-    }
-  }
-  return 0;
-}
-
-std::optional<SpaceColor> FromPaletteIndex(int index) {
-  if (index < 1 || index > static_cast<int>(kSpaceColorPalette.size())) {
-    return std::nullopt;
-  }
-  return kSpaceColorPalette[index - 1].color;
-}
-
-// The index of the palette color closest to |rgb| (0xRRGGBB), grey aside:
-// what clients that only know CompassSpace.color show for it.
-int NearestPaletteIndex(uint32_t rgb) {
-  const int red = (rgb >> 16) & 0xFF;
-  const int green = (rgb >> 8) & 0xFF;
-  const int blue = rgb & 0xFF;
-  int best = 0;
-  int best_distance = std::numeric_limits<int>::max();
-  for (size_t i = 0; i < kSpaceColorPalette.size(); ++i) {
-    const std::optional<SkColor> tint = kSpaceColorPalette[i].color.tint();
-    if (!tint) {
-      continue;
-    }
-    const int dr = static_cast<int>(SkColorGetR(*tint)) - red;
-    const int dg = static_cast<int>(SkColorGetG(*tint)) - green;
-    const int db = static_cast<int>(SkColorGetB(*tint)) - blue;
-    const int distance = dr * dr + dg * dg + db * db;
-    if (distance < best_distance) {
-      best_distance = distance;
-      best = static_cast<int>(i) + 1;
-    }
-  }
-  return best;
-}
-
-SpaceColor FromRgb(uint32_t rgb) {
-  return SpaceColor::FromSkColor(static_cast<SkColor>(rgb));
-}
-
-uint32_t ToRgb(SpaceColor color) {
-  return color.tint().value_or(SK_ColorBLACK) & kMaxRgb;
-}
-
-// The space's color, or nullopt if the entity has none this version reads.
-std::optional<SpaceColor> SpaceColorFromProto(
-    const sync_pb::CompassSpace& space) {
-  // `color_rgb` counts only while `color` still matches it: a client that
-  // predates it may have picked a palette color since.
-  if (space.has_color_rgb() && space.color_rgb() <= kMaxRgb &&
-      space.color() == NearestPaletteIndex(space.color_rgb())) {
-    return FromRgb(space.color_rgb());
-  }
-  return FromPaletteIndex(space.color());
-}
 
 std::optional<SpaceColor> ColorFromProto(const sync_pb::CompassColor& proto) {
   if (proto.has_rgb()) {
@@ -534,7 +562,7 @@ std::optional<SpaceColor> ColorFromProto(const sync_pb::CompassColor& proto) {
 
 sync_pb::CompassColor ColorToProto(SpaceColor color) {
   sync_pb::CompassColor proto;
-  if (const int index = PaletteIndex(color)) {
+  if (const int index = GetSpaceColorIndex(color)) {
     proto.set_palette(index);
   } else {
     proto.set_rgb(ToRgb(color));
@@ -580,43 +608,10 @@ int AppearanceToProto(SpaceAppearance appearance) {
   NOTREACHED();
 }
 
-// nullopt for an icon this version can't read (another kind, or invalid).
-std::optional<SpaceIcon> IconFromProto(std::string_view value) {
-  if (value.empty()) {
-    return SpaceIcon();
-  }
-  if (base::StartsWith(value, kIconEmojiPrefix)) {
-    return SpaceIcon::Emoji(value.substr(kIconEmojiPrefix.size()));
-  }
-  if (base::StartsWith(value, kIconSymbolPrefix)) {
-    return SpaceIcon::Symbol(value.substr(kIconSymbolPrefix.size()));
-  }
-  return std::nullopt;
-}
-
-std::string IconToProto(const SpaceIcon& icon) {
-  switch (icon.kind()) {
-    case SpaceIcon::Kind::kNone:
-      return std::string();
-    case SpaceIcon::Kind::kEmoji:
-      return std::string(kIconEmojiPrefix) + icon.value();
-    case SpaceIcon::Kind::kSymbol:
-      return std::string(kIconSymbolPrefix) + icon.value();
-  }
-  NOTREACHED();
-}
-
 // Writes |model|'s theme into |space|, leaving what already says the same.
 void ThemeToProto(const SpaceModel& model, sync_pb::CompassSpace& space) {
   if (SpaceColorFromProto(space) != model.color()) {
-    if (const int index = PaletteIndex(model.color())) {
-      space.set_color(index);
-      space.clear_color_rgb();
-    } else {
-      const uint32_t rgb = ToRgb(model.color());
-      space.set_color(NearestPaletteIndex(rgb));
-      space.set_color_rgb(rgb);
-    }
+    SpaceColorToProto(model.color(), space);
   }
 
   bool gradient_same = space.gradient_size() ==
@@ -1890,6 +1885,7 @@ bool CompassSpacesSyncBridge::IsSyncableToday(const SidebarNode& node) const {
                return IsSyncableToday(*pane);
              });
     case Type::kFolder:
+    case Type::kDivider:
     case Type::kRoot:
       return true;
   }
@@ -2694,6 +2690,9 @@ void CompassSpacesSyncBridge::ApplyNodes(const std::vector<std::string>& keys,
         case Type::kSplit:
           node = target->AddSplit(root, end, id);
           break;
+        case Type::kDivider:
+          node = target->AddDivider(root, end, title, id);
+          break;
         case Type::kRoot:
           break;
       }
@@ -3086,18 +3085,24 @@ SidebarNode* CompassSpacesSyncBridge::CopyNode(SpaceModel& model,
         copy = model.AddLiveFolder(parent, index, node.title(),
                                    *node.live_source());
         model.SetCollapsed(copy, node.collapsed());
-        model.SetFolderColor(copy, node.color());
+        model.SetNodeColor(copy, GetNodeColor(node));
         break;
       }
       copy = model.AddFolder(parent, index, node.title());
       model.SetCollapsed(copy, node.collapsed());
-      model.SetFolderColor(copy, node.color());
+      model.SetNodeColor(copy, GetNodeColor(node));
+      model.SetNodeIcon(copy, node.icon());
       model.SetNameSource(copy, node.name_source());
       model.SetNameBeforeClaude(copy, node.name_before_claude());
       for (const auto& child : node.children()) {
         CopyNode(model, *child, copy, copy->children().size());
       }
       model.SetTabTree(copy, node.tab_tree());
+      break;
+    case Type::kDivider:
+      copy = model.AddDivider(parent, index, node.title());
+      model.SetNodeColor(copy, GetNodeColor(node));
+      model.SetNodeIcon(copy, node.icon());
       break;
     case Type::kRoot:
       NOTREACHED();
@@ -3686,6 +3691,11 @@ void ApplyNodeContent(SpaceModel& model,
         model.SetLastActive(node, last_active);
       }
     }
+  } else if (node->type() == Type::kDivider) {
+    if (node->title() != title) {
+      model.SetTitle(node, title);
+    }
+    ApplyNodeLook(model, node, remote);
   } else if (node->type() == Type::kSplit) {
     model.SetSplitLayout(
         node, SplitLayoutFromProto(remote.split_layout()),
@@ -3696,7 +3706,7 @@ void ApplyNodeContent(SpaceModel& model,
       model.SetTitle(node, title);
     }
     model.SetCollapsed(node, remote.collapsed());
-    model.SetFolderColor(node, remote.color());
+    ApplyNodeLook(model, node, remote);
     model.SetTabTree(node, remote.tab_tree() && !node->is_live_folder());
     // Whose name it is: a name the user gave on another device stops
     // Claude here too.

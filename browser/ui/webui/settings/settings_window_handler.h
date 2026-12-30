@@ -128,6 +128,7 @@ class SettingsWindowHandler
   void GetDownloadLocation(GetDownloadLocationCallback callback) override;
   void ChooseDownloadLocation() override;
   void ChooseNewTabImage(ChooseNewTabImageCallback callback) override;
+  void GetNewTabExtensions(GetNewTabExtensionsCallback callback) override;
   void SetNewTabUrl(const std::string& text,
                     SetNewTabUrlCallback callback) override;
   void GetFonts(GetFontsCallback callback) override;

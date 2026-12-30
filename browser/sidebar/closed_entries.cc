@@ -119,8 +119,9 @@ void ClosedEntries::RecordRemoval(const SpaceModel& model,
   // A Today folder closes as its last entry leaves, and so on up
   // (SpaceModel's invariants): it comes back with the entry.
   const SidebarNode* node = &entry;
-  while (node->parent()->type() == Type::kFolder &&
-         node->parent()->children().size() == 1 &&
+  while (node->type() != Type::kDivider &&
+         node->parent()->type() == Type::kFolder &&
+         node->parent()->CountEntries() == 1 &&
          model.today_root()->Contains(node->parent())) {
     node = node->parent();
   }

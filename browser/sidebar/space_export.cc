@@ -90,6 +90,7 @@ void WriteChildren(std::string& out, int depth, const SidebarNode& parent) {
         WriteChildren(out, depth + 1, *child);
         CloseFolder(out, depth);
         break;
+      case SidebarNode::Type::kDivider:
       case SidebarNode::Type::kRoot:
         break;
     }

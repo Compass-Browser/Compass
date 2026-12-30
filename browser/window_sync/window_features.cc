@@ -969,7 +969,9 @@ void MoveEntryToSpace(Profile* profile, SidebarNode* node, SpaceModel& target) {
   if (!source || service->space_list().FindSpace(target.id()) != &target) {
     return;
   }
-  SidebarNode* new_parent = source->pinned_root()->Contains(node)
+  // A divider is Pinned's, also one from a folder in Today.
+  SidebarNode* new_parent = source->pinned_root()->Contains(node) ||
+                                    node->type() == SidebarNode::Type::kDivider
                                 ? target.pinned_root()
                                 : target.today_root();
   MoveEntry(profile, node, target, new_parent, new_parent->children().size());

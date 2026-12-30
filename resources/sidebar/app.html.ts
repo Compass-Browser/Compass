@@ -158,6 +158,7 @@ ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
            (preview: Preview) => html`
     <compass-sidebar-preview side="${preview.side}" aria-hidden="true"
         active-tab="${this.activeTabLook_}"
+        folder-style="${this.folderStyle_}"
         .space="${preview.space}" .tree="${preview.tree}"
         .entriesScrollTop="${preview.scrollTop}">
     </compass-sidebar-preview>`)}

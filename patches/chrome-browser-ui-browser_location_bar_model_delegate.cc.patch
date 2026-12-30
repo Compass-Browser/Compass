@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/browser_location_bar_model_delegate.cc b/chrome/browser/ui/browser_location_bar_model_delegate.cc
+index 4742779b3a55816799c5e180bbe17f83cd17055b..3cec588e8c5f9f6314d300dd3f289e391d4eada6 100644
+--- a/chrome/browser/ui/browser_location_bar_model_delegate.cc
++++ b/chrome/browser/ui/browser_location_bar_model_delegate.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/check_deref.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "compass/browser/ui/views/sidebar/toolbar_address.h"
+ 
+ BrowserLocationBarModelDelegate::BrowserLocationBarModelDelegate(
+     TabStripModel* tab_strip_model)
+@@ -17,3 +18,9 @@ content::WebContents* BrowserLocationBarModelDelegate::GetActiveWebContents()
+     const {
+   return tab_strip_model_->GetActiveWebContents();
+ }
++
++bool BrowserLocationBarModelDelegate::ShouldTrimDisplayUrlAfterHostName()
++    const {
++  // Compass: "Show only the site's name" (docs/design/command-bar.md).
++  return compass::ShowsOnlySiteName(GetActiveWebContents());
++}

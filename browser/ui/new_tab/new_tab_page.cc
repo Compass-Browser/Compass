@@ -4,6 +4,7 @@
 
 #include "compass/browser/ui/new_tab/new_tab_page.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "base/files/file_util.h"
@@ -18,12 +19,17 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/common/webui_url_constants.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/prefs/pref_service.h"
 #include "components/url_formatter/url_fixer.h"
+#include "extensions/browser/extension_registry.h"
+#include "extensions/common/extension.h"
+#include "extensions/common/manifest.h"
+#include "extensions/common/manifest_handlers/chrome_url_overrides_handler.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
@@ -65,6 +71,19 @@ bool CopyImage(const base::FilePath& source,
   return true;
 }
 
+// The page of the extension the user chose (prefs::kNewTabExtension), while
+// it's on.
+std::optional<GURL> GetNewTabExtensionURL(Profile* profile) {
+  const std::string& id =
+      profile->GetPrefs()->GetString(prefs::kNewTabExtension);
+  for (const NewTabExtension& extension : GetNewTabExtensions(profile)) {
+    if (extension.id == id) {
+      return extension.url;
+    }
+  }
+  return std::nullopt;
+}
+
 }  // namespace
 
 prefs::NewTabPage GetNewTabPage(Profile* profile) {
@@ -80,10 +99,36 @@ prefs::NewTabPage GetNewTabPage(Profile* profile) {
       return FixupNewTabURL(prefs->GetString(prefs::kNewTabURL))
                  ? prefs::NewTabPage::kWebsite
                  : prefs::NewTabPage::kEmpty;
+    case prefs::NewTabPage::kExtension:
+      return GetNewTabExtensionURL(profile) ? prefs::NewTabPage::kExtension
+                                            : prefs::NewTabPage::kEmpty;
     case prefs::NewTabPage::kEmpty:
       break;
   }
   return prefs::NewTabPage::kEmpty;
+}
+
+std::vector<NewTabExtension> GetNewTabExtensions(Profile* profile) {
+  std::vector<NewTabExtension> found;
+  if (profile->IsOffTheRecord()) {
+    return found;
+  }
+  for (const scoped_refptr<const extensions::Extension>& extension :
+       extensions::ExtensionRegistry::Get(profile)->enabled_extensions()) {
+    if (extensions::Manifest::IsComponentLocation(extension->location())) {
+      continue;
+    }
+    const extensions::URLOverrides::URLOverrideMap& overrides =
+        extensions::URLOverrides::GetChromeURLOverrides(extension.get());
+    if (auto it = overrides.find(chrome::kChromeUINewTabHost);
+        it != overrides.end()) {
+      found.push_back({extension->id(), extension->name(), it->second});
+    }
+  }
+  std::ranges::sort(found, [](const auto& a, const auto& b) {
+    return base::CompareCaseInsensitiveASCII(a.name, b.name) < 0;
+  });
+  return found;
 }
 
 bool OpenStartPage(BrowserWindowInterface* browser) {
@@ -96,12 +141,21 @@ bool OpenStartPage(BrowserWindowInterface* browser) {
       features->is_parking_window()) {
     return false;
   }
-  if (GetNewTabPage(profile) == prefs::NewTabPage::kWebsite) {
+  std::optional<GURL> url;
+  switch (GetNewTabPage(profile)) {
+    case prefs::NewTabPage::kWebsite:
+      url = FixupNewTabURL(profile->GetPrefs()->GetString(prefs::kNewTabURL));
+      break;
+    case prefs::NewTabPage::kExtension:
+      url = GetNewTabExtensionURL(profile);
+      break;
+    case prefs::NewTabPage::kEmpty:
+    case prefs::NewTabPage::kImage:
+      break;
+  }
+  if (url) {
     // A new foreground tab is a new Today entry (TabStripBridge).
-    NavigateParams params(
-        browser, *FixupNewTabURL(profile->GetPrefs()->GetString(
-                     prefs::kNewTabURL)),
-        ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
+    NavigateParams params(browser, *url, ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
     params.disposition = WindowOpenDisposition::kNewForegroundTab;
     params.window_action = NavigateParams::WindowAction::kShowWindow;
     Navigate(&params);

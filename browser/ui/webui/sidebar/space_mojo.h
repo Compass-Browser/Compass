@@ -30,6 +30,9 @@ inline constexpr uint32_t kMaxArchiveAfterHours = 365 * 24;
 sidebar::mojom::SpaceColorPtr ToMojoColor(SpaceColor color);
 // Null for none.
 sidebar::mojom::SpaceIconPtr ToMojoIcon(const SpaceIcon& icon);
+// The other way: none for null, nullopt for one that isn't valid.
+std::optional<SpaceIcon> FromMojoIcon(
+    const sidebar::mojom::SpaceIconPtr& icon);
 // |entry|'s space, as a page shows it; |own_profile| is the page's.
 sidebar::mojom::SpacePtr ToMojoSpace(const SpaceDirectory::Entry& entry,
                                      const Profile* own_profile);

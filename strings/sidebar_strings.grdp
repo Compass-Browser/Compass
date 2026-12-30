@@ -364,10 +364,31 @@
   <message name="IDS_COMPASS_CLAUDE_CHAT_TOOL_GENERIC" desc="Label of a step Claude (an AI assistant) took in the browser chat, shown in its reply. A step whose tool has no name.">
     Tool
   </message>
-  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR" desc="Submenu of a sidebar folder's context menu that gives the folder a color.">
+  <message name="IDS_COMPASS_SIDEBAR_MENU_ICON_AND_COLOR" desc="Context menu item of a sidebar folder or divider (a line between tabs): opens a bubble to give it an icon, an emoji and a color.">
+    Icon and Color…
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_NEW_DIVIDER" desc="Item of the sidebar's + menu, under New Folder: adds a divider, a line between pinned tabs that can have a title and an icon.">
+    New Divider
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_DELETE_DIVIDER" desc="Context menu item of a sidebar divider (a line between pinned tabs).">
+    Delete Divider
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_DIVIDER" desc="What a sidebar divider (a line between pinned tabs) without a title is called: by screen readers, and as the title of its icon and color bubble.">
+    Divider
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_DIVIDER_TITLE" desc="Placeholder of the field where a new sidebar divider's title is typed; without one it's a plain line.">
+    Title (optional)
+  </message>
+  <message name="IDS_COMPASS_NODE_LOOK_TITLE" desc="Title of the page in the bubble that sets a sidebar folder's or divider's icon and color.">
+    Icon and color
+  </message>
+  <message name="IDS_COMPASS_NODE_LOOK_FOLDER_ICON" desc="Icon choice of a sidebar folder: the usual folder icon.">
+    Folder icon
+  </message>
+  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR" desc="Section of the bubble that sets a sidebar folder's or divider's icon and color: its color.">
     Color
   </message>
-  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR_NONE" meaning="Folder color" desc="Item of a sidebar folder's Color submenu: the folder has no color.">
+  <message name="IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR_NONE" meaning="Folder color" desc="Color choice of a sidebar folder or divider: no color.">
     None
   </message>
   <message name="IDS_COMPASS_THEME_EDITOR_COLOR_GREY" desc="Name of a color a space can have, shown as the tooltip of its swatch in the theme editor.">

@@ -410,6 +410,11 @@ base::ListValue SpacesAndroid::SnapshotSection(
     if (favorites_of && !list_.ShowsFavorite(*favorites_of, node)) {
       continue;
     }
+    // Desktop's (docs/design/sidebar.md, "Dividers"): kept, not shown here.
+    // Drops name the entry they go before, not a position.
+    if (node.type() == SidebarNode::Type::kDivider) {
+      continue;
+    }
     base::DictValue dict;
     if (favorites_of && list_.GetFavoriteSpace(node)) {
       dict.Set("only_here", true);

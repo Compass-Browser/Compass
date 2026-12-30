@@ -13,6 +13,12 @@ and close it, or keep it and move it into a space.
 - With Compass as the default browser, a link from another app opens in a
   little window, 900×940 (at most 90% of the screen), centered on the
   display of the window the link came from (the pointer's display if none).
+- Tabs & Links › "Remember Little Window's size and place"
+  (`compass.little_window.remember_bounds`, off) opens the next one as the
+  last was left (`compass.little_window.bounds`). On another display it goes
+  to the same place of that one, moved and made smaller only as needed
+  (`FitLittleWindowBounds()`). A tab dragged out still opens centered.
+  Tests: `LittleWindowBrowserTest.RemembersItsBounds`, `FitsAnotherDisplay`.
 - It comes over that app's window and nothing else: Compass's other windows
   stay where they were in the stacking order. With Compass under Terminal,
   a link from Terminal gives little window → Terminal → Compass.

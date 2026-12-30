@@ -5,6 +5,7 @@
 // Little windows on every platform (docs/design/little-window.md); macOS's
 // own tests are in little_window_browsertest_mac.mm.
 
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/ui/views/little_window/little_window.h"
 
 #include <memory>
@@ -37,6 +38,7 @@
 #include "compass/browser/ui/views/little_window/little_window_browsertest.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -49,7 +51,9 @@
 #include "ui/color/color_provider.h"
 #include "ui/events/event_constants.h"
 #include "ui/events/keycodes/keyboard_codes.h"
+#include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/views/background.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/widget/widget.h"
@@ -276,6 +280,56 @@ IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, ClosesWithUnloadHandlers) {
   )"));
   BrowserView::GetBrowserViewForBrowser(little)->GetWidget()->Close();
   EXPECT_TRUE(base::test::RunUntil([&] { return !FindLittleWindow(); }));
+}
+
+// "Remember Little Window's size and place", off by default: the next one
+// opens where the last was left.
+IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, RemembersItsBounds) {
+  Profile* profile = browser()->GetProfile();
+  PrefService* prefs = profile->GetPrefs();
+  const GURL url = embedded_test_server()->GetURL("/title1.html");
+  const auto open = [&] {
+    BrowserWindowInterface* little = OpenLittleWindow(profile, url);
+    return BrowserView::GetBrowserViewForBrowser(little)->GetWidget();
+  };
+  views::Widget* little = open();
+  const gfx::Rect start = little->GetWindowBoundsInScreen();
+  gfx::Rect chosen = start;
+  chosen.Inset(gfx::Insets::TLBR(20, 30, 60, 90));
+  little->SetBounds(chosen);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return little->GetWindowBoundsInScreen() == chosen; }));
+  EXPECT_TRUE(prefs->GetDict(prefs::kLittleWindowBounds).empty());
+  little->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !FindLittleWindow(); }));
+
+  prefs->SetBoolean(prefs::kLittleWindowRememberBounds, true);
+  little = open();
+  EXPECT_EQ(little->GetWindowBoundsInScreen(), start);
+  // Only opening one saves nothing.
+  EXPECT_TRUE(prefs->GetDict(prefs::kLittleWindowBounds).empty());
+  little->SetBounds(chosen);
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return prefs->GetDict(prefs::kLittleWindowBounds).FindInt("width") ==
+           chosen.width();
+  }));
+  little->Close();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !FindLittleWindow(); }));
+
+  EXPECT_EQ(open()->GetWindowBoundsInScreen(), chosen);
+}
+
+// Onto another display: the same place on it, inside its work area.
+IN_PROC_BROWSER_TEST_F(LittleWindowBrowserTest, FitsAnotherDisplay) {
+  const gfx::Rect from(0, 25, 2560, 1400);
+  const gfx::Rect to(2560, 25, 1440, 875);
+  EXPECT_EQ(FitLittleWindowBounds(gfx::Rect(100, 125, 900, 700), from, to),
+            gfx::Rect(2660, 125, 900, 700));
+  // Moved to be all visible.
+  EXPECT_EQ(FitLittleWindowBounds(gfx::Rect(1600, 700, 900, 700), from, to),
+            gfx::Rect(3100, 200, 900, 700));
+  // And smaller if it has to be.
+  EXPECT_EQ(FitLittleWindowBounds(gfx::Rect(0, 25, 2000, 1300), from, to), to);
 }
 
 // The page is a card inside the frame, as in the main window.

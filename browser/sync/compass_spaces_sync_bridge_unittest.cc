@@ -76,6 +76,9 @@ std::string Describe(const SidebarNode& parent) {
         result += "[" + panes + "]";
         break;
       }
+      case Type::kDivider:
+        result += "--" + title;
+        break;
       case Type::kRoot:
         break;
     }
@@ -789,6 +792,49 @@ TEST_F(CompassSpacesSyncBridgeTest, FolderColorsSync) {
   a->Pull();
   EXPECT_EQ(FindByTitle(*space_a.pinned_root(), u"Work")->color(),
             kFolderColorNone);
+}
+
+// Dividers, icons and colors off the palette sync both ways too
+// (docs/design/sidebar.md, "Icon and color").
+TEST_F(CompassSpacesSyncBridgeTest, DividersIconsAndCustomColorsSync) {
+  std::unique_ptr<Device> a = MakeDevice();
+  Populate(*a);
+  a->Join();
+  std::unique_ptr<Device> b = MakeDevice();
+  b->Join();
+
+  SpaceModel& space_a = a->space(0);
+  SpaceModel& space_b = b->space(0);
+  const SpaceColor pink = SpaceColor::FromRGB(0xE1, 0x1D, 0x74);
+  SidebarNode* work_a = FindByTitle(*space_a.pinned_root(), u"Work");
+  space_a.SetNodeColor(work_a, pink);
+  space_a.SetNodeIcon(work_a, *SpaceIcon::Emoji("\U0001F34B"));
+  SidebarNode* divider_a =
+      space_a.AddDivider(space_a.pinned_root(), 0, u"Later");
+  space_a.SetNodeIcon(divider_a, *SpaceIcon::Symbol("rocket"));
+  EXPECT_EQ(a->Push(), 2u);
+  b->Pull();
+  EXPECT_EQ(Describe(*space_b.pinned_root()),
+            Describe(*space_a.pinned_root()));
+  SidebarNode* work_b = FindByTitle(*space_b.pinned_root(), u"Work");
+  EXPECT_EQ(GetNodeColor(*work_b), pink);
+  EXPECT_EQ(work_b->icon(), work_a->icon());
+  SidebarNode* divider_b = space_b.pinned_root()->children()[0].get();
+  ASSERT_EQ(divider_b->type(), Type::kDivider);
+  EXPECT_EQ(divider_b->icon(), divider_a->icon());
+  EXPECT_EQ(b->Push(), 0u);
+
+  // To a palette color, no icon and no title.
+  space_b.SetNodeColor(work_b, SpaceColor::kGreen);
+  space_b.SetNodeIcon(work_b, SpaceIcon());
+  space_b.SetTitle(divider_b, u"");
+  EXPECT_EQ(b->Push(), 2u);
+  a->Pull();
+  EXPECT_EQ(GetNodeColor(*work_a), SpaceColor::kGreen);
+  EXPECT_FALSE(work_a->custom_color());
+  EXPECT_TRUE(work_a->icon().is_none());
+  EXPECT_EQ(divider_a->title(), u"");
+  EXPECT_EQ(a->Push(), 0u);
 }
 
 TEST_F(CompassSpacesSyncBridgeTest, SpacesSyncWithTheirOrder) {

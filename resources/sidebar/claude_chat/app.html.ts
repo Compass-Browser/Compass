@@ -13,8 +13,8 @@ export function getHtml(this: CompassClaudeChatAppElement) {
   // clang-format off
   return html`<!--_html_template_start_-->
 <header>
-  <span class="logo" aria-hidden="true"></span>
-  <span class="title">Claude</span>
+  <span class="logo" data-provider="${this.provider_}" aria-hidden="true"></span>
+  <span class="title">${this.getAssistantName_()}</span>
   <select class="model" id="model" title="${i18n('claudeChatModel')}"
       aria-label="${i18n('claudeChatModel')}"
       ?disabled="${this.streaming_}" @change="${this.onModelChange_}">

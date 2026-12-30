@@ -149,6 +149,32 @@ ${this.isTabTree_() ? html`
             .profileId="${this.profileId}" .pinned="${this.pinned}">
         </compass-sidebar-node>`)}
     </div>` : nothing}` : nothing}
+${this.isDivider_() ? html`
+  <div class="item-divider row" draggable="true" role="treeitem" tabindex="-1"
+      data-node-id="${this.node!.id}"
+      aria-label="${this.node!.title || i18n('sidebarDivider')}"
+      title="${this.node!.title || nothing}"
+      @dblclick="${this.onDividerDblclick_}">
+    ${this.getOwnGlyph_() ? html`
+      <compass-icon class="own-icon" name="${this.getOwnGlyph_()!}"
+          ?colored="${!!this.node!.color}" style="${this.folderIconStyle_()}">
+      </compass-icon>` : nothing}
+    ${this.getOwnEmoji_() ? html`
+      <span class="own-emoji" aria-hidden="true">${this.getOwnEmoji_()}</span>` :
+      nothing}
+    ${this.isEditing_(this.node!) ? html`
+      <input class="title-input divider-title-input" spellcheck="false"
+          autocomplete="off" .value="${this.node!.title}"
+          placeholder="${i18n('sidebarDividerTitle')}"
+          aria-label="${i18n('sidebarDividerTitle')}"
+          @click="${this.onTitleInputClick_}"
+          @dblclick="${this.onTitleInputDblclick_}"
+          @keydown="${this.onTitleKeydown_}" @blur="${this.onTitleBlur_}">` :
+      nothing}
+    ${this.node!.title && !this.isEditing_(this.node!) ? html`
+      <span class="divider-title">${this.node!.title}</span>` : nothing}
+    <span class="divider-line"></span>
+  </div>` : nothing}
 ${this.isFolder_() ? html`
   <div class="folder-row row" draggable="true" data-node-id="${this.node!.id}"
       role="treeitem" tabindex="-1" aria-expanded="${!this.isCollapsed_()}"
@@ -156,14 +182,22 @@ ${this.isFolder_() ? html`
     ${this.node!.liveFolder ? html`
       <span class="live-icon" aria-hidden="true"
           ?refreshing="${this.liveState_().refreshing}"
-          style="${this.liveIconStyle_()}"></span>` : html`
+          style="${this.liveIconStyle_()}"></span>` : nothing}
+    ${this.getOwnGlyph_() ? html`
+      <compass-icon class="own-icon" name="${this.getOwnGlyph_()!}"
+          ?colored="${!!this.node!.color}" style="${this.folderIconStyle_()}">
+      </compass-icon>` : nothing}
+    ${this.getOwnEmoji_() ? html`
+      <span class="own-emoji" aria-hidden="true">${this.getOwnEmoji_()}</span>` :
+      nothing}
+    ${!this.node!.liveFolder && !this.hasOwnIcon_() ? html`
       <svg class="folder-icon" viewBox="0 0 24 24" aria-hidden="true"
           ?open="${!this.isCollapsed_()}" ?colored="${!!this.node!.color}"
           style="${this.folderIconStyle_()}">
         <path class="back"></path>
         <path class="front"></path>
         <path class="detail"></path>
-      </svg>`}
+      </svg>` : nothing}
     ${this.isEditing_(this.node!) ? html`
       <input class="title-input folder-title-input" spellcheck="false"
           autocomplete="off" .value="${this.node!.title}"
@@ -189,6 +223,9 @@ ${this.isFolder_() ? html`
         @click="${this.onDeleteFolderClick_}">
       <compass-icon name="close"></compass-icon>
     </button>
+    ${this.hasOwnIcon_() ? html`
+      <compass-icon class="folder-chevron" name="chevron"
+          ?collapsed="${this.isCollapsed_()}"></compass-icon>` : nothing}
   </div>
   ${!this.isCollapsed_() ? html`
     <div class="folder-children" role="group">

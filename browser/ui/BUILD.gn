@@ -149,6 +149,8 @@ source_set("ui") {
     "views/archive_bubble/archive_bubble.h",
     "views/live_folder_editor_bubble/live_folder_editor_bubble.cc",
     "views/live_folder_editor_bubble/live_folder_editor_bubble.h",
+    "views/node_look_bubble/node_look_bubble.cc",
+    "views/node_look_bubble/node_look_bubble.h",
     "views/space_editor_bubble/space_editor_bubble.cc",
     "views/space_editor_bubble/space_editor_bubble.h",
     "views/tab_switcher/recent_entries.cc",
@@ -234,6 +236,8 @@ source_set("ui") {
     "webui/archive/archive_ui.h",
     "webui/live_folder_editor/live_folder_editor_ui.cc",
     "webui/live_folder_editor/live_folder_editor_ui.h",
+    "webui/node_look/node_look_ui.cc",
+    "webui/node_look/node_look_ui.h",
     "webui/space_editor/space_editor_ui.cc",
     "webui/space_editor/space_editor_ui.h",
     "webui/sync/compass_sync_page_handler.cc",
@@ -262,6 +266,7 @@ source_set("ui") {
     "//compass/browser/ui/webui/find_bar:mojo_bindings",
     "//compass/browser/ui/webui/live_folder_editor:mojo_bindings",
     "//compass/browser/ui/webui/live_folders:mojo_bindings",
+    "//compass/browser/ui/webui/node_look:mojo_bindings",
     "//compass/browser/ui/webui/page_look:mojo_bindings",
     "//compass/browser/ui/webui/settings:sections",
     "//compass/browser/ui/webui/share:mojo_bindings",
@@ -330,7 +335,9 @@ source_set("ui") {
     "//chrome/browser/devtools:devtools_toggle_action",
     "//compass/browser/live_folders",
     "//compass/browser/ui/easels:capture",
+    ":peek_hooks",
     ":text_from_image_hooks",
+    ":toolbar_address_hooks",
     "//chrome/common:mojo_bindings",
     "//compass/browser/ui/easels:refresh",
     "//compass/browser/ui/zap",
@@ -687,6 +694,20 @@ source_set("text_from_image_hooks") {
   public = [ "text_from_image/text_from_image_menu.h" ]
 }
 
+# Open Link in Peek in upstream's context menu (see
+# patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch);
+# defined in :ui.
+source_set("peek_hooks") {
+  public = [ "views/peek/peek_context_menu.h" ]
+}
+
+# What the toolbar's address field shows (see
+# patches/chrome-browser-ui-browser_location_bar_model_delegate.cc.patch);
+# defined in :ui.
+source_set("toolbar_address_hooks") {
+  public = [ "views/sidebar/toolbar_address.h" ]
+}
+
 # The corner radius scale (views/corner_radius.h), header only: Compass UI's
 # tokens (third_party/compass_ui).
 source_set("corner_radius") {
@@ -794,6 +815,7 @@ source_set("browser_tests") {
     "views/sidebar/sidebar_header_browsertest.cc",
     "views/archive_bubble/archive_bubble_browsertest.cc",
     "views/live_folder_editor_bubble/live_folder_editor_bubble_browsertest.cc",
+    "views/node_look_bubble/node_look_bubble_browsertest.cc",
     "views/space_editor_bubble/space_editor_bubble_browsertest.cc",
     "views/toast_look/toast_look_browsertest.cc",
     "webui/claude/claude_settings_handler_browsertest.cc",

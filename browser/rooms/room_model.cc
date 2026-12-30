@@ -257,6 +257,9 @@ void ApplyTree(SpaceModel& model,
         case Type::kSplit:
           node = model.AddSplit(container, end, id);
           break;
+        case Type::kDivider:
+          node = model.AddDivider(container, end, title, id);
+          break;
         case Type::kRoot:
           break;
       }

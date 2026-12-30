@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -22,43 +23,6 @@
 #include "url/gurl.h"
 
 namespace compass {
-
-SpaceIcon::SpaceIcon() = default;
-
-SpaceIcon::SpaceIcon(Kind kind, std::string value)
-    : kind_(kind), value_(std::move(value)) {}
-
-SpaceIcon::SpaceIcon(const SpaceIcon&) = default;
-SpaceIcon& SpaceIcon::operator=(const SpaceIcon&) = default;
-SpaceIcon::~SpaceIcon() = default;
-
-// static
-std::optional<SpaceIcon> SpaceIcon::Emoji(std::string_view emoji) {
-  if (emoji.empty() || emoji.size() > kMaxEmojiBytes ||
-      !base::IsStringUTF8(emoji)) {
-    return std::nullopt;
-  }
-  // No whitespace, ASCII controls or C1 controls (U+0080-U+009F).
-  std::u16string utf16 = base::UTF8ToUTF16(emoji);
-  for (char16_t c : utf16) {
-    if (c < 0x20 || (c >= 0x7f && c < 0xa0) || base::IsUnicodeWhitespace(c)) {
-      return std::nullopt;
-    }
-  }
-  return SpaceIcon(Kind::kEmoji, std::string(emoji));
-}
-
-// static
-std::optional<SpaceIcon> SpaceIcon::Symbol(std::string_view name) {
-  if (name.empty() || name.size() > kMaxSymbolBytes ||
-      !std::ranges::all_of(name, [](char c) {
-        return base::IsAsciiLower(c) || base::IsAsciiDigit(c) || c == '-' ||
-               c == '_';
-      })) {
-    return std::nullopt;
-  }
-  return SpaceIcon(Kind::kSymbol, std::string(name));
-}
 
 namespace {
 
@@ -113,13 +77,56 @@ void CollectEntries(SidebarNode* node, std::vector<SidebarNode*>& entries) {
   for (const auto& child : node->children()) {
     if (child->type() == Type::kFolder) {
       CollectEntries(child.get(), entries);
-    } else {
+    } else if (child->type() != Type::kDivider) {
       entries.push_back(child.get());
     }
   }
 }
 
 }  // namespace
+
+SpaceColor GetNodeColor(const SidebarNode& node) {
+  return node.custom_color()
+             ? SpaceColor::FromSkColor(static_cast<SkColor>(*node.custom_color()))
+             : FolderColorToSpaceColor(node.color());
+}
+
+bool CanHaveNodeLook(const SidebarNode& node) {
+  return node.type() == Type::kDivider ||
+         (node.type() == Type::kFolder && !node.is_live_folder());
+}
+
+int GetSpaceColorIndex(SpaceColor color) {
+  for (size_t i = 0; i < kSpaceColorPalette.size(); ++i) {
+    if (kSpaceColorPalette[i].color == color) {
+      return static_cast<int>(i) + 1;
+    }
+  }
+  return 0;
+}
+
+int GetNearestSpaceColorIndex(uint32_t rgb) {
+  const int red = (rgb >> 16) & 0xFF;
+  const int green = (rgb >> 8) & 0xFF;
+  const int blue = rgb & 0xFF;
+  int best = 0;
+  int best_distance = std::numeric_limits<int>::max();
+  for (size_t i = 0; i < kSpaceColorPalette.size(); ++i) {
+    const std::optional<SkColor> tint = kSpaceColorPalette[i].color.tint();
+    if (!tint) {
+      continue;
+    }
+    const int dr = static_cast<int>(SkColorGetR(*tint)) - red;
+    const int dg = static_cast<int>(SkColorGetG(*tint)) - green;
+    const int db = static_cast<int>(SkColorGetB(*tint)) - blue;
+    const int distance = dr * dr + dg * dg + db * db;
+    if (distance < best_distance) {
+      best_distance = distance;
+      best = static_cast<int>(i) + 1;
+    }
+  }
+  return best;
+}
 
 ArchivedEntry::ArchivedEntry() = default;
 ArchivedEntry::ArchivedEntry(const ArchivedEntry&) = default;
@@ -314,6 +321,15 @@ SidebarNode* SpaceModel::AddSplit(SidebarNode* parent,
   return AddNode(parent, index,
                  std::make_unique<SidebarNode>(Type::kSplit, std::u16string(),
                                                GURL(), id));
+}
+
+SidebarNode* SpaceModel::AddDivider(SidebarNode* parent,
+                                    size_t index,
+                                    std::u16string title,
+                                    const base::Uuid& id) {
+  return AddNode(parent, index,
+                 std::make_unique<SidebarNode>(Type::kDivider,
+                                               std::move(title), GURL(), id));
 }
 
 bool SpaceModel::CanAddLiveFolder(const SidebarNode* parent) const {
@@ -595,6 +611,7 @@ bool SpaceModel::CanSplit(const SidebarNode* target,
       return target->children().size() < kMaxSplitPanes;
     case Type::kRoot:
     case Type::kFolder:
+    case Type::kDivider:
       return false;
   }
   NOTREACHED();
@@ -991,15 +1008,39 @@ void SpaceModel::SetCollapsed(SidebarNode* folder, bool collapsed) {
 
 void SpaceModel::SetFolderColor(SidebarNode* folder, int color) {
   CHECK_EQ(folder->type(), Type::kFolder);
-  if (!IsFolderColor(color)) {
-    color = kFolderColorNone;
+  SetNodeColor(folder, IsFolderColor(color) ? FolderColorToSpaceColor(color)
+                                            : SpaceColor());
+}
+
+void SpaceModel::SetNodeColor(SidebarNode* node, SpaceColor color) {
+  CHECK(node->type() == Type::kFolder || node->type() == Type::kDivider);
+  int palette = kFolderColorNone;
+  std::optional<uint32_t> custom;
+  if (!color.is_grey()) {
+    palette = GetSpaceColorIndex(color);
+    if (!palette) {
+      custom = *color.tint() & 0xFFFFFF;
+      palette = GetNearestSpaceColorIndex(*custom);
+    }
   }
-  if (folder->color_ == color) {
+  if (node->color_ == palette && node->custom_color_ == custom) {
     return;
   }
-  folder->color_ = color;
+  node->color_ = palette;
+  node->custom_color_ = custom;
   for (auto& observer : observers_) {
-    observer.OnNodeChanged(*folder);
+    observer.OnNodeChanged(*node);
+  }
+}
+
+void SpaceModel::SetNodeIcon(SidebarNode* node, SpaceIcon icon) {
+  CHECK(node->type() == Type::kFolder || node->type() == Type::kDivider);
+  if (node->icon_ == icon) {
+    return;
+  }
+  node->icon_ = std::move(icon);
+  for (auto& observer : observers_) {
+    observer.OnNodeChanged(*node);
   }
 }
 
@@ -1109,7 +1150,8 @@ size_t SpaceModel::ArchiveIdleEntries(
   size_t archived = 0;
   for (const base::Uuid& id : idle) {
     SidebarNode* entry = FindIn(today_root_.get(), id);
-    if (entry && entry->type() != Type::kFolder &&
+    if (entry && (entry->type() == Type::kTab ||
+                  entry->type() == Type::kSplit) &&
         entry->parent()->type() != Type::kSplit) {
       Archive(entry, now);
       ++archived;
@@ -1215,17 +1257,21 @@ bool SpaceModel::CanContain(const SidebarNode* parent, Type type) const {
   }
   switch (parent->type()) {
     case Type::kRoot:
-      return type == Type::kTab || type == Type::kSplit ||
-             type == Type::kFolder;
+      return type != Type::kRoot;
     case Type::kFolder:
       if (parent->is_live_folder()) {
         return type == Type::kTab;
+      }
+      // Dividers don't head a tab tree, nor go under a head.
+      if (parent->tab_tree() && type == Type::kDivider) {
+        return false;
       }
       return type != Type::kRoot;
     case Type::kSplit:
       return type == Type::kTab &&
              parent->children().size() < kMaxSplitPanes;
     case Type::kTab:
+    case Type::kDivider:
       return false;
   }
   NOTREACHED();
@@ -1245,7 +1291,7 @@ void SpaceModel::NormalizeSplit(SidebarNode* split) {
 bool SpaceModel::CloseIfEmptyTodayFolder(SidebarNode* parent) {
   // Remove() goes on up the parents.
   if (g_keep_empty_folders == 0 && parent->type() == Type::kFolder &&
-      parent->children().empty() && today_root_->Contains(parent)) {
+      parent->CountEntries() == 0 && today_root_->Contains(parent)) {
     Remove(parent);
     return true;
   }
@@ -1270,7 +1316,7 @@ void SpaceModel::NormalizeTabTree(SidebarNode* folder, bool left) {
     return;
   }
   SidebarNode* head = folder->children()[0].get();
-  if (head->type() == Type::kFolder) {
+  if (head->type() == Type::kFolder || head->type() == Type::kDivider) {
     if (!head->tab_tree_) {
       // Nothing to head it.
       SetTabTree(folder, false);

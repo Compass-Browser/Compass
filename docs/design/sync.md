@@ -1005,6 +1005,11 @@ translucency, appearance and icon (docs/design/spaces.md). All of it syncs, in
 - `string icon = 4`: `emoji:<emoji>` or `symbol:<name>`, empty or absent
   for none.
 
+A folder or divider has the same `color` (20), `color_rgb` (22) and `icon` (23)
+in `CompassNode`, by the same rules; none writes no color (sidebar.md, "Icon
+and color"). A divider is a node of type 4, which clients from before it keep
+and don't show.
+
 Defaults are never written. Remote values go through the model's setters,
 which clamp and validate; an unreadable color or gradient entry is ignored,
 an unknown appearance or icon reads as auto/none and stays on the server

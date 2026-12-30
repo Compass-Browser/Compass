@@ -22,14 +22,21 @@ import type {SpaceGlyph} from './space_glyphs.js';
 import {getShownPinned, isTabTree, WENT_BACK_MS} from './node.js';
 import type {LiveNode} from './node.js';
 import {findSpaceGlyph} from './space_icons.js';
-import type {LiveFolder, LiveFolderState, Node, NowPlaying, RoomNotice, Space, Tree} from './sidebar.mojom-webui.js';
-import {ActiveTabLook, AudioState, NodeType, SwipePhase} from './sidebar.mojom-webui.js';
+import type {LiveFolder, LiveFolderState, Node, NowPlaying, RoomNotice, Space, SpaceIcon, Tree} from './sidebar.mojom-webui.js';
+import {ActiveTabLook, AudioState, FolderStyle, NodeType, SwipePhase} from './sidebar.mojom-webui.js';
 
 // The values of the page's active-tab attribute (app.css).
 const ACTIVE_TAB_LOOKS = new Map<ActiveTabLook, string>([
   [ActiveTabLook.kAutomatic, 'automatic'],
   [ActiveTabLook.kSoft, 'soft'],
   [ActiveTabLook.kSolid, 'solid'],
+]);
+
+// The values of the page's folder-style attribute (app.css).
+const FOLDER_STYLES = new Map<FolderStyle, string>([
+  [FolderStyle.kPlain, 'plain'],
+  [FolderStyle.kGuideLine, 'guide'],
+  [FolderStyle.kCards, 'cards'],
 ]);
 
 // Where a dragged entry, or a dropped link, would land: the slot |index| among |parent|'s
@@ -220,6 +227,11 @@ export class CompassSidebarAppElement extends CrLitElement {
         attribute: 'active-tab',
         reflect: true,
       },
+      folderStyle_: {
+        type: String,
+        attribute: 'folder-style',
+        reflect: true,
+      },
       compactMiniPlayers_: {type: Boolean},
       miniPlayersOnTop_: {type: Boolean},
       whatsNewLead_: {type: String},
@@ -278,6 +290,8 @@ export class CompassSidebarAppElement extends CrLitElement {
   // How the shown entry stands out (prefs::kActiveTabLook): 'automatic',
   // 'soft' or 'solid'.
   protected accessor activeTabLook_: string = 'automatic';
+  // How folders look (prefs::kFolderStyle): 'plain', 'guide' or 'cards'.
+  protected accessor folderStyle_: string = 'plain';
   // prefs::kCompactMiniPlayers and kMiniPlayersOnTop.
   protected accessor compactMiniPlayers_: boolean = false;
   protected accessor miniPlayersOnTop_: boolean = false;
@@ -445,13 +459,15 @@ export class CompassSidebarAppElement extends CrLitElement {
               this.requestUpdate();
             }
           }),
-      router.folderColorChanged.addListener((id: string, color: string) => {
-        const node = this.nodes_.get(id);
-        if (node) {
-          node.color = color;
-          this.requestUpdate();
-        }
-      }),
+      router.nodeLookChanged.addListener(
+          (id: string, color: string, icon: SpaceIcon|null) => {
+            const node = this.nodes_.get(id);
+            if (node) {
+              node.color = color;
+              node.icon = icon;
+              this.requestUpdate();
+            }
+          }),
       router.liveFolderStateChanged.addListener(
           (id: string, state: LiveFolderState) => {
             const node = this.nodes_.get(id) as LiveNode | undefined;
@@ -493,15 +509,16 @@ export class CompassSidebarAppElement extends CrLitElement {
       router.setActiveTabLook.addListener(
           (look: ActiveTabLook) => this.activeTabLook_ =
               ACTIVE_TAB_LOOKS.get(look) ?? 'automatic'),
+      router.setFolderStyle.addListener(
+          (style: FolderStyle) => this.folderStyle_ =
+              FOLDER_STYLES.get(style) ?? 'plain'),
       router.setMiniPlayersLook.addListener(
           (compact: boolean, onTop: boolean) => {
             this.compactMiniPlayers_ = compact;
             this.miniPlayersOnTop_ = onTop;
           }),
       router.swipe.addListener(this.onSwipe_.bind(this)),
-      router.startRename.addListener((id: string) => {
-        this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);
-      }),
+      router.startRename.addListener((id: string) => this.onStartRename_(id)),
       router.folderNamed.addListener((id: string) => this.onFolderNamed_(id)),
       router.tidyChanged.addListener((available: boolean, busy: boolean) => {
         this.tidyAvailable_ = available;
@@ -1150,7 +1167,10 @@ export class CompassSidebarAppElement extends CrLitElement {
 
   // Tidy Today: Today's tabs and splits, not its folders.
   protected getLooseTodayCount_(): number {
-    return this.getToday_().filter(node => node.type !== NodeType.kFolder)
+    return this.getToday_()
+        .filter(
+            node => node.type === NodeType.kTab ||
+                node.type === NodeType.kSplit)
         .length;
   }
 
@@ -1236,7 +1256,18 @@ export class CompassSidebarAppElement extends CrLitElement {
   // then tabs (panes too) and folders, as far as they show.
   private getFocusableRows_(): HTMLElement[] {
     return Array.from(this.shadowRoot.querySelectorAll<HTMLElement>(
-        '#favorites .tile, #sections .tab, #sections .folder-row'));
+        '#favorites .tile, #sections .tab, #sections .folder-row, ' +
+        '#sections .item-divider'));
+  }
+
+  // Also for an entry that was just added (a divider, from the + menu): its
+  // row may not have rendered yet.
+  private async onStartRename_(id: string) {
+    if (!this.getRow_(id)) {
+      await this.updateComplete;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    this.getRow_(id)?.closest('compass-sidebar-node')?.startRename(id);
   }
 
   // Claude just named folder |id| (docs/design/ai-sidebar.md): its icon
@@ -1300,7 +1331,8 @@ export class CompassSidebarAppElement extends CrLitElement {
     return this.shadowRoot.querySelector<HTMLElement>(
         `#favorites .tile[data-node-id="${id}"], ` +
         `#sections .tab[data-node-id="${id}"], ` +
-        `#sections .folder-row[data-node-id="${id}"]`);
+        `#sections .folder-row[data-node-id="${id}"], ` +
+        `#sections .item-divider[data-node-id="${id}"]`);
   }
 
   private getSections_(): HTMLElement {
@@ -1488,6 +1520,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       return;
     }
     const isFolder = node.type === NodeType.kFolder;
+    const isDivider = node.type === NodeType.kDivider;
     const collapsed = node.collapsed;
     // The tab tree this row heads, with entries under its head.
     const headed = this.getTreeHeadedBy_(id);
@@ -1542,7 +1575,7 @@ export class CompassSidebarAppElement extends CrLitElement {
       case ' ':
         if (isFolder) {
           this.toggleFolder_(id);
-        } else {
+        } else if (!isDivider) {
           this.keepFocus_ = id !== this.activeId_;
           this.browserProxy_.handler.activateNode(id);
         }
@@ -1562,6 +1595,10 @@ export class CompassSidebarAppElement extends CrLitElement {
         }
         // The row goes away; keep the focus in the list.
         (rows[index + 1] ?? rows[index - 1])?.focus();
+        if (isDivider) {
+          this.browserProxy_.handler.deleteNode(id);
+          break;
+        }
         this.keepFocus_ = id === this.activeId_;
         this.browserProxy_.handler.closeNode(id);
         break;
@@ -2785,6 +2822,12 @@ export class CompassSidebarAppElement extends CrLitElement {
       }
     }
     if (parent.type === NodeType.kSplit) {
+      return false;
+    }
+    // Dividers are Pinned's: none in Today, but in a folder there, nor in a
+    // tab tree.
+    if (dragged?.type === NodeType.kDivider &&
+        (parent === this.today_ || parent.tabTree)) {
       return false;
     }
     return true;

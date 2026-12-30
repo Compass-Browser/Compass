@@ -196,7 +196,9 @@ class EntryMove {
 
   void Move(SpaceModel& source, SidebarNode* entry) {
     SpaceModel& target = *FindTarget();
-    SidebarNode* root = source.pinned_root()->Contains(entry)
+    // A divider is Pinned's, also one from a folder in Today.
+    SidebarNode* root = source.pinned_root()->Contains(entry) ||
+                                entry->type() == SidebarNode::Type::kDivider
                             ? target.pinned_root()
                             : target.today_root();
     if (!source.CanMoveToSpace(entry, target, root)) {
@@ -288,6 +290,7 @@ bool CanMoveEntryToProfile(const SidebarNode& entry, Profile* profile) {
         return CanMoveEntryToProfile(*pane, profile);
       });
     case SidebarNode::Type::kFolder:
+    case SidebarNode::Type::kDivider:
       return true;
     case SidebarNode::Type::kRoot:
       return false;

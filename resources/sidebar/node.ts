@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
+import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
 
 import {SidebarBrowserProxy} from './browser_proxy.js';
 import {getFaviconUrl} from './favicon.js';
@@ -12,6 +13,7 @@ import './compass_icon.js';
 import type {IconName} from './compass_icon.js';
 import type {LiveFolderState, Node} from './sidebar.mojom-webui.js';
 import {AudioState, NodeType} from './sidebar.mojom-webui.js';
+import {findSpaceGlyph} from './space_icons.js';
 
 // Cmd selects on macOS, Ctrl elsewhere (as the settings window's keys).
 const IS_MAC = navigator.userAgent.includes('Mac OS X');
@@ -124,6 +126,45 @@ export class CompassSidebarNodeElement extends CrLitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.disarmClose_();
+  }
+
+  // What the folder styles (app.css, "Folder style") go by: whether this is
+  // a folder, and its color, which is the element's own, not what a folder
+  // around it has.
+  override willUpdate(changed: PropertyValues<this>) {
+    super.willUpdate(changed);
+    const color = this.isFolder_() ? this.node!.color : '';
+    this.toggleAttribute('folder', this.isFolder_());
+    this.toggleAttribute('folder-color', !!color);
+    if (color) {
+      this.style.setProperty('--folder-color', color);
+    } else {
+      this.style.removeProperty('--folder-color');
+    }
+  }
+
+  protected isDivider_(): boolean {
+    return this.node?.type === NodeType.kDivider;
+  }
+
+  // The icon the user gave this folder or divider: a Solar icon's name, or
+  // null for none, an emoji, or a glyph this version doesn't know.
+  protected getOwnGlyph_(): IconName|null {
+    const symbol = this.node?.icon?.symbol;
+    return symbol ? findSpaceGlyph(symbol)?.icon ?? null : null;
+  }
+
+  protected getOwnEmoji_(): string {
+    return this.node?.icon?.emoji ?? '';
+  }
+
+  protected hasOwnIcon_(): boolean {
+    return !!this.getOwnGlyph_() || !!this.getOwnEmoji_();
+  }
+
+  protected onDividerDblclick_(e: Event) {
+    e.stopPropagation();
+    this.startRename(this.node!.id);
   }
 
   protected isTab_(): boolean {
@@ -482,7 +523,9 @@ export class CompassSidebarNodeElement extends CrLitElement {
     }
     this.editingId_ = id;
     await this.updateComplete;
-    this.querySelector<HTMLInputElement>('.title-input')?.select();
+    const input = this.querySelector<HTMLInputElement>('.title-input');
+    input?.select();
+    input?.scrollIntoView({block: 'nearest'});
   }
 
   protected onTitleInputClick_(e: Event) {
@@ -510,7 +553,8 @@ export class CompassSidebarNodeElement extends CrLitElement {
 
   private focusRow_(id: string|null) {
     this.querySelector<HTMLElement>(
-            `.folder-row[data-node-id="${id}"], .tab[data-node-id="${id}"]`)
+            `.folder-row[data-node-id="${id}"], ` +
+            `.item-divider[data-node-id="${id}"], .tab[data-node-id="${id}"]`)
         ?.focus();
   }
 
@@ -537,6 +581,11 @@ export class CompassSidebarNodeElement extends CrLitElement {
     const handler = SidebarBrowserProxy.getInstance().handler;
     if (node.type === NodeType.kFolder) {
       if (title && title !== node.title) {
+        handler.renameFolder(id, title);
+      }
+    } else if (node.type === NodeType.kDivider) {
+      // Without one it's a plain line.
+      if (title !== node.title) {
         handler.renameFolder(id, title);
       }
     } else if (title !== this.getFullTitle_(node)) {

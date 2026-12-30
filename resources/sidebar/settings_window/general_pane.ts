@@ -19,7 +19,7 @@ import {applyPics} from '/compass_ui/layout.js';
 import {i18n} from '../i18n.js';
 import type {PrefValue} from './prefs.js';
 import {prefs} from './prefs.js';
-import type {DefaultBrowserState, SearchEngine, SearchEngines} from '../sidebar.mojom-webui.js';
+import type {DefaultBrowserState, NewTabExtension, SearchEngine, SearchEngines} from '../sidebar.mojom-webui.js';
 
 export const PREF_PROMPT_FOR_DOWNLOAD = 'download.prompt_for_download';
 export const PREF_DOWNLOAD_DIRECTORY = 'download.default_directory';
@@ -60,10 +60,15 @@ export const PREF_COMPACT_MINI_PLAYERS =
 export const PREF_MINI_PLAYERS_ON_TOP = 'compass.sidebar.mini_players_on_top';
 // compass::prefs::kActiveTabLook: 0 automatic, 1 soft, 2 solid.
 export const PREF_ACTIVE_TAB = 'compass.sidebar.active_tab';
+// compass::prefs::kFolderStyle: 0 plain, 1 guide line, 2 cards.
+export const PREF_FOLDER_STYLE = 'compass.sidebar.folder_style';
 // compass::prefs::kCompactToolbar.
 export const PREF_COMPACT_TOOLBAR = 'compass.toolbar.compact';
 // compass::prefs::kToolbarColor: 0 the space's, 1 the page's.
 export const PREF_TOOLBAR_COLOR = 'compass.toolbar.color';
+// compass::prefs::kToolbarSiteNameOnly and kToolbarCenterAddress.
+export const PREF_TOOLBAR_SITE_NAME_ONLY = 'compass.toolbar.site_name_only';
+export const PREF_TOOLBAR_CENTER_ADDRESS = 'compass.toolbar.center_address';
 // compass::prefs::CommandBarCentering.
 export const PREF_COMMAND_BAR_CENTERING = 'compass.command_bar.centering';
 export const PREF_SIDEBAR_HOVER_REVEAL = 'compass.sidebar.hover_reveal';
@@ -71,6 +76,9 @@ export const PREF_TABS_FROM_PAGE = 'compass.tabs.from_page';
 export const PREF_PINNED_LINKS = 'compass.tabs.pinned_links_in_new_tab';
 // compass::prefs::kPeekRememberBounds.
 export const PREF_PEEK_REMEMBER_BOUNDS = 'compass.peek.remember_bounds';
+// compass::prefs::kLittleWindowRememberBounds.
+export const PREF_LITTLE_WINDOW_REMEMBER_BOUNDS =
+    'compass.little_window.remember_bounds';
 // Ctrl+Tab through recently used tabs (compass::prefs::kCtrlTabRecent) and
 // plugins' previews in tab hover cards (kTabPreviewsEnabled): Tabs & Links ›
 // Tabs, as the design has them.
@@ -87,6 +95,9 @@ export const PREF_NEW_TAB_OPENS_TAB = 'compass.new_tab.opens_tab';
 export const PREF_NEW_TAB_PAGE = 'compass.new_tab.page';
 export const PREF_NEW_TAB_IMAGE = 'compass.new_tab.image';
 export const PREF_NEW_TAB_URL = 'compass.new_tab.url';
+export const PREF_NEW_TAB_EXTENSION = 'compass.new_tab.extension';
+// compass::prefs::NewTabPage::kExtension.
+const NEW_TAB_PAGE_EXTENSION = 3;
 
 export type GeneralView = 'main'|'engines'|'languages'|'fonts';
 
@@ -108,14 +119,15 @@ const DEFAULT_LAYOUT: LayoutGroup[] = [
     rows: [
       'fontSize', 'zoom', 'darkModeSites', 'fonts', 'commandBarCentering',
       'commandBarCompact', 'newTabOpensTab', 'tabsFromPage', 'pinnedLinks',
-      'peekRememberBounds', 'incognitoWindows', 'startPage',
-      'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
+      'peekRememberBounds', 'littleWindowRememberBounds', 'incognitoWindows',
+      'startPage', 'startPageImage', 'startPageWebsite', 'frameWidth', 'noFrameInFullScreen',
       'sidebarPosition',
       'sidebarHoverReveal', 'showToolbar',
       'toolbarActionsInSiteInfo', 'compactFavorites', 'favoritesPerRow',
-      'activeTab', 'favoritesPerSpace', 'miniPlayers', 'compactMiniPlayers',
+      'activeTab', 'folderStyle', 'favoritesPerSpace', 'miniPlayers', 'compactMiniPlayers',
       'miniPlayersPosition',
-      'compactToolbar', 'toolbarColor', 'showReaderButton',
+      'compactToolbar', 'toolbarColor',
+      'toolbarSiteNameOnly', 'toolbarCenterAddress', 'showReaderButton',
       'autoHideTitleBar',
     ],
   },
@@ -179,13 +191,17 @@ const ALL_PREFS = [
   PREF_COMPACT_MINI_PLAYERS,
   PREF_MINI_PLAYERS_ON_TOP,
   PREF_ACTIVE_TAB,
+  PREF_FOLDER_STYLE,
   PREF_COMPACT_TOOLBAR,
   PREF_TOOLBAR_COLOR,
+  PREF_TOOLBAR_SITE_NAME_ONLY,
+  PREF_TOOLBAR_CENTER_ADDRESS,
   PREF_COMMAND_BAR_CENTERING,
   PREF_SIDEBAR_HOVER_REVEAL,
   PREF_TABS_FROM_PAGE,
   PREF_PINNED_LINKS,
   PREF_PEEK_REMEMBER_BOUNDS,
+  PREF_LITTLE_WINDOW_REMEMBER_BOUNDS,
   PREF_CTRL_TAB_RECENT,
   PREF_TAB_PREVIEWS,
   PREF_INCOGNITO_WINDOWS,
@@ -196,6 +212,7 @@ const ALL_PREFS = [
   PREF_NEW_TAB_PAGE,
   PREF_NEW_TAB_IMAGE,
   PREF_NEW_TAB_URL,
+  PREF_NEW_TAB_EXTENSION,
   ...FONT_PREFS.map(f => f.pref),
 ];
 
@@ -268,6 +285,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
       prefsVersion_: {type: Number},
       hardwareAccelerationAtStart_: {type: Boolean},
       view_: {type: String},
+      newTabExtensions_: {type: Array},
       newTabImageFailed_: {type: Boolean},
       newTabUrlInvalid_: {type: Boolean},
       layout: {type: Array},
@@ -286,6 +304,8 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   protected accessor view_: GeneralView = 'main';
   // The picture last chosen couldn't be used.
   protected accessor newTabImageFailed_: boolean = false;
+  // The extensions with a new tab page, in the start page's menu.
+  protected accessor newTabExtensions_: NewTabExtension[] = [];
   // What was last typed as the start page's website isn't one.
   protected accessor newTabUrlInvalid_: boolean = false;
   // The page's groups of this pane's rows (layout.ts), set by the window;
@@ -304,6 +324,8 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   private handler_ = SettingsWindowBrowserProxy.getInstance().handler;
   private prefListener_ = (name: string, _pref: PrefValue) =>
       this.onPrefChanged_(name);
+  // One may have been added, turned off or removed meanwhile.
+  private focusListener_ = () => this.updateNewTabExtensions_();
 
   override createRenderRoot() {
     return this;
@@ -320,6 +342,8 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
       this.setView_(view);
     }
     prefs.addListener(this.prefListener_);
+    window.addEventListener('focus', this.focusListener_);
+    this.updateNewTabExtensions_();
     prefs.load(ALL_PREFS).then(() => {
       if (this.hardwareAccelerationAtStart_ === null) {
         this.hardwareAccelerationAtStart_ =
@@ -348,6 +372,7 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     prefs.removeListener(this.prefListener_);
+    window.removeEventListener('focus', this.focusListener_);
   }
 
   override updated(changedProperties: PropertyValues<this>) {
@@ -531,6 +556,32 @@ export class CompassSettingsGeneralPaneElement extends CrLitElement {
     return this.getString_(PREF_NEW_TAB_IMAGE) ?
         i18n('generalPaneNewTabImageSet') :
         i18n('generalPaneNewTabImageNone');
+  }
+
+  private async updateNewTabExtensions_() {
+    this.newTabExtensions_ =
+        (await this.handler_.getNewTabExtensions()).extensions;
+  }
+
+  // The chosen option of the start page's menu: a NewTabPage, or an
+  // extension's ID. Empty while the extension is off or gone.
+  protected getStartPage_(): string {
+    const page = this.getNumber_(PREF_NEW_TAB_PAGE);
+    if (page !== NEW_TAB_PAGE_EXTENSION) {
+      return String(page);
+    }
+    const id = this.getString_(PREF_NEW_TAB_EXTENSION);
+    return this.newTabExtensions_.some(e => e.id === id) ? id : '0';
+  }
+
+  protected onStartPageChange_(e: Event) {
+    const value = (e.target as HTMLSelectElement).value;
+    if (this.newTabExtensions_.some(e => e.id === value)) {
+      prefs.set(PREF_NEW_TAB_EXTENSION, value);
+      prefs.set(PREF_NEW_TAB_PAGE, NEW_TAB_PAGE_EXTENSION);
+    } else {
+      prefs.set(PREF_NEW_TAB_PAGE, Number(value));
+    }
   }
 
   protected async onChooseNewTabImageClick_() {

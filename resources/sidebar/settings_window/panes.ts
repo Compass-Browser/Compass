@@ -189,6 +189,7 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'sidebarPosition', pic: 'sidebar_position'},
               {id: 'sidebarHoverReveal', pic: 'sidebar_hover'},
               {id: 'activeTab', pic: 'active_tab'},
+              {id: 'folderStyle', pic: 'folder_style'},
               {id: 'compactFavorites', pic: 'compact_favorites'},
               {id: 'favoritesPerRow', pic: 'favorites_per_row'},
               {id: 'favoritesPerSpace', pic: 'favorites_per_space'},
@@ -212,6 +213,8 @@ export const SECTIONS: SettingsSection[] = [
               {id: 'showToolbar', pic: 'toolbar'},
               {id: 'compactToolbar', pic: 'compact_toolbar'},
               {id: 'toolbarColor', pic: 'toolbar_color'},
+              {id: 'toolbarSiteNameOnly', pic: 'site_name_only'},
+              {id: 'toolbarCenterAddress', pic: 'center_address'},
               {id: 'toolbarActionsInSiteInfo', pic: 'site_info'},
               {id: 'showReaderButton', pic: 'reader_button'},
             ],
@@ -309,7 +312,18 @@ export const SECTIONS: SettingsSection[] = [
         icon: 'link',
         blurb: i18n('settingsWindowPaneLinksBlurb'),
         banner: {pic: 'links'},
-        parts: [{tag: 'compass-links-page'}],
+        parts: [
+          {
+            tag: GENERAL,
+            layout: [{
+              rows: [{
+                id: 'littleWindowRememberBounds',
+                pic: 'little_window_bounds',
+              }],
+            }],
+          },
+          {tag: 'compass-links-page'},
+        ],
         keywords: 'air traffic control route domain other apps little window',
       },
       {
@@ -861,6 +875,12 @@ export const SEARCH_ROWS: SearchRow[] = [
         'remember shift click',
   },
   {
+    id: 'littleWindowRememberBounds',
+    label: i18n('generalPaneLittleWindowRememberBounds'),
+    keywords: 'little window link other apps size position place resize ' +
+        'move remember',
+  },
+  {
     id: 'ctrlTabRecent',
     label: i18n('shortcutsPageCtrlTab'),
     keywords: 'ctrl tab control switch recent most recently used mru cards ' +
@@ -914,6 +934,16 @@ export const SEARCH_ROWS: SearchRow[] = [
     keywords: 'toolbar color colour page site theme tint match',
   },
   {
+    id: 'toolbarSiteNameOnly',
+    label: i18n('generalPaneToolbarSiteNameOnly'),
+    keywords: 'toolbar address url domain host short full hide path',
+  },
+  {
+    id: 'toolbarCenterAddress',
+    label: i18n('generalPaneToolbarCenterAddress'),
+    keywords: 'toolbar address url center centre middle align',
+  },
+  {
     id: 'compactFavorites',
     label: i18n('generalPaneCompactFavorites'),
     keywords: 'favorites tiles icons small compact sidebar',
@@ -938,6 +968,11 @@ export const SEARCH_ROWS: SearchRow[] = [
     label: i18n('generalPaneActiveTab'),
     keywords: 'selected current tab highlight color colour shade solid soft ' +
         'white sidebar',
+  },
+  {
+    id: 'folderStyle',
+    label: i18n('generalPaneFolderStyle'),
+    keywords: 'folders look guide line cards color colour tint indent sidebar',
   },
   {
     id: 'showReaderButton',

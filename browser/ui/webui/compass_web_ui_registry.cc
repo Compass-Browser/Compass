@@ -28,6 +28,8 @@
 #include "compass/browser/ui/webui/live_folder_editor/live_folder_editor.mojom.h"
 #include "compass/browser/ui/webui/live_folder_editor/live_folder_editor_ui.h"
 #include "compass/browser/ui/webui/live_folders/live_folders.mojom.h"
+#include "compass/browser/ui/webui/node_look/node_look.mojom.h"
+#include "compass/browser/ui/webui/node_look/node_look_ui.h"
 #include "compass/browser/ui/webui/page_look/page_look.mojom.h"
 #include "compass/browser/ui/webui/page_look/page_look_binder.h"
 #include "compass/browser/ui/webui/placeholder/compass_placeholder_ui.h"
@@ -65,6 +67,9 @@ void RegisterWebUIConfigs(content::WebUIConfigMap& map) {
   map.AddWebUIConfig(std::make_unique<CompassShareUIConfig>());
   // A space's editor, in a bubble (docs/design/spaces.md, "UI").
   map.AddWebUIConfig(std::make_unique<CompassSpaceEditorUIConfig>());
+  // A folder's or divider's icon and color, in a bubble
+  // (docs/design/sidebar.md, "Icon and color").
+  map.AddWebUIConfig(std::make_unique<CompassNodeLookUIConfig>());
   // The live folder editor, in a bubble (docs/design/live-folders.md, "UI").
   map.AddWebUIConfig(std::make_unique<CompassLiveFolderEditorUIConfig>());
   // A space's archive, in a bubble (docs/design/sidebar.md).
@@ -118,6 +123,8 @@ void PopulateWebUIInterfaceBrokers(
       .Add<share::mojom::PageHandlerFactory>();
   registry.ForWebUI<CompassSpaceEditorUI>()
       .Add<space_editor::mojom::PageHandlerFactory>();
+  registry.ForWebUI<CompassNodeLookUI>()
+      .Add<node_look::mojom::PageHandlerFactory>();
   registry.ForWebUI<CompassLiveFolderEditorUI>()
       .Add<live_folder_editor::mojom::PageHandlerFactory>();
   registry.ForWebUI<CompassArchiveUI>()

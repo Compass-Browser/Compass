@@ -1008,8 +1008,9 @@ an entry's menu under its row.
 | Today tab | Copy Link, Duplicate, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Pin, Add to Favorites, Move to Space ▸ · Close Tab |
 | Pinned tab | Copy Link, Duplicate, Use This Page as Pinned URL, Back to Pinned URL, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Unpin, Add to Favorites, Move to Space ▸ · Close Tab, Remove from Pinned |
 | Favorite | Copy Link, Duplicate, Use This Page as Favorite URL, Back to Favorite URL, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Close Tab, Remove from Favorites |
-| Folder | New Folder, Rename, Color ▸ ("Folder colors"), Undo Name or Suggest a Name (Claude, docs/design/ai-sidebar.md), Move to Space ▸ · Delete Folder |
+| Folder | New Folder, Rename, Icon and Color… ("Icon and color"), Undo Name or Suggest a Name (Claude, docs/design/ai-sidebar.md), Move to Space ▸ · Delete Folder |
 | Split | Pin or Unpin, Move to Space ▸ · Close Split |
+| Divider | Rename, Icon and Color…, Move to Space ▸ · Delete Divider |
 | Pane | Copy Link, Reload, Mute Tab, Hibernate Tab, Keep Tab Active · Close Tab |
 
 The two pinned URL items show only while the entry is on another page than
@@ -1268,19 +1269,81 @@ palette's colors (blue, purple, pink, red, orange, yellow, green), or none.
   color. Saved as the folder's `"color"` (only with one); synced as
   `CompassNode.color` (field 20, absent for none), also in rooms. A client
   that predates it leaves the field as received; an unknown index is none.
-- **Desktop.** The folder's menu has **Color ▸**: None, then the seven
-  colors, each with a folder in its color, the folder's own checked
-  (`NodeMenu::AddFolderColor()`, `kFolderColorFirst` + index). The page
-  gets `Node.color` as `#rrggbb` and draws the folder's icon in it, filled
-  (`.folder-icon[colored]`: Solar's Bold folder instead of the Linear one).
+- **Desktop.** Set in the "Icon and Color…" bubble ("Icon and color"), which
+  also has any other color. The page gets `Node.color` as `#rrggbb` and
+  draws the folder's icon in it, filled (`.folder-icon[colored]`: Solar's
+  Bold folder instead of the Linear one).
 - **iOS and Android.** The same menu (iOS a Color submenu, Android
   "Color…" in the long-press menu) and a folder glyph in the color
   (ios.md; android.md, "Folder colors").
 - Live folders have none: their icon is their source's.
 - **Tests:** `SidebarSerializerTest.RoundTripsFolderColors`,
   `CompassSpacesSyncBridgeTest.FolderColorsSync`,
-  `SidebarPageHandlerTest.FolderColors`; iOS `FolderColorTests`,
+  `SidebarPageHandlerTest.NodeLooks`; iOS `FolderColorTests`,
   `FolderColorSyncTests`; Android `SidebarStateTest.readsFolderColors`.
+
+## Icon and color
+
+**Icon and Color…**, in a folder's and a divider's menu, opens a bubble beside
+its row (`ShowNodeLookBubble()`, `chrome://compass-node-look/?id=<node>`, in
+the share sheet's look): the color (none, the palette's seven, or any, with
+the eyedropper) and the icon (the space editor's glyphs and emoji; first, the
+usual folder, or none for a divider). It closes with its entry.
+
+- **Model.** `SidebarNode::icon()` is a `SpaceIcon`; a color off the palette
+  is `custom_color()` (0xRRGGBB), with `color()` the palette's closest, which
+  phones and older versions show. `GetNodeColor()` gives the one to show.
+  `CanHaveNodeLook()`: folders and dividers, not live folders.
+- **Saved** as `"icon"` and `"custom_color"` beside `"color"`, and **synced**
+  as `CompassNode.icon` and `color_rgb` (sync.md, "Space themes": the same
+  rules as a space's).
+- **The page** draws a symbol in the color and an emoji as it is
+  (`.own-icon`, `.own-emoji`). Such an icon doesn't open as the folder's
+  does, so the folder's row ends with a chevron: down open, right closed.
+- iOS and Android keep both and show the usual folder in the closest color.
+- **Tests:** `NodeLookBubbleBrowserTest.*`,
+  `SpaceModelTest.NodeColorsAndIcons`,
+  `SidebarSerializerTest.RoundTripsIconsCustomColorsAndDividers`,
+  `CompassSpacesSyncBridgeTest.DividersIconsAndCustomColorsSync`,
+  `SidebarPageHandlerTest.NodeLooks`.
+
+## Dividers
+
+A line between pinned entries, with an optional title and icon
+(`SidebarNode::Type::kDivider`, `SpaceModel::AddDivider()`). The + menu's
+**New Divider** adds one at the end of Pinned with its title ready to type;
+left empty, it's a plain line. It's renamed, dragged and deleted as other
+entries (no ×: Delete, or its menu).
+
+- They go in Pinned and in folders. Not in Today itself: the page and
+  `MoveNodeTo()` refuse it, though a folder moved to Today keeps its own. The
+  model allows it, since sync creates nodes at a root's end before placing
+  them. Not in favorites, splits, live folders or tab trees either.
+- A Today folder with nothing but dividers is an empty one
+  (`SidebarNode::CountEntries()`) and goes away; Clear Today takes them.
+- The AI's list of tabs has them ("- divider"), as its moves count
+  positions; bookmarks exports don't.
+- iOS and Android keep them, unshown, in place.
+- **Tests:** `SpaceModelTest.Dividers`, `SidebarPageHandlerTest.Dividers`,
+  `CompassSidebarBrowserTest.DividersAndFolderStyles`, and those of "Icon
+  and color".
+
+## Folder style
+
+Design › Sidebar › **Folder style** (`compass.sidebar.folder_style`,
+`prefs::FolderStyle`), the page's `folder-style` attribute, the previews' too:
+
+- **Plain** (0, the default): no decoration.
+- **Guide line** (1): a 2px line in the folder's color, centered on its icon,
+  from under its row to its last entry, which move in to clear it.
+- **Cards** (2): each folder on a rounded card tinted with its color.
+
+A folder without a color is grey, as a live folder, also inside a colored one
+(`folder-color` and `--folder-color` are on each folder's own element). Tab
+trees keep their look.
+
+**Tests:** `SidebarPageHandlerTest.FolderStyle`,
+`CompassSidebarBrowserTest.DividersAndFolderStyles`.
 
 ## The active tab's look
 
@@ -1431,7 +1494,8 @@ sidebar already shows, and folded out of the way when it's long.
 ## The + menu
 
 The + under the spaces opened a new space. It opens a menu now (Discord
-#ideas, after Cra's): New Space, then New Folder, New Live Folder… (and
+#ideas, after Cra's): New Space, then New Folder, New Divider ("Dividers"),
+New Live Folder… (and
 Describe a Live Folder to the AI… with plugins on) and New Easel, what
 Pinned's header had, each at the end of Pinned. Native, as the entries'
 menus (`ShowNewMenu()`, `SidebarPageHandler::CreateNewMenu()`), with icons.

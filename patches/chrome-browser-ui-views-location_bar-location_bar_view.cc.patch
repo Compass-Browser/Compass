@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index a6921243f52866a61e1a2a66009f26ecb7bb8a95..fab1c962a3a54306b90d74ba42e6f877bf533a81 100644
+index a6921243f52866a61e1a2a66009f26ecb7bb8a95..9723ec95319d5f1efd66f6e1e91cb8f61f4c051f 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -4,6 +4,9 @@
@@ -60,7 +60,18 @@ index a6921243f52866a61e1a2a66009f26ecb7bb8a95..fab1c962a3a54306b90d74ba42e6f877
    if (features::IsPageActionsElevatedToolbarEnabled()) {
      if (page_action_container_ && page_action_container_->GetVisible()) {
        const bool is_capsule_active = page_action_container_->IsCapsuleActive();
-@@ -1553,8 +1572,21 @@ void LocationBarView::RefreshBackground() {
+@@ -1015,7 +1034,9 @@ void LocationBarView::Layout(PassKey) {
+     //  but it's not foolproof. E.g., accepting IME autocompletion will result
+     //  in an incorrect scroll until the next update. Look into doing (3) before
+     //  (2) to more robustly handle these edge cases.
+-    omnibox_view_->SetBoundsRect(location_bounds);
++    // Compass: in the middle of the toolbar's field, if the user wants that.
++    omnibox_view_->SetBoundsRect(compass::PlaceToolbarAddress(
++        this, omnibox_view_, location_needed_width, location_bounds));
+ 
+   } else {
+     // A helper to allocate the remaining location bar width preferring calls in
+@@ -1553,8 +1574,21 @@ void LocationBarView::RefreshBackground() {
      border_color = color_provider->GetColor(kColorLocationBarBorderOnMismatch);
    }
  
@@ -83,7 +94,7 @@ index a6921243f52866a61e1a2a66009f26ecb7bb8a95..fab1c962a3a54306b90d74ba42e6f877
    } else {
      SetBackground(CreateRoundRectBackground(
          background_color_, border_color, size(),
-@@ -1583,6 +1615,9 @@ bool LocationBarView::RefreshContentSettingViews() {
+@@ -1583,6 +1617,9 @@ bool LocationBarView::RefreshContentSettingViews() {
      }
    }
  
@@ -93,7 +104,7 @@ index a6921243f52866a61e1a2a66009f26ecb7bb8a95..fab1c962a3a54306b90d74ba42e6f877
    bool visibility_changed = false;
    bool dashboard_updated = false;
  
-@@ -1720,6 +1755,10 @@ void LocationBarView::FocusSearch() {
+@@ -1720,6 +1757,10 @@ void LocationBarView::FocusSearch() {
  }
  
  void LocationBarView::UpdateFocusBehavior(bool toolbar_visible) {

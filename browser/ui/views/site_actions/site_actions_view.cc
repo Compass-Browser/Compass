@@ -130,6 +130,7 @@ class SiteActionsView::Tile : public views::Button {
     image_model_ = image;
     UpdateImage();
   }
+  const gfx::ImageSkia& image() const { return image_; }
   void SetColors(SkColor background, SkColor hover, SkColor icon) {
     background_ = background;
     hover_ = hover;
@@ -318,6 +319,11 @@ std::vector<views::Button*> SiteActionsView::GetToolbarActionTilesForTesting() {
   return tiles;
 }
 
+// static
+gfx::ImageSkia SiteActionsView::GetTileImageForTesting(views::Button* tile) {
+  return views::AsViewClass<Tile>(tile)->image();
+}
+
 void SiteActionsView::AddQuickActions() {
   quick_grid_ = AddChildView(std::make_unique<TileGrid>());
 
@@ -494,8 +500,19 @@ void SiteActionsView::AddToolbarActions() {
                                       base::Unretained(this), id));
       tile->GetViewAccessibility().SetName(
           action->GetAccessibleName(contents_.get()));
-      tile->SetImage(action->GetIcon(
-          contents_.get(), gfx::Size(kExtensionIconSize, kExtensionIconSize)));
+      // An icon loads in the background once it's first drawn: draw it again
+      // then, or the tile would stay blank.
+      base::RepeatingClosure update_icon = base::BindRepeating(
+          [](Tile* tile, ToolbarActionViewModel* action,
+             base::WeakPtr<content::WebContents> contents) {
+            tile->SetImage(action->GetIcon(
+                contents.get(),
+                gfx::Size(kExtensionIconSize, kExtensionIconSize)));
+          },
+          base::Unretained(tile), base::Unretained(action), contents_);
+      icon_subscriptions_.push_back(
+          action->RegisterIconUpdateObserver(update_icon));
+      update_icon.Run();
       // A right click: the extension's menu, as on its toolbar button.
       extension_menus_.push_back(std::make_unique<ExtensionTileMenu>(action));
       tile->set_context_menu_controller(extension_menus_.back().get());

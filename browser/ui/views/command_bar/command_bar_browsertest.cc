@@ -11,7 +11,11 @@
 #include "build/build_config.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "extensions/browser/disable_reason.h"
+#include "extensions/browser/extension_registrar.h"
+#include "extensions/common/extension.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -783,6 +787,53 @@ IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, StartPageWebsite) {
   EXPECT_EQ(model->GetActiveWebContents()->GetLastCommittedURL(), url);
   EXPECT_TRUE(base::test::RunUntil([&] { return HasTodayEntry(browser(), url); }));
   EXPECT_FALSE(bar()->IsShowing());
+}
+
+// The start page can be an extension's new tab page; with the extension off,
+// it's the empty page.
+IN_PROC_BROWSER_TEST_F(CommandBarBrowserTest, StartPageExtension) {
+  Profile* profile = browser()->GetProfile();
+  EXPECT_TRUE(GetNewTabExtensions(profile).empty());
+  base::ScopedTempDir dir;
+  scoped_refptr<const extensions::Extension> extension;
+  {
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    ASSERT_TRUE(dir.CreateUniqueTempDir());
+    ASSERT_TRUE(base::WriteFile(dir.GetPath().AppendASCII("manifest.json"),
+                                R"({
+      "name": "Tabby", "version": "1", "manifest_version": 3,
+      "chrome_url_overrides": {"newtab": "tab.html"}
+    })"));
+    ASSERT_TRUE(base::WriteFile(dir.GetPath().AppendASCII("tab.html"),
+                                "<title>Tabby</title>"));
+    extension = extensions::ChromeTestExtensionLoader(profile).LoadExtension(
+        dir.GetPath());
+  }
+  ASSERT_TRUE(extension);
+  const std::vector<NewTabExtension> found = GetNewTabExtensions(profile);
+  ASSERT_EQ(found.size(), 1u);
+  EXPECT_EQ(found[0].id, extension->id());
+  EXPECT_EQ(found[0].name, "Tabby");
+
+  PrefService* prefs = profile->GetPrefs();
+  prefs->SetBoolean(prefs::kNewTabOpensTab, true);
+  prefs->SetInteger(prefs::kNewTabPage,
+                    static_cast<int>(prefs::NewTabPage::kExtension));
+  // None chosen.
+  EXPECT_EQ(GetNewTabPage(profile), prefs::NewTabPage::kEmpty);
+  prefs->SetString(prefs::kNewTabExtension, extension->id());
+  EXPECT_EQ(GetNewTabPage(profile), prefs::NewTabPage::kExtension);
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  TabStripModel* model = browser()->tab_strip_model();
+  ASSERT_EQ(model->count(), 2);
+  ASSERT_TRUE(content::WaitForLoadStop(model->GetActiveWebContents()));
+  EXPECT_EQ(model->GetActiveWebContents()->GetLastCommittedURL(),
+            extension->GetResourceURL("tab.html"));
+  EXPECT_FALSE(bar()->IsShowing());
+
+  extensions::ExtensionRegistrar::Get(profile)->DisableExtension(
+      extension->id(), {extensions::disable_reason::DISABLE_USER_ACTION});
+  EXPECT_EQ(GetNewTabPage(profile), prefs::NewTabPage::kEmpty);
 }
 
 // Switching to a space with nothing open doesn't load one of its entries:

@@ -208,6 +208,18 @@ enum class ActiveTabLook {
   kSolid = 2,
 };
 
+// How the sidebar shows folders (a FolderStyle; docs/design/sidebar.md,
+// "Folder style").
+inline constexpr char kFolderStyle[] = "compass.sidebar.folder_style";
+enum class FolderStyle {
+  // No decoration (the default).
+  kPlain = 0,
+  // A line in the folder's color down its tabs.
+  kGuideLine = 1,
+  // Each folder on a card tinted with its color.
+  kCards = 2,
+};
+
 // Whether the sidebar is on the window's right instead of its left (#25;
 // docs/design/window-frame.md, "Sidebar on the right"): the other side from
 // the UI's leading edge, so the right in left-to-right languages. The page's
@@ -262,6 +274,12 @@ inline constexpr char kPeekRememberBounds[] = "compass.peek.remember_bounds";
 // A dictionary, where the card was put last, while that's on: "x", "y",
 // "width" and "height" in the content area, in DIPs. Not a setting itself.
 inline constexpr char kPeekBounds[] = "compass.peek.bounds";
+// Whether a little window opens with the size and place the last one was
+// given; off, centered at the default size.
+inline constexpr char kLittleWindowRememberBounds[] =
+    "compass.little_window.remember_bounds";
+// Those bounds, on the screen in DIPs: x, y, width and height.
+inline constexpr char kLittleWindowBounds[] = "compass.little_window.bounds";
 
 // Whether the window keeps upstream's toolbar (back, forward, reload, the
 // address field, extensions, the app menu) across the top beside the
@@ -280,6 +298,15 @@ inline constexpr char kCompactToolbar[] = "compass.toolbar.compact";
 // docs/design/command-bar.md, "Toolbar color").
 inline constexpr char kToolbarColor[] = "compass.toolbar.color";
 
+// With the toolbar shown, its address field: only the site's name, as the
+// sidebar's, instead of the whole address; and in the middle of the field
+// instead of at its start (docs/design/command-bar.md, "Site name only and
+// centered address"). Default off.
+inline constexpr char kToolbarSiteNameOnly[] =
+    "compass.toolbar.site_name_only";
+inline constexpr char kToolbarCenterAddress[] =
+    "compass.toolbar.center_address";
+
 // Whether New Tab opens a tab, a "New Tab" entry in Today showing the empty
 // page (and the start page set below), instead of the command bar with no tab
 // until a result is picked (docs/design/command-bar.md, "Start page"). Default
@@ -295,12 +322,18 @@ enum class NewTabPage {
   kImage = 1,
   // kNewTabURL, loaded in the new tab.
   kWebsite = 2,
+  // The new tab page of the extension kNewTabExtension; the empty page while
+  // it's off or gone.
+  kExtension = 3,
 };
 // The start page's picture: a file name in the profile's folder, copied there
 // when picked (NewTabPage::kImage). Empty for none.
 inline constexpr char kNewTabImage[] = "compass.new_tab.image";
 // The website a new tab loads (NewTabPage::kWebsite).
 inline constexpr char kNewTabURL[] = "compass.new_tab.url";
+// The ID of the extension whose new tab page a new tab shows
+// (NewTabPage::kExtension).
+inline constexpr char kNewTabExtension[] = "compass.new_tab.extension";
 
 // What the command bar centers itself on (#12; docs/design/command-bar.md,
 // "Placement"): CommandBarCentering. Default the page.

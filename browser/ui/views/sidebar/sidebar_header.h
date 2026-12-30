@@ -52,6 +52,7 @@ class VerticalTabStripStateController;
 }  // namespace tabs
 
 namespace views {
+class Textfield;
 class Background;
 class BubbleAnchor;
 class Button;
@@ -644,6 +645,16 @@ std::optional<SkColor> PickPageToolbarColor(
 // bubbles (bubble_look.h); nullopt for upstream's.
 std::optional<SkColor> GetToolbarLocationBarColor(
     const views::View* location_bar);
+
+// For LocationBarView::Layout() (see patches/): where |field|, the address,
+// goes in |location_bar|, given |bounds|, the room between its buttons, and
+// aligns it. In Compass's toolbar with prefs::kToolbarCenterAddress, an
+// address |text_width| wide that fits is in the middle of |location_bar|;
+// |bounds| otherwise.
+gfx::Rect PlaceToolbarAddress(const views::View* location_bar,
+                              views::Textfield* field,
+                              int text_width,
+                              const gfx::Rect& bounds);
 
 std::unique_ptr<views::Background> GetToolbarLocationBarBackground(
     const views::View* location_bar,

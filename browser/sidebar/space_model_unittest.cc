@@ -1180,6 +1180,45 @@ TEST_F(SpaceModelTest, WithoutPinnedNothingGoesThere) {
   EXPECT_TRUE(other.CanMoveToSpace(other_tab, model_, model_.today_root()));
 }
 
+// Dividers (docs/design/sidebar.md, "Dividers"): lines among the entries,
+// which hold nothing, don't split and don't keep a Today folder.
+TEST_F(SpaceModelTest, Dividers) {
+  SidebarNode* divider = model_.AddDivider(model_.pinned_root(), 0, u"");
+  SidebarNode* folder = model_.AddFolder(model_.pinned_root(), 1, u"Work");
+  EXPECT_FALSE(
+      model_.CanContain(divider, SidebarNode::Type::kTab));
+  EXPECT_TRUE(CanHaveNodeLook(*divider));
+  EXPECT_TRUE(model_.CanMove(divider, folder));
+
+  SidebarNode* today = model_.AddFolder(model_.today_root(), 0, u"Later");
+  SidebarNode* tab =
+      model_.AddTab(today, 0, GURL("https://a.test/"), u"A");
+  model_.AddDivider(today, 1, u"Line");
+  EXPECT_FALSE(model_.CanSplit(today->children()[1].get(), tab));
+  EXPECT_EQ(today->CountEntries(), 1u);
+  model_.Remove(tab);
+  EXPECT_TRUE(model_.today_root()->children().empty());
+}
+
+// A color of the user's own keeps the palette's closest beside it.
+TEST_F(SpaceModelTest, NodeColorsAndIcons) {
+  SidebarNode* folder = model_.AddFolder(model_.pinned_root(), 0, u"Work");
+  model_.SetNodeColor(folder, SpaceColor::FromRGB(0xF0, 0x40, 0x40));
+  EXPECT_EQ(folder->custom_color(), 0xF04040u);
+  EXPECT_EQ(FolderColorToSpaceColor(folder->color()), SpaceColor::kRed);
+  EXPECT_EQ(GetNodeColor(*folder), SpaceColor::FromRGB(0xF0, 0x40, 0x40));
+  model_.SetNodeColor(folder, SpaceColor::kBlue);
+  EXPECT_FALSE(folder->custom_color());
+  EXPECT_EQ(GetNodeColor(*folder), SpaceColor::kBlue);
+  model_.SetNodeColor(folder, SpaceColor());
+  EXPECT_EQ(folder->color(), kFolderColorNone);
+  EXPECT_TRUE(GetNodeColor(*folder).is_grey());
+
+  EXPECT_TRUE(folder->icon().is_none());
+  model_.SetNodeIcon(folder, *SpaceIcon::Symbol("rocket"));
+  EXPECT_EQ(folder->icon(), *SpaceIcon::Symbol("rocket"));
+}
+
 // The titles of |parent|'s children, folders as "Name[a,b]" and splits as
 // "a+b".
 std::string Outline(const SidebarNode& parent) {

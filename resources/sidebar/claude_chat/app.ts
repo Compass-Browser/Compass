@@ -287,6 +287,7 @@ export class CompassClaudeChatAppElement extends CrLitElement {
     this.offInSpace_ = setup.offInSpace;
     this.claudeCode_ = setup.claudeCode;
     this.provider_ = setup.provider;
+    document.title = this.getAssistantName_();
     this.model_ = setup.model;
   }
 
@@ -302,10 +303,10 @@ export class CompassClaudeChatAppElement extends CrLitElement {
 
   // The model menu: the provider's known models, and the one in use if it's
   // another (typed in settings, or an OpenAI-compatible server's). Names
-  // without "Claude ".
+  // without the assistant's, which is beside them.
   protected getModels_() {
     const models = knownModels(this.provider_).map(
-        m => ({id: m.id, name: m.displayName.replace(/^Claude /, '')}));
+        m => ({id: m.id, name: m.displayName.replace(/^(Claude |GPT-|Gemini )/, '')}));
     if (this.model_ && !models.some(m => m.id === this.model_)) {
       models.push({id: this.model_, name: this.model_});
     }
@@ -331,6 +332,11 @@ export class CompassClaudeChatAppElement extends CrLitElement {
   // While Claude replies, Enter queues what's in the field.
   protected canQueue_(): boolean {
     return this.canAsk_() && this.streaming_ && this.text_.trim() !== '';
+  }
+
+  // Who answers: the panel's title (the desktop's AssistantName()).
+  protected getAssistantName_(): string {
+    return ASSISTANT_NAMES[this.provider_] || 'AI';
   }
 
   // The queue's label. It waits for the reply; with none, it waits for the

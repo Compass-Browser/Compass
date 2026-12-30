@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/browser_location_bar_model_delegate.h b/chrome/browser/ui/browser_location_bar_model_delegate.h
+index 95ea5d88f542832649bbe80e09d8fb243fa49a22..dd64e97f4cc60fb5a36559df887a9e9bf96d516e 100644
+--- a/chrome/browser/ui/browser_location_bar_model_delegate.h
++++ b/chrome/browser/ui/browser_location_bar_model_delegate.h
+@@ -25,6 +25,7 @@ class BrowserLocationBarModelDelegate : public ChromeLocationBarModelDelegate {
+ 
+   // ChromeLocationBarModelDelegate:
+   content::WebContents* GetActiveWebContents() const override;
++  bool ShouldTrimDisplayUrlAfterHostName() const override;
+ 
+  private:
+   const raw_ref<TabStripModel> tab_strip_model_;

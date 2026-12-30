@@ -114,10 +114,12 @@ message CompassNode {
   optional int32 section = 4;
   // Among its siblings.
   optional UniquePosition position = 5;
-  // 1 TAB, 2 FOLDER, 3 SPLIT. Never changes for a node.
+  // 1 TAB, 2 FOLDER, 3 SPLIT, 4 DIVIDER (docs/design/sidebar.md,
+  // "Dividers"; clients that predate it keep it and don't show it). Never
+  // changes for a node.
   optional int32 type = 6;
   optional string url = 7;
-  // A tab's page title; a folder's name.
+  // A tab's page title; a folder's name; a divider's title, if any.
   optional string title = 8;
   // The name the user gave a tab.
   optional string custom_title = 9;
@@ -160,8 +162,9 @@ message CompassNode {
   // per pane, adding up to 100. GRID: the first column's width and the
   // first row's height. Empty, or not one per pane: equal sizes.
   repeated float split_shares = 19;
-  // FOLDERs: the folder's color, a palette index as CompassSpace.color
-  // (2 blue to 8 green); absent (or 1, or unknown) for none.
+  // FOLDERs and DIVIDERs: the color, a palette index as CompassSpace.color
+  // (2 blue to 8 green); absent (or 1, or unknown) for none. For a color off
+  // the palette, the closest one's, as CompassSpace.color.
   optional int32 color = 20;
   // FAVORITES: the only space that shows it, with "Separate favorites for
   // each space" on (docs/design/sidebar.md, "Favorites per space"); absent
@@ -169,6 +172,13 @@ message CompassNode {
   // it shows the favorite in every space, and keeps this field when it changes
   // the node.
   optional string favorite_space_uuid = 21;
+  // FOLDERs and DIVIDERs: a color off the palette, as CompassSpace.color_rgb:
+  // it applies only while `color` is the palette index closest to it.
+  optional uint32 color_rgb = 22;
+  // FOLDERs and DIVIDERs: their own icon, as CompassSpace.icon. A client
+  // without it shows the usual folder, and keeps this field when it changes
+  // the node.
+  optional string icon = 23;
 }
 
 // Where a live folder's entries come from (compass::LiveSource).

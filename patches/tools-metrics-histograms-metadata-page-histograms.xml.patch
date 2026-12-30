@@ -1,8 +1,8 @@
 diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
-index 249b5835ce8cf082a8d2070ba300868f55d05b12..4fed054a07423e98693c1f7276bbe458e7057fc7 100644
+index 249b5835ce8cf082a8d2070ba300868f55d05b12..34f336dd2d2413062618476dbe6338fd9a8de053 100644
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
 +++ b/tools/metrics/histograms/metadata/page/histograms.xml
-@@ -1108,6 +1108,12 @@ chromium-metrics-reviews@google.com.
+@@ -1108,6 +1108,13 @@ chromium-metrics-reviews@google.com.
    <variant name=".ReadingList"/>
    <variant name=".ReloadButtonUI"/>
    <variant name=".ShoppingInsightsSidePanel"/>
@@ -10,6 +10,7 @@ index 249b5835ce8cf082a8d2070ba300868f55d05b12..4fed054a07423e98693c1f7276bbe458
 +  <variant name=".CompassCommandBar"/>
 +  <variant name=".CompassClaude"/>
 +  <variant name=".CompassLiveFolderEditor"/>
++  <variant name=".CompassNodeLook"/>
 +  <variant name=".CompassShare"/>
 +  <variant name=".CompassSpaceEditor"/>
    <variant name=".TabSearch"/>

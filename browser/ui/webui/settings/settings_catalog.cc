@@ -20,6 +20,7 @@
 #include "components/autofill/core/common/autofill_prefs.h"
 #include "components/browsing_data/core/pref_names.h"
 #include "components/content_settings/core/common/pref_names.h"
+#include "components/crx_file/id_util.h"
 #include "components/language/core/browser/pref_names.h"
 #include "components/live_caption/pref_names.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
@@ -131,6 +132,10 @@ constexpr CatalogPref kCatalog[] = {
      "How the sidebar highlights the active tab: 0 automatic (white in light "
      "mode, translucent in dark mode), 1 soft (translucent), 2 solid (white "
      "with dark text)."},
+    {compass::prefs::kFolderStyle, Type::INTEGER, false,
+     "How the sidebar shows folders: 0 plain, 1 guide line (a line in the "
+     "folder's color beside its tabs), 2 cards (each folder on a card tinted "
+     "with its color)."},
     {compass::prefs::kShowReaderButton, Type::BOOLEAN, false,
      "Show the Reader button in the sidebar's address on articles; Reader "
      "is always in the site information popup too."},
@@ -152,6 +157,12 @@ constexpr CatalogPref kCatalog[] = {
      "address field."},
     {compass::prefs::kToolbarColor, Type::INTEGER, false,
      "With the toolbar shown, its color: 0 the space's, 1 the page's."},
+    {compass::prefs::kToolbarSiteNameOnly, Type::BOOLEAN, false,
+     "With the toolbar shown, the address field shows only the site's name; "
+     "clicking it shows the whole address."},
+    {compass::prefs::kToolbarCenterAddress, Type::BOOLEAN, false,
+     "With the toolbar shown, the address is in the middle of its field "
+     "instead of at its start."},
     {compass::prefs::kIncognitoWindows, Type::INTEGER, false,
      "What New Incognito Window does with an incognito window open: 0 "
      "brings that window forward with a new tab, 1 opens a separate one "
@@ -162,6 +173,9 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kPeekRememberBounds, Type::BOOLEAN, false,
      "Peek opens with the size and position the last one was given; off, "
      "always centered over the page."},
+    {compass::prefs::kLittleWindowRememberBounds, Type::BOOLEAN, false,
+     "Little windows (links from other apps) open with the size and position "
+     "the last one was given; off, always centered."},
     {compass::prefs::kPinnedLinksInNewTab, Type::BOOLEAN, false,
      "Links to other sites clicked in a pinned tab or favorite open a new "
      "tab, and the pinned one stays on its site."},
@@ -176,10 +190,14 @@ constexpr CatalogPref kCatalog[] = {
     {compass::prefs::kNewTabPage, Type::INTEGER, false,
      "With New Tab opening a tab, what the start page is: 0 the empty page, "
      "1 the user's picture (chosen in Settings), 2 a website "
-     "(compass.new_tab.url)."},
+     "(compass.new_tab.url), 3 an extension's new tab page "
+     "(compass.new_tab.extension)."},
     {compass::prefs::kNewTabURL, Type::STRING, false,
      "The website new tabs load when the start page is a website "
      "(compass.new_tab.page 2): an http(s) URL."},
+    {compass::prefs::kNewTabExtension, Type::STRING, false,
+     "The ID of the extension whose new tab page new tabs show when the start "
+     "page is an extension's (compass.new_tab.page 3)."},
     {compass::prefs::kNewTabImage, Type::STRING, false,
      "The start page's picture, a file in the profile's folder; set by "
      "choosing one in Settings, read only."},
@@ -328,8 +346,11 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
     return value.GetInt() == 0 || value.GetInt() == 90 ||
            value.GetInt() == 365;
   }
-  if (name == compass::prefs::kNewTabPage ||
-      name == compass::prefs::kActiveTabLook ||
+  if (name == compass::prefs::kNewTabPage) {
+    return value.GetInt() >= 0 && value.GetInt() <= 3;
+  }
+  if (name == compass::prefs::kActiveTabLook ||
+      name == compass::prefs::kFolderStyle ||
       name == compass::prefs::kSidebarHoverReveal) {
     return value.GetInt() >= 0 && value.GetInt() <= 2;
   }
@@ -344,6 +365,10 @@ bool IsValidValue(std::string_view name, const base::Value& value) {
   }
   if (name == compass::prefs::kFrameWidth) {
     return SanitizeContentFrameInset(value.GetInt()) == value.GetInt();
+  }
+  if (name == compass::prefs::kNewTabExtension) {
+    return value.GetString().empty() ||
+           crx_file::id_util::IdIsValid(value.GetString());
   }
   if (name == compass::prefs::kNewTabURL) {
     return value.GetString().empty() ||
