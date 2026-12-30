@@ -10,6 +10,7 @@
 #include "base/logging.h"
 #include "base/memory/self_deleting.h"
 #include "base/task/sequenced_task_runner.h"
+#include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "compass/components/compass_reports/analytics_prefs.h"
 #include "compass/media/webkit/browser/webkit_player_pref.h"
@@ -22,6 +23,10 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "compass/media/webkit/browser/webkit_player_factory_impl.h"
+#endif
 
 namespace compass::webkit {
 namespace {
@@ -53,6 +58,15 @@ class ProtectedVideoHostImpl
       reports::CountFeature(*g_browser_process->local_state(),
                             reports::kUseDrmPlays);
     }
+  }
+
+  void BindPlayerFactory(
+      mojo::PendingReceiver<mojom::WebKitPlayerFactory> factory) override {
+#if BUILDFLAG(IS_WIN)
+    if (IsWidevineHelperEnabled()) {
+      WebKitPlayerFactoryImpl::Create(&render_frame_host(), std::move(factory));
+    }
+#endif
   }
 
   void OnWidevineFailure(mojom::WidevineFailure failure) override {
@@ -89,7 +103,12 @@ class ProtectedVideoHostImpl
                          web_contents->GetController().Reload(
                              content::ReloadType::NORMAL,
                              /*check_for_repost=*/true);
-                         NotifySiteMovedToWebKit(web_contents.get(), url);
+                         // The pill names PlayReady, which a site moved to
+                         // the Widevine helper doesn't use.
+                         if (!IsWidevineHelperSite(
+                                 web_contents->GetBrowserContext(), url)) {
+                           NotifySiteMovedToWebKit(web_contents.get(), url);
+                         }
                        },
                        web_contents->GetWeakPtr(), url));
   }

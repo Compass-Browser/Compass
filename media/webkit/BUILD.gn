@@ -123,7 +123,9 @@ source_set("browser") {
     "//mojo/public/cpp/bindings",
     "//url",
   ]
-  if (is_mac) {
+  # The players and CDMs: in WKWebViews on macOS, in the Widevine helper on
+  # Windows (docs/design/widevine-helper.md).
+  if (is_mac || is_win) {
     sources += [
       "browser/webkit_cdm.cc",
       "browser/webkit_cdm.h",
@@ -132,20 +134,30 @@ source_set("browser") {
       "browser/webkit_player_impl.cc",
       "browser/webkit_player_impl.h",
       "browser/webkit_player_page.h",
-      "browser/webkit_player_page.mm",
     ]
     deps += [
-      ":player_page",
-      ":pref",
-      "//compass/ui/external_layer",
-      "//components/user_prefs",
-      "//compass/ui/external_layer/mojom",
       "//media",
       "//media/mojo/mojom",
       "//mojo/public/cpp/base",
       "//net",
-      "//ui/base",
       "//ui/gfx/geometry",
+    ]
+  }
+  if (is_win) {
+    sources += [
+      "browser/webkit_player_page_win.cc",
+      "browser/widevine_helper_win.cc",
+      "browser/widevine_helper_win.h",
+    ]
+    deps += [ "//chrome/common:constants" ]
+  }
+  if (is_mac) {
+    sources += [ "browser/webkit_player_page.mm" ]
+    deps += [
+      ":player_page",
+      "//compass/ui/external_layer",
+      "//compass/ui/external_layer/mojom",
+      "//ui/base",
     ]
     frameworks = [
       "AppKit.framework",
@@ -199,7 +211,10 @@ if (is_mac || is_win) {
       sources += [ "browser/webkit_player_browsertest.cc" ]
     } else {
       # Present as Edge (docs/design/present-as-edge.md).
-      sources += [ "browser/present_as_edge_browsertest.cc" ]
+      sources += [
+        "browser/present_as_edge_browsertest.cc",
+        "browser/widevine_helper_browsertest.cc",
+      ]
     }
     deps = [
       ":browser",
@@ -215,6 +230,7 @@ if (is_mac || is_win) {
       "//components/prefs",
       "//content/public/browser",
       "//content/test:test_support",
+      "//media/mojo/mojom",
       "//mojo/public/cpp/bindings",
       "//net:test_support",
       "//testing/gtest",

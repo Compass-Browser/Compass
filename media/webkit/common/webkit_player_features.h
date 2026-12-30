@@ -32,6 +32,15 @@ BASE_DECLARE_FEATURE(kCompassWebKitPlayerAllMse);
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
 BASE_DECLARE_FEATURE(kCompassPresentAsEdge);
 
+// Windows: protected audio on sites whose licence servers refuse Compass's
+// own Widevine plays in a VMP-signed helper app
+// (docs/design/widevine-helper.md). A prototype, off by default:
+// --enable-features=CompassWidevineHelper
+// --compass-widevine-helper=<the helper's program>.
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
+BASE_DECLARE_FEATURE(kCompassWidevineHelper);
+COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsWidevineHelperEnabled();
+
 // Whether listed sites present as Edge (Windows, with the feature).
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsPresentAsEdgeEnabled();
 
@@ -42,7 +51,8 @@ COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsPresentAsEdgeEnabled();
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
 bool IsProtectedVideoSitesAvailable();
 
-// Whether this process sends any MSE player to WebKit (macOS only).
+// Whether this process sends any MSE player to WebKit (macOS), or to the
+// Widevine helper (Windows).
 COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON) bool IsWebKitPlayerEnabled();
 
 // Whether FairPlay through the WebKit player is on (macOS 14 or later).
@@ -66,6 +76,7 @@ COMPONENT_EXPORT(COMPASS_WEBKIT_PLAYER_COMMON)
 bool IsBuiltInProtectedVideoSite(const GURL& url);
 
 inline constexpr char kFairPlayKeySystem[] = "com.apple.fps";
+inline constexpr char kWidevineKeySystem[] = "com.widevine.alpha";
 inline constexpr char kPlayReadyKeySystem[] =
     "com.microsoft.playready.recommendation";
 

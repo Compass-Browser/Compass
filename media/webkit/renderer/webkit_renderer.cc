@@ -301,8 +301,8 @@ std::unique_ptr<media::Renderer> WebKitRendererFactory::CreateRenderer(
     media::RequestOverlayInfoCB request_overlay_info_cb,
     const gfx::ColorSpace& target_color_space) {
   // On the main thread: bind the factory here, use it on the media thread.
-  mojo::PendingRemote<mojom::WebKitPlayerFactory> factory;
-  bind_interface_.Run(factory.InitWithNewPipeAndPassReceiver());
+  mojo::PendingRemote<mojom::WebKitPlayerFactory> factory =
+      BindPlayerFactory(bind_interface_);
   return std::make_unique<WebKitRenderer>(media_task_runner,
                                           video_renderer_sink,
                                           std::move(factory));

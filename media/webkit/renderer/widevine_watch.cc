@@ -8,6 +8,7 @@
 
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "compass/media/webkit/common/webkit_player_features.h"
 #include "compass/media/webkit/public/mojom/webkit_player.mojom.h"
 #include "media/base/cdm_context.h"
 #include "media/base/cdm_key_information.h"
@@ -15,8 +16,6 @@
 
 namespace compass::webkit {
 namespace {
-
-constexpr char kWidevineKeySystem[] = "com.widevine.alpha";
 
 // A promise passed on to `inner`, telling `watch` when it's rejected.
 class WatchedPromise : public media::SimpleCdmPromise {

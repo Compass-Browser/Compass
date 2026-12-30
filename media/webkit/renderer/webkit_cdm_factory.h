@@ -9,6 +9,7 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/weak_ptr.h"
 #include "media/base/cdm_factory.h"
 #include "mojo/public/cpp/bindings/generic_pending_receiver.h"
 
@@ -40,10 +41,22 @@ class WebKitCdmFactory : public media::CdmFactory {
               media::CdmCreatedCB cdm_created_cb) override;
 
  private:
+  // Makes the CDM in `other_`, watched for failures if it's Widevine's and
+  // there's somewhere else to play (WidevineWatch).
+  void CreateOther(const media::CdmConfig& cdm_config,
+                   const media::SessionMessageCB& session_message_cb,
+                   const media::SessionClosedCB& session_closed_cb,
+                   const media::SessionKeysChangeCB& session_keys_change_cb,
+                   const media::SessionExpirationUpdateCB&
+                       session_expiration_update_cb,
+                   media::CdmCreatedCB cdm_created_cb);
+
   const std::unique_ptr<media::CdmFactory> other_;
   const BindInterfaceCallback bind_interface_;
   // The frame's Widevine failures, across its CDMs (widevine_watch.h).
   scoped_refptr<WidevineFrame> widevine_frame_;
+
+  base::WeakPtrFactory<WebKitCdmFactory> weak_factory_{this};
 };
 
 }  // namespace compass::webkit

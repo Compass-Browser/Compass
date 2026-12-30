@@ -38,6 +38,11 @@ bool IsWebKitPlayerOn(content::BrowserContext* context);
 // and not turned off by the user (prefs::kWebKitPlayerSites).
 bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url);
 
+// Whether that page's protected audio plays in the Widevine helper instead,
+// on Windows (docs/design/widevine-helper.md): Widevine failed there, and
+// the helper is on. Such a site doesn't present as Edge.
+bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url);
+
 // Whether the site's switch can be shown for a page at `url`: https.
 bool CanChooseWebKitPlayerFor(const GURL& url);
 

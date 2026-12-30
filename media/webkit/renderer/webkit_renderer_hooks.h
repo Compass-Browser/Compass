@@ -9,8 +9,10 @@
 
 #include "base/functional/callback.h"
 #include "base/functional/function_ref.h"
+#include "compass/media/webkit/public/mojom/webkit_player.mojom-forward.h"
 #include "media/base/key_system_info.h"
 #include "mojo/public/cpp/bindings/generic_pending_receiver.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
 
 class GURL;
 
@@ -61,12 +63,18 @@ media::GetSupportedKeySystemsCB WrapKeySystemsCallback(
     base::FunctionRef<void(mojo::GenericPendingReceiver)> bind_interface,
     bool edge_page);
 
+// The document's WebKitPlayerFactory: the frame's own interface on macOS,
+// through ProtectedVideoHost on Windows (the Widevine helper's).
+mojo::PendingRemote<mojom::WebKitPlayerFactory> BindPlayerFactory(
+    const BindInterfaceCallback& bind_interface);
+
 // Windows: whether this process was told PlayReady is offered (it has
 // hardware DRM to give).
 bool IsPlayReadyUsable();
 
 // Whether a site whose Widevine fails is worth moving to the protected video
-// sites: FairPlay on macOS, or PlayReady on this Windows machine.
+// sites: FairPlay on macOS; PlayReady on this Windows machine, or the
+// Widevine helper.
 bool CanMoveAfterWidevineFailure();
 
 // The CDMs WebKitCdmFactory made, by id.

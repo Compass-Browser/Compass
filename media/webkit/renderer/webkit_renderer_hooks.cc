@@ -57,10 +57,8 @@ std::unique_ptr<media::Demuxer> CreateUrlDemuxer(
   if (!IsFairPlayEnabled()) {
     return nullptr;
   }
-  mojo::PendingRemote<mojom::WebKitPlayerFactory> factory;
-  bind_interface.Run(factory.InitWithNewPipeAndPassReceiver());
   return std::make_unique<WebKitUrlDemuxer>(
-      url, std::move(factory), std::move(encrypted_media_init_data_cb),
+      url, BindPlayerFactory(bind_interface), std::move(encrypted_media_init_data_cb),
       std::move(media_tracks_updated_cb));
 }
 
@@ -75,6 +73,20 @@ std::set<base::UnguessableToken>& FairPlayCdms() {
 }
 
 }  // namespace
+
+mojo::PendingRemote<mojom::WebKitPlayerFactory> BindPlayerFactory(
+    const BindInterfaceCallback& bind_interface) {
+  mojo::PendingRemote<mojom::WebKitPlayerFactory> factory;
+  if (IsWidevineHelperEnabled()) {
+    mojo::Remote<mojom::ProtectedVideoHost> host;
+    bind_interface.Run(host.BindNewPipeAndPassReceiver());
+    // The message goes before the pipe closes.
+    host->BindPlayerFactory(factory.InitWithNewPipeAndPassReceiver());
+  } else {
+    bind_interface.Run(factory.InitWithNewPipeAndPassReceiver());
+  }
+  return factory;
+}
 
 void InstallRelays() {
   // Every MediaSource from then on records its operations from the start,
@@ -98,7 +110,10 @@ void AddRendererFactory(media::RendererFactorySelector* selector,
   // the browser decides, with the user's per-site switch) keeps a relay.
   const bool media_source = url.SchemeIs(url::kBlobScheme);
   if (media_source &&
-      (IsAllMseEnabled() || (IsFairPlayEnabled() && safari_page))) {
+      (IsAllMseEnabled() || (IsFairPlayEnabled() && safari_page) ||
+       // Prototype: every page's, as the renderer doesn't know the helper's
+       // sites yet (docs/design/widevine-helper.md, "Left to do").
+       IsWidevineHelperEnabled())) {
     InstallRelays();
   }
   // The player about to be made (on this thread, right after) tries
@@ -141,9 +156,10 @@ std::unique_ptr<media::CdmFactory> WrapCdmFactory(
   if (!IsProtectedVideoSitesAvailable()) {
     return factory;
   }
-  // FairPlay's players need the WebKit renderer; on Windows the factory
-  // only watches Widevine (WidevineWatch).
-  if (IsFairPlayEnabled()) {
+  // FairPlay's players need the WebKit renderer, and so do the Widevine
+  // helper's; else on Windows the factory only watches Widevine
+  // (WidevineWatch).
+  if (IsFairPlayEnabled() || IsWidevineHelperEnabled()) {
     media::SetCdmRequiresEmbedderRendererCB(&IsFairPlayCdm);
   }
   return std::make_unique<WebKitCdmFactory>(std::move(factory),
@@ -255,7 +271,8 @@ bool IsPlayReadyUsable() {
 }
 
 bool CanMoveAfterWidevineFailure() {
-  return IsFairPlayEnabled() || (IsPresentAsEdgeEnabled() && IsPlayReadyUsable());
+  return IsFairPlayEnabled() || IsWidevineHelperEnabled() ||
+         (IsPresentAsEdgeEnabled() && IsPlayReadyUsable());
 }
 
 media::GetSupportedKeySystemsCB WrapKeySystemsCallback(

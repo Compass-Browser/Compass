@@ -36,6 +36,12 @@ bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url) {
   return IsWebKitPlayerOnFor(user_prefs::UserPrefs::Get(context), url);
 }
 
+bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url) {
+  return IsWidevineHelperEnabled() && IsWebKitPlayerSite(context, url) &&
+         IsWebKitPlayerAutoSite(user_prefs::UserPrefs::Get(context), url) &&
+         !IsBuiltInProtectedVideoSite(url);
+}
+
 bool CanChooseWebKitPlayerFor(const GURL& url) {
   return !WebKitPlayerSiteKey(url).empty();
 }

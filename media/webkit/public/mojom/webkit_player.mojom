@@ -138,6 +138,10 @@ interface ProtectedVideoHost {
   // This document made a CDM for a DRM key system (not Clear Key): counted
   // for the daily analytics report, when it's on (docs/design/analytics.md).
   OnProtectedMediaStarted();
+
+  // Windows: the document's players and CDMs in the Widevine helper
+  // (docs/design/widevine-helper.md). Closed when that's off.
+  BindPlayerFactory(pending_receiver<WebKitPlayerFactory> factory);
 };
 
 // Exposed by the browser to renderer frames.
