@@ -66,51 +66,54 @@ async function request(m, page = 1) {
   relay({...m, seq: id}, undefined, page);
   return op('cdm.reply', (r) => r.seq === id, page);
 }
-async function state(what, more) {
-  received = received.filter((r) => r.m?.op !== 'state');
-  return op('state', more).catch((e) => {
+async function state(what, more, page = 1) {
+  received = received.filter((r) => r.page !== page || r.m?.op !== 'state');
+  return op('state', more, page).catch((e) => {
     throw new Error(`${what}: ${e.message}`);
   });
 }
 const b64url = (b) => b.toString('base64url');
 
 // Appends the file as a player does, in pieces that split anywhere.
-function appendFile(id) {
+function appendFile(id, page = 1) {
   const media = fs.readFileSync(mediaFile);
-  relay({op: 'add', id, type: 'audio/mp4', codecs: 'mp4a.40.2'});
+  relay({op: 'add', id, type: 'audio/mp4', codecs: 'mp4a.40.2'},
+        undefined, page);
   for (let at = 0; at < media.length; at += 50000) {
     relay({op: 'append', id, chunk: 0, windowStart: 0, windowEnd: 'Infinity',
-           offset: 0}, media.subarray(at, at + 50000));
+           offset: 0}, media.subarray(at, at + 50000), page);
   }
-  relay({op: 'endOfStream', error: false});
+  relay({op: 'endOfStream', error: false}, undefined, page);
 }
 
-async function clearKeyCdm(cdm) {
-  relay({op: 'cdm.init', cdm, keySystem: 'org.w3.clearkey'});
+async function clearKeyCdm(cdm, page = 1) {
+  relay({op: 'cdm.init', cdm, keySystem: 'org.w3.clearkey'}, undefined, page);
   const created = await request({
     op: 'cdm.create', cdm, initDataType: 'keyids',
     data: Buffer.from(JSON.stringify({kids: [b64url(KID)]})).toString('base64'),
-  });
+  }, page);
   assert(created.ok, created.error);
-  const message = await op('cdm.message', (m) => m.session === created.session);
+  const message = await op('cdm.message', (m) => m.session === created.session,
+      page);
   assert.equal(message.type, 'license-request');
   const updated = await request({
     op: 'cdm.update', cdm, session: created.session,
     data: Buffer.from(JSON.stringify({keys: [
       {kty: 'oct', kid: b64url(KID), k: b64url(KEY)}]})).toString('base64'),
-  });
+  }, page);
   assert(updated.ok, updated.error);
-  const keys = await op('cdm.keys', (m) => m.session === created.session);
+  const keys = await op('cdm.keys', (m) => m.session === created.session,
+      page);
   assert.deepEqual(keys.keys, [[KID.toString('base64'), 'usable']]);
   return created.session;
 }
 
-async function playFrom(from, seekSeq) {
-  relay({op: 'seek', seq: seekSeq, time: from});
-  await op('seeked', (m) => m.seq === seekSeq);
-  relay({op: 'rate', rate: 1});
+async function playFrom(from, seekSeq, page = 1) {
+  relay({op: 'seek', seq: seekSeq, time: from}, undefined, page);
+  await op('seeked', (m) => m.seq === seekSeq, page);
+  relay({op: 'rate', rate: 1}, undefined, page);
   const playing = await state('playing', (m) => m.rate === 1 &&
-      m.time > from + 0.3);
+      m.time > from + 0.3, page);
   assert(playing.time < from + 5, `at ${playing.time}`);
   assert(playing.haveEnough);
 }
@@ -162,6 +165,25 @@ const tests = {
     const closed = await request({op: 'cdm.update', cdm: 'b', session: 'gone',
                                   data: ''});
     assert.equal(closed.name, 'InvalidStateError');
+  },
+  async 'two pages play at once, and one ends alone'() {
+    send({page: 3, op: 'open'});
+    relay({op: 'muted', muted: true}, undefined, 3);
+    // The same CDM id: a page only knows its own.
+    await clearKeyCdm('b', 3);
+    for (const page of [1, 3]) {
+      relay({op: 'reset'}, undefined, page);
+      relay({op: 'cdm.attach', cdm: 'b'}, undefined, page);
+      appendFile('both', page);
+    }
+    await playFrom(2, 6);
+    await playFrom(10, 7, 3);
+    const one = await state('one', (m) => m.rate === 1);
+    const three = await state('three', (m) => m.rate === 1, 3);
+    assert(one.time < 8 && three.time > 10, `${one.time}, ${three.time}`);
+    send({page: 3, op: 'close'});
+    await state('one goes on', (m) => m.rate === 1 && m.time > one.time + 0.5);
+    relay({op: 'rate', rate: 0});
   },
   async 'Widevine makes a licence request'() {
     send({page: 2, op: 'open'});

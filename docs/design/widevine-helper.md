@@ -71,12 +71,15 @@ renderer                       browser process            helper (ECS)
 
 ```
 compass.exe --enable-features=CompassWidevineHelper
-    --compass-widevine-helper=<folder>\electron.exe
+    --compass-widevine-helper=<folder>\compass_widevine_helper.exe
 ```
 
-The folder is an ECS release with `media/webkit/widevine_helper/`'s files in
-`resources\app`, signed with `python -m castlabs_evs.vmp sign-pkg <folder>`.
-The signature covers the program, not the app's files.
+`python tools\widevine_helper.py <folder>`, on Windows, makes the folder: a
+pinned ECS release with `media/webkit/widevine_helper/`'s files, its program
+renamed and given Compass's name and icon (with rcedit, whose project is
+archived; the file is pinned). Then sign it with
+`python -m castlabs_evs.vmp sign-pkg <folder>`, after any Windows code
+signature. The VMP signature covers the program, not the app's files.
 
 ## Checking it
 
@@ -90,6 +93,4 @@ The signature covers the program, not the app's files.
 - castlabs' agreement.
 - Installing, updating and checking the helper's signature; the switch that
   names the program is for development.
-- The Windows volume mixer shows the helper, not Compass: its program needs
-  Compass's name and icon, set before it's signed.
 - Limits on what waits in the pipe.
