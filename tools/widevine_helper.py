@@ -5,6 +5,7 @@
 """Packages the Widevine helper for Windows (docs/design/widevine-helper.md).
 
   widevine_helper.py make FOLDER [--icon ICO] [--cache DIR]
+  widevine_helper.py sign FOLDER
   widevine_helper.py pack FOLDER ZIP
 
 `make` runs on Windows (rcedit is a Windows program). FOLDER, which must not
@@ -13,8 +14,10 @@ compass_widevine_helper.exe with Compass's name and icon: the Windows volume
 mixer shows them while it plays. The downloads are pinned by SHA-256 and kept
 in the cache.
 
-Then, in this order: the Windows code signature, and last the VMP signature,
-which covers the program as it is and is lost with any change to it:
+`sign`, on Windows too, gives its programs and libraries Compass's signature,
+with the release builds' environment (docs/design/updates.md). Last comes the
+VMP signature, which covers the program as it is and is lost with any change
+to it:
 
   python -m castlabs_evs.vmp sign-pkg FOLDER
 
@@ -29,6 +32,7 @@ change or remove one that was: older versions of Compass still download it.
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -38,6 +42,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'build'))
+import win_sign  # noqa: E402
+
 APP = ROOT / 'media/webkit/widevine_helper'
 # Not its tests.
 APP_FILES = ('main.js', 'package.json', 'player.html', 'player.js',
@@ -118,6 +125,22 @@ def package(out, icon, ecs_zip, rcedit, run=subprocess.run):
   return program
 
 
+def sign(folder, environ=os.environ, sign_tree=win_sign.sign_tree):
+  """Compass's Windows signature on every program and library without one."""
+  folder = Path(folder)
+  signature = folder / (PROGRAM + '.sig')
+  if signature.exists():
+    raise SystemExit(f'{signature}: the VMP signature goes last; make the '
+                     'folder again')
+  try:
+    dlib, metadata = (environ['COMPASS_WIN_SIGN_DLIB'],
+                      environ['COMPASS_WIN_SIGN_METADATA'])
+  except KeyError as missing:
+    raise SystemExit(f'{missing} is unset (docs/design/updates.md)')
+  sign_tree(str(folder), dlib, metadata)
+  return f'{folder}: ready for the VMP signature'
+
+
 def pack(folder, archive, pin=PIN):
   """The same folder always gives the same archive, so the same hash."""
   folder = Path(folder)
@@ -149,6 +172,8 @@ def main(argv=None):
   make.add_argument('--cache', type=Path,
                     default=Path(tempfile.gettempdir()) /
                     'compass-widevine-helper')
+  signing = commands.add_parser('sign')
+  signing.add_argument('folder')
   packing = commands.add_parser('pack')
   packing.add_argument('folder')
   packing.add_argument('archive')
@@ -158,7 +183,10 @@ def main(argv=None):
     print(f'{args.archive}: upload it to {values["url"]}')
     return
   if sys.platform != 'win32':
-    parser.error('rcedit needs Windows')
+    parser.error('rcedit and signtool need Windows')
+  if args.command == 'sign':
+    print(sign(args.folder))
+    return
   if not args.icon.is_file():
     parser.error(f'no icon at {args.icon}')
   program = package(args.folder, args.icon,

@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include <array>
+#include <atomic>
 #include <optional>
 #include <utility>
 
@@ -47,6 +48,9 @@ constexpr base::TimeDelta kConnectTimeout = base::Seconds(30);
 constexpr base::TimeDelta kIdleTimeout = base::Seconds(30);
 // The helper only sends states and key messages.
 constexpr uint32_t kMaxIncomingFrame = 16 * 1024 * 1024;
+// What may wait for the helper to read it: several times what a page keeps
+// buffered (WebKitMseRelay::kMaxCachedBytesPerSourceBuffer).
+constexpr size_t kMaxWaitingBytes = 256 * 1024 * 1024;
 
 base::FilePath HelperPath() {
   const base::FilePath path =
@@ -76,6 +80,13 @@ class WidevineHelperChannel
   }
 
   void Write(std::string json, std::vector<uint8_t> data) {
+    const size_t size = json.size() + data.size();
+    if (waiting_bytes_.fetch_add(size) + size > kMaxWaitingBytes) {
+      // It no longer reads. Its pages end, and with them what waits.
+      LOG(ERROR) << "Widevine helper: it stopped reading";
+      Stop();
+      return;
+    }
     writer_->PostTask(FROM_HERE,
                       base::BindOnce(&WidevineHelperChannel::DoWrite, this,
                                      std::move(json), std::move(data)));
@@ -233,6 +244,7 @@ class WidevineHelperChannel
   }
 
   void DoWrite(const std::string& json, const std::vector<uint8_t>& data) {
+    waiting_bytes_.fetch_sub(json.size() + data.size());
     if (!connected_ || stop_.IsSignaled()) {
       return;
     }
@@ -285,6 +297,8 @@ class WidevineHelperChannel
   // Set before the reader starts and before any write.
   base::win::ScopedHandle pipe_;
   bool connected_ = false;  // The writer's.
+  // Given to Write() and not yet being written. Any thread.
+  std::atomic<size_t> waiting_bytes_ = 0;
 };
 
 // static

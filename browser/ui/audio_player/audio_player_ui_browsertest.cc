@@ -234,5 +234,20 @@ IN_PROC_BROWSER_TEST_F(AudioPlayerUiBrowserTest, NotForVideo) {
   EXPECT_TRUE(webkit::IsWebKitPlayerSite(profile, page));
 }
 
+// One that moved to PlayReady before Compass had the helper goes back there
+// after its next failure.
+IN_PROC_BROWSER_TEST_F(AudioPlayerUiBrowserTest, VideoSiteMovedBefore) {
+  const GURL page = web_contents()->GetLastCommittedURL();
+  Profile* profile = browser()->GetProfile();
+  ASSERT_TRUE(webkit::MoveToWebKitPlayerAfterWidevineFailure(
+      profile->GetPrefs(), page, webkit::WidevineFailure::kLicenceRefused));
+  EXPECT_TRUE(webkit::IsWidevineHelperSite(profile, page));
+
+  Fail(ProtectedMedia::kVideo);
+  EXPECT_FALSE(Question());
+  EXPECT_FALSE(webkit::IsWidevineHelperSite(profile, page));
+  EXPECT_TRUE(webkit::IsWebKitPlayerSite(profile, page));
+}
+
 }  // namespace
 }  // namespace compass

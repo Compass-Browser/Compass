@@ -71,6 +71,22 @@ class WidevineHelperTest(unittest.TestCase):
     helper.pack(folder, self.dir / '2.zip', pin)
     self.assertEqual(json.loads(pin.read_text()), values)
 
+  def test_sign(self):
+    folder = self.dir / 'folder'
+    folder.mkdir()
+    signed = []
+    environ = {'COMPASS_WIN_SIGN_DLIB': 'd', 'COMPASS_WIN_SIGN_METADATA': 'm'}
+    run = lambda *args: signed.append(args)
+    with self.assertRaises(SystemExit):
+      helper.sign(folder, {}, run)
+    helper.sign(folder, environ, run)
+    self.assertEqual(signed, [(str(folder), 'd', 'm')])
+    # The Windows signature would break the VMP one.
+    (folder / (helper.PROGRAM + '.sig')).write_bytes(b'signature')
+    with self.assertRaises(SystemExit):
+      helper.sign(folder, environ, run)
+    self.assertEqual(len(signed), 1)
+
   def test_refuses_another_file(self):
     url = 'https://example.com/tool.exe'
     digest = '0' * 64

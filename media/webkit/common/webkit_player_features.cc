@@ -20,7 +20,7 @@ namespace compass::webkit {
 BASE_FEATURE(kCompassWebKitPlayer, base::FEATURE_ENABLED_BY_DEFAULT);
 BASE_FEATURE(kCompassWebKitPlayerAllMse, base::FEATURE_DISABLED_BY_DEFAULT);
 BASE_FEATURE(kCompassPresentAsEdge, base::FEATURE_ENABLED_BY_DEFAULT);
-BASE_FEATURE(kCompassWidevineHelper, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kCompassWidevineHelper, base::FEATURE_ENABLED_BY_DEFAULT);
 
 namespace {
 
@@ -97,7 +97,8 @@ bool IsPresentAsEdgeEnabled() {
 }
 
 bool IsWidevineHelperEnabled() {
-#if BUILDFLAG(IS_WIN)
+  // The helper is an x64 program, not tried on ARM PCs.
+#if BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)
   return base::FeatureList::IsEnabled(kCompassWidevineHelper);
 #else
   return false;

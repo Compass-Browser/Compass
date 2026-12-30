@@ -11,8 +11,10 @@ castlabs' free EVS service signs for VMP. The site stays in Compass; the
 helper gets the encrypted audio, makes the licence requests, decrypts and
 plays. Nothing decrypted comes back.
 
-Status (2026-12-30): a prototype, off by default. Before it can ship,
-castlabs has to agree to this use of EVS.
+Status (2026-12-31): on by default on x64 PCs; not on ARM ones, where it
+hasn't been tried. castlabs' published rules for EVS cover apps made from
+their official ECS releases, which the helper is, and don't mention one that
+another program starts; they haven't confirmed this use.
 
 ## What was checked first (2026-12-30, Windows 11, one PC)
 
@@ -67,6 +69,8 @@ renderer                       browser process            helper (ECS)
 - **Its processes:** main, page, CDM and audio. No GPU process and no network
   process: it shows and loads nothing. About 185 MB on Windows (private bytes,
   playing castlabs' test video).
+- **What waits:** at most 256 MB for a helper that stops reading; then the
+  pipe closes, and its pages end.
 - **The page:** sandboxed, isolated, only its own files, no network, nothing
   kept. A new media element for each player: Chromium doesn't let one that
   has played change its MediaKeys.
@@ -108,19 +112,18 @@ On Windows, with `python tools\widevine_helper.py`:
    `media/webkit/widevine_helper/`'s files, only the English locale, its
    program renamed and given Compass's name and icon (with rcedit, whose
    project is archived; the file is pinned).
-2. Windows code signature, then
-   `python -m castlabs_evs.vmp sign-pkg <folder>`. The VMP signature covers
-   the program, not the app's files.
-3. `pack <folder> <zip>`: the zip, and its size and hash in
+2. `sign <folder>`: Compass's Windows signature (the release builds'
+   environment, docs/design/updates.md).
+3. `python -m castlabs_evs.vmp sign-pkg <folder>`, last, on any computer: the
+   VMP signature covers the program with its Windows signature, not the
+   app's files.
+4. `pack <folder> <zip>`: the zip, and its size and hash in
    `widevine_helper.json`. Raise `version` there with each new one; the
    server keeps the old ones, for the Compasses that name them.
 
 ## Trying it
 
-```
-compass.exe --enable-features=CompassWidevineHelper
-```
-
+`--disable-features=CompassWidevineHelper` turns it off.
 `--compass-widevine-helper=<folder>\compass_widevine_helper.exe` uses a
 helper without installing it; `--compass-widevine-helper-url=<url>` downloads
 the same pinned zip from another server.
@@ -136,7 +139,5 @@ the same pinned zip from another server.
 
 ## Left to do
 
-- castlabs' agreement. Until then the zip isn't on the server and the feature
-  is off.
-- The helper's Windows code signature.
-- Limits on what waits in the pipe.
+- ARM PCs.
+- Hours of listening, and sleep and wake.
