@@ -1126,6 +1126,12 @@
   "patches/chrome-browser-ui-webui-help-version_updater_mac.mm.patch": {
     "gap": "macOS: a test in browser/updates sets a fake compass::updates::Updater and checks VersionUpdater::Create()->CheckForUpdate() reports its statuses."
   },
+  "patches/chrome-browser-ui-webui-top_chrome-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-webui-top_chrome-webui_contents_wrapper.cc.patch": {
+    "tests": [
+      "SpaceEditorBubbleBrowserTest.EyeDropperWithoutAWindow"
+    ]
+  },
   "patches/chrome-browser-updater-BUILD.gn.patch": "build",
   "patches/chrome-browser-updater-updater_no_updater.cc.patch": {
     "gap": "UpdateHooksTest: after SetPendingVersion(), updater::CurrentlyInstalledVersion() returns it."

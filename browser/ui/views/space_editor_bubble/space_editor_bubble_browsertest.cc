@@ -10,10 +10,13 @@
 #include "base/test/run_until.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "content/public/browser/eye_dropper.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_delegate.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -84,6 +87,22 @@ IN_PROC_BROWSER_TEST_F(SpaceEditorBubbleBrowserTest, ShowsTheSpace) {
             "{key: 'Escape'}));"));
   ASSERT_TRUE(
       base::test::RunUntil([] { return !GetSpaceEditorContentsForTesting(); }));
+}
+
+// The color well's eyedropper asks the page's delegate for one. A bubble's
+// page is no tab, and Compass crashed looking for its window. (With a window
+// the system's color picker opens over the desktop, so that isn't tested.)
+IN_PROC_BROWSER_TEST_F(SpaceEditorBubbleBrowserTest,
+                       EyeDropperWithoutAWindow) {
+  SpaceModel& space = WindowFeatures::From(browser())->space_model();
+  ShowSpaceEditorBubble(browser(), space.id().AsLowercaseString(),
+                        gfx::Rect(20, 20, 24, 24));
+  content::WebContents* page = GetSpaceEditorContentsForTesting();
+  ASSERT_TRUE(page);
+  EXPECT_EQ(webui::GetBrowserWindowInterface(page), browser());
+  webui::SetBrowserWindowInterface(page, nullptr);
+  EXPECT_FALSE(page->GetDelegate()->OpenEyeDropper(page->GetPrimaryMainFrame(),
+                                                   /*listener=*/nullptr));
 }
 
 }  // namespace

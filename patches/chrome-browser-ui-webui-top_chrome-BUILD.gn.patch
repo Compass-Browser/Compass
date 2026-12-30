@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/top_chrome/BUILD.gn b/chrome/browser/ui/webui/top_chrome/BUILD.gn
+index 0414f58898f2a693726d3ed4fcc0e32bb03f15d2..f01f6fd5f32bad809cabcac1f443ae4d5cb887b2 100644
+--- a/chrome/browser/ui/webui/top_chrome/BUILD.gn
++++ b/chrome/browser/ui/webui/top_chrome/BUILD.gn
+@@ -101,6 +101,7 @@ source_set("impl") {
+       "//chrome/browser/ui/tabs/organizer",
+       "//chrome/browser/ui/views/frame:browser_view_header",
+       "//chrome/browser/ui/webui:log_web_ui_url",
++      "//chrome/browser/ui/webui:webui_util",
+       "//components/performance_manager",
+       "//components/site_engagement/content",
+     ]
