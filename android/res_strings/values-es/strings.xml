@@ -395,6 +395,11 @@
   <string name="compass_settings_on_launch">Al iniciar</string>
   <string name="compass_settings_on_launch_sidebar">Barra lateral</string>
   <string name="compass_settings_on_launch_last_tab">Última pestaña</string>
+  <string name="compass_settings_folder_style">Estilo de las carpetas</string>
+  <string name="compass_settings_folder_style_plain">Sencillo</string>
+  <string name="compass_settings_folder_style_guide_line">Línea guía</string>
+  <string name="compass_settings_folder_style_cards">Tarjetas</string>
+  <string name="compass_settings_folder_style_summary">Cómo muestran sus pestañas las carpetas abiertas en la barra lateral: con una línea o una tarjeta del color de la carpeta.</string>
   <string name="compass_settings_sidebar_button">Botón de la barra lateral</string>
   <string name="compass_settings_sidebar_button_summary">Muestra la barra lateral desde la barra. También se abre al deslizar hacia arriba sobre la dirección</string>
   <string name="compass_settings_favorites_per_space">Favoritos separados para cada espacio</string>
@@ -578,8 +583,14 @@
   <string name="compass_sidebar_collapse_tree">Ocultar pestañas anidadas</string>
   <string name="compass_sidebar_rename_folder">Cambiar nombre de la carpeta</string>
   <string name="compass_sidebar_folder_color">Color</string>
-  <string name="compass_sidebar_folder_color_ellipsis">Color…</string>
   <string name="compass_sidebar_folder_color_none">Ninguno</string>
+  <string name="compass_sidebar_node_look">Icono y color…</string>
+  <string name="compass_sidebar_folder_icon">Icono de carpeta</string>
+  <string name="compass_sidebar_new_divider">Nuevo separador</string>
+  <string name="compass_sidebar_rename_divider">Cambiar nombre del separador</string>
+  <string name="compass_sidebar_delete_divider">Eliminar separador</string>
+  <string name="compass_sidebar_divider">Separador</string>
+  <string name="compass_sidebar_divider_title">Título (opcional)</string>
   <string name="compass_sidebar_split_with">Dividir con</string>
   <string name="compass_sidebar_add_to_split">Añadir a la vista dividida</string>
   <string name="compass_sidebar_split_with_ellipsis">Dividir con…</string>
@@ -662,6 +673,7 @@
   <string name="compass_theme_fewer_colors">Menos colores</string>
   <string name="compass_theme_more_colors">Más colores</string>
   <string name="compass_theme_colors">Colores</string>
+  <string name="compass_theme_any_color">Cualquier color</string>
   <string name="compass_theme_lightness">Luminosidad</string>
   <string name="compass_theme_gradients">Degradados</string>
   <string name="compass_theme_color_pad">Panel de colores</string>

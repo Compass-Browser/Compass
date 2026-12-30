@@ -85,6 +85,9 @@ public final class ClosedEntries {
     /// For the toast and the shake alert: the entry's title in quotes, or
     /// how many tabs.
     public var title: String {
+      if entries.count == 1, let node = entries.first?.node, node.isDivider, node.title.isEmpty {
+        return String(localized: "Divider", bundle: .module, comment: "Undo toast: a sidebar divider (a line between pinned tabs) without a title, in “Closed <this>”.")
+      }
       if entries.count == 1, let node = entries.first?.node, !node.isSplit { return "“\(node.displayTitle)”" }
       let tabs = entries.reduce(0) { $0 + max($1.node.tabs.count, 1) }
       return String(localized: "\(tabs) tabs", bundle: .module, comment: "Undo toast and shake alert: how many tabs were closed, in “Closed <this>”.")

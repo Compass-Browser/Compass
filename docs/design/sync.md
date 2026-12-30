@@ -1008,7 +1008,11 @@ translucency, appearance and icon (docs/design/spaces.md). All of it syncs, in
 A folder or divider has the same `color` (20), `color_rgb` (22) and `icon` (23)
 in `CompassNode`, by the same rules; none writes no color (sidebar.md, "Icon
 and color"). A divider is a node of type 4, which clients from before it keep
-and don't show.
+and don't show. In a shared folder or space it is different: those clients
+delete a room's records of types they don't know, so a divider there stays
+only once everyone who can edit has a version with dividers. The iPhone app
+now leaves unknown types alone; `browser/rooms/room_sync.cc` still removes
+them.
 
 Defaults are never written. Remote values go through the model's setters,
 which clamp and validate; an unreadable color or gradient entry is ignored,

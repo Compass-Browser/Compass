@@ -38,7 +38,7 @@ extension SpaceStore {
       case .tab: isWeb(node.url) ? [entry(node)] : []
       case .split: node.children.first { isWeb($0.url) }.map { [entry($0)] } ?? []
       case .folder: webTabs(in: node.children)
-      case .root: []
+      case .root, .divider: []
       }
     }
   }

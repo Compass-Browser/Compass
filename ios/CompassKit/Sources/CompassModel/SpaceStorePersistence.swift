@@ -24,9 +24,14 @@ struct SidebarSnapshot: Codable {
     var lastActive: Date?
     var archivedAt: Date?
     var collapsed: Bool
-    /// Folders: the color's palette index (the desktop's "color"); absent
-    /// for none.
+    /// Folders and dividers: the color's palette index, or the closest one
+    /// to `colorRGB` (the desktop's "color"); absent for none.
     var color: Int32?
+    /// A color off the palette, 0xRRGGBB; absent otherwise, and in files
+    /// from before.
+    var colorRGB: UInt32?
+    /// Folders and dividers: their own icon; absent for none.
+    var icon: String?
     /// True for a tab tree (the desktop's "tab_tree"); absent otherwise.
     var tabTree: Bool?
     /// Splits: "stacked" or "grid" (the desktop's "layout"); absent for
@@ -116,13 +121,16 @@ extension SpaceStore {
         switch n.kind {
         case .folder: "folder"
         case .split: "split"
+        case .divider: "divider"
         default: "tab"
         }
       return SidebarSnapshot.Node(
         id: n.id, kind: kind, title: n.title, customTitle: n.customTitle, url: n.url,
         savedURL: n.savedURL.isEmpty ? nil : n.savedURL, savedTitle: n.savedURL.isEmpty ? nil : n.savedTitle,
         favoriteSpace: n.favoriteSpaceID, lastActive: n.lastActive, archivedAt: n.archivedAt, collapsed: n.collapsed,
-        color: n.isFolder ? n.color?.rawValue : nil,
+        color: n.color.map { SpaceColor.nearest(to: $0).rawValue },
+        colorRGB: n.color.flatMap { SpaceColor(exactly: $0) == nil ? $0.hex : nil },
+        icon: n.icon.isEmpty ? nil : n.icon,
         tabTree: n.isFolder && n.tabTree ? true : nil,
         splitLayout: n.isSplit ? Self.savedSplitLayout(n.splitLayout) : nil,
         splitShares: n.isSplit && !n.splitShares.isEmpty ? n.splitShares : nil, position: Data(n.position.compressed), children: n.children.map(node), unknownFields: n.unknownFields,
@@ -169,6 +177,7 @@ extension SpaceStore {
         switch n.kind {
         case "folder": .folder
         case "split": .split
+        case "divider": .divider
         default: .tab
         }
       let node = makeNode(
@@ -176,7 +185,8 @@ extension SpaceStore {
         archivedAt: n.archivedAt, collapsed: n.collapsed, position: UniquePosition(compressed: [UInt8](n.position)),
         savedURL: n.savedURL ?? "", savedTitle: n.savedTitle ?? "")
       node.unknownFields = n.unknownFields
-      if kind == .folder, let index = n.color { rawSetFolderColor(node, SpaceColor(folderIndex: index)) }
+      rawSetLook(
+        node, color: n.colorRGB.map(RGB.init(hex:)) ?? n.color.flatMap(SpaceColor.init(folderIndex:))?.rgb, icon: n.icon ?? "")
       if let live = n.live, kind == .folder, !live.plugin.isEmpty {
         node.liveSource = LiveSource(
           pluginID: live.plugin, configJSON: live.config, pluginURL: live.source ?? "", pluginSHA256: live.sha256 ?? "")
@@ -199,7 +209,7 @@ extension SpaceStore {
       // Once its entries are in, so that it has a head. One that has none
       // (a Today folder whose first entry is a folder) stays a plain folder.
       if kind == .folder, n.tabTree == true, node.liveSource == nil, node.section == .today,
-        let head = node.children.first, !head.isFolder
+        let head = node.children.first, !head.isFolder, !head.isDivider
       {
         rawSetTabTree(node, true)
       }

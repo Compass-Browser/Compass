@@ -1273,14 +1273,13 @@ palette's colors (blue, purple, pink, red, orange, yellow, green), or none.
   also has any other color. The page gets `Node.color` as `#rrggbb` and
   draws the folder's icon in it, filled (`.folder-icon[colored]`: Solar's
   Bold folder instead of the Linear one).
-- **iOS and Android.** The same menu (iOS a Color submenu, Android
-  "Color…" in the long-press menu) and a folder glyph in the color
-  (ios.md; android.md, "Folder colors").
+- **iOS and Android.** In the "Icon and Color…" sheet, and a folder glyph in
+  the color (ios.md and android.md, "Folders and dividers").
 - Live folders have none: their icon is their source's.
 - **Tests:** `SidebarSerializerTest.RoundTripsFolderColors`,
   `CompassSpacesSyncBridgeTest.FolderColorsSync`,
   `SidebarPageHandlerTest.NodeLooks`; iOS `FolderColorTests`,
-  `FolderColorSyncTests`; Android `SidebarStateTest.readsFolderColors`.
+  `FolderColorSyncTests`; Android `SidebarStateTest.readsLooksAndDividers`.
 
 ## Icon and color
 
@@ -1292,7 +1291,7 @@ usual folder, or none for a divider). It closes with its entry.
 
 - **Model.** `SidebarNode::icon()` is a `SpaceIcon`; a color off the palette
   is `custom_color()` (0xRRGGBB), with `color()` the palette's closest, which
-  phones and older versions show. `GetNodeColor()` gives the one to show.
+  older versions show. `GetNodeColor()` gives the one to show.
   `CanHaveNodeLook()`: folders and dividers, not live folders.
 - **Saved** as `"icon"` and `"custom_color"` beside `"color"`, and **synced**
   as `CompassNode.icon` and `color_rgb` (sync.md, "Space themes": the same
@@ -1300,7 +1299,8 @@ usual folder, or none for a divider). It closes with its entry.
 - **The page** draws a symbol in the color and an emoji as it is
   (`.own-icon`, `.own-emoji`). Such an icon doesn't open as the folder's
   does, so the folder's row ends with a chevron: down open, right closed.
-- iOS and Android keep both and show the usual folder in the closest color.
+- **iOS and Android** have the same in a sheet, with fewer icons at first
+  (ios.md and android.md, "Folders and dividers").
 - **Tests:** `NodeLookBubbleBrowserTest.*`,
   `SpaceModelTest.NodeColorsAndIcons`,
   `SidebarSerializerTest.RoundTripsIconsCustomColorsAndDividers`,
@@ -1323,7 +1323,12 @@ entries (no ×: Delete, or its menu).
   (`SidebarNode::CountEntries()`) and goes away; Clear Today takes them.
 - The AI's list of tabs has them ("- divider"), as its moves count
   positions; bookmarks exports don't.
-- iOS and Android keep them, unshown, in place.
+- **iOS and Android** show them, with New Divider in the space's menu (ios.md
+  and android.md, "Folders and dividers"). Versions before that keep them,
+  unshown, in place.
+- In a shared folder or space, a client from before dividers (any platform)
+  that can edit it deletes them for everyone: `RoomSync` takes a record its
+  model doesn't have as removed.
 - **Tests:** `SpaceModelTest.Dividers`, `SidebarPageHandlerTest.Dividers`,
   `CompassSidebarBrowserTest.DividersAndFolderStyles`, and those of "Icon
   and color".
@@ -1341,6 +1346,10 @@ Design › Sidebar › **Folder style** (`compass.sidebar.folder_style`,
 A folder without a color is grey, as a live folder, also inside a colored one
 (`folder-color` and `--folder-color` are on each folder's own element). Tab
 trees keep their look.
+
+iOS and Android have the same three in Settings › **Folder Style**, on the
+device only: phones keep the chevron before the folder's icon, so the line is
+under it.
 
 **Tests:** `SidebarPageHandlerTest.FolderStyle`,
 `CompassSidebarBrowserTest.DividersAndFolderStyles`.

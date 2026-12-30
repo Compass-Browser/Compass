@@ -111,6 +111,24 @@ void SpacesBridge::EditSpace(JNIEnv* env,
   }
 }
 
+namespace {
+
+// "emoji" or "symbol" and its value, or none; nullopt if it isn't one.
+std::optional<SpaceIcon> ParseIcon(const std::string& kind,
+                                   const std::string& value) {
+  return kind == "emoji"    ? SpaceIcon::Emoji(value)
+         : kind == "symbol" ? SpaceIcon::Symbol(value)
+                            : SpaceIcon();
+}
+
+// The space |node| is in, or the favorites.
+SpaceModel* ModelOf(SpaceList& list, const SidebarNode* node) {
+  return list.favorites().Contains(node) ? &list.favorites()
+                                         : list.FindSpaceOf(node);
+}
+
+}  // namespace
+
 void SpacesBridge::SetSpaceIcon(JNIEnv* env,
                                 const std::string& space_id,
                                 const std::string& kind,
@@ -120,9 +138,7 @@ void SpacesBridge::SetSpaceIcon(JNIEnv* env,
   if (!space) {
     return;
   }
-  std::optional<SpaceIcon> icon = kind == "emoji"    ? SpaceIcon::Emoji(value)
-                                   : kind == "symbol" ? SpaceIcon::Symbol(value)
-                                                      : SpaceIcon();
+  std::optional<SpaceIcon> icon = ParseIcon(kind, value);
   if (icon && *icon != space->icon()) {
     space->SetIcon(*icon);
   }
@@ -467,11 +483,16 @@ void SpacesBridge::RenameFolder(JNIEnv* env,
       spaces_->FindNode(base::Uuid::ParseLowercase(folder_id));
   std::u16string trimmed(
       base::TrimWhitespace(name, base::TrimPositions::TRIM_ALL));
-  if (!node || node->type() != SidebarNode::Type::kFolder || trimmed.empty() ||
-      trimmed == node->title()) {
+  if (!node || trimmed == node->title()) {
     return;
   }
-  if (SpaceModel* space = spaces_->list().FindSpaceOf(node)) {
+  SpaceModel* space = spaces_->list().FindSpaceOf(node);
+  if (!space) {
+    return;
+  }
+  if (node->type() == SidebarNode::Type::kDivider) {
+    space->SetTitle(node, std::move(trimmed));
+  } else if (node->type() == SidebarNode::Type::kFolder && !trimmed.empty()) {
     space->SetFolderName(node, std::move(trimmed),
                          SidebarNode::NameSource::kUser);
   }
@@ -488,21 +509,42 @@ void SpacesBridge::UndoFolderName(JNIEnv* env, const std::string& folder_id) {
   }
 }
 
-void SpacesBridge::SetFolderColor(JNIEnv* env,
-                                  const std::string& folder_id,
-                                  int32_t color) {
-  SidebarNode* node =
-      spaces_->FindNode(base::Uuid::ParseLowercase(folder_id));
-  if (!node || node->type() != SidebarNode::Type::kFolder) {
+void SpacesBridge::SetNodeColor(JNIEnv* env,
+                                const std::string& node_id,
+                                const std::string& color) {
+  SidebarNode* node = spaces_->FindNode(base::Uuid::ParseLowercase(node_id));
+  if (!node || !CanHaveNodeLook(*node)) {
     return;
   }
-  SpaceList& list = spaces_->list();
-  SpaceModel* space = list.favorites().Contains(node) ? &list.favorites()
-                                                       : list.FindSpaceOf(node);
-  if (space) {
-    space->SetFolderColor(node,
-                          IsFolderColor(color) ? color : kFolderColorNone);
+  if (SpaceModel* space = ModelOf(spaces_->list(), node)) {
+    space->SetNodeColor(node, ParseColor(color));
   }
+}
+
+void SpacesBridge::SetNodeIcon(JNIEnv* env,
+                               const std::string& node_id,
+                               const std::string& kind,
+                               const std::string& value) {
+  SidebarNode* node = spaces_->FindNode(base::Uuid::ParseLowercase(node_id));
+  if (!node || !CanHaveNodeLook(*node)) {
+    return;
+  }
+  std::optional<SpaceIcon> icon = ParseIcon(kind, value);
+  SpaceModel* space = ModelOf(spaces_->list(), node);
+  if (icon && space) {
+    space->SetNodeIcon(node, *icon);
+  }
+}
+
+void SpacesBridge::AddDivider(JNIEnv* env, const std::u16string& title) {
+  if (!spaces_->loaded()) {
+    return;
+  }
+  SpaceModel& space = spaces_->SpaceOrActive(space_id_);
+  SidebarNode* pinned = space.pinned_root();
+  space.AddDivider(pinned, pinned->children().size(),
+                   std::u16string(base::TrimWhitespace(
+                       title, base::TrimPositions::TRIM_ALL)));
 }
 
 int32_t SpacesBridge::TabFor(JNIEnv* env, const std::string& node_id) {

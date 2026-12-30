@@ -18,16 +18,36 @@ struct FolderColorTests {
     let tab = store.addTab(url: "https://a/", title: "a", to: today)!
     var put: Set<String> = []
     store.onLocalChange = { put.formUnion($0.putNodes) }
-    store.setFolderColor(folder, .green)
-    #expect(folder.color == .green && put == [folder.id])
+    store.setColor(folder, SpaceColor.green.rgb)
+    #expect(folder.color == SpaceColor.green.rgb && put == [folder.id])
     put = []
-    store.setFolderColor(folder, .green)
+    store.setColor(folder, SpaceColor.green.rgb)
     #expect(put.isEmpty)
-    // Grey is none; only folders have one.
-    store.setFolderColor(folder, .grey)
-    #expect(folder.color == nil && put == [folder.id])
-    store.setFolderColor(tab, .red)
+    // Any other color too; only folders and dividers have one.
+    store.setColor(folder, RGB(hex: 0x0D9488))
+    #expect(folder.color == RGB(hex: 0x0D9488) && put == [folder.id])
+    store.setColor(folder, nil)
+    #expect(folder.color == nil)
+    store.setColor(tab, SpaceColor.red.rgb)
     #expect(tab.color == nil)
+  }
+
+  @Test func setsAnIcon() {
+    let store = SpaceStore()
+    let space = store.addSpace(name: "Work")
+    let folder = store.addFolder(name: "F", to: space.pinned)!
+    let live = store.addLiveFolder(name: "L", source: LiveSource(pluginID: "compass.rss"), to: space.pinned)!
+    let tab = store.addTab(url: "https://a/", to: space.pinned)!
+    var put: Set<String> = []
+    store.onLocalChange = { put.formUnion($0.putNodes) }
+    store.setIcon(folder, "emoji:🍋")
+    #expect(folder.icon == "emoji:🍋" && put == [folder.id])
+    // A live folder shows its plugin's.
+    store.setIcon(live, "symbol:star")
+    store.setIcon(tab, "symbol:star")
+    #expect(live.icon.isEmpty && tab.icon.isEmpty && put == [folder.id])
+    store.setIcon(folder, "")
+    #expect(folder.icon.isEmpty)
   }
 
   @Test func folderIndexes() {
@@ -41,13 +61,18 @@ struct FolderColorTests {
     let space = store.addSpace(name: "Work")
     let colored = store.addFolder(name: "Colored", to: space.pinned)!
     let plain = store.addFolder(name: "Plain", to: space.pinned)!
-    store.setFolderColor(colored, .purple)
+    store.setColor(colored, SpaceColor.purple.rgb)
+
+    let custom = store.addFolder(name: "Custom", to: space.pinned)!
+    store.setColor(custom, RGB(hex: 0x0D9488))
+    store.setIcon(custom, "symbol:chat")
 
     let data = try store.encodedSnapshot()
     let loaded = SpaceStore()
     try loaded.load(snapshot: data)
     #expect(try loaded.encodedSnapshot() == data)
-    #expect(loaded.node(id: colored.id)?.color == .purple)
+    #expect(loaded.node(id: colored.id)?.color == SpaceColor.purple.rgb)
+    #expect(loaded.node(id: custom.id)?.color == RGB(hex: 0x0D9488) && loaded.node(id: custom.id)?.icon == "symbol:chat")
     #expect(loaded.node(id: plain.id)?.color == nil)
     // Saved only with a color, as its palette index.
     let text = String(decoding: data, as: UTF8.self)

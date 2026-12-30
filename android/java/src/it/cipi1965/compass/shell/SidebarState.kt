@@ -71,10 +71,12 @@ class SidebarState {
         @JvmField val shownLayout: Int = 0,
         @JvmField val fractions: List<Double> = emptyList(),
         /**
-         * A folder's color (#35, docs/design/sidebar.md, "Folder colors"): a palette index as
-         * CompassSpace.color numbers them, FOLDER_COLORS (2 blue to 8 green), or 0 for none.
+         * A folder's or divider's color (docs/design/sidebar.md, "Icon and color"), "#rrggbb" or
+         * empty, and its icon: an emoji, or a symbol's name (SpaceSymbols.kt).
          */
-        @JvmField val color: Int = 0,
+        @JvmField val color: String = "",
+        @JvmField val emoji: String = "",
+        @JvmField val symbol: String = "",
         /** A favorite only the shown space shows (docs/design/sidebar.md, "Favorites per space"). */
         @JvmField val onlyHere: Boolean = false,
         /** A favorite of a space that isn't here (deleted, not synced yet): every space shows it. */
@@ -82,19 +84,20 @@ class SidebarState {
     ) {
         val isFolder: Boolean
             get() = type == "folder"
+        /** A line between entries, with a title or none (docs/design/sidebar.md, "Dividers"). */
+        val isDivider: Boolean
+            get() = type == "divider"
         /** A tab tree with a head to draw it as; else it's drawn as a folder. */
         val isTabTree: Boolean
-            get() = isFolder && tabTree && children.isNotEmpty() && !children[0].isFolder
+            get() = isFolder && tabTree && children.isNotEmpty() && !children[0].isFolder && !children[0].isDivider
         val isLiveFolder: Boolean
             get() = isFolder && live.isNotEmpty()
+        /** Can have an icon and a color of the user's (the desktop's CanHaveNodeLook()). */
+        val hasLook: Boolean
+            get() = isDivider || (isFolder && !isLiveFolder)
         /** A pinned tab or favorite that's on another page than its pinned URL. */
         val isAwayFromSavedUrl: Boolean
             get() = type == "tab" && savedUrl.isNotEmpty() && url != savedUrl
-
-        companion object {
-            /** A folder's colors (sidebar_node.h, kFolderColor*): SpaceTheme.PALETTE[color - 1]. */
-            val FOLDER_COLORS = 2..8
-        }
     }
 
     /** An archived Today entry: a tab, or a split's panes (title: theirs, joined). */
@@ -299,7 +302,9 @@ class SidebarState {
                 it.optJSONArray("fractions").let { list ->
                     if (list == null) emptyList() else (0 until list.length()).map { i -> list.optDouble(i) }
                 },
-                it.optInt("color").takeIf { color -> color in Node.FOLDER_COLORS } ?: 0,
+                it.optString("color"),
+                it.optString("emoji"),
+                it.optString("symbol"),
                 it.optBoolean("only_here"),
                 it.optBoolean("space_gone"),
             )

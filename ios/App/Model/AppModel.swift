@@ -152,6 +152,8 @@ final class AppModel {
   @ObservationIgnored weak var windowScene: UIWindowScene?
   /// New Live Folder / Edit Source (LiveFolderEditor).
   var liveEditor: LiveEditorTarget?
+  /// The folder or divider whose "Icon and Color…" is open (NodeLook.swift).
+  var lookEditor: LookEditorTarget?
   /// After joining a chain: what came over (profiles and spaces).
   var showingJoinSummary = false
   /// A pairing link opened from the camera, for the join screen.
@@ -183,7 +185,7 @@ final class AppModel {
     services.attach(self)
     selectedSpaceID = (services.active?.selectedSpaceID).flatMap(store.space(id:))?.id
       ?? (UserDefaults.standard.string(forKey: StartScreen.spaceKey).flatMap(store.space(id:)) ?? store.spaces.first)?.id
-    if let entry, let node = store.node(id: entry), !node.isFolder {
+    if let entry, let node = store.node(id: entry), node.isTab || node.isSplit {
       show(node)
       return
     }
@@ -511,7 +513,7 @@ final class AppModel {
   /// crash prompt does).
   var isPresenting: Bool {
     showingOnboarding || showingSettings || showingMenu || showingCommandBar || showingClaude || showingWhatsNew
-      || showingDownloads || showingSiteSettings || showingJoinSummary || peek != nil || liveEditor != nil
+      || showingDownloads || showingSiteSettings || showingJoinSummary || peek != nil || liveEditor != nil || lookEditor != nil
   }
 
   /// Whatever is over the browser closes (before a link from outside).
@@ -619,6 +621,7 @@ final class AppModel {
   }
 
   func show(_ node: SidebarNode) {
+    if node.isDivider { return }
     if node.isFolder {
       store.setCollapsed(node, !node.collapsed)
       // An opened live folder refreshes if it's been a while.
@@ -1021,7 +1024,7 @@ final class AppModel {
   func sidebarEntries(of space: Space) -> [SidebarNode] {
     // Today's folders and tab trees too, in the order they show.
     (space.pinned.children.flatMap(\.subtree) + space.today.children.flatMap(\.subtree))
-      .filter { !$0.isFolder && $0.parent?.isSplit != true && $0.isPhoneVisible }
+      .filter { ($0.isTab || $0.isSplit) && $0.parent?.isSplit != true && $0.isPhoneVisible }
   }
 
   /// ⌃Tab / ⌃⇧Tab: the next or previous entry, wrapping around; the first
@@ -1251,6 +1254,12 @@ struct ClosedToast: Equatable {
   let id = UUID()
   let text: String
   let action: Action
+}
+
+/// The sheet AppModel.lookEditor opens (NodeLookEditor).
+struct LookEditorTarget: Identifiable {
+  /// The node's.
+  let id: String
 }
 
 /// What a launch shows (Settings → On Launch): the tab last shown with the

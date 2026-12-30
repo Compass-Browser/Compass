@@ -75,3 +75,34 @@ extension SyncPb_CompassSpace {
     }
   }
 }
+
+// A folder's or divider's color and icon on the wire, as the desktop's
+// ApplyNodeLook() and FillNodeContent(): the color as a space's, except that
+// grey (and what this version can't read) is none; the icon as a space's.
+
+extension SyncPb_CompassNode {
+  public var lookColor: RGB? {
+    if hasColorRgb, colorRgb <= 0xFFFFFF {
+      let rgb = RGB(hex: colorRgb)
+      if color == SpaceColor.nearest(to: rgb).rawValue { return rgb }
+    }
+    return SpaceColor(folderIndex: color)?.rgb
+  }
+
+  /// Writes what differs, so that a value this client can't read stays
+  /// until the user picks another.
+  mutating func setLook(color rgb: RGB?, icon newIcon: String) {
+    if lookColor != rgb {
+      if let rgb {
+        color = SpaceColor.nearest(to: rgb).rawValue
+        if SpaceColor(exactly: rgb) == nil { colorRgb = rgb.hex } else { clearColorRgb() }
+      } else {
+        clearColor()
+        clearColorRgb()
+      }
+    }
+    if icon != newIcon {
+      if newIcon.isEmpty { clearIcon() } else { icon = newIcon }
+    }
+  }
+}

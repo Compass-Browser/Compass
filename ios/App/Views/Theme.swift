@@ -176,11 +176,11 @@ enum PhoneVisible {
 }
 
 extension SidebarNode {
-  /// Shown on the phone: a web tab, a split with one, or a folder (folders
-  /// always show, even with nothing visible inside).
+  /// Shown on the phone: a web tab, a split with one, a divider, or a folder
+  /// (folders always show, even with nothing visible inside).
   var isPhoneVisible: Bool {
     switch kind {
-    case .folder: true
+    case .folder, .divider: true
     case .split: children.contains { PhoneVisible.url($0.url) }
     default: isTab ? PhoneVisible.url(url) : true
     }
@@ -198,6 +198,8 @@ enum SidebarStyle {
   static let rowRadius: CGFloat = 10
   static let favicon: CGFloat = 18
   static let indent: CGFloat = 18
+  /// A folder's card (FolderStyle.cards).
+  static let cardRadius: CGFloat = 14
   static let tileHeight: CGFloat = 52
   static let tileRadius: CGFloat = 12
   /// `.tile` and the hover/pressed fills: grey at low opacity, so the space's

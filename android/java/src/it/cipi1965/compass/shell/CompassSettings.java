@@ -653,6 +653,12 @@ public class CompassSettings implements CompassSettingsUi.Listener {
     }
 
     @Override
+    public void onSetFolderStyle(FolderStyle.Value style) {
+        FolderStyle.setCurrent(style);
+        ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);
+    }
+
+    @Override
     public void onSetSidebarButton(boolean on) {
         SidebarButton.setShown(on);
         ReportsBridge.countSettingsChange(ReportsBridge.PANE_DESIGN);

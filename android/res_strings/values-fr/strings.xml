@@ -395,6 +395,11 @@
   <string name="compass_settings_on_launch">Au lancement</string>
   <string name="compass_settings_on_launch_sidebar">Barre latérale</string>
   <string name="compass_settings_on_launch_last_tab">Dernier onglet</string>
+  <string name="compass_settings_folder_style">Style des dossiers</string>
+  <string name="compass_settings_folder_style_plain">Simple</string>
+  <string name="compass_settings_folder_style_guide_line">Ligne guide</string>
+  <string name="compass_settings_folder_style_cards">Cartes</string>
+  <string name="compass_settings_folder_style_summary">Comment les dossiers ouverts de la barre latérale montrent leurs onglets : une ligne ou une carte dans la couleur du dossier.</string>
   <string name="compass_settings_sidebar_button">Bouton de la barre latérale</string>
   <string name="compass_settings_sidebar_button_summary">Affiche la barre latérale depuis la barre. Balayer l’adresse vers le haut l’ouvre aussi</string>
   <string name="compass_settings_favorites_per_space">Favoris distincts pour chaque espace</string>
@@ -578,8 +583,14 @@
   <string name="compass_sidebar_collapse_tree">Masquer les onglets situés dessous</string>
   <string name="compass_sidebar_rename_folder">Renommer le dossier</string>
   <string name="compass_sidebar_folder_color">Couleur</string>
-  <string name="compass_sidebar_folder_color_ellipsis">Couleur…</string>
   <string name="compass_sidebar_folder_color_none">Aucun</string>
+  <string name="compass_sidebar_node_look">Icône et couleur…</string>
+  <string name="compass_sidebar_folder_icon">Icône de dossier</string>
+  <string name="compass_sidebar_new_divider">Nouveau séparateur</string>
+  <string name="compass_sidebar_rename_divider">Renommer le séparateur</string>
+  <string name="compass_sidebar_delete_divider">Supprimer le séparateur</string>
+  <string name="compass_sidebar_divider">Séparateur</string>
+  <string name="compass_sidebar_divider_title">Titre (facultatif)</string>
   <string name="compass_sidebar_split_with">Vue fractionnée avec</string>
   <string name="compass_sidebar_add_to_split">Ajouter à la vue fractionnée</string>
   <string name="compass_sidebar_split_with_ellipsis">Vue fractionnée avec…</string>
@@ -662,6 +673,7 @@
   <string name="compass_theme_fewer_colors">Moins de couleurs</string>
   <string name="compass_theme_more_colors">Plus de couleurs</string>
   <string name="compass_theme_colors">Couleurs</string>
+  <string name="compass_theme_any_color">Toute couleur</string>
   <string name="compass_theme_lightness">Luminosité</string>
   <string name="compass_theme_gradients">Dégradés</string>
   <string name="compass_theme_color_pad">Palette de couleurs</string>

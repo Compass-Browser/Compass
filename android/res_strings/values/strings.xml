@@ -398,6 +398,11 @@
   <string name="compass_settings_on_launch">On Launch</string>
   <string name="compass_settings_on_launch_sidebar">Sidebar</string>
   <string name="compass_settings_on_launch_last_tab">Last Tab</string>
+  <string name="compass_settings_folder_style">Folder Style</string>
+  <string name="compass_settings_folder_style_plain">Plain</string>
+  <string name="compass_settings_folder_style_guide_line">Guide Line</string>
+  <string name="compass_settings_folder_style_cards">Cards</string>
+  <string name="compass_settings_folder_style_summary">How open folders in the sidebar show their tabs: a line or a card in the folder’s color.</string>
   <string name="compass_settings_sidebar_button">Sidebar Button</string>
   <string name="compass_settings_sidebar_button_summary">Shows the sidebar from the bar. Swiping up on the address opens it too</string>
   <string name="compass_settings_favorites_per_space">Separate Favorites for Each Space</string>
@@ -582,10 +587,19 @@
   <string name="compass_sidebar_expand_tree">Show Tabs Under It</string>
   <string name="compass_sidebar_collapse_tree">Hide Tabs Under It</string>
   <string name="compass_sidebar_rename_folder">Rename Folder</string>
-  <!-- A folder's color (#35, docs/design/sidebar.md, "Folder colors") -->
+  <!-- A folder's or divider's color and icon (docs/design/sidebar.md, "Icon and color") -->
   <string name="compass_sidebar_folder_color">Color</string>
-  <string name="compass_sidebar_folder_color_ellipsis">Color…</string>
   <string name="compass_sidebar_folder_color_none">None</string>
+  <string name="compass_sidebar_node_look">Icon and Color…</string>
+  <!-- The icon a folder has without one of its own. -->
+  <string name="compass_sidebar_folder_icon">Folder icon</string>
+  <!-- Lines between pinned entries (docs/design/sidebar.md, "Dividers"). -->
+  <string name="compass_sidebar_new_divider">New Divider</string>
+  <string name="compass_sidebar_rename_divider">Rename Divider</string>
+  <string name="compass_sidebar_delete_divider">Delete Divider</string>
+  <!-- What a divider without a title is called. -->
+  <string name="compass_sidebar_divider">Divider</string>
+  <string name="compass_sidebar_divider_title">Title (optional)</string>
   <string name="compass_sidebar_split_with">Split With</string>
   <string name="compass_sidebar_add_to_split">Add to Split</string>
   <string name="compass_sidebar_split_with_ellipsis">Split With…</string>
@@ -672,6 +686,7 @@
   <string name="compass_theme_fewer_colors">Fewer colors</string>
   <string name="compass_theme_more_colors">More colors</string>
   <string name="compass_theme_colors">Colors</string>
+  <string name="compass_theme_any_color">Any Color</string>
   <string name="compass_theme_lightness">Lightness</string>
   <string name="compass_theme_gradients">Gradients</string>
   <string name="compass_theme_color_pad">Color pad</string>
