@@ -105,6 +105,9 @@
   },
   "patches/.gn.patch": "build",
   "patches/BUILD.gn.patch": "build",
+  "patches/base-check.cc.patch": {
+    "manual": "In a Linux package (not an official build), a failed CHECK with a later base::NotFatalUntil milestone logs an error and the browser goes on."
+  },
   "patches/base-version_info-nix-version_extra_utils.cc.patch": "build",
   "patches/build-android-gyp-compile_kt.py.patch": "build",
   "patches/build-config-BUILDCONFIG.gn.patch": "build",
@@ -610,6 +613,11 @@
   },
   "patches/chrome-browser-ui-android-toolbar-java-src-org-chromium-chrome-browser-toolbar-top-TopToolbarOverlayMediator.java.patch": {
     "manual": "On Android, no toolbar overlay (scrolling shadow/toolbar snapshot) shows under Compass's shell."
+  },
+  "patches/chrome-browser-ui-animation-browser_animation_controller.cc.patch": {
+    "tests": [
+      "CompassSidebarMotionBrowserTest.OpensOnHoverAsItCloses"
+    ]
   },
   "patches/chrome-browser-ui-browser.cc.patch": {
     "tests": [
@@ -1120,6 +1128,12 @@
   },
   "patches/chrome-browser-ui-webui-help-version_updater_mac.mm.patch": {
     "gap": "macOS: a test in browser/updates sets a fake compass::updates::Updater and checks VersionUpdater::Create()->CheckForUpdate() reports its statuses."
+  },
+  "patches/chrome-browser-ui-webui-top_chrome-BUILD.gn.patch": "build",
+  "patches/chrome-browser-ui-webui-top_chrome-webui_contents_wrapper.cc.patch": {
+    "tests": [
+      "SpaceEditorBubbleBrowserTest.EyeDropperWithoutAWindow"
+    ]
   },
   "patches/chrome-browser-updater-BUILD.gn.patch": "build",
   "patches/chrome-browser-updater-updater_no_updater.cc.patch": {

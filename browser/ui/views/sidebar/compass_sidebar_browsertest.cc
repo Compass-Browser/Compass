@@ -1234,6 +1234,42 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarMotionBrowserTest,
   EXPECT_FALSE(sidebar()->IsDrawn());
 }
 
+// Closing the sidebar can open it on hover right away, from the end of the
+// closing motion (the pointer is over it and it opens instantly, or something
+// keeps it open). That motion plays to its end; it used to crash on its first
+// frame.
+IN_PROC_BROWSER_TEST_F(CompassSidebarMotionBrowserTest,
+                       OpensOnHoverAsItCloses) {
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  ASSERT_TRUE(region);
+  auto container = base::MakeRefCounted<gfx::AnimationContainer>();
+  auto* controller = BrowserAnimationController::From(browser());
+  controller->SetAnimationContainerForTesting(
+      TabStripAnimations::kVerticalTabStrip, container.get());
+  gfx::AnimationContainerTestApi test_api(container.get());
+
+  auto keep_open =
+      region->GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepExpanded);
+  region->RequestCollapse(true);
+  ASSERT_EQ(controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip),
+            TabStripAnimations::kCollapse);
+  bool opened_on_hover = false;
+  for (int step = 0;
+       step < 200 &&
+       controller->IsAnimating(TabStripAnimations::kVerticalTabStrip);
+       ++step) {
+    test_api.IncrementTime(base::Milliseconds(10));
+    opened_on_hover |=
+        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip) ==
+        TabStripAnimations::kExpandOnHover;
+  }
+  EXPECT_TRUE(opened_on_hover);
+  EXPECT_FALSE(controller->IsAnimating(TabStripAnimations::kVerticalTabStrip));
+  // Frames after the end change nothing.
+  test_api.IncrementTime(base::Milliseconds(500));
+  EXPECT_TRUE(region->is_expanded_on_hover());
+}
+
 // The page sits in a round-cornered card inside a frame of the space's color,
 // which drags the window. Collapsed, the sidebar is the frame's leading edge
 // and the caption buttons hide.

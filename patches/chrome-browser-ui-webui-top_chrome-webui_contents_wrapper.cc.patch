@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
+index 67ac9c76b0343010c607ab11dff01e9154543f1b..67de3895d64bb567a1d6bee25bae00ab269fa1b1 100644
+--- a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
++++ b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
+@@ -13,6 +13,7 @@
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+ #include "chrome/browser/ui/webui/top_chrome/top_chrome_webui_config.h"
+ #include "chrome/browser/ui/webui/top_chrome/webui_contents_preload_manager.h"
++#include "chrome/browser/ui/webui/webui_embedding_context.h"
+ #include "chrome/common/chrome_render_frame.mojom.h"
+ #include "components/input/native_web_keyboard_event.h"
+ #include "components/performance_manager/embedder/performance_manager_registry.h"
+@@ -207,7 +208,14 @@ std::unique_ptr<content::EyeDropper> WebUIContentsWrapper::OpenEyeDropper(
+     content::EyeDropperListener* listener) {
+   BrowserWindow* window =
+       BrowserWindow::FindBrowserWindowWithWebContents(web_contents_.get());
+-  return window->OpenEyeDropper(frame, listener);
++  if (!window) {
++    // Compass: a bubble's page is no tab; the window is the one it was opened
++    // for. Without one there's nothing to pick from.
++    BrowserWindowInterface* browser =
++        webui::GetBrowserWindowInterface(web_contents_.get());
++    window = browser ? BrowserWindow::FromBrowser(browser) : nullptr;
++  }
++  return window ? window->OpenEyeDropper(frame, listener) : nullptr;
+ }
+ 
+ content::WebContents* WebUIContentsWrapper::OpenURLFromTab(

@@ -1,0 +1,15 @@
+diff --git a/base/check.cc b/base/check.cc
+index f935dbad049bd60e39ebe19f1beb485339f4fc43..63ee69aaa5eea154ff45684f2924328b91e7f58b 100644
+--- a/base/check.cc
++++ b/base/check.cc
+@@ -60,7 +60,9 @@ constexpr char kCheckFailureMessageSeparator[] =
+     ;
+ 
+ LogSeverity GetDumpSeverity() {
+-#if defined(OFFICIAL_BUILD)
++// Compass: the Linux package isn't an official build, but it's what people
++// run: these checks only log there too. Builds with DCHECKs (ASan) still stop.
++#if defined(OFFICIAL_BUILD) || (BUILDFLAG(IS_LINUX) && !DCHECK_IS_ON())
+   return DCHECK_IS_ON() ? LOGGING_DCHECK : LOGGING_ERROR;
+ #else
+   // Crash outside official builds (outside user-facing builds) to detect
