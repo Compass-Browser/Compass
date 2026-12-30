@@ -945,6 +945,37 @@ enum Presenter {
   }
 }
 
+/// The share sheet for a page. It holds the page's web view beside the link:
+/// iOS offers Add to Home Screen only with one that shows a website (and in an
+/// app with the web browser entitlement).
+@MainActor
+enum PageShare {
+  static func present(_ url: URL, title: String, view: WKWebView?, from anchor: CGRect? = nil) {
+    let sheet = UIActivityViewController(
+      activityItems: items(url, title: title, view: view), applicationActivities: nil)
+    Presenter.present(sheet, from: anchor)
+  }
+
+  static func items(_ url: URL, title: String, view: WKWebView?) -> [Any] {
+    let link = Link(url, title: title)
+    guard let view, let scheme = view.url?.scheme, ["http", "https"].contains(scheme) else { return [link] }
+    return [link, view]
+  }
+
+  /// The link, with the page's title as an email's subject.
+  private final class Link: NSObject, UIActivityItemSource {
+    private let url: URL
+    private let title: String
+    init(_ url: URL, title: String) {
+      self.url = url
+      self.title = title
+    }
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { url }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { url }
+    func activityViewController(_ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?) -> String { title }
+  }
+}
+
 extension Presenter {
   /// Dismisses whatever UIKit presented last (debug runs).
   static func dismissTop() {

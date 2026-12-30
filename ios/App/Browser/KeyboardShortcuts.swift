@@ -266,18 +266,19 @@ extension UIWindow {
   }
 }
 
-/// Whether the software keyboard is on screen.
-@MainActor final class KeyboardWatch {
+/// Whether the software keyboard is on screen, or on its way: the bottom bar
+/// goes with it (`BrowserScreen`).
+@MainActor @Observable final class KeyboardWatch {
   static let shared = KeyboardWatch()
   private(set) var isUp = false
-  private var observers: [NSObjectProtocol] = []
+  @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
   /// Called at launch, before any keyboard can show.
   func start() {
     guard observers.isEmpty else { return }
     let center = NotificationCenter.default
     observers = [
-      center.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil, queue: .main) { _ in
+      center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { _ in
         MainActor.assumeIsolated { KeyboardWatch.shared.isUp = true }
       },
       center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { _ in

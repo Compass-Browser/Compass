@@ -22,6 +22,9 @@ struct PageMenu: View {
   @State private var showingBoosts = false
   @State private var showingFeedback = false
 
+  /// Where the Share tile is: the iPad's share sheet points at it.
+  @State private var shareFrame: CGRect?
+
   var body: some View {
     let _ = app.tabs.revision
     let tab = app.shownTab
@@ -64,10 +67,10 @@ struct PageMenu: View {
         }
         pinTile(tab)
         if let url = view?.url ?? tab.flatMap({ URL(string: $0.url) }) {
-          ShareLink(item: url, subject: Text(tab?.displayTitle ?? "")) {
-            TileLabel(title: String(localized: "Share", comment: "Page menu tile: share the page."), symbol: "icon.share")
+          Tile(title: String(localized: "Share", comment: "Page menu tile: share the page."), symbol: "icon.share") {
+            PageShare.present(url, title: tab?.displayTitle ?? "", view: view, from: shareFrame)
           }
-          .buttonStyle(TileStyle())
+          .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { shareFrame = $0 }
         }
       }
       HStack(spacing: 10) {

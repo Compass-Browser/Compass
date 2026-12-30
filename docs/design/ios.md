@@ -560,6 +560,10 @@ The desktop's custom colors and gradients (spaces.md, "Space colors" through "Th
 
 Pages run under the status bar, but fixed and sticky elements (YouTube's header) would go behind it: WKWebView's content inset moves the page, not its layout viewport. `WebView` sets `obscuredContentInsets.top` (iOS 26) to the status bar's height (`BrowserScreen.statusInset`, measured, so it follows rotation), so WebKit lays them out below it, as in Safari. A page with `viewport-fit=cover` (YouTube, the desktop site too) loses the safe area's part of the scroll view's inset once its viewport comes in, so its top would sit under the status bar, hidden by its own fixed header; `WebView.Container.keepTop()` adds the missing part as `contentInset.top` (checked on each content size change and layout) and keeps a page that was at its top at its top. The same at the bottom: `obscuredContentInsets.bottom` is the bar's measured inset (`BrowserScreen.barInset`: the bar or its collapsed pill, the save banner when it shows, and the home indicator), so fixed footers (YouTube's tab bar) sit above the bar; it follows the bar as it collapses. Split panes sit under their title strip or the pane picker and get 0 at the top.
 
+### The bar and the keyboard
+
+While the keyboard is up for a page's field, the bottom bar goes, and it comes back as the keyboard closes, as on Android (android.md, "The keyboard"). It used to sit on top of the keyboard, over the page. The banner that offers to save a password stays. `KeyboardWatch` says when the keyboard is up. The bar's key button (Fill password) goes with it. Under a sheet with its own field (the command bar) nothing changes. UI test: `KeyboardBarTests`.
+
 ### Auto picture-in-picture
 
 As on the desktop (picture-in-picture.md): leaving a tab whose video plays with sound shows the video in picture-in-picture, and coming back to the tab puts it back in the page. Scrolling a playing video off the screen does too (below). Leaving the app does too (below). Settings → Auto Picture in Picture turns it off.
