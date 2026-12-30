@@ -42,6 +42,10 @@ app.setPath('userData', dataDir);
 app.commandLine.appendSwitch(
     'disable-features', 'HardwareMediaKeyHandling,MediaSessionService');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+// It shows nothing and loads nothing, so it needs no process for either.
+app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('in-process-gpu');
+app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess2');
 if (process.platform === 'darwin') {
   app.setActivationPolicy('accessory');  // Development only.
 }

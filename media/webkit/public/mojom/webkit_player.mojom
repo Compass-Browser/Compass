@@ -133,7 +133,10 @@ interface ProtectedVideoHost {
   // loaded again, presenting as Safari with FairPlay on macOS
   // (docs/design/webkit-player.md, "Which videos"), as Edge with PlayReady
   // on Windows (docs/design/present-as-edge.md).
-  OnWidevineFailure(WidevineFailure failure);
+  // `can_present_as_edge`: Windows, where PlayReady is offered; without it
+  // the site only moves to the Widevine helper
+  // (docs/design/widevine-helper.md).
+  OnWidevineFailure(WidevineFailure failure, bool can_present_as_edge);
 
   // This document made a CDM for a DRM key system (not Clear Key): counted
   // for the daily analytics report, when it's on (docs/design/analytics.md).

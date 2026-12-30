@@ -30,6 +30,7 @@
 #include "media/base/renderer_factory_selector.h"
 #include "media/filters/chunk_demuxer.h"
 #include "media/filters/demuxer_manager.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -40,6 +41,9 @@ namespace compass::webkit {
 namespace {
 
 std::unique_ptr<media::ChunkDemuxerObserver> CreateRelay() {
+  if (IsWidevineHelperEnabled()) {
+    return WebKitMseRelay::CreateUntilAnswered();
+  }
   return std::make_unique<WebKitMseRelay>();
 }
 
@@ -110,11 +114,28 @@ void AddRendererFactory(media::RendererFactorySelector* selector,
   // the browser decides, with the user's per-site switch) keeps a relay.
   const bool media_source = url.SchemeIs(url::kBlobScheme);
   if (media_source &&
-      (IsAllMseEnabled() || (IsFairPlayEnabled() && safari_page) ||
-       // Prototype: every page's, as the renderer doesn't know the helper's
-       // sites yet (docs/design/widevine-helper.md, "Left to do").
-       IsWidevineHelperEnabled())) {
+      (IsAllMseEnabled() || (IsFairPlayEnabled() && safari_page))) {
     InstallRelays();
+  }
+  if (media_source && IsWidevineHelperEnabled()) {
+    // Any site can be the helper's: the relay keeps what the page appends
+    // until the browser has answered.
+    InstallRelays();
+    WebKitMseRelay::OnSiteAsked();
+    auto factory = std::make_unique<mojo::Remote<mojom::WebKitPlayerFactory>>(
+        BindPlayerFactory(bind_interface));
+    mojom::WebKitPlayerFactory* factory_ptr = factory->get();
+    // The callback keeps the pipe; a frame that goes without an answer has
+    // no use for relays.
+    factory_ptr->IsWebKitPlayerSite(
+        mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+            base::BindOnce(
+                [](std::unique_ptr<mojo::Remote<mojom::WebKitPlayerFactory>>,
+                   bool helper_site) {
+                  WebKitMseRelay::OnSiteAnswered(helper_site);
+                },
+                std::move(factory)),
+            false));
   }
   // The player about to be made (on this thread, right after) tries
   // WebKit for FairPlay HLS before Chromium's HLS demuxer: on pages that

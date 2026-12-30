@@ -114,5 +114,40 @@ TEST(WebKitMseRelayTest, CacheIsBoundedAndKeepsTheFirstAppend) {
   EXPECT_EQ(kept, (std::vector<uint8_t>{0, 3, 4, 5}));
 }
 
+// Relays that wait for the browser's answers: let go when the last answer
+// comes and none was yes; kept from the first yes on. (The answers are the
+// process's, so this is one test.)
+TEST(WebKitMseRelayTest, KeptUntilTheSiteIsKnown) {
+  const std::vector<uint8_t> bytes(10);
+  auto append = [&](WebKitMseRelay& relay) {
+    relay.OnAppendToParseBuffer("a", bytes);
+    relay.OnRunSegmentParserLoop("a", base::TimeDelta(),
+                                 base::TimeDelta::Max(), base::TimeDelta());
+  };
+  WebKitMseRelay::OnSiteAsked();
+  WebKitMseRelay::OnSiteAsked();
+  auto relay = WebKitMseRelay::CreateUntilAnswered();
+  append(*relay);
+  WebKitMseRelay::OnSiteAnswered(false);
+  EXPECT_EQ(relay->cached_bytes_for_testing("a"), 10u);
+  WebKitMseRelay::OnSiteAnswered(false);
+  append(*relay);
+  EXPECT_EQ(relay->cached_bytes_for_testing("a"), 0u);
+  EXPECT_TRUE(relay->TakeCachedOpsForTesting().empty());
+
+  // Its demuxer made after the answer.
+  auto late = WebKitMseRelay::CreateUntilAnswered();
+  append(*late);
+  EXPECT_EQ(late->cached_bytes_for_testing("a"), 0u);
+
+  WebKitMseRelay::OnSiteAsked();
+  auto wanted = WebKitMseRelay::CreateUntilAnswered();
+  WebKitMseRelay::OnSiteAnswered(true);
+  WebKitMseRelay::OnSiteAsked();
+  WebKitMseRelay::OnSiteAnswered(false);
+  append(*wanted);
+  EXPECT_EQ(wanted->cached_bytes_for_testing("a"), 10u);
+}
+
 }  // namespace
 }  // namespace compass::webkit

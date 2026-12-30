@@ -21,6 +21,12 @@
 
 namespace compass::webkit {
 
+namespace {
+// prefs::kWidevineHelperSites' values.
+constexpr char kHelperAudio[] = "audio";
+constexpr char kHelperVideo[] = "video";
+}  // namespace
+
 bool IsWebKitPlayerOn(content::BrowserContext* context) {
   if (!IsProtectedVideoSitesAvailable() || !context) {
     return false;
@@ -39,7 +45,41 @@ bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url) {
 bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url) {
   return IsWidevineHelperEnabled() && IsWebKitPlayerSite(context, url) &&
          IsWebKitPlayerAutoSite(user_prefs::UserPrefs::Get(context), url) &&
-         !IsBuiltInProtectedVideoSite(url);
+         !IsBuiltInProtectedVideoSite(url) &&
+         !HasLeftWidevineHelper(user_prefs::UserPrefs::Get(context), url);
+}
+
+void KeepWidevineHelperForAudio(PrefService* prefs, const GURL& url) {
+  const std::string key = WebKitPlayerSiteKey(url);
+  if (!prefs || key.empty() ||
+      prefs->GetDict(compass::prefs::kWidevineHelperSites).contains(key)) {
+    return;
+  }
+  ScopedDictPrefUpdate update(prefs, compass::prefs::kWidevineHelperSites);
+  update->Set(key, kHelperAudio);
+}
+
+bool LeaveWidevineHelperForVideo(PrefService* prefs, const GURL& url) {
+  const std::string key = WebKitPlayerSiteKey(url);
+  if (!prefs || key.empty() ||
+      prefs->GetDict(compass::prefs::kWidevineHelperSites).contains(key)) {
+    return false;
+  }
+  ScopedDictPrefUpdate(prefs, compass::prefs::kWidevineHelperSites)
+      ->Set(key, kHelperVideo);
+  ScopedDictPrefUpdate(prefs, compass::prefs::kWebKitPlayerAutoSites)
+      ->Remove(key);
+  return true;
+}
+
+bool HasLeftWidevineHelper(const PrefService* prefs, const GURL& url) {
+  const std::string key = WebKitPlayerSiteKey(url);
+  if (!prefs || key.empty()) {
+    return false;
+  }
+  const std::string* kind =
+      prefs->GetDict(compass::prefs::kWidevineHelperSites).FindString(key);
+  return kind && *kind == kHelperVideo;
 }
 
 bool CanChooseWebKitPlayerFor(const GURL& url) {

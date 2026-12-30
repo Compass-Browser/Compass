@@ -43,6 +43,15 @@ renderer                       browser process            helper (ECS)
 - **Which sites:** those moved after a Widevine failure
   (`compass.webkit_player.auto_sites`), but not the built-in Edge sites
   (`IsWidevineHelperSite()`). They don't present as Edge.
+- **Audio, not video:** the helper can't show a picture. A site's first
+  protected player decides (`compass.webkit_player.helper_sites`): with audio
+  only, the site stays, also when a video comes later (sound, no picture);
+  with a video SourceBuffer it leaves the helper and is loaded again. Its
+  next Widevine failure moves it to PlayReady as without the helper, if this
+  machine has it.
+- **Memory on other pages:** any page could be one of the helper's, so a
+  MediaSource's relay keeps what's appended until the browser has answered,
+  then lets go (`WebKitMseRelay::OnSiteAnswered()`).
 - **CDMs:** `WebKitCdmFactory` asks the browser for a helper CDM; on other
   sites there's none, and Compass's own Widevine is made, and watched.
 - **Interfaces:** the renderer gets its `WebKitPlayerFactory` through
@@ -51,6 +60,9 @@ renderer                       browser process            helper (ECS)
   seconds after the last. It ends when the pipe closes, so with Compass too.
 - **The pipe:** an unguessable name, one instance, this machine only, and
   the client has to be the process Compass started.
+- **Its processes:** main, page, CDM and audio. No GPU process and no network
+  process: it shows and loads nothing. About 185 MB on Windows (private bytes,
+  playing castlabs' test video).
 - **The page:** sandboxed, isolated, only its own files, no network, nothing
   kept. A new media element for each player: Chromium doesn't let one that
   has played change its MediaKeys.
@@ -76,12 +88,8 @@ The signature covers the program, not the app's files.
 ## Left to do
 
 - castlabs' agreement.
-- Audio only: a site whose video fails would get sound and no picture.
-- With the feature on, every page's MediaSource keeps a relay (up to 64 MB
-  for each SourceBuffer until it plays); only the helper's sites need one.
 - Installing, updating and checking the helper's signature; the switch that
   names the program is for development.
-- The Windows volume mixer shows the helper, not Compass.
-- Memory: about 600 MB in 6 processes while Spotify played (working sets,
-  shared pages counted more than once).
+- The Windows volume mixer shows the helper, not Compass: its program needs
+  Compass's name and icon, set before it's signed.
 - Limits on what waits in the pipe.

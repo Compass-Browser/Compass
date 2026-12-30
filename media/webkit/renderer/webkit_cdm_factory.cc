@@ -60,7 +60,8 @@ void ReportWidevineFailure(const BindInterfaceCallback& bind_interface,
   mojo::Remote<mojom::ProtectedVideoHost> host;
   bind_interface.Run(host.BindNewPipeAndPassReceiver());
   // The message goes before the pipe closes.
-  host->OnWidevineFailure(failure);
+  host->OnWidevineFailure(failure,
+                          IsPresentAsEdgeEnabled() && IsPlayReadyUsable());
 }
 
 }  // namespace

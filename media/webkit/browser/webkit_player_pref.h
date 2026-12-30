@@ -43,6 +43,17 @@ bool IsWebKitPlayerSite(content::BrowserContext* context, const GURL& url);
 // the helper is on. Such a site doesn't present as Edge.
 bool IsWidevineHelperSite(content::BrowserContext* context, const GURL& url);
 
+// The helper plays a page's protected audio at `url`: the site stays there,
+// also if a video comes later (which plays without its picture).
+void KeepWidevineHelperForAudio(PrefService* prefs, const GURL& url);
+// The page has a protected video, which the helper can't show. Unless its
+// site plays audio there, the site leaves the helper, and isn't a protected
+// video site until its Widevine fails again. Returns whether it left, so the
+// page is loaded again.
+bool LeaveWidevineHelperForVideo(PrefService* prefs, const GURL& url);
+// Whether the site left the helper that way.
+bool HasLeftWidevineHelper(const PrefService* prefs, const GURL& url);
+
 // Whether the site's switch can be shown for a page at `url`: https.
 bool CanChooseWebKitPlayerFor(const GURL& url);
 

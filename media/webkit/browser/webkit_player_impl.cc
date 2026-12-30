@@ -13,9 +13,15 @@
 
 #include "base/base64.h"
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/memory/weak_ptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "ui/gfx/geometry/size.h"
+#include "compass/media/webkit/browser/webkit_player_pref.h"
+#include "components/user_prefs/user_prefs.h"
+#include "content/public/browser/browser_context.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/reload_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_user_data.h"
 #include "net/base/data_url.h"
@@ -250,6 +256,11 @@ void WebKitPlayerImpl::OnPageMessage(const std::string& op,
       }
     }
     SetAudible(message.FindBool("audible").value_or(false));
+#if BUILDFLAG(IS_WIN)
+    if (state->rate > 0) {
+      OnHelperPlays();
+    }
+#endif
     client_->OnStateChange(std::move(state));
   } else if (op == "encrypted") {
     const std::string* type = message.FindString("type");
@@ -278,12 +289,54 @@ void WebKitPlayerImpl::OnPageMessage(const std::string& op,
 void WebKitPlayerImpl::AddSourceBuffer(const std::string& id,
                                        const std::string& content_type,
                                        const std::string& codecs) {
+#if BUILDFLAG(IS_WIN)
+  if (content_type.starts_with("video/")) {
+    OnHelperVideo();
+  }
+#endif
   Relay(base::DictValue()
             .Set("op", "add")
             .Set("id", id)
             .Set("type", content_type)
             .Set("codecs", codecs));
 }
+
+#if BUILDFLAG(IS_WIN)
+void WebKitPlayerImpl::OnHelperVideo() {
+  if (helper_has_video_ || !web_contents()) {
+    return;
+  }
+  helper_has_video_ = true;
+  PrefService* prefs =
+      user_prefs::UserPrefs::Get(web_contents()->GetBrowserContext());
+  if (!LeaveWidevineHelperForVideo(prefs,
+                                   web_contents()->GetLastCommittedURL())) {
+    return;
+  }
+  VLOG(1) << "Widevine helper: the site has video, leaving it";
+  // Not from inside this document's own call.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<content::WebContents> web_contents) {
+                       if (web_contents) {
+                         web_contents->GetController().Reload(
+                             content::ReloadType::NORMAL,
+                             /*check_for_repost=*/true);
+                       }
+                     },
+                     web_contents()->GetWeakPtr()));
+}
+
+void WebKitPlayerImpl::OnHelperPlays() {
+  if (helper_played_ || helper_has_video_ || !web_contents()) {
+    return;
+  }
+  helper_played_ = true;
+  KeepWidevineHelperForAudio(
+      user_prefs::UserPrefs::Get(web_contents()->GetBrowserContext()),
+      web_contents()->GetLastCommittedURL());
+}
+#endif
 
 void WebKitPlayerImpl::RemoveSourceBuffer(const std::string& id) {
   Relay(base::DictValue().Set("op", "removeBuffer").Set("id", id));

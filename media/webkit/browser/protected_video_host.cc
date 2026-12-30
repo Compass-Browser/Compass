@@ -69,7 +69,8 @@ class ProtectedVideoHostImpl
 #endif
   }
 
-  void OnWidevineFailure(mojom::WidevineFailure failure) override {
+  void OnWidevineFailure(mojom::WidevineFailure failure,
+                         bool can_present_as_edge) override {
     content::BrowserContext* context =
         render_frame_host().GetBrowserContext();
     content::RenderFrameHost* main_frame =
@@ -79,6 +80,12 @@ class ProtectedVideoHostImpl
       return;
     }
     const GURL& url = main_frame->GetLastCommittedURL();
+    // A video site that left the helper, on a machine without PlayReady:
+    // there's nowhere to move it.
+    if (IsWidevineHelperEnabled() && !can_present_as_edge &&
+        HasLeftWidevineHelper(user_prefs::UserPrefs::Get(context), url)) {
+      return;
+    }
     if (!MoveToWebKitPlayerAfterWidevineFailure(
             user_prefs::UserPrefs::Get(context), url, FromMojom(failure))) {
       return;

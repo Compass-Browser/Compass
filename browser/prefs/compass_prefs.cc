@@ -29,6 +29,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kWebKitPlayerEnabled, true);
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
+  registry->RegisterDictionaryPref(prefs::kWidevineHelperSites);
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   registry->RegisterIntegerPref(prefs::kHistoryKeepDays, 90);
   registry->RegisterBooleanPref(prefs::kBangsEnabled, true);
