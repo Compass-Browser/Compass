@@ -1141,6 +1141,8 @@ def _release(layout: Layout, args) -> None:
       release.promote_on_github(found)
       release.upload(feeds)
     print('%s is on %s' % (args.version, to))
+    if found.get('win') and not args.no_upload:
+      package_managers.after_win_release(found, args.no_package_managers)
     promote_android(args.version, to, args.no_upload)
     return
   if args.action == 'feeds':
@@ -1192,7 +1194,7 @@ def _release(layout: Layout, args) -> None:
     print('released %s for Windows: %s' % (
         added['version'], release.archive_url(added['win'])))
     if not args.no_upload:
-      # winget-pkgs: a pull request for the new version. Never fails the
+      # winget-pkgs: a pull request for a stable version. Never fails the
       # release (it's out by now).
       package_managers.after_win_release(added, args.no_package_managers)
     return

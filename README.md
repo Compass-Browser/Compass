@@ -81,7 +81,7 @@ Or with a package manager:
 
 ```sh
 brew install --cask compass-browser/tap/compass   # macOS, Homebrew
-winget install Compass.Browser                    # Windows (once winget-pkgs accepts it)
+winget install Compass.Browser                    # Windows, winget (stable)
 ```
 
 On Arch Linux, there is a community-maintained AUR package,

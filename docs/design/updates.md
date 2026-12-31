@@ -514,8 +514,8 @@ software center, and take the new version at the next start.
 
 Compass is also installable with `brew install --cask
 compass-browser/tap/compass` on macOS and `winget install Compass.Browser`
-on Windows. Both offer the newest release, which is canary today, and both
-leave updates to Compass's own updaters.
+on Windows. Homebrew offers the newest release, canary ones included; winget
+only stable ones. Both leave updates to Compass's own updaters.
 
 - **Homebrew:** the cask `compass` lives in our tap,
   [Compass-Browser/homebrew-tap](https://github.com/Compass-Browser/homebrew-tap)
@@ -527,13 +527,14 @@ leave updates to Compass's own updaters.
   and `zap` paths for the profile, caches and preferences.
   `brew audit --strict --online` reports one problem we accept: the
   release is a GitHub prerelease, as every canary is.
-- **winget:** paused since 2026-11-19: `WINGET_ENABLED = False` in
-  `package_managers.py` makes releases (and `release packages`) send no pull
-  request until it's set back. When on: the package `Compass.Browser` in
+- **winget:** the package `Compass.Browser` in
   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), one
-  version per Windows release (the Compass version, e.g. 20261115.1718).
+  version per stable Windows release (the Compass version, e.g.
+  20261115.1718). Canary and beta releases aren't sent: each version is
+  reviewed there. `WINGET_ENABLED = False` in `package_managers.py` pauses
+  the pull requests, `release packages`' too.
   The installer is `CompassSetup-<version>.exe` (mini_installer: `exe`,
-  per-user, x64), silent with `--do-not-launch-chrome` as the updater runs
+  per-user, x64 and arm64), silent with `--do-not-launch-chrome` as the updater runs
   it, `UpgradeBehavior: install`. Setup registers itself under
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Compass` with
   the installer's Chromium version as `DisplayVersion` (`MAJOR.N.BUILD.PATCH`,
@@ -544,7 +545,8 @@ leave updates to Compass's own updaters.
   installer.
 - **Automation** (`tools/compass_tool/package_managers.py`): after
   uploading the feeds, `release publish` commits the new cask to the tap
-  and `release publish-win` opens a pull request to winget-pkgs (new
+  and `release promote` to stable (or `release publish-win --channel
+  stable`) opens a pull request to winget-pkgs (new
   manifests in `manifests/c/Compass/Browser/<version>/`, on a branch of a
   fork of winget-pkgs under the account `gh` is signed in as, made the
   first time). Both go through `gh api` with gh's own sign-in, so the

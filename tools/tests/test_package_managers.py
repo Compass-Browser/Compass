@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from compass_tool import cli  # noqa: E402
 from compass_tool import package_managers as pm  # noqa: E402
 from compass_tool.cli import parser  # noqa: E402
 
@@ -25,9 +26,9 @@ def mac_release(version='20261115.1657'):
           'mac': {'sha256': SHA, 'minimum_system_version': '13.0'}}
 
 
-def win_release(version='20261115.1718', build=31):
+def win_release(version='20261115.1718', build=31, channel='stable'):
   return {
-      'version': version, 'channel': 'canary', 'chromium': '157.0.8103.51',
+      'version': version, 'channel': channel, 'chromium': '157.0.8103.51',
       'date': '2026-11-15T17:03:47Z',
       'win': {
           'url': 'https://github.com/Compass-Browser/Compass/releases/'
@@ -370,6 +371,18 @@ class AfterReleaseTest(unittest.TestCase):
       out = self.run_quietly(pm.after_win_release, win_release(), api=unused)
     self.assertIn('paused', out)
 
+  def test_winget_gets_only_stable(self):
+    with mock.patch.object(pm, 'WINGET_ENABLED', True), \
+        mock.patch.object(pm, 'submit_winget', return_value='url') as submit:
+      for channel in ('canary', 'beta'):
+        out = self.run_quietly(pm.after_win_release,
+                               win_release(channel=channel))
+        self.assertIn('only stable', out)
+      submit.assert_not_called()
+      out = self.run_quietly(pm.after_win_release, win_release())
+      submit.assert_called_once()
+    self.assertIn('winget: opened url', out)
+
   def test_skipped(self):
     def unused(*_args, **_kwargs):
       raise AssertionError('called')
@@ -393,6 +406,32 @@ class AfterReleaseTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+
+  def promote(self, release, *flags):
+    """`release promote` of |release|, with nothing leaving the machine;
+    returns the mock of after_win_release."""
+    manifest = {'releases': [release]}
+    with mock.patch.multiple(
+        cli.release, load=mock.Mock(return_value=manifest),
+        fetch_manifest=mock.Mock(return_value=manifest),
+        check_against_server=mock.DEFAULT, write_feeds=mock.DEFAULT,
+        promote_on_github=mock.DEFAULT, upload=mock.DEFAULT), \
+        mock.patch.object(cli.schedule, 'check'), \
+        mock.patch.object(cli, 'promote_android'), \
+        mock.patch.object(pm, 'after_win_release') as after, \
+        redirect_stdout(io.StringIO()):
+      self.assertEqual(0, cli.main(['release', 'promote', release['version'],
+                                    '--to', 'stable', *flags]) or 0)
+    return after
+
+  def test_promoting_tells_winget(self):
+    release = win_release(channel='beta')
+    self.promote(release).assert_called_once_with(release, False)
+    self.assertEqual('stable', release['channel'])
+    self.promote(win_release(channel='beta'),
+                 '--no-upload').assert_not_called()
+    mac = dict(mac_release(), channel='beta')
+    self.promote(mac).assert_not_called()
 
   def test_arguments(self):
     args = parser().parse_args(['release', 'packages', '20261115.1718',

@@ -5,9 +5,10 @@
 
 After a release is published, `compass release publish` updates the
 Homebrew cask in the tap (Compass-Browser/homebrew-tap, `brew install
-compass-browser/tap/compass`) and `publish-win` opens a pull request to
-microsoft/winget-pkgs for the new version of Compass.Browser, from a fork
-of it under the account gh is signed in as. Both go through `gh api`, with
+compass-browser/tap/compass`). A Windows release that reaches stable
+(`promote`, or `publish-win` straight to it) gets a pull request to
+microsoft/winget-pkgs for Compass.Browser, from a fork of it under the
+account gh is signed in as. Both go through `gh api`, with
 gh's own sign-in: no token is kept here.
 
 Neither ever fails a release: what goes wrong is printed as a warning, and
@@ -33,10 +34,12 @@ HOMEPAGE = 'https://compassbrowser.org/'
 SOURCE_REPO = 'Compass-Browser/Compass'
 SHORT_DESCRIPTION = 'Open-source Arc alternative built on Chromium'
 SKIP_ENV = 'COMPASS_SKIP_PACKAGE_MANAGERS'
-# winget-pkgs pull requests are paused (2026-11-19, until the maintainer says
-# otherwise): releases leave winget alone, `release packages` too. Homebrew
-# isn't affected. Set back to True to send them again.
-WINGET_ENABLED = False
+# False pauses the winget-pkgs pull requests, `release packages`' too.
+# Homebrew isn't affected.
+WINGET_ENABLED = True
+# The channel whose releases go to winget-pkgs: each one is reviewed there, so
+# canary and beta stay out.
+WINGET_CHANNEL = 'stable'
 
 # Homebrew ------------------------------------------------------------------
 
@@ -44,7 +47,7 @@ TAP_REPO = 'Compass-Browser/homebrew-tap'
 CASK_PATH = 'Casks/compass.rb'
 CASK_TOKEN = 'compass'
 # Sparkle's feed names the newest release of every channel; canary.json the
-# newest canary one, which the cask follows (as winget does).
+# newest canary one, which the cask follows.
 FEED_URL = 'https://updates.compassbrowser.org/canary.json'
 # macOS releases' names in the cask's `depends_on macos:`, from the oldest
 # Compass supports (LSMinimumSystemVersion, 13.0).
@@ -491,13 +494,17 @@ def after_mac_release(release: Dict, skip: bool = False,
 
 def after_win_release(release: Dict, skip: bool = False,
                       api: Api = gh_api) -> None:
-  """The winget-pkgs pull request, after |release| was published. Never
-  raises."""
+  """The winget-pkgs pull request, after |release| was published or
+  promoted, if it's on stable. Never raises."""
   if skipped(skip):
     print('package managers skipped')
     return
   if not WINGET_ENABLED:
     print('winget: pull requests are paused (package_managers.WINGET_ENABLED)')
+    return
+  if release.get('channel') != WINGET_CHANNEL:
+    print('winget: only %s releases go there (%s is on %s)' %
+          (WINGET_CHANNEL, release['version'], release.get('channel')))
     return
   try:
     url = submit_winget(release, api)
