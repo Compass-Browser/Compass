@@ -2,6 +2,70 @@
  "platform": "mac",
  "releases": [
   {
+   "version": "20261231.0250",
+   "channel": "canary",
+   "date": "2026-12-31",
+   "chromium": "159.0.8154.113",
+   "lead": "Folders get icons, any color and new styles, and dividers keep pinned tabs in order.",
+   "items": [
+    {
+     "title": "Dividers in the sidebar",
+     "text": "Split your pinned tabs into groups with a divider, from the + menu. It can have a title and an icon.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Icons and any color for folders",
+     "text": "Right-click a folder or a divider and choose Icon and Color to give it an icon, an emoji or a color of your own. They sync to your other devices.",
+     "glyph": "folder"
+    },
+    {
+     "title": "Folder styles",
+     "text": "Folders can have a guide line in their color beside their tabs, or sit on tinted cards, in Settings › Design › Sidebar.",
+     "glyph": "folder"
+    },
+    {
+     "title": "A simpler address bar",
+     "text": "With the toolbar shown, it can show only the site’s name and center the address, in Settings › Design › Address bar.",
+     "glyph": "settings"
+    },
+    {
+     "title": "An extension’s start page",
+     "text": "If an extension has a new tab page, you can choose it as the start page in Settings.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "Open Link in Peek",
+     "text": "Right-click a link to look at it in Peek.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Little Window can remember its size and place, in Settings › Tabs & Links.",
+     "glyph": "settings"
+    },
+    {
+     "title": "",
+     "text": "Move to Space shows each space’s icon, and the AI panel’s title names the AI you use.",
+     "glyph": "ai"
+    },
+    {
+     "title": "",
+     "text": "Buttons beside the address no longer stay without their icon.",
+     "glyph": "palette"
+    },
+    {
+     "title": "",
+     "text": "The sidebar no longer crashes Compass when you open it by hovering just as it closes.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "The eyedropper for a space’s color no longer crashes Compass.",
+     "glyph": "palette"
+    }
+   ]
+  },
+  {
    "version": "20261226.2229",
    "channel": "canary",
    "date": "2026-12-26",
@@ -1349,25 +1413,6 @@
      "title": "Actions first in the command bar",
      "text": "Type an action’s name (“settings”, “new space”, “copy”) and it comes first, ahead of the address or search, so Enter runs it.",
      "glyph": "search"
-    }
-   ]
-  },
-  {
-   "version": "20261122.1521",
-   "channel": "canary",
-   "date": "2026-11-22",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "A built-in ad blocker",
-     "text": "Compass blocks ads, trackers and cookie banners on every site with EasyList, EasyPrivacy and the EasyList Cookie List, the same lists as on iPhone and iPad. It also hides the empty boxes ads leave. Turn it off for a site from the site information popup (or in that site’s permissions, as Ads), or for every site in Settings › Privacy.",
-     "glyph": "shield"
-    },
-    {
-     "title": "Your own filter lists",
-     "text": "In Settings › Privacy › Filter lists, turn each list on or off, see how many rules it has and when it last updated, and add any Adblock Plus or uBlock Origin list by its address. Lists update once a day; Update Now checks at once. Scriptlets and some uBlock Origin rules aren’t supported, so an extension like uBlock Origin still does more, and both can run together.",
-     "glyph": "settings"
     }
    ]
   }
