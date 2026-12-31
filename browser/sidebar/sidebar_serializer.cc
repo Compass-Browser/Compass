@@ -63,6 +63,10 @@ constexpr char kCollapsedKey[] = "collapsed";
 // Folders: present only with a color, its palette index
 // (SidebarNode::color()).
 constexpr char kFolderColorKey[] = "color";
+// Folders and dividers: present only with a color of the user's own
+// (SidebarNode::custom_color()), as "#rrggbb"; kFolderColorKey is then the
+// palette's closest, for older versions.
+constexpr char kCustomColorKey[] = "custom_color";
 // Present (true) only for a tab tree (SidebarNode::tab_tree()).
 constexpr char kTabTreeKey[] = "tab_tree";
 // Splits: present only when not side by side (SidebarNode::split_layout()).
@@ -180,6 +184,36 @@ std::optional<SpaceColor> DeserializeColor(std::string_view saved) {
 constexpr char kTab[] = "tab";
 constexpr char kFolder[] = "folder";
 constexpr char kSplit[] = "split";
+// Older versions leave out a node of a type they don't know.
+constexpr char kDivider[] = "divider";
+
+// A folder's or divider's color and icon.
+void SerializeNodeLook(const SidebarNode& node, base::DictValue& dict) {
+  if (IsFolderColor(node.color())) {
+    dict.Set(kFolderColorKey, node.color());
+  }
+  if (node.custom_color()) {
+    dict.Set(kCustomColorKey, SerializeColor(GetNodeColor(node)));
+  }
+  if (!node.icon().is_none()) {
+    dict.Set(kIconKey, SerializeIcon(node.icon()));
+  }
+}
+
+void DeserializeNodeLook(const base::DictValue& dict,
+                         SpaceModel& model,
+                         SidebarNode* node) {
+  const int palette = dict.FindInt(kFolderColorKey).value_or(kFolderColorNone);
+  SpaceColor color = IsFolderColor(palette) ? FolderColorToSpaceColor(palette)
+                                            : SpaceColor();
+  if (const std::string* saved = dict.FindString(kCustomColorKey)) {
+    color = DeserializeColor(*saved).value_or(color);
+  }
+  model.SetNodeColor(node, color);
+  if (const base::DictValue* saved = dict.FindDict(kIconKey)) {
+    model.SetNodeIcon(node, DeserializeIcon(*saved).value_or(SpaceIcon()));
+  }
+}
 
 // Returns null for a node that isn't saved: in Today (|today|), a tab that
 // isn't restorable, or a split with no such pane.
@@ -225,9 +259,7 @@ std::optional<base::DictValue> SerializeNode(const SidebarNode& node,
       if (node.collapsed()) {
         dict.Set(kCollapsedKey, true);
       }
-      if (IsFolderColor(node.color())) {
-        dict.Set(kFolderColorKey, node.color());
-      }
+      SerializeNodeLook(node, dict);
       if (node.tab_tree()) {
         dict.Set(kTabTreeKey, true);
       }
@@ -268,6 +300,10 @@ std::optional<base::DictValue> SerializeNode(const SidebarNode& node,
         }
         dict.Set(kSplitSharesKey, std::move(shares));
       }
+      break;
+    case SidebarNode::Type::kDivider:
+      dict.Set(kTypeKey, kDivider);
+      SerializeNodeLook(node, dict);
       break;
     case SidebarNode::Type::kRoot:
       NOTREACHED();
@@ -428,8 +464,7 @@ bool DeserializeNode(const base::DictValue& dict,
       }
     }
     model.SetCollapsed(folder, dict.FindBool(kCollapsedKey).value_or(false));
-    model.SetFolderColor(folder,
-                         dict.FindInt(kFolderColorKey).value_or(kFolderColorNone));
+    DeserializeNodeLook(dict, model, folder);
     if (const std::string* source = dict.FindString(kNameSourceKey)) {
       if (*source == kNameSourceOpener) {
         model.SetNameSource(folder, SidebarNode::NameSource::kOpener);
@@ -453,9 +488,21 @@ bool DeserializeNode(const base::DictValue& dict,
     if (dict.FindBool(kTabTreeKey).value_or(false) && !live &&
         !folder->children().empty() &&
         folder->children()[0]->type() != SidebarNode::Type::kFolder &&
+        folder->children()[0]->type() != SidebarNode::Type::kDivider &&
         model.today_root()->Contains(folder)) {
       model.SetTabTree(folder, true);
     }
+    return true;
+  }
+
+  if (*type == kDivider) {
+    if (!model.CanContain(parent, SidebarNode::Type::kDivider)) {
+      return false;
+    }
+    DeserializeNodeLook(
+        dict, model,
+        model.AddDivider(parent, index, std::move(title16),
+                         SavedId(dict, model)));
     return true;
   }
 

@@ -1,0 +1,236 @@
+/* Copyright 2026 The Compass Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* The space editor's look (space_editor/app.css): captioned cards on the
+ * space's tint. The colors are the page's (node_look.html). */
+:host {
+  /* What the pickers take as their accent. */
+  --color-sys-primary: var(--accent);
+  display: flex;
+  flex-direction: column;
+  /* The bubble sizes to the page. */
+  width: 320px;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:focus-visible,
+#customColor:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+header {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  padding: 12px 10px 0 12px;
+}
+
+h1 {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#close,
+.back {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--text-dim);
+  display: flex;
+  flex: none;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  width: 24px;
+}
+
+#close:hover,
+.back:hover {
+  background: var(--track);
+}
+
+#close compass-icon,
+.back compass-icon {
+  --icon-size: 14px;
+  --icon-stroke: 2.7;
+}
+
+.back {
+  margin-inline-start: -4px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 12px;
+}
+
+.back ~ h1 {
+  padding-block: 2px;
+}
+
+.caption {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 500;
+  margin: 12px 4px 6px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius-md);
+  padding: 10px;
+}
+
+/* A picker's card, right under the header. */
+header + main > .card:first-child {
+  margin-top: 8px;
+}
+
+#colors {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: 3px;
+}
+
+.swatch {
+  background: var(--swatch);
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  flex: none;
+  height: 20px;
+  padding: 0;
+  position: relative;
+  width: 20px;
+}
+
+.swatch[selected] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* None: a circle crossed out. */
+#noColor {
+  background: linear-gradient(to top right, transparent calc(50% - 0.8px),
+      var(--text-dim) calc(50% - 0.8px), var(--text-dim) calc(50% + 0.8px),
+      transparent calc(50% + 0.8px));
+  box-shadow: inset 0 0 0 1.5px var(--text-dim);
+}
+
+#customColor:not([selected]) {
+  background: conic-gradient(rgb(239, 68, 68), rgb(234, 179, 8),
+      rgb(34, 197, 94), rgb(59, 130, 246), rgb(139, 92, 246),
+      rgb(236, 72, 153), rgb(239, 68, 68));
+}
+
+#customColor compass-icon {
+  --icon-size: 12px;
+  --icon-stroke: 3;
+  color: white;
+  inset: 4px;
+  pointer-events: none;
+  position: absolute;
+}
+
+#customColor input {
+  cursor: pointer;
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}
+
+/* The icon: the usual one (or none), a symbol or an emoji. */
+#icons {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+}
+
+.icon-choice {
+  align-items: center;
+  aspect-ratio: 1;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-choice:hover {
+  background: var(--track);
+}
+
+/* In the color chosen above, as its row shows it. */
+.icon-choice[selected] {
+  background: var(--track);
+  box-shadow: inset 0 0 0 1.5px var(--chosen, var(--accent));
+  color: var(--chosen, var(--accent));
+}
+
+/* The buttons that open a picker aren't icons to choose: a filled circle,
+ * until they show the one chosen there. */
+#glyphButton:not([selected]),
+#emojiButton:not([selected]) {
+  background: var(--track);
+  border-radius: 50%;
+  color: var(--text-dim);
+}
+
+#glyphButton:not([selected]):hover,
+#emojiButton:not([selected]):hover {
+  background: var(--hairline);
+  color: var(--text);
+}
+
+.icon-choice compass-icon {
+  --icon-size: 18px;
+  --icon-stroke: 1.8;
+}
+
+#emojiButton {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.no-icon {
+  border: 1.5px dashed currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: 16px;
+  opacity: 0.6;
+  width: 16px;
+}
+
+/* The pickers' grids scroll within the bubble. */
+compass-emoji-picker {
+  --emoji-picker-height: 260px;
+}
+
+compass-glyph-picker {
+  --glyph-picker-height: 290px;
+}

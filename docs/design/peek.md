@@ -17,6 +17,8 @@ left behind; keep it and it becomes a Today entry without reloading.
   so a pinned app stays put. Cmd+click and middle click still open a
   background tab (with the opener's link folder), Cmd+Shift+click a
   foreground tab.
+- **Open Link in Peek**, in a link's context menu after the other ways to
+  open one (`peek_context_menu.h`), in a tab of a window with Peek.
 - The page shows in a rounded card over the content area, which dims. The
   close (×), open, split view, back, forward and copy link buttons sit in
   a column beside the card's top trailing corner (the last four as Arc's,

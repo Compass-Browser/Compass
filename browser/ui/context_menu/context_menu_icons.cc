@@ -8,6 +8,7 @@
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "compass/browser/ui/easels/easel_context_menu.h"
 #include "compass/browser/ui/text_from_image/text_from_image_menu.h"
+#include "compass/browser/ui/views/peek/peek_context_menu.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/base/models/image_model.h"
 #include "ui/color/color_id.h"
@@ -106,6 +107,8 @@ const gfx::VectorIcon* GetIcon(int command_id) {
     case easels::kCaptureToEaselContextCommand:
     case easels::kCaptureScreenshotContextCommand:
       return &kImageIcon;
+    case peek::kOpenLinkInPeekContextCommand:
+      return &vector_icons::kVisibilityIcon;
     case text_from_image::kCopyTextFromImageContextCommand:
       return &vector_icons::kTextSelectEndIcon;
   }

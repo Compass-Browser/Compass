@@ -56,6 +56,13 @@ SidebarNode::SidebarNode(Type type,
 
 SidebarNode::~SidebarNode() = default;
 
+size_t SidebarNode::CountEntries() const {
+  return static_cast<size_t>(
+      std::ranges::count_if(children_, [](const auto& child) {
+        return child->type() != Type::kDivider;
+      }));
+}
+
 size_t SidebarNode::GetIndexOf(const SidebarNode* child) const {
   auto it = std::ranges::find_if(
       children_, [child](const auto& node) { return node.get() == child; });

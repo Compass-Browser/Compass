@@ -54,6 +54,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -116,7 +117,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.LifecycleOwner
@@ -182,6 +182,13 @@ object SidebarUi {
      */
     @JvmStatic
     fun dropTarget(state: SidebarState, rows: List<ListRow>, nodeId: String, y: Float): DropTarget? {
+        val target = rowTarget(state, rows, nodeId, y) ?: return null
+        // Dividers are Pinned's; one goes into Today only with its folder.
+        val refused = target.parentId == state.todayId || target.parentId == state.favoritesId
+        return if (refused && state.findNode(nodeId)?.isDivider == true) null else target
+    }
+
+    private fun rowTarget(state: SidebarState, rows: List<ListRow>, nodeId: String, y: Float): DropTarget? {
         val over = rows.firstOrNull { y >= it.offset && y < it.offset + it.size } ?: return null
         val key = over.key as? String ?: return null
         when (key) {
@@ -375,17 +382,22 @@ object SidebarUi {
 
         fun onOpenSettings()
 
-        /** Renames a folder, as the user: Claude doesn't name it again. */
+        /** Renames a folder, as the user (Claude doesn't name it again), or a divider. */
         fun onRenameFolder(folderId: String, name: String)
 
         /** Undo Name: a folder Claude named gets its name from before back. */
         fun onUndoName(folderId: String)
 
-        /**
-         * Colors a folder (#35, docs/design/sidebar.md, "Folder colors"): a palette index
-         * (SidebarState.Node.FOLDER_COLORS), or 0 for none.
-         */
-        fun onSetFolderColor(folderId: String, color: Int)
+        /** Colors a folder or divider (docs/design/sidebar.md, "Icon and color"): "#rrggbb", or empty. */
+        fun onSetNodeColor(nodeId: String, color: String)
+
+        /** A folder's or divider's icon: |kind| "emoji" or "symbol", "" for none. */
+        fun onSetNodeIcon(nodeId: String, kind: String, value: String)
+
+        /** New Divider, at the end of the shown space's pinned entries; |title| can be empty. */
+        fun onNewDivider(title: String)
+
+        fun onRemoveDivider(nodeId: String)
 
         /** Suggest a Name: Claude names the folder from its tabs. */
         fun onSuggestName(folderId: String)
@@ -579,7 +591,7 @@ private fun SpacePage(state: SidebarState, listener: SidebarUi.Listener) {
         Modifier.fillMaxSize(),
         state = list,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(TreeRow.SPACING),
     ) {
         if (state.favorites.isNotEmpty()) {
             item(key = "favorites") { Box(Modifier.dropMark(drag, "favorites")) { FavoritesGrid(state, listener) } }
@@ -607,7 +619,7 @@ private fun SpacePage(state: SidebarState, listener: SidebarUi.Listener) {
         if (state.pinned.isEmpty()) {
             item(key = "pinned-empty") { Box(Modifier.dropMark(drag, "pinned-empty")) { PinnedEmpty() } }
         } else {
-            tree(state.pinned, 0, SidebarUi.EntryPlace.PINNED, state, listener, dragging)
+            tree(state.pinned, SidebarUi.EntryPlace.PINNED, state, listener, dragging)
         }
         item(key = "today-header") {
             Box(Modifier.dropMark(drag, "today-header")) {
@@ -628,7 +640,7 @@ private fun SpacePage(state: SidebarState, listener: SidebarUi.Listener) {
             }
         }
         item(key = "new-tab") { Box(Modifier.dropMark(drag, "new-tab")) { NewTabRow(listener) } }
-        tree(state.today, 0, SidebarUi.EntryPlace.TODAY, state, listener, dragging)
+        tree(state.today, SidebarUi.EntryPlace.TODAY, state, listener, dragging)
     }
 }
 
@@ -697,6 +709,7 @@ private fun FavoritesGrid(state: SidebarState, listener: SidebarUi.Listener) {
 private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
     val space = state.activeSpace ?: return
     var menu by remember { mutableStateOf(false) }
+    var addingDivider by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var theming by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
@@ -746,6 +759,10 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
                 MenuItem(stringResource(R.string.compass_easel_new), R.drawable.compass_sym_easel) {
                     menu = false
                     listener.onNewEasel()
+                }
+                MenuItem(stringResource(R.string.compass_sidebar_new_divider), R.drawable.compass_sym_remove) {
+                    menu = false
+                    addingDivider = true
                 }
                 HorizontalDivider()
                 MenuItem(stringResource(R.string.compass_rename), R.drawable.compass_sym_edit) {
@@ -801,6 +818,17 @@ private fun SpaceHeader(state: SidebarState, listener: SidebarUi.Listener) {
                 }
             }
         }
+    }
+    if (addingDivider) {
+        DividerTitleDialog(
+            stringResource(R.string.compass_sidebar_new_divider),
+            "",
+            stringResource(R.string.compass_add),
+            onDone = {
+                listener.onNewDivider(it)
+                addingDivider = false
+            },
+        ) { addingDivider = false }
     }
     if (renaming) {
         RenameDialog(space.name, onDone = {
@@ -1129,54 +1157,35 @@ private fun NewTabRow(listener: SidebarUi.Listener) {
     }
 }
 
-/** Room a tab tree's disclosure takes before its head's favicon (TreeDisclosure, and the row's spacing). */
-private val TREE_DISCLOSURE = 28.dp
-
-/**
- * |lead| is the room the disclosures of the tab trees |nodes| are in take: their entries start at
- * their head's favicon, as an outline's do, so a head's favicon is never right of its tabs'.
- */
+/** A tree of entries, a row each (TreeRow); a tab tree's head's row is keyed and dragged as the tree. */
 private fun LazyListScope.tree(
     nodes: List<SidebarState.Node>,
-    depth: Int,
     place: SidebarUi.EntryPlace,
     state: SidebarState,
     listener: SidebarUi.Listener,
     drag: SidebarUi.RowDrag,
-    lead: Dp = 0.dp,
 ) {
-    for (node in nodes) {
-        if (node.isTabTree) {
-            // A tab tree (docs/design/sidebar.md, "Tree-style tabs"): its head's row, keyed and
-            // dragged as the tree, and the tabs opened from it under it.
-            item(key = node.id) { NodeRow(node.children[0], depth, place, state, listener, drag, node, lead) }
-            if (!node.collapsed) {
-                tree(node.children.drop(1), depth + 1, place, state, listener, drag, lead + TREE_DISCLOSURE)
-            }
-            continue
-        }
-        item(key = node.id) { NodeRow(node, depth, place, state, listener, drag, lead = lead) }
-        // A split's panes share its row (NodeRow).
-        if (node.isFolder && !node.collapsed) tree(node.children, depth + 1, place, state, listener, drag, lead)
+    for (row in TreeRow.of(nodes, FolderStyle.current)) {
+        item(key = (row.tabTree ?: row.node).id) { NodeRow(row, place, state, listener, drag) }
     }
 }
 
 /**
  * An entry: 44 high, the shown one a light pill with a soft shadow (SidebarScreen.swift, NodeRow).
- * With |tabTree|, |node| heads that tab tree: a disclosure before it shows or hides the tabs under
- * it, and the row drags the whole tree.
+ * With a |row.tabTree|, |row.node| heads that tab tree: a disclosure before it shows or hides the
+ * tabs under it, and the row drags the whole tree. A divider is a lower row, its line
+ * (DividerLine).
  */
 @Composable
 private fun NodeRow(
-    node: SidebarState.Node,
-    depth: Int,
+    row: TreeRow,
     place: SidebarUi.EntryPlace,
     state: SidebarState,
     listener: SidebarUi.Listener,
     drag: SidebarUi.RowDrag,
-    tabTree: SidebarState.Node? = null,
-    lead: Dp = 0.dp,
 ) {
+    val node = row.node
+    val tabTree = row.tabTree
     // What the row stands for in a drag: the tree it heads, or itself.
     val rowId = tabTree?.id ?: node.id
     val split = node.type == "split"
@@ -1196,6 +1205,7 @@ private fun NodeRow(
     Box(
         Modifier.fillMaxWidth()
             .zIndex(if (dragged) 1f else 0f)
+            .folderFrame(row)
             .graphicsLayer {
                 // The entry follows the finger, lifted.
                 translationY = if (dragged) drag.state().dy else 0f
@@ -1207,7 +1217,7 @@ private fun NodeRow(
     ) {
         Row(
             Modifier.fillMaxWidth()
-                .height(CompassStyle.rowHeight)
+                .height(if (node.isDivider) DIVIDER_HEIGHT else CompassStyle.rowHeight)
                 .scale(if (pressed) 0.98f else 1f)
                 .clip(shape)
                 .background(
@@ -1221,7 +1231,7 @@ private fun NodeRow(
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = null,
-                    onLongClick = { if (node.type == "tab" || node.isFolder || split) menu = true },
+                    onLongClick = { if (node.type == "tab" || node.isFolder || node.isDivider || split) menu = true },
                     onClick = {
                         if (node.isFolder) listener.onToggleFolder(node.id, !node.collapsed)
                         else if (node.type == "tab") listener.onNodeClicked(node.id, node.url)
@@ -1246,12 +1256,18 @@ private fun NodeRow(
                         drag.move(amount.y)
                     }
                 }
-                .padding(start = 12.dp + lead + CompassStyle.indent * depth, end = if (today) 36.dp else 12.dp),
+                .padding(start = 12.dp + row.indent, end = if (today) 36.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (tabTree != null) TreeDisclosure(tabTree, listener)
-            if (node.isFolder) {
+            if (node.isDivider) {
+                // The menu's anchor: in the row itself it would take a slot of its spacing.
+                Box(Modifier.weight(1f)) {
+                    DividerLine(node)
+                    DividerMenu(menu, { menu = false }, node, place, state, listener)
+                }
+            } else if (node.isFolder) {
                 Sym(
                     R.drawable.compass_sym_chevron_right,
                     11f,
@@ -1267,8 +1283,10 @@ private fun NodeRow(
                         nameAlpha.animateTo(1f, tween(600))
                     }
                 }
-                Box {
-                    Sym(
+                Box(Modifier.widthIn(min = 18.dp), contentAlignment = Alignment.Center) {
+                    // Its own icon, but for the sparkles.
+                    if (node.hasGlyph && !sparkling) NodeGlyph(node)
+                    else Sym(
                         when {
                             sparkling -> R.drawable.compass_sym_auto_awesome
                             // A live folder: a plugin fills it, on the devices that run
@@ -1280,8 +1298,8 @@ private fun NodeRow(
                         15f,
                         when {
                             sparkling -> MaterialTheme.colorScheme.primary
-                            // Its color (#35) tints the folder, not a live folder's symbol.
-                            else -> folderColor(node.color)?.takeIf { !node.isLiveFolder }
+                            // Its color tints the folder, not a live folder's symbol.
+                            else -> node.lookColor?.takeIf { node.hasLook }
                                 ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         },
                     )
@@ -1384,7 +1402,7 @@ private fun TreeDisclosure(tabTree: SidebarState.Node, listener: SidebarUi.Liste
 }
 
 /**
- * A folder's long-press menu: Rename, Color (#35; not a live folder's), and Claude's names
+ * A folder's long-press menu: Rename, Icon and Color (not a live folder's), and Claude's names
  * (docs/design/ai-sidebar.md): Undo Name while its name is Claude's, else Suggest a Name (a folder
  * with entries, not a live one).
  */
@@ -1397,37 +1415,18 @@ private fun FolderMenu(
     listener: SidebarUi.Listener,
 ) {
     var renaming by remember { mutableStateOf(false) }
-    // Color… lists the colors in place of the menu while this is set.
-    var colors by remember { mutableStateOf(false) }
-    DropdownMenu(expanded = expanded, onDismissRequest = {
-        colors = false
-        onDismiss()
-    }) {
+    var looking by remember { mutableStateOf(false) }
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         @Composable
         fun Item(label: String, icon: Int, action: () -> Unit) {
             MenuItem(label, icon) {
-                colors = false
                 onDismiss()
                 action()
             }
         }
-        // Its color (#35, docs/design/sidebar.md, "Folder colors"): None and the palette, each
-        // with its dot, the one it has checked.
-        if (colors) {
-            MenuItem(stringResource(R.string.compass_sidebar_folder_color), R.drawable.compass_sym_chevron_left) { colors = false }
-            HorizontalDivider()
-            for (color in listOf(0) + SidebarState.Node.FOLDER_COLORS) {
-                FolderColorItem(color, node.color == color) {
-                    colors = false
-                    onDismiss()
-                    listener.onSetFolderColor(node.id, color)
-                }
-            }
-            return@DropdownMenu
-        }
         Item(stringResource(R.string.compass_rename), R.drawable.compass_sym_edit) { renaming = true }
         if (!node.isLiveFolder) {
-            MenuItem(stringResource(R.string.compass_sidebar_folder_color_ellipsis), R.drawable.compass_sym_palette) { colors = true }
+            Item(stringResource(R.string.compass_sidebar_node_look), R.drawable.compass_sym_palette) { looking = true }
         }
         // Sharing a pinned folder with other people.
         if (state.canShare && !node.isLiveFolder && state.pinned.any { it.contains(node.id) }) {
@@ -1447,36 +1446,105 @@ private fun FolderMenu(
             renaming = false
         }) { renaming = false }
     }
+    NodeLook(looking, node, listener) { looking = false }
 }
 
-/** A folder color (#35; 0: none, SidebarState.Node.FOLDER_COLORS), or null for none. */
-private fun folderColor(color: Int): Color? =
-    if (color in SidebarState.Node.FOLDER_COLORS) Rgb.parse(SpaceTheme.PALETTE[color - 1])?.color else null
-
-/** A folder color's item in a folder's menu: its dot (none: an outline), its name, a check if it's the folder's. */
+/** The sheet of Icon and Color… (NodeLookUi.kt). */
 @Composable
-private fun FolderColorItem(color: Int, checked: Boolean, onClick: () -> Unit) {
-    val fill = folderColor(color)
-    val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
-    DropdownMenuItem(
+private fun NodeLook(open: Boolean, node: SidebarState.Node, listener: SidebarUi.Listener, onDismiss: () -> Unit) {
+    NodeLookSheet(
+        open,
+        node,
+        onColor = { listener.onSetNodeColor(node.id, it) },
+        onIcon = { kind, value -> listener.onSetNodeIcon(node.id, kind, value) },
+        onDismiss = onDismiss,
+    )
+}
+
+/** A divider's long-press menu (docs/design/sidebar.md, "Dividers"). */
+@Composable
+private fun DividerMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    node: SidebarState.Node,
+    place: SidebarUi.EntryPlace,
+    state: SidebarState,
+    listener: SidebarUi.Listener,
+) {
+    var renaming by remember { mutableStateOf(false) }
+    var looking by remember { mutableStateOf(false) }
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuItem(stringResource(R.string.compass_rename), R.drawable.compass_sym_edit) {
+            onDismiss()
+            renaming = true
+        }
+        MenuItem(stringResource(R.string.compass_sidebar_node_look), R.drawable.compass_sym_palette) {
+            onDismiss()
+            looking = true
+        }
+        // In Today it's only in its folder, and goes with it.
+        if (place == SidebarUi.EntryPlace.PINNED) {
+            MoveToSpaceItems(state) {
+                onDismiss()
+                listener.onMoveNode(node.id, it.id, "pinned")
+            }
+        }
+        HorizontalDivider()
+        MenuItem(stringResource(R.string.compass_sidebar_delete_divider), R.drawable.compass_sym_delete, destructive = true) {
+            onDismiss()
+            listener.onRemoveDivider(node.id)
+        }
+    }
+    if (renaming) {
+        DividerTitleDialog(
+            stringResource(R.string.compass_sidebar_rename_divider),
+            node.title,
+            stringResource(R.string.compass_done),
+            onDone = {
+                listener.onRenameFolder(node.id, it)
+                renaming = false
+            },
+        ) { renaming = false }
+    }
+    NodeLook(looking, node, listener) { looking = false }
+}
+
+/** New Divider and a divider's Rename: its title, which can stay empty. */
+@Composable
+private fun DividerTitleDialog(
+    title: String,
+    text: String,
+    confirm: String,
+    onDone: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val field = rememberTextFieldState(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
         text = {
-            Text(
-                stringResource(if (fill == null) R.string.compass_sidebar_folder_color_none else SpaceTheme.PALETTE_NAMES[color - 1]),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+            OutlinedTextField(
+                state = field,
+                label = { Text(stringResource(R.string.compass_sidebar_divider_title)) },
+                lineLimits = TextFieldLineLimits.SingleLine,
             )
         },
-        leadingIcon = {
-            Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.size(12.dp).clip(CircleShape)
-                        .then(if (fill != null) Modifier.background(fill) else Modifier.border(1.5.dp, outline, CircleShape))
-                )
-            }
-        },
-        trailingIcon = { if (checked) Sym(R.drawable.compass_sym_check, 15f, MaterialTheme.colorScheme.primary) },
-        onClick = onClick,
+        confirmButton = { TextButton(onClick = { onDone(field.text.toString().trim()) }) { Text(confirm) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.compass_cancel)) } },
     )
+}
+
+/** "Move to <space>" for each of the other spaces, with its icon. */
+@Composable
+private fun MoveToSpaceItems(state: SidebarState, onMove: (SidebarState.Space) -> Unit) {
+    for (space in state.spaces) {
+        if (space.id == state.activeId) continue
+        val name = space.name.ifEmpty { stringResource(R.string.compass_spaces_space) }
+        MenuItem(
+            stringResource(R.string.compass_sidebar_move_to, name),
+            icon = { SpaceGlyph(space.emoji, space.symbol, name, it, 18.dp) },
+        ) { onMove(space) }
+    }
 }
 
 /** An entry's long-press menu: where else it can go, its link, and closing it. */
@@ -1597,11 +1665,9 @@ private fun EntryMenu(
             }
             Item(stringResource(R.string.compass_sidebar_pin_to_this_space), R.drawable.compass_sym_keep) { listener.onMoveNode(node.id, "", "pinned") }
         }
-        for (space in state.spaces) {
-            if (space.id == state.activeId) continue
-            Item(stringResource(R.string.compass_sidebar_move_to, space.name.ifEmpty { stringResource(R.string.compass_spaces_space) }), R.drawable.compass_sym_stacks) {
-                listener.onMoveNode(node.id, space.id, if (place == SidebarUi.EntryPlace.TODAY) "today" else "pinned")
-            }
+        MoveToSpaceItems(state) {
+            onDismiss()
+            listener.onMoveNode(node.id, it.id, if (place == SidebarUi.EntryPlace.TODAY) "today" else "pinned")
         }
         if (node.url.isNotEmpty()) Item(stringResource(R.string.compass_copy_link), R.drawable.compass_sym_link) { listener.onCopyLink(node.url) }
         HorizontalDivider()

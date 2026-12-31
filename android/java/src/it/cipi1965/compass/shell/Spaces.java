@@ -1380,6 +1380,11 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
                 clearEntries(node.children, tabs);
                 continue;
             }
+            // A divider a folder brought: nothing to bring back.
+            if (node.isDivider()) {
+                mBridge.removeNode(node.id);
+                continue;
+            }
             int tabId = mBridge.tabFor(node.id);
             Tab tab = tabId != Tab.INVALID_TAB_ID ? mTabs.getTabById(tabId) : null;
             if (tab != null) {
@@ -1401,8 +1406,23 @@ public class Spaces implements SidebarUi.Listener, PinPickerUi.Listener {
     }
 
     @Override
-    public void onSetFolderColor(String folderId, int color) {
-        mBridge.setFolderColor(folderId, color);
+    public void onSetNodeColor(String nodeId, String color) {
+        mBridge.setNodeColor(nodeId, color);
+    }
+
+    @Override
+    public void onSetNodeIcon(String nodeId, String kind, String value) {
+        mBridge.setNodeIcon(nodeId, kind, value);
+    }
+
+    @Override
+    public void onNewDivider(String title) {
+        mBridge.addDivider(title);
+    }
+
+    @Override
+    public void onRemoveDivider(String nodeId) {
+        mBridge.removeNode(nodeId);
     }
 
     @Override

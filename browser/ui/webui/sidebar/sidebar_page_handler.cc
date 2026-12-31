@@ -67,6 +67,7 @@
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/little_window/little_window.h"
 #include "compass/browser/ui/views/live_folder_editor_bubble/live_folder_editor_bubble.h"
+#include "compass/browser/ui/views/node_look_bubble/node_look_bubble.h"
 #include "compass/browser/ui/views/share_bubble/share_bubble.h"
 #include "compass/browser/ui/views/sidebar/sidebar_context_menu.h"
 #include "compass/browser/ui/views/sidebar/sidebar_header.h"
@@ -112,6 +113,7 @@
 #include "ui/display/screen.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/vector_icon_types.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view_utils.h"
 #include "url/url_constants.h"
@@ -199,19 +201,47 @@ sidebar::mojom::NodeType ToMojoType(SidebarNode::Type type) {
       return sidebar::mojom::NodeType::kTab;
     case SidebarNode::Type::kSplit:
       return sidebar::mojom::NodeType::kSplit;
+    case SidebarNode::Type::kDivider:
+      return sidebar::mojom::NodeType::kDivider;
   }
 }
 
-// A folder's color as Node.color: "#rrggbb", empty for none.
-std::string FolderColorForPage(const SidebarNode& node) {
-  if (node.type() != SidebarNode::Type::kFolder ||
-      !IsFolderColor(node.color())) {
-    return std::string();
-  }
-  const SkColor tint =
-      FolderColorToSpaceColor(node.color()).tint().value_or(SK_ColorGRAY);
-  return base::StringPrintf("#%02x%02x%02x", SkColorGetR(tint),
-                            SkColorGetG(tint), SkColorGetB(tint));
+// A folder's or divider's color as Node.color: "#rrggbb", empty for none.
+std::string NodeColorForPage(const SidebarNode& node) {
+  const std::optional<SkColor> tint =
+      CanHaveNodeLook(node) ? GetNodeColor(node).tint() : std::nullopt;
+  return tint ? base::StringPrintf("#%02x%02x%02x", SkColorGetR(*tint),
+                                   SkColorGetG(*tint), SkColorGetB(*tint))
+              : std::string();
+}
+
+// And its icon as Node.icon.
+sidebar::mojom::SpaceIconPtr NodeIconForPage(const SidebarNode& node) {
+  return CanHaveNodeLook(node) ? ToMojoIcon(node.icon()) : nullptr;
+}
+
+// "New Divider"'s icon, which neither Chromium nor Solar has: a line between
+// two fainter, shorter ones.
+const gfx::VectorIcon& GetDividerIcon() {
+  static constexpr gfx::PathElement kPath[] = {
+      gfx::CANVAS_DIMENSIONS, 16,
+      gfx::PATH_COLOR_ALPHA, 0x80,
+      gfx::STROKE, 1.2f,
+      gfx::MOVE_TO, 2.6f, 3.6f,
+      gfx::H_LINE_TO, 9.4f,
+      gfx::NEW_PATH,
+      gfx::STROKE, 1.2f,
+      gfx::MOVE_TO, 2.6f, 8.1f,
+      gfx::H_LINE_TO, 13.4f,
+      gfx::NEW_PATH,
+      gfx::PATH_COLOR_ALPHA, 0x80,
+      gfx::STROKE, 1.2f,
+      gfx::MOVE_TO, 2.6f, 12.6f,
+      gfx::H_LINE_TO, 9.4f,
+  };
+  static constexpr gfx::VectorIconRep kReps[] = {{.path = kPath}};
+  static constexpr gfx::VectorIcon kIcon(kReps, 1u, "compass_divider");
+  return kIcon;
 }
 
 // The icon beside each of an entry's menu items, as the page's context menu
@@ -253,6 +283,8 @@ ui::ImageModel GetMenuIcon(int command_id) {
     case SidebarPageHandler::kShowOnlyInThisSpace:
     case SidebarPageHandler::kShowInEverySpace:
       return glyph("widget");
+    case SidebarPageHandler::kNewDivider:
+      return vector(GetDividerIcon());
     case SidebarPageHandler::kNewEasel:
       return glyph("pen_tool");
     case SidebarPageHandler::kRename:
@@ -293,7 +325,7 @@ ui::ImageModel GetMenuIcon(int command_id) {
       return glyph("sun");
     case SidebarPageHandler::kFlattenTabs:
       return glyph("layers");
-    case SidebarPageHandler::kFolderColor:
+    case SidebarPageHandler::kIconAndColor:
       return glyph("palette");
   }
   return ui::ImageModel();
@@ -340,6 +372,12 @@ std::vector<std::string> FillSpacesMenu(
     }
     menu.AddItem(SidebarPageHandler::kMoveToSpaceFirst + ids.size(),
                  entry.space->name());
+    // Its icon, as the switcher shows it; the name alone without one.
+    if (ui::ImageModel icon = GetSpaceIconImage(
+            entry.space->icon(), ui::SimpleMenuModel::kDefaultIconSize);
+        !icon.IsEmpty()) {
+      menu.SetIcon(menu.GetItemCount() - 1, std::move(icon));
+    }
     ids.push_back(entry.space->id().AsLowercaseString());
   }
   return ids;
@@ -356,8 +394,7 @@ class NodeMenu : public ui::SimpleMenuModel,
         id_(std::move(id)),
         spaces_menu_(this),
         devices_menu_(this),
-        layout_menu_(this),
-        color_menu_(this) {}
+        layout_menu_(this) {}
   NodeMenu(const NodeMenu&) = delete;
   NodeMenu& operator=(const NodeMenu&) = delete;
   ~NodeMenu() override = default;
@@ -422,46 +459,6 @@ class NodeMenu : public ui::SimpleMenuModel,
         &layout_menu_);
   }
 
-  // Adds a folder's "Color": none, then the palette's colors, each with a
-  // folder in its color, the folder's own checked.
-  void AddFolderColor(const SidebarNode& folder) {
-    static constexpr auto kNames = std::to_array<int>({
-        IDS_COMPASS_THEME_EDITOR_COLOR_BLUE,
-        IDS_COMPASS_THEME_EDITOR_COLOR_PURPLE,
-        IDS_COMPASS_THEME_EDITOR_COLOR_PINK,
-        IDS_COMPASS_THEME_EDITOR_COLOR_RED,
-        IDS_COMPASS_THEME_EDITOR_COLOR_ORANGE,
-        IDS_COMPASS_THEME_EDITOR_COLOR_YELLOW,
-        IDS_COMPASS_THEME_EDITOR_COLOR_GREEN,
-    });
-    static_assert(kNames.size() == kFolderColorLast - kFolderColorFirst + 1);
-    color_menu_.AddRadioItem(
-        SidebarPageHandler::kFolderColorFirst + kFolderColorNone,
-        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR_NONE),
-        1);
-    color_menu_.SetIcon(
-        color_menu_.GetItemCount() - 1,
-        ui::ImageModel::FromVectorIcon(vector_icons::kFolderFilledIcon,
-                                       ui::kColorMenuIcon,
-                                       ui::SimpleMenuModel::kDefaultIconSize));
-    for (int color = kFolderColorFirst; color <= kFolderColorLast; ++color) {
-      color_menu_.AddRadioItem(
-          SidebarPageHandler::kFolderColorFirst + color,
-          l10n_util::GetStringUTF16(kNames[color - kFolderColorFirst]), 1);
-      color_menu_.SetIcon(
-          color_menu_.GetItemCount() - 1,
-          ui::ImageModel::FromVectorIcon(
-              vector_icons::kFolderFilledIcon,
-              FolderColorToSpaceColor(color).tint().value_or(SK_ColorGRAY),
-              ui::SimpleMenuModel::kDefaultIconSize));
-    }
-    checked_color_ = SidebarPageHandler::kFolderColorFirst + folder.color();
-    AddSubMenu(
-        SidebarPageHandler::kFolderColor,
-        l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_FOLDER_COLOR),
-        &color_menu_);
-  }
-
   // "Keep Tab Active", checked while the tab is. macOS's menu has a column
   // of its own for the check. A views menu (Windows, Linux) would draw it in
   // the icon column and move the item's icon over by one, out of line with
@@ -491,18 +488,13 @@ class NodeMenu : public ui::SimpleMenuModel,
 
   // ui::SimpleMenuModel::Delegate:
   bool IsCommandIdChecked(int command_id) const override {
-    return command_id == checked_layout_ || command_id == checked_color_ ||
+    return command_id == checked_layout_ ||
            (command_id == SidebarPageHandler::kKeepActive &&
             keep_active_checked_);
   }
 
   void ExecuteCommand(int command_id, int event_flags) override {
     if (!handler_) {
-      return;
-    }
-    if (command_id >= SidebarPageHandler::kFolderColorFirst) {
-      handler_->SetFolderColor(
-          id_, command_id - SidebarPageHandler::kFolderColorFirst);
       return;
     }
     if (command_id >= SidebarPageHandler::kSendToDeviceFirst) {
@@ -529,8 +521,6 @@ class NodeMenu : public ui::SimpleMenuModel,
   std::vector<syncer::RemoteDeviceInfo> devices_;
   ui::SimpleMenuModel layout_menu_;
   int checked_layout_ = -1;
-  ui::SimpleMenuModel color_menu_;
-  int checked_color_ = -1;
   bool keep_active_checked_ = false;
 };
 
@@ -742,6 +732,9 @@ SidebarPageHandler::SidebarPageHandler(
   look_prefs_.Add(prefs::kActiveTabLook,
                   base::BindRepeating(&SidebarPageHandler::SendActiveTabLook,
                                       base::Unretained(this)));
+  look_prefs_.Add(prefs::kFolderStyle,
+                  base::BindRepeating(&SidebarPageHandler::SendFolderStyle,
+                                      base::Unretained(this)));
   for (const char* pref :
        {prefs::kCompactMiniPlayers, prefs::kMiniPlayersOnTop}) {
     look_prefs_.Add(
@@ -753,6 +746,7 @@ SidebarPageHandler::SidebarPageHandler(
                                       base::Unretained(this)));
   SendCompactFavorites();
   SendActiveTabLook();
+  SendFolderStyle();
   SendMiniPlayersLook();
   SendAppMenuShown();
   if (page_contents_) {
@@ -891,6 +885,7 @@ void SidebarPageHandler::ClearToday() {
   // by ID.
   std::vector<base::Uuid> tabs;
   std::vector<base::Uuid> folders;
+  std::vector<base::Uuid> dividers;
   std::vector<const SidebarNode*> pending = {space.today_root()};
   while (!pending.empty()) {
     const SidebarNode* node = pending.back();
@@ -901,6 +896,8 @@ void SidebarPageHandler::ClearToday() {
       } else {
         if (child->type() == SidebarNode::Type::kFolder) {
           folders.push_back(child->id());
+        } else if (child->type() == SidebarNode::Type::kDivider) {
+          dividers.push_back(child->id());
         }
         pending.push_back(child.get());
       }
@@ -909,6 +906,13 @@ void SidebarPageHandler::ClearToday() {
   for (const base::Uuid& tab_id : tabs) {
     if (SidebarNode* tab = space.FindById(tab_id)) {
       CloseTabNode(tab, /*recorded=*/true);
+    }
+  }
+  // Dividers, which a folder brought.
+  for (const base::Uuid& divider_id : dividers) {
+    SidebarNode* divider = space.FindById(divider_id);
+    if (divider && space.today_root()->Contains(divider)) {
+      space.Remove(divider);
     }
   }
   // Folders that never held a tab, or whose tabs all closed.
@@ -1076,6 +1080,8 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateNewMenu() {
     menu->AddSeparator(ui::NORMAL_SEPARATOR);
     menu->AddItem(kNewFolder, l10n_util::GetStringUTF16(
                                   IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER));
+    menu->AddItem(kNewDivider, l10n_util::GetStringUTF16(
+                                   IDS_COMPASS_SIDEBAR_MENU_NEW_DIVIDER));
     if (space.CanAddLiveFolder(pinned) &&
         LiveFolderService::Get(browser_->GetProfile())) {
       menu->AddItem(kNewLiveFolder,
@@ -1112,6 +1118,14 @@ void SidebarPageHandler::ExecuteNewMenuCommand(int command) {
           pinned, pinned->children().size(),
           l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_CONTEXT_NEW_FOLDER));
       break;
+    case kNewDivider: {
+      space.SetPinnedCollapsed(false);
+      const SidebarNode* divider = space.AddDivider(
+          pinned, pinned->children().size(), std::u16string());
+      // Its title is ready to type; left empty, it's a plain line.
+      page_->StartRename(divider->id().AsLowercaseString());
+      break;
+    }
     case kNewLiveFolder:
       if (space.CanAddLiveFolder(pinned)) {
         space.SetPinnedCollapsed(false);
@@ -1337,6 +1351,11 @@ void SidebarPageHandler::MoveNodeTo(SidebarNode* node,
   if (!model.CanMove(node, new_parent)) {
     return;
   }
+  // Dividers are Pinned's; one goes into Today only with its folder.
+  if (node->type() == SidebarNode::Type::kDivider &&
+      new_parent == model.today_root()) {
+    return;
+  }
   // SpaceModel::Move() counts the index after the node has left its parent.
   if (node->parent() == new_parent && new_parent->GetIndexOf(node) < index) {
     --index;
@@ -1399,6 +1418,10 @@ void SidebarPageHandler::RenameFolder(const std::string& id,
                                       const std::string& title) {
   SidebarNode* node = FindNode(id);
   if (IsViewOnly(node)) {
+    return;
+  }
+  if (node && node->type() == SidebarNode::Type::kDivider) {
+    space_model().SetTitle(node, base::UTF8ToUTF16(title));
     return;
   }
   if (!node || node->type() != SidebarNode::Type::kFolder) {
@@ -1543,7 +1566,8 @@ void SidebarPageHandler::DeleteNode(const std::string& id) {
   // Today's tabs close instead; a Today folder goes with its tabs.
   if (space_model().pinned_root()->Contains(node) ||
       favorites().Contains(node) ||
-      node->type() == SidebarNode::Type::kFolder) {
+      node->type() == SidebarNode::Type::kFolder ||
+      node->type() == SidebarNode::Type::kDivider) {
     SpaceModel& model = GetModelOf(node);
     ClosedEntries::ScopedStep step(closed_entries());
     closed_entries().RecordRemoval(model, *node);
@@ -1964,13 +1988,6 @@ void SidebarPageHandler::OnWhatsNewChanged() {
   SendWhatsNew();
 }
 
-void SidebarPageHandler::SetFolderColor(const std::string& id, int color) {
-  SidebarNode* node = FindNode(id);
-  if (node && node->type() == SidebarNode::Type::kFolder) {
-    GetModelOf(node).SetFolderColor(node, color);
-  }
-}
-
 std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
     const std::string& id) {
   SidebarNode* node = FindNode(id);
@@ -1983,6 +2000,17 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
   // Pin, or Unpin; neither in incognito, which has no Pinned.
   const bool pin_item = pinned || space_model().has_pinned();
   const SpaceList& space_list = features_->service().space_list();
+
+  if (node->type() == SidebarNode::Type::kDivider) {
+    menu->AddItem(kRename, l10n_util::GetStringUTF16(IDS_COMPASS_RENAME));
+    menu->AddItem(kIconAndColor, l10n_util::GetStringUTF16(
+                                     IDS_COMPASS_SIDEBAR_MENU_ICON_AND_COLOR));
+    menu->AddMoveToSpace(GetSpacesToMoveTo({node}), browser_->GetProfile());
+    menu->AddSeparator(ui::NORMAL_SEPARATOR);
+    menu->AddItem(kRemove, l10n_util::GetStringUTF16(
+                               IDS_COMPASS_SIDEBAR_MENU_DELETE_DIVIDER));
+    return WithIcons(std::move(menu));
+  }
 
   if (node->type() == SidebarNode::Type::kFolder) {
     if (node->is_live_folder()) {
@@ -2017,9 +2045,11 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
       }
     }
     menu->AddItem(kRename, l10n_util::GetStringUTF16(IDS_COMPASS_RENAME));
-    // Not a live folder's: its icon is its source's, not a folder.
-    if (!node->is_live_folder()) {
-      menu->AddFolderColor(*node);
+    // Not a live folder's: its icon is its source's.
+    if (CanHaveNodeLook(*node)) {
+      menu->AddItem(kIconAndColor,
+                    l10n_util::GetStringUTF16(
+                        IDS_COMPASS_SIDEBAR_MENU_ICON_AND_COLOR));
     }
     // Claude's names (docs/design/ai-sidebar.md): back to the name before
     // Claude's, or one from Claude for a folder that has none of its.
@@ -2209,9 +2239,11 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
   if (!node) {
     return;
   }
-  if (command == kShare) {
-    // A folder, or an easel's tab (docs/design/sync.md, "Rooms: clients").
-    // The bubble points at the row the menu was opened on.
+  if (command == kShare ||
+      (command == kIconAndColor && CanHaveNodeLook(*node) &&
+       !IsViewOnly(node))) {
+    // Share's: a folder, or an easel's tab (docs/design/sync.md, "Rooms:
+    // clients"). The bubble points at the row the menu was opened on.
     SidebarContextMenu* menu = context_menu();
     if (!menu) {
       return;
@@ -2220,7 +2252,9 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
         gfx::Rect(0, menu->last_point().y() - kShareAnchorHalfHeight,
                   page_contents_->GetContainerBounds().width(),
                   2 * kShareAnchorHalfHeight));
-    if (node->type() == SidebarNode::Type::kFolder) {
+    if (command == kIconAndColor) {
+      ShowNodeLookBubble(browser_, node->id(), row);
+    } else if (node->type() == SidebarNode::Type::kFolder) {
       ShowShareBubble(browser_, "folder", node->id().AsLowercaseString(),
                       row);
     } else if (std::string easel = rooms::EaselOfTab(*node); !easel.empty()) {
@@ -2346,6 +2380,7 @@ void SidebarPageHandler::ExecuteMenuCommand(const std::string& id,
       break;
     case kRename:
       if (node->type() == SidebarNode::Type::kFolder ||
+          node->type() == SidebarNode::Type::kDivider ||
           node->type() == SidebarNode::Type::kTab) {
         page_->StartRename(id);
       }
@@ -2539,8 +2574,11 @@ void SidebarPageHandler::OnNodeChanged(const SidebarNode& node) {
   } else if (node.type() == SidebarNode::Type::kFolder) {
     page_->LiveFolderChanged(node.id().AsLowercaseString(),
                              ToMojoLiveFolder(node));
-    page_->FolderColorChanged(node.id().AsLowercaseString(),
-                              FolderColorForPage(node));
+  }
+  if (node.type() == SidebarNode::Type::kFolder ||
+      node.type() == SidebarNode::Type::kDivider) {
+    page_->NodeLookChanged(node.id().AsLowercaseString(),
+                           NodeColorForPage(node), NodeIconForPage(node));
   }
 }
 
@@ -2967,6 +3005,15 @@ void SidebarPageHandler::SendActiveTabLook() {
                               : sidebar::mojom::ActiveTabLook::kAutomatic);
 }
 
+void SidebarPageHandler::SendFolderStyle() {
+  // Its values are prefs::FolderStyle's; anything else is the default.
+  const auto style = static_cast<sidebar::mojom::FolderStyle>(
+      browser_->GetProfile()->GetPrefs()->GetInteger(prefs::kFolderStyle));
+  page_->SetFolderStyle(sidebar::mojom::IsKnownEnumValue(style)
+                            ? style
+                            : sidebar::mojom::FolderStyle::kPlain);
+}
+
 void SidebarPageHandler::SendMiniPlayersLook() {
   const PrefService* prefs = browser_->GetProfile()->GetPrefs();
   page_->SetMiniPlayersLook(prefs->GetBoolean(prefs::kCompactMiniPlayers),
@@ -3082,7 +3129,8 @@ sidebar::mojom::NodePtr SidebarPageHandler::ToMojo(
   result->badge_count =
       node.type() == SidebarNode::Type::kTab ? BadgeCount(node, registry) : 0;
   result->collapsed = node.collapsed();
-  result->color = FolderColorForPage(node);
+  result->color = NodeColorForPage(node);
+  result->icon = NodeIconForPage(node);
   result->tab_tree = node.tab_tree();
   result->live_folder = ToMojoLiveFolder(node);
   result->live_item = node.is_live_item();

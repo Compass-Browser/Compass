@@ -725,6 +725,21 @@ it's on (#50):
   a veil of the icons' color over it (`GetToolbarLocationBarColor()`), so
   it suits any page without being made again.
 
+### Site name only and centered address
+
+Two more switches there, both off, for the toolbar's address field:
+
+- **Show only the site's name** (`compass.toolbar.site_name_only`), as the
+  sidebar's pill: `BrowserLocationBarModelDelegate` asks
+  `ShowsOnlySiteName()` (`toolbar_address.h`). Clicking the field, or Ctrl+L,
+  shows the whole address.
+- **Center the address** (`compass.toolbar.center_address`):
+  `PlaceToolbarAddress()` puts an address that fits in the middle of the
+  whole field, not of the room between its buttons; a long one starts where
+  it did.
+
+Test: `SidebarHeaderBrowserTest.SiteNameOnlyAndCentered`.
+
 ### Its look
 
 The toolbar is the top of the page's card (window-frame.md), in Compass's
@@ -838,11 +853,16 @@ before the command bar.
     ("example.com" is https://example.com/; http(s) only) into
     `compass.new_tab.url`. New Tab loads it in a new foreground tab, a
     Today entry like any other, with no bar.
+  - *An extension's new tab page*: each installed extension that has one is
+    listed by name (`GetNewTabExtensions()`), as `compass.new_tab.extension`.
+    It loads as the website does. While it's off or removed, New Tab shows
+    the empty page.
 - **The page knows** through `EmptyPage.SetStartPage(entry, image_url)`:
   the entry's tab title, and the picture.
 
 Tests: `CommandBarBrowserTest.StartPageNewTabOpensAnEntry`,
-`StartPageEntryReplacesTheEmptyTab`, `StartPageImage`, `StartPageWebsite`.
+`StartPageEntryReplacesTheEmptyTab`, `StartPageImage`, `StartPageWebsite`,
+`StartPageExtension`.
 
 ## Toolbar actions in site info
 

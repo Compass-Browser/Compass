@@ -207,7 +207,10 @@ public class SpacesBridge {
                 .setSplitLayout(mNativeSpacesBridge, splitId, layout, shareTenths);
     }
 
-    /** Renames a folder as the user: Claude doesn't name it again. */
+    /**
+     * Renames a folder as the user (Claude doesn't name it again), or a divider, whose title can be
+     * empty.
+     */
     public void renameFolder(String folderId, String name) {
         SpacesBridgeJni.get().renameFolder(mNativeSpacesBridge, folderId, name);
     }
@@ -218,11 +221,24 @@ public class SpacesBridge {
     }
 
     /**
-     * Colors a folder (#35, docs/design/sidebar.md, "Folder colors"): a palette index, 2 blue to 8
-     * green, or 0 for none.
+     * Colors a folder or divider (docs/design/sidebar.md, "Icon and color"): "#rrggbb", or empty
+     * for none.
      */
-    public void setFolderColor(String folderId, int color) {
-        SpacesBridgeJni.get().setFolderColor(mNativeSpacesBridge, folderId, color);
+    public void setNodeColor(String nodeId, String color) {
+        SpacesBridgeJni.get().setNodeColor(mNativeSpacesBridge, nodeId, color);
+    }
+
+    /** A folder's or divider's icon, as {@link #setSpaceIcon}'s. */
+    public void setNodeIcon(String nodeId, String kind, String value) {
+        SpacesBridgeJni.get().setNodeIcon(mNativeSpacesBridge, nodeId, kind, value);
+    }
+
+    /**
+     * Adds a divider at the end of the shown space's pinned entries (docs/design/sidebar.md,
+     * "Dividers"); {@code title} can be empty.
+     */
+    public void addDivider(String title) {
+        SpacesBridgeJni.get().addDivider(mNativeSpacesBridge, title);
     }
 
     /** The space |tabId|'s entry is in; empty for a favorite, and for a tab with no entry. */
@@ -470,8 +486,18 @@ public class SpacesBridge {
 
         void undoFolderName(long nativeSpacesBridge, @JniType("std::string") String folderId);
 
-        void setFolderColor(
-                long nativeSpacesBridge, @JniType("std::string") String folderId, int color);
+        void setNodeColor(
+                long nativeSpacesBridge,
+                @JniType("std::string") String nodeId,
+                @JniType("std::string") String color);
+
+        void setNodeIcon(
+                long nativeSpacesBridge,
+                @JniType("std::string") String nodeId,
+                @JniType("std::string") String kind,
+                @JniType("std::string") String value);
+
+        void addDivider(long nativeSpacesBridge, @JniType("std::u16string") String title);
 
         @JniType("std::string")
         String spaceOfTab(long nativeSpacesBridge, int tabId);

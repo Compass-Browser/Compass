@@ -265,6 +265,7 @@ void CloseSidebarEntry(WindowFeatures& features, SidebarNode* node) {
     }
     case SidebarNode::Type::kRoot:
     case SidebarNode::Type::kFolder:
+    case SidebarNode::Type::kDivider:
       break;
   }
 }

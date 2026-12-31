@@ -379,6 +379,28 @@ IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, FollowsTheChatGPTSignIn) {
       [&] { return content::EvalJs(contents, asks) == true; }));
 }
 
+// The panel's title and its dot are whoever answers, and follow the provider.
+IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, TitleFollowsTheProvider) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  content::WebContents* contents = Open();
+  ASSERT_TRUE(contents);
+  const std::string dot = std::string("getComputedStyle(") + kRoot +
+                          ".querySelector('.logo')).backgroundColor";
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return Text(contents, ".title") == "Claude"; }));
+  EXPECT_EQ(content::EvalJs(contents, dot), "rgb(217, 119, 87)");
+  prefs->SetString(prefs::kProvider, "gemini");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return Text(contents, ".title") == "Gemini"; }));
+  EXPECT_EQ(content::EvalJs(contents, dot), "rgb(66, 133, 244)");
+  prefs->SetString(prefs::kProvider, "openai");
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return Text(contents, ".title") == "GPT"; }));
+  prefs->SetString(prefs::kProvider, "compatible");
+  EXPECT_TRUE(
+      base::test::RunUntil([&] { return Text(contents, ".title") == "AI"; }));
+}
+
 // The header's model menu sets the model, and shows one picked elsewhere
 // (settings, a gateway's id) too.
 IN_PROC_BROWSER_TEST_F(ClaudePanelBrowserTest, ModelMenuSetsTheModel) {

@@ -121,15 +121,26 @@ class SpacesBridge : public SpacesAndroid::Observer {
                       int32_t layout,
                       const std::vector<int32_t>& share_tenths);
   // Renames a folder, as the user (docs/design/ai-sidebar.md: Claude never
-  // names it again); nothing if the name doesn't change.
+  // names it again), or a divider, whose title can be empty; nothing if the
+  // name doesn't change.
   void RenameFolder(JNIEnv* env,
                     const std::string& folder_id,
                     const std::u16string& name);
   // Undo Name: a folder Claude named gets its name from before back.
   void UndoFolderName(JNIEnv* env, const std::string& folder_id);
-  // Colors a folder (#35, docs/design/sidebar.md, "Folder colors"): |color|
-  // is a palette index (kFolderColor*); 0 or an unknown one is none.
-  void SetFolderColor(JNIEnv* env, const std::string& folder_id, int32_t color);
+  // A folder's or divider's color and icon (docs/design/sidebar.md, "Icon and
+  // color"): "#rrggbb", or empty for none; |kind| "emoji" or "symbol" with
+  // |value|, or empty for none.
+  void SetNodeColor(JNIEnv* env,
+                    const std::string& node_id,
+                    const std::string& color);
+  void SetNodeIcon(JNIEnv* env,
+                   const std::string& node_id,
+                   const std::string& kind,
+                   const std::string& value);
+  // New Divider (docs/design/sidebar.md, "Dividers"), at the end of the
+  // shown space's pinned entries; |title| can be empty.
+  void AddDivider(JNIEnv* env, const std::u16string& title);
   int32_t TabFor(JNIEnv* env, const std::string& node_id);
   // |opener_tab_id|: the page a link opened in the background came from, or
   // -1 (SpacesAndroid::TabOpened(), link folders).

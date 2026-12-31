@@ -271,6 +271,11 @@
   <message name="IDS_COMPASS_CONTEXT_MENU_CAPTURE_SCREENSHOT" desc="Page context menu item that lets the user pick a region of the page to save as a screenshot.">
     Capture Screenshot…
   </message>
+  <!-- Peek (docs/design/peek.md) -->
+  <message name="IDS_COMPASS_CONTEXT_MENU_OPEN_LINK_IN_PEEK" desc="Link context menu item, after Chromium's Open Link in New Tab and the like: shows the link's page in Peek, a card over this page. Peek is a feature's name.">
+    Open Link in Peek
+  </message>
+
   <!-- Copy Text from Image (docs/design/text-from-image.md) -->
   <message name="IDS_COMPASS_CONTEXT_MENU_COPY_TEXT_FROM_IMAGE" desc="Image context menu item: reads the text in the image (on the device) and copies it to the clipboard.">
     Copy Text from Image

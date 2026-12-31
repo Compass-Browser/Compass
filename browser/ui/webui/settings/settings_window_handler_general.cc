@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <vector>
 
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
@@ -565,6 +566,17 @@ void SettingsWindowHandler::ChooseNewTabImage(
           IDS_COMPASS_SETTINGS_WINDOW_GENERAL_NEW_TAB_IMAGE_DIALOG_TITLE),
       base::FilePath(), &info, 1, base::FilePath::StringType(),
       web_contents_->GetTopLevelNativeWindow());
+}
+
+void SettingsWindowHandler::GetNewTabExtensions(
+    GetNewTabExtensionsCallback callback) {
+  std::vector<sidebar::mojom::NewTabExtensionPtr> extensions;
+  for (const NewTabExtension& extension :
+       compass::GetNewTabExtensions(profile_)) {
+    extensions.push_back(
+        sidebar::mojom::NewTabExtension::New(extension.id, extension.name));
+  }
+  std::move(callback).Run(std::move(extensions));
 }
 
 void SettingsWindowHandler::SetNewTabUrl(const std::string& text,

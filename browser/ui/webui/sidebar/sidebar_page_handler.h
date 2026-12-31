@@ -143,19 +143,18 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
     kLayoutSideBySide,
     kLayoutStacked,
     kLayoutGrid,
-    // A folder's Color submenu (#35, docs/design/sidebar.md, "Folder
-    // colors").
-    kFolderColor,
+    // A folder's or divider's icon and color, in a bubble
+    // (docs/design/sidebar.md, "Icon and color").
+    kIconAndColor,
     // The + menu's own items (docs/design/sidebar.md, "The + menu"); it also
     // has kNewFolder, kNewLiveFolder and kDescribeLiveFolder, for Pinned.
     kNewSpace,
+    kNewDivider,
     kNewEasel,
     // Then one per space in the "Move to Space" submenu, in their order.
     kMoveToSpaceFirst = 100,
     // Then one per device in "Send to Your Devices", in their order.
     kSendToDeviceFirst = 200,
-    // Then a folder's colors: this plus the palette index (none is 0).
-    kFolderColorFirst = 300,
   };
 
   // At most this many devices in "Send to Your Devices" (as Chromium's page
@@ -332,9 +331,6 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   // Carries out |command|, other than a move to a space or a send, on node
   // |id|.
   void ExecuteMenuCommand(const std::string& id, int command);
-  // Gives the folder |id| the palette color |color| (kFolderColorNone for
-  // none).
-  void SetFolderColor(const std::string& id, int color);
   // The menu of several selected entries (docs/design/sidebar.md,
   // "Selecting several entries"), or null when fewer than two of |ids| are
   // still entries of the window's space. Its commands act on those still
@@ -477,6 +473,8 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void SendCompactFavorites();
   // prefs::kActiveTabLook, kCompactMiniPlayers and kMiniPlayersOnTop.
   void SendActiveTabLook();
+  // prefs::kFolderStyle.
+  void SendFolderStyle();
   void SendMiniPlayersLook();
   // The page's menu button: Page.SetAppMenuShown() and SetAppMenuState().
   void SendAppMenuShown();

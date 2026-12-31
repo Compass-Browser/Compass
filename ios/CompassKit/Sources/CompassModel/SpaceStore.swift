@@ -257,6 +257,11 @@ public final class SpaceStore {
   public func canContain(_ parent: SidebarNode, _ kind: SidebarNode.Kind) -> Bool {
     switch (parent.kind, kind) {
     case (_, .root): false
+    // Dividers are Pinned's; one is in Today only with its folder
+    // (`canMove`). None heads a tab tree, nor goes under a head.
+    case (.root(let section), .divider): section == .pinned
+    case (.folder, .divider):
+      !parent.isLiveFolder && !parent.tabTree && (parent.section == .pinned || parent.section == .today)
     case (.root(.favorites), .tab): true
     case (.root(.favorites), _): false
     // Folders nest, in Pinned and in Today (the desktop's roots accept
@@ -270,7 +275,7 @@ public final class SpaceStore {
     case (.root(.archive), _): true
     case (.split, .tab): parent.children.count < Self.maxSplitPanes
     case (.split, _): false
-    case (.tab, _): false
+    case (.tab, _), (.divider, _): false
     }
   }
 
@@ -284,6 +289,7 @@ public final class SpaceStore {
     if parent.isLiveFolder { return false }
     if node.containsLiveFolder, parent.section != .pinned { return false }
     if node.parent === parent { return true }
+    if node.isDivider, remoteDepth == 0, parent.section != .pinned { return false }
     // No folder in the archive or the favorites.
     if node.isFolder, parent.section != .pinned && parent.section != .today { return false }
     return canContain(parent, node.kind)
@@ -463,6 +469,15 @@ public final class SpaceStore {
     add(SidebarNode(id: id, kind: .folder, title: name), to: parent, at: index)
   }
 
+  /// Adds a divider, a line between Pinned's entries, with a title or none.
+  @discardableResult
+  public func addDivider(
+    title: String = "", to parent: SidebarNode, at index: Int? = nil, id: String = UUID().uuidString.lowercased()
+  ) -> SidebarNode? {
+    guard parent.section == .pinned else { return nil }
+    return add(SidebarNode(id: id, kind: .divider, title: title), to: parent, at: index)
+  }
+
   private func add(_ node: SidebarNode, to parent: SidebarNode, at index: Int?) -> SidebarNode? {
     // Only refreshes add to a live folder.
     guard canContain(parent, node.kind), !parent.isLiveFolder || node.isLiveItem else { return nil }
@@ -471,7 +486,7 @@ public final class SpaceStore {
     updateSavedURLs(node)
     record { $0.putNodes.insert(node.id) }
     // A folder that goes in first leaves a tab tree nothing to head it.
-    if parent.children.first === node, node.isFolder, !node.tabTree {
+    if parent.children.first === node, node.isFolder || node.isDivider, !node.tabTree {
       normalizeTabTree(parent, left: false)
     }
     return node
@@ -525,6 +540,7 @@ public final class SpaceStore {
   }
 
   /// Moves a node to another space's root of the same section.
+  @discardableResult
   public func move(_ node: SidebarNode, toSpace target: Space, section: Section, at index: Int = 0) -> Bool {
     guard let root = target.root(section) else { return false }
     return move(node, to: root, at: index)
@@ -570,11 +586,11 @@ public final class SpaceStore {
     }
   }
 
-  /// Removes `parent` if it's a Today folder left empty (`remove` goes on
-  /// up), and returns whether it did.
+  /// Removes `parent` if it's a Today folder left empty, dividers aside
+  /// (`remove` goes on up), and returns whether it did.
   @discardableResult
   private func closeIfEmptyTodayFolder(_ parent: SidebarNode) -> Bool {
-    guard remoteDepth == 0, parent.isFolder, parent.children.isEmpty, parent.section == .today else { return false }
+    guard remoteDepth == 0, parent.isFolder, parent.children.allSatisfy(\.isDivider), parent.section == .today else { return false }
     remove(parent)
     return true
   }
@@ -649,7 +665,7 @@ public final class SpaceStore {
       setTabTree(folder, false)
       return
     }
-    if head.isFolder {
+    if head.isFolder || head.isDivider {
       // Nothing to head it.
       guard head.tabTree else {
         setTabTree(folder, false)
@@ -681,7 +697,7 @@ public final class SpaceStore {
     for child in node.children { plainTabTreesOutsideToday(child) }
   }
 
-  /// Renames a tab (its custom title) or a folder. A folder renamed this
+  /// Renames a tab (its custom title), a divider or a folder. A folder renamed this
   /// way is the user's from then on (`NameSource.user`): Claude never names
   /// it again, here or on synced devices.
   public func rename(_ node: SidebarNode, customTitle: String) {
@@ -690,6 +706,9 @@ public final class SpaceStore {
       node.title = customTitle
       node.nameSource = .user
       node.nameBeforeClaude = ""
+    } else if node.isDivider {
+      guard node.title != customTitle else { return }
+      node.title = customTitle
     } else {
       guard node.customTitle != customTitle else { return }
       node.customTitle = customTitle
@@ -741,11 +760,18 @@ public final class SpaceStore {
     record { $0.putNodes.insert(node.id) }
   }
 
-  /// Gives a folder a color, or none (nil; grey counts as none).
-  public func setFolderColor(_ node: SidebarNode, _ color: SpaceColor?) {
-    let color = color == .grey ? nil : color
-    guard node.isFolder, node.color != color else { return }
+  /// Gives a folder or divider a color, any or none (nil).
+  public func setColor(_ node: SidebarNode, _ color: RGB?) {
+    guard node.hasLook, node.color != color else { return }
     node.color = color
+    record { $0.putNodes.insert(node.id) }
+  }
+
+  /// Gives a folder or divider an icon, as a space's (`setIcon(_:_:)` for
+  /// spaces), or none ("").
+  public func setIcon(_ node: SidebarNode, _ icon: String) {
+    guard node.hasLook, !node.isLiveFolder, node.icon != icon else { return }
+    node.icon = icon
     record { $0.putNodes.insert(node.id) }
   }
 
@@ -1186,11 +1212,12 @@ public final class SpaceStore {
     if folder.tabTree != tabTree { folder.tabTree = tabTree }
   }
 
-  /// Sets a folder's color, as loaded or received (sync); grey is none.
-  public func rawSetFolderColor(_ folder: SidebarNode, _ color: SpaceColor?) {
-    let color = color == .grey ? nil : color
-    guard folder.isFolder, folder.color != color else { return }
-    folder.color = color
+  /// Sets a folder's or divider's color and icon, as loaded or received
+  /// (sync); other nodes have none.
+  public func rawSetLook(_ node: SidebarNode, color: RGB?, icon: String) {
+    guard node.hasLook else { return }
+    if node.color != color { node.color = color }
+    if node.icon != icon { node.icon = icon }
   }
 
   public func rawDetach(_ node: SidebarNode) { node.parent?.remove(node) }

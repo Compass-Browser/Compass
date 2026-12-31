@@ -360,11 +360,17 @@ private fun AddressPill(state: CompassBarState, actions: CompassBarUi.Actions, m
 /** A Material menu item: its icon leading. */
 @Composable
 internal fun MenuItem(label: String, @DrawableRes icon: Int, destructive: Boolean = false, onClick: () -> Unit) {
+    MenuItem(label, { Sym(icon, 17f, it) }, destructive, onClick)
+}
+
+/** With an |icon| that isn't a symbol, drawn in the color it's given. */
+@Composable
+internal fun MenuItem(label: String, icon: @Composable (Color) -> Unit, destructive: Boolean = false, onClick: () -> Unit) {
     val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     DropdownMenuItem(
         text = { Text(label, style = MaterialTheme.typography.bodyLarge, color = color) },
         leadingIcon = {
-            Sym(icon, 17f, if (destructive) color else MaterialTheme.colorScheme.onSurfaceVariant)
+            icon(if (destructive) color else MaterialTheme.colorScheme.onSurfaceVariant)
         },
         onClick = onClick,
     )

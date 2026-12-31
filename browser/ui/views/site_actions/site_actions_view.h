@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -16,6 +17,7 @@
 #include "components/sync_device_info/remote_device_info.h"
 #include "ui/base/interaction/element_identifier.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/gfx/image/image_skia.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/view.h"
 
@@ -79,6 +81,8 @@ class SiteActionsView : public views::View {
 
   // The extensions grid's tiles, in order, or empty without the grid.
   std::vector<views::Button*> GetToolbarActionTilesForTesting();
+  // The image that `tile`, one of those, draws.
+  static gfx::ImageSkia GetTileImageForTesting(views::Button* tile);
 
   // views::View:
   void OnThemeChanged() override;
@@ -129,6 +133,8 @@ class SiteActionsView : public views::View {
   std::vector<std::unique_ptr<AddressActionMenu>> address_action_menus_;
   std::unique_ptr<DownloadsRowMenu> downloads_row_menu_;
   std::vector<std::unique_ptr<ExtensionTileMenu>> extension_menus_;
+  // The extension tiles' icons, as they load.
+  std::vector<base::CallbackListSubscription> icon_subscriptions_;
   base::WeakPtrFactory<SiteActionsView> weak_factory_{this};
 };
 

@@ -631,6 +631,9 @@ picker yet.
 Not done: the space name at the top; skin tones and recently used emoji
 in the picker; names and keywords in other languages than English.
 
+"Move to Space" has each space's icon beside its name
+(`FillSpacesMenu()`); a space without one has its name only.
+
 **Tests:** `SpaceIconTest.*`, `SpaceModelTest.NotifiesIconChanges`,
 `SidebarSerializerTest.RoundTripsIcons`, `UnreadableIconsAreLeftOut`,
 `SidebarPageHandlerTest.SetsSpaceIcons`, `ArcSidebarTest.SpaceIcons`,

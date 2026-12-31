@@ -1,19 +1,20 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..6b3a7a428e441cd2761af7591f5190013c6b9bd5 100644
+index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..574ef5a874aa9c684840cbda3138ac8f4a04e81a 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -4,6 +4,10 @@
+@@ -4,6 +4,11 @@
  
  #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
  
 +#include "compass/browser/ui/context_menu/context_menu_icons.h"
 +#include "compass/browser/ui/easels/easel_context_menu.h"
 +#include "compass/browser/ui/text_from_image/text_from_image_menu.h"
++#include "compass/browser/ui/views/peek/peek_context_menu.h"
 +
  #include <stddef.h>
  
  #include <algorithm>
-@@ -1357,6 +1361,9 @@ void RenderViewContextMenu::InitMenu() {
+@@ -1357,6 +1362,9 @@ void RenderViewContextMenu::InitMenu() {
                                        params_.selection_text.empty() &&
                                        !params_.is_editable;
      AppendPageItems();
@@ -23,7 +24,7 @@ index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..6b3a7a428e441cd2761af7591f519001
    }
  
    if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_LINK)) {
-@@ -1661,6 +1668,9 @@ void RenderViewContextMenu::InitMenu() {
+@@ -1661,6 +1669,9 @@ void RenderViewContextMenu::InitMenu() {
        AppendReadAnythingItem();
      }
    }
@@ -33,7 +34,18 @@ index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..6b3a7a428e441cd2761af7591f519001
  }
  
  Profile* RenderViewContextMenu::GetProfile() const {
-@@ -2401,6 +2411,9 @@ void RenderViewContextMenu::AppendImageItems() {
+@@ -2135,6 +2146,10 @@ void RenderViewContextMenu::AppendLinkItems() {
+               : vector_icons::kBusinessChromeRefreshOldIcon);
+     }
+ 
++    // Compass: Open Link in Peek (docs/design/peek.md).
++    compass::peek::AppendLinkContextMenuItem(GetBrowser(), source_web_contents_,
++                                             params_.link_url, &menu_model_);
++
+     AppendOpenInWebAppLinkItems();
+     AppendOpenWithLinkItems();
+ 
+@@ -2401,6 +2416,9 @@ void RenderViewContextMenu::AppendImageItems() {
                                    IDS_CONTENT_CONTEXT_COPYIMAGE);
    menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_COPYIMAGELOCATION,
                                    IDS_CONTENT_CONTEXT_COPYIMAGELOCATION);
@@ -43,22 +55,34 @@ index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..6b3a7a428e441cd2761af7591f519001
  
    // Don't double-add for linked images, which also add the item.
    if (params_.link_url.is_empty()) {
-@@ -3557,6 +3570,10 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
+@@ -3557,6 +3575,11 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
  // Menu delegate functions -----------------------------------------------------
  
  bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
-+  if (compass::easels::IsCompassContextMenuCommand(id) ||
++  if (id == compass::peek::kOpenLinkInPeekContextCommand ||
++      compass::easels::IsCompassContextMenuCommand(id) ||
 +      compass::text_from_image::IsImageContextMenuCommand(id)) {
 +    return true;
 +  }
  #if BUILDFLAG(IS_CHROMEOS)
    // Disable context menu in locked fullscreen mode to prevent users from
    // exiting this mode (the menu is not really disabled as the user can still
-@@ -3995,6 +4012,13 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
+@@ -3995,6 +4018,24 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
  }
  
  void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
 +  // Compass: before upstream's, which takes an unknown ID for a bug.
++  if (id == compass::peek::kOpenLinkInPeekContextCommand) {
++    compass::peek::OpenLinkFromContextMenu(
++        GetBrowser(), source_web_contents_,
++        GetOpenURLParamsWithExtraHeaders(
++            params_.link_url, params_.frame_url, params_.frame_origin,
++            ui::mojom::WindowOpenDisposition::kNewForegroundTab,
++            ui::PAGE_TRANSITION_LINK,
++            /*extra_headers=*/std::string(),
++            /*started_from_context_menu=*/true));
++    return;
++  }
 +  if (compass::easels::ExecuteCompassContextMenuCommand(source_web_contents_,
 +                                                        id) ||
 +      compass::text_from_image::ExecuteImageContextMenuCommand(
@@ -68,7 +92,7 @@ index 70d13eabe64efbe5bf4d22e54c4f7c2b838feec7..6b3a7a428e441cd2761af7591f519001
    RenderViewContextMenuBase::ExecuteCommand(id, event_flags);
    if (command_executed_) {
      return;
-@@ -5215,9 +5239,11 @@ void RenderViewContextMenu::ExecOpenCompose() {
+@@ -5215,9 +5256,11 @@ void RenderViewContextMenu::ExecOpenCompose() {
  #endif
  
  void RenderViewContextMenu::ExecOpenInReadAnything() {

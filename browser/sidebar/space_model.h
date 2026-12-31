@@ -21,6 +21,7 @@
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "compass/browser/sidebar/sidebar_node.h"
+#include "compass/browser/sidebar/space_icon.h"
 #include "third_party/skia/include/core/SkColor.h"
 
 namespace compass {
@@ -109,6 +110,14 @@ constexpr SpaceColor FolderColorToSpaceColor(int color) {
 // A space's color and its gradient colors, at most this many in all.
 inline constexpr size_t kMaxSpaceGradientColors = 3;
 
+// The color a folder or divider shows: its own, or the palette's; grey for
+// none.
+SpaceColor GetNodeColor(const SidebarNode& node);
+
+// Whether |node| can have an icon and a color of the user's: a divider, or a
+// folder. Not a live folder, whose icon is its source's.
+bool CanHaveNodeLook(const SidebarNode& node);
+
 // How strongly a space's color tints the sidebar and frame, 0 to 1: the
 // tint's opacity is kMaxSpaceTintOpacity times this, capped at 100%, as on
 // the phone (SpaceTint in ios/App/Views/Theme.swift). The default gives
@@ -142,46 +151,13 @@ inline constexpr auto kSpaceColorPalette = std::to_array<NamedSpaceColor>({
     {"green", SpaceColor::kGreen},
 });
 
-// A space's icon, which the switcher shows instead of the name's first
-// letter: none, an emoji, or a glyph of Compass's set (named as in
-// ui/space_glyphs/space_glyphs.json; a name this build doesn't know shows
-// no icon). See
-// docs/design/spaces.md, "Space icons".
-class SpaceIcon {
- public:
-  enum class Kind { kNone, kEmoji, kSymbol };
+// |color|'s place in kSpaceColorPalette, counted from 1 (as sync and
+// SidebarNode::color() number them), or 0 if it's off the palette.
+int GetSpaceColorIndex(SpaceColor color);
 
-  // The longest emoji and symbol name accepted, in bytes. Emoji sequences
-  // (families, flags with tags) take up to ~35.
-  static constexpr size_t kMaxEmojiBytes = 64;
-  static constexpr size_t kMaxSymbolBytes = 32;
-
-  // None.
-  SpaceIcon();
-  // nullopt unless |emoji| is non-empty UTF-8 of at most kMaxEmojiBytes
-  // without whitespace or control characters. Whether it's one emoji is the
-  // page's to check.
-  static std::optional<SpaceIcon> Emoji(std::string_view emoji);
-  // nullopt unless |name| is 1-kMaxSymbolBytes of [a-z0-9_-].
-  static std::optional<SpaceIcon> Symbol(std::string_view name);
-
-  SpaceIcon(const SpaceIcon&);
-  SpaceIcon& operator=(const SpaceIcon&);
-  ~SpaceIcon();
-
-  Kind kind() const { return kind_; }
-  bool is_none() const { return kind_ == Kind::kNone; }
-  // The emoji or the symbol's name; empty for none.
-  const std::string& value() const { return value_; }
-
-  friend bool operator==(const SpaceIcon&, const SpaceIcon&) = default;
-
- private:
-  SpaceIcon(Kind kind, std::string value);
-
-  Kind kind_ = Kind::kNone;
-  std::string value_;
-};
+// The place of the palette color closest to |rgb| (0xRRGGBB), never grey's:
+// what clients that only know the palette show for it.
+int GetNearestSpaceColorIndex(uint32_t rgb);
 
 // How long a Today entry may go unseen before it's archived, unless the space
 // says otherwise. Arc's default.
@@ -400,6 +376,12 @@ class SpaceModel {
                         size_t index,
                         const base::Uuid& id = base::Uuid());
 
+  // A divider (docs/design/sidebar.md, "Dividers"); |title| can be empty.
+  SidebarNode* AddDivider(SidebarNode* parent,
+                          size_t index,
+                          std::u16string title,
+                          const base::Uuid& id = base::Uuid());
+
   // Tree-style tabs (docs/design/sidebar.md): puts |entry|, a tab or split
   // in Today (not a split's pane), in a new tab tree in its place, named
   // |title|, so the tabs opened from it can go under it. Returns the tree.
@@ -592,6 +574,12 @@ class SpaceModel {
   // Observers see OnNodeChanged(). |color| is kFolderColorNone or
   // IsFolderColor(); others are taken as none.
   void SetFolderColor(SidebarNode* folder, int color);
+  // Any color, for a folder or a divider; grey for none. Observers see
+  // OnNodeChanged().
+  void SetNodeColor(SidebarNode* node, SpaceColor color);
+  // A folder's or divider's own icon, or none. Observers see
+  // OnNodeChanged().
+  void SetNodeIcon(SidebarNode* node, SpaceIcon icon);
   // Observers see OnNodeChanged(). Doesn't touch a live tab: LiveTabRegistry
   // and SpaceService keep the two in step.
   void SetMuted(SidebarNode* tab, bool muted);

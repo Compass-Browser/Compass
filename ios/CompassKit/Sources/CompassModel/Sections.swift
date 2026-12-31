@@ -17,4 +17,5 @@ public enum NodeType: Int32, Sendable, CaseIterable {
   case tab = 1
   case folder = 2
   case split = 3
+  case divider = 4
 }

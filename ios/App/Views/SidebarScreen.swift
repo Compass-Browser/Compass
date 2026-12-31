@@ -337,6 +337,7 @@ struct SpacePage: View {
   @State private var newName = ""
   @State private var showingArchive = false
   @State private var editingTheme = false
+  @State private var addingDivider = false
   @State private var moving: ChainProfile?
   /// Asking before a space stops syncing (it leaves the other devices).
   @State private var stoppingSync = false
@@ -377,7 +378,7 @@ struct SpacePage: View {
             .dropDestination(for: String.self) { ids, _ in drop(ids, into: space.pinned) }
         }
         ForEach(space.pinned.children.phoneVisible) { node in
-          NodeTree(node: node, depth: 0)
+          NodeTree(node: node)
         }
         }
 
@@ -437,7 +438,7 @@ struct SpacePage: View {
         // Dropped here: Today's top entry.
         .dropDestination(for: String.self) { ids, _ in drop(ids, into: space.today) }
         ForEach(space.today.children.phoneVisible) { node in
-          NodeTree(node: node, depth: 0)
+          NodeTree(node: node)
         }
       }
       // Pulled down past its top, the panel moves instead (SidebarPanel):
@@ -463,6 +464,7 @@ struct SpacePage: View {
       Button("Rename") { app.store.renameSpace(space, to: newName) }
       Button("Cancel", role: .cancel) {}
     }
+    .newDividerAlert(isPresented: $addingDivider) { space.pinned }
     .sheet(isPresented: $showingArchive) { ArchiveView(space: space) }
     .sheet(isPresented: $editingTheme) { ThemeEditor(space: space) }
     .alert(
@@ -556,6 +558,7 @@ struct SpacePage: View {
       renaming = true
     }
     Button("Edit Theme", icon: "icon.palette") { editingTheme = true }
+    Button("New Divider", icon: "icon.remove") { addingDivider = true }
     if RoomsModel.shared.isAvailable {
       Button("Share…", icon: "icon.share-people") { RoomsModel.shared.share(space: space) }
     }
@@ -691,35 +694,60 @@ struct FavoritesGrid: View {
 /// An entry and, for an open folder, its children, which slide down from
 /// under the folder's row as they fade in. A tab tree (docs/design/sidebar.md,
 /// "Tree-style tabs") shows as its head's row, with a disclosure, and the
-/// tabs opened from it under that one; it has no row of its own.
+/// tabs opened from it under that one; it has no row of its own. Folders,
+/// not tab trees, follow Settings' Folder Style.
 struct NodeTree: View {
   let node: SidebarNode
-  let depth: Int
+  @AppStorage(FolderStyle.key) private var style = FolderStyle.plain
 
   var body: some View {
     if node.isHeadedTabTree, let head = node.children.first, head.isPhoneVisible {
       VStack(spacing: 2) {
-        NodeRow(node: head, depth: depth, tree: node)
-        children(Array(node.children.dropFirst()))
+        NodeRow(node: head, tree: node)
+        children(Array(node.children.dropFirst()), style: .plain)
       }
+    } else if node.isFolder, style == .cards {
+      let card = RoundedRectangle(cornerRadius: SidebarStyle.cardRadius, style: .continuous)
+      VStack(spacing: 0) {
+        NodeRow(node: node)
+        children(node.children, style: .cards)
+      }
+      .background(node.railColor.opacity(0.14), in: card)
+      .overlay(card.strokeBorder(node.railColor.opacity(0.32), lineWidth: 1).allowsHitTesting(false))
+      // 6 between two cards.
+      .padding(.vertical, 2)
     } else if node.isFolder {
       VStack(spacing: 2) {
-        NodeRow(node: node, depth: depth)
-        children(node.children)
+        NodeRow(node: node)
+        children(node.children, style: style)
       }
     } else {
-      NodeRow(node: node, depth: depth)
+      NodeRow(node: node)
     }
   }
 
   /// Clipped below the row above, so the children come out from under it
   /// rather than over it.
-  private func children(_ entries: [SidebarNode]) -> some View {
-    VStack(spacing: 0) {
+  private func children(_ entries: [SidebarNode], style: FolderStyle) -> some View {
+    let entries = entries.phoneVisible
+    return VStack(spacing: 0) {
       if !node.collapsed {
         VStack(spacing: 2) {
-          ForEach(entries.phoneVisible) { child in
-            NodeTree(node: child, depth: depth + 1)
+          ForEach(entries) { child in
+            NodeTree(node: child)
+          }
+        }
+        .padding(.leading, style.insets.leading)
+        .padding(.trailing, style.insets.trailing)
+        .padding(.bottom, style == .cards && !entries.isEmpty ? 5 : 0)
+        // Under the folder's chevron.
+        .overlay(alignment: .leading) {
+          if style == .guideLine {
+            RoundedRectangle(cornerRadius: 1)
+              .fill(node.railColor)
+              .frame(width: 2)
+              .padding(.leading, 16)
+              .allowsHitTesting(false)
           }
         }
         .transition(.move(edge: .top).combined(with: .opacity))
@@ -734,18 +762,20 @@ struct NodeRow: View {
   @Environment(AppModel.self) private var app
   @Environment(\.openWindow) private var openWindow
   let node: SidebarNode
-  let depth: Int
   /// The tab tree `node` heads, drawn as this row (NodeTree).
   var tree: SidebarNode? = nil
   @State private var renaming = false
   @State private var newTitle = ""
+  @State private var addingDivider = false
 
   /// The entry this row drags: a head drags its whole tree.
   private var dragged: SidebarNode { tree ?? node }
 
   var body: some View {
     Group {
-      if node.isSplit {
+      if node.isDivider {
+        DividerLine(node: node)
+      } else if node.isSplit {
         // Panes of a split share one row (`.split`), each its own entry.
         HStack(spacing: 4) {
           ForEach(Array(node.children.phoneVisible.enumerated()), id: \.element.id) { i, pane in
@@ -761,10 +791,9 @@ struct NodeRow: View {
     .overlay(alignment: .leading) {
       if let tree { disclosure(tree) }
     }
-    .padding(.leading, CGFloat(depth) * SidebarStyle.indent)
     .overlay(alignment: .trailing) {
       // Today's entries close from the row, as on the desktop (`.close`).
-      if node.section == .today && !node.isFolder {
+      if node.section == .today && (node.isTab || node.isSplit) {
         Button {
           withAnimation(SidebarStyle.motion) { app.userClose([(node, .remove)]) }
         } label: {
@@ -785,15 +814,18 @@ struct NodeRow: View {
     // tab opens in a new window (TabDrag); onto a split's pane strip, it
     // joins the split (BrowserScreen).
     .onDrag {
-      TabDrag.provider(entry: dragged.id, title: node.displayTitle, opensWindow: !dragged.isFolder)
+      TabDrag.provider(entry: dragged.id, title: node.displayTitle, opensWindow: dragged.isTab || dragged.isSplit)
     } preview: {
-      Label(node.displayTitle, inlineIcon: node.isFolder ? "icon.folder" : "icon.globe")
+      Label(
+        node.isDivider && node.title.isEmpty ? DividerLine.name : node.displayTitle,
+        inlineIcon: node.isFolder ? "icon.folder" : node.isDivider ? "icon.remove" : "icon.globe")
         .padding(8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
     }
     .dropDestination(for: String.self) { ids, _ in drop(ids) }
-    .alert(node.isFolder ? "Rename Folder" : "Rename Tab", isPresented: $renaming) {
-      TextField("Name", text: $newTitle)
+    .newDividerAlert(isPresented: $addingDivider) { app.store.space(of: node).map(folderParent(in:)) }
+    .alert(node.isDivider ? "Rename Divider" : node.isFolder ? "Rename Folder" : "Rename Tab", isPresented: $renaming) {
+      TextField(node.isDivider ? "Title (optional)" : "Name", text: $newTitle)
       Button("Rename") { app.store.rename(node, customTitle: newTitle) }
       Button("Cancel", role: .cancel) {}
     }
@@ -846,25 +878,18 @@ struct NodeRow: View {
             LivePluginIcon(plugin: app.liveFolders.plugin(for: item))
               .opacity(0.7)
               .frame(width: 18)
+          } else if let icon = SpaceIcon.parse(item.icon) {
+            NodeGlyph(kind: icon, color: item.color)
+              .frame(minWidth: 18)
+              .overlay(alignment: .topTrailing) { namedByAI(item) }
+              .animation(.spring(duration: 0.35), value: app.namer.sparkling.contains(item.id))
           } else {
             // Its color (#35), at full strength; else the text's, dimmed.
             Icon(item.collapsed ? "icon.folder" : "icon.folder.fill")
               .font(.system(size: 15))
-              .foregroundStyle(item.color?.rgb?.color ?? Color.primary)
+              .foregroundStyle(item.color?.color ?? Color.primary)
               .opacity(item.color == nil ? 0.7 : 1)
-              // Claude just named it (docs/design/ai-sidebar.md).
-              .overlay(alignment: .topTrailing) {
-                if app.namer.sparkling.contains(item.id) {
-                  Icon("icon.ai")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.orange)
-                    .iconPulse()
-                    .offset(x: 7, y: -6)
-                    .transition(.scale.combined(with: .opacity))
-                    .accessibilityElement()
-                    .accessibilityLabel("Named by AI")
-                }
-              }
+              .overlay(alignment: .topTrailing) { namedByAI(item) }
               .animation(.spring(duration: 0.35), value: app.namer.sparkling.contains(item.id))
           }
         } else {
@@ -916,6 +941,20 @@ struct NodeRow: View {
       .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: SidebarStyle.rowRadius))
     }
     .buttonStyle(SidebarPressStyle())
+  }
+
+  /// Claude just named it (docs/design/ai-sidebar.md).
+  @ViewBuilder private func namedByAI(_ folder: SidebarNode) -> some View {
+    if app.namer.sparkling.contains(folder.id) {
+      Icon("icon.ai")
+        .font(.system(size: 10, weight: .semibold))
+        .foregroundStyle(.orange)
+        .iconPulse()
+        .offset(x: 7, y: -6)
+        .transition(.scale.combined(with: .opacity))
+        .accessibilityElement()
+        .accessibilityLabel("Named by AI")
+    }
   }
 
   private func drop(_ ids: [String]) -> Bool {
@@ -1023,6 +1062,8 @@ struct NodeRow: View {
       if node.isFolder || RoomsModel.shared.room(rootedAt: node) != nil {
         Button("Sharing…", icon: "icon.people") { shareMenuAction() }
       }
+    } else if node.isDivider {
+      dividerMenu
     } else {
       editMenu
     }
@@ -1040,6 +1081,35 @@ struct NodeRow: View {
     }
   }
 
+  @ViewBuilder private var dividerMenu: some View {
+    Button("Rename", icon: "icon.edit") {
+      newTitle = node.title
+      renaming = true
+    }
+    Button("Icon and Color…", icon: "icon.palette") { app.lookEditor = LookEditorTarget(id: node.id) }
+    // In Today it's only in its folder, and goes with it.
+    if node.section == .pinned { moveToSpace }
+    Divider()
+    Button("Delete Divider", icon: "icon.delete", role: .destructive) { app.userClose([(node, .remove)]) }
+  }
+
+  /// To another space, in the same section.
+  @ViewBuilder private var moveToSpace: some View {
+    let space = app.store.space(of: node)
+    let others = app.store.spaces.filter { $0 !== space }
+    if !others.isEmpty, let section = node.section, section != .archive {
+      Menu("Move to Space", icon: "icon.spaces") {
+        ForEach(others) { target in
+          Button {
+            app.store.move(node, toSpace: target, section: section)
+          } label: {
+            Label { Text(target.name) } icon: { SpaceIcon.menuImage(target) }
+          }
+        }
+      }
+    }
+  }
+
   @ViewBuilder private var editMenu: some View {
     let space = app.store.space(of: node)
     // iPad: the entry in a window of its own (its page moves there).
@@ -1053,7 +1123,10 @@ struct NodeRow: View {
       newTitle = node.isFolder ? node.title : node.displayTitle
       renaming = true
     }
-    if node.isFolder { FolderColorMenu(folder: node) }
+    // A live folder shows its plugin's icon.
+    if node.isFolder, !node.isLiveFolder {
+      Button("Icon and Color…", icon: "icon.palette") { app.lookEditor = LookEditorTarget(id: node.id) }
+    }
     // Claude's names (docs/design/ai-sidebar.md): Undo Name while the name
     // is Claude's, else Suggest a Name with "Name Link Folders" on.
     if node.isFolder {
@@ -1095,6 +1168,7 @@ struct NodeRow: View {
           app.store.addFolder(name: String(localized: "New Folder", comment: "Default name of a folder made from the sidebar menu."), to: folderParent(in: space))
         }
         // Beside New Folder, in the same place.
+        Button("New Divider", icon: "icon.remove") { addingDivider = true }
         let liveParent = folderParent(in: space)
         if app.store.canAddLiveFolder(to: liveParent) {
           Button("New Live Folder…", icon: LiveFolderMenu.newSymbol) {
@@ -1102,14 +1176,7 @@ struct NodeRow: View {
           }
         }
       }
-      let others = app.store.spaces.filter { $0 !== space }
-      if !others.isEmpty, let section = node.section, section != .archive {
-        Menu("Move to Space", icon: "icon.spaces") {
-          ForEach(others) { target in
-            Button(target.name) { _ = app.store.move(node, toSpace: target, section: section) }
-          }
-        }
-      }
+      moveToSpace
       splitItems
     }
     Divider()
@@ -1122,42 +1189,6 @@ struct NodeRow: View {
         app.userClose([(node, .remove)])
       }
     }
-  }
-}
-
-/// A folder's Color submenu (#35, "Colored folders"; the desktop's
-/// AddFolderColor()): None and the palette without grey, the folder's
-/// checked.
-struct FolderColorMenu: View {
-  @Environment(AppModel.self) private var app
-  let folder: SidebarNode
-
-  var body: some View {
-    Menu {
-      Picker(
-        selection: Binding(get: { folder.color }, set: { app.store.setFolderColor(folder, $0) })
-      ) {
-        Text(String(localized: "Folder color: none", defaultValue: "None", comment: "Item of a sidebar folder's Color submenu: the folder has no color."))
-          .tag(SpaceColor?.none)
-        ForEach(SpaceColor.folderColors, id: \.self) { color in
-          Label { Text(color.name) } icon: { Self.swatch(color) }
-            .tag(SpaceColor?.some(color))
-        }
-      } label: {
-        EmptyView()
-      }
-      .pickerStyle(.inline)
-    } label: {
-      Label(String(localized: "Color", comment: "Submenu of a sidebar folder's context menu that gives the folder a color."), icon: "icon.palette")
-    }
-  }
-
-  /// A circle in the color; menus draw template images in the text color.
-  private static func swatch(_ color: SpaceColor) -> Image {
-    let rgb = color.rgb ?? RGB(128, 128, 128)
-    let ui = UIColor(red: CGFloat(rgb.red) / 255, green: CGFloat(rgb.green) / 255, blue: CGFloat(rgb.blue) / 255, alpha: 1)
-    let image = UIImage.icon("icon.circle.fill")?.withTintColor(ui, renderingMode: .alwaysOriginal) ?? UIImage()
-    return Image(uiImage: image)
   }
 }
 

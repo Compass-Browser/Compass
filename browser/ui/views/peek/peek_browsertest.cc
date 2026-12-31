@@ -11,6 +11,7 @@
 #include "base/test/run_until.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/pdf/pdf_extension_test_util.h"
 #include "chrome/browser/profiles/profile.h"
@@ -25,11 +26,13 @@
 #include "compass/browser/sidebar/sidebar_node.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
+#include "compass/browser/ui/views/peek/peek_context_menu.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "components/constrained_window/constrained_window_views.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/prefs/pref_service.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -155,6 +158,44 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OptionClickPeeksInsteadOfDownloading) {
   EXPECT_NE(peek()->web_contents(), active_contents());
   // Over the content area.
   EXPECT_TRUE(peek()->widget_for_testing()->IsVisible());
+}
+
+// "Open Link in Peek" in a link's context menu, after upstream's items: only
+// for web pages.
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpensFromTheContextMenu) {
+  const GURL page = embedded_test_server()->GetURL("a.test", "/title1.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), page));
+  const auto open_menu = [&](const GURL& link) {
+    content::ContextMenuParams params;
+    params.page_url = page;
+    params.frame_url = page;
+    params.link_url = link;
+    params.unfiltered_link_url = link;
+    auto menu = std::make_unique<TestRenderViewContextMenu>(
+        *active_contents()->GetPrimaryMainFrame(), params);
+    menu->Init();
+    return menu;
+  };
+  EXPECT_FALSE(open_menu(GURL("mailto:a@example.com"))
+                   ->IsItemPresent(peek::kOpenLinkInPeekContextCommand));
+
+  const GURL link = embedded_test_server()->GetURL("a.test", "/title2.html");
+  std::unique_ptr<TestRenderViewContextMenu> menu = open_menu(link);
+  const auto item =
+      menu->GetMenuModelAndItemIndex(peek::kOpenLinkInPeekContextCommand);
+  const auto new_tab =
+      menu->GetMenuModelAndItemIndex(IDC_CONTENT_CONTEXT_OPENLINKNEWTAB);
+  ASSERT_TRUE(item);
+  ASSERT_TRUE(new_tab);
+  EXPECT_GT(item->second, new_tab->second);
+  EXPECT_FALSE(item->first->GetIconAt(item->second).IsEmpty());
+  ASSERT_TRUE(menu->IsCommandIdEnabled(peek::kOpenLinkInPeekContextCommand));
+  menu->ExecuteCommand(peek::kOpenLinkInPeekContextCommand, 0);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return peek()->IsShowing() && peek()->web_contents(); }));
+  ASSERT_TRUE(content::WaitForLoadStop(peek()->web_contents()));
+  EXPECT_EQ(peek()->web_contents()->GetLastCommittedURL(), link);
+  EXPECT_EQ(tabs()->count(), 1);
 }
 
 // A PDF shows in the card, in the PDF viewer (issue #22: an empty viewer).

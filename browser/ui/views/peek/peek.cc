@@ -42,6 +42,7 @@
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
 #include "compass/browser/window_sync/window_features.h"
+#include "compass/browser/ui/views/peek/peek_context_menu.h"
 #include "compass/strings/grit/compass_strings.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/download/public/common/download_url_parameters.h"
@@ -1295,6 +1296,31 @@ void PeekOrDownload(BrowserWindowInterface* browser,
   }
   DownloadLink(source, params);
 }
+
+namespace peek {
+
+void AppendLinkContextMenuItem(BrowserWindowInterface* browser,
+                               content::WebContents* source,
+                               const GURL& link,
+                               ui::SimpleMenuModel* model) {
+  if (!browser || browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
+      !Peek::From(browser) || !link.SchemeIsHTTPOrHTTPS() ||
+      !tabs::TabInterface::MaybeGetFromContents(source)) {
+    return;
+  }
+  model->AddItemWithStringId(kOpenLinkInPeekContextCommand,
+                             IDS_COMPASS_CONTEXT_MENU_OPEN_LINK_IN_PEEK);
+}
+
+void OpenLinkFromContextMenu(BrowserWindowInterface* browser,
+                             content::WebContents* source,
+                             const content::OpenURLParams& params) {
+  if (Peek* peek = browser ? Peek::From(browser) : nullptr) {
+    peek->Open(source, params);
+  }
+}
+
+}  // namespace peek
 
 content::WebContents* MaybePeekNewContents(
     BrowserWindowInterface* browser,

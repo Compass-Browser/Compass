@@ -271,6 +271,8 @@ public final class RoomSync {
       // that's coming.
       if id == rootUUID { continue }
       if case .easelAsset = s.entity { continue }
+      // An entry of a type from a later version: never here, but not gone.
+      if case .node(let n) = s.entity, NodeType(rawValue: n.type) == nil { continue }
       out.append((id, nil, state.entries[id]?.seq ?? 0))
     }
     return out
@@ -514,6 +516,7 @@ public final class RoomSync {
         case .tab: .tab
         case .folder: .folder
         case .split: .split
+        case .divider: .divider
         }
       if let node = store.node(id: id) {
         guard node.kind == kind else { continue }
@@ -524,7 +527,7 @@ public final class RoomSync {
         if node.isFolder, let source = CompassSpacesBridge.nameSource(proto: n.nameSource) {
           store.rawSetNameSource(node, source)
         }
-        if node.isFolder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
+        store.rawSetLook(node, color: n.lookColor, icon: n.icon)
         if node.isFolder {
           let live = CompassSpacesBridge.liveSource(n)
           if live != node.liveSource, live != nil || node.isLiveFolder {
@@ -539,7 +542,7 @@ public final class RoomSync {
         let parent = id == rootUUID ? placementParent() : (scopeRoot ?? placementParent())
         guard let parent else { continue }
         if kind == .folder, let live = CompassSpacesBridge.liveSource(n) { store.rawSetLiveSource(node, live) }
-        if kind == .folder { store.rawSetFolderColor(node, SpaceColor(folderIndex: n.color)) }
+        store.rawSetLook(node, color: n.lookColor, icon: n.icon)
         if kind == .folder, let source = CompassSpacesBridge.nameSource(proto: n.nameSource) {
           store.rawSetNameSource(node, source)
         }

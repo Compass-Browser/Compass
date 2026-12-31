@@ -20,6 +20,8 @@ source_set("sidebar") {
     "sidebar_store.h",
     "space_export.cc",
     "space_export.h",
+    "space_icon.cc",
+    "space_icon.h",
     "space_list.cc",
     "space_list.h",
     "space_model.cc",

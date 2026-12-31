@@ -298,6 +298,12 @@
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_PEEK_REMEMBER_BOUNDS_DETAIL" desc="Explains the 'Remember Peek size and position' setting.">
     Drag a peek's edges to resize it, or its title to move it. The next one opens the same way.
   </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_LITTLE_WINDOW_REMEMBER_BOUNDS" desc="Setting in Tabs &amp; Links › Links: a switch. On, a little window (a small window showing a link opened from another app) opens with the size and place the last one was given. Little Window is a feature's name.">
+    Remember Little Window's size and place
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_LITTLE_WINDOW_REMEMBER_BOUNDS_DETAIL" desc="Explains the 'Remember Little Window's size and place' setting.">
+    The next link from another app opens where you left the last one. When off, in the center.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_INCOGNITO_WINDOWS" desc="Setting in Tabs &amp; Links › Tabs: a popup choosing what New Incognito Window does when an Incognito window is already open.">
     New Incognito window
   </message>
@@ -435,6 +441,33 @@
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FAVORITES_PER_ROW_AUTO" desc="Option of the 'Favorites per row' menu: as many tiles as the sidebar's width fits, more as it widens.">
     As many as fit
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_SITE_NAME_ONLY" desc="Setting in Design › Address bar, shown while 'Show the toolbar' is on: a switch. On, the toolbar's address field shows 'example.com' instead of the whole address.">
+    Show only the site's name
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_SITE_NAME_ONLY_DETAIL" desc="Explains the 'Show only the site's name' setting; 'it' is the address.">
+    Click the address to see all of it.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_CENTER_ADDRESS" desc="Setting in Design › Address bar, shown while 'Show the toolbar' is on: a switch that puts the address in the middle of the toolbar's address field.">
+    Center the address
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_TOOLBAR_CENTER_ADDRESS_DETAIL" desc="Explains the 'Center the address' setting.">
+    In the middle of the toolbar instead of at its left.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FOLDER_STYLE" desc="Setting in Design › Sidebar: a menu choosing how the sidebar shows folders (Plain, Guide line or Cards).">
+    Folder style
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FOLDER_STYLE_DETAIL" desc="Explains the 'Folder style' setting. 'Guide line' and 'Cards' are two of its options.">
+    Guide line draws a line in the folder's color beside its tabs. Cards tint the folder and its tabs in its color.
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FOLDER_STYLE_PLAIN" meaning="Folder style" desc="Option of the 'Folder style' menu: folders with no decoration.">
+    Plain
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FOLDER_STYLE_GUIDE_LINE" meaning="Folder style" desc="Option of the 'Folder style' menu: a vertical line beside an open folder's tabs.">
+    Guide line
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_FOLDER_STYLE_CARDS" meaning="Folder style" desc="Option of the 'Folder style' menu: each folder on a tinted card.">
+    Cards
   </message>
   <message name="IDS_COMPASS_SETTINGS_WINDOW_GENERAL_COMPACT_TOOLBAR" desc="Setting in Design › Address bar, shown while 'Show the toolbar' is on: a switch that makes the toolbar across the top of the window shorter.">
     Compact toolbar

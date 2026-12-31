@@ -258,6 +258,9 @@ object CompassSettingsUi {
         /** Settings → Open in a Little Window (LittleWindow). */
         fun onSetLittleWindow(on: Boolean)
 
+        /** Settings → Folder Style (FolderStyle). */
+        fun onSetFolderStyle(style: FolderStyle.Value)
+
         /** Settings → Sidebar Button (SidebarButton). */
         fun onSetSidebarButton(on: Boolean)
 
@@ -419,6 +422,13 @@ private fun SettingsHost(state: CompassSettingsUi.State, listener: CompassSettin
 private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi.Listener) {
     BackHandler { listener.onDismiss() }
     fun open(row: CompassSettingsUi.Row) = listener.onRow(row)
+    var choosingFolderStyle by remember { mutableStateOf(false) }
+    if (choosingFolderStyle) {
+        FolderStyleDialog(FolderStyle.current, onPick = {
+            choosingFolderStyle = false
+            listener.onSetFolderStyle(it)
+        }) { choosingFolderStyle = false }
+    }
     var choosingOnLaunch by remember { mutableStateOf(false) }
     if (choosingOnLaunch) {
         OnLaunchDialog(state.onLaunch, onPick = {
@@ -557,6 +567,13 @@ private fun Settings(state: CompassSettingsUi.State, listener: CompassSettingsUi
                             else R.string.compass_settings_on_launch_sidebar),
                     ) {
                         choosingOnLaunch = true
+                    }
+                    SettingsRow(
+                        stringResource(R.string.compass_settings_folder_style),
+                        R.drawable.compass_sym_folder,
+                        subtitle = stringResource(FolderStyle.current.label),
+                    ) {
+                        choosingFolderStyle = true
                     }
                     SwitchRow(
                         title = stringResource(R.string.compass_settings_sidebar_button),
@@ -1201,6 +1218,19 @@ private fun OnLaunchDialog(value: String, onPick: (String) -> Unit, onDismiss: (
         ),
         value,
         stringResource(R.string.compass_settings_on_launch_summary),
+        onPick,
+        onDismiss,
+    )
+}
+
+/** Folder Style's choices (FolderStyle). */
+@Composable
+private fun FolderStyleDialog(value: FolderStyle.Value, onPick: (FolderStyle.Value) -> Unit, onDismiss: () -> Unit) {
+    ChoiceDialog(
+        stringResource(R.string.compass_settings_folder_style),
+        FolderStyle.Value.entries.map { it to stringResource(it.label) },
+        value,
+        stringResource(R.string.compass_settings_folder_style_summary),
         onPick,
         onDismiss,
     )

@@ -273,6 +273,14 @@ std::string ClaudeTabsAndroid::ListTabs(const Context& context) {
                   "):\n";
           self(self, *child, depth + 1);
           break;
+        case SidebarNode::Type::kDivider:
+          // Listed because moves count it.
+          text += std::string(depth * 2, ' ') + "- divider";
+          if (!child->title().empty()) {
+            text += " \"" + Utf8(child->title()) + "\"";
+          }
+          text += "\n";
+          break;
         case SidebarNode::Type::kRoot:
           break;
       }

@@ -230,26 +230,70 @@ public class SidebarStateTest {
         assertNull(state.findNode("nope"));
     }
 
+    // Pinned: a titled divider "d", a teal folder "c" with a symbol holding a plain divider "n",
+    // an emoji folder "m", and a live folder "l".
+    private static final String LOOKS =
+            "{\"loaded\": true, \"active\": \"s1\", \"favorites\": [], \"today\": [],"
+                    + " \"pinned_id\": \"P\", \"today_id\": \"T\", \"favorites_id\": \"F\","
+                    + " \"pinned\": ["
+                    + "  {\"id\": \"d\", \"type\": \"divider\", \"title\": \"Work\","
+                    + "   \"url\": \"\", \"tab\": -1, \"color\": \"#3b82f6\", \"symbol\": \"work\"},"
+                    + "  {\"id\": \"c\", \"type\": \"folder\", \"title\": \"C\","
+                    + "   \"url\": \"\", \"tab\": -1, \"color\": \"#0d9488\", \"symbol\": \"chat\","
+                    + "   \"children\": [{\"id\": \"n\", \"type\": \"divider\", \"title\": \"\","
+                    + "    \"url\": \"\", \"tab\": -1}]},"
+                    + "  {\"id\": \"m\", \"type\": \"folder\", \"title\": \"M\","
+                    + "   \"url\": \"\", \"tab\": -1, \"emoji\": \"\ud83c\udf4b\"},"
+                    + "  {\"id\": \"l\", \"type\": \"folder\", \"title\": \"L\","
+                    + "   \"url\": \"\", \"tab\": -1, \"live\": \"feeds\"}]}";
+
+    /** docs/design/sidebar.md, "Icon and color" and "Dividers". */
     @Test
-    public void readsFolderColors() {
-        // Today: a blue folder, one with no color, and one with a color off the palette.
+    public void readsLooksAndDividers() {
         SidebarState state = new SidebarState();
-        state.update(
-                "{\"loaded\": true, \"active\": \"s1\", \"favorites\": [], \"pinned\": [],"
-                        + " \"today\": ["
-                        + "  {\"id\": \"blue\", \"type\": \"folder\", \"title\": \"B\","
-                        + "   \"url\": \"\", \"collapsed\": false, \"color\": 2, \"tab\": -1,"
-                        + "   \"children\": []},"
-                        + "  {\"id\": \"plain\", \"type\": \"folder\", \"title\": \"P\","
-                        + "   \"url\": \"\", \"collapsed\": false, \"tab\": -1, \"children\": []},"
-                        + "  {\"id\": \"odd\", \"type\": \"folder\", \"title\": \"O\","
-                        + "   \"url\": \"\", \"collapsed\": false, \"color\": 9, \"tab\": -1,"
-                        + "   \"children\": []}]}",
-                -1);
-        assertEquals(2, state.findNode("blue").color);
-        assertEquals(0, state.findNode("plain").color);
-        // An unknown color is none.
-        assertEquals(0, state.findNode("odd").color);
+        state.update(LOOKS, -1);
+        SidebarState.Node divider = state.findNode("d");
+        assertTrue(divider.isDivider());
+        assertTrue(divider.getHasLook());
+        assertEquals("Work", divider.title);
+        assertEquals("#3b82f6", divider.color);
+        assertEquals("work", divider.symbol);
+        SidebarState.Node custom = state.findNode("c");
+        assertFalse(custom.isDivider());
+        assertEquals("#0d9488", custom.color);
+        assertEquals("chat", custom.symbol);
+        assertEquals("", custom.emoji);
+        assertEquals("", state.findNode("m").color);
+        assertEquals("\ud83c\udf4b", state.findNode("m").emoji);
+        // A live folder shows its plugin's.
+        assertFalse(state.findNode("l").getHasLook());
+        // A divider isn't an entry to tidy, nor a page.
+        assertEquals(0, state.getLooseTodayEntries());
+    }
+
+    @Test
+    public void dividersDropOnlyInPinned() {
+        SidebarState state = new SidebarState();
+        state.update(LOOKS, -1);
+        List<SidebarUi.ListRow> rows =
+                List.of(new SidebarUi.ListRow("favorites", 0, 40),
+                        new SidebarUi.ListRow("d", 40, 34),
+                        new SidebarUi.ListRow("c", 74, 48),
+                        new SidebarUi.ListRow("n", 122, 34),
+                        new SidebarUi.ListRow("m", 156, 48),
+                        new SidebarUi.ListRow("today-header", 204, 40));
+        assertNull(SidebarUi.dropTarget(state, rows, "d", 20f));
+        assertNull(SidebarUi.dropTarget(state, rows, "d", 220f));
+        // Into a folder, and beside an entry.
+        assertEquals("m", SidebarUi.dropTarget(state, rows, "d", 180f).parentId);
+        assertEquals("m", SidebarUi.dropTarget(state, rows, "d", 160f).beforeId);
+        // Other entries drop around a divider.
+        SidebarUi.DropTarget above = SidebarUi.dropTarget(state, rows, "m", 45f);
+        assertEquals("P", above.parentId);
+        assertEquals("d", above.beforeId);
+        SidebarUi.DropTarget below = SidebarUi.dropTarget(state, rows, "m", 70f);
+        assertEquals("c", below.beforeId);
+        assertEquals("T", SidebarUi.dropTarget(state, rows, "m", 220f).parentId);
     }
 
     // Today: a tab tree "t" headed by "h", with "k" under it, then "e".

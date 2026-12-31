@@ -44,6 +44,7 @@ std::string Describe(const SidebarNode* parent) {
         result += "[" + panes + "]";
         break;
       }
+      case Type::kDivider:
       case Type::kRoot:
         break;
     }
@@ -110,6 +111,46 @@ TEST(SidebarSerializerTest, RoundTripsFolderColors) {
   SpaceModel unknown;
   DeserializeSpace(saved, unknown);
   EXPECT_EQ(unknown.pinned_root()->children()[0]->color(), kFolderColorNone);
+}
+
+// Colors off the palette and icons, of folders and dividers
+// (docs/design/sidebar.md, "Icon and color" and "Dividers"). Older versions
+// read "color", the palette's closest.
+TEST(SidebarSerializerTest, RoundTripsIconsCustomColorsAndDividers) {
+  SpaceModel model;
+  SidebarNode* work = model.AddFolder(model.pinned_root(), 0, u"Work");
+  model.SetNodeColor(work, SpaceColor::FromRGB(0xE1, 0x1D, 0x74));
+  model.SetNodeIcon(work, *SpaceIcon::Emoji("\U0001F34B"));
+  SidebarNode* line = model.AddDivider(model.pinned_root(), 1, u"");
+  SidebarNode* titled = model.AddDivider(work, 0, u"Later");
+  model.SetNodeColor(titled, SpaceColor::kGreen);
+  model.SetNodeIcon(titled, *SpaceIcon::Symbol("rocket"));
+
+  base::DictValue saved = SerializeSpace(model);
+  const base::DictValue* saved_work =
+      saved.FindList("pinned")->front().GetIfDict();
+  ASSERT_TRUE(saved_work);
+  EXPECT_EQ(saved_work->FindInt("color"), work->color());
+  EXPECT_TRUE(IsFolderColor(work->color()));
+
+  SpaceModel restored;
+  DeserializeSpace(saved, restored);
+  const auto& entries = restored.pinned_root()->children();
+  ASSERT_EQ(entries.size(), 2u);
+  EXPECT_EQ(entries[0]->custom_color(), 0xE11D74u);
+  EXPECT_EQ(entries[0]->color(), work->color());
+  EXPECT_EQ(entries[0]->icon(), work->icon());
+  EXPECT_EQ(entries[1]->type(), SidebarNode::Type::kDivider);
+  EXPECT_EQ(entries[1]->id(), line->id());
+  EXPECT_EQ(entries[1]->title(), u"");
+  EXPECT_TRUE(entries[1]->icon().is_none());
+  ASSERT_EQ(entries[0]->children().size(), 1u);
+  const SidebarNode& inside = *entries[0]->children()[0];
+  EXPECT_EQ(inside.type(), SidebarNode::Type::kDivider);
+  EXPECT_EQ(inside.title(), u"Later");
+  EXPECT_EQ(GetNodeColor(inside), SpaceColor::kGreen);
+  EXPECT_FALSE(inside.custom_color());
+  EXPECT_EQ(inside.icon(), titled->icon());
 }
 
 TEST(SidebarSerializerTest, RoundTripsCustomTitles) {

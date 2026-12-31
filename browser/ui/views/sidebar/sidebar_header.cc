@@ -85,6 +85,7 @@
 #include "compass/browser/translate/translation_tab_state.h"
 #include "compass/browser/ui/views/reader/reader_mode.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
+#include "compass/browser/ui/views/sidebar/toolbar_address.h"
 #include "compass/browser/ui/views/site_actions/site_actions_view.h"
 #include "compass/browser/ui/views/toolbar/icon_container_layout.h"
 #include "compass/browser/ui/views/translate/translate_pill_menu.h"
@@ -136,6 +137,7 @@
 #include "ui/views/controls/button/image_button_factory.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/controls/textfield/textfield.h"
 #include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/fill_layout.h"
@@ -1147,7 +1149,9 @@ SidebarHeader::SidebarHeader(
       prefs::kShowToolbar,
       base::BindRepeating(&SidebarHeader::OnShowToolbarChanged,
                           base::Unretained(this)));
-  for (const char* pref : {prefs::kCompactToolbar, prefs::kToolbarColor}) {
+  for (const char* pref :
+       {prefs::kCompactToolbar, prefs::kToolbarColor,
+        prefs::kToolbarSiteNameOnly, prefs::kToolbarCenterAddress}) {
     pref_change_registrar_.Add(
         pref, base::BindRepeating(&SidebarHeader::OnToolbarLookPrefChanged,
                                   base::Unretained(this)));
@@ -2161,6 +2165,8 @@ void SidebarHeader::UpdateToolbarStyle() {
           styled ? kPillButtonCornerRadius
                  : chip->GetPreferredSize().height() / 2.f));
     }
+    // The whole address, or only the site's name (ShowsOnlySiteName()).
+    location_bar->Update(/*contents=*/nullptr);
   }
   // The space's look under the toolbar's controls, in upstream's
   // background's place.
@@ -2381,8 +2387,10 @@ void SidebarHeader::OnToolbarLookPrefChanged() {
   if (views::Widget* widget = toolbar_->GetWidget()) {
     widget->ThemeChanged();
   }
-  // Up to the browser view, which sizes the toolbar again.
+  // Up to the browser view, which sizes the toolbar again. The address may
+  // be shorter or longer (kToolbarSiteNameOnly).
   if (LocationBarView* location_bar = toolbar_->location_bar_view()) {
+    location_bar->Update(/*contents=*/nullptr);
     location_bar->InvalidateLayout();
   }
   toolbar_->InvalidateLayout();
@@ -3249,6 +3257,48 @@ std::optional<SkColor> GetToolbarLocationBarColor(
     return SkColorSetA(provider->GetColor(kColorToolbarButtonIcon), 0x1F);
   }
   return ComputeBubbleLook(provider, GetBubbleTint(header->browser())).card;
+}
+
+bool ShowsOnlySiteName(content::WebContents* contents) {
+  tabs::TabInterface* tab =
+      contents ? tabs::TabInterface::MaybeGetFromContents(contents) : nullptr;
+  BrowserWindowInterface* browser =
+      tab ? tab->GetBrowserWindowInterface() : nullptr;
+  if (!browser || !browser->GetProfile()->GetPrefs()->GetBoolean(
+                      prefs::kToolbarSiteNameOnly)) {
+    return false;
+  }
+  SidebarHeader* header = SidebarHeader::From(browser);
+  return header && header->StylesToolbar();
+}
+
+gfx::Rect PlaceToolbarAddress(const views::View* location_bar,
+                              views::Textfield* field,
+                              int text_width,
+                              const gfx::Rect& bounds) {
+  gfx::Rect placed = bounds;
+  SidebarHeader* header = GetHeaderStylingToolbarOf(location_bar);
+  bool centered =
+      header && header->browser()->GetProfile()->GetPrefs()->GetBoolean(
+                    prefs::kToolbarCenterAddress);
+  if (centered) {
+    // As much room on both sides of the middle: the buttons take more at the
+    // end.
+    const int center = location_bar->width() / 2;
+    const int half = std::min(center - bounds.x(), bounds.right() - center);
+    centered = text_width + field->GetInsets().width() <= 2 * half;
+    if (centered) {
+      placed = gfx::Rect(center - half, bounds.y(), 2 * half, bounds.height());
+    }
+  }
+  const gfx::HorizontalAlignment alignment =
+      centered              ? gfx::ALIGN_CENTER
+      : base::i18n::IsRTL() ? gfx::ALIGN_RIGHT
+                            : gfx::ALIGN_LEFT;
+  if (field->GetHorizontalAlignment() != alignment) {
+    field->SetHorizontalAlignment(alignment);
+  }
+  return placed;
 }
 
 std::unique_ptr<views::Background> GetToolbarLocationBarBackground(

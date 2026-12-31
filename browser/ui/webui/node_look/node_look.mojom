@@ -1,0 +1,47 @@
+// Copyright 2026 The Compass Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// chrome://compass-node-look/?id=<node>: a sidebar folder's or divider's
+// icon and color, in a bubble beside its row (docs/design/sidebar.md, "Icon
+// and color").
+module compass.node_look.mojom;
+
+import "compass/browser/ui/webui/bubble/bubble.mojom";
+import "compass/browser/ui/webui/sidebar/sidebar.mojom";
+
+struct NodeLook {
+  // The folder's name or the divider's title, which can be empty.
+  string title;
+  // Else it's a folder.
+  bool divider;
+  // Null for none.
+  compass.sidebar.mojom.SpaceColor? color;
+  // Null for none: the folder icon, or no icon for a divider.
+  compass.sidebar.mojom.SpaceIcon? icon;
+};
+
+interface PageHandlerFactory {
+  CreatePageHandler(pending_remote<Page> page,
+                    pending_receiver<PageHandler> handler);
+};
+
+interface PageHandler {
+  // Null if the folder or divider is gone.
+  GetNode() => (NodeLook? node);
+  // Null for none.
+  SetColor(compass.sidebar.mojom.SpaceColor? color);
+  SetIcon(compass.sidebar.mojom.SpaceIcon? icon);
+
+  GetLook() => (compass.bubble.mojom.Look look);
+  // The page is drawn: the bubble shows (it's hidden until then).
+  ShowUI();
+  // Closes the bubble.
+  Close();
+};
+
+interface Page {
+  // The folder or divider changed (elsewhere too: another window, another
+  // device): the page asks for it again.
+  NodeChanged();
+};

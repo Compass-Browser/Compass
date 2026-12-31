@@ -12,6 +12,9 @@ enum NodeType {
   kFolder,
   kTab,
   kSplit,
+  // A line between entries (docs/design/sidebar.md, "Dividers"), with an
+  // optional title and icon.
+  kDivider,
 };
 
 // What a tab node's tab sounds like (compass::LiveTabRegistry::AudioState):
@@ -88,9 +91,12 @@ struct Node {
   // Whether a folder shows only its own row (a tab tree: only its head's).
   // The same in every window.
   bool collapsed;
-  // A folder's color (#35, docs/design/sidebar.md, "Folder colors"), as
-  // "#rrggbb"; empty for none and for other nodes.
+  // A folder's or divider's color (#35, docs/design/sidebar.md, "Folder
+  // colors"), as "#rrggbb"; empty for none and for other nodes.
   string color;
+  // A folder's or divider's own icon (docs/design/sidebar.md, "Icon and
+  // color"); null for none (the usual folder) and for other nodes.
+  SpaceIcon? icon;
   // A folder that's a tab tree (docs/design/sidebar.md, "Tree-style tabs"):
   // the page draws its first entry, a tab or a split, as its row, with a
   // disclosure, and the rest of its entries under it.
@@ -350,6 +356,10 @@ enum SpaceAppearance { kAuto, kLight, kDark };
 // How the shown entry stands out: compass::prefs::ActiveTabLook's values.
 enum ActiveTabLook { kAutomatic, kSoft, kSolid };
 
+// How folders look (docs/design/sidebar.md, "Folder style"):
+// compass::prefs::FolderStyle's values.
+enum FolderStyle { kPlain, kGuideLine, kCards };
+
 // A space, as the switcher shows it.
 struct Space {
   string id;
@@ -489,6 +499,7 @@ interface PageHandler {
   // New Easel (docs/design/easels.md): a board, with its tab pinned at the
   // end of Pinned, shown. Ignored where there are no Easels (incognito).
   NewEasel();
+  // A divider too, whose title can be empty.
   RenameFolder(string id, string title);
   // Names a tab (a pane too); an empty or blank name goes back to the page's
   // title.
@@ -651,8 +662,9 @@ interface Page {
   NodeLiveItemChanged(string id, bool live_item, bool unseen);
   // A folder became live, changed plugin, or became plain (null).
   LiveFolderChanged(string id, LiveFolder? live_folder);
-  // A folder's color changed (Node.color: "#rrggbb", empty for none).
-  FolderColorChanged(string id, string color);
+  // A folder's or divider's color or icon changed (Node.color: "#rrggbb",
+  // empty for none; Node.icon).
+  NodeLookChanged(string id, string color, SpaceIcon? icon);
   // A live folder started or finished refreshing. Sent for every live folder
   // after the tree.
   LiveFolderStateChanged(string id, LiveFolderState state);
@@ -705,6 +717,9 @@ interface Page {
   // How the shown entry stands out (prefs::kActiveTabLook). Sent when the
   // page binds and on changes.
   SetActiveTabLook(ActiveTabLook look);
+  // How folders look (prefs::kFolderStyle). Sent when the page binds and on
+  // changes.
+  SetFolderStyle(FolderStyle style);
   // Whether mini players are one line each, and whether they're over the
   // favorites instead of above the spaces (prefs::kCompactMiniPlayers,
   // kMiniPlayersOnTop). Sent when the page binds and on changes.
@@ -1112,6 +1127,12 @@ struct DefaultBrowserState {
   bool disabled_by_policy;
 };
 
+// An extension with a new tab page, for the start page.
+struct NewTabExtension {
+  string id;
+  string name;
+};
+
 // A search engine that can be the default (TemplateURLService).
 struct SearchEngine {
   // Its TemplateURLID, as text.
@@ -1498,6 +1519,9 @@ interface SettingsWindowHandler {
   // be used (not a picture, too big); false once it's set, or if the picker
   // was cancelled.
   ChooseNewTabImage() => (bool failed);
+  // The extensions that are on and have a new tab page, by name, for the start
+  // page's menu (compass.new_tab.page 3 and .extension).
+  GetNewTabExtensions() => (array<NewTabExtension> extensions);
   // Sets the start page's website to what the user typed, as a URL
   // ("example.com" is https://example.com/). |url|: the URL set, empty if
   // the text isn't a website (nothing changes then).

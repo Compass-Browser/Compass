@@ -495,6 +495,13 @@ On the iPhone the sidebar is a system sheet over the browser (`.sheet` with `pre
 
 - **Background.** The space's tint (`SpaceTint`) is the sheet's `presentationBackground`, like the desktop's SidebarTint.
 - **Favorites.** Tiles are 52 pt, four to a row, and a shorter last row's tiles grow to fill it. The shown favorite gets the light pill.
+- **Folders and dividers** (`NodeLook.swift`; the rules are in sidebar.md, "Icon and color", "Dividers" and "Folder style").
+  - Icon and Color… in a folder's (not a live one's) and a divider's menu opens a sheet (`NodeLookEditor`): the color (none, the space palette's seven, or any with the system's picker) and the icon (the usual folder, or none for a divider; 14 symbols; "…" opens every symbol, 🙂 the emoji keyboard). It goes to the node at once, a dragged color at most every 50 ms. `AppModel.lookEditor` presents it, as the rows scroll away.
+  - `SidebarNode.color` and `icon` are saved as `colorRGB` and `icon`, and synced as the desktop's. An icon this version doesn't know shows as none, and stays.
+  - A divider is a node of kind `divider`, in Pinned and its folders. New Divider, in the space's menu and beside New Folder in a pinned entry's, asks for a title, which can stay empty (`SpaceStore.addDivider()`). Its menu has Rename, Icon and Color…, Move to Space and Delete Divider, which the toast undoes.
+  - Settings → Folder Style (`FolderStyle`, on this device only): Plain, Guide Line (under the folder's chevron) or Cards.
+  - A record of a later version's type in a shared folder or space stays there (`RoomSync.pendingWrites()`). Versions before dividers deleted it, for everyone.
+  - Tests: `DividerTests`, `DividerSyncTests`, `FolderColorTests`, `FolderColorSyncTests`, `RoomSyncTests.entriesOfALaterVersionStay`; with real touches, `FoldersAndDividersTests`.
 - **Favorites per space** (#77; the rules are in sidebar.md, "Favorites per space"). Settings → Separate Favorites for Each Space (`FavoritesPerSpace`, off; `SpaceStore.favoritesPerSpace` follows it).
   - `SidebarNode.favoriteSpaceID` is the only space that shows a favorite, saved as `favoriteSpace`. `SpaceStore.shownFavorites(for:)` is what a space shows: its page, widgets and Spotlight. `onlySpace(of:)` is nil while every space shows a favorite: setting off, no space, or one that's deleted, not synced yet or another profile's.
   - A tile's long press has Show Only in This Space or Show in Every Space, with more than one space in the profile.
@@ -559,6 +566,10 @@ The desktop's custom colors and gradients (spaces.md, "Space colors" through "Th
 ### Status bar over pages
 
 Pages run under the status bar, but fixed and sticky elements (YouTube's header) would go behind it: WKWebView's content inset moves the page, not its layout viewport. `WebView` sets `obscuredContentInsets.top` (iOS 26) to the status bar's height (`BrowserScreen.statusInset`, measured, so it follows rotation), so WebKit lays them out below it, as in Safari. A page with `viewport-fit=cover` (YouTube, the desktop site too) loses the safe area's part of the scroll view's inset once its viewport comes in, so its top would sit under the status bar, hidden by its own fixed header; `WebView.Container.keepTop()` adds the missing part as `contentInset.top` (checked on each content size change and layout) and keeps a page that was at its top at its top. The same at the bottom: `obscuredContentInsets.bottom` is the bar's measured inset (`BrowserScreen.barInset`: the bar or its collapsed pill, the save banner when it shows, and the home indicator), so fixed footers (YouTube's tab bar) sit above the bar; it follows the bar as it collapses. Split panes sit under their title strip or the pane picker and get 0 at the top.
+
+### The bar and the keyboard
+
+While the keyboard is up for a page's field, the bottom bar goes, and it comes back as the keyboard closes, as on Android (android.md, "The keyboard"). It used to sit on top of the keyboard, over the page. The banner that offers to save a password stays. `KeyboardWatch` says when the keyboard is up. The bar's key button (Fill password) goes with it. Under a sheet with its own field (the command bar) nothing changes. UI test: `KeyboardBarTests`.
 
 ### Auto picture-in-picture
 

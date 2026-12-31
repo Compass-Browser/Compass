@@ -191,6 +191,25 @@ struct RoomSyncTests {
     #expect(a.store.node(id: team.id) != nil)
   }
 
+  /// Members' apps may be newer: an entry of a type this one doesn't know
+  /// isn't here, but isn't deleted for everyone. A divider is.
+  @Test func entriesOfALaterVersionStay() throws {
+    let (a, team, _) = alice()
+    let room = a.rooms.start(folderMount(root: team.id, key: key, roomID: roomID, role: .owner), profile: "")
+    let divider = a.store.addDivider(title: "Later", to: team)!
+    var records = room.desired()
+    #expect(records[divider.id]?.node.type == NodeType.divider.rawValue)
+    var later = records[divider.id]!
+    later.node.uuid = UUID().uuidString.lowercased()
+    later.node.type = 99
+    records[later.node.uuid] = later
+    let (changed, deleted) = room.ingest(sealed(records, key: key, roomID: roomID))
+    room.apply(changed: changed, deleted: deleted)
+    #expect(a.store.node(id: later.node.uuid) == nil && room.pendingWrites().isEmpty)
+    a.store.remove(divider)
+    #expect(room.pendingWrites().map(\.id) == [divider.id])
+  }
+
   @Test func aViewersEditsGoBack() throws {
     let (a, team, _) = alice()
     let records = a.rooms.start(folderMount(root: team.id, key: key, roomID: roomID, role: .owner), profile: "").desired()

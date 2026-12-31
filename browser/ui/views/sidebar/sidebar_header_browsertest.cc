@@ -45,6 +45,10 @@
 #include "chrome/browser/ui/views/location_bar/location_bar_bubble_delegate_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
+#include "compass/browser/ui/views/sidebar/toolbar_address.h"
+#include "net/base/host_port_pair.h"
+#include "ui/gfx/text_constants.h"
+#include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/views/location_bar/location_icon_view.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
@@ -58,6 +62,9 @@
 #include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/color_utils.h"
+#include "ui/gfx/codec/png_codec.h"
+#include "ui/gfx/image/image_skia.h"
+#include "ui/gfx/image/image_unittest_util.h"
 #include "ui/views/controls/menu/menu_controller.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/separator.h"
@@ -717,6 +724,51 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, CompactToolbarAndColor) {
   prefs->SetBoolean(prefs::kCompactToolbar, false);
   ASSERT_TRUE(RunUntilLaidOut(browser_view(),
                               [&] { return toolbar->height() == normal; }));
+}
+
+// "Show only the site's name" and "Center the address", in the toolbar: both
+// off by default.
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, SiteNameOnlyAndCentered) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  LocationBarView* location_bar =
+      BrowserView::GetBrowserViewForBrowser(browser())
+          ->toolbar()
+          ->location_bar_view();
+  OmniboxViewViews* field = location_bar->omnibox_view();
+  ASSERT_TRUE(
+      RunUntilLaidOut(browser_view(), [&] { return field->IsDrawn(); }));
+  const std::u16string host = base::UTF8ToUTF16(
+      net::HostPortPair::FromURL(
+          embedded_test_server()->GetURL("a.test", "/title1.html"))
+          .ToString());
+  EXPECT_EQ(field->GetText(), host + u"/title1.html");
+  EXPECT_NE(field->GetHorizontalAlignment(), gfx::ALIGN_CENTER);
+
+  prefs->SetBoolean(prefs::kToolbarSiteNameOnly, true);
+  EXPECT_EQ(field->GetText(), host);
+  prefs->SetBoolean(prefs::kToolbarCenterAddress, true);
+  ASSERT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return field->GetHorizontalAlignment() == gfx::ALIGN_CENTER;
+  }));
+  EXPECT_NEAR(field->bounds().CenterPoint().x(), location_bar->width() / 2, 1);
+
+  // Too long to fit in the middle, it takes all the room, from its start.
+  prefs->SetBoolean(prefs::kToolbarSiteNameOnly, false);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL(
+                     "a.test", "/title1.html?" + std::string(600, 'a'))));
+  EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+    return field->GetHorizontalAlignment() != gfx::ALIGN_CENTER;
+  }));
+
+  // Without the toolbar's look there's nothing to change.
+  prefs->SetBoolean(prefs::kToolbarSiteNameOnly, true);
+  prefs->SetBoolean(prefs::kShowToolbar, false);
+  EXPECT_FALSE(
+      ShowsOnlySiteName(browser()->tab_strip_model()->GetActiveWebContents()));
 }
 
 // "Toolbar color" Page: the theme color, unless it can't be read under the
@@ -1674,13 +1726,21 @@ class SidebarHeaderSiteActionsBrowserTest : public SidebarHeaderBrowserTest {
   bool ToolbarActionsInSiteInfo() const override { return true; }
 
   // An unpacked extension with an action and a popup.
-  const extensions::Extension* LoadPopupExtension() {
+  const extensions::Extension* LoadPopupExtension(bool with_icon = false) {
     base::ScopedAllowBlockingForTesting allow_blocking;
     EXPECT_TRUE(dir_.CreateUniqueTempDir());
-    EXPECT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("manifest.json"), R"({
+    EXPECT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("manifest.json"),
+                                base::StringPrintf(R"({
       "name": "Popup", "version": "1", "manifest_version": 3,
-      "action": {"default_popup": "popup.html"}
-    })"));
+      "action": {"default_popup": "popup.html"%s}
+    })", with_icon ? R"(, "default_icon": "icon.png")" : "")));
+    if (with_icon) {
+      EXPECT_TRUE(base::WriteFile(
+          dir_.GetPath().AppendASCII("icon.png"),
+          *gfx::PNGCodec::EncodeBGRASkBitmap(
+              gfx::test::CreateBitmap(32, SK_ColorRED),
+              /*discard_transparency=*/false)));
+    }
     EXPECT_TRUE(base::WriteFile(dir_.GetPath().AppendASCII("popup.html"),
                                 "<p>Popup</p>"));
     extension_ = extensions::ChromeTestExtensionLoader(browser()->GetProfile())
@@ -1878,6 +1938,31 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
       browser()->tab_strip_model()->GetActiveWebContents();
   EXPECT_TRUE(base::test::RunUntil([&] {
     return !PageInfoBubbleViewBase::GetPageInfoBubbleForTesting(contents);
+  }));
+}
+
+// An extension's icon loads in the background once it's drawn: its tile shows
+// it then, rather than staying blank (Discord "Icons of Buttons disappear").
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       SiteInfoShowsAnIconThatLoadsLate) {
+  ASSERT_TRUE(LoadPopupExtension(/*with_icon=*/true));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.test", "/title1.html")));
+  views::BubbleDialogDelegateView* bubble = OpenPageInfo(browser(), header());
+  ASSERT_TRUE(bubble);
+  auto* actions = FindDescendant<SiteActionsView>(bubble);
+  ASSERT_TRUE(actions);
+  std::vector<views::Button*> tiles = actions->GetToolbarActionTilesForTesting();
+  auto it = std::ranges::find_if(tiles, [](views::Button* tile) {
+    return tile->GetTooltipText().find(u"Popup") != std::u16string::npos;
+  });
+  ASSERT_NE(it, tiles.end());
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    const gfx::ImageSkia image = SiteActionsView::GetTileImageForTesting(*it);
+    const SkBitmap& bitmap = *image.bitmap();
+    return !bitmap.empty() && bitmap.getColor(bitmap.width() / 2,
+                                              bitmap.height() / 2) ==
+                                  SK_ColorRED;
   }));
 }
 

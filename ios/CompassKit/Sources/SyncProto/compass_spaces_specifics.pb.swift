@@ -419,7 +419,9 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
   /// Clears the value of `position`. Subsequent reads from it will return its default value.
   public mutating func clearPosition() {_uniqueStorage()._position = nil}
 
-  /// 1 TAB, 2 FOLDER, 3 SPLIT. Never changes for a node.
+  /// 1 TAB, 2 FOLDER, 3 SPLIT, 4 DIVIDER (docs/design/sidebar.md,
+  /// "Dividers"; clients that predate it keep it and don't show it). Never
+  /// changes for a node.
   public var type: Int32 {
     get {_storage._type ?? 0}
     set {_uniqueStorage()._type = newValue}
@@ -438,7 +440,7 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
   /// Clears the value of `url`. Subsequent reads from it will return its default value.
   public mutating func clearURL() {_uniqueStorage()._url = nil}
 
-  /// A tab's page title; a folder's name.
+  /// A tab's page title; a folder's name; a divider's title, if any.
   public var title: String {
     get {_storage._title ?? String()}
     set {_uniqueStorage()._title = newValue}
@@ -573,8 +575,9 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
     set {_uniqueStorage()._splitShares = newValue}
   }
 
-  /// FOLDERs: the folder's color, a palette index as CompassSpace.color
-  /// (2 blue to 8 green); absent (or 1, or unknown) for none.
+  /// FOLDERs and DIVIDERs: the color, a palette index as CompassSpace.color
+  /// (2 blue to 8 green); absent (or 1, or unknown) for none. For a color off
+  /// the palette, the closest one's, as CompassSpace.color.
   public var color: Int32 {
     get {_storage._color ?? 0}
     set {_uniqueStorage()._color = newValue}
@@ -597,6 +600,29 @@ public nonisolated struct SyncPb_CompassNode: @unchecked Sendable {
   public var hasFavoriteSpaceUuid: Bool {_storage._favoriteSpaceUuid != nil}
   /// Clears the value of `favoriteSpaceUuid`. Subsequent reads from it will return its default value.
   public mutating func clearFavoriteSpaceUuid() {_uniqueStorage()._favoriteSpaceUuid = nil}
+
+  /// FOLDERs and DIVIDERs: a color off the palette, as CompassSpace.color_rgb:
+  /// it applies only while `color` is the palette index closest to it.
+  public var colorRgb: UInt32 {
+    get {_storage._colorRgb ?? 0}
+    set {_uniqueStorage()._colorRgb = newValue}
+  }
+  /// Returns true if `colorRgb` has been explicitly set.
+  public var hasColorRgb: Bool {_storage._colorRgb != nil}
+  /// Clears the value of `colorRgb`. Subsequent reads from it will return its default value.
+  public mutating func clearColorRgb() {_uniqueStorage()._colorRgb = nil}
+
+  /// FOLDERs and DIVIDERs: their own icon, as CompassSpace.icon. A client
+  /// without it shows the usual folder, and keeps this field when it changes
+  /// the node.
+  public var icon: String {
+    get {_storage._icon ?? String()}
+    set {_uniqueStorage()._icon = newValue}
+  }
+  /// Returns true if `icon` has been explicitly set.
+  public var hasIcon: Bool {_storage._icon != nil}
+  /// Clears the value of `icon`. Subsequent reads from it will return its default value.
+  public mutating func clearIcon() {_uniqueStorage()._icon = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2333,7 +2359,7 @@ nonisolated extension SyncPb_CompassColor: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".CompassNode"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0\u{3}split_layout\0\u{3}split_shares\0\u{1}color\0\u{3}favorite_space_uuid\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uuid\0\u{3}space_uuid\0\u{3}parent_uuid\0\u{1}section\0\u{1}position\0\u{1}type\0\u{1}url\0\u{1}title\0\u{3}custom_title\0\u{1}collapsed\0\u{3}last_active_time\0\u{3}archived_time\0\u{3}saved_url\0\u{3}saved_title\0\u{3}live_source\0\u{3}name_source\0\u{3}tab_tree\0\u{3}split_layout\0\u{3}split_shares\0\u{1}color\0\u{3}favorite_space_uuid\0\u{3}color_rgb\0\u{1}icon\0")
 
   fileprivate class _StorageClass {
     var _uuid: String? = nil
@@ -2357,6 +2383,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
     var _splitShares: [Float] = []
     var _color: Int32? = nil
     var _favoriteSpaceUuid: String? = nil
+    var _colorRgb: UInt32? = nil
+    var _icon: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -2388,6 +2416,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       _splitShares = source._splitShares
       _color = source._color
       _favoriteSpaceUuid = source._favoriteSpaceUuid
+      _colorRgb = source._colorRgb
+      _icon = source._icon
     }
   }
 
@@ -2427,6 +2457,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         case 19: try { try decoder.decodeRepeatedFloatField(value: &_storage._splitShares) }()
         case 20: try { try decoder.decodeSingularInt32Field(value: &_storage._color) }()
         case 21: try { try decoder.decodeSingularStringField(value: &_storage._favoriteSpaceUuid) }()
+        case 22: try { try decoder.decodeSingularUInt32Field(value: &_storage._colorRgb) }()
+        case 23: try { try decoder.decodeSingularStringField(value: &_storage._icon) }()
         default: break
         }
       }
@@ -2502,6 +2534,12 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
       try { if let v = _storage._favoriteSpaceUuid {
         try visitor.visitSingularStringField(value: v, fieldNumber: 21)
       } }()
+      try { if let v = _storage._colorRgb {
+        try visitor.visitSingularUInt32Field(value: v, fieldNumber: 22)
+      } }()
+      try { if let v = _storage._icon {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 23)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -2532,6 +2570,8 @@ nonisolated extension SyncPb_CompassNode: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._splitShares != rhs_storage._splitShares {return false}
         if _storage._color != rhs_storage._color {return false}
         if _storage._favoriteSpaceUuid != rhs_storage._favoriteSpaceUuid {return false}
+        if _storage._colorRgb != rhs_storage._colorRgb {return false}
+        if _storage._icon != rhs_storage._icon {return false}
         return true
       }
       if !storagesAreEqual {return false}

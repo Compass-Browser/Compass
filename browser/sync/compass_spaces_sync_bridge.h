@@ -40,6 +40,7 @@ inline constexpr int kSectionArchive = 4;
 inline constexpr int kNodeTab = 1;
 inline constexpr int kNodeFolder = 2;
 inline constexpr int kNodeSplit = 3;
+inline constexpr int kNodeDivider = 4;
 // CompassSpace's theme fields: see compass_spaces_specifics.proto and
 // ThemeToProto() in the .cc.
 

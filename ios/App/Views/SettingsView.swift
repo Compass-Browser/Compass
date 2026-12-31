@@ -38,6 +38,7 @@ struct SettingsView: View {
   @AppStorage(BackgroundSound.enabledKey) private var backgroundSound = true
   @AppStorage(StartScreen.key) private var startScreen = StartScreen.lastTab
   @AppStorage(SidebarButton.key) private var showSidebarButton = true
+  @AppStorage(FolderStyle.key) private var folderStyle = FolderStyle.plain
   @AppStorage(FavoritesPerSpace.key) private var favoritesPerSpace = false
   @AppStorage(LittleWindows.key) private var littleWindows = true
   @AppStorage(CleanLink.removeTrackingKey) private var removeTracking = true
@@ -126,6 +127,12 @@ struct SettingsView: View {
                 .font(.caption).foregroundStyle(.secondary).padding(.leading, 44)
             }
           }
+          Picker(selection: $folderStyle) {
+            ForEach(FolderStyle.allCases) { Text($0.name).tag($0) }
+          } label: {
+            SettingsLabel("Folder Style", "icon.folder", .blue)
+          }
+          .accessibilityIdentifier("SettingsFolderStyle")
           Toggle(isOn: $favoritesPerSpace) {
             VStack(alignment: .leading, spacing: 2) {
               SettingsLabel("Separate Favorites for Each Space", "icon.star", .yellow)
@@ -265,6 +272,7 @@ struct SettingsView: View {
       .onChange(of: searchEngine) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: startScreen) { Analytics.shared.countSettingsChange(.tabs) }
       .onChange(of: showSidebarButton) { Analytics.shared.countSettingsChange(.design) }
+      .onChange(of: folderStyle) { Analytics.shared.countSettingsChange(.design) }
       .onChange(of: favoritesPerSpace) { Analytics.shared.countSettingsChange(.design) }
       .onChange(of: removeTracking) { Analytics.shared.countSettingsChange(.privacy) }
       .onChange(of: autoPiP) { Analytics.shared.countSettingsChange(.tabs) }

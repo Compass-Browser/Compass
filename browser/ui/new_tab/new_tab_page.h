@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/files/file_path.h"
 #include "base/functional/callback_forward.h"
@@ -23,17 +24,29 @@ namespace compass {
 // is none: New Tab opens the command bar, and a tab exists once a result is
 // picked. With "New Tab opens a tab" (prefs::kNewTabOpensTab), New Tab opens
 // a "New Tab" entry showing the empty page, with the picture the user chose
-// over it, or loads the website they chose.
+// over it, or loads the website they chose or an extension's new tab page.
 
 // prefs::kNewTabPage while New Tab opens a tab; kEmpty otherwise. A picture
-// that's gone, or a website that isn't set, is kEmpty too.
+// that's gone, a website that isn't set, or an extension that's off or gone,
+// is kEmpty too.
 prefs::NewTabPage GetNewTabPage(Profile* profile);
 
-// New Tab, if it opens a tab: the website, or a New Tab entry with the
-// command bar over it (at the address field with the toolbar shown), which
-// loads what's picked in place. Returns false if New Tab opens the command
-// bar instead (or |browser| isn't a sidebar window).
+// New Tab, if it opens a tab: the website or the extension's page, or a New
+// Tab entry with the command bar over it (at the address field with the
+// toolbar shown), which loads what's picked in place. Returns false if New Tab
+// opens the command bar instead (or |browser| isn't a sidebar window).
 bool OpenStartPage(BrowserWindowInterface* browser);
+
+// An installed extension that's on and has a new tab page.
+struct NewTabExtension {
+  std::string id;
+  std::string name;
+  // Its page, on its own origin.
+  GURL url;
+};
+
+// The profile's, by name. None off the record, as in Chromium.
+std::vector<NewTabExtension> GetNewTabExtensions(Profile* profile);
 
 // The start page's picture, in the profile's folder, or empty if none is set.
 base::FilePath GetNewTabImagePath(Profile* profile);

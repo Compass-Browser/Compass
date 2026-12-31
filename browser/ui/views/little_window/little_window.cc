@@ -14,12 +14,14 @@
 
 #include "base/auto_reset.h"
 #include "base/functional/bind.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/uuid.h"
+#include "base/values.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/command_observer.h"
@@ -43,6 +45,7 @@
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/common/webui_url_constants.h"
+#include "compass/browser/prefs/compass_prefs.h"
 #include "compass/browser/sidebar/link_rules.h"
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
@@ -59,6 +62,7 @@
 #include "compass/browser/window_sync/startup_space.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
+#include "components/prefs/pref_service.h"
 #include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/base_window.h"
@@ -116,6 +120,14 @@ void ReturnToOpenerOnClose(views::Widget* little, const OpenerWindow& opener) {
 }
 #endif
 
+gfx::Rect FitLittleWindowBounds(const gfx::Rect& bounds,
+                                const gfx::Rect& from,
+                                const gfx::Rect& to) {
+  gfx::Rect fitted = bounds + (to.origin() - from.origin());
+  fitted.AdjustToFit(to);
+  return fitted;
+}
+
 namespace {
 
 // The bar: the traffic lights, back, the address and "Open in", centered on
@@ -147,15 +159,37 @@ gfx::Size GetNewWindowSize(const display::Display& display) {
   return size;
 }
 
-// Centered on the display of |near_bounds| (the window the link came from,
-// or the one Cmd+Option+N was typed in), else the pointer's.
-gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near_bounds) {
+// Where the user left the last little window (prefs::kLittleWindowBounds), if
+// they want the next one there.
+std::optional<gfx::Rect> GetSavedBounds(const PrefService& prefs) {
+  if (!prefs.GetBoolean(prefs::kLittleWindowRememberBounds)) {
+    return std::nullopt;
+  }
+  const base::DictValue& saved = prefs.GetDict(prefs::kLittleWindowBounds);
+  const gfx::Rect bounds(
+      saved.FindInt("x").value_or(0), saved.FindInt("y").value_or(0),
+      saved.FindInt("width").value_or(0), saved.FindInt("height").value_or(0));
+  if (bounds.IsEmpty()) {
+    return std::nullopt;
+  }
+  return bounds;
+}
+
+// On the display of |near_bounds| (the window the link came from, or the one
+// Cmd+Option+N was typed in), else the pointer's: as |saved|, where the last
+// one was left, if there's one, else centered.
+gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near_bounds,
+                             const std::optional<gfx::Rect>& saved) {
   display::Screen* screen = display::Screen::Get();
   const display::Display display =
       near_bounds
           ? screen->GetDisplayMatching(*near_bounds)
           : screen->GetDisplayNearestPoint(screen->GetCursorScreenPoint());
   const gfx::Rect work_area = display.work_area();
+  if (saved) {
+    return FitLittleWindowBounds(
+        *saved, screen->GetDisplayMatching(*saved).work_area(), work_area);
+  }
   const gfx::Size size = GetNewWindowSize(display);
   gfx::Rect bounds(size);
   bounds.set_origin(work_area.CenterPoint() -
@@ -163,10 +197,54 @@ gfx::Rect GetNewWindowBounds(const std::optional<gfx::Rect>& near_bounds) {
   return bounds;
 }
 
-// Centered on |point|'s display, as a link's (GetNewWindowBounds()).
+// Centered on |point|'s display: for a tab dragged out, whatever the user
+// chose for links.
 gfx::Rect GetNewWindowBoundsAt(const gfx::Point& point) {
-  return GetNewWindowBounds(gfx::Rect(point, gfx::Size(1, 1)));
+  return GetNewWindowBounds(gfx::Rect(point, gfx::Size(1, 1)),
+                            /*saved=*/std::nullopt);
 }
+
+// Saves where the user moves or resizes a little window, for the next one.
+// Deletes itself with the window.
+class BoundsSaver : public views::WidgetObserver {
+ public:
+  BoundsSaver(views::Widget* widget, PrefService* prefs)
+      : prefs_(prefs), opened_at_(widget->GetWindowBoundsInScreen()) {
+    observation_.Observe(widget);
+  }
+
+  // views::WidgetObserver:
+  void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override {
+    if (visible) {
+      opened_at_ = widget->GetWindowBoundsInScreen();
+    }
+  }
+  void OnWidgetBoundsChanged(views::Widget* widget,
+                             const gfx::Rect& bounds) override {
+    // Only the user's: not where it opened, which may be the saved bounds
+    // made to fit this display, nor the system's (maximized, minimized).
+    if (!widget->IsVisible() || widget->IsMaximized() ||
+        widget->IsMinimized() || widget->IsFullscreen() ||
+        bounds == opened_at_ || bounds.IsEmpty() ||
+        !prefs_->GetBoolean(prefs::kLittleWindowRememberBounds)) {
+      return;
+    }
+    opened_at_ = gfx::Rect();
+    prefs_->SetDict(prefs::kLittleWindowBounds,
+                    base::DictValue()
+                        .Set("x", bounds.x())
+                        .Set("y", bounds.y())
+                        .Set("width", bounds.width())
+                        .Set("height", bounds.height()));
+  }
+  void OnWidgetDestroying(views::Widget* widget) override { delete this; }
+
+ private:
+  const raw_ptr<PrefService> prefs_;
+  gfx::Rect opened_at_;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{
+      this};
+};
 
 // The spaces to open |browser|'s page in, in the switcher's order: its
 // profile's first, then the other listed profiles' that can show the page,
@@ -798,22 +876,31 @@ BrowserWindowInterface* CreateEmptyLittleWindow(Profile* profile,
     BrowserView* view = BrowserView::GetBrowserViewForBrowser(browser);
     if (view && view->GetWidget()) {
       view->GetWidget()->SetCanAppearInExistingFullscreenSpaces(true);
+      new BoundsSaver(view->GetWidget(), profile->GetPrefs());
     }
   }
   return browser;
 }
 
-// A little window on |url|, centered on |near_bounds|'s display (else the
-// pointer's). Over |opener|, another app's window, if there's one.
+// A little window on |url|, on |near_bounds|'s display (else the pointer's;
+// GetNewWindowBounds()). Over |opener|, another app's window, if there's one.
 BrowserWindowInterface* CreateLittleWindow(
     Profile* profile,
     const GURL& url,
     const std::optional<gfx::Rect>& near_bounds,
     const std::optional<OpenerWindow>& opener) {
-  BrowserWindowInterface* browser =
-      CreateEmptyLittleWindow(profile, GetNewWindowBounds(near_bounds));
+  const std::optional<gfx::Rect> saved = GetSavedBounds(*profile->GetPrefs());
+  const gfx::Rect bounds = GetNewWindowBounds(near_bounds, saved);
+  BrowserWindowInterface* browser = CreateEmptyLittleWindow(profile, bounds);
   if (!browser) {
     return nullptr;
+  }
+  if (saved) {
+    // A popup's initial bounds are its contents' size, to which upstream adds
+    // the frame's; these are the window's.
+    if (BrowserView* view = BrowserView::GetBrowserViewForBrowser(browser)) {
+      view->GetWidget()->SetBounds(bounds);
+    }
   }
 
   NavigateParams navigate(browser, url, ui::PAGE_TRANSITION_AUTO_TOPLEVEL);

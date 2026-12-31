@@ -174,11 +174,30 @@ It costs:
   tab. Not yet: dropping on another space's icon (the menu's "Move to"
   does that), dragging favorites or a split's panes, and scrolling the
   list while dragging.
-- **Folder colors (#35)** (sidebar.md, "Folder colors"): a folder's
-  long-press menu has Color… (None and the space palette's seven, each
-  with its dot, the folder's checked; not live folders), which
-  `SpacesBridge.setFolderColor()` sets (`SetFolderColor()`, saved and
-  synced); the folder's icon takes the color. The snapshot's `color`.
+- **Folders and dividers** (sidebar.md, "Icon and color", "Dividers" and
+  "Folder style"; `NodeLookUi.kt`):
+  - **Icon and Color…** in a folder's (not a live one's) and a divider's
+    long-press menu opens a sheet (`NodeLookSheet`): the color (none, the
+    space palette's seven, or Any Color, the theme editor's pad and
+    lightness in a sheet of its own) and the icon (the usual folder, or none
+    for a divider; 14 symbols; "…" and 🙂 open the pickers of a space's
+    icon). It goes to the node at once, a dragged color at most every 50 ms:
+    `SpacesBridge.setNodeColor()` ("#rrggbb") and `setNodeIcon()`. The
+    snapshot's `color`, `emoji` and `symbol`; a symbol this version doesn't
+    know shows as none, and stays.
+  - **Dividers** are rows of the snapshot's type `divider`. The space's
+    menu's **New Divider** asks for a title, which can stay empty, and adds
+    one at the end of Pinned (`addDivider()`). Their long-press menu has
+    Rename, Icon and Color…, "Move to" the other spaces, and Delete. They
+    drag as other entries, but not to Today or the favorites
+    (`SidebarUi.dropTarget()`, `IsDividerForToday()`); Clear Today takes
+    those a folder brought.
+  - Settings › **Folder Style** (`FolderStyle`, on this device only): Plain,
+    Guide Line (under the folder's chevron) or Cards. The list's rows are
+    flat, so `TreeRow` works out what each draws of its folders' lines and
+    cards, up to the next row's.
+  - Tests: `SidebarStateTest.readsLooksAndDividers`,
+    `dividersDropOnlyInPinned`.
 - **Link folders (P11)** (sidebar.md, "Link folders"), the desktop's
   rules: a link opened in the background from a page in the sidebar (the
   link's long-press "Open in new tab", Ctrl+click or middle click with a

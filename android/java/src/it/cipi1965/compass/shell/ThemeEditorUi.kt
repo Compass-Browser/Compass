@@ -314,7 +314,7 @@ private fun Presets(theme: SpaceTheme, onChange: (SpaceTheme) -> Unit) {
 }
 
 @Composable
-private fun SliderRow(title: String, @DrawableRes symbol: Int, value: Double, accent: Color, onChange: (Double) -> Unit) {
+internal fun SliderRow(title: String, @DrawableRes symbol: Int, value: Double, accent: Color, onChange: (Double) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -351,7 +351,7 @@ private fun SliderRow(title: String, @DrawableRes symbol: Int, value: Double, ac
  * the dots moves the big one there; on a grey space it makes the first color, at 55% lightness.
  */
 @Composable
-private fun ThemePad(theme: SpaceTheme, modifier: Modifier, onChange: (SpaceTheme) -> Unit) {
+internal fun ThemePad(theme: SpaceTheme, modifier: Modifier, onChange: (SpaceTheme) -> Unit) {
     val density = LocalDensity.current
     val big = with(density) { 34.dp.toPx() }
     val small = with(density) { 24.dp.toPx() }

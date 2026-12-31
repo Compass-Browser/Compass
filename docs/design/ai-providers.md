@@ -193,6 +193,9 @@ Google Gemini, Other (OpenAI-compatible).
   is the truth.
 - Subscription tokens, their risks switch, Claude Code mode and the auth
   style are Anthropic's only and hide for the others.
+- **The panel's title** (desktop) follows the provider: Claude, GPT, Gemini
+  or AI, with its color (`getAssistantName_()` in `claude_chat/app.ts`;
+  `ClaudePanelBrowserTest.TitleFollowsTheProvider`).
 - **Names** (iOS): the settings section is **AI** (Settings → AI). The
   chat sheet's title and the "Ask …" entries (the page menu's tile, the
   command bar's row, the sheet's field, ⌘⇧E's menu item) name the

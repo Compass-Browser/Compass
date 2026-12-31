@@ -844,6 +844,158 @@ compass-sidebar-node {
   padding-inline-start: 14px;
 }
 
+/* Settings › Design › Sidebar › Folder style (prefs::kFolderStyle;
+ * docs/design/sidebar.md, "Folder style"). Plain, the default, is the above.
+ * A folder without a color, and a live folder, is grey. */
+compass-sidebar-node[folder] {
+  --folder-border: rgba(128, 128, 128, 0.2);
+  --folder-fill: rgba(128, 128, 128, 0.094);
+  --folder-line: rgba(128, 128, 128, 0.42);
+}
+
+compass-sidebar-node[folder-color] {
+  --folder-border: color-mix(in srgb, var(--folder-color) 32%, transparent);
+  --folder-fill: color-mix(in srgb, var(--folder-color) 14%, transparent);
+  --folder-line: var(--folder-color);
+}
+
+/* Guide line: from under the folder's row to its last tab, centered on the
+ * folder's icon; the tabs move in to clear it. */
+:host([folder-style='guide']) [folder] > .folder-children {
+  padding-inline-start: 26px;
+  position: relative;
+}
+
+:host([folder-style='guide']) [folder] > .folder-children::before {
+  background: var(--folder-line);
+  border-radius: 1px;
+  content: '';
+  inset-block: 1px;
+  inset-inline-start: 17px;
+  pointer-events: none;
+  position: absolute;
+  width: 2px;
+}
+
+/* Cards: the folder and its tabs on a tint of its color, 6px apart (with the
+ * list's own 2). */
+:host([folder-style='cards']) compass-sidebar-node[folder] {
+  background: var(--folder-fill);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--folder-border);
+  margin-block: 2px;
+}
+
+:host([folder-style='cards']) [folder] > .folder-row {
+  border-radius: 12px;
+}
+
+:host([folder-style='cards']) [folder] > .folder-children {
+  padding: 2px 4px 6px 14px;
+}
+
+:host([folder-style='cards']) [folder] > .folder-children:dir(rtl) {
+  padding: 2px 14px 6px 4px;
+}
+
+/* A line between pinned entries (docs/design/sidebar.md, "Dividers"), with
+ * the user's icon and title, if any. Not .divider: that's the one between
+ * Pinned and Today. */
+.item-divider {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  display: flex;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  user-select: none;
+}
+
+.item-divider:focus-visible {
+  outline: 2px solid var(--color-sys-primary, #8ab4f8);
+  outline-offset: -2px;
+}
+
+.divider-title {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Some of it always shows beside a long title. */
+.divider-line {
+  background: rgba(128, 128, 128, 0.42);
+  flex: 1 0 16px;
+  height: 1px;
+}
+
+input.divider-title-input {
+  border: 2px solid var(--color-sys-primary, #8ab4f8);
+  border-radius: 6px;
+  box-sizing: border-box;
+  flex: 0 1 150px;
+  font-size: 12px;
+  height: 24px;
+  margin-inline-start: -6px;
+  outline: none;
+}
+
+input.divider-title-input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* A folder's or divider's own icon (docs/design/sidebar.md, "Icon and
+ * color"), in the favicons' column: a symbol in its color, or an emoji. */
+.own-icon {
+  --icon-size: 16px;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.own-icon[colored] {
+  opacity: 1;
+}
+
+.own-emoji {
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+  width: 16px;
+}
+
+/* Such an icon doesn't open as the folder's does, so the row says it: down
+ * for open. */
+.folder-chevron {
+  --icon-size: 12px;
+  --icon-stroke: 2.4;
+  flex-shrink: 0;
+  margin-inline: 4px 6px;
+  opacity: 0.7;
+  transform: rotate(90deg);
+  transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.folder-chevron[collapsed] {
+  transform: none;
+}
+
+.folder-chevron[collapsed]:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-chevron {
+    transition: none;
+  }
+}
+
 /* Tree-style tabs (docs/design/sidebar.md): the disclosure of a tab tree's
  * head sits in the row's padding, before the favicon. It shows while the
  * pointer is on the row, and always while the tree is collapsed. */

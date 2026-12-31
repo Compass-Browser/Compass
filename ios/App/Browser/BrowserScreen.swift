@@ -181,8 +181,9 @@ struct BrowserScreen: View {
       .safeAreaInset(edge: .bottom, spacing: 0) {
         VStack(spacing: 8) {
           if let pending = app.passwords.pendingSave { saveBanner(pending) }
-          barRow
+          if !hidesBar { barRow.transition(.opacity) }
         }
+        .animation(.easeOut(duration: 0.2), value: hidesBar)
         .animation(.snappy(duration: 0.25), value: app.passwords.pendingSave == nil)
         .modifier(PickerBarFade())
         // Incognito's bar is dark (the page keeps its own look).
@@ -190,6 +191,11 @@ struct BrowserScreen: View {
       }
     }
   }
+
+  /// Typing in the page: the bar would sit on the keyboard, over the page
+  /// (docs/design/ios.md, "The bar and the keyboard"). Under a sheet with a
+  /// field of its own (the command bar) it stays as it is.
+  private var hidesBar: Bool { KeyboardWatch.shared.isUp && !app.isPresenting }
 
   /// From one page to the next in the swipe's row.
   private var step: CGFloat { (pageWidth > 0 ? pageWidth : SidebarPanel.screenWidth) + TabSwipe.gap }
@@ -808,9 +814,8 @@ struct BrowserScreen: View {
     guard let tab = app.shownTab,
           let url = app.tabs.live[tab.id]?.url ?? URL(string: tab.url) else { return }
     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-    let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
     let anchor = menuCenter.map { CGRect(x: $0.x - 15, y: $0.y - 15, width: 30, height: 30) }
-    Presenter.present(sheet, from: anchor)
+    PageShare.present(url, title: tab.displayTitle, view: app.tabs.live[tab.id], from: anchor)
   }
 
   /// A long press on the address: Paste and Go when the clipboard holds a
@@ -846,10 +851,8 @@ struct BrowserScreen: View {
     Button("Copy URL", icon: "icon.copy") {
       CopyLink.copy(url)
     }
-    if let url {
-      ShareLink(item: url, subject: Text(app.shownTab?.displayTitle ?? "")) {
-        Label("Share", icon: "icon.share")
-      }
+    if url != nil {
+      Button("Share", icon: "icon.share") { sharePage() }
     }
     Button("Find on Page", icon: "icon.search") { app.findOnPage() }
       .disabled(view == nil)

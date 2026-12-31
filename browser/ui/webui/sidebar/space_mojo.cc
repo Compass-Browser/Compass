@@ -48,6 +48,15 @@ sidebar::mojom::SpaceIconPtr ToMojoIcon(const SpaceIcon& icon) {
   NOTREACHED();
 }
 
+std::optional<SpaceIcon> FromMojoIcon(
+    const sidebar::mojom::SpaceIconPtr& icon) {
+  if (!icon) {
+    return SpaceIcon();
+  }
+  return icon->is_emoji() ? SpaceIcon::Emoji(icon->get_emoji())
+                          : SpaceIcon::Symbol(icon->get_symbol());
+}
+
 sidebar::mojom::SpacePtr ToMojoSpace(const SpaceDirectory::Entry& entry,
                                      const Profile* own_profile) {
   const SpaceModel* space = entry.space;
@@ -170,14 +179,7 @@ void SetSpaceAppearance(SpaceModel& space,
 }
 
 void SetSpaceIcon(SpaceModel& space, const sidebar::mojom::SpaceIconPtr& icon) {
-  if (!icon) {
-    space.SetIcon(SpaceIcon());
-    return;
-  }
-  std::optional<SpaceIcon> valid = icon->is_emoji()
-                                       ? SpaceIcon::Emoji(icon->get_emoji())
-                                       : SpaceIcon::Symbol(icon->get_symbol());
-  if (valid) {
+  if (std::optional<SpaceIcon> valid = FromMojoIcon(icon)) {
     space.SetIcon(std::move(*valid));
   }
 }

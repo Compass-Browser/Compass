@@ -64,8 +64,12 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterIntegerPref(
       prefs::kActiveTabLook,
       static_cast<int>(prefs::ActiveTabLook::kAutomatic));
+  registry->RegisterIntegerPref(prefs::kFolderStyle,
+                                static_cast<int>(prefs::FolderStyle::kPlain));
   registry->RegisterBooleanPref(prefs::kCompactToolbar, false);
   registry->RegisterIntegerPref(prefs::kToolbarColor, 0);
+  registry->RegisterBooleanPref(prefs::kToolbarSiteNameOnly, false);
+  registry->RegisterBooleanPref(prefs::kToolbarCenterAddress, false);
   registry->RegisterBooleanPref(prefs::kShowToolbar, false);
   registry->RegisterBooleanPref(prefs::kSidebarOnRight, false);
   registry->RegisterIntegerPref(
@@ -79,6 +83,8 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kPinnedLinksInNewTab, false);
   registry->RegisterBooleanPref(prefs::kPeekRememberBounds, false);
   registry->RegisterDictionaryPref(prefs::kPeekBounds);
+  registry->RegisterBooleanPref(prefs::kLittleWindowRememberBounds, false);
+  registry->RegisterDictionaryPref(prefs::kLittleWindowBounds);
   registry->RegisterIntegerPref(
       prefs::kCommandBarCentering,
       static_cast<int>(prefs::CommandBarCentering::kPage));
@@ -88,6 +94,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
                                 static_cast<int>(prefs::NewTabPage::kEmpty));
   registry->RegisterStringPref(prefs::kNewTabImage, std::string());
   registry->RegisterStringPref(prefs::kNewTabURL, std::string());
+  registry->RegisterStringPref(prefs::kNewTabExtension, std::string());
   registry->RegisterDictionaryPref(prefs::kTabPreviewPlugins);
   claude::prefs::RegisterProfilePrefs(registry);
   // Sharing: "Your name for sharing" (compass::rooms::kDisplayNamePref,

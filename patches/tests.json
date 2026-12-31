@@ -509,7 +509,8 @@
   "patches/chrome-browser-renderer_context_menu-render_view_context_menu.cc.patch": {
     "tests": [
       "ReaderModeBrowserTest.ContextMenuOpensReader",
-      "ContextMenuIconsBrowserTest.PageAndLinkItems"
+      "ContextMenuIconsBrowserTest.PageAndLinkItems",
+      "PeekBrowserTest.OpensFromTheContextMenu"
     ]
   },
   "patches/chrome-browser-resources-downloads-downloads.html.patch": {
@@ -648,6 +649,16 @@
   "patches/chrome-browser-ui-browser_element_identifiers.h.patch": {
     "tests": [
       "CompassSidebarBrowserTest.ShownTabHasTheKeyboard"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_location_bar_model_delegate.cc.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.SiteNameOnlyAndCentered"
+    ]
+  },
+  "patches/chrome-browser-ui-browser_location_bar_model_delegate.h.patch": {
+    "tests": [
+      "SidebarHeaderBrowserTest.SiteNameOnlyAndCentered"
     ]
   },
   "patches/chrome-browser-ui-browser_web_contents_delegate-browser_web_contents_delegate.cc.patch": {
@@ -985,7 +996,8 @@
   },
   "patches/chrome-browser-ui-views-location_bar-location_bar_view.cc.patch": {
     "tests": [
-      "SidebarHeaderBrowserTest.ContentSettingIconsInThePill"
+      "SidebarHeaderBrowserTest.ContentSettingIconsInThePill",
+      "SidebarHeaderBrowserTest.SiteNameOnlyAndCentered"
     ]
   },
   "patches/chrome-browser-ui-views-omnibox-omnibox_view_views.cc.patch": {

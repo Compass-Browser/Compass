@@ -64,6 +64,9 @@ public final class SidebarNode: Identifiable {
     case folder
     case tab
     case split
+    /// A line between Pinned's entries, with a title and an icon if the user
+    /// gave it some (docs/design/sidebar.md, "Dividers").
+    case divider
 
     public var nodeType: NodeType? {
       switch self {
@@ -71,6 +74,7 @@ public final class SidebarNode: Identifiable {
       case .folder: .folder
       case .tab: .tab
       case .split: .split
+      case .divider: .divider
       }
     }
   }
@@ -91,7 +95,7 @@ public final class SidebarNode: Identifiable {
   /// Lowercase UUID; the same on every synced device (the sync client tag).
   public let id: String
   public let kind: Kind
-  /// A tab's page title; a folder's name.
+  /// A tab's page title; a folder's name; a divider's title, or empty.
   public internal(set) var title: String
   /// The name the user gave a tab, or empty.
   public internal(set) var customTitle: String
@@ -116,9 +120,14 @@ public final class SidebarNode: Identifiable {
   public internal(set) var archivedAt: Date?
   /// Folders: whether only the folder's own row shows.
   public internal(set) var collapsed: Bool
-  /// Folders: the folder's color (#35, "Colored folders"), never grey; nil
-  /// for none, and for other nodes. Saved and synced (CompassNode.color).
-  public internal(set) var color: SpaceColor?
+  /// Folders and dividers: the color (#35, "Colored folders"), one of the
+  /// palette or any other; nil for none, and for other nodes. Saved and
+  /// synced (CompassNode.color and color_rgb).
+  public internal(set) var color: RGB?
+  /// Folders and dividers: their own icon, as `Space.icon`; empty for the
+  /// usual folder (a divider: none), and for other nodes. One this version
+  /// can't show is kept. Saved and synced (CompassNode.icon).
+  public internal(set) var icon = ""
   /// Folders: whether it's a tab tree (docs/design/sidebar.md, "Tree-style
   /// tabs"; the desktop's SidebarNode::tab_tree()): drawn as its first
   /// entry, a tab or a split (its head), with the rest of its entries, the
@@ -198,13 +207,17 @@ public final class SidebarNode: Identifiable {
   public var isTab: Bool { kind == .tab }
   public var isFolder: Bool { kind == .folder }
   public var isSplit: Bool { kind == .split }
+  public var isDivider: Bool { kind == .divider }
+  /// Whether it can have a color and an icon of its own: a divider or a
+  /// folder (a live one shows its plugin's icon, but has a color).
+  public var hasLook: Bool { isFolder || isDivider }
   public var isLiveFolder: Bool { liveSource != nil }
   public var isLiveItem: Bool { !liveItemKey.isEmpty }
   /// A tab tree that has a head (a tab or a split first), drawn as that
   /// head's row.
   public var isHeadedTabTree: Bool {
     guard tabTree, let head = children.first else { return false }
-    return !head.isFolder
+    return !head.isFolder && !head.isDivider
   }
   /// The tab tree this node heads, if any: its parent, when that's a tab
   /// tree and this is its first entry (SpaceModel::GetTabTreeHeadedBy).

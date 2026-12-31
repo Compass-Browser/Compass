@@ -147,6 +147,8 @@ public struct SidebarTools {
         case .folder:
           text += "\(indent)- folder \"\(node.title)\" (folder_id \(Self.nodeID(node))):\n"
           list(node.children, depth + 1)
+        case .divider:
+          text += "\(indent)- divider\(node.title.isEmpty ? "" : " \"\(node.title)\"")\n"
         case .root:
           break
         }

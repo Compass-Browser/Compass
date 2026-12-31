@@ -43,11 +43,20 @@ header {
   padding: 10px 10px 10px 14px;
 }
 
+/* The assistant's color; the text's for GPT and servers with no name. */
 .logo {
-  background: #d97757;
+  background: var(--fg-dim);
   border-radius: 50%;
   height: 14px;
   width: 14px;
+}
+
+.logo[data-provider='anthropic'] {
+  background: #d97757;
+}
+
+.logo[data-provider='gemini'] {
+  background: #4285f4;
 }
 
 .title {

@@ -69,6 +69,7 @@ object CompassStyle {
     val indent = 18.dp
     val tileHeight = 56.dp
     val tileRadius = 16.dp
+    val cardRadius = 24.dp
 
     /** Tiles, the profile chip, the ⋯ circle, pressed rows. */
     val fill: Color

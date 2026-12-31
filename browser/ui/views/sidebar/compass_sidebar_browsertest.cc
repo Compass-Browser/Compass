@@ -124,6 +124,7 @@
 #include "compass/browser/ui/views/sidebar/sidebar_swap.h"
 #include "compass/browser/ui/views/sidebar/sidebar_tint.h"
 #include "compass/browser/ui/views/sidebar/space_icon_image.h"
+#include "compass/browser/ui/views/node_look_bubble/node_look_bubble.h"
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/sidebar/sidebar_store.h"
@@ -3659,6 +3660,83 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderCollapseIsShared) {
                                   content::JsReplace(kWaitForFolder, false)));
 }
 
+// Dividers, folders' own icons and the folder styles (docs/design/sidebar.md,
+// "Dividers", "Icon and color" and "Folder style").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DividersAndFolderStyles) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  SidebarNode* folder = model.AddFolder(model.pinned_root(), 0, u"Work");
+  model.SetNodeColor(folder, SpaceColor::FromRGB(0xE1, 0x1D, 0x74));
+  model.SetNodeIcon(folder, *SpaceIcon::Symbol("rocket"));
+  model.AddTab(folder, 0, GURL("https://a.test/"), u"A");
+  SidebarNode* plain = model.AddFolder(folder, 1, u"Plain");
+  model.AddTab(plain, 0, GURL("https://b.test/"), u"B");
+  SidebarNode* divider = model.AddDivider(model.pinned_root(), 1, u"Later");
+  content::WebContents* contents = sidebar_contents();
+  // |expression| once it's truthy, with |all| to find elements.
+  const auto wait_for = [&](std::string_view expression) {
+    return content::EvalJs(contents, base::StrCat({R"(
+      (async () => {
+        const root = document.querySelector('compass-sidebar-app').shadowRoot;
+        const all = selector => [...root.querySelectorAll(selector)];
+        while (true) {
+          const value = (() => { try { return ()", expression, R"(); }
+              catch (e) { return null; } })();
+          if (value) return value;
+          await new Promise(resolve => setTimeout(resolve, 20));
+        }
+      })())"}));
+  };
+  EXPECT_EQ("Later",
+            wait_for("all('.item-divider .divider-title')[0].textContent"));
+  // The folder's own icon in its color, with a chevron in place of the
+  // folder that opens; the plain one has the usual folder.
+  EXPECT_EQ("rgb(225, 29, 116)",
+            wait_for("getComputedStyle(all('.folder-row .own-icon')[0]).color"));
+  EXPECT_EQ(1, wait_for("all('.folder-chevron').length"));
+  EXPECT_EQ(1, wait_for("all('.folder-icon').length"));
+
+  // Renaming a divider, by the menu's Rename, to nothing: a plain line.
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      root.querySelector('.item-divider').dispatchEvent(
+          new MouseEvent('dblclick', {bubbles: true, composed: true}));
+      let input;
+      while (!(input = root.querySelector('.divider-title-input'))) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      input.value = '';
+      input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+      return true;
+    })())"));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return divider->title().empty(); }));
+  EXPECT_EQ(true, wait_for("!root.querySelector('.divider-title')"));
+
+  // A line in the folder's color, centered on its icon; grey for the plain
+  // folder inside, whatever's around it.
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetInteger(prefs::kFolderStyle,
+                    static_cast<int>(prefs::FolderStyle::kGuideLine));
+  EXPECT_EQ("rgb(225, 29, 116)",
+            wait_for("(style => style.width === '2px' && "
+                     "style.backgroundColor)(getComputedStyle("
+                     "all('.folder-children')[0], '::before'))"));
+  EXPECT_EQ("rgba(128, 128, 128, 0.42)",
+            wait_for("getComputedStyle(all('.folder-children')[1], "
+                     "'::before').backgroundColor"));
+
+  // Cards: each folder's element has the tint.
+  prefs->SetInteger(prefs::kFolderStyle,
+                    static_cast<int>(prefs::FolderStyle::kCards));
+  EXPECT_EQ(true, wait_for("getComputedStyle(all('[folder]')[0])"
+                           ".borderRadius === '12px' && "
+                           "getComputedStyle(all('[folder]')[0])"
+                           ".boxShadow.includes('inset')"));
+  EXPECT_EQ("rgba(128, 128, 128, 0.094)",
+            wait_for("getComputedStyle(all('[folder]')[1]).backgroundColor"));
+}
+
 // Folder colors and compact favorites (#35): the page draws a folder in its
 // color, and favorites smaller with the setting on.
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderColorsAndCompactFavorites) {
@@ -3923,6 +4001,60 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, ContextMenus) {
                                   content::JsReplace(kRightClick, ".tab")));
   ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
   EXPECT_TRUE(label_index(u"Unpin"));
+
+  SidebarContextMenu::SetShowCallbackForTesting({});
+}
+
+// The + menu's New Divider, to its title's field and its Icon and Color bubble
+// (docs/design/sidebar.md, "Dividers").
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NewDividerFromTheMenu) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  content::WebContents* contents = sidebar_contents();
+  ui::MenuModel* menu = nullptr;
+  SidebarContextMenu::SetShowCallbackForTesting(base::BindLambdaForTesting(
+      [&](ui::MenuModel* shown, const gfx::Point&) { menu = shown; }));
+  const auto choose = [&](std::u16string_view label) {
+    for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+      if (menu->GetLabelAt(i) == label) {
+        menu->ActivatedAt(i);
+        return true;
+      }
+    }
+    return false;
+  };
+  ASSERT_TRUE(content::ExecJs(contents, R"(
+    document.querySelector('compass-sidebar-app').shadowRoot
+        .querySelector('#addSpace').click();)"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+  ASSERT_TRUE(choose(u"New Divider"));
+  ASSERT_EQ(model.pinned_root()->children().size(), 1u);
+  const SidebarNode* divider = model.pinned_root()->children()[0].get();
+  EXPECT_EQ("Title (optional)", content::EvalJs(contents, R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      while (!root.activeElement?.classList.contains('divider-title-input')) {
+        await new Promise(r => setTimeout(r, 20));
+      }
+      return root.activeElement.placeholder;
+    })())"));  ASSERT_TRUE(content::ExecJs(contents, R"(
+    (input => {
+      input.value = 'Later';
+      input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+    })(document.querySelector('compass-sidebar-app').shadowRoot.activeElement)
+  )"));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return divider->title() == u"Later"; }));
+
+  menu = nullptr;
+  EXPECT_EQ(true, content::EvalJs(contents, R"(
+    document.querySelector('compass-sidebar-app').shadowRoot
+        .querySelector('.item-divider').dispatchEvent(new MouseEvent(
+            'contextmenu', {bubbles: true, composed: true, clientX: 40,
+                            clientY: 60}));)"));
+  ASSERT_TRUE(base::test::RunUntil([&] { return menu != nullptr; }));
+  ASSERT_TRUE(choose(u"Icon and Color…"));
+  EXPECT_TRUE(
+      base::test::RunUntil([] { return GetNodeLookContentsForTesting(); }));
 
   SidebarContextMenu::SetShowCallbackForTesting({});
 }

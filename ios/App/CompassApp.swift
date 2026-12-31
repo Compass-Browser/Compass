@@ -263,7 +263,7 @@ struct WindowRoot: View {
   /// An entry dragged out of another window: shown here, and its page
   /// moves here (the window is the key one).
   private func showDragged(_ entry: String, in app: AppModel) {
-    guard let node = app.store.node(id: entry), !node.isFolder else { return }
+    guard let node = app.store.node(id: entry), node.isTab || node.isSplit else { return }
     if app.selectedNode !== node, app.shownTab !== node { app.show(node) }
     AppServices.shared.activate(app)
   }
@@ -557,6 +557,7 @@ struct RootView: View {
       }
       .sheet(isPresented: $app.showingMenu) { PageMenu() }
       .sheet(item: $app.liveEditor) { LiveFolderEditor(target: $0) }
+      .sheet(item: $app.lookEditor) { NodeLookEditor(nodeID: $0.id) }
       // Peek: a link looked at in a card (Peek.swift).
       .sheet(item: $app.peek) { peek in
         PeekCard(peek: peek, store: app.store, open: { app.openPeek(in: $0) }, close: { app.closePeek() })

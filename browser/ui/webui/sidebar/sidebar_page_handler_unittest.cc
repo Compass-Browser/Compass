@@ -183,9 +183,14 @@ class FakePage : public sidebar::mojom::Page {
                            bool unseen) override {}
   void LiveFolderChanged(const std::string& id,
                          sidebar::mojom::LiveFolderPtr live_folder) override {}
-  void FolderColorChanged(const std::string& id,
-                          const std::string& color) override {
-    events_.push_back("folder color " + color);
+  void NodeLookChanged(const std::string& id,
+                       const std::string& color,
+                       sidebar::mojom::SpaceIconPtr icon) override {
+    events_.push_back(
+        "look " + color +
+        (icon ? " " + (icon->is_symbol() ? icon->get_symbol()
+                                         : icon->get_emoji())
+              : ""));
   }
   void LiveFolderStateChanged(
       const std::string& id,
@@ -235,6 +240,10 @@ class FakePage : public sidebar::mojom::Page {
   void SetActiveTabLook(sidebar::mojom::ActiveTabLook look) override {
     events_.push_back("active tab look " +
                       base::NumberToString(static_cast<int>(look)));
+  }
+  void SetFolderStyle(sidebar::mojom::FolderStyle style) override {
+    events_.push_back("folder style " +
+                      base::NumberToString(static_cast<int>(style)));
   }
   void SetMiniPlayersLook(bool compact, bool on_top) override {
     events_.push_back(std::string("mini players ") +
@@ -668,7 +677,7 @@ TEST_F(SidebarPageHandlerTest, CollapsesFolders) {
   EXPECT_TRUE(folder->collapsed());
   // A folder's change brings its color too (none here).
   EXPECT_THAT(page_.TakeEvents(),
-              ElementsAre("changed Work collapsed", "folder color "));
+              ElementsAre("changed Work collapsed", "look "));
 
   // The tree carries it, for a page that loads later.
   handler_remote_->RequestTree();
@@ -688,7 +697,7 @@ TEST_F(SidebarPageHandlerTest, CollapsesFolders) {
   Settle();
   EXPECT_FALSE(folder->collapsed());
   EXPECT_THAT(page_.TakeEvents(),
-              ElementsAre("changed Work", "folder color "));
+              ElementsAre("changed Work", "look "));
 }
 
 TEST_F(SidebarPageHandlerTest, ActivatingAnUnloadedPinnedNodeOpensIt) {
@@ -851,8 +860,8 @@ TEST_F(SidebarPageHandlerTest, TabTreeChangesReachThePage) {
   Settle();
 
   EXPECT_THAT(page_.TakeEvents(),
-              ElementsAre("changed Tree", "folder color ", "changed Tree tree",
-                          "folder color "));
+              ElementsAre("changed Tree", "look ", "changed Tree tree",
+                          "look "));
 }
 
 TEST_F(SidebarPageHandlerTest, FoldersInToday) {
@@ -1834,6 +1843,14 @@ TEST_F(SidebarPageHandlerTest, MovesToAnotherSpaceFromTheMenu) {
   // Only the other spaces.
   ASSERT_EQ(spaces->GetItemCount(), 1u);
   EXPECT_EQ(spaces->GetLabelAt(0), u"Work");
+  // Without an icon, its name alone; with one, the icon too.
+  EXPECT_TRUE(spaces->GetIconAt(0).IsEmpty());
+  work->SetIcon(*SpaceIcon::Symbol("star"));
+  menu = handler_->CreateContextMenu(a);
+  index = menu->GetIndexOfCommandId(Command::kMoveToSpace);
+  ASSERT_TRUE(index);
+  spaces = menu->GetSubmenuModelAt(*index);
+  EXPECT_FALSE(spaces->GetIconAt(0).IsEmpty());
   spaces->ActivatedAt(0);
   Settle();
 
@@ -1977,6 +1994,7 @@ TEST_F(SidebarPageHandlerTest, NewMenu) {
   };
   EXPECT_THAT(commands(), AllOf(Contains(Command::kNewSpace),
                                 Contains(Command::kNewFolder),
+                                Contains(Command::kNewDivider),
                                 Contains(Command::kNewEasel)));
   EXPECT_EQ(commands().front(), Command::kNewSpace);
 
@@ -2142,7 +2160,7 @@ TEST_F(SidebarPageHandlerTest, FolderMenu) {
   const std::string id = folder->id().AsLowercaseString();
   EXPECT_THAT(MenuCommands(id),
               ElementsAre(Command::kNewFolder, Command::kRename,
-                          Command::kFolderColor, Command::kUnpin,
+                          Command::kIconAndColor, Command::kUnpin,
                           Command::kRemove));
   page_.TakeEvents();
 
@@ -2157,42 +2175,79 @@ TEST_F(SidebarPageHandlerTest, FolderMenu) {
   EXPECT_THAT(space_model().pinned_root()->children(), IsEmpty());
 }
 
-// A folder's Color submenu (#35): none and the palette, the folder's own
-// checked; the page gets the color.
-TEST_F(SidebarPageHandlerTest, FolderColors) {
+// A folder's color and icon (docs/design/sidebar.md, "Icon and color")
+// reach the page; a live folder has neither.
+TEST_F(SidebarPageHandlerTest, NodeLooks) {
   handler_remote_->AddFolder(PinnedId(), 0, "Work");
   Settle();
   SidebarNode* folder = space_model().pinned_root()->children()[0].get();
-  const std::string id = folder->id().AsLowercaseString();
   EXPECT_EQ(GetTree()->pinned->children[0]->color, "");
-
-  std::unique_ptr<ui::SimpleMenuModel> menu = handler_->CreateContextMenu(id);
-  ASSERT_TRUE(menu);
-  ui::MenuModel* model = menu.get();
-  size_t index = 0;
-  ASSERT_TRUE(ui::MenuModel::GetModelAndIndexForCommandId(
-      Command::kFolderColorFirst + 5, &model, &index));
-  EXPECT_NE(model, menu.get());
-  EXPECT_EQ(model->GetItemCount(), 8u);
-  EXPECT_EQ(model->GetLabelAt(index), u"Red");
-  EXPECT_TRUE(model->IsItemCheckedAt(0));  // None.
+  EXPECT_FALSE(GetTree()->pinned->children[0]->icon);
   page_.TakeEvents();
-  model->ActivatedAt(index);
+
+  space_model().SetFolderColor(folder, 5);
   Settle();
-  EXPECT_EQ(folder->color(), 5);
-  EXPECT_THAT(page_.TakeEvents(), Contains("folder color #ef4444"));
+  EXPECT_THAT(page_.TakeEvents(), Contains("look #ef4444"));
   EXPECT_EQ(GetTree()->pinned->children[0]->color, "#ef4444");
 
-  // Checked now; None takes it away.
-  menu = handler_->CreateContextMenu(id);
-  model = menu.get();
-  ASSERT_TRUE(ui::MenuModel::GetModelAndIndexForCommandId(
-      Command::kFolderColorFirst + kFolderColorNone, &model, &index));
-  EXPECT_FALSE(model->IsItemCheckedAt(index));
-  EXPECT_TRUE(model->IsItemCheckedAt(4));  // Red, after None and 3 others.
-  model->ActivatedAt(index);
+  space_model().SetNodeColor(folder, SpaceColor::FromRGB(0xE1, 0x1D, 0x74));
+  space_model().SetNodeIcon(folder, *SpaceIcon::Symbol("rocket"));
   Settle();
-  EXPECT_EQ(folder->color(), kFolderColorNone);
+  EXPECT_THAT(page_.TakeEvents(), Contains("look #e11d74 rocket"));
+  sidebar::mojom::TreePtr tree = GetTree();
+  ASSERT_TRUE(tree->pinned->children[0]->icon);
+  EXPECT_EQ(tree->pinned->children[0]->icon->get_symbol(), "rocket");
+}
+
+// Dividers (docs/design/sidebar.md, "Dividers"): from the + menu, at the end
+// of Pinned, their title ready to type and free to be empty.
+TEST_F(SidebarPageHandlerTest, Dividers) {
+  handler_remote_->AddFolder(PinnedId(), 0, "Work");
+  Settle();
+  page_.TakeEvents();
+  handler_->ExecuteNewMenuCommand(Command::kNewDivider);
+  Settle();
+  ASSERT_EQ(space_model().pinned_root()->children().size(), 2u);
+  SidebarNode* folder = space_model().pinned_root()->children()[0].get();
+  SidebarNode* divider = space_model().pinned_root()->children()[1].get();
+  const std::string id = divider->id().AsLowercaseString();
+  EXPECT_EQ(divider->type(), SidebarNode::Type::kDivider);
+  EXPECT_THAT(page_.TakeEvents(), Contains("rename " + id));
+  EXPECT_THAT(MenuCommands(id),
+              ElementsAre(Command::kRename, Command::kIconAndColor,
+                          Command::kRemove));
+
+  handler_remote_->RenameFolder(id, "Later");
+  Settle();
+  EXPECT_EQ(divider->title(), u"Later");
+  handler_remote_->RenameFolder(id, "");
+  Settle();
+  EXPECT_EQ(divider->title(), u"");
+
+  // Into a folder, but not into Today.
+  handler_remote_->MoveNode(
+      id, space_model().today_root()->id().AsLowercaseString(), 0);
+  Settle();
+  EXPECT_EQ(divider->parent(), space_model().pinned_root());
+  handler_remote_->MoveNode(id, folder->id().AsLowercaseString(), 0);
+  Settle();
+  EXPECT_EQ(divider->parent(), folder);
+
+  Choose(id, Command::kRemove);
+  EXPECT_THAT(folder->children(), IsEmpty());
+}
+
+// Folder style follows its setting; one it doesn't know is Plain.
+TEST_F(SidebarPageHandlerTest, FolderStyle) {
+  PrefService* prefs = profile()->GetPrefs();
+  page_.TakeEvents();
+  prefs->SetInteger(prefs::kFolderStyle,
+                    static_cast<int>(prefs::FolderStyle::kCards));
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("folder style 2"));
+  prefs->SetInteger(prefs::kFolderStyle, 9);
+  Settle();
+  EXPECT_THAT(page_.TakeEvents(), Contains("folder style 0"));
 }
 
 // Compact favorites (#35) follows its setting.

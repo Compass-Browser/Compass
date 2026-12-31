@@ -18,6 +18,7 @@ struct StartupTab;
 
 namespace gfx {
 class Point;
+class Rect;
 }  // namespace gfx
 
 namespace tabs {
@@ -58,6 +59,13 @@ bool OpenInLittleWindows(const std::vector<StartupTab>& tabs,
 // Opens |url|, from another app, in a new little window of |profile| over
 // that app's window, and returns it.
 BrowserWindowInterface* OpenLittleWindow(Profile* profile, const GURL& url);
+
+// Where to open a little window last left at |bounds|, on a display with the
+// work area |from|: at the same place of the one with |to|, moved and made
+// smaller only as much as that needs.
+gfx::Rect FitLittleWindowBounds(const gfx::Rect& bounds,
+                                const gfx::Rect& from,
+                                const gfx::Rect& to);
 
 // Link routing (Arc's Air Traffic Control, docs/design/link-routing.md):
 // |url|, a link from another app, opens in the space a rule names for its

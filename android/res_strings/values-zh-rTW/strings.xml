@@ -391,6 +391,11 @@
   <string name="compass_settings_on_launch">啟動時</string>
   <string name="compass_settings_on_launch_sidebar">側邊欄</string>
   <string name="compass_settings_on_launch_last_tab">上個分頁</string>
+  <string name="compass_settings_folder_style">資料夾樣式</string>
+  <string name="compass_settings_folder_style_plain">簡潔</string>
+  <string name="compass_settings_folder_style_guide_line">引導線</string>
+  <string name="compass_settings_folder_style_cards">卡片</string>
+  <string name="compass_settings_folder_style_summary">側邊欄中開啟的資料夾如何顯示其分頁：使用資料夾顏色的線條或卡片。</string>
   <string name="compass_settings_sidebar_button">側邊欄按鈕</string>
   <string name="compass_settings_sidebar_button_summary">從工具列顯示側邊欄。在網址列向上滑動也可開啟</string>
   <string name="compass_settings_favorites_per_space">為每個空間使用單獨的我的最愛</string>
@@ -571,8 +576,14 @@
   <string name="compass_sidebar_collapse_tree">隱藏其下的分頁</string>
   <string name="compass_sidebar_rename_folder">重新命名資料夾</string>
   <string name="compass_sidebar_folder_color">顏色</string>
-  <string name="compass_sidebar_folder_color_ellipsis">顏色…</string>
   <string name="compass_sidebar_folder_color_none">無</string>
+  <string name="compass_sidebar_node_look">圖示和顏色…</string>
+  <string name="compass_sidebar_folder_icon">資料夾圖示</string>
+  <string name="compass_sidebar_new_divider">新增分隔線</string>
+  <string name="compass_sidebar_rename_divider">重新命名分隔線</string>
+  <string name="compass_sidebar_delete_divider">刪除分隔線</string>
+  <string name="compass_sidebar_divider">分隔線</string>
+  <string name="compass_sidebar_divider_title">標題（選填）</string>
   <string name="compass_sidebar_split_with">分割畫面對象</string>
   <string name="compass_sidebar_add_to_split">加入分割畫面</string>
   <string name="compass_sidebar_split_with_ellipsis">分割畫面對象…</string>
@@ -655,6 +666,7 @@
   <string name="compass_theme_fewer_colors">減少顏色</string>
   <string name="compass_theme_more_colors">增加顏色</string>
   <string name="compass_theme_colors">顏色</string>
+  <string name="compass_theme_any_color">任意顏色</string>
   <string name="compass_theme_lightness">亮度</string>
   <string name="compass_theme_gradients">漸層</string>
   <string name="compass_theme_color_pad">顏色面板</string>

@@ -161,6 +161,47 @@
         }
       }
     },
+    "Divider" : {
+      "comment" : "Undo toast: a sidebar divider (a line between pinned tabs) without a title, in “Closed <this>”.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divisore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divisor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分隔线"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "分隔線"
+          }
+        }
+      }
+    },
     "Dusk" : {
       "comment" : "Theme editor: name of a gradient preset.",
       "localizations" : {

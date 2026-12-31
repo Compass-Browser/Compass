@@ -117,6 +117,15 @@ bool IsTodayEntry(const SpaceModel& space, const SidebarNode& node) {
          node.parent()->type() != SidebarNode::Type::kSplit;
 }
 
+// Dividers are Pinned's; one goes into Today only with its folder
+// (docs/design/sidebar.md, "Dividers").
+bool IsDividerForToday(const SidebarNode& node,
+                       const SidebarNode& parent,
+                       const SpaceModel& target) {
+  return node.type() == SidebarNode::Type::kDivider &&
+         &parent == target.today_root();
+}
+
 }  // namespace
 
 // static
@@ -422,11 +431,6 @@ base::ListValue SpacesAndroid::SnapshotSection(
       case SidebarNode::Type::kFolder:
         dict.Set("type", "folder");
         dict.Set("collapsed", node.collapsed());
-        // Its color (#35, docs/design/sidebar.md, "Folder colors"): a
-        // palette index (kFolderColor*); none is left out.
-        if (IsFolderColor(node.color())) {
-          dict.Set("color", node.color());
-        }
         // A tab tree (docs/design/sidebar.md, "Tree-style tabs"): drawn as
         // its first entry, with the rest under it.
         if (node.tab_tree()) {
@@ -459,6 +463,9 @@ base::ListValue SpacesAndroid::SnapshotSection(
         dict.Set("fractions", std::move(fractions));
         break;
       }
+      case SidebarNode::Type::kDivider:
+        dict.Set("type", "divider");
+        break;
       default:
         dict.Set("type", "tab");
         if (node.unseen()) {
@@ -470,6 +477,20 @@ base::ListValue SpacesAndroid::SnapshotSection(
           dict.Set("short_title", base::UTF16ToUTF8(node.short_title()));
         }
         break;
+    }
+    // A folder's or divider's color and icon (docs/design/sidebar.md, "Icon
+    // and color"); none is left out.
+    if (CanHaveNodeLook(node)) {
+      if (std::optional<SkColor> color = GetNodeColor(node).tint()) {
+        dict.Set("color", base::StringPrintf(
+                              "#%02x%02x%02x", SkColorGetR(*color),
+                              SkColorGetG(*color), SkColorGetB(*color)));
+      }
+      if (node.icon().kind() == SpaceIcon::Kind::kEmoji) {
+        dict.Set("emoji", node.icon().value());
+      } else if (node.icon().kind() == SpaceIcon::Kind::kSymbol) {
+        dict.Set("symbol", node.icon().value());
+      }
     }
     dict.Set("title", base::UTF16ToUTF8(node.display_title()));
     dict.Set("url", node.url().spec());
@@ -1187,6 +1208,9 @@ void SpacesAndroid::MoveNode(const base::Uuid& node_id,
   SidebarNode* parent = section == Section::kToday && target->today_root()
                             ? target->today_root()
                             : target->pinned_root();
+  if (IsDividerForToday(*node, *parent, *target)) {
+    return;
+  }
   size_t index = parent == target->today_root() ? 0 : parent->children().size();
   if (target == from) {
     if (from->CanMove(node, parent)) {
@@ -1343,7 +1367,7 @@ bool SpacesAndroid::MoveNodeTo(const base::Uuid& node_id,
   SpaceModel* from = SpaceOf(node);
   SpaceModel* target = SpaceOf(parent);
   if (!node || !parent || !from || !target || node == parent ||
-      node->Contains(parent)) {
+      node->Contains(parent) || IsDividerForToday(*node, *parent, *target)) {
     return false;
   }
   size_t index = parent->children().size();
