@@ -81,6 +81,19 @@ inline constexpr char kWebKitPlayerSites[] = "compass.webkit_player.sites";
 inline constexpr char kWebKitPlayerAutoSites[] =
     "compass.webkit_player.auto_sites";
 
+// Windows, with the Widevine helper (docs/design/widevine-helper.md): what
+// the first protected player on each of its sites had, by registrable
+// domain: "audio", which stays in the helper, or "video", which it can't
+// show (webkit_player_pref.h, LeaveWidevineHelperForVideo()).
+inline constexpr char kWidevineHelperSites[] =
+    "compass.webkit_player.helper_sites";
+// Local State: the user agreed to download the helper, and the version
+// installed, if any (media/webkit/browser/widevine_helper_installer.h).
+inline constexpr char kWidevineHelperAllowed[] =
+    "compass.widevine_helper.allowed";
+inline constexpr char kWidevineHelperVersion[] =
+    "compass.widevine_helper.version";
+
 // Whether copying the page's link (Copy URL, the sidebar's Copy Link, and
 // Android's Copy URL) leaves out tracking parameters
 // (compass::RemoveTrackingParams(); docs/design/shortcuts.md "Clean

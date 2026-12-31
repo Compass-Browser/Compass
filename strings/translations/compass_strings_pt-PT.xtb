@@ -40,6 +40,7 @@
 <translation id="1174133047236966407">Não é possível acessar o servidor (<ph name="TIME"/>).</translation>
 <translation id="1175668460741986770">As pastas dinâmicas acessam <ph name="HOSTS"/></translation>
 <translation id="1176123604678140687">Mês de validade</translation>
+<translation id="1177973291224015059">Baixando o player de áudio</translation>
 <translation id="1178581264944972037">Pausar</translation>
 <translation id="1179882107795523482">Os espaços dele já foram importados antes, então ficaram como estão.</translation>
 <translation id="1181037720776840403">Remover</translation>
@@ -91,6 +92,7 @@
 <translation id="1350189949292903547">Adicionar uma lista</translation>
 <translation id="135085266245378412">O código mostrado no outro dispositivo</translation>
 <translation id="1358515537560885005">Seus espaços, senhas, histórico e mais em todos os seus dispositivos, criptografados em cada um deles: o servidor não consegue lê-los.</translation>
+<translation id="1359441413468011716">O Widevine falhou aqui, então o áudio toca no player do Compass</translation>
 <translation id="1361051044821341372">Link de convite</translation>
 <translation id="136408604613645594">Ajustar</translation>
 <translation id="1366434559813307610">Navegadores neste computador</translation>
@@ -199,6 +201,7 @@
 <translation id="1717218214683051432">Sensores de movimento</translation>
 <translation id="1718312936116502287">Use um endereço da Web; <ph name="QUERY"/> nele marca onde vai a consulta.</translation>
 <translation id="1718835860248848330">Última hora</translation>
+<translation id="1723367907378062077">Para áudio que não toca</translation>
 <translation id="1726070693250684801">Pesquisar “<ph name="PATTERN"/>” nos arquivos</translation>
 <translation id="1742469581923031760">Conectando…</translation>
 <translation id="1744073868469054263">Memória atualizada: <ph name="TEXT"/></translation>
@@ -344,6 +347,7 @@
 <translation id="2249734006322577433">Remover a extensão <ph name="EXTENSION"/></translation>
 <translation id="2251809247798634662">Nova janela anônima</translation>
 <translation id="2252402250586745771">Moldura da página</translation>
+<translation id="2268386157294651857">Não foi possível baixar o player de áudio</translation>
 <translation id="2277348798695860037">Login feito no ChatGPT</translation>
 <translation id="2278678774801607906">O que você faz em uma página.</translation>
 <translation id="2283340219607151381">Salvar e preencher endereços</translation>
@@ -597,6 +601,7 @@
 <translation id="330005531863250919">Agora o Compass pode usar seu plano do ChatGPT. Você pode fechar esta guia.</translation>
 <translation id="3308012418169790893">URL base</translation>
 <translation id="3308296529151984264">Salvar “<ph name="FILE"/>”</translation>
+<translation id="3316099321895659715">Este site não permite que o Compass reproduza o áudio diretamente. O Compass pode baixar um player para isso (cerca de <ph name="SIZE"/> MB) e mantê-lo atualizado. O servidor do Compass vê seu endereço IP, nunca o site nem o que você reproduz.</translation>
 <translation id="3319851601097956013">Criando seu endereço workers.dev…</translation>
 <translation id="3321495423948739063">Não foi possível armazenar a chave de sincronização.</translation>
 <translation id="3326655241685890930">Espaços</translation>
@@ -689,6 +694,7 @@
 <translation id="3684154112210773576">Exibida sobre a página inteira</translation>
 <translation id="3685185363911132916">Quando uma atualização estiver pronta, oferecer a reinicialização na parte inferior da barra lateral.</translation>
 <translation id="3686225439406983871">Opcional.</translation>
+<translation id="3687087352877266500">Player de áudio para este site</translation>
 <translation id="3691089693793767375">{COUNT, plural, =1 {1 guia, em Hoje} other {# guias, em Hoje}}</translation>
 <translation id="3693482992786874836">Esse número de cartão não é válido.</translation>
 <translation id="3712966523643024813">Novidades</translation>
@@ -1373,6 +1379,7 @@
 <translation id="6452212955424744272">Miniplayers compactos</translation>
 <translation id="6461319642584297393">um novo perfil</translation>
 <translation id="6464825623202322042">Este dispositivo</translation>
+<translation id="646605772744094683"><ph name="RECEIVED"/> de <ph name="TOTAL"/> MB</translation>
 <translation id="6466938629278113267">Enviar seus cookies de <ph name="SITES"/>, para que ele veja o que você vê quando faz login</translation>
 <translation id="6468485451923838994">Fontes</translation>
 <translation id="6469702164109431067">Senhas e chaves de acesso</translation>
@@ -1815,6 +1822,7 @@
 <translation id="8103186246529958600">O ChatGPT recusou o login (<ph name="ERROR"/>).</translation>
 <translation id="8105368624971345109">Desativar</translation>
 <translation id="8106024110623051095">Conversar com a IA</translation>
+<translation id="8108767219709700126">Baixar o player de áudio de que este site precisa?</translation>
 <translation id="8111142250381622108">Integrado</translation>
 <translation id="8114748585010498570">Esse plug-in não existe.</translation>
 <translation id="8120105058480869583">Nas configurações de rede do computador.</translation>
@@ -1953,6 +1961,7 @@
 <translation id="8617861055215681616">Abre em uma guia</translation>
 <translation id="8627706565932943526">Erro de sincronização</translation>
 <translation id="8641493952932121152">{COUNT, plural, =1 {1 favorito} other {# favoritos}}</translation>
+<translation id="8651230225486118833">O player de áudio está pronto</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {Exclui “<ph name="PROFILE_NAME"/>” com suas guias, histórico, senhas e outros dados neste dispositivo. Antes, mova para outro perfil os espaços que quer manter.} =1 {Exclui “<ph name="PROFILE_NAME"/>” com seu espaço, guias, histórico, senhas e outros dados neste dispositivo. Antes, mova para outro perfil os espaços que quer manter.} other {Exclui “<ph name="PROFILE_NAME"/>” com seus # espaços, guias, histórico, senhas e outros dados neste dispositivo. Antes, mova para outro perfil os espaços que quer manter.}}</translation>
 <translation id="8653132349465493117">Desafixar da barra de endereço</translation>
 <translation id="8653232100250783262">Quando uma guia é enviada para um iPhone ou celular Android, o servidor de push do Compass (<ph name="HOST"/>) avisa o aparelho na hora. Ele recebe o token de notificação de cada celular, nunca suas guias ou dados. Quando desativado, as guias enviadas chegam na próxima sincronização do celular.</translation>

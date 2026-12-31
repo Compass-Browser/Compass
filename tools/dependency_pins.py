@@ -164,6 +164,18 @@ PINS = {
         'releases': True,
         'osv': ('GIT', 'https://github.com/refi64/zypak'),
     },
+    # The Widevine helper's Electron and the tool that names its program.
+    'castlabs Electron': {
+        'pin': ('tools/widevine_helper.py', r"^ECS_VERSION = '([\d.]+)'"),
+        'github': 'castlabs/electron-releases',
+        'releases': True,
+        'osv': ('npm', 'electron'),
+    },
+    'rcedit': {
+        'pin': ('tools/widevine_helper.py', r"^RCEDIT_VERSION = '([\d.]+)'"),
+        'github': 'electron/rcedit',
+        'osv': ('npm', 'rcedit'),
+    },
 }
 
 # pin name: {advisory id: why it doesn't reach Compass}.

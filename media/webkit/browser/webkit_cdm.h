@@ -33,7 +33,9 @@ namespace compass::webkit {
 class WebKitCdm : public media::mojom::ContentDecryptionModule,
                   public WebKitPlayerPage::Client {
  public:
+  // `key_system` is com.apple.fps, or Widevine's in the Widevine helper.
   WebKitCdm(const base::UnguessableToken& id,
+            const std::string& key_system,
             scoped_refptr<WebKitPlayerPage> page,
             mojo::PendingReceiver<media::mojom::ContentDecryptionModule>
                 receiver,

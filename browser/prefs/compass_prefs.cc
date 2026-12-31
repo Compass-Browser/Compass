@@ -29,6 +29,7 @@ void RegisterCompassProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(prefs::kWebKitPlayerEnabled, true);
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
   registry->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
+  registry->RegisterDictionaryPref(prefs::kWidevineHelperSites);
   registry->RegisterBooleanPref(prefs::kRemoveTrackingFromCopiedLinks, true);
   registry->RegisterIntegerPref(prefs::kHistoryKeepDays, 90);
   registry->RegisterBooleanPref(prefs::kBangsEnabled, true);
@@ -124,6 +125,8 @@ void RegisterCompassLocalStatePrefs(PrefRegistrySimple* registry) {
   // translation.md, "Asking first"). By name, as above.
   registry->RegisterBooleanPref("compass.translate.model_downloads_allowed",
                                 false);
+  registry->RegisterBooleanPref(prefs::kWidevineHelperAllowed, false);
+  registry->RegisterStringPref(prefs::kWidevineHelperVersion, std::string());
   // The first-run onboarding was finished or skipped.
   registry->RegisterBooleanPref(prefs::kOnboardingDone, false);
   // Optional analytics: off until the user turns it on

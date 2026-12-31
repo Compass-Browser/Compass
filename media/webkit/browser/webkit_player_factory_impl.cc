@@ -14,22 +14,33 @@
 #include "content/public/browser/browser_context.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
+#include "build/build_config.h"
 #include "compass/media/webkit/browser/webkit_cdm.h"
 #include "compass/media/webkit/browser/webkit_player_impl.h"
 #include "compass/media/webkit/browser/webkit_player_page.h"
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 #include "compass/media/webkit/common/webkit_player_features.h"
-#include "compass/ui/external_layer/mojom/external_layer_registry.mojom.h"
-#include "content/public/browser/gpu_service_registry.h"
 #include "content/public/browser/document_user_data.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "mojo/public/cpp/bindings/remote.h"
 
+#if BUILDFLAG(IS_MAC)
+#include "compass/ui/external_layer/mojom/external_layer_registry.mojom.h"
+#include "content/public/browser/gpu_service_registry.h"
+#endif
+
+#if BUILDFLAG(IS_WIN)
+#include "compass/media/webkit/browser/widevine_helper_win.h"
+#endif
+
 namespace compass::webkit {
 
 namespace {
 
+// The Widevine helper (Windows) shows no picture, so only macOS tells the
+// GPU process where to find one.
+#if BUILDFLAG(IS_MAC)
 mojom::ExternalLayerRegistry& GetExternalLayerRegistry() {
   static base::NoDestructor<mojo::Remote<mojom::ExternalLayerRegistry>>
       registry;
@@ -42,6 +53,20 @@ mojom::ExternalLayerRegistry& GetExternalLayerRegistry() {
   }
   return *registry->get();
 }
+
+void RegisterLayer(const WebKitPlayerImpl& player) {
+  GetExternalLayerRegistry().Register(player.overlay_plane_id(),
+                                      player.ca_context_id());
+}
+void UnregisterLayer(const WebKitPlayerImpl& player) {
+  GetExternalLayerRegistry().Unregister(player.overlay_plane_id());
+}
+constexpr const char* kKeySystem = kFairPlayKeySystem;
+#else
+void RegisterLayer(const WebKitPlayerImpl& player) {}
+void UnregisterLayer(const WebKitPlayerImpl& player) {}
+constexpr const char* kKeySystem = kWidevineKeySystem;
+#endif
 
 // The WebKit data store a profile's player pages share, by a UUID made from
 // the profile's path; none for Incognito (WebKitPlayerPage::Create()).
@@ -119,10 +144,17 @@ void WebKitPlayerFactoryImpl::Create(
 // static
 bool WebKitPlayerFactoryImpl::IsWebKitPlayerSiteFor(
     content::RenderFrameHost* render_frame_host) {
+  content::BrowserContext* context = render_frame_host->GetBrowserContext();
+  const GURL& url =
+      render_frame_host->GetOutermostMainFrame()->GetLastCommittedURL();
+#if BUILDFLAG(IS_WIN)
+  // Without the helper the site's own Widevine is tried, and watched, and
+  // its failure offers the helper (widevine_helper_offer.h).
+  return WidevineHelper::IsInstalled() && IsWidevineHelperSite(context, url);
+#else
   // (The free function, not the mojo method of the same name.)
-  return ::compass::webkit::IsWebKitPlayerSite(
-      render_frame_host->GetBrowserContext(),
-      render_frame_host->GetOutermostMainFrame()->GetLastCommittedURL());
+  return ::compass::webkit::IsWebKitPlayerSite(context, url);
+#endif
 }
 
 WebKitPlayerFactoryImpl::WebKitPlayerFactoryImpl(
@@ -133,7 +165,7 @@ WebKitPlayerFactoryImpl::WebKitPlayerFactoryImpl(
 
 WebKitPlayerFactoryImpl::~WebKitPlayerFactoryImpl() {
   for (const auto& [id, player] : players_) {
-    GetExternalLayerRegistry().Unregister(player->overlay_plane_id());
+    UnregisterLayer(*player);
   }
   // A player keeps its page (its CDM's, maybe) alive until it goes.
   players_.clear();
@@ -182,8 +214,7 @@ void WebKitPlayerFactoryImpl::CreatePlayer(
       base::BindOnce(&WebKitPlayerFactoryImpl::OnPlayerGone,
                      // `this` owns the player.
                      base::Unretained(this), id));
-  GetExternalLayerRegistry().Register(impl->overlay_plane_id(),
-                                      impl->ca_context_id());
+  RegisterLayer(*impl);
   std::move(callback).Run(impl->overlay_plane_id());
   players_[id] = std::move(impl);
 }
@@ -210,7 +241,7 @@ void WebKitPlayerFactoryImpl::CreateCdm(CreateCdmCallback callback) {
   mojo::PendingRemote<media::mojom::ContentDecryptionModule> remote;
   const base::UnguessableToken id = base::UnguessableToken::Create();
   document_cdms->cdms[id] = std::make_unique<WebKitCdm>(
-      id, std::move(page), remote.InitWithNewPipeAndPassReceiver(),
+      id, kKeySystem, std::move(page), remote.InitWithNewPipeAndPassReceiver(),
       base::BindOnce(&DocumentCdms::Remove, document_cdms->GetWeakPtr(), id));
   auto context = media::mojom::CdmContext::New();
   context->cdm_id = id;
@@ -222,7 +253,7 @@ void WebKitPlayerFactoryImpl::OnPlayerGone(int id) {
   if (it == players_.end()) {
     return;
   }
-  GetExternalLayerRegistry().Unregister(it->second->overlay_plane_id());
+  UnregisterLayer(*it->second);
   players_.erase(it);
 }
 

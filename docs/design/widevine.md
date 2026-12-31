@@ -31,9 +31,12 @@ such signature, so the CDM runs as an unverified host:
 Getting VMP needs a production certificate. Two routes:
 
 1. Google's Widevine agreement (what Brave, Vivaldi, Opera have).
-2. castlabs EVS (free, made for Electron but signs any app with the Widevine
-   VMP format): sign the app after `codesign`, before notarization, in
-   `tools/compass sign`. Open item: try it on a Release build.
+2. castlabs: their free EVS service only signs apps built from their own
+   Electron releases. A custom Chromium needs their commercial certification,
+   with an audit.
+
+Spotify on Windows refuses Compass for this (issue #104). A signed helper app
+is being tried there: docs/design/widevine-helper.md.
 
 ## PlayReady
 

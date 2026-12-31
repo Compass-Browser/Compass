@@ -62,6 +62,20 @@ class WebKitMseRelay : public media::ChunkDemuxerObserver {
   WebKitMseRelay& operator=(const WebKitMseRelay&) = delete;
   ~WebKitMseRelay() override;
 
+  // The Widevine helper's players can be on any page (Windows), so every
+  // MediaSource's relay keeps its operations until the browser has said
+  // whether the page's site is one of the helper's. Once no page of the
+  // process is waiting for its answer and none was, all are let go, and what
+  // comes isn't kept. A process that has shown such a site keeps them all.
+  static void OnSiteAsked();
+  static void OnSiteAnswered(bool wanted);
+
+  // A relay those answers apply to (SetChunkDemuxerObserverFactory()).
+  static std::unique_ptr<WebKitMseRelay> CreateUntilAnswered();
+
+  // What the last MediaSource with sound in this process was given.
+  static mojom::ProtectedMedia MediaSeen();
+
   // The relay of the demuxer a renderer plays, or null.
   static WebKitMseRelay* FromChunkDemuxer(media::ChunkDemuxer* demuxer);
 
@@ -177,12 +191,21 @@ class WebKitMseRelay : public media::ChunkDemuxerObserver {
  private:
   class Connection;
 
+  // Drops what's kept and keeps nothing from now on, unless attached.
+  void Discard();
+  bool IsDiscarded() const;
+
   void Send(Op op);
   // Drops the oldest appends of `id` (after its first) while over the bound.
   void TrimCache(const std::string& id) EXCLUSIVE_LOCKS_REQUIRED(lock_);
 
+  // The SourceBuffers added so far (OnAddId(), main thread only).
+  bool has_audio_ = false;
+  bool has_video_ = false;
+
   mutable base::Lock lock_;
   bool attached_ GUARDED_BY(lock_) = false;
+  bool discarded_ GUARDED_BY(lock_) = false;
   // A URL player's relay (Load()).
   bool for_url_ GUARDED_BY(lock_) = false;
   // Before Attach(): the ops, in order, and the bytes they hold per id.

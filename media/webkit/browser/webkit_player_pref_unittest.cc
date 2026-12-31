@@ -4,6 +4,7 @@
 
 #include "compass/media/webkit/browser/webkit_player_pref.h"
 
+#include "base/values.h"
 #include "build/build_config.h"
 #include "compass/browser/prefs/compass_prefs.h"
 #include "components/prefs/pref_registry_simple.h"
@@ -19,6 +20,7 @@ class WebKitPlayerPrefTest : public testing::Test {
   WebKitPlayerPrefTest() {
     prefs_.registry()->RegisterDictionaryPref(prefs::kWebKitPlayerSites);
     prefs_.registry()->RegisterDictionaryPref(prefs::kWebKitPlayerAutoSites);
+    prefs_.registry()->RegisterDictionaryPref(prefs::kWidevineHelperSites);
   }
 
   TestingPrefServiceSimple prefs_;
@@ -35,6 +37,25 @@ TEST_F(WebKitPlayerPrefTest, KeysBySite) {
   EXPECT_EQ(WebKitPlayerSiteKey(GURL("file:///tmp/a.html")), "");
   EXPECT_FALSE(CanChooseWebKitPlayerFor(GURL("http://example.com/")));
   EXPECT_TRUE(CanChooseWebKitPlayerFor(GURL("https://example.com/")));
+}
+
+// The Widevine helper: a site's first protected player says whether it
+// stays (audio) or leaves (video), and later ones don't change it.
+TEST_F(WebKitPlayerPrefTest, WidevineHelperSites) {
+  const GURL music("https://open.music.example/");
+  const GURL video("https://video.example/");
+  KeepWidevineHelperForAudio(&prefs_, music);
+  EXPECT_FALSE(LeaveWidevineHelperForVideo(&prefs_, music));
+  EXPECT_FALSE(HasLeftWidevineHelper(&prefs_, music));
+
+  prefs_.SetDict(prefs::kWebKitPlayerAutoSites,
+                 base::DictValue().Set("video.example", "no-licence"));
+  EXPECT_TRUE(LeaveWidevineHelperForVideo(&prefs_, video));
+  EXPECT_TRUE(HasLeftWidevineHelper(&prefs_, video));
+  EXPECT_FALSE(IsWebKitPlayerAutoSite(&prefs_, video));
+  EXPECT_FALSE(LeaveWidevineHelperForVideo(&prefs_, video));
+  KeepWidevineHelperForAudio(&prefs_, video);
+  EXPECT_TRUE(HasLeftWidevineHelper(&prefs_, video));
 }
 
 // Linux has neither FairPlay nor PlayReady, so its list has no sites.

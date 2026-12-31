@@ -9,7 +9,9 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "build/build_config.h"
+#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/controls/rich_controls_container_view.h"
@@ -32,6 +34,12 @@
 #include "ui/views/layout/layout_provider.h"
 #include "ui/views/view_class_properties.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "compass/media/webkit/browser/widevine_helper_installer.h"
+#include "compass/media/webkit/browser/widevine_helper_offer.h"
+#include "compass/media/webkit/browser/widevine_helper_win.h"
+#endif
 
 namespace compass {
 
@@ -58,17 +66,24 @@ class WebKitPlayerPageInfoRow : public views::View {
   METADATA_HEADER(WebKitPlayerPageInfoRow, views::View)
 
  public:
-  WebKitPlayerPageInfoRow(PrefService* prefs, const GURL& url)
-      : prefs_(prefs), url_(url) {
+  WebKitPlayerPageInfoRow(content::WebContents* contents,
+                          PrefService* prefs,
+                          const GURL& url)
+      : contents_(contents->GetWeakPtr()),
+        prefs_(prefs),
+        url_(url),
+        helper_(webkit::IsWidevineHelperSiteByDefault(prefs, url)) {
     // RichControlsContainerView, as the permission switches use: it measures
     // the subtitle at the width left beside the icon and the switch, so a
     // subtitle that wraps grows the popup instead of cropping its bottom.
     SetUseDefaultFillLayout(true);
     auto* row = AddChildView(std::make_unique<RichControlsContainerView>());
-    row->SetIcon(ui::ImageModel::FromVectorIcon(vector_icons::kVideoLibraryIcon,
-                                                ui::kColorIcon, kIconSize));
-    row->SetTitle(
-        l10n_util::GetStringUTF16(kTitle));
+    const std::u16string title = l10n_util::GetStringUTF16(
+        helper_ ? IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_TITLE : kTitle);
+    row->SetIcon(ui::ImageModel::FromVectorIcon(
+        helper_ ? kQueueMusicIcon : vector_icons::kVideoLibraryIcon,
+        ui::kColorIcon, kIconSize));
+    row->SetTitle(title);
     subtitle_ = row->AddSecondaryLabel(std::u16string());
 
     auto toggle = std::make_unique<views::ToggleButton>(base::BindRepeating(
@@ -82,19 +97,38 @@ class WebKitPlayerPageInfoRow : public views::View {
                               views::DISTANCE_RELATED_LABEL_HORIZONTAL),
                           0, 0));
     toggle_ = row->AddControl(std::move(toggle));
-    toggle_->GetViewAccessibility().SetName(
-        l10n_util::GetStringUTF16(kTitle));
+    toggle_->GetViewAccessibility().SetName(title);
     Update();
   }
 
  private:
   void OnToggled() {
-    webkit::SetWebKitPlayerFor(prefs_, url_, toggle_->GetIsOn());
+    const bool on = toggle_->GetIsOn();
+    webkit::SetWebKitPlayerFor(prefs_, url_, on);
+#if BUILDFLAG(IS_WIN)
+    // Loads the page again, or offers the player's download first.
+    if (helper_ && on && contents_) {
+      webkit::OfferWidevineHelper(contents_.get(), /*user_asked=*/true);
+    }
+#endif
     Update();
   }
 
   void Update() {
     const bool on = webkit::IsWebKitPlayerOnFor(prefs_, url_);
+#if BUILDFLAG(IS_WIN)
+    if (helper_) {
+      // Not on without the player, whatever the site's setting.
+      const bool plays =
+          on && (webkit::WidevineHelper::IsInstalled() ||
+                 webkit::WidevineHelperInstaller::Get().IsInstalling());
+      toggle_->SetIsOn(plays);
+      subtitle_->SetText(l10n_util::GetStringUTF16(
+          plays ? IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_ON
+                : IDS_COMPASS_AUDIO_PLAYER_PAGE_INFO_OFF));
+      return;
+    }
+#endif
     toggle_->SetIsOn(on);
     int text = on ? kOn : IDS_COMPASS_WEBKIT_PLAYER_PAGE_INFO_OFF;
     // On by itself, after a Widevine failure.
@@ -105,8 +139,11 @@ class WebKitPlayerPageInfoRow : public views::View {
     subtitle_->SetText(l10n_util::GetStringUTF16(text));
   }
 
+  base::WeakPtr<content::WebContents> contents_;
   raw_ptr<PrefService> prefs_;
   const GURL url_;
+  // The Widevine helper's row, the audio player's (Windows).
+  const bool helper_;
   raw_ptr<views::Label> subtitle_ = nullptr;
   raw_ptr<views::ToggleButton> toggle_ = nullptr;
 };
@@ -127,6 +164,7 @@ void AddWebKitPlayerPageInfoRow(views::View* container,
     return;
   }
   container->AddChildView(std::make_unique<WebKitPlayerPageInfoRow>(
+      contents,
       Profile::FromBrowserContext(contents->GetBrowserContext())->GetPrefs(),
       url));
 }

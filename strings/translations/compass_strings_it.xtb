@@ -40,6 +40,7 @@
 <translation id="1174133047236966407">Impossibile raggiungere il server (<ph name="TIME"/>).</translation>
 <translation id="1175668460741986770">Le cartelle live raggiungono <ph name="HOSTS"/></translation>
 <translation id="1176123604678140687">Mese di scadenza</translation>
+<translation id="1177973291224015059">Download del lettore audio in corso</translation>
 <translation id="1178581264944972037">Metti in pausa</translation>
 <translation id="1179882107795523482">I suoi spazi erano già stati importati, quindi sono stati lasciati come sono.</translation>
 <translation id="1181037720776840403">Rimuovi</translation>
@@ -91,6 +92,7 @@
 <translation id="1350189949292903547">Aggiungi un elenco</translation>
 <translation id="135085266245378412">Il codice mostrato sull’altro dispositivo</translation>
 <translation id="1358515537560885005">I tuoi spazi, password, cronologia e altro su tutti i tuoi dispositivi, criptati su ogni dispositivo: il server non può leggerli.</translation>
+<translation id="1359441413468011716">Widevine non ha funzionato qui, quindi l’audio viene riprodotto nel lettore di Compass</translation>
 <translation id="1361051044821341372">Link di invito</translation>
 <translation id="136408604613645594">Adatta</translation>
 <translation id="1366434559813307610">Browser su questo computer</translation>
@@ -199,6 +201,7 @@
 <translation id="1717218214683051432">Sensori di movimento</translation>
 <translation id="1718312936116502287">Usa un indirizzo web; <ph name="QUERY"/> indica dove va inserita la ricerca.</translation>
 <translation id="1718835860248848330">Ultima ora</translation>
+<translation id="1723367907378062077">Per l’audio che non viene riprodotto</translation>
 <translation id="1726070693250684801">Ricerca di “<ph name="PATTERN"/>” nei file</translation>
 <translation id="1742469581923031760">Connessione in corso…</translation>
 <translation id="1744073868469054263">Memoria aggiornata: <ph name="TEXT"/></translation>
@@ -344,6 +347,7 @@
 <translation id="2249734006322577433">Rimuovi l’estensione <ph name="EXTENSION"/></translation>
 <translation id="2251809247798634662">Nuova finestra in incognito</translation>
 <translation id="2252402250586745771">Cornice della pagina</translation>
+<translation id="2268386157294651857">Impossibile scaricare il lettore audio</translation>
 <translation id="2277348798695860037">Accesso a ChatGPT effettuato</translation>
 <translation id="2278678774801607906">Quello che fai in una pagina.</translation>
 <translation id="2283340219607151381">Salva e compila gli indirizzi</translation>
@@ -597,6 +601,7 @@
 <translation id="330005531863250919">Ora Compass può usare il tuo piano ChatGPT. Puoi chiudere questa scheda.</translation>
 <translation id="3308012418169790893">URL di base</translation>
 <translation id="3308296529151984264">Salvataggio di “<ph name="FILE"/>”</translation>
+<translation id="3316099321895659715">Questo sito non consente a Compass di riprodurre direttamente il suo audio. Compass può scaricare un lettore apposito (circa <ph name="SIZE"/> MB) e tenerlo aggiornato. Il server di Compass vede il tuo indirizzo IP, mai il sito o ciò che riproduci.</translation>
 <translation id="3319851601097956013">Creazione del tuo indirizzo workers.dev…</translation>
 <translation id="3321495423948739063">Impossibile salvare la chiave di sincronizzazione.</translation>
 <translation id="3326655241685890930">Spazi</translation>
@@ -689,6 +694,7 @@
 <translation id="3684154112210773576">Mostrata su tutta la pagina</translation>
 <translation id="3685185363911132916">Quando un aggiornamento è pronto, proponi di riavviare in fondo alla barra laterale.</translation>
 <translation id="3686225439406983871">Facoltativo.</translation>
+<translation id="3687087352877266500">Lettore audio per questo sito</translation>
 <translation id="3691089693793767375">{COUNT, plural, =1 {1 scheda, in Oggi} other {# schede, in Oggi}}</translation>
 <translation id="3693482992786874836">Il numero della carta non è valido.</translation>
 <translation id="3712966523643024813">Novità</translation>
@@ -1373,6 +1379,7 @@
 <translation id="6452212955424744272">Mini player compatti</translation>
 <translation id="6461319642584297393">un nuovo profilo</translation>
 <translation id="6464825623202322042">Questo dispositivo</translation>
+<translation id="646605772744094683"><ph name="RECEIVED"/> di <ph name="TOTAL"/> MB</translation>
 <translation id="6466938629278113267">Invia i tuoi cookie per <ph name="SITES"/>, così il plug-in può vedere ciò che vedi quando hai eseguito l’accesso</translation>
 <translation id="6468485451923838994">Caratteri</translation>
 <translation id="6469702164109431067">Password e passkey</translation>
@@ -1815,6 +1822,7 @@
 <translation id="8103186246529958600">ChatGPT ha rifiutato l’accesso (<ph name="ERROR"/>).</translation>
 <translation id="8105368624971345109">Disattiva</translation>
 <translation id="8106024110623051095">Chatta con l’AI</translation>
+<translation id="8108767219709700126">Scaricare il lettore audio richiesto da questo sito?</translation>
 <translation id="8111142250381622108">Integrato</translation>
 <translation id="8114748585010498570">Questo plug-in non esiste.</translation>
 <translation id="8120105058480869583">Nelle impostazioni di rete del computer.</translation>
@@ -1953,6 +1961,7 @@
 <translation id="8617861055215681616">Si apre in una scheda</translation>
 <translation id="8627706565932943526">Errore di sincronizzazione</translation>
 <translation id="8641493952932121152">{COUNT, plural, =1 {1 preferito} other {# preferiti}}</translation>
+<translation id="8651230225486118833">Il lettore audio è pronto</translation>
 <translation id="8652261476525324440">{COUNT, plural, =0 {Elimina “<ph name="PROFILE_NAME"/>” con le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.} =1 {Elimina “<ph name="PROFILE_NAME"/>” con il suo spazio, le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.} other {Elimina “<ph name="PROFILE_NAME"/>” con i suoi # spazi, le sue schede, la cronologia, le password e gli altri dati su questo dispositivo. Prima sposta in un altro profilo gli spazi che vuoi conservare.}}</translation>
 <translation id="8653132349465493117">Rimuovi dalla barra degli indirizzi</translation>
 <translation id="8653232100250783262">Quando una scheda viene inviata a un iPhone o a un telefono Android, il relay push di Compass (<ph name="HOST"/>) lo avvisa subito. Riceve il token di notifica di ogni telefono, mai le tue schede o i tuoi dati. Se l’opzione è disattivata, le schede inviate arrivano alla successiva sincronizzazione del telefono.</translation>

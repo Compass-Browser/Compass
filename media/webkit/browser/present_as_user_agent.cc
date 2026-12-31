@@ -65,7 +65,9 @@ class PresentAsTabHelper
     }
     content::WebContents* contents = web_contents();
     blink::UserAgentOverride present_as = PresentAsOverride();
-    if (IsWebKitPlayerSite(contents->GetBrowserContext(), handle->GetURL())) {
+    content::BrowserContext* context = contents->GetBrowserContext();
+    if (IsWebKitPlayerSite(context, handle->GetURL()) &&
+        !IsWidevineHelperSite(context, handle->GetURL())) {
       contents->SetUserAgentOverride(present_as,
                                      /*override_in_new_tabs=*/false);
       handle->SetIsOverridingUserAgent(true);

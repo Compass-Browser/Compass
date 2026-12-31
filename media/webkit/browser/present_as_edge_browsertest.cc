@@ -106,6 +106,8 @@ IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, SettingOff) {
 // The site's switch, and a site moved after a Widevine failure.
 IN_PROC_BROWSER_TEST_F(PresentAsEdgeBrowserTest, SwitchAndMovedSites) {
   const GURL other = GURL(std::string("https://") + kOther + "/");
+  // A video site: the Widevine helper isn't for it.
+  LeaveWidevineHelperForVideo(prefs(), other);
   ASSERT_TRUE(MoveToWebKitPlayerAfterWidevineFailure(
       prefs(), other, WidevineFailure::kLicenceRefused));
   Open(kOther);

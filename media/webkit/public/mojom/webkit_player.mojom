@@ -125,6 +125,14 @@ enum WidevineFailure {
   kNoLicence,
 };
 
+// What a page gave its MediaSources. The Widevine helper plays audio only.
+enum ProtectedMedia {
+  kUnknown,
+  kAudio,
+  // Video, with or without audio.
+  kVideo,
+};
+
 // Exposed by the browser to renderer frames on macOS and Windows, where
 // protected video sites present as Safari or Edge.
 interface ProtectedVideoHost {
@@ -133,11 +141,21 @@ interface ProtectedVideoHost {
   // loaded again, presenting as Safari with FairPlay on macOS
   // (docs/design/webkit-player.md, "Which videos"), as Edge with PlayReady
   // on Windows (docs/design/present-as-edge.md).
-  OnWidevineFailure(WidevineFailure failure);
+  // `can_present_as_edge`: Windows, where PlayReady is offered; without it
+  // the site only moves to the Widevine helper
+  // (docs/design/widevine-helper.md).
+  // `media`: what the page plays, as far as it's known.
+  OnWidevineFailure(WidevineFailure failure,
+                    bool can_present_as_edge,
+                    ProtectedMedia media);
 
   // This document made a CDM for a DRM key system (not Clear Key): counted
   // for the daily analytics report, when it's on (docs/design/analytics.md).
   OnProtectedMediaStarted();
+
+  // Windows: the document's players and CDMs in the Widevine helper
+  // (docs/design/widevine-helper.md). Closed when that's off.
+  BindPlayerFactory(pending_receiver<WebKitPlayerFactory> factory);
 };
 
 // Exposed by the browser to renderer frames.

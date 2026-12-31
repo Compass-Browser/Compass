@@ -15,6 +15,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/unguessable_token.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "compass/media/webkit/browser/webkit_player_page.h"
 #include "compass/media/webkit/public/mojom/webkit_player.mojom.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -96,6 +97,16 @@ class WebKitPlayerImpl : public mojom::WebKitPlayer,
   void WebContentsDestroyed() override;
 
  private:
+#if BUILDFLAG(IS_WIN)
+  // The Widevine helper's players (docs/design/widevine-helper.md): the
+  // site's first one says whether the site stays there.
+  void OnHelperVideo();
+  void OnHelperPlays();
+
+  bool helper_has_video_ = false;
+  bool helper_played_ = false;
+#endif
+
   // Whether the page is still this player's (a newer player took it over).
   bool HasPage() const { return page_->player() == this; }
   void SetAudible(bool audible);

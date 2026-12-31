@@ -19,6 +19,28 @@ std::vector<uint8_t> Bytes(size_t size, uint8_t value) {
   return std::vector<uint8_t>(size, value);
 }
 
+TEST(WebKitMseRelayTest, MediaSeen) {
+  Relay audio;
+  audio.OnAddId("1", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+  // A moving cover beside it.
+  Relay cover;
+  cover.OnAddId("1", "video/mp4", "avc1.64001f");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+
+  Relay video;
+  video.OnAddId("1", "video/mp4", "avc1.64001f");
+  video.OnAddId("2", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kVideo);
+
+  Relay next;
+  next.OnAddId("1", "audio/mp4", "mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kAudio);
+  Relay both;
+  both.OnAddId("1", "video/mp4", "avc1.64001f, mp4a.40.2");
+  EXPECT_EQ(Relay::MediaSeen(), mojom::ProtectedMedia::kVideo);
+}
+
 TEST(WebKitMseRelayTest, KeepsOpsInOrderUntilAttached) {
   Relay relay;
   relay.OnAddId("1", "video/mp4", "avc1.64001f");
@@ -112,6 +134,41 @@ TEST(WebKitMseRelayTest, CacheIsBoundedAndKeepsTheFirstAppend) {
     }
   }
   EXPECT_EQ(kept, (std::vector<uint8_t>{0, 3, 4, 5}));
+}
+
+// Relays that wait for the browser's answers: let go when the last answer
+// comes and none was yes; kept from the first yes on. (The answers are the
+// process's, so this is one test.)
+TEST(WebKitMseRelayTest, KeptUntilTheSiteIsKnown) {
+  const std::vector<uint8_t> bytes(10);
+  auto append = [&](WebKitMseRelay& relay) {
+    relay.OnAppendToParseBuffer("a", bytes);
+    relay.OnRunSegmentParserLoop("a", base::TimeDelta(),
+                                 base::TimeDelta::Max(), base::TimeDelta());
+  };
+  WebKitMseRelay::OnSiteAsked();
+  WebKitMseRelay::OnSiteAsked();
+  auto relay = WebKitMseRelay::CreateUntilAnswered();
+  append(*relay);
+  WebKitMseRelay::OnSiteAnswered(false);
+  EXPECT_EQ(relay->cached_bytes_for_testing("a"), 10u);
+  WebKitMseRelay::OnSiteAnswered(false);
+  append(*relay);
+  EXPECT_EQ(relay->cached_bytes_for_testing("a"), 0u);
+  EXPECT_TRUE(relay->TakeCachedOpsForTesting().empty());
+
+  // Its demuxer made after the answer.
+  auto late = WebKitMseRelay::CreateUntilAnswered();
+  append(*late);
+  EXPECT_EQ(late->cached_bytes_for_testing("a"), 0u);
+
+  WebKitMseRelay::OnSiteAsked();
+  auto wanted = WebKitMseRelay::CreateUntilAnswered();
+  WebKitMseRelay::OnSiteAnswered(true);
+  WebKitMseRelay::OnSiteAsked();
+  WebKitMseRelay::OnSiteAnswered(false);
+  append(*wanted);
+  EXPECT_EQ(wanted->cached_bytes_for_testing("a"), 10u);
 }
 
 }  // namespace

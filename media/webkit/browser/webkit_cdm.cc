@@ -11,7 +11,6 @@
 #include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
-#include "compass/media/webkit/common/webkit_player_features.h"
 #include "media/base/cdm_key_information.h"
 #include "media/base/cdm_promise.h"
 #include "media/base/content_decryption_module.h"
@@ -104,18 +103,19 @@ std::vector<uint8_t> Decode(const std::string* base64) {
 
 WebKitCdm::WebKitCdm(
     const base::UnguessableToken& id,
+    const std::string& key_system,
     scoped_refptr<WebKitPlayerPage> page,
     mojo::PendingReceiver<media::mojom::ContentDecryptionModule> receiver,
     base::OnceClosure on_disconnect)
     : id_(id), page_(std::move(page)), receiver_(this, std::move(receiver)) {
   page_->AddCdm(id_.ToString(), this);
   receiver_.set_disconnect_handler(std::move(on_disconnect));
-  // MediaKeys for com.apple.fps in the document's page; its player's video
+  // MediaKeys for `key_system` in the document's page; its player's video
   // element uses them once the player is attached to this CDM.
   page_->Relay(base::DictValue()
                    .Set("op", "cdm.init")
                    .Set("cdm", id_.ToString())
-                   .Set("keySystem", kFairPlayKeySystem));
+                   .Set("keySystem", key_system));
 }
 
 WebKitCdm::~WebKitCdm() {

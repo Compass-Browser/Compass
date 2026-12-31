@@ -5,10 +5,14 @@
 #include "compass/media/webkit/renderer/webkit_mse_relay.h"
 
 #include <algorithm>
+#include <set>
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/synchronization/lock.h"
+#include "base/no_destructor.h"
 #include "base/logging.h"
+#include "base/memory/raw_ptr.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -49,6 +53,27 @@ std::vector<std::pair<base::TimeDelta, base::TimeDelta>> Removed(
 }
 
 }  // namespace
+
+// What the browser said about this process's pages (OnSiteAsked()).
+struct SiteAnswers {
+  // Whether every answer came, and none wants relays.
+  bool Unwanted() const EXCLUSIVE_LOCKS_REQUIRED(lock) {
+    return waiting == 0 && !wanted;
+  }
+
+  // Taken before a relay's own lock.
+  base::Lock lock;
+  int waiting GUARDED_BY(lock) = 0;
+  bool wanted GUARDED_BY(lock) = false;
+  mojom::ProtectedMedia media GUARDED_BY(lock) =
+      mojom::ProtectedMedia::kUnknown;
+  std::set<raw_ptr<WebKitMseRelay>> relays GUARDED_BY(lock);
+};
+
+SiteAnswers& GetSiteAnswers() {
+  static base::NoDestructor<SiteAnswers> answers;
+  return *answers;
+}
 
 // The player, on the media thread.
 class WebKitMseRelay::Connection : public mojom::WebKitPlayerClient {
@@ -163,7 +188,67 @@ class WebKitMseRelay::Connection : public mojom::WebKitPlayerClient {
 };
 
 WebKitMseRelay::WebKitMseRelay() = default;
-WebKitMseRelay::~WebKitMseRelay() = default;
+WebKitMseRelay::~WebKitMseRelay() {
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  answers.relays.erase(this);
+}
+
+// static
+void WebKitMseRelay::OnSiteAsked() {
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  ++answers.waiting;
+}
+
+// static
+void WebKitMseRelay::OnSiteAnswered(bool wanted) {
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  --answers.waiting;
+  answers.wanted |= wanted;
+  if (answers.Unwanted()) {
+    for (WebKitMseRelay* relay : answers.relays) {
+      relay->Discard();
+    }
+    answers.relays.clear();
+  }
+}
+
+// static
+std::unique_ptr<WebKitMseRelay> WebKitMseRelay::CreateUntilAnswered() {
+  auto relay = std::make_unique<WebKitMseRelay>();
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  if (answers.Unwanted()) {
+    relay->Discard();
+  } else {
+    answers.relays.insert(relay.get());
+  }
+  return relay;
+}
+
+// static
+mojom::ProtectedMedia WebKitMseRelay::MediaSeen() {
+  SiteAnswers& answers = GetSiteAnswers();
+  base::AutoLock lock(answers.lock);
+  return answers.media;
+}
+
+void WebKitMseRelay::Discard() {
+  base::AutoLock lock(lock_);
+  if (attached_) {
+    return;
+  }
+  discarded_ = true;
+  cache_.clear();
+  cached_bytes_.clear();
+}
+
+bool WebKitMseRelay::IsDiscarded() const {
+  base::AutoLock lock(lock_);
+  return discarded_;
+}
 
 // static
 WebKitMseRelay* WebKitMseRelay::FromChunkDemuxer(
@@ -251,6 +336,9 @@ void WebKitMseRelay::Send(Op op) {
     connection_.AsyncCall(&Connection::Send).WithArgs(std::move(op));
     return;
   }
+  if (discarded_) {
+    return;
+  }
   if (const auto* append = std::get_if<Append>(&op)) {
     const std::string id = append->id;
     cached_bytes_[id] += append->data.size();
@@ -300,6 +388,22 @@ std::vector<WebKitMseRelay::Op> WebKitMseRelay::TakeCachedOpsForTesting() {
 void WebKitMseRelay::OnAddId(const std::string& id,
                              const std::string& content_type,
                              const std::string& codecs) {
+  {
+    SiteAnswers& answers = GetSiteAnswers();
+    base::AutoLock lock(answers.lock);
+    const bool video = content_type.starts_with("video/");
+    has_video_ |= video;
+    // "avc1..., mp4a...": both in one.
+    has_audio_ |= !video || codecs.contains(',');
+    if (has_audio_) {
+      answers.media = has_video_ ? mojom::ProtectedMedia::kVideo
+                                 : mojom::ProtectedMedia::kAudio;
+    } else if (answers.media == mojom::ProtectedMedia::kUnknown) {
+      // A picture without sound, such as a cover that moves, says nothing
+      // about a page that plays audio beside it.
+      answers.media = mojom::ProtectedMedia::kVideo;
+    }
+  }
   Send(AddSourceBuffer{id, content_type, codecs});
 }
 
@@ -316,6 +420,9 @@ void WebKitMseRelay::OnRemoveId(const std::string& id) {
 
 void WebKitMseRelay::OnAppendToParseBuffer(const std::string& id,
                                            base::span<const uint8_t> data) {
+  if (IsDiscarded()) {
+    return;
+  }
   std::vector<uint8_t>& pending = pending_bytes_[id];
   pending.insert(pending.end(), data.begin(), data.end());
 }
