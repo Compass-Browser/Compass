@@ -80,9 +80,12 @@ Details: [docs/design/sync.md](docs/design/sync.md).
 Or with a package manager:
 
 ```sh
-brew install --cask compass-browser/tap/compass   # macOS, Homebrew
+brew install --cask compass-browser/tap/compass   # macOS, Homebrew (stable)
 winget install Compass.Browser                    # Windows, winget (stable)
 ```
+
+For the other channels on macOS, use `compass-browser/tap/compass@beta` or
+`compass-browser/tap/compass@canary`; `brew upgrade` updates those.
 
 On Arch Linux, there is a community-maintained AUR package,
 [compass-browser-bin](https://aur.archlinux.org/packages/compass-browser-bin).

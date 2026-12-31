@@ -514,19 +514,24 @@ software center, and take the new version at the next start.
 
 Compass is also installable with `brew install --cask
 compass-browser/tap/compass` on macOS and `winget install Compass.Browser`
-on Windows. Homebrew offers the newest release, canary ones included; winget
-only stable ones. Both leave updates to Compass's own updaters.
+on Windows. Homebrew has a cask for each channel; winget only gets stable
+releases.
 
-- **Homebrew:** the cask `compass` lives in our tap,
+- **Homebrew:** the casks `compass` (stable), `compass@beta` and
+  `compass@canary` live in our tap,
   [Compass-Browser/homebrew-tap](https://github.com/Compass-Browser/homebrew-tap)
-  (`Casks/compass.rb`), not in the official homebrew-cask. It points at the
-  GitHub release's `Compass-<version>.dmg` (universal), with
-  `auto_updates true` (Sparkle updates the app; `brew upgrade` leaves it
-  alone without `--greedy`), `depends_on macos: :ventura` (from
-  `LSMinimumSystemVersion`), a `livecheck` on `canary.json`'s `mac.version`,
+  (`Casks/`), not in the official homebrew-cask. Each points at the
+  GitHub release's `Compass-<version>.dmg` (universal), with `depends_on macos: :ventura` (from
+  `LSMinimumSystemVersion`), a `livecheck` on `<channel>.json`'s `mac.version`,
   and `zap` paths for the profile, caches and preferences.
   `brew audit --strict --online` reports one problem we accept: the
-  release is a GitHub prerelease, as every canary is.
+  release is a GitHub prerelease, as every beta and canary is.
+  The app follows the channel in its settings, stable unless changed,
+  whichever cask installed it. So only `compass` has `auto_updates true`
+  (Sparkle updates it; `brew upgrade` leaves it alone without `--greedy`);
+  `brew upgrade` updates the other two, and `uninstall quit:` makes it quit
+  and reopen Compass around that. They conflict with each other: all three
+  install `Compass.app`.
 - **winget:** the package `Compass.Browser` in
   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs), one
   version per stable Windows release (the Compass version, e.g.
@@ -544,14 +549,15 @@ only stable ones. Both leave updates to Compass's own updaters.
   The CompassInstaller with a window isn't used: winget wants a silent
   installer.
 - **Automation** (`tools/compass_tool/package_managers.py`): after
-  uploading the feeds, `release publish` commits the new cask to the tap
-  and `release promote` to stable (or `release publish-win --channel
+  uploading the feeds, `release publish` and `release promote` commit the
+  casks of the channels that get the release to the tap (a stable release
+  goes to all three, unless one has a newer version), and `release promote` to stable (or `release publish-win --channel
   stable`) opens a pull request to winget-pkgs (new
   manifests in `manifests/c/Compass/Browser/<version>/`, on a branch of a
   fork of winget-pkgs under the account `gh` is signed in as, made the
   first time). Both go through `gh api` with gh's own sign-in, so the
   release machine's gh account needs push access to the tap; nothing else
-  is configured and no token is stored. They do nothing when the tap has
+  is configured and no token is stored. They do nothing when a cask has
   that version or a newer one, or winget-pkgs has the version or an open
   pull request for it. A failure only prints a warning: the release is out
   by then. `--no-package-managers` or `COMPASS_SKIP_PACKAGE_MANAGERS=1`

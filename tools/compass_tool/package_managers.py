@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 """Homebrew and winget (docs/design/updates.md, "Package managers").
 
-After a release is published, `compass release publish` updates the
-Homebrew cask in the tap (Compass-Browser/homebrew-tap, `brew install
-compass-browser/tap/compass`). A Windows release that reaches stable
+After a release is published or promoted, the Homebrew casks of the channels
+that get it are updated in the tap (Compass-Browser/homebrew-tap: `compass`
+is stable, `compass@beta` and `compass@canary` the others). A Windows release that reaches stable
 (`promote`, or `publish-win` straight to it) gets a pull request to
 microsoft/winget-pkgs for Compass.Browser, from a fork of it under the
 account gh is signed in as. Both go through `gh api`, with
@@ -30,6 +30,8 @@ import subprocess
 import time
 from typing import Callable, Dict, List, Optional
 
+from . import release as releases
+
 HOMEPAGE = 'https://compassbrowser.org/'
 SOURCE_REPO = 'Compass-Browser/Compass'
 SHORT_DESCRIPTION = 'Open-source Arc alternative built on Chromium'
@@ -44,11 +46,11 @@ WINGET_CHANNEL = 'stable'
 # Homebrew ------------------------------------------------------------------
 
 TAP_REPO = 'Compass-Browser/homebrew-tap'
-CASK_PATH = 'Casks/compass.rb'
+TAP_NAME = 'compass-browser/tap'
 CASK_TOKEN = 'compass'
-# Sparkle's feed names the newest release of every channel; canary.json the
-# newest canary one, which the cask follows.
-FEED_URL = 'https://updates.compassbrowser.org/canary.json'
+# <channel>.json names the newest release a channel gets, which its cask
+# follows.
+FEED_URL = releases.BASE_URL + '/%s.json'
 # macOS releases' names in the cask's `depends_on macos:`, from the oldest
 # Compass supports (LSMinimumSystemVersion, 13.0).
 MACOS_NAMES = {
@@ -99,14 +101,36 @@ def macos_requirement(minimum: str) -> str:
   return ':%s' % name
 
 
+def cask_token(channel: str) -> str:
+  """compass, compass@beta or compass@canary."""
+  if channel == 'stable':
+    return CASK_TOKEN
+  return '%s@%s' % (CASK_TOKEN, channel)
+
+
+def cask_path(channel: str) -> str:
+  """Where |channel|'s cask is in the tap."""
+  return 'Casks/%s.rb' % cask_token(channel)
+
+
 def cask(version: str, sha256: str,
-         minimum_macos: str = DEFAULT_MINIMUM_MACOS) -> str:
-  """Casks/compass.rb for the macOS release |version| (its .dmg's SHA-256
-  is |sha256|)."""
+         minimum_macos: str = DEFAULT_MINIMUM_MACOS,
+         channel: str = 'stable') -> str:
+  """|channel|'s cask for the macOS release |version| (its .dmg's SHA-256
+  is |sha256|).
+
+  Compass updates itself on the channel picked in its settings, stable unless
+  changed, whichever cask installed it. So only the stable cask leaves updates
+  to the app; `brew upgrade` does the others', and quits and reopens Compass
+  around it."""
   if not re.fullmatch(r'\d+(\.\d+)*', version):
     raise PackageError('bad version %r' % version)
   if not re.fullmatch(r'[0-9a-f]{64}', sha256):
     raise PackageError('bad SHA-256 %r' % sha256)
+  stable = channel == 'stable'
+  # They all install Compass.app.
+  others = ''.join('    "%s/%s",\n' % (TAP_NAME, cask_token(c))
+                   for c in releases.CHANNELS if c != channel)
   return '''\
 cask "%(token)s" do
   version "%(version)s"
@@ -125,12 +149,13 @@ cask "%(token)s" do
     end
   end
 
-  auto_updates true
+%(auto_updates)s  conflicts_with cask: [
+%(others)s  ]
   depends_on macos: %(macos)s
 
   app "Compass.app"
 
-  zap trash: [
+%(uninstall)s  zap trash: [
     "~/Library/Application Support/Compass",
     "~/Library/Caches/Compass",
     "~/Library/Caches/%(bundle)s",
@@ -140,13 +165,17 @@ cask "%(token)s" do
   ]
 end
 ''' % {
-      'token': CASK_TOKEN,
+      'token': cask_token(channel),
       'version': version,
       'sha256': sha256,
       'repo': SOURCE_REPO,
       'desc': SHORT_DESCRIPTION,
       'homepage': HOMEPAGE,
-      'feed': FEED_URL,
+      'feed': FEED_URL % channel,
+      'auto_updates': '  auto_updates true\n' if stable else '',
+      'others': others,
+      'uninstall': '' if stable else
+                   '  uninstall quit: "%s"\n\n' % MAC_BUNDLE_ID,
       'macos': macos_requirement(minimum_macos),
       'bundle': MAC_BUNDLE_ID,
   }
@@ -375,20 +404,32 @@ def gh_api(method: str, path: str, payload: Optional[Dict] = None,
   return json.loads(done.stdout) if done.stdout.strip() else {}
 
 
-def update_tap(release: Dict, api: Api = gh_api) -> Optional[str]:
-  """Commits the cask for |release| (a releases.json entry with "mac") to
-  the tap, unless it names that version or a newer one already. Returns
-  the commit, or None when there was nothing to do."""
+def update_tap(release: Dict, api: Api = gh_api) -> Dict[str, str]:
+  """Commits the casks of the channels that get |release| (a releases.json
+  entry with "mac") to the tap, except those that name that version or a
+  newer one already. Returns the commits by cask, empty when there was
+  nothing to do."""
+  commits = {}
+  for channel in releases.CHANNELS:
+    if releases.gets(channel, release['channel']):
+      commit = _update_cask(release, channel, api)
+      if commit:
+        commits[cask_token(channel)] = commit
+  return commits
+
+
+def _update_cask(release: Dict, channel: str, api: Api) -> Optional[str]:
   mac = release.get('mac')
   if not mac:
     raise PackageError('release %s has no macOS build' % release['version'])
   version = release['version']
   text = cask(version, mac['sha256'],
-              mac.get('minimum_system_version') or DEFAULT_MINIMUM_MACOS)
-  path = 'repos/%s/contents/%s' % (TAP_REPO, CASK_PATH)
+              mac.get('minimum_system_version') or DEFAULT_MINIMUM_MACOS,
+              channel)
+  path = 'repos/%s/contents/%s' % (TAP_REPO, cask_path(channel))
   current = api('GET', path, missing_ok=True)
   payload = {
-      'message': '%s %s' % (CASK_TOKEN, version),
+      'message': '%s %s' % (cask_token(channel), version),
       'content': base64.b64encode(text.encode()).decode(),
   }
   if current:
@@ -476,16 +517,17 @@ def _warn(what: str, error: Exception) -> None:
 
 def after_mac_release(release: Dict, skip: bool = False,
                       api: Api = gh_api) -> None:
-  """The tap's cask, after |release| was published. Never raises."""
+  """The tap's casks, after |release| was published or promoted. Never
+  raises."""
   if skipped(skip):
     print('package managers skipped')
     return
   try:
-    commit = update_tap(release, api)
-    if commit:
+    commits = update_tap(release, api)
+    for token, commit in commits.items():
       print('Homebrew: %s now installs %s (%s)' %
-            (TAP_REPO, release['version'], commit[:10]))
-    else:
+            (token, release['version'], commit[:10]))
+    if not commits:
       print('Homebrew: %s has %s or newer already' %
             (TAP_REPO, release['version']))
   except Exception as e:  # pylint: disable=broad-except

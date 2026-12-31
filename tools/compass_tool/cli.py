@@ -957,10 +957,13 @@ def release_packages(args) -> None:
     try:
       if found.get('mac'):
         mac = found['mac']
-        print('# %s\n%s' % (package_managers.CASK_PATH, package_managers.cask(
-            found['version'], mac['sha256'],
-            mac.get('minimum_system_version') or
-            package_managers.DEFAULT_MINIMUM_MACOS)))
+        for channel in release.CHANNELS:
+          if release.gets(channel, found['channel']):
+            print('# %s\n%s' % (
+                package_managers.cask_path(channel), package_managers.cask(
+                    found['version'], mac['sha256'],
+                    mac.get('minimum_system_version') or
+                    package_managers.DEFAULT_MINIMUM_MACOS, channel)))
       if found.get('win'):
         for path, text in package_managers.winget_manifests(found).items():
           print('# %s\n%s' % (path, text))
@@ -1141,8 +1144,8 @@ def _release(layout: Layout, args) -> None:
       release.promote_on_github(found)
       release.upload(feeds)
     print('%s is on %s' % (args.version, to))
-    if found.get('win') and not args.no_upload:
-      package_managers.after_win_release(found, args.no_package_managers)
+    if not args.no_upload:
+      package_managers.after_release(found, args.no_package_managers)
     promote_android(args.version, to, args.no_upload)
     return
   if args.action == 'feeds':
@@ -1240,7 +1243,7 @@ def _release(layout: Layout, args) -> None:
   print('released %s on %s: %s' % (added['version'], args.channel,
                                    release.archive_url(added['mac'])))
   if not args.no_upload:
-    # The Homebrew tap's cask. Never fails the release (it's out by now).
+    # The Homebrew tap's casks. Never fails the release (it's out by now).
     package_managers.after_mac_release(added, args.no_package_managers)
   # The dSYMs of each CPU's build (a universal app's are in the per-CPU out
   # directories it was merged from).

@@ -83,6 +83,25 @@ class CaskTest(unittest.TestCase):
     self.assertIn('"~/Library/Preferences/it.cipi1965.compass.plist",', text)
     self.assertTrue(text.endswith('end\n'))
 
+  def test_channels(self):
+    self.assertEqual([pm.cask_path(c) for c in ('stable', 'beta', 'canary')],
+                     ['Casks/compass.rb', 'Casks/compass@beta.rb',
+                      'Casks/compass@canary.rb'])
+    stable = pm.cask('1.0', SHA)
+    self.assertIn('/stable.json"', stable)
+    self.assertNotIn('uninstall quit', stable)
+    for channel, other in (('beta', 'canary'), ('canary', 'beta')):
+      text = pm.cask('1.0', SHA, channel=channel)
+      self.assertTrue(text.startswith('cask "compass@%s" do\n' % channel))
+      self.assertIn('/%s.json"' % channel, text)
+      # The app would follow stable: `brew upgrade` updates these.
+      self.assertNotIn('auto_updates', text)
+      self.assertIn('  uninstall quit: "it.cipi1965.compass"\n', text)
+      self.assertIn('  conflicts_with cask: [\n'
+                    '    "compass-browser/tap/compass",\n'
+                    '    "compass-browser/tap/compass@%s",\n  ]\n' % other,
+                    text)
+
   def test_zap_paths_are_sorted(self):
     # brew style's Cask/ArrayAlphabetization.
     text = pm.cask('1.0', SHA)
@@ -226,14 +245,29 @@ class TapTest(unittest.TestCase):
         ('PUT', 'repos/Compass-Browser/homebrew-tap/contents/'):
             {'commit': {'sha': 'c0ffee'}},
     })
-    self.assertEqual(pm.update_tap(mac_release(), api), 'c0ffee')
+    self.assertEqual(pm.update_tap(mac_release(), api),
+                     {'compass@canary': 'c0ffee'})
     (_, path, payload), = api.made('PUT', 'repos/')
     self.assertEqual(path, 'repos/Compass-Browser/homebrew-tap/contents/'
-                     'Casks/compass.rb')
+                     'Casks/compass@canary.rb')
     self.assertEqual(payload['sha'], 'blob1')
-    self.assertEqual(payload['message'], 'compass 20261115.1657')
+    self.assertEqual(payload['message'], 'compass@canary 20261115.1657')
     self.assertEqual(base64.b64decode(payload['content']).decode(),
-                     pm.cask('20261115.1657', SHA))
+                     pm.cask('20261115.1657', SHA, channel='canary'))
+
+  def test_every_channel_that_gets_the_release(self):
+    api = FakeApi({
+        # Canary is ahead already.
+        ('GET', 'repos/Compass-Browser/homebrew-tap/contents/Casks/'
+                'compass@canary.rb'): self.current('20261116.0100'),
+        ('PUT', 'repos/'): {'commit': {'sha': 'c0ffee'}},
+    })
+    release = dict(mac_release(), channel='stable')
+    self.assertEqual(list(pm.update_tap(release, api)),
+                     ['compass', 'compass@beta'])
+    api.calls.clear()
+    release['channel'] = 'beta'
+    self.assertEqual(list(pm.update_tap(release, api)), ['compass@beta'])
 
   def test_creates_the_cask(self):
     api = FakeApi({('PUT', 'repos/'): {'commit': {'sha': 'c0ffee'}}})
@@ -242,7 +276,7 @@ class TapTest(unittest.TestCase):
 
   def test_leaves_a_newer_cask(self):
     api = FakeApi({('GET', 'repos/'): self.current('20261116.0100')})
-    self.assertIsNone(pm.update_tap(mac_release(), api))
+    self.assertEqual(pm.update_tap(mac_release(), api), {})
     self.assertFalse(api.made('PUT', 'repos/'))
 
 
@@ -409,7 +443,7 @@ class CliTest(unittest.TestCase):
 
   def promote(self, release, *flags):
     """`release promote` of |release|, with nothing leaving the machine;
-    returns the mock of after_win_release."""
+    returns the mock of after_release."""
     manifest = {'releases': [release]}
     with mock.patch.multiple(
         cli.release, load=mock.Mock(return_value=manifest),
@@ -418,20 +452,18 @@ class CliTest(unittest.TestCase):
         promote_on_github=mock.DEFAULT, upload=mock.DEFAULT), \
         mock.patch.object(cli.schedule, 'check'), \
         mock.patch.object(cli, 'promote_android'), \
-        mock.patch.object(pm, 'after_win_release') as after, \
+        mock.patch.object(pm, 'after_release') as after, \
         redirect_stdout(io.StringIO()):
       self.assertEqual(0, cli.main(['release', 'promote', release['version'],
                                     '--to', 'stable', *flags]) or 0)
     return after
 
-  def test_promoting_tells_winget(self):
+  def test_promoting_tells_the_package_managers(self):
     release = win_release(channel='beta')
     self.promote(release).assert_called_once_with(release, False)
     self.assertEqual('stable', release['channel'])
     self.promote(win_release(channel='beta'),
                  '--no-upload').assert_not_called()
-    mac = dict(mac_release(), channel='beta')
-    self.promote(mac).assert_not_called()
 
   def test_arguments(self):
     args = parser().parse_args(['release', 'packages', '20261115.1718',
