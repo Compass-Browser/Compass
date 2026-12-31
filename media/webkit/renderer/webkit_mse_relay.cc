@@ -12,6 +12,7 @@
 #include "base/synchronization/lock.h"
 #include "base/no_destructor.h"
 #include "base/logging.h"
+#include "base/memory/raw_ptr.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -66,7 +67,7 @@ struct SiteAnswers {
   bool wanted GUARDED_BY(lock) = false;
   mojom::ProtectedMedia media GUARDED_BY(lock) =
       mojom::ProtectedMedia::kUnknown;
-  std::set<WebKitMseRelay*> relays GUARDED_BY(lock);
+  std::set<raw_ptr<WebKitMseRelay>> relays GUARDED_BY(lock);
 };
 
 SiteAnswers& GetSiteAnswers() {
