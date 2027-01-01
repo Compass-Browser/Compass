@@ -729,6 +729,9 @@
   <message name="IDS_COMPASS_SIDEBAR_TIDIED_TOAST" desc="Message after Claude sorted the tabs of Today into folders; an Undo button follows.">
     {COUNT, plural, =1 {Tidied into 1 folder} other {Tidied into # folders}}
   </message>
+  <message name="IDS_COMPASS_SIDEBAR_FOLDER_DELETED_TOAST" desc="Message after the user deleted a sidebar folder, with its tabs; an Undo button follows.">
+    Folder deleted
+  </message>
   <message name="IDS_COMPASS_LIVE_FOLDERS_UNAVAILABLE" desc="Error: live folders (folders plugins fill with links) can&#x27;t be used in this profile.">
     Live folders aren't available here.
   </message>

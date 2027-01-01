@@ -67,10 +67,12 @@ const TIDY_MIN_ENTRIES = 5;
 // How long a toast stays.
 const TOAST_MS = 8000;
 
-// A message at the bottom of the sidebar, with Undo for a tidy.
+// A message at the bottom of the sidebar, with Undo for a tidy or a deleted
+// folder.
 export interface Toast {
   text: string;
   undoTidyId: number;
+  undoDeleteId: string|null;
 }
 // Crossing the gap between two rows doesn't hide the card.
 const HOVER_CARD_HIDE_DELAY_MS = 100;
@@ -525,8 +527,8 @@ export class CompassSidebarAppElement extends CrLitElement {
         this.tidyBusy_ = busy;
       }),
       router.showToast.addListener(
-          (text: string, undoTidyId: number) =>
-              this.showToast_({text, undoTidyId})),
+          (text: string, undoTidyId: number, undoDeleteId: string|null) =>
+              this.showToast_({text, undoTidyId, undoDeleteId})),
     ];
     // Diffs that arrive before the tree are about nodes the page doesn't know
     // yet, and the lookups below drop them. The tree already has them.
@@ -709,6 +711,23 @@ export class CompassSidebarAppElement extends CrLitElement {
     return this.spaces_.find(space => space.id === this.activeSpaceId_)
                ?.profileId ??
         null;
+  }
+
+  // A blank window's sidebar (docs/design/spaces.md, "Blank windows"): its
+  // tabs, and the menu button while the toolbar doesn't have it.
+  protected isBlankWindow_(): boolean {
+    return this.spaces_.some(space => space.blankWindow);
+  }
+
+  // The spaces' row: a blank window's own isn't in it.
+  protected getShownSpaces_(): Space[] {
+    return this.isBlankWindow_() ? [] : this.spaces_;
+  }
+
+  // How many buttons share the spaces' row, "+" among them unless the menu
+  // button is there, which puts both at the ends.
+  protected getSpacesRowCount_(): number {
+    return this.spaces_.length + (this.appMenuShown_ ? 0 : 1);
   }
 
   protected isActiveSpace_(space: Space): boolean {
@@ -1199,10 +1218,12 @@ export class CompassSidebarAppElement extends CrLitElement {
   }
 
   protected onToastUndoClick_() {
-    const id = this.toast_?.undoTidyId ?? 0;
+    const toast = this.toast_;
     this.hideToast_();
-    if (id) {
-      this.browserProxy_.handler.undoTidy(id);
+    if (toast?.undoTidyId) {
+      this.browserProxy_.handler.undoTidy(toast.undoTidyId);
+    } else if (toast?.undoDeleteId) {
+      this.browserProxy_.handler.undoDelete(toast.undoDeleteId);
     }
   }
 

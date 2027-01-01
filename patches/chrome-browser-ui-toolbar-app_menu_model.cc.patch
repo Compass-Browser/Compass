@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2ad5a956e 100644
+index 8a1d52f8b1db10677a500dc81ab1b0317630986f..5b63a5ad237a1172418689db74d279d604943dd7 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
 @@ -4,6 +4,10 @@
@@ -70,7 +70,17 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2
    GlobalError* error =
        GlobalErrorServiceFactory::GetForProfile(browser_->GetProfile())
            ->GetGlobalErrorByMenuItemCommandID(command_id);
-@@ -2202,6 +2223,9 @@ void AppMenuModel::Build() {
+@@ -2199,9 +2220,19 @@ void AppMenuModel::Build() {
+     }
+   }
+ 
++  // Compass: a window with no favorites, pinned tabs or spaces
++  // (docs/design/spaces.md, "Blank windows").
++  AddItemWithStringIdAndVectorIcon(
++      this, compass::kNewBlankWindowCommand,
++      compass::GetNewBlankWindowMenuStringId(),
++      features::IsRoundedIconsEnabled() ? kNewWindowIcon : kNewWindowOldIcon);
++
    AddSeparator(ui::NORMAL_SEPARATOR);
  
  #if !BUILDFLAG(IS_CHROMEOS)
@@ -80,7 +90,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2
    sub_menus_.push_back(std::make_unique<ProfileSubMenuModel>(
        this, browser()->GetProfile(),
        BrowserWindow::FromBrowser(browser())->GetColorProvider()));
-@@ -2216,6 +2240,7 @@ void AppMenuModel::Build() {
+@@ -2216,6 +2247,7 @@ void AppMenuModel::Build() {
    SetAccessibleNameAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
                        profile_submenu_model->accessible_name());
    AddSeparator(ui::SPACING_SEPARATOR);
@@ -88,7 +98,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2
  #endif
  
    if (!browser_->GetProfile()->IsGuestSession()) {
-@@ -2265,7 +2290,9 @@ void AppMenuModel::Build() {
+@@ -2265,7 +2297,9 @@ void AppMenuModel::Build() {
        features::IsRoundedIconsEnabled() ? kDownloadIcon : kDownloadMenuOldIcon);
    SetElementIdentifierAt(GetIndexOfCommandId(IDC_SHOW_DOWNLOADS).value(),
                           kDownloadsMenuItem);
@@ -99,7 +109,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2
      bookmark_sub_menu_model_ =
          std::make_unique<BookmarkSubMenuModel>(this, browser_);
  
-@@ -2279,7 +2306,10 @@ void AppMenuModel::Build() {
+@@ -2279,7 +2313,10 @@ void AppMenuModel::Build() {
          kBookmarksMenuItem);
    }
  
@@ -111,7 +121,7 @@ index 8a1d52f8b1db10677a500dc81ab1b0317630986f..fbced9b47fee5366d2c80fb60f24dbd2
      auto saved_tab_groups_model = std::make_unique<ui::SimpleMenuModel>(this);
      sub_menus_.push_back(std::move(saved_tab_groups_model));
      AddSubMenuWithStringIdAndVectorIcon(
-@@ -2503,6 +2533,22 @@ void AppMenuModel::Build() {
+@@ -2503,6 +2540,22 @@ void AppMenuModel::Build() {
                                         : vector_icons::kInfoRefreshOldIcon);
  #endif
  #endif

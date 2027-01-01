@@ -47,6 +47,37 @@ TEST(SpaceListTest, StartsWithOneActiveSpace) {
   EXPECT_EQ(list.active_space().name(), u"Home");
 }
 
+// A blank window's space (docs/design/spaces.md, "Blank windows") is found by
+// its ID and entries, but listed and told about nowhere.
+TEST(SpaceListTest, WindowSpacesAreBesideTheList) {
+  SpaceList list;
+  Recorder recorder;
+  list.AddObserver(&recorder);
+
+  SpaceModel* blank = list.AddWindowSpace();
+  const base::Uuid id = blank->id();
+  const SidebarNode* tab =
+      blank->AddTab(blank->today_root(), 0, GURL("https://a.test/"), u"A");
+  SidebarNode* favorite =
+      list.favorites().AddTab(list.favorites().pinned_root(), 0,
+                              GURL("https://b.test/"), u"B");
+
+  EXPECT_TRUE(list.IsWindowSpace(*blank));
+  EXPECT_FALSE(list.IsWindowSpace(list.active_space()));
+  EXPECT_EQ(list.spaces().size(), 1u);
+  EXPECT_EQ(list.FindSpace(id), blank);
+  EXPECT_EQ(list.FindSpaceOf(tab), blank);
+  EXPECT_FALSE(blank->has_pinned());
+  EXPECT_TRUE(list.StaysOnThisDevice(*tab));
+  EXPECT_FALSE(list.ShowsFavorite(*blank, *favorite));
+  EXPECT_TRUE(list.ShowsFavorite(list.active_space(), *favorite));
+
+  list.RemoveWindowSpace(*blank);
+  EXPECT_FALSE(list.FindSpace(id));
+  EXPECT_THAT(recorder.events, ElementsAre());
+  list.RemoveObserver(&recorder);
+}
+
 TEST(SpaceListTest, AddsSpacesAndSwitchesTheActiveOne) {
   SpaceList list;
   Recorder recorder;

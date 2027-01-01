@@ -387,17 +387,36 @@ compass-sidebar-preview[side='next'] {
 }
 
 /* The space switcher, under everything else. */
-/* The spaces centered under the sidebar; the app menu at its leading edge and
- * "+" at its trailing one, on the first row. The same room on both sides keeps
- * the spaces centered. */
+/* The spaces centered under the sidebar, "+" right after the last. Before they
+ * wrap, the gaps between them shrink from 6px to 2px (a hair under the exact
+ * share, so rounding doesn't wrap them). --count: the buttons in the row. */
 #spaces {
   align-items: center;
+  box-sizing: border-box;
+  column-gap: clamp(
+      2px, calc((100% - 24px * var(--count)) / max(var(--count) - 1, 1) - 0.1px),
+      6px);
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
   justify-content: center;
-  padding: 6px 38px 4px;
+  min-height: 34px;
+  padding: 6px 0 4px;
   position: relative;
+  row-gap: 6px;
+}
+
+/* With the app menu (the toolbar hidden): it's at the leading edge and "+" at
+ * the trailing one, on the first row. The same room on both sides keeps the
+ * spaces centered. */
+#spaces[with-menu] {
+  padding: 6px 38px 4px;
+}
+
+/* In a blank window. */
+#favorites[hidden],
+#spaceName[hidden],
+#spaces[hidden] {
+  display: none;
 }
 
 /* Hovered as the buttons over the address (upstream's, in SidebarHeader): the
@@ -444,6 +463,14 @@ compass-sidebar-preview[side='next'] {
 
 #addSpace {
   inset-inline-end: 0;
+}
+
+/* In the row, as big as a space. */
+#spaces:not([with-menu]) #addSpace {
+  flex: none;
+  height: 24px;
+  position: static;
+  width: 24px;
 }
 
 #appMenu {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239c9d269e0 100644
+index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..3e0716fd4f937f160c504359d9a228a5b72c31d7 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -29,6 +29,10 @@
@@ -13,7 +13,22 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
  namespace chrome {
  namespace {
  
-@@ -293,23 +297,32 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
+@@ -169,6 +173,14 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
+           .Build();
+   // clang-format on
+ 
++  // Compass: New Blank Window (docs/design/spaces.md, "Blank windows"), after
++  // the other new windows.
++  if (!is_pwa) {
++    [item.submenu
++        insertItem:compass::BuildNewBlankWindowMenuItem()
++           atIndex:[item.submenu indexOfItemWithTag:IDC_RESTORE_TAB]];
++  }
++
+   return item;
+ }
+ 
+@@ -293,23 +305,32 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
        Item(IDS_VIEW_MENU_MAC)
            .tag(IDC_VIEW_MENU)
            .submenu({
@@ -53,7 +68,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
                Item(IDS_VERTICAL_TABS_VIEW_MENU_TOGGLE_COLLAPSE)
                    .command_id(IDC_TOGGLE_VERTICAL_TABS_COLLAPSE)
                    .key_equivalent(@"L", NSEventModifierFlagCommand),
-@@ -374,9 +387,10 @@ NSMenuItem* BuildHistoryMenu(NSApplication* nsapp,
+@@ -374,9 +395,10 @@ NSMenuItem* BuildHistoryMenu(NSApplication* nsapp,
        Item(IDS_HISTORY_MENU_MAC)
            .tag(IDC_HISTORY_MENU)
            .submenu({
@@ -65,7 +80,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
                Item(IDS_HISTORY_BACK_MAC)
                    .command_id(IDC_BACK),
                Item(IDS_HISTORY_FORWARD_MAC)
-@@ -425,6 +439,9 @@ NSMenuItem* BuildBookmarksMenu(NSApplication* nsapp,
+@@ -425,6 +447,9 @@ NSMenuItem* BuildBookmarksMenu(NSApplication* nsapp,
    NSMenuItem* item =
        Item(IDS_BOOKMARKS_MENU)
            .tag(AppMenuModel::kBookmarksMenuPlaceholder)
@@ -75,7 +90,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
            .submenu({
                Item(bookmarks_manager_string_id)
                    .command_id(IDC_SHOW_BOOKMARK_MANAGER),
-@@ -451,6 +468,9 @@ NSMenuItem* BuildProfilesMenu(NSApplication* nsapp,
+@@ -451,6 +476,9 @@ NSMenuItem* BuildProfilesMenu(NSApplication* nsapp,
    NSMenuItem* item =
        Item(IDS_PROFILES_MENU_NAME)
            .tag(IDC_PROFILE_MAIN_MENU)
@@ -85,7 +100,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
            .submenu({})
            .Build();
    // clang-format on
-@@ -546,12 +566,15 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
+@@ -546,12 +574,15 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
                    .command_id(IDC_PIN_TARGET_TAB)
                    .is_alternate()
                    .key_equivalent(@"", NSEventModifierFlagOption),
@@ -103,7 +118,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
                Item(IDS_TAB_CXMENU_CLOSEOTHERTABS)
                    .command_id(IDC_WINDOW_CLOSE_OTHER_TABS),
                Item(is_rtl ? IDS_TAB_CXMENU_CLOSETABSTOLEFT
-@@ -564,8 +587,10 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
+@@ -564,8 +595,10 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
                    .command_id(IDC_MOVE_TAB_TO_NEW_WINDOW),
                Item(IDS_TAB_CXMENU_ADD_TAB_TO_NEW_SPLIT)
                    .command_id(IDC_NEW_SPLIT_TAB),
@@ -115,7 +130,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
                Item().is_separator(),
            })
            .Build();
-@@ -604,6 +629,9 @@ NSMenuItem* BuildHelpMenu(NSApplication* nsapp,
+@@ -604,6 +637,9 @@ NSMenuItem* BuildHelpMenu(NSApplication* nsapp,
            .submenu(items)
            .Build();
    // clang-format on
@@ -125,7 +140,7 @@ index 5e507eb268a573f8dd8f2b68facffe2c85344e0c..6b3a339145b8f7732dc97d77da1f8239
  
    nsapp.helpMenu = item.submenu;
    return item;
-@@ -628,6 +656,8 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
+@@ -628,6 +664,8 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
             &BuildBookmarksMenu,
             &BuildProfilesMenu,
             &BuildTabMenu,

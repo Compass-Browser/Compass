@@ -73,6 +73,15 @@ class SpaceList : public SpaceModel::Observer {
                        std::u16string name,
                        std::optional<base::Uuid> id = std::nullopt);
 
+  // A space of one window only, beside the list (a blank window's,
+  // docs/design/spaces.md, "Blank windows"): FindSpace() and FindSpaceOf()
+  // find it, but it isn't in spaces(), so nothing lists, saves, syncs or
+  // archives it, and observers don't hear of it. It has no Pinned, shows no
+  // favorites and is never active.
+  SpaceModel* AddWindowSpace();
+  void RemoveWindowSpace(const SpaceModel& space);
+  bool IsWindowSpace(const SpaceModel& space) const;
+
   // Removes and destroys |space|, which mustn't be the only one. If it's
   // active, the space after it becomes active (the one before, if it's last).
   void RemoveSpace(SpaceModel& space);
@@ -151,6 +160,7 @@ class SpaceList : public SpaceModel::Observer {
  private:
   SpaceModel favorites_{SpaceModel::Kind::kFavorites};
   std::vector<std::unique_ptr<SpaceModel>> spaces_;
+  std::vector<std::unique_ptr<SpaceModel>> window_spaces_;
   raw_ptr<SpaceModel> active_space_;
   bool has_pinned_ = true;
   bool favorites_per_space_ = false;

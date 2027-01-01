@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/autofill/popup/popup_base_view.cc b/chrome/browser/ui/views/autofill/popup/popup_base_view.cc
+index 60cc2bd11d1a6debe0ccada6c2841d21487eac39..90106d93289c81f8def8f4f9ed610034a6d3b3fd 100644
+--- a/chrome/browser/ui/views/autofill/popup/popup_base_view.cc
++++ b/chrome/browser/ui/views/autofill/popup/popup_base_view.cc
+@@ -506,6 +506,9 @@ void PopupBaseView::OnWidgetDestroying(views::Widget* widget) {
+ void PopupBaseView::RemoveWidgetObservers() {
+   if (parent_widget_) {
+     parent_widget_->RemoveObserver(this);
++    // Compass: not observed anymore, it can go away before this does, whose
++    // widget closes later (DoHide()). ~PopupBaseView() would use it then.
++    parent_widget_ = nullptr;
+   }
+   if (views::Widget* widget = GetWidget()) {
+     widget->RemoveObserver(this);

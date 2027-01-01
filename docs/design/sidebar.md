@@ -234,6 +234,11 @@ button. The page does this alone (`CompassSidebarNodeElement`'s
 `CloseNode()` is unchanged. Delete and Backspace on a focused row, and the
 context menu, still close at once.
 
+**Deleting a folder.** A folder goes with its tabs, so its × takes two
+clicks too, pinned or in Today, loaded tabs or not (#107). However it was
+deleted, the sidebar says "Folder deleted" with Undo, which puts back that
+folder (`UndoCloseOf()`), even if something else was closed after it.
+
 **Middle click** on a tab row or a split's pane does what its button does,
 by the same rules (`node.ts`, `close_()`): an open tab closes, a loaded
 pinned one unloads, and an unloaded pinned entry is removed on a second

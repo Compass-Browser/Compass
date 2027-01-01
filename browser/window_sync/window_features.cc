@@ -95,6 +95,12 @@ bool IsUsableNormalWindow(BrowserWindowInterface* browser) {
          !features->is_parking_window() && !features->swapped_away();
 }
 
+// The same, of the profile's own spaces: not a blank window.
+bool IsUsableSpaceWindow(BrowserWindowInterface* browser) {
+  return IsUsableNormalWindow(browser) &&
+         !WindowFeatures::From(browser)->is_blank_window();
+}
+
 // A usable normal window of |profile| other than |except| that shows |space|,
 // the most recently active first, or null.
 BrowserWindowInterface* FindWindowShowing(Profile* profile,
@@ -188,6 +194,8 @@ SwapWindowFactory& GetSwapWindowFactory() {
 }
 
 bool g_creating_swap_window = false;
+// Set while OpenBlankWindow() builds a window.
+bool g_creating_blank_window = false;
 // Set while BuildStandbyWindow() builds a window: it's a standby from the
 // start.
 bool g_creating_standby_window = false;
@@ -353,7 +361,8 @@ bool HasSeparateIncognitoWindows(Profile* profile) {
              static_cast<int>(prefs::IncognitoWindows::kSeparate);
 }
 
-// The space a new window shows: the profile's active one, except for an
+// The space a new window shows: the profile's active one, except for a blank
+// window, which has its own, outside the list, and for an
 // incognito window with separate windows (#52), which takes one no other
 // window has or shows, the active one if it can, else a new one; it's
 // then that window's own (SpaceService::SetWindowOwner()).
@@ -361,6 +370,9 @@ SpaceModel* PickWindowSpace(BrowserWindowInterface* browser,
                             SpaceService* service) {
   SpaceList& list = service->space_list();
   Profile* profile = browser->GetProfile();
+  if (g_creating_blank_window) {
+    return service->AddWindowSpace();
+  }
   if (browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
       service->creating_parking_window() || g_creating_standby_window ||
       g_creating_window_outside_sidebar ||
@@ -403,6 +415,9 @@ WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
       outside_sidebar_(g_creating_window_outside_sidebar ||
                        browser->GetType() ==
                            BrowserWindowInterface::TYPE_DEVTOOLS),
+      blank_closed_entries_(g_creating_blank_window
+                                ? std::make_unique<ClosedEntries>()
+                                : nullptr),
       scoped_data_holder_(browser->GetUnownedUserDataHost(), *this) {
   service_->space_list().AddObserver(this);
   if (is_parking_window_) {
@@ -423,7 +438,7 @@ WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
   } else {
     bridge_ = std::make_unique<TabStripBridge>(
         browser_, space_, &service_->space_list().favorites(), &registry(),
-        &service_->restored_tab_matcher(*space_), &service_->closed_entries(),
+        &service_->restored_tab_matcher(*space_), &closed_entries(),
         !outside_sidebar_);
   }
   active_tab_subscription_ =
@@ -432,7 +447,7 @@ WindowFeatures::WindowFeatures(BrowserWindowInterface* browser)
   did_become_active_subscription_ =
       browser_->RegisterDidBecomeActive(base::BindRepeating(
           &WindowFeatures::OnWindowBecameActive, base::Unretained(this)));
-  if (!outside_sidebar_) {
+  if (!outside_sidebar_ && !is_blank_window()) {
     MaybeShowFirstSpaceAtStartup(browser_);
   }
   WatchLastActiveProfiles();
@@ -462,7 +477,7 @@ WindowFeatures::~WindowFeatures() {
   GlobalBrowserCollection::GetInstance()->ForEach(
       [&](BrowserWindowInterface* other) {
         other_window =
-            other != browser_ && IsUsableNormalWindow(other) &&
+            other != browser_ && IsUsableSpaceWindow(other) &&
             (other->GetProfile() == profile ||
              (listed && SpaceDirectory::IsListable(other->GetProfile())));
         return !other_window;
@@ -493,6 +508,14 @@ WindowFeatures::~WindowFeatures() {
 }
 
 void WindowFeatures::RemoveOwnSpaces() {
+  if (is_blank_window()) {
+    // After the window, its sidebar and its tabs are gone.
+    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(&SpaceService::RemoveWindowSpace, service_->GetWeakPtr(),
+                       space_->id()));
+    return;
+  }
   std::vector<base::Uuid> own = service_->ReleaseWindowSpaces(browser_);
   if (own.empty()) {
     return;
@@ -528,7 +551,15 @@ WindowFeatures* WindowFeatures::From(BrowserWindowInterface* browser) {
   return Get(browser->GetUnownedUserDataHost());
 }
 
+ClosedEntries& WindowFeatures::closed_entries() {
+  return is_blank_window() ? *blank_closed_entries_
+                           : service_->closed_entries();
+}
+
 void WindowFeatures::AddSpaceAndSwitch(bool synced) {
+  if (is_blank_window()) {
+    return;
+  }
   SpaceList& list = service_->space_list();
   SpaceModel* space =
       list.AddSpace(list.spaces().size(),
@@ -573,7 +604,9 @@ void WindowFeatures::SwitchToSpaceWith(SpaceModel& target,
                                        base::FunctionRef<void()> hand_over) {
   TRACE_EVENT0("browser", "Compass.SwitchToSpace");
   CHECK(service_->space_list().FindSpace(target.id()) == &target);
-  if (is_parking_window_ || &target == space_) {
+  // A blank window keeps its own, and no other window shows that.
+  if (is_parking_window_ || &target == space_ || is_blank_window() ||
+      service_->space_list().IsWindowSpace(target)) {
     return;
   }
   for (Observer& observer : observers_) {
@@ -689,7 +722,7 @@ void WindowFeatures::WakeFromStandby() {
   // Its tabs join the space, as a new window's would (the constructor).
   bridge_ = std::make_unique<TabStripBridge>(
       browser_, space_, &service_->space_list().favorites(), &registry(),
-      &service_->restored_tab_matcher(*space_), &service_->closed_entries(),
+      &service_->restored_tab_matcher(*space_), &closed_entries(),
       !outside_sidebar_);
   for (Observer& observer : observers_) {
     observer.OnSpaceSwitched();
@@ -735,7 +768,7 @@ void WindowFeatures::EnterCurrentSpace(bool reopen_last_entry,
   // 4. Every tab already has a node, so the bridge adds none.
   bridge_ = std::make_unique<TabStripBridge>(
       browser_, space_, &service_->space_list().favorites(), &registry(),
-      &service_->restored_tab_matcher(target), &service_->closed_entries(),
+      &service_->restored_tab_matcher(target), &closed_entries(),
       !outside_sidebar_);
 
   // 5. Show what the space showed last, loading it if it isn't open (after a
@@ -939,7 +972,10 @@ void WindowFeatures::RememberShownEntry() {
 }
 
 void WindowFeatures::OnWindowBecameActive(BrowserWindowInterface* browser) {
-  // New windows open in the space used last.
+  // New windows open in the space used last, which a blank window's isn't.
+  if (is_blank_window()) {
+    return;
+  }
   service_->space_list().SetActiveSpace(*space_);
 }
 
@@ -987,6 +1023,10 @@ void MoveEntry(Profile* profile,
   SpaceModel* source = list.favorites().Contains(node)
                            ? &list.favorites()
                            : list.FindSpaceOf(node);
+  // A blank window doesn't show the favorites, so it can't add to them.
+  if (source && &target == &list.favorites() && list.IsWindowSpace(*source)) {
+    return;
+  }
   if (!source || (&target != &list.favorites() &&
                   list.FindSpace(target.id()) != &target) ||
       !source->CanMoveToSpace(node, target, new_parent)) {
@@ -1073,7 +1113,7 @@ void PlaceRestoredTabs(SpaceService& service, bool send_to_other_spaces) {
   ProfileBrowserCollection::GetForProfile(service.profile())
       ->ForEach(
           [&](BrowserWindowInterface* window) {
-            if (!IsUsableNormalWindow(window)) {
+            if (!IsUsableSpaceWindow(window)) {
               return true;
             }
             if (!last_used) {
@@ -1421,6 +1461,12 @@ BrowserWindowInterface* SwitchWindowToSpace(BrowserWindowInterface* browser,
           &space) {
     return nullptr;
   }
+  // Nor does a blank window leave its space, or another window show it.
+  if (&features->space_model() != &space &&
+      (features->is_blank_window() ||
+       SpaceService::Get(profile)->space_list().IsWindowSpace(space))) {
+    return nullptr;
+  }
   if (profile == browser->GetProfile()) {
     features->SwitchToSpace(space);
     return browser;
@@ -1519,6 +1565,9 @@ void SetSwapPresenter(SwapPresenter presenter) {
 
 std::vector<SpaceDirectory::Entry> GetSwitchableSpaces(
     BrowserWindowInterface* browser) {
+  if (IsBlankWindow(browser)) {
+    return {};
+  }
   Profile* profile = browser->GetProfile();
   SpaceDirectory* directory =
       SpaceDirectory::IsListable(profile) ? SpaceDirectory::Get() : nullptr;
@@ -1611,11 +1660,42 @@ bool KeepWindowWithNoTabs(BrowserWindowInterface* browser) {
   return features->tab_strip_bridge().KeepWindowWithNoTabs();
 }
 
+BrowserWindowInterface* OpenBlankWindow(BrowserWindowInterface* from) {
+  Profile* profile = from->GetProfile();
+  BrowserWindowCreateParams params(BrowserWindowInterface::TYPE_NORMAL,
+                                   profile, /*from_user_gesture=*/true);
+  // It's for now: it isn't restored, and opening one doesn't restore others.
+  params.omit_from_session_restore = true;
+  params.should_trigger_session_restore = false;
+  params.vertical_tab_strip_collapsed = true;
+  if (const tabs::VerticalTabStripStateController* sidebar =
+          tabs::VerticalTabStripStateController::From(from)) {
+    params.vertical_tab_strip_uncollapsed_width =
+        sidebar->GetUncollapsedWidth();
+  }
+  BrowserWindowInterface* window;
+  {
+    base::AutoReset<bool> creating(&g_creating_blank_window, true);
+    window = CreateBrowserWindow(std::move(params));
+  }
+  if (!window) {
+    return nullptr;
+  }
+  OpenEmptyTab(window);
+  window->GetWindow()->Show();
+  return window;
+}
+
+bool IsBlankWindow(BrowserWindowInterface* browser) {
+  WindowFeatures* features = WindowFeatures::From(browser);
+  return features && features->is_blank_window();
+}
+
 BrowserWindowInterface* FindLastActiveWindow(Profile* profile) {
   BrowserWindowInterface* found = nullptr;
   ProfileBrowserCollection::GetForProfile(profile)->ForEach(
       [&](BrowserWindowInterface* browser) {
-        if (IsUsableNormalWindow(browser)) {
+        if (IsUsableSpaceWindow(browser)) {
           found = browser;
         }
         return !found;
@@ -1628,7 +1708,7 @@ BrowserWindowInterface* FindLastActiveWindowFor(Profile* profile) {
   BrowserWindowInterface* found = nullptr;
   GlobalBrowserCollection::GetInstance()->ForEach(
       [&](BrowserWindowInterface* browser) {
-        if (IsUsableNormalWindow(browser) &&
+        if (IsUsableSpaceWindow(browser) &&
             !browser->GetProfile()->IsOffTheRecord() &&
             (browser->GetProfile() == profile ||
              (SpaceDirectory::IsListable(profile) &&

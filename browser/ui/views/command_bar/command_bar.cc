@@ -547,8 +547,12 @@ bool HandleBrowserCommand(BrowserWindowInterface* browser, int id) {
   }
   // Cmd+Shift+T and Reopen Closed Tab bring back the last closed entry,
   // loaded or not. Upstream's restore takes what Compass doesn't have (a
-  // closed window).
-  if (id == IDC_RESTORE_TAB && UndoClose(browser)) {
+  // closed window). Not in a blank window, which has only its own.
+  if (id == IDC_RESTORE_TAB && (UndoClose(browser) || IsBlankWindow(browser))) {
+    return true;
+  }
+  if (id == kNewBlankWindowCommand) {
+    OpenBlankWindow(browser);
     return true;
   }
   // Cmd+D and the Tab menu's Pin Tab (and its Option alternate) pin the

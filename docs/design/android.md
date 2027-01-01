@@ -300,6 +300,10 @@ It costs:
     WebContents, as Chrome does for a page's popups.
   - Inside the card, links load in the card; one that opens a new tab or
     window opens a tab of the window (from its URL), and the card closes.
+  - A PDF opens in a new tab, and the card closes: Chrome's viewer is a tab's
+    native page, and without a tab `DownloadController` dropped the PDF and
+    left the card blank (issue #99). A link that only downloads a file closes
+    the card too; the download goes on (`download_controller.cc` patch).
   - How: the page is a WebContents of the source tab's profile (incognito
     too) in a `ThinWebView`, as Chrome's preview page
     (`EphemeralTabCoordinator`): a view with its own compositor, which

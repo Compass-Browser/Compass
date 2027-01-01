@@ -41,7 +41,8 @@ left behind; keep it and it becomes a Today entry without reloading.
 - **Back and Forward** go through the page's history in the card, each
   dimmed where there's nowhere to go. **Copy link** copies its link as Copy
   URL does (`chrome::CopyURL()`: without tracking parameters, with its
-  toast), and Peek stays.
+  toast), and Peek stays. So does the Copy Link shortcut while Peek shows
+  (issue #102).
 - Inside the card, links load in the card; links that open a new tab or
   window (`target=_blank`, `window.open()`, Cmd+click) open in the window as
   from the tab, and the new tab showing closes Peek. Option+click in the
@@ -85,7 +86,10 @@ sidebar view next to the command bar, found with `Peek::From(browser)`.
   runs as in a `<webview>`. A page from a pinned tab's link (`Adopt()`)
   comes with a `SessionTabHelper`, which the window gives every new
   `WebContents` it creates, and so a tab id: Peek removes it (issue #22,
-  the PDF viewer again); `TabFeatures` makes a new one if it becomes a tab. `Peek` is the page's `WebContentsDelegate`
+  the PDF viewer again); `TabFeatures` makes a new one if it becomes a tab.
+  A page prerendered for a new tab comes with `extensions::TabHelper` too,
+  which crashed without the tab id: both go, and come back with the tab.
+  `Peek` is the page's `WebContentsDelegate`
   (navigation, new contents, keys, file choosers, camera and microphone).
 - `Peek` is also the page's `WebContentsModalDialogManagerDelegate` and
   dialog host: tab-modal dialogs (a passkey's, HTTP auth, a client

@@ -19,6 +19,10 @@ namespace compass {
 // The item's label, IDS_COMPASS_MENU_SEND_FEEDBACK.
 int GetSendFeedbackMenuStringId();
 
+// New blank window's, after New Incognito window: IDS_COMPASS_NEW_BLANK_WINDOW
+// (kNewBlankWindowCommand; docs/design/spaces.md, "Blank windows").
+int GetNewBlankWindowMenuStringId();
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_APP_MENU_FEEDBACK_H_

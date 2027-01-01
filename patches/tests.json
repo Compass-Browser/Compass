@@ -326,7 +326,7 @@
     "manual": "On Android, an APK download whose tab was closed before it finished still shows its \"File might be harmful\" prompt and isn't removed."
   },
   "patches/chrome-browser-download-android-download_controller.cc.patch": {
-    "manual": "On Android, an APK download whose tab was closed before it finished still shows its \"File might be harmful\" prompt and isn't removed."
+    "manual": "On Android, an APK download whose tab was closed before it finished still shows its \"File might be harmful\" prompt and isn't removed. Peeking a link to a PDF opens it in a new tab, and one to a file download closes the card."
   },
   "patches/chrome-browser-download-android-download_manager_service.cc.patch": {
     "manual": "On Android, downloads from a second profile's window appear in its downloads list."
@@ -661,6 +661,11 @@
       "SidebarHeaderBrowserTest.SiteNameOnlyAndCentered"
     ]
   },
+  "patches/chrome-browser-ui-browser_tab_strip_model_delegate.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.BlankWindowIsApart"
+    ]
+  },
   "patches/chrome-browser-ui-browser_web_contents_delegate-browser_web_contents_delegate.cc.patch": {
     "tests": [
       "PeekBrowserTest.OptionClickPeeksInsteadOfDownloading",
@@ -691,7 +696,8 @@
   },
   "patches/chrome-browser-ui-cocoa-main_menu_builder.mm.patch": {
     "tests": [
-      "CompassMainMenuBrowserTest.LeavesOutUnusedItems"
+      "CompassMainMenuBrowserTest.LeavesOutUnusedItems",
+      "CompassMainMenuBrowserTest.NewBlankWindow"
     ]
   },
   "patches/chrome-browser-ui-cocoa-profiles-profile_menu_controller.mm.patch": {
@@ -820,7 +826,13 @@
   "patches/chrome-browser-ui-unload_controller.cc.patch": {
     "tests": [
       "CommandBarBrowserTest.ClosingTheLastTabKeepsTheWindow",
-      "CommandBarBrowserTest.ClosingTheEmptyTabClosesTheWindow"
+      "CommandBarBrowserTest.ClosingTheEmptyTabClosesTheWindow",
+      "CompassSidebarBrowserTest.BlankWindowIsApart"
+    ]
+  },
+  "patches/chrome-browser-ui-views-autofill-popup-popup_base_view.cc.patch": {
+    "tests": [
+      "PeekBrowserTest.AutofillPopupOutlivesItsWindow"
     ]
   },
   "patches/chrome-browser-ui-views-bubble_anchor_util_views.cc.patch": {
@@ -965,7 +977,7 @@
     ]
   },
   "patches/chrome-browser-ui-views-frame-system_menu_model_builder.cc.patch": {
-    "gap": "In removed_features_browsertest.cc (Windows/Linux), CompassRemovedFeaturesBrowserTest.SystemMenuHasNoVerticalTabsToggle: build the window's system menu and expect no IDC_TOGGLE_VERTICAL_TABS item."
+    "gap": "In removed_features_browsertest.cc (Windows/Linux), CompassRemovedFeaturesBrowserTest.SystemMenuHasNoVerticalTabsToggle: build the window's system menu and expect no IDC_TOGGLE_VERTICAL_TABS or IDC_TAB_SEARCH_TOGGLE_PIN item."
   },
   "patches/chrome-browser-ui-views-frame-tab_modal_dialog_host.cc.patch": {
     "tests": [
@@ -1108,7 +1120,8 @@
       "SidebarHeaderBrowserTest.FocusToolbarFocusesTheHeader",
       "SidebarHeaderBrowserTest.FocusMenuBarFocusesTheAppMenu",
       "SidebarHeaderBrowserTest.PageActionBubblesAnchorToThePill",
-      "LittleWindowBrowserTest.TheAddressCanBeEdited"
+      "LittleWindowBrowserTest.TheAddressCanBeEdited",
+      "SidebarHeaderSiteActionsBrowserTest.CompactToolbarCentersExtensions"
     ]
   },
   "patches/chrome-browser-ui-webui-chrome_web_ui_configs.cc.patch": {

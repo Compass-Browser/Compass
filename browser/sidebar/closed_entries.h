@@ -133,6 +133,9 @@ class ClosedEntries {
   // Takes the latest step to undo; the caller puts it back in its space
   // (Restore()), then hands it to PushRedo().
   std::optional<Step> TakeUndo();
+  // The latest step that has |id| instead, wherever it is among them: the
+  // Undo of a message about one close.
+  std::optional<Step> TakeUndoOf(const base::Uuid& id);
   void PushRedo(Step step);
   // Takes the latest step to redo; closing its entries again records a new
   // step (in a ScopedStep with |keep_redo|).
@@ -154,6 +157,8 @@ class ClosedEntries {
  private:
   // The step being recorded: the open ScopedStep's, or a new one.
   Step& CurrentStep(const SpaceModel& model);
+  // Takes undo_[|index|].
+  Step TakeUndoAt(size_t index);
   // Ends a step outside any ScopedStep.
   void EndStep();
   // The latest step that has |id|, or null.

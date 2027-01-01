@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -16,12 +17,14 @@
 #include "base/containers/fixed_flat_map.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "base/memory/weak_ptr.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/stringprintf.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/single_thread_task_runner.h"
 #include "base/trace_event/trace_event.h"
 #include "base/uuid.h"
@@ -613,7 +616,7 @@ void CloseEntries(WindowFeatures& features,
   for (const SidebarNode* entry : entries) {
     ids.push_back(entry->id());
   }
-  ClosedEntries::ScopedStep step(features.service().closed_entries());
+  ClosedEntries::ScopedStep step(features.closed_entries());
   for (const base::Uuid& id : ids) {
     if (SidebarNode* node = features.space_model().FindById(id)) {
       CloseSidebarEntry(features, node);
@@ -1573,7 +1576,13 @@ void SidebarPageHandler::DeleteNode(const std::string& id) {
     closed_entries().RecordRemoval(model, *node);
     // Its live tabs close with it, and their history goes with the step.
     ExpectLiveTabsToClose(registry(), *node, closed_entries());
+    const bool is_folder = node->type() == SidebarNode::Type::kFolder;
     model.Remove(node);
+    if (is_folder) {
+      page_->ShowToast(
+          l10n_util::GetStringUTF8(IDS_COMPASS_SIDEBAR_FOLDER_DELETED_TOAST),
+          0, id);
+    }
   }
 }
 
@@ -2205,7 +2214,8 @@ std::unique_ptr<ui::SimpleMenuModel> SidebarPageHandler::CreateContextMenu(
           pinned ? l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_UNPIN)
                  : l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_PIN));
     }
-    if (node->type() == SidebarNode::Type::kTab) {
+    if (node->type() == SidebarNode::Type::kTab &&
+        !features_->is_blank_window()) {
       menu->AddItem(
           kAddToFavorites,
           l10n_util::GetStringUTF16(IDS_COMPASS_SIDEBAR_MENU_ADD_TO_FAVORITES));
@@ -2599,6 +2609,24 @@ void SidebarPageHandler::UndoTidy(int32_t undo_tidy_id) {
   }
 }
 
+void SidebarPageHandler::UndoDelete(const std::string& undo_delete_id) {
+  const base::Uuid id = base::Uuid::ParseLowercase(undo_delete_id);
+  if (id.is_valid()) {
+    // Not in this call: the window may show another space, with another page
+    // handler.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(
+            [](base::WeakPtr<BrowserWindowInterface> browser,
+               const base::Uuid& id) {
+              if (browser) {
+                UndoCloseOf(browser.get(), id);
+              }
+            },
+            browser_->GetWeakPtr(), id));
+  }
+}
+
 void SidebarPageHandler::OnTidyBusyChanged(const base::Uuid& space_id) {
   if (observed_space_ && space_id == space_model().id()) {
     SendTidyState();
@@ -2614,13 +2642,13 @@ void SidebarPageHandler::OnTidied(const base::Uuid& space_id,
   page_->ShowToast(
       l10n_util::GetPluralStringFUTF8(IDS_COMPASS_SIDEBAR_TIDIED_TOAST,
                                       static_cast<int>(folders)),
-      undo_id);
+      undo_id, std::nullopt);
 }
 
 void SidebarPageHandler::OnTidyFailed(const base::Uuid& space_id,
                                       const std::string& message) {
   if (observed_space_ && space_id == space_model().id()) {
-    page_->ShowToast(message, 0);
+    page_->ShowToast(message, 0, std::nullopt);
   }
 }
 
@@ -2630,6 +2658,7 @@ void SidebarPageHandler::SendTidyState(bool force) {
   }
   TodayTidier* tidier = tidier_observation_.GetSource();
   const bool available = tidier && tidier->IsEnabledIn(space_model()) &&
+                         !features_->is_blank_window() &&
                          space_model().kind() == SpaceModel::Kind::kSpace;
   const bool busy = tidier && tidier->IsBusy(space_model().id());
   const std::pair<bool, bool> state(available, busy);
@@ -2938,13 +2967,16 @@ LiveTabRegistry& SidebarPageHandler::registry() {
 }
 
 ClosedEntries& SidebarPageHandler::closed_entries() {
-  return features_->service().closed_entries();
+  return features_->closed_entries();
 }
 
 void SidebarPageHandler::SendSpaces() {
   Profile* own_profile = browser_->GetProfile();
   std::vector<SpaceDirectory::Entry> entries;
-  if (SpaceDirectory* directory = this->directory()) {
+  if (features_->is_blank_window()) {
+    // Its own only, which the page doesn't list.
+    entries.push_back({own_profile, &space_model()});
+  } else if (SpaceDirectory* directory = this->directory()) {
     entries = directory->GetSpaces();
   } else {
     // Not another incognito window's own space (#52).
@@ -2953,6 +2985,7 @@ void SidebarPageHandler::SendSpaces() {
   std::vector<sidebar::mojom::SpacePtr> spaces;
   for (const SpaceDirectory::Entry& entry : entries) {
     spaces.push_back(ToMojoSpace(entry, own_profile));
+    spaces.back()->blank_window = features_->is_blank_window();
   }
   // The profiles a space can be assigned to, as the profile menu lists them.
   std::vector<sidebar::mojom::ProfileOptionPtr> profiles;

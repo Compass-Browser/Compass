@@ -395,6 +395,10 @@ struct Space {
   bool can_share;
   bool shared;
   bool view_only;
+  // Whether it's a blank window's own (docs/design/spaces.md, "Blank
+  // windows"): the page shows only its tabs, without the favorites, the
+  // space's name, the archive and the spaces' row.
+  bool blank_window;
 };
 
 // A profile a space can be assigned to.
@@ -447,6 +451,9 @@ interface PageHandler {
   TidyToday();
   // The Undo of the toast ShowToast() sent with |undo_tidy_id|.
   UndoTidy(int32 undo_tidy_id);
+  // The Undo of the toast ShowToast() sent with |undo_delete_id|: the folder
+  // comes back with its tabs, where it was. Nothing if it's back already.
+  UndoDelete(string undo_delete_id);
   // Opens the command bar for a new entry (docs/design/command-bar.md).
   NewTab();
   // Mutes or unmutes a tab node's live tab: its speaker was clicked.
@@ -688,8 +695,9 @@ interface Page {
   // entries.
   TidyChanged(bool available, bool busy);
   // A message at the bottom of the sidebar for a few seconds: |text|, with
-  // Undo calling UndoTidy(|undo_tidy_id|) unless that's 0.
-  ShowToast(string text, int32 undo_tidy_id);
+  // Undo calling UndoTidy(|undo_tidy_id|) unless that's 0, or
+  // UndoDelete(|undo_delete_id|) unless that's null.
+  ShowToast(string text, int32 undo_tidy_id, string? undo_delete_id);
   // The window's now playing widgets, top to bottom. Sent after the tree, and
   // whenever they change.
   SetNowPlaying(array<NowPlaying> items);

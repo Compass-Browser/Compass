@@ -48,29 +48,15 @@ SpaceModel& GetSpace(WindowFeatures& features,
   return space ? *space : features.space_model();
 }
 
-}  // namespace
-
-bool CanUndoClose(BrowserWindowInterface* browser) {
-  WindowFeatures* features = GetSidebarWindow(browser);
-  return features && features->service().closed_entries().CanUndo();
-}
-
-bool CanRedoClose(BrowserWindowInterface* browser) {
-  WindowFeatures* features = GetSidebarWindow(browser);
-  return features && features->service().closed_entries().CanRedo();
-}
-
-bool UndoClose(BrowserWindowInterface* browser) {
-  WindowFeatures* features = GetSidebarWindow(browser);
-  if (!features) {
-    return false;
-  }
-  SpaceService& service = features->service();
-  ClosedEntries& closed = service.closed_entries();
-  std::optional<ClosedEntries::Step> step = closed.TakeUndo();
+// Puts |step| back, in |browser|'s window.
+bool UndoStep(BrowserWindowInterface* browser,
+              WindowFeatures* features,
+              std::optional<ClosedEntries::Step> step) {
   if (!step) {
     return false;
   }
+  SpaceService& service = features->service();
+  ClosedEntries& closed = features->closed_entries();
 
   // The window shows the space the entries were in. Favorites are in every
   // space.
@@ -115,13 +101,37 @@ bool UndoClose(BrowserWindowInterface* browser) {
   return true;
 }
 
+}  // namespace
+
+bool CanUndoClose(BrowserWindowInterface* browser) {
+  WindowFeatures* features = GetSidebarWindow(browser);
+  return features && features->closed_entries().CanUndo();
+}
+
+bool CanRedoClose(BrowserWindowInterface* browser) {
+  WindowFeatures* features = GetSidebarWindow(browser);
+  return features && features->closed_entries().CanRedo();
+}
+
+bool UndoClose(BrowserWindowInterface* browser) {
+  WindowFeatures* features = GetSidebarWindow(browser);
+  return features && UndoStep(browser, features,
+                              features->closed_entries().TakeUndo());
+}
+
+bool UndoCloseOf(BrowserWindowInterface* browser, const base::Uuid& id) {
+  WindowFeatures* features = GetSidebarWindow(browser);
+  return features && UndoStep(browser, features,
+                              features->closed_entries().TakeUndoOf(id));
+}
+
 bool RedoClose(BrowserWindowInterface* browser) {
   WindowFeatures* features = GetSidebarWindow(browser);
   if (!features) {
     return false;
   }
   SpaceService& service = features->service();
-  ClosedEntries& closed = service.closed_entries();
+  ClosedEntries& closed = features->closed_entries();
   std::optional<ClosedEntries::Step> step = closed.TakeRedo();
   if (!step) {
     return false;
@@ -211,7 +221,7 @@ void CloseTabEntry(WindowFeatures& features,
                    SpaceModel& model,
                    SidebarNode* tab_node,
                    bool recorded) {
-  ClosedEntries& closed = features.service().closed_entries();
+  ClosedEntries& closed = features.closed_entries();
   // Open in a window, this one or another: it closes there, as Cmd+W would,
   // and that window's bridge records it (a pinned tab stays, unloaded).
   if (features.registry().GetTab(tab_node)) {
@@ -237,7 +247,7 @@ void CloseSidebarEntry(WindowFeatures& features, SidebarNode* node) {
   SpaceModel& favorites = features.service().space_list().favorites();
   SpaceModel& model =
       favorites.Contains(node) ? favorites : features.space_model();
-  ClosedEntries& closed = features.service().closed_entries();
+  ClosedEntries& closed = features.closed_entries();
   // Whatever closes is one step for Cmd+Z.
   ClosedEntries::ScopedStep step(closed);
   switch (node->type()) {

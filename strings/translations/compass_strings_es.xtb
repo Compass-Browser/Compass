@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">Leer el almacenamiento del sitio</translation>
 <translation id="342149625673746005">macOS no permite que Compass lea los datos de <ph name="BROWSER"/>.</translation>
 <translation id="3425350316255462907">Exportar espacios</translation>
+<translation id="34287786416415765">Carpeta eliminada</translation>
 <translation id="3435738964857648380">Seguridad</translation>
 <translation id="3436730192282757783">Resultado anterior</translation>
 <translation id="3442966614852088057">Icono del espacio</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">Cloudflare lo ha rechazado: <ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">Archivos y memoria</translation>
 <translation id="3950820424414687140">Iniciar sesión</translation>
+<translation id="3952917133389649935">Nueva ventana en blanco</translation>
 <translation id="3957175045527710923">Añadir un Boost compartido</translation>
 <translation id="3957495025093292975">De 1 a 1440 (un día).</translation>
 <translation id="3959969108528118741">Propietario</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">Añade Compass a sus conectores.</translation>
 <translation id="4165986682804962316">Ajustes de sitios</translation>
 <translation id="4181841719683918333">Idiomas</translation>
+<translation id="4185731599789549931">Haz clic otra vez para eliminar</translation>
 <translation id="419465977960285008">Complementos de Chrome Web Store.</translation>
 <translation id="4202754788270198349">Arrastra sobre lo que quieras ver en imagen en imagen · Esc para cancelar</translation>
 <translation id="4207218032414058264">ChatGPT no ha dado a Compass un inicio de sesión duradero. Inténtalo de nuevo.</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">Direcciones y datos de formularios</translation>
 <translation id="5576980402691682073">Al salir, este dispositivo conserva sus datos y deja de sincronizarlos. Al restablecer, se crea una cadena nueva con un código de recuperación nuevo: los datos de este dispositivo se vuelven a subir y tus otros dispositivos tendrán que unirse de nuevo.</translation>
 <translation id="5585019845078534178">Tarjetas</translation>
+<translation id="5595410258443521639">Nueva ventana en blanco</translation>
 <translation id="5595485650161345191">Editar dirección</translation>
 <translation id="5599551157553090110">No se ha podido codificar la imagen.</translation>
 <translation id="5602164698934526670">Ejecutar <ph name="COMMAND"/></translation>

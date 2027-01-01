@@ -202,8 +202,22 @@ std::optional<ClosedEntries::Step> ClosedEntries::TakeUndo() {
   if (undo_.empty()) {
     return std::nullopt;
   }
-  Step step = std::move(undo_.back());
-  undo_.pop_back();
+  return TakeUndoAt(undo_.size() - 1);
+}
+
+std::optional<ClosedEntries::Step> ClosedEntries::TakeUndoOf(
+    const base::Uuid& id) {
+  Step* step = FindStep(id);
+  if (!step) {
+    return std::nullopt;
+  }
+  return TakeUndoAt(static_cast<size_t>(step - undo_.data()));
+}
+
+ClosedEntries::Step ClosedEntries::TakeUndoAt(size_t index) {
+  const auto it = undo_.begin() + index;
+  Step step = std::move(*it);
+  undo_.erase(it);
   // A tab whose close never came (beforeunload kept it) closes on its own
   // from now on.
   for (const Entry& entry : step.entries) {
