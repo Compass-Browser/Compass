@@ -325,8 +325,22 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, CopyLink) {
       ui::ClipboardBuffer::kCopyPaste, std::nullopt,
       base::BindLambdaForTesting(
           [&](std::u16string result) { copied = std::move(result); }));
-  EXPECT_EQ(copied, base::UTF8ToUTF16(
-                        peek()->web_contents()->GetLastCommittedURL().spec()));
+  const std::u16string link = base::UTF8ToUTF16(
+      peek()->web_contents()->GetLastCommittedURL().spec());
+  EXPECT_EQ(copied, link);
+  EXPECT_TRUE(peek()->IsShowing());
+
+  // The Copy Link shortcut copies the peeked page's too, not the tab's under it
+  // (issue #102).
+  ui::Clipboard::GetForCurrentThread()->Clear(ui::ClipboardBuffer::kCopyPaste);
+  chrome::ExecuteCommand(browser(), IDC_COPY_URL);
+  ui::Clipboard::GetForCurrentThread()->ReadText(
+      ui::ClipboardBuffer::kCopyPaste, std::nullopt,
+      base::BindLambdaForTesting(
+          [&](std::u16string result) { copied = std::move(result); }));
+  EXPECT_EQ(copied, link);
+  EXPECT_NE(copied, base::UTF8ToUTF16(
+                        active_contents()->GetLastCommittedURL().spec()));
   EXPECT_TRUE(peek()->IsShowing());
   ui::Clipboard::DestroyClipboardForCurrentThread();
 }

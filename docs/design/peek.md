@@ -41,7 +41,8 @@ left behind; keep it and it becomes a Today entry without reloading.
 - **Back and Forward** go through the page's history in the card, each
   dimmed where there's nowhere to go. **Copy link** copies its link as Copy
   URL does (`chrome::CopyURL()`: without tracking parameters, with its
-  toast), and Peek stays.
+  toast), and Peek stays. So does the Copy Link shortcut while Peek shows
+  (issue #102).
 - Inside the card, links load in the card; links that open a new tab or
   window (`target=_blank`, `window.open()`, Cmd+click) open in the window as
   from the tab, and the new tab showing closes Peek. Option+click in the

@@ -1362,6 +1362,9 @@ bool HandlePeekCommand(BrowserWindowInterface* browser, int id) {
     case IDC_OPEN_FILE:
       peek->OpenAsEntry();
       return true;
+    case IDC_COPY_URL:
+      peek->CopyLink();
+      return true;
     default:
       return false;
   }
