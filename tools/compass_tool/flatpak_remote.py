@@ -77,11 +77,14 @@ def read_blob(oci_dir: Path, digest: str) -> bytes:
   return data
 
 
-def layer_asset_name(version: str, index: int, media_type: str) -> str:
-  """The GitHub release asset a layer is uploaded as."""
+def layer_asset_name(version: str, digest: str, media_type: str) -> str:
+  """The GitHub release asset a layer is uploaded as. Named by its digest:
+  one release can be published to two channels (canary, then beta), each with
+  a layer of its own, and the second one's would replace the first's, which
+  the first channel's manifest still points at."""
   ext = 'tar.gz' if media_type in GZIP_LAYER_TYPES else 'tar'
-  suffix = '' if index == 0 else '-%d' % (index + 1)
-  return 'Compass-%s-linux-x64.oci-layer%s.%s' % (version, suffix, ext)
+  return 'Compass-%s-linux-x64.oci-layer-%s.%s' % (
+      version, digest.partition(':')[2][:12], ext)
 
 
 def asset_url(version: str, name: str) -> str:
@@ -122,8 +125,9 @@ class Image:
     manifest = dict(original)
     manifest.setdefault('mediaType', MANIFEST_TYPE)
     layers = []
-    for i, layer in enumerate(original['layers']):
-      name = layer_asset_name(version, i, layer.get('mediaType', ''))
+    for layer in original['layers']:
+      name = layer_asset_name(version, layer['digest'],
+                              layer.get('mediaType', ''))
       self.layers.append((name, blob_path(oci_dir, layer['digest'])))
       layers.append(dict(layer, urls=[asset_url(version, name)]))
     manifest['layers'] = layers
