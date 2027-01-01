@@ -643,7 +643,18 @@ void ShortcutsPageHandler::GetBoosts(GetBoostsCallback callback) {
       result.push_back(ToMojo(boost));
     }
   }
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(
+      std::move(result),
+      profile_->GetOriginalProfile()->GetPrefs()->GetBoolean(
+          prefs::kBoostsInIncognito));
+}
+
+void ShortcutsPageHandler::SetBoostsInIncognito(
+    bool enabled,
+    SetBoostsInIncognitoCallback callback) {
+  profile_->GetOriginalProfile()->GetPrefs()->SetBoolean(
+      prefs::kBoostsInIncognito, enabled);
+  std::move(callback).Run();
 }
 
 void ShortcutsPageHandler::SaveBoost(sidebar::mojom::BoostPtr boost,

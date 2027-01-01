@@ -28,7 +28,8 @@ const BADGES: Record<string, string> = {
 // (the page menu's "Boost This Site…") opens the editor for that host, or
 // its Boost if it has one; "boosts?edit=<id>" opens that Boost;
 // "boosts?import=<payload>" (a Boost link opened in Compass) previews a
-// shared Boost to add, as Import… does for a file.
+// shared Boost to add, as Import… does for a file. Under them, the switch
+// that runs them in Incognito too.
 export class CompassBoostsPageElement extends CompassSettingsPage {
   private handler_ = SettingsHandler.getRemote();
   private boosts_: Boost[] = [];
@@ -53,6 +54,10 @@ export class CompassBoostsPageElement extends CompassSettingsPage {
     this.$('confirmImport').addEventListener('click', () => this.addShared_());
     this.$('cancelImport').addEventListener('click', () => this.closeImport_());
     this.$('cancelBoost').addEventListener('click', () => this.closeForm_());
+    const incognito = this.$<HTMLInputElement>('boostsInIncognito');
+    incognito.addEventListener('change', () => {
+      this.handler_.setBoostsInIncognito(incognito.checked);
+    });
     this.$('boostForm').addEventListener('submit', e => {
       e.preventDefault();
       this.save_();
@@ -97,8 +102,9 @@ export class CompassBoostsPageElement extends CompassSettingsPage {
   }
 
   private async refresh_() {
-    const {boosts} = await this.handler_.getBoosts();
+    const {boosts, runInIncognito} = await this.handler_.getBoosts();
     this.boosts_ = boosts;
+    this.$<HTMLInputElement>('boostsInIncognito').checked = runInIncognito;
     this.render_();
   }
 

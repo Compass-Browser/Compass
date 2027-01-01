@@ -333,6 +333,19 @@ IN_PROC_BROWSER_TEST_F(SettingsSectionsBrowserTest, BoostsSection) {
   ASSERT_TRUE(content::ExecJs(contents(), std::string(kDeepQuery) + row +
                                               " button:last-child').click();"));
   ASSERT_TRUE(base::test::RunUntil([&] { return !store->Find(id); }));
+
+  // Run Boosts in Incognito: off until turned on.
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBoostsInIncognito));
+  ASSERT_TRUE(content::ExecJs(
+      contents(),
+      std::string(kDeepQuery) +
+          "const incognito = "
+          "deepQuery('compass-boosts-page #boostsInIncognito');"
+          "if (incognito.checked) throw new Error('on');"
+          "incognito.click();"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return prefs->GetBoolean(prefs::kBoostsInIncognito); }));
 }
 
 // compass://settings/sync shows sync's status (off in a new profile).

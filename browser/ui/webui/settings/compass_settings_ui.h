@@ -148,6 +148,8 @@ class ShortcutsPageHandler : public sidebar::mojom::SettingsHandler,
   void OpenPluginsFolder() override;
   void MakePluginWithClaude() override;
   void GetBoosts(GetBoostsCallback callback) override;
+  void SetBoostsInIncognito(bool enabled,
+                            SetBoostsInIncognitoCallback callback) override;
   void SaveBoost(sidebar::mojom::BoostPtr boost,
                  SaveBoostCallback callback) override;
   void SetBoostEnabled(const std::string& id,

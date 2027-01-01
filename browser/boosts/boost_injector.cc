@@ -20,6 +20,8 @@
 #include "chrome/browser/extensions/component_loader_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "compass/browser/boosts/boosts_assets.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_system.h"
 #include "extensions/browser/extension_system_provider.h"
@@ -84,6 +86,10 @@ BoostInjector::BoostInjector(Profile* profile, BoostStore* store)
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
            base::TaskShutdownBehavior::SKIP_ON_SHUTDOWN})) {
   observation_.Observe(store_.get());
+  pref_registrar_.Init(profile_->GetPrefs());
+  pref_registrar_.Add(
+      prefs::kBoostsInIncognito,
+      base::BindRepeating(&BoostInjector::Update, base::Unretained(this)));
   extensions::ExtensionSystem::Get(profile_)->ready().Post(
       FROM_HERE, base::BindOnce(&BoostInjector::OnExtensionSystemReady,
                                 weak_factory_.GetWeakPtr()));
@@ -156,10 +162,13 @@ void BoostInjector::OnBoostsChanged() {
 
 void BoostInjector::Shutdown() {
   observation_.Reset();
+  pref_registrar_.Reset();
   weak_factory_.InvalidateWeakPtrs();
 }
 
 std::map<std::string, BoostInjector::Script> BoostInjector::Wanted() const {
+  const bool incognito =
+      profile_->GetPrefs()->GetBoolean(prefs::kBoostsInIncognito);
   std::map<std::string, Script> wanted;
   for (const Boost& boost : store_->boosts()) {
     if (!boost.enabled) {
@@ -178,11 +187,12 @@ std::map<std::string, BoostInjector::Script> BoostInjector::Wanted() const {
       Script script;
       script.css = css;
       script.main_world = !css && boost.js_world == kMainWorld;
+      script.incognito = incognito;
       script.content = content;
       script.patterns = patterns;
       const uint32_t hash = base::PersistentHash(base::StrCat(
           {content, "\n", script.main_world ? "main" : "isolated", "\n",
-           base::JoinString(patterns, " ")}));
+           base::JoinString(patterns, " "), incognito ? "\nincognito" : ""}));
       const std::string tag = base::StrCat(
           {boost.id, css ? "-css-" : "-js-", base::NumberToString(hash)});
       script.id =
@@ -292,10 +302,10 @@ void BoostInjector::OnRemoved(std::map<std::string, Script> wanted,
     script->set_host_id(extensions::mojom::HostID(
         extensions::mojom::HostID::HostType::kExtensions, extension->id()));
     script->set_id(id);
-    // Every frame, as the page itself sees it; never in Incognito, which
-    // has no Boosts.
+    // Every frame, as the page itself sees it; in Incognito only when the
+    // user turned that on.
     script->set_match_all_frames(true);
-    script->set_incognito_enabled(false);
+    script->set_incognito_enabled(wanted_script.incognito);
     for (const std::string& pattern_text : wanted_script.patterns) {
       URLPattern pattern(URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS);
       if (pattern.Parse(pattern_text) == URLPattern::ParseResult::kSuccess) {

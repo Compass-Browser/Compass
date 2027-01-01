@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">Toute personne disposant du lien peut rejoindre jusqu’à ce qu’il expire ou que vous le révoquiez.</translation>
 <translation id="1196959502276349371">Version <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">Orange</translation>
+<translation id="1197214760549412250">Exécuter les Boosts en navigation privée</translation>
 <translation id="1198999884271776907">L’IA conserve de courtes informations sur vous, comme le type de réponses que vous aimez, et commence chaque nouvelle discussion avec elles. Elles se synchronisent avec vos espaces, chiffrées de bout en bout. Si l’option est désactivée, l’IA ne les voit pas et n’en enregistre pas ; ce qui est enregistré reste jusqu’à ce que vous le supprimiez.</translation>
 <translation id="1201402288615127009">Suivant</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nouveau dossier avec l’onglet} other {Nouveau dossier avec # onglets}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">Compass est à jour.</translation>
 <translation id="6894567385518561423">Redémarrer Compass</translation>
 <translation id="6896758677409633944">Copier</translation>
+<translation id="6897814186002618002">Utilisez aussi vos Boosts sur les pages en navigation privée. Ajoutez-les et modifiez-les dans une fenêtre normale.</translation>
 <translation id="6908190332723375163">Chaque profil de la chaîne ne peut être associé qu’à un seul profil.</translation>
 <translation id="6912540161202510586">Cette adresse ne contient aucun plugin.</translation>
 <translation id="6918182821994172997">Impossible de lire les paramètres.</translation>

@@ -19,6 +19,8 @@
 #include "compass/browser/boosts/boost_injector.h"
 #include "compass/browser/boosts/boost_store.h"
 #include "compass/browser/claude/claude_tools.h"
+#include "compass/browser/prefs/compass_prefs.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -195,6 +197,51 @@ IN_PROC_BROWSER_TEST_F(BoostsBrowserTest, DisableEditAndDelete) {
   WaitForInjector();
   Open("a.test");
   EXPECT_NE(ColorAtParse(), "rgb(4, 5, 6)");
+}
+
+// Incognito pages get the Boosts only while the setting is on, from the next
+// load, and normal pages get them either way.
+IN_PROC_BROWSER_TEST_F(BoostsBrowserTest, InIncognitoOnlyWhenTurnedOn) {
+  Save("a.test", kCss, kProbeJs);
+  BrowserWindowInterface* incognito = CreateIncognitoBrowser();
+  const GURL url = embedded_test_server()->GetURL("a.test", "/page.html");
+  // The color, and whether the JavaScript ran: it runs at document idle, and
+  // a page without it has nothing to wait for but its load and a while.
+  const auto open = [&]() -> std::string {
+    EXPECT_TRUE(ui_test_utils::NavigateToURL(incognito, url));
+    return content::EvalJs(
+               incognito->GetTabStripModel()->GetActiveWebContents(), R"(
+        new Promise(resolve => {
+          let tries = 0;
+          const check = () => {
+            const saw = document.documentElement.dataset.boostSaw;
+            if (saw || ++tries === 50) {
+              resolve(window.colorAtParse + ' ' + (saw || 'no script'));
+            } else {
+              setTimeout(check, 10);
+            }
+          };
+          check();
+        }))")
+        .ExtractString();
+  };
+  const std::string boosted = std::string(kColor) + " undefined";
+  const std::string plain = "rgb(0, 0, 0) no script";
+  EXPECT_EQ(open(), plain);
+
+  PrefService* prefs = profile()->GetPrefs();
+  prefs->SetBoolean(prefs::kBoostsInIncognito, true);
+  WaitForInjector();
+  EXPECT_EQ(BoostInjector::Get(profile())->registered_ids().size(), 2u);
+  EXPECT_EQ(open(), boosted);
+  Open("a.test");
+  EXPECT_EQ(ColorAtParse(), kColor);
+
+  prefs->SetBoolean(prefs::kBoostsInIncognito, false);
+  WaitForInjector();
+  EXPECT_EQ(open(), plain);
+  Open("a.test");
+  EXPECT_EQ(ColorAtParse(), kColor);
 }
 
 // Claude's tools: CSS saves at once, JavaScript asks every time, a denied

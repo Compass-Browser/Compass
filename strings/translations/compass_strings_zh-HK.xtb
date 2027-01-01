@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">在連結到期或您撤銷連結之前，任何取得連結的人都能加入。</translation>
 <translation id="1196959502276349371">版本 <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">橙色</translation>
+<translation id="1197214760549412250">在無痕模式下執行 Boost</translation>
 <translation id="1198999884271776907">AI 會儲存關於您的簡短資訊（例如您喜歡的回答方式），並在每次新聊天開始時使用。這些資訊會隨您的空間同步，並採用端到端加密。關閉後，AI 既看不到也不會儲存這些資訊；已儲存的內容會保留，直到您將其刪除。</translation>
 <translation id="1201402288615127009">下一個</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {用分頁新增檔案夾} other {用 # 個分頁新增檔案夾}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">Compass 已是最新版本。</translation>
 <translation id="6894567385518561423">重新啟動 Compass</translation>
 <translation id="6896758677409633944">複製</translation>
+<translation id="6897814186002618002">在無痕頁面上也使用您的 Boost。請在一般視窗中新增和編輯。</translation>
 <translation id="6908190332723375163">同步鏈中的每個設定檔只能對應一個設定檔。</translation>
 <translation id="6912540161202510586">該網址沒有外掛程式。</translation>
 <translation id="6918182821994172997">無法讀取設定。</translation>
