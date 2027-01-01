@@ -26,6 +26,11 @@ NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
                             bool is_pwa,
                             bool is_rtl);
 
+// File › New Blank Window (docs/design/spaces.md, "Blank windows"), which
+// upstream's BuildFileMenu() puts after New Incognito Window. Its own target,
+// not upstream's command dispatch, whose updater doesn't know the command.
+NSMenuItem* BuildNewBlankWindowMenuItem();
+
 }  // namespace compass
 
 #endif  // COMPASS_BROWSER_UI_COCOA_SPACES_MENU_MAC_H_

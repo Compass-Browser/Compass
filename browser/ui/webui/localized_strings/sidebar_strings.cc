@@ -246,6 +246,7 @@ void AddSidebarLocalizedStrings(content::WebUIDataSource *source) {
       {"liveFoldersSecretSaved", IDS_COMPASS_LIVE_FOLDERS_SECRET_SAVED},
       {"nodeBackToPinnedUrl", IDS_COMPASS_NODE_BACK_TO_PINNED_URL},
       {"nodeClickAgainToClose", IDS_COMPASS_NODE_CLICK_AGAIN_TO_CLOSE},
+      {"nodeClickAgainToDelete", IDS_COMPASS_NODE_CLICK_AGAIN_TO_DELETE},
       {"nodeClickBackToPinnedUrl", IDS_COMPASS_NODE_CLICK_BACK_TO_PINNED_URL},
       {"nodeClickAgainToRemove", IDS_COMPASS_NODE_CLICK_AGAIN_TO_REMOVE},
       {"nodeCloseTab", IDS_COMPASS_NODE_CLOSE_TAB},

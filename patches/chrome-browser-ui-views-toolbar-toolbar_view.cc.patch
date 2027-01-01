@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 92f0a46aa4976d206b03b5552c710d4217fe177c..0777e4742e86df5b39a22eefb7f3cd25b78c7bb4 100644
+index 92f0a46aa4976d206b03b5552c710d4217fe177c..ae6db52c7ade76abf44ac075174d3142e24e45f4 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -4,6 +4,10 @@
@@ -50,7 +50,19 @@ index 92f0a46aa4976d206b03b5552c710d4217fe177c..0777e4742e86df5b39a22eefb7f3cd25
  
    if (app_menu_button_) {
      const bool expanded = app_menu_button_->IsLabelPresentAndVisible();
-@@ -1913,6 +1927,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
+@@ -1849,7 +1863,10 @@ gfx::Size ToolbarView::GetToolbarButtonSize() const {
+   const int size =
+       display_mode_ == DisplayMode::kLocation
+           ? location_bar_->PreferredSize().height()
+-          : GetLayoutConstant(LayoutConstant::kToolbarButtonHeight);
++          // Compass: smaller in the compact toolbar, as its other buttons.
++          : compass::GetToolbarActionSize(
++                this,
++                GetLayoutConstant(LayoutConstant::kToolbarButtonHeight));
+   return gfx::Size(size, size);
+ }
+ 
+@@ -1913,6 +1930,10 @@ gfx::Rect ToolbarView::GetFindBarBoundingBox(int contents_bottom) {
  }
  
  void ToolbarView::FocusToolbar() {
@@ -61,7 +73,7 @@ index 92f0a46aa4976d206b03b5552c710d4217fe177c..0777e4742e86df5b39a22eefb7f3cd25
    SetPaneFocus(nullptr);
    if (toolbar_webview_) {
      toolbar_webview_->AdjustForToolbarFocus();
-@@ -1950,7 +1968,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
+@@ -1950,7 +1971,7 @@ views::BubbleAnchor ToolbarView::GetBubbleAnchor(
    if (anchor_not_drawn && browser_view_) {
      auto* top_container = browser_view_->top_container();
      CHECK(top_container);
@@ -70,7 +82,7 @@ index 92f0a46aa4976d206b03b5552c710d4217fe177c..0777e4742e86df5b39a22eefb7f3cd25
    }
    return anchor;
  }
-@@ -1960,7 +1978,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
+@@ -1960,7 +1981,7 @@ views::BubbleAnchor ToolbarView::GetPageActionBubbleAnchor(
    page_actions::PageActionViewInterface* view =
        GetPageActionViewInterface(action_id);
    if (view) {

@@ -5,6 +5,10 @@
 #ifndef COMPASS_BROWSER_WINDOW_SYNC_UNDO_CLOSE_H_
 #define COMPASS_BROWSER_WINDOW_SYNC_UNDO_CLOSE_H_
 
+namespace base {
+class Uuid;
+}
+
 class BrowserWindowInterface;
 
 namespace compass {
@@ -26,6 +30,10 @@ bool CanRedoClose(BrowserWindowInterface* browser);
 // and the tab the window showed (else the first that was open) opens with
 // its history and is shown. Returns false if there was nothing to undo.
 bool UndoClose(BrowserWindowInterface* browser);
+
+// The same for the last close that took the sidebar entry |id| with it, even
+// if others came after it. Returns false if it's been undone already.
+bool UndoCloseOf(BrowserWindowInterface* browser, const base::Uuid& id);
 
 // Closes again what UndoClose() last put back. Returns false if there was
 // nothing to redo.

@@ -433,6 +433,12 @@
   <message name="IDS_COMPASS_MENU_SEND_FEEDBACK" desc="Windows and Linux: item of the app menu that opens the form for sending a bug report or an idea to the Compass team.">
     Send feedback…
   </message>
+  <message name="IDS_COMPASS_NEW_BLANK_WINDOW_MAC" desc="macOS: item of the menu bar&#x27;s File menu, after New Window and New Incognito Window, that opens a window with no favorites, pinned tabs or spaces, apart from the others. Its tabs aren&#x27;t kept once it closes.">
+    New Blank Window
+  </message>
+  <message name="IDS_COMPASS_NEW_BLANK_WINDOW" desc="App menu item on Windows and Linux, command bar command and keyboard shortcut name in Settings: opens a window with no favorites, pinned tabs or spaces, apart from the others. Its tabs aren&#x27;t kept once it closes.">
+    New blank window
+  </message>
   <message name="IDS_COMPASS_SPACES_MENU_NEW_SPACE" desc="macOS: item of the menu bar&#x27;s Spaces menu that creates a space (a group of tabs) and switches to it.">
     New Space
   </message>

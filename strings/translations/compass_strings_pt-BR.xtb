@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">Ler o armazenamento do site</translation>
 <translation id="342149625673746005">O macOS não permite que o Compass leia os dados do <ph name="BROWSER"/>.</translation>
 <translation id="3425350316255462907">Exportar espaços</translation>
+<translation id="34287786416415765">Pasta excluída</translation>
 <translation id="3435738964857648380">Segurança</translation>
 <translation id="3436730192282757783">Ocorrência anterior</translation>
 <translation id="3442966614852088057">Ícone do espaço</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">A Cloudflare recusou: <ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">Arquivos e memória</translation>
 <translation id="3950820424414687140">Fazer login</translation>
+<translation id="3952917133389649935">Nova janela em branco</translation>
 <translation id="3957175045527710923">Adicionar um Boost compartilhado</translation>
 <translation id="3957495025093292975">De 1 a 1440 (um dia).</translation>
 <translation id="3959969108528118741">Proprietário</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">Adiciona o Compass aos conectores dele.</translation>
 <translation id="4165986682804962316">Configurações do site</translation>
 <translation id="4181841719683918333">Idiomas</translation>
+<translation id="4185731599789549931">Clique de novo para excluir</translation>
 <translation id="419465977960285008">Complementos da Chrome Web Store.</translation>
 <translation id="4202754788270198349">Arraste sobre o que quer mostrar em picture-in-picture · Esc para cancelar</translation>
 <translation id="4207218032414058264">O ChatGPT não deu ao Compass um login duradouro. Tente de novo.</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">Endereços e dados de formulários</translation>
 <translation id="5576980402691682073">Ao sair, os dados deste dispositivo são mantidos, mas não são mais sincronizados. Ao redefinir, é criada uma nova cadeia com um novo código de recuperação: os dados deste dispositivo são enviados de novo, e seus outros dispositivos precisam entrar de novo.</translation>
 <translation id="5585019845078534178">Cartões</translation>
+<translation id="5595410258443521639">Nova janela em branco</translation>
 <translation id="5595485650161345191">Editar endereço</translation>
 <translation id="5599551157553090110">Não foi possível codificar a imagem.</translation>
 <translation id="5602164698934526670">Executar <ph name="COMMAND"/></translation>

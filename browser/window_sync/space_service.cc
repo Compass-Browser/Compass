@@ -267,6 +267,28 @@ std::vector<base::Uuid> SpaceService::ReleaseWindowSpaces(
   return released;
 }
 
+SpaceModel* SpaceService::AddWindowSpace() {
+  const SpaceModel& active = space_list_.active_space();
+  SpaceModel* space = space_list_.AddWindowSpace();
+  space->SetColor(active.color());
+  space->SetGradient(active.gradient());
+  space->SetIntensity(active.intensity());
+  space->SetGrain(active.grain());
+  space->SetTranslucency(active.translucency());
+  space->SetAppearance(active.appearance());
+  OnSpaceAdded(*space);
+  return space;
+}
+
+void SpaceService::RemoveWindowSpace(const base::Uuid& id) {
+  SpaceModel* space = space_list_.FindSpace(id);
+  if (!space || !space_list_.IsWindowSpace(*space)) {
+    return;
+  }
+  OnSpaceWillBeRemoved(*space);
+  space_list_.RemoveWindowSpace(*space);
+}
+
 bool SpaceService::IsParkingWindow(const BrowserWindowInterface* browser) const {
   return browser && browser == parking_window_;
 }

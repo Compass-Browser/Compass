@@ -51,11 +51,21 @@ SpaceModel* SpaceList::FindSpace(const base::Uuid& id) const {
       return space.get();
     }
   }
+  for (const auto& space : window_spaces_) {
+    if (space->id() == id) {
+      return space.get();
+    }
+  }
   return nullptr;
 }
 
 SpaceModel* SpaceList::FindSpaceOf(const SidebarNode* node) const {
   for (const auto& space : spaces_) {
+    if (space->Contains(node)) {
+      return space.get();
+    }
+  }
+  for (const auto& space : window_spaces_) {
     if (space->Contains(node)) {
       return space.get();
     }
@@ -92,6 +102,25 @@ void SpaceList::RemovePinnedSections() {
   for (const auto& space : spaces_) {
     space->RemovePinnedSection();
   }
+}
+
+SpaceModel* SpaceList::AddWindowSpace() {
+  auto space = std::make_unique<SpaceModel>();
+  space->RemovePinnedSection();
+  // Its tabs stay out of the other devices' lists too (StaysOnThisDevice()).
+  space->SetSynced(false);
+  window_spaces_.push_back(std::move(space));
+  return window_spaces_.back().get();
+}
+
+void SpaceList::RemoveWindowSpace(const SpaceModel& space) {
+  std::erase_if(window_spaces_,
+                [&](const auto& other) { return other.get() == &space; });
+}
+
+bool SpaceList::IsWindowSpace(const SpaceModel& space) const {
+  return std::ranges::contains(window_spaces_, &space,
+                               &std::unique_ptr<SpaceModel>::get);
 }
 
 void SpaceList::RemoveSpace(SpaceModel& space) {
@@ -135,6 +164,7 @@ void SpaceList::MoveSpace(SpaceModel& space, size_t index) {
 
 void SpaceList::SetActiveSpace(SpaceModel& space) {
   CHECK(FindSpace(space.id()) == &space);
+  CHECK(!IsWindowSpace(space));
   if (active_space_ == &space) {
     return;
   }
@@ -162,6 +192,9 @@ SpaceModel* SpaceList::GetFavoriteSpace(const SidebarNode& favorite) const {
 
 bool SpaceList::ShowsFavorite(const SpaceModel& space,
                               const SidebarNode& favorite) const {
+  if (IsWindowSpace(space)) {
+    return false;
+  }
   const SpaceModel* own = GetFavoriteSpace(favorite);
   return !own || own == &space;
 }

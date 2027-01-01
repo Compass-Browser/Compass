@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">Lire le stockage du site</translation>
 <translation id="342149625673746005">macOS n’autorise pas Compass à lire les données de <ph name="BROWSER"/>.</translation>
 <translation id="3425350316255462907">Exporter les espaces</translation>
+<translation id="34287786416415765">Dossier supprimé</translation>
 <translation id="3435738964857648380">Sécurité</translation>
 <translation id="3436730192282757783">Résultat précédent</translation>
 <translation id="3442966614852088057">Icône de l’espace</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">Refus de Cloudflare : <ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">Fichiers et mémoire</translation>
 <translation id="3950820424414687140">Se connecter</translation>
+<translation id="3952917133389649935">Nouvelle fenêtre vierge</translation>
 <translation id="3957175045527710923">Ajouter un Boost partagé</translation>
 <translation id="3957495025093292975">De 1 à 1440 (une journée).</translation>
 <translation id="3959969108528118741">Propriétaire</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">Ajoute Compass à ses connecteurs.</translation>
 <translation id="4165986682804962316">Paramètres des sites</translation>
 <translation id="4181841719683918333">Langues</translation>
+<translation id="4185731599789549931">Cliquez à nouveau pour supprimer</translation>
 <translation id="419465977960285008">Modules du Chrome Web Store.</translation>
 <translation id="4202754788270198349">Faites glisser sur la zone à afficher en image dans l’image · Échap pour annuler</translation>
 <translation id="4207218032414058264">ChatGPT n’a pas accordé de connexion durable à Compass. Réessayez.</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">Adresses et données de formulaires</translation>
 <translation id="5576980402691682073">Quitter conserve les données de cet appareil et cesse de le synchroniser. Réinitialiser crée une nouvelle chaîne avec un nouveau code de récupération : les données de cet appareil sont à nouveau envoyées, et vos autres appareils doivent la rejoindre.</translation>
 <translation id="5585019845078534178">Cartes</translation>
+<translation id="5595410258443521639">Nouvelle fenêtre vierge</translation>
 <translation id="5595485650161345191">Modifier l’adresse</translation>
 <translation id="5599551157553090110">Impossible d’encoder l’image.</translation>
 <translation id="5602164698934526670">Exécuter <ph name="COMMAND"/></translation>

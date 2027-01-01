@@ -30,17 +30,22 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/devtools/devtools_window_testing.h"
+#include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/performance_manager/policies/memory_saver_mode_policy.h"
 #include "chrome/browser/infobars/confirm_infobar_creation_allowlist.h"
 #include "chrome/browser/infobars/simple_alert_infobar_creator.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/profiles/profile_test_util.h"
+#include "chrome/browser/sessions/tab_restore_service_factory.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_key.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
@@ -68,6 +73,7 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_expand_on_hover_lock.h"
 #include "components/prefs/pref_service.h"
+#include "components/sessions/core/tab_restore_service.h"
 #include "content/public/browser/host_zoom_map.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "third_party/blink/public/common/input/web_gesture_event.h"
@@ -94,6 +100,7 @@
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "extensions/common/extension.h"
 #include "net/test/embedded_test_server/controllable_http_response.h"
 #include "ui/native_theme/mock_os_settings_provider.h"
 #include "ui/native_theme/native_theme.h"
@@ -102,6 +109,7 @@
 #include "compass/browser/sidebar/space_list.h"
 #include "compass/browser/sidebar/space_model.h"
 #include "compass/browser/prefs/compass_prefs.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/views/command_bar/command_bar.h"
 #include "compass/browser/ui/views/frame/content_frame.h"
 #include "compass/browser/ui/views/frame/window_frame.h"
@@ -128,6 +136,7 @@
 #include "compass/browser/ui/views/sidebar/compass_sidebar_view.h"
 #include "compass/browser/ui/webui/sidebar/compass_sidebar_ui.h"
 #include "compass/browser/sidebar/sidebar_store.h"
+#include "compass/browser/window_sync/empty_tab.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/space_service.h"
 #include "compass/browser/window_sync/tab_hibernation_hooks.h"
@@ -1191,6 +1200,59 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarMotionBrowserTest,
   }
 }
 
+// Collapsing and opening the sidebar, the address in it, beside an
+// extension's side panel keeps both the page and the panel (GitHub #108).
+IN_PROC_BROWSER_TEST_F(CompassSidebarMotionBrowserTest,
+                       CollapsesBesideAnExtensionsPanel) {
+  base::FilePath data;
+  ASSERT_TRUE(base::PathService::Get(chrome::DIR_TEST_DATA, &data));
+  scoped_refptr<const extensions::Extension> extension =
+      extensions::ChromeTestExtensionLoader(browser()->GetProfile())
+          .LoadExtension(data.AppendASCII("extensions")
+                             .AppendASCII("api_test")
+                             .AppendASCII("side_panel")
+                             .AppendASCII("simple_default"));
+  ASSERT_TRUE(extension);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>Page</title>Page")));
+  SidePanelUI* ui = SidePanelUI::From(browser());
+  ui->Show(SidePanelEntryKey(SidePanelEntryId::kExtension, extension->id()));
+  BrowserView* view = BrowserView::GetBrowserViewForBrowser(browser());
+  auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
+  views::Widget* widget = browser_view()->GetWidget();
+  auto at_rest = [&] {
+    widget->LayoutRootViewIfNecessary();
+    return !BrowserAnimationController::From(browser())->IsAnimating(
+        TabStripAnimations::kVerticalTabStrip);
+  };
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return ui->IsSidePanelShowing() && at_rest(); }));
+  content::WebContents* page =
+      browser()->tab_strip_model()->GetActiveWebContents();
+
+  for (const bool toolbar : {false, true}) {
+    browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kShowToolbar,
+                                                    toolbar);
+    for (const bool collapse : {true, false, true, false}) {
+      SCOPED_TRACE(testing::Message() << toolbar << collapse);
+      region->RequestCollapse(collapse);
+      ASSERT_TRUE(base::test::RunUntil(at_rest));
+      EXPECT_TRUE(ui->IsSidePanelShowing());
+      EXPECT_GT(view->side_panel()->width(), 0);
+      const gfx::Rect bounds = page->GetContainerBounds();
+      EXPECT_GE(bounds.width(), 200) << bounds.ToString();
+      EXPECT_GT(bounds.height(), 200) << bounds.ToString();
+      EXPECT_EQ(page->GetVisibility(), content::Visibility::VISIBLE);
+      EXPECT_FALSE(page->IsCrashed());
+      EXPECT_FALSE(view->side_panel()->GetBoundsInScreen().Intersects(
+          view->multi_contents_view()->GetBoundsInScreen()));
+      // The page still draws.
+      EXPECT_EQ(true, content::EvalJs(page, R"(
+          new Promise(r => requestAnimationFrame(() => r(true))))"));
+    }
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarMotionBrowserTest,
                        SlidesOutWithoutMovingDown) {
   auto* region = FindDescendant<VerticalTabStripRegionView>(browser_view());
@@ -2078,6 +2140,54 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, PinnedCloseUnloadsAtOnce) {
       [&] { return model.pinned_root()->children().empty(); }));
 }
 
+// A folder's × takes two clicks, and its message puts the folder back (#107).
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, FolderDeletesInTwoClicks) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  SidebarNode* folder = model.AddFolder(model.pinned_root(), 0, u"Recipes");
+  model.AddTab(folder, 0, GURL("https://ramen.test/"), u"Ramen");
+  content::WebContents* contents = sidebar_contents();
+  constexpr char kClickClose[] = R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      const close = () => root.querySelector('#pinned .folder-row .close');
+      while (!close()) await new Promise(r => setTimeout(r, 20));
+      close().click();
+      await new Promise(r => setTimeout(r, 50));
+      return close()?.hasAttribute('armed') ? close().title : 'gone';
+    })())";
+  EXPECT_EQ("Click again to delete", content::EvalJs(contents, kClickClose));
+  ASSERT_EQ(model.pinned_root()->children().size(), 1u);
+  // Leaving × takes the first click back.
+  EXPECT_EQ(false, content::EvalJs(contents, R"(
+    (async () => {
+      const close = document.querySelector('compass-sidebar-app').shadowRoot
+          .querySelector('#pinned .folder-row .close');
+      close.dispatchEvent(new PointerEvent('pointerleave'));
+      await new Promise(r => setTimeout(r, 50));
+      return close.hasAttribute('armed');
+    })())"));
+  EXPECT_EQ("Click again to delete", content::EvalJs(contents, kClickClose));
+  content::ExecuteScriptAsync(contents, kClickClose);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return model.pinned_root()->children().empty(); }));
+
+  EXPECT_EQ("Folder deleted", content::EvalJs(contents, R"(
+    (async () => {
+      const root = document.querySelector('compass-sidebar-app').shadowRoot;
+      const undo = () => root.querySelector('#toastUndo');
+      while (!undo()) await new Promise(r => setTimeout(r, 20));
+      const text = root.querySelector('#toast .text').textContent;
+      undo().click();
+      return text;
+    })())"));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return model.pinned_root()->children().size() == 1u; }));
+  const SidebarNode* back = model.pinned_root()->children()[0].get();
+  EXPECT_EQ(back->title(), u"Recipes");
+  ASSERT_EQ(back->children().size(), 1u);
+  EXPECT_EQ(back->children()[0]->url(), GURL("https://ramen.test/"));
+}
+
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, DragToPinnedPinsATab) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), GURL("data:text/html,<title>One</title>")));
@@ -2196,6 +2306,182 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
   CloseBrowserSynchronously(second);
   ASSERT_TRUE(base::test::RunUntil([&] { return !list.FindSpace(second_id); }));
   EXPECT_EQ(&WindowFeatures::From(first)->space_model(), &first_space);
+}
+
+// New Blank Window (#102, docs/design/spaces.md, "Blank windows"): a window
+// with only its own tabs, which goes without a trace.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, BlankWindowIsApart) {
+  Profile* profile = browser()->GetProfile();
+  SpaceService& service = *SpaceService::Get(profile);
+  SpaceList& list = service.space_list();
+  SpaceModel* work = list.AddSpace(1, u"Work");
+  list.favorites().AddTab(list.favorites().pinned_root(), 0,
+                          GURL("https://favorite.test/"), u"Favorite");
+  SpaceModel& home = WindowFeatures::From(browser())->space_model();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("data:text/html,<title>Home tab</title>")));
+
+  ui_test_utils::BrowserCreatedObserver created;
+  ASSERT_TRUE(chrome::ExecuteCommand(browser(), kNewBlankWindowCommand));
+  BrowserWindowInterface* blank = created.Wait();
+  ASSERT_TRUE(blank);
+  WindowFeatures* features = WindowFeatures::From(blank);
+  ASSERT_TRUE(features->is_blank_window());
+  EXPECT_FALSE(WindowFeatures::From(browser())->is_blank_window());
+  EXPECT_EQ(blank->GetProfile(), profile);
+  SpaceModel& space = features->space_model();
+  const base::Uuid space_id = space.id();
+  EXPECT_TRUE(list.IsWindowSpace(space));
+  EXPECT_EQ(list.spaces().size(), 2u);
+  // On an empty tab, with the sidebar hidden here only.
+  ASSERT_EQ(blank->GetTabStripModel()->count(), 1);
+  EXPECT_TRUE(IsEmptyTab(blank->GetTabStripModel()->GetActiveWebContents()));
+  EXPECT_TRUE(
+      tabs::VerticalTabStripStateController::From(blank)->IsCollapsed());
+  EXPECT_FALSE(
+      tabs::VerticalTabStripStateController::From(browser())->IsCollapsed());
+
+  // Its tabs are its own.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      blank, GURL("data:text/html,<title>Blank tab</title>")));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return space.today_root()->children().size() == 1u; }));
+  ASSERT_EQ(home.today_root()->children().size(), 1u);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return home.today_root()->children()[0]->title() == u"Home tab";
+  }));
+
+  // It stays in its space, and no window or new one shows it instead.
+  EXPECT_TRUE(GetSwitchableSpaces(blank).empty());
+  EXPECT_FALSE(SwitchWindowToSpace(blank, profile, *work));
+  EXPECT_FALSE(SwitchWindowToSpace(browser(), profile, space));
+  features->AddSpaceAndSwitch();
+  EXPECT_EQ(&features->space_model(), &space);
+  EXPECT_EQ(list.spaces().size(), 2u);
+  EXPECT_EQ(&list.active_space(), &home);
+  // Nor do links and entries from elsewhere go there.
+  EXPECT_EQ(FindLastActiveWindow(profile), browser());
+
+  // Its sidebar: Today alone, and the menu button while the toolbar is off.
+  ASSERT_TRUE(
+      chrome::ExecuteCommand(blank, IDC_TOGGLE_VERTICAL_TABS_COLLAPSE));
+  auto* view = FindDescendant<CompassSidebarView>(
+      BrowserView::GetBrowserViewForBrowser(blank));
+  ASSERT_TRUE(view);
+  content::WebContents* contents = view->GetWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+  ASSERT_EQ(true, content::EvalJs(contents,
+                                  content::JsReplace(
+                                      kWaitForTitles,
+                                      base::ListValue().Append("Blank tab"))));
+  constexpr char kShown[] = R"(
+      (async (toolbar) => {
+        const root =
+            document.querySelector('compass-sidebar-app').shadowRoot;
+        while (!!root.querySelector('#appMenu') === toolbar) {
+          await new Promise(r => setTimeout(r, 20));
+        }
+        return ['#favorites', '.tile', '#spaceName', '#pinned', '#today',
+                '#newTab', '#archiveButton', '#spaces', '#appMenu', '.space',
+                '#addSpace']
+            .filter(name => root.querySelector(name)?.checkVisibility())
+            .join();
+      })($1))";
+  profile->GetPrefs()->SetBoolean(prefs::kShowToolbar, false);
+  EXPECT_EQ(content::EvalJs(contents, content::JsReplace(kShown, false)),
+            "#today,#newTab,#spaces,#appMenu");
+  profile->GetPrefs()->SetBoolean(prefs::kShowToolbar, true);
+  EXPECT_EQ(content::EvalJs(contents, content::JsReplace(kShown, true)),
+            "#today,#newTab");
+
+  // Closed, it leaves nothing: no space, no window to reopen, and its tab
+  // comes back nowhere.
+  const size_t reopenable =
+      TabRestoreServiceFactory::GetForProfile(profile)->entries().size();
+  CloseBrowserSynchronously(blank);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !list.FindSpace(space_id); }));
+  EXPECT_EQ(
+      TabRestoreServiceFactory::GetForProfile(profile)->entries().size(),
+      reopenable);
+  EXPECT_FALSE(CanUndoClose(browser()));
+  EXPECT_EQ(home.today_root()->children().size(), 1u);
+  EXPECT_TRUE(work->today_root()->children().empty());
+}
+
+// Cmd+Z and Cmd+Shift+T in a blank window bring back its own tabs, not the
+// other windows', and the other way around.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, BlankWindowUndoesItsOwn) {
+  BrowserWindowInterface* blank = OpenBlankWindow(browser());
+  ASSERT_TRUE(blank);
+  for (const char* title : {"One", "Two"}) {
+    ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        blank,
+        GURL(base::StrCat({"data:text/html,<title>", title, "</title>"})),
+        WindowOpenDisposition::kNewForegroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  }
+  SpaceModel& space = WindowFeatures::From(blank)->space_model();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return space.today_root()->children().size() == 2u; }));
+  blank->GetTabStripModel()->CloseSelectedTabs();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return space.today_root()->children().size() == 1u; }));
+  EXPECT_TRUE(CanUndoClose(blank));
+  EXPECT_FALSE(CanUndoClose(browser()));
+  EXPECT_TRUE(UndoClose(blank));
+  EXPECT_EQ(space.today_root()->children().size(), 2u);
+}
+
+// The row of spaces (#100): with the toolbar, which has the menu button, "+"
+// comes right after the last space, and the gaps shrink before the row wraps.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, SpacesRowFillsBeforeWrapping) {
+  Profile* profile = browser()->GetProfile();
+  SpaceList& list = SpaceService::Get(profile)->space_list();
+  content::WebContents* contents = sidebar_contents();
+  // Lays the row out 264px wide (a 280px sidebar's) with $1 spaces, and
+  // returns its rows, the gap and how far "+" is from the last space.
+  constexpr char kLayout[] = R"(
+      (async (count, toolbar) => {
+        const root =
+            document.querySelector('compass-sidebar-app').shadowRoot;
+        while (root.querySelectorAll('.space').length !== count ||
+               !!root.querySelector('#appMenu') === toolbar) {
+          await new Promise(r => setTimeout(r, 20));
+        }
+        const row = root.querySelector('#spaces');
+        row.style.width = '264px';
+        // Where layout puts them: they may be gliding there.
+        const spaces = [...row.querySelectorAll('.space')];
+        const add = row.querySelector('#addSpace');
+        const all = toolbar ? [...spaces, add] : spaces;
+        const first = all.filter(e => e.offsetTop === all[0].offsetTop);
+        const gap = (first[first.length - 1].offsetLeft -
+                     first[0].offsetLeft) / (first.length - 1) - 24;
+        return [new Set(all.map(e => e.offsetTop)).size, Math.round(gap),
+                add.offsetLeft + add.offsetWidth ===
+                    (toolbar ? all[all.length - 2].offsetLeft + 48 +
+                        (all[all.length - 1].offsetLeft -
+                         all[all.length - 2].offsetLeft - 24) : 264)]
+            .join();
+      })($1, $2))";
+  auto layout = [&](int count, bool toolbar) {
+    while (static_cast<int>(list.spaces().size()) < count) {
+      list.AddSpace(list.spaces().size(), u"Space");
+    }
+    while (static_cast<int>(list.spaces().size()) > count) {
+      list.RemoveSpace(*list.spaces().back());
+    }
+    profile->GetPrefs()->SetBoolean(prefs::kShowToolbar, toolbar);
+    return content::EvalJs(contents,
+                           content::JsReplace(kLayout, count, toolbar))
+        .ExtractString();
+  };
+  EXPECT_EQ(layout(3, true), "1,6,true");
+  EXPECT_EQ(layout(9, true), "1,3,true");
+  EXPECT_EQ(layout(10, true), "2,2,true");
+  EXPECT_EQ(layout(7, false), "1,3,true");
+  EXPECT_EQ(layout(8, false), "2,2,true");
 }
 
 IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, IncognitoHasNoPinned) {

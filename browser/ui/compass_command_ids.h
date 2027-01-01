@@ -54,12 +54,17 @@ inline constexpr int kRegionPipCommand = 39958;
 // feedback form over the window (docs/design/analytics.md).
 inline constexpr int kSendFeedbackCommand = 39959;
 
+// New Blank Window (docs/design/spaces.md, "Blank windows"). No keys of its
+// own; Settings › Shortcuts can give it some.
+inline constexpr int kNewBlankWindowCommand = 39960;
+
 inline bool IsCompassCommand(int id) {
   return id == kNewLittleWindowCommand || id == kOpenSyncPageCommand ||
          id == kToggleTabMuteCommand || id == kToggleClaudeCommand ||
          id == kUndoCloseTabCommand || id == kRedoCloseTabCommand ||
          id == kToggleReaderModeCommand || id == kToggleDevModeCommand ||
-         id == kRegionPipCommand || id == kSendFeedbackCommand;
+         id == kRegionPipCommand || id == kSendFeedbackCommand ||
+         id == kNewBlankWindowCommand;
 }
 
 // Upstream commands of features Compass removes: bookmarks and the reading
@@ -90,6 +95,7 @@ inline bool IsRemovedCommand(int id) {
     case IDC_CONTENT_CONTEXT_ADD_LINK_TO_READING_LIST:
     case IDC_TOGGLE_VERTICAL_TABS:
     case IDC_TAB_SEARCH:
+    case IDC_TAB_SEARCH_TOGGLE_PIN:
     case IDC_PROFILE_MENU_IN_APP_MENU:
     case IDC_SAVED_TAB_GROUPS_MENU:
     case IDC_WINDOW_GROUP_TAB:

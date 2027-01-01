@@ -219,8 +219,12 @@ ${this.isFolder_() ? html`
       <span class="live-unseen-count"
           aria-label="${this.getUnseenLabel_(this.unseenCount_())}">${this.unseenCount_()}</span>`
       : nothing}
-    <button class="close" aria-label="${i18n('nodeDeleteFolder')}"
-        @click="${this.onDeleteFolderClick_}">
+    <button class="close" ?armed="${this.isCloseArmed_(this.node!)}"
+        aria-label="${i18n('nodeDeleteFolder')}"
+        title="${this.getDeleteFolderTitle_()}"
+        @click="${this.onDeleteFolderClick_}"
+        @dblclick="${this.onCloseDblclick_}"
+        @pointerleave="${this.onClosePointerleave_}">
       <compass-icon name="close"></compass-icon>
     </button>
     ${this.hasOwnIcon_() ? html`

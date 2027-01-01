@@ -1003,6 +1003,9 @@
   <message name="IDS_COMPASS_NODE_CLICK_AGAIN_TO_CLOSE" desc="Tooltip of a tab's close button after a first click, asking for a second one.">
     Click again to close
   </message>
+  <message name="IDS_COMPASS_NODE_CLICK_AGAIN_TO_DELETE" desc="Tooltip of a sidebar folder's delete button after a first click, asking for a second one.">
+    Click again to delete
+  </message>
   <message name="IDS_COMPASS_NODE_CLICK_AGAIN_TO_REMOVE" desc="Tooltip of an unloaded tab's remove button after a first click, asking for a second one.">
     Click again to remove
   </message>

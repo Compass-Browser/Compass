@@ -46,6 +46,8 @@ enum class CommandBarCommand {
   // A space that stays on this device (docs/design/sync.md, "Spaces that
   // don't sync").
   kNewLocalSpace,
+  // docs/design/spaces.md, "Blank windows".
+  kNewBlankWindow,
   kPinEntry,
   kUnpinEntry,
   kAddFavorite,

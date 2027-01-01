@@ -34,6 +34,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/native_theme/features/native_theme_features.h"
 #include "url/gurl.h"
+#include "compass/browser/ui/compass_command_ids.h"
 
 namespace compass {
 namespace {
@@ -105,11 +106,16 @@ IN_PROC_BROWSER_TEST_F(CompassRemovedFeaturesBrowserTest, AppMenuLeavesOut) {
       model.GetIndexOfCommandId(AppMenuModel::kSavedTabGroupsMenuPlaceholder));
   EXPECT_TRUE(model.GetIndexOfCommandId(AppMenuModel::kRecentTabsMenuPlaceholder));
 
+  // Compass's own, after the other new windows.
+  EXPECT_EQ(model.GetIndexOfCommandId(kNewBlankWindowCommand),
+            model.GetIndexOfCommandId(IDC_NEW_INCOGNITO_WINDOW).value() + 1);
+
   EXPECT_FALSE(model.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_LENS_OVERLAY));
 
   ToolsMenuModel tools(&model, browser());
   EXPECT_TRUE(tools.GetItemCount());
-  for (int command : {IDC_TAB_SEARCH, IDC_NAME_WINDOW,
+  for (int command : {IDC_TAB_SEARCH, IDC_TAB_SEARCH_TOGGLE_PIN,
+                      IDC_NAME_WINDOW,
                       IDC_SHOW_CUSTOMIZE_CHROME_SIDE_PANEL}) {
     EXPECT_FALSE(tools.GetIndexOfCommandId(command)) << command;
     EXPECT_FALSE(chrome::SupportsCommand(browser(), command)) << command;

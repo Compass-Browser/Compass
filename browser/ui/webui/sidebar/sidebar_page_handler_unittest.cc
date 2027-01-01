@@ -217,9 +217,13 @@ class FakePage : public sidebar::mojom::Page {
     tidy_available_ = available;
     tidy_busy_ = busy;
   }
-  void ShowToast(const std::string& text, int32_t undo_tidy_id) override {
-    toasts_.push_back(text + (undo_tidy_id ? " (Undo)" : ""));
+  void ShowToast(const std::string& text,
+                 int32_t undo_tidy_id,
+                 const std::optional<std::string>& undo_delete_id) override {
+    toasts_.push_back(text +
+                      (undo_tidy_id || undo_delete_id ? " (Undo)" : ""));
     last_undo_tidy_id_ = undo_tidy_id;
+    last_undo_delete_id_ = undo_delete_id.value_or("");
   }
   // No tracker without a page: see now_playing_browsertest.cc.
   void SetNowPlaying(
@@ -266,6 +270,9 @@ class FakePage : public sidebar::mojom::Page {
   bool tidy_busy() const { return tidy_busy_; }
   std::vector<std::string> TakeToasts() { return std::move(toasts_); }
   int32_t last_undo_tidy_id() const { return last_undo_tidy_id_; }
+  const std::string& last_undo_delete_id() const {
+    return last_undo_delete_id_;
+  }
   const std::vector<sidebar::mojom::ProfileOptionPtr>& profiles() const {
     return profiles_;
   }
@@ -293,6 +300,7 @@ class FakePage : public sidebar::mojom::Page {
   bool tidy_busy_ = false;
   std::vector<std::string> toasts_;
   int32_t last_undo_tidy_id_ = 0;
+  std::string last_undo_delete_id_;
   std::vector<sidebar::mojom::ProfileOptionPtr> profiles_;
 };
 
@@ -806,6 +814,43 @@ TEST_F(SidebarPageHandlerTest, UndoBringsBackTodayAfterClear) {
   EXPECT_TRUE(registry.GetTab(today->children()[1].get()));
   EXPECT_FALSE(registry.GetTab(today->children()[0]->children()[0].get()));
   EXPECT_FALSE(CanUndoClose(browser()));
+}
+
+// A deleted folder's message has an Undo of its own, whatever closed since
+// (#107).
+TEST_F(SidebarPageHandlerTest, DeletedFolderToastUndoes) {
+  SpaceModel& space = space_model();
+  SidebarNode* folder = space.AddFolder(space.pinned_root(), 0, u"Work");
+  space.AddTab(folder, 0, GURL("https://docs.test/"), u"Docs");
+  space.AddTab(space.pinned_root(), 1, GURL("https://after.test/"), u"After");
+  const std::string id = folder->id().AsLowercaseString();
+  const std::string after =
+      space.pinned_root()->children()[1]->id().AsLowercaseString();
+  Settle();
+
+  handler_remote_->DeleteNode(id);
+  Settle();
+  EXPECT_THAT(page_.TakeToasts(), ElementsAre("Folder deleted (Undo)"));
+  EXPECT_EQ(page_.last_undo_delete_id(), id);
+  // Other entries go without a message.
+  handler_remote_->DeleteNode(after);
+  Settle();
+  EXPECT_THAT(page_.TakeToasts(), IsEmpty());
+  ASSERT_THAT(space.pinned_root()->children(), IsEmpty());
+
+  handler_remote_->UndoDelete(id);
+  Settle();
+  EXPECT_THAT(Describe(space.pinned_root()), ElementsAre("Work{docs.test}"));
+  // Once; the other close is still there to undo.
+  handler_remote_->UndoDelete(id);
+  handler_remote_->UndoDelete("not an id");
+  Settle();
+  EXPECT_THAT(Describe(space.pinned_root()), ElementsAre("Work{docs.test}"));
+  ASSERT_TRUE(UndoClose(browser()));
+  Settle();
+  // First, where it was when it was deleted.
+  EXPECT_THAT(Describe(space.pinned_root()),
+              ElementsAre("after.test", "Work{docs.test}"));
 }
 
 TEST_F(SidebarPageHandlerTest, UndoBringsBackADeletedPinnedFolder) {

@@ -200,6 +200,7 @@ class SidebarPageHandler : public sidebar::mojom::PageHandler,
   void ClearToday() override;
   void TidyToday() override;
   void UndoTidy(int32_t undo_tidy_id) override;
+  void UndoDelete(const std::string& undo_delete_id) override;
   void NewTab() override;
   void SetNodeMuted(const std::string& id, bool muted) override;
   void BackToSavedUrl(const std::string& id) override;

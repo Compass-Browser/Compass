@@ -53,6 +53,7 @@
 #include "compass/browser/ui/zap/zap_session.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/tab_strip_bridge.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/common/compass_url.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -102,6 +103,7 @@ constexpr CommandInfo kCommands[] = {
     {CommandBarCommand::kNewSpace, IDS_COMPASS_COMMAND_BAR_NEW_SPACE, "add"},
     {CommandBarCommand::kNewLocalSpace, IDS_COMPASS_COMMAND_BAR_NEW_LOCAL_SPACE,
      "cloud_off"},
+    {CommandBarCommand::kNewBlankWindow, IDS_COMPASS_NEW_BLANK_WINDOW, "add"},
     {CommandBarCommand::kPinEntry, IDS_COMPASS_COMMAND_BAR_PIN_TAB, "keep"},
     {CommandBarCommand::kUnpinEntry, IDS_COMPASS_COMMAND_BAR_UNPIN_TAB,
      "keep_off"},
@@ -685,11 +687,16 @@ void CommandBarPageHandler::AddEntryItems(std::vector<Item>& items) {
   }
   const std::vector<std::u16string> words = GetWords(text_);
   const SpaceModel& own_space = features->space_model();
-  std::vector<const SpaceModel*> spaces = {
-      &features->service().space_list().favorites(), &own_space};
-  for (const auto& space : features->service().space_list().spaces()) {
-    if (space.get() != &own_space) {
-      spaces.push_back(space.get());
+  std::vector<const SpaceModel*> spaces;
+  if (features->is_blank_window()) {
+    // It can't show the others.
+    spaces = {&own_space};
+  } else {
+    spaces = {&features->service().space_list().favorites(), &own_space};
+    for (const auto& space : features->service().space_list().spaces()) {
+      if (space.get() != &own_space) {
+        spaces.push_back(space.get());
+      }
     }
   }
 
@@ -1111,6 +1118,9 @@ void CommandBarPageHandler::RunCommand(CommandBarCommand command) {
     case CommandBarCommand::kNewLocalSpace:
       features->AddSpaceAndSwitch(/*synced=*/false);
       break;
+    case CommandBarCommand::kNewBlankWindow:
+      chrome::ExecuteCommand(browser_, kNewBlankWindowCommand);
+      break;
     case CommandBarCommand::kPinEntry: {
       SidebarNode* node = GetActiveNode();
       // A pane moves with its split.
@@ -1249,6 +1259,9 @@ bool CommandBarPageHandler::IsCommandAvailable(
   switch (command) {
     case CommandBarCommand::kNewSpace:
     case CommandBarCommand::kNewLocalSpace:
+      return features && !features->is_parking_window() &&
+             !features->is_blank_window();
+    case CommandBarCommand::kNewBlankWindow:
       return features && !features->is_parking_window();
     case CommandBarCommand::kPinEntry: {
       const SidebarNode* node = GetActiveNode();
@@ -1262,7 +1275,7 @@ bool CommandBarPageHandler::IsCommandAvailable(
     }
     case CommandBarCommand::kAddFavorite: {
       const SidebarNode* node = GetActiveNode();
-      if (!node || IsFavorite(*node)) {
+      if (!node || IsFavorite(*node) || features->is_blank_window()) {
         return false;
       }
       const SpaceModel& favorites =
@@ -1301,7 +1314,8 @@ bool CommandBarPageHandler::IsCommandAvailable(
         return false;
       }
       TodayTidier* tidier = TodayTidier::Get(browser_->GetProfile());
-      return tidier && tidier->CanTidy(features->space_model());
+      return tidier && !features->is_blank_window() &&
+             tidier->CanTidy(features->space_model());
     }
     case CommandBarCommand::kNewEasel:
       // Boards are the profile's: never off the record.

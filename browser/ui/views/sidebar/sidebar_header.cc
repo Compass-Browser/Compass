@@ -1222,6 +1222,15 @@ views::ProposedLayout SidebarHeader::CalculateProposedLayout(
     const views::SizeBounds& size_bounds) const {
   views::ProposedLayout layout =
       VerticalTabStripTopContainer::CalculateProposedLayout(size_bounds);
+  // Tab search and the tab groups menu aren't in Compass (compass_prefs.cc
+  // unpins them as the profile loads). Whatever pins them later, their
+  // button never shows, cut off at the header's edge (GitHub #57, #108).
+  for (views::ChildLayout& child : layout.child_layouts) {
+    if (child.child_view == combo_button_) {
+      child.visible = false;
+      child.bounds = gfx::Rect();
+    }
+  }
   const std::array<views::View*, 3> buttons = {back_.get(), forward_.get(),
                                                reload_.get()};
   const int width = layout.host_size.width();
@@ -2393,6 +2402,13 @@ void SidebarHeader::OnToolbarLookPrefChanged() {
     location_bar->Update(/*contents=*/nullptr);
     location_bar->InvalidateLayout();
   }
+  // The pinned extensions' buttons have another size (GetToolbarActionSize()).
+  if (views::View* extensions = FindChildWithElementId(
+          toolbar_, kToolbarExtensionsContainerElementId)) {
+    for (views::View* child : extensions->children()) {
+      child->InvalidateLayout();
+    }
+  }
   toolbar_->InvalidateLayout();
 }
 
@@ -2538,6 +2554,10 @@ void SidebarHeader::ReturnToolbarControls() {
       if (views::View* button = extensions->GetExtensionsButton()) {
         button->SetVisible(true);
       }
+      // One line again (UpdateExtensionsLook()): in the toolbar the lines
+      // would be one over the other, out of it.
+      extensions->SetProperty(kWrapsIconsKey, false);
+      extensions->InvalidateLayout();
     }
   }
   moved_views_.clear();
@@ -3145,6 +3165,9 @@ SidebarHeader* GetHeaderStylingToolbarOf(const views::View* view) {
   return header && header->StylesToolbar() ? header : nullptr;
 }
 
+// The compact toolbar's buttons and address field.
+constexpr int kCompactToolbarButtonSize = 28;
+
 bool IsCompactToolbar(const views::View* view) {
   SidebarHeader* header = GetHeaderStylingToolbarOf(view);
   return header && header->browser()->GetProfile()->GetPrefs()->GetBoolean(
@@ -3163,10 +3186,15 @@ gfx::Insets GetCompactToolbarButtonInsetReduction(const views::View* button) {
   return IsCompactToolbar(button) ? gfx::Insets(3) : gfx::Insets();
 }
 
+int GetToolbarActionSize(const views::View* toolbar, int size) {
+  return IsCompactToolbar(toolbar) ? kCompactToolbarButtonSize : size;
+}
+
 std::optional<int> GetCompactLocationBarHeight(
     const views::View* location_bar) {
-  return IsCompactToolbar(location_bar) ? std::optional<int>(28)
-                                        : std::nullopt;
+  return IsCompactToolbar(location_bar)
+             ? std::optional<int>(kCompactToolbarButtonSize)
+             : std::nullopt;
 }
 
 gfx::Insets GetToolbarInteriorMargin(const views::View* toolbar,

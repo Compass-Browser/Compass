@@ -80,7 +80,15 @@ class WindowFeatures : public SpaceList::Observer {
   SpaceModel& space_model() { return *space_; }
   LiveTabRegistry& registry() { return service_->registry(); }
 
+  // What closing this window's entries recorded, for Cmd+Z: the profile's,
+  // or a blank window's own.
+  ClosedEntries& closed_entries();
+
   bool is_parking_window() const { return is_parking_window_; }
+  // A window with a space of its own, apart from the profile's: no favorites,
+  // no Pinned, no other spaces, and nothing of it is kept once it closes
+  // (docs/design/spaces.md, "Blank windows").
+  bool is_blank_window() const { return !!blank_closed_entries_; }
   // Set during SwitchToSpace(), while the window has no bridge for a moment,
   // and for good once the window swapped away.
   bool is_switching() const { return switching_ || swapped_away_; }
@@ -225,6 +233,8 @@ class WindowFeatures : public SpaceList::Observer {
   // A little window (see CreatingWindowOutsideSidebar()) or undocked
   // DevTools: its tabs aren't the sidebar's.
   const bool outside_sidebar_;
+  // Set for a blank window only.
+  const std::unique_ptr<ClosedEntries> blank_closed_entries_;
   bool switching_ = false;
   bool swapped_away_ = false;
   bool standby_ = false;
@@ -414,7 +424,8 @@ bool IsInParkingWindow(content::WebContents* contents);
 bool IsInUnsyncedSpace(content::WebContents* contents);
 
 // |profile|'s most recently active window the user can see tabs in (normal,
-// not parking, not closing or swapped away), or null.
+// not parking, not closing or swapped away), or null. Not a blank window:
+// links and entries from elsewhere don't go there.
 BrowserWindowInterface* FindLastActiveWindow(Profile* profile);
 
 // The same among all windows that can switch to a space of |profile|: its own
@@ -426,6 +437,13 @@ BrowserWindowInterface* FindLastActiveWindowFor(Profile* profile);
 // window, docs/design/little-window.md): its bridge mirrors nothing, so its
 // page becomes an entry only when it moves into a window of a space.
 [[nodiscard]] base::AutoReset<bool> CreatingWindowOutsideSidebar();
+// Opens a blank window (WindowFeatures::is_blank_window()) of |from|'s
+// profile beside it, on an empty tab and with the sidebar hidden.
+BrowserWindowInterface* OpenBlankWindow(BrowserWindowInterface* from);
+// Whether |browser| is one: closing it leaves nothing to reopen
+// (UnloadController, see patches/).
+bool IsBlankWindow(BrowserWindowInterface* browser);
+
 // The most recently active usable normal window of |profile| that shows
 // |space|, or null.
 BrowserWindowInterface* FindLastActiveWindowShowing(Profile* profile,

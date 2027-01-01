@@ -4,6 +4,10 @@
 
 #include "compass/browser/ui/views/peek/peek.h"
 
+#include "base/functional/callback.h"
+#include "base/functional/callback_helpers.h"
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/run_loop.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
@@ -11,14 +15,17 @@
 #include "base/test/run_until.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "chrome/browser/extensions/tab_helper.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/pdf/pdf_extension_test_util.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/autofill/autofill_popup_view_delegate.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/views/autofill/popup/popup_base_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -31,12 +38,14 @@
 #include "components/constrained_window/constrained_window_views.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/prefs/pref_service.h"
+#include "components/sessions/content/session_tab_helper.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/context_menu_params.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/hit_test_region_observer.h"
+#include "content/public/test/prerender_test_util.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -53,6 +62,7 @@
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/rect_f.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/views/widget/widget.h"
@@ -657,6 +667,147 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, PinnedTabPdfLoads) {
   EXPECT_EQ(tabs()->count(), 1);
   EXPECT_TRUE(pdf_extension_test_util::EnsurePDFHasLoaded(
       peek()->web_contents()));
+}
+
+// A target=_blank link of a pinned tab to a page its site had prerendered for
+// a new tab: the page comes with the extensions' tab helper, which needs the
+// tab id Peek removes, and the next navigation crashed.
+class PeekPrerenderBrowserTest : public PeekBrowserTest {
+ protected:
+  content::test::PrerenderTestHelper prerender_helper_{base::BindRepeating(
+      &PeekPrerenderBrowserTest::active_contents, base::Unretained(this))};
+};
+
+IN_PROC_BROWSER_TEST_F(PeekPrerenderBrowserTest, PinnedTabPrerenderedLink) {
+  // Pages are prerendered from secure origins only; not localhost, where
+  // developer mode's network log (dev_mode::NetworkLog) turns that off.
+  net::EmbeddedTestServer server(net::EmbeddedTestServer::TYPE_HTTPS);
+  server.SetSSLConfig(net::EmbeddedTestServer::CERT_TEST_NAMES);
+  server.AddDefaultHandlers(GetChromeTestDataDir());
+  ASSERT_TRUE(server.Start());
+  const GURL page = server.GetURL("a.test", "/title1.html");
+  const GURL target = server.GetURL("a.test", "/title2.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), page));
+  ASSERT_TRUE(content::ExecJs(
+      active_contents(),
+      "document.body.innerHTML = '<a id=\"link\" href=\"/title2.html\" ' +"
+      "    'target=\"_blank\" ' +"
+      "    'style=\"display:block;width:200px;height:200px\">Link</a>';"));
+  WindowFeatures* features = WindowFeatures::From(browser());
+  SpaceModel& model = features->space_model();
+  SidebarNode* node = features->tab_strip_bridge().GetNode(
+      tabs::TabInterface::GetFromContents(active_contents()));
+  ASSERT_TRUE(node);
+  model.Move(node, model.pinned_root(), 0);
+
+  ASSERT_TRUE(prerender_helper_.AddPrerender(
+      target, /*eagerness=*/std::nullopt, "_blank"));
+
+  content::SimulateMouseClickAt(active_contents(), 0,
+                                blink::WebMouseEvent::Button::kLeft,
+                                gfx::Point(50, 50));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return peek()->IsShowing() && peek()->web_contents(); }));
+  content::WebContents* peeked = peek()->web_contents();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return peeked->GetLastCommittedURL() == target; }));
+  ASSERT_TRUE(content::WaitForLoadStop(peeked));
+  EXPECT_EQ(true, content::EvalJs(
+                      peeked,
+                      "performance.getEntriesByType('navigation')[0]"
+                      "    .activationStart > 0"));
+  EXPECT_FALSE(sessions::SessionTabHelper::IdForTab(peeked).is_valid());
+  EXPECT_FALSE(extensions::TabHelper::FromWebContents(peeked));
+  // To another site, in a new frame.
+  const GURL other = embedded_test_server()->GetURL("b.test", "/title3.html");
+  ASSERT_TRUE(content::NavigateToURL(peeked, other));
+  // As a tab it gets the helpers back.
+  peek()->OpenAsEntry();
+  ASSERT_TRUE(base::test::RunUntil([&] { return tabs()->count() == 2; }));
+  EXPECT_EQ(active_contents(), peeked);
+  EXPECT_TRUE(sessions::SessionTabHelper::IdForTab(peeked).is_valid());
+  EXPECT_TRUE(extensions::TabHelper::FromWebContents(peeked));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), page));
+}
+
+// The autofill popup of a card that closes: the popup hides, and its window,
+// which closes in a task of its own, can outlive the card's.
+class TestAutofillPopup : public autofill::PopupBaseView {
+ public:
+  using PopupBaseView::DoHide;
+  using PopupBaseView::DoShow;
+  TestAutofillPopup(base::WeakPtr<autofill::AutofillPopupViewDelegate> delegate,
+                    views::Widget* parent,
+                    base::OnceClosure destroyed)
+      : PopupBaseView(std::move(delegate), parent),
+        destroyed_(std::move(destroyed)) {}
+  ~TestAutofillPopup() override = default;
+
+ private:
+  // autofill::PopupBaseView:
+  bool DoUpdateBoundsAndRedrawPopup() override {
+    GetWidget()->SetBounds(gfx::Rect(100, 100, 100, 40));
+    return true;
+  }
+
+  // Quits the test's loop once the task that deletes the popup is done.
+  base::ScopedClosureRunner destroyed_;
+};
+
+class TestAutofillPopupDelegate : public autofill::AutofillPopupViewDelegate {
+ public:
+  explicit TestAutofillPopupDelegate(content::WebContents* contents)
+      : contents_(contents), element_(contents->GetViewBounds()) {
+    element_.set_size(gfx::SizeF(100, 20));
+    element_.Offset(100, 150);
+  }
+  void Hide(autofill::SuggestionHidingReason reason) override {}
+  void ViewDestroyed() override {}
+  gfx::NativeView container_view() const override {
+    return contents_->GetNativeView();
+  }
+  content::WebContents* GetWebContents() const override { return contents_; }
+  const gfx::RectF& element_bounds() const override { return element_; }
+  autofill::PopupAnchorType anchor_type() const override {
+    return autofill::PopupAnchorType::kField;
+  }
+  base::i18n::TextDirection GetElementTextDirection() const override {
+    return base::i18n::LEFT_TO_RIGHT;
+  }
+  base::WeakPtr<autofill::AutofillPopupViewDelegate> GetWeakPtr() {
+    return weak_factory_.GetWeakPtr();
+  }
+
+ private:
+  raw_ptr<content::WebContents> contents_;
+  gfx::RectF element_;
+  base::WeakPtrFactory<TestAutofillPopupDelegate> weak_factory_{this};
+};
+
+IN_PROC_BROWSER_TEST_F(PeekBrowserTest, AutofillPopupOutlivesItsWindow) {
+  TestAutofillPopupDelegate delegate(active_contents());
+  views::Widget* browser_widget =
+      BrowserView::GetBrowserViewForBrowser(browser())->GetWidget();
+  // Not the popup's native parent, so that it doesn't take the popup along.
+  views::Widget::InitParams params(
+      views::Widget::InitParams::CLIENT_OWNS_WIDGET,
+      views::Widget::InitParams::TYPE_WINDOW_FRAMELESS);
+  params.context = browser_widget->GetNativeWindow();
+  params.bounds = gfx::Rect(100, 100, 400, 400);
+  auto parent = std::make_unique<views::Widget>();
+  parent->Init(std::move(params));
+
+  base::RunLoop destroyed;
+  auto* popup = new TestAutofillPopup(delegate.GetWeakPtr(), parent.get(),
+                                      destroyed.QuitClosure());
+  ASSERT_TRUE(popup->DoShow());
+  views::Widget* popup_widget = popup->GetWidget();
+  ASSERT_TRUE(popup_widget);
+  views::Widget::ReparentNativeView(popup_widget->GetNativeView(),
+                                    browser_widget->GetNativeView());
+  popup->DoHide();
+  parent.reset();
+  destroyed.Run();
 }
 
 // "Keep pinned tabs on their site" (#39): a link to another site clicked in a

@@ -291,6 +291,11 @@ export class CompassSidebarNodeElement extends CrLitElement {
         this.getCloseLabel_(node);
   }
 
+  protected getDeleteFolderTitle_(): string {
+    return this.isCloseArmed_(this.node!) ? i18n('nodeClickAgainToDelete') :
+                                            i18n('nodeDeleteFolder');
+  }
+
   // A speaker shows on a tab that plays sound, crossed out on a muted one
   // (docs/design/sidebar.md, "Sound").
   protected hasAudio_(node: Node): boolean {
@@ -450,9 +455,17 @@ export class CompassSidebarNodeElement extends CrLitElement {
     this.fire('folder-toggle', this.node!.id);
   }
 
+  // A folder goes with its tabs: × asks for a second click, as on an
+  // unloaded pinned entry, wherever the folder is.
   protected onDeleteFolderClick_(e: Event) {
     e.stopPropagation();
-    SidebarBrowserProxy.getInstance().handler.deleteNode(this.node!.id);
+    const id = this.node!.id;
+    if (this.armedCloseId_ !== id) {
+      this.armClose_(id);
+      return;
+    }
+    this.disarmClose_();
+    SidebarBrowserProxy.getInstance().handler.deleteNode(id);
   }
 
   protected onFolderTitleDblclick_(e: Event) {

@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">讀取網站儲存資料</translation>
 <translation id="342149625673746005">macOS 不允許 Compass 讀取 <ph name="BROWSER"/> 的資料。</translation>
 <translation id="3425350316255462907">匯出所有空間</translation>
+<translation id="34287786416415765">資料夾已刪除</translation>
 <translation id="3435738964857648380">安全</translation>
 <translation id="3436730192282757783">上一個相符項目</translation>
 <translation id="3442966614852088057">空間圖示</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">Cloudflare 拒絕了請求：<ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">檔案和記憶</translation>
 <translation id="3950820424414687140">登入</translation>
+<translation id="3952917133389649935">新增空白視窗</translation>
 <translation id="3957175045527710923">新增共享的 Boost</translation>
 <translation id="3957495025093292975">1 到 1440（一天）。</translation>
 <translation id="3959969108528118741">擁有者</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">將 Compass 加入其連線器。</translation>
 <translation id="4165986682804962316">網站設定</translation>
 <translation id="4181841719683918333">語言</translation>
+<translation id="4185731599789549931">再次點擊即可刪除</translation>
 <translation id="419465977960285008">來自 Chrome 線上應用程式商店的附加功能。</translation>
 <translation id="4202754788270198349">拖曳選擇要在子母畫面中顯示的區域 · 按 Esc 取消</translation>
 <translation id="4207218032414058264">ChatGPT 未向 Compass 提供長期登入憑證。請重試。</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">地址和表單項目</translation>
 <translation id="5576980402691682073">退出同步會保留這部裝置的資料並停止同步。重設會使用新的復原碼建立新的同步鏈：這部裝置的資料會重新上傳，您的其他裝置必須重新加入。</translation>
 <translation id="5585019845078534178">卡</translation>
+<translation id="5595410258443521639">新增空白視窗</translation>
 <translation id="5595485650161345191">編輯地址</translation>
 <translation id="5599551157553090110">無法編碼圖片。</translation>
 <translation id="5602164698934526670">執行 <ph name="COMMAND"/></translation>

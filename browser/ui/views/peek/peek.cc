@@ -20,6 +20,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/content_settings/page_specific_content_settings_delegate.h"
+#include "chrome/browser/extensions/tab_helper.h"
 #include "chrome/browser/file_select_helper.h"
 #include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
@@ -67,6 +68,9 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
+#include "extensions/browser/extension_function_dispatcher.h"
+#include "extensions/browser/extension_web_contents_observer.h"
+#include "extensions/browser/permissions/active_tab_permission_granter.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/skia/include/core/SkColor.h"
@@ -776,6 +780,18 @@ void Peek::Adopt(content::WebContents* source,
   // page in no tab strip, made the PDF viewer look for the tab with
   // chrome.tabs and never load the PDF (issue #22), as extensions::TabHelper's
   // did. Removed; TabFeatures gives the page a new one if it becomes a tab.
+  // A page prerendered for a new tab has the latter already
+  // (PrerenderWebContentsDelegateImpl), which needs the tab id at its next
+  // frame (a crash without it), so what has the id goes too. The page's
+  // dispatcher has to forget extensions::TabHelper, its delegate, first.
+  if (extensions::TabHelper::FromWebContents(contents_.get())) {
+    extensions::ExtensionWebContentsObserver::GetForWebContents(contents_.get())
+        ->dispatcher()
+        ->set_delegate(nullptr);
+    contents_->RemoveUserData(extensions::TabHelper::UserDataKey());
+    contents_->RemoveUserData(
+        extensions::ActiveTabPermissionGranter::UserDataKey());
+  }
   contents_->RemoveUserData(sessions::SessionTabHelper::UserDataKey());
   // Safe on a WebContents that has them already.
   AttachPeekHelpers(contents_.get());

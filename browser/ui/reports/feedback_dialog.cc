@@ -187,6 +187,10 @@ int GetSendFeedbackMenuStringId() {
   return IDS_COMPASS_MENU_SEND_FEEDBACK;
 }
 
+int GetNewBlankWindowMenuStringId() {
+  return IDS_COMPASS_NEW_BLANK_WINDOW;
+}
+
 const std::vector<uint8_t>& FeedbackScreenshot() {
   return Screenshot();
 }

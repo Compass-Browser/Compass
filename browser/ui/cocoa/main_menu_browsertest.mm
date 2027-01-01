@@ -12,11 +12,13 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/gtest_mac.h"
 
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/ui/reports/feedback_dialog.h"
 #import "compass/browser/ui/cocoa/spaces_menu_mac.h"
 #include "compass/browser/window_sync/window_features.h"
@@ -58,6 +60,24 @@ IN_PROC_BROWSER_TEST_F(CompassMainMenuBrowserTest, LeavesOutUnusedItems) {
   NSMenuItem* profiles = [NSApp.mainMenu itemWithTag:IDC_PROFILE_MAIN_MENU];
   ASSERT_TRUE(profiles);
   EXPECT_TRUE(profiles.hidden);
+}
+
+// File › New Blank Window, after the other new windows.
+IN_PROC_BROWSER_TEST_F(CompassMainMenuBrowserTest, NewBlankWindow) {
+  NSMenu* file = Submenu(IDC_FILE_MENU);
+  ASSERT_TRUE(file);
+  NSMenuItem* item = [file itemWithTag:kNewBlankWindowCommand];
+  ASSERT_TRUE(item);
+  EXPECT_GT([file indexOfItem:item],
+            [file indexOfItemWithTag:IDC_NEW_INCOGNITO_WINDOW]);
+  EXPECT_LT([file indexOfItem:item], [file indexOfItemWithTag:IDC_RESTORE_TAB]);
+  EXPECT_TRUE([item.target validateMenuItem:item]);
+
+  ui_test_utils::BrowserCreatedObserver created;
+  [NSApp sendAction:item.action to:item.target from:item];
+  BrowserWindowInterface* blank = created.Wait();
+  ASSERT_TRUE(blank);
+  EXPECT_TRUE(IsBlankWindow(blank));
 }
 
 // The window's spaces with their shortcuts and a check on the shown one,

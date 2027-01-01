@@ -331,6 +331,19 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, NoComboButton) {
   }
 }
 
+// Nor while the profile is open, whatever pins it (GitHub #108).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, NoComboButtonPinnedLater) {
+  EXPECT_FALSE(chrome::SupportsCommand(browser(), IDC_TAB_SEARCH_TOGGLE_PIN));
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(::prefs::kTabSearchPinnedToTabstrip, true);
+  for (const bool toolbar : {true, false}) {
+    prefs->SetBoolean(prefs::kShowToolbar, toolbar);
+    header()->InvalidateLayout();
+    browser_view()->GetWidget()->LayoutRootViewIfNecessary();
+    EXPECT_FALSE(header()->GetComboButton()->IsDrawn());
+  }
+}
+
 // At the narrowest width (#35), the header's controls stay inside it, apart:
 // the top row's buttons shrink to fit, on macOS after the traffic lights.
 IN_PROC_BROWSER_TEST_F(SidebarHeaderBrowserTest, FitsAtTheMinimumWidth) {
@@ -1964,6 +1977,48 @@ IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
                                               bitmap.height() / 2) ==
                                   SK_ColorRED;
   }));
+}
+
+// In the compact toolbar a pinned extension's button and the extensions
+// button are as tall as the others, and in line with them (GitHub #108).
+IN_PROC_BROWSER_TEST_F(SidebarHeaderSiteActionsBrowserTest,
+                       CompactToolbarCentersExtensions) {
+  const extensions::Extension* extension = LoadPopupExtension();
+  ASSERT_TRUE(extension);
+  ToolbarActionsModel::Get(browser()->GetProfile())
+      ->SetActionVisibility(extension->id(), true);
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(prefs::kShowToolbar, true);
+  ToolbarView* toolbar =
+      BrowserView::GetBrowserViewForBrowser(browser())->toolbar();
+  ExtensionsToolbarDesktop* extensions =
+      FindDescendant<ExtensionsToolbarDesktop>(toolbar);
+  ASSERT_TRUE(extensions);
+  // Wide enough for the pinned extension, which else goes to the menu.
+  views::Widget* window = browser_view()->GetWidget();
+  gfx::Rect bounds = window->GetWindowBoundsInScreen();
+  bounds.set_width(1200);
+  window->SetBounds(bounds);
+  for (const bool compact : {false, true, false}) {
+    SCOPED_TRACE(compact);
+    prefs->SetBoolean(prefs::kCompactToolbar, compact);
+    const int size = compact ? 28 : 34;
+    auto in_line = [&](const views::View* view) {
+      return view && view->IsDrawn() && view->height() == size &&
+             view->GetBoundsInScreen().CenterPoint().y() ==
+                 toolbar->reload_button()
+                     ->GetBoundsInScreen()
+                     .CenterPoint()
+                     .y();
+    };
+    EXPECT_TRUE(RunUntilLaidOut(browser_view(), [&] {
+      return toolbar->reload_button()->height() == size &&
+             in_line(extensions->GetViewForId(extension->id())) &&
+             in_line(extensions->GetExtensionsButton());
+    })) << extensions->bounds().ToString()
+        << extensions->GetViewForId(extension->id())->bounds().ToString()
+        << extensions->GetExtensionsButton()->bounds().ToString();
+  }
 }
 
 // A pinned extension has a row under the pill too, and stays in site info;

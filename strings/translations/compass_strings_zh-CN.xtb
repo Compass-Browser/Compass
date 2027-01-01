@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">读取网站存储数据</translation>
 <translation id="342149625673746005">macOS 不允许 Compass 读取 <ph name="BROWSER"/> 的数据。</translation>
 <translation id="3425350316255462907">导出所有空间</translation>
+<translation id="34287786416415765">文件夹已删除</translation>
 <translation id="3435738964857648380">安全</translation>
 <translation id="3436730192282757783">上一个匹配项</translation>
 <translation id="3442966614852088057">空间图标</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">Cloudflare 拒绝了请求：<ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">文件和记忆</translation>
 <translation id="3950820424414687140">登录</translation>
+<translation id="3952917133389649935">新建空白窗口</translation>
 <translation id="3957175045527710923">添加共享的 Boost</translation>
 <translation id="3957495025093292975">1 到 1440（一天）。</translation>
 <translation id="3959969108528118741">所有者</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">将 Compass 添加到其连接器。</translation>
 <translation id="4165986682804962316">网站设置</translation>
 <translation id="4181841719683918333">语言</translation>
+<translation id="4185731599789549931">再次点击即可删除</translation>
 <translation id="419465977960285008">来自 Chrome 应用商店的附加功能。</translation>
 <translation id="4202754788270198349">拖动选择要在画中画中显示的区域 · 按 Esc 取消</translation>
 <translation id="4207218032414058264">ChatGPT 未向 Compass 提供长期登录凭据。请重试。</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">地址和表单条目</translation>
 <translation id="5576980402691682073">退出同步会保留此设备的数据并停止同步。重置会使用新的恢复码创建新的同步链：此设备的数据会重新上传，您的其他设备必须重新加入。</translation>
 <translation id="5585019845078534178">卡</translation>
+<translation id="5595410258443521639">新建空白窗口</translation>
 <translation id="5595485650161345191">编辑地址</translation>
 <translation id="5599551157553090110">无法编码图片。</translation>
 <translation id="5602164698934526670">运行 <ph name="COMMAND"/></translation>

@@ -14,6 +14,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "compass/browser/shortcuts/shortcut_settings.h"
 #include "compass/browser/sidebar/space_model.h"
+#include "compass/browser/ui/compass_command_ids.h"
 #include "compass/browser/window_sync/space_directory.h"
 #include "compass/browser/window_sync/window_features.h"
 #include "compass/strings/grit/compass_strings.h"
@@ -80,10 +81,12 @@ char kControllerKey;
     }
     [menu addItem:[NSMenuItem separatorItem]];
   }
-  // Without a window to act on, New Space is there but greyed out.
+  // Without a window to act on, or in a blank one, which has no spaces, New
+  // Space is there but greyed out.
+  const bool can_add = browser && !compass::IsBlankWindow(browser);
   NSMenuItem* add = [[NSMenuItem alloc]
       initWithTitle:l10n_util::GetNSString(IDS_COMPASS_SPACES_MENU_NEW_SPACE)
-             action:browser ? @selector(newSpace:) : nil
+             action:can_add ? @selector(newSpace:) : nil
       keyEquivalent:@""];
   add.target = self;
   [menu addItem:add];
@@ -92,7 +95,7 @@ char kControllerKey;
   NSMenuItem* add_local = [[NSMenuItem alloc]
       initWithTitle:l10n_util::GetNSString(
                         IDS_COMPASS_SPACES_MENU_NEW_LOCAL_SPACE)
-             action:browser ? @selector(newLocalSpace:) : nil
+             action:can_add ? @selector(newLocalSpace:) : nil
       keyEquivalent:@""];
   add_local.target = self;
   [menu addItem:add_local];
@@ -135,6 +138,23 @@ char kControllerKey;
 
 @end
 
+@interface CompassNewBlankWindowTarget : NSObject <NSMenuItemValidation>
+@end
+
+@implementation CompassNewBlankWindowTarget
+
+- (BOOL)validateMenuItem:(NSMenuItem*)item {
+  return TargetBrowser() != nullptr;
+}
+
+- (void)newBlankWindow:(id)sender {
+  if (BrowserWindowInterface* browser = TargetBrowser()) {
+    compass::OpenBlankWindow(browser);
+  }
+}
+
+@end
+
 namespace compass {
 
 NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
@@ -159,6 +179,20 @@ NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
       keyEquivalent:@""];
   item.tag = kSpacesMenuTag;
   item.submenu = menu;
+  return item;
+}
+
+NSMenuItem* BuildNewBlankWindowMenuItem() {
+  // A menu item doesn't keep its target.
+  static CompassNewBlankWindowTarget* target =
+      [[CompassNewBlankWindowTarget alloc] init];
+  NSMenuItem* item = [[NSMenuItem alloc]
+      initWithTitle:l10n_util::GetNSString(IDS_COMPASS_NEW_BLANK_WINDOW_MAC)
+             action:@selector(newBlankWindow:)
+      keyEquivalent:@""];
+  item.target = target;
+  // For the user's keys (shortcuts_mac.mm).
+  item.tag = kNewBlankWindowCommand;
   return item;
 }
 

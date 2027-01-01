@@ -626,6 +626,7 @@
 <translation id="3420952443422016139">Lettura dello spazio di archiviazione del sito</translation>
 <translation id="342149625673746005">macOS non consente a Compass di leggere i dati di <ph name="BROWSER"/>.</translation>
 <translation id="3425350316255462907">Esporta spazi</translation>
+<translation id="34287786416415765">Cartella eliminata</translation>
 <translation id="3435738964857648380">Sicurezza</translation>
 <translation id="3436730192282757783">Risultato precedente</translation>
 <translation id="3442966614852088057">Icona dello spazio</translation>
@@ -758,6 +759,7 @@
 <translation id="3941619278205207566">Cloudflare ha rifiutato: <ph name="DETAIL"/></translation>
 <translation id="3943897422834180490">File e memoria</translation>
 <translation id="3950820424414687140">Accedi</translation>
+<translation id="3952917133389649935">Nuova finestra vuota</translation>
 <translation id="3957175045527710923">Aggiungi un Boost condiviso</translation>
 <translation id="3957495025093292975">Da 1 a 1440 (un giorno).</translation>
 <translation id="3959969108528118741">Proprietario</translation>
@@ -814,6 +816,7 @@
 <translation id="4160404472654240570">Aggiunge Compass ai suoi connettori.</translation>
 <translation id="4165986682804962316">Impostazioni sito</translation>
 <translation id="4181841719683918333">Lingue</translation>
+<translation id="4185731599789549931">Fai di nuovo clic per eliminare</translation>
 <translation id="419465977960285008">Componenti aggiuntivi dal Chrome Web Store.</translation>
 <translation id="4202754788270198349">Trascina sull’area da mostrare in Picture in picture · Esc per annullare</translation>
 <translation id="4207218032414058264">ChatGPT non ha fornito a Compass un accesso duraturo. Riprova.</translation>
@@ -1157,6 +1160,7 @@
 <translation id="5573760318747504822">Indirizzi e voci dei moduli</translation>
 <translation id="5576980402691682073">Uscendo, questo dispositivo mantiene i suoi dati e smette di sincronizzarli. Reimpostando, viene creata una nuova catena con un nuovo codice di recupero: i dati di questo dispositivo vengono caricati di nuovo e gli altri tuoi dispositivi devono unirsi di nuovo.</translation>
 <translation id="5585019845078534178">Carte</translation>
+<translation id="5595410258443521639">Nuova finestra vuota</translation>
 <translation id="5595485650161345191">Modifica indirizzo</translation>
 <translation id="5599551157553090110">Impossibile codificare l’immagine.</translation>
 <translation id="5602164698934526670">Esecuzione di <ph name="COMMAND"/></translation>

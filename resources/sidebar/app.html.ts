@@ -15,7 +15,7 @@ export function getHtml(this: CompassSidebarAppElement) {
 ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
   <compass-now-playing .items="${this.nowPlaying_}" on-top
       ?compact="${this.compactMiniPlayers_}"></compass-now-playing>` : nothing}
-<div id="favorites" role="list" aria-label="${i18n('sidebarFavorites')}"
+<div id="favorites" ?hidden="${this.isBlankWindow_()}" role="list" aria-label="${i18n('sidebarFavorites')}"
     ?empty="${this.isFavoritesEmpty_()}" ?dragging="${this.dragActive_}"
     ?compact="${this.compactFavorites_}"
     per-row="${this.favoritesPerRow_ || nothing}"
@@ -67,7 +67,7 @@ ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
 </div>
 <div id="stage">
   <div id="spacePane">
-    <div id="spaceName" title="${this.getSpaceNameTitle_()}"
+    <div id="spaceName" ?hidden="${this.isBlankWindow_()}" title="${this.getSpaceNameTitle_()}"
         role="${this.canFoldPinned_() ? 'button' : nothing}"
         tabindex="${this.canFoldPinned_() ? 0 : nothing}"
         aria-expanded="${this.canFoldPinned_() ?
@@ -134,11 +134,13 @@ ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
             @click="${this.onNewTodayFolderClick_}">
           <compass-icon name="add"></compass-icon>
         </button>
-        <button id="archiveButton" aria-label="${i18n('sidebarArchivedTabs')}"
-            title="${i18n('sidebarArchivedTabs')}" aria-haspopup="dialog"
-            @click="${this.onArchiveButtonClick_}">
-          <compass-icon name="archive"></compass-icon>
-        </button>
+        ${!this.isBlankWindow_() ? html`
+          <button id="archiveButton"
+              aria-label="${i18n('sidebarArchivedTabs')}"
+              title="${i18n('sidebarArchivedTabs')}" aria-haspopup="dialog"
+              @click="${this.onArchiveButtonClick_}">
+            <compass-icon name="archive"></compass-icon>
+          </button>` : nothing}
       </div>
       <div id="today" class="section" role="tablist"
           ?empty="${this.isTodayEmpty_()}"
@@ -165,7 +167,7 @@ ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
   ${this.toast_ ? html`
     <div id="toast" role="status">
       <span class="text">${this.toast_.text}</span>
-      ${this.toast_.undoTidyId ? html`
+      ${this.toast_.undoTidyId || this.toast_.undoDeleteId ? html`
         <button id="toastUndo" @click="${this.onToastUndoClick_}">
           ${i18n('sidebarUndo')}
         </button>
@@ -181,7 +183,10 @@ ${this.miniPlayersOnTop_ && this.nowPlaying_.length ? html`
 ${!this.miniPlayersOnTop_ ? html`
   <compass-now-playing .items="${this.nowPlaying_}"
       ?compact="${this.compactMiniPlayers_}"></compass-now-playing>` : nothing}
-<div id="spaces" role="tablist" aria-label="${i18n('sidebarSpaces')}">
+<div id="spaces" role="tablist" aria-label="${i18n('sidebarSpaces')}"
+    ?hidden="${this.isBlankWindow_() && !this.appMenuShown_}"
+    ?with-menu="${this.appMenuShown_}"
+    style="--count: ${this.getSpacesRowCount_()}">
   ${this.appMenuShown_ ? html`
     <button id="appMenu" aria-hidden="true" tabindex="-1"
         title="${i18n('sidebarAppMenu')}"
@@ -189,7 +194,7 @@ ${!this.miniPlayersOnTop_ ? html`
         @click="${this.onAppMenuClick_}">
       <compass-icon name="menu"></compass-icon>
     </button>` : nothing}
-  ${repeat(this.spaces_, (space: Space) => space.id, (space: Space) => html`
+  ${repeat(this.getShownSpaces_(), (space: Space) => space.id, (space: Space) => html`
     <button class="space" role="tab" data-space-id="${space.id}"
         data-flip="space-${space.id}" draggable="true"
         title="${this.getSpaceTitle_(space)}"
@@ -211,11 +216,12 @@ ${!this.miniPlayersOnTop_ ? html`
         html`<span class="${this.getSpaceIconClass_(space)}">${
             this.getSpaceIconText_(space)}</span>`}
     </button>`)}
-  <button id="addSpace" aria-label="${i18n('sidebarNewMenu')}"
-      title="${i18n('sidebarNewMenu')}" aria-haspopup="menu"
-      @click="${this.onAddSpaceClick_}">
-    <compass-icon name="add"></compass-icon>
-  </button>
+  ${!this.isBlankWindow_() ? html`
+    <button id="addSpace" aria-label="${i18n('sidebarNewMenu')}"
+        title="${i18n('sidebarNewMenu')}" aria-haspopup="menu"
+        @click="${this.onAddSpaceClick_}">
+      <compass-icon name="add"></compass-icon>
+    </button>` : nothing}
 </div>
 <div id="ghosts" aria-hidden="true"></div>
 <!--_html_template_end_-->`;

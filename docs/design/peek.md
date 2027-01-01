@@ -86,7 +86,10 @@ sidebar view next to the command bar, found with `Peek::From(browser)`.
   runs as in a `<webview>`. A page from a pinned tab's link (`Adopt()`)
   comes with a `SessionTabHelper`, which the window gives every new
   `WebContents` it creates, and so a tab id: Peek removes it (issue #22,
-  the PDF viewer again); `TabFeatures` makes a new one if it becomes a tab. `Peek` is the page's `WebContentsDelegate`
+  the PDF viewer again); `TabFeatures` makes a new one if it becomes a tab.
+  A page prerendered for a new tab comes with `extensions::TabHelper` too,
+  which crashed without the tab id: both go, and come back with the tab.
+  `Peek` is the page's `WebContentsDelegate`
   (navigation, new contents, keys, file choosers, camera and microphone).
 - `Peek` is also the page's `WebContentsModalDialogManagerDelegate` and
   dialog host: tab-modal dialogs (a passkey's, HTTP auth, a client

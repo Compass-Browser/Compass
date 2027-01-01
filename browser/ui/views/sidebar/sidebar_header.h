@@ -590,6 +590,10 @@ views::View* FindAddressButtonsSlot(views::View* location_bar);
 // field's height (nullopt elsewhere); for ToolbarView::LayoutCommon(), the
 // toolbar's margins, from upstream's |margin|.
 gfx::Insets GetCompactToolbarButtonInsetReduction(const views::View* button);
+// The size of the pinned extensions' buttons in |toolbar|, |size| unless it's
+// compact: as tall as its others, or their container is taller than those and
+// has them at its top (GitHub #108).
+int GetToolbarActionSize(const views::View* toolbar, int size);
 std::optional<int> GetCompactLocationBarHeight(
     const views::View* location_bar);
 gfx::Insets GetToolbarInteriorMargin(const views::View* toolbar,

@@ -125,6 +125,12 @@ class SpaceService : public base::SupportsUserData::Data,
   // Forgets the spaces of |window|, and returns them.
   std::vector<base::Uuid> ReleaseWindowSpaces(
       const BrowserWindowInterface* window);
+  // The space of a blank window (SpaceList::AddWindowSpace()), with the look
+  // of the active one.
+  SpaceModel* AddWindowSpace();
+  // As its window goes, once its tabs are gone. Does nothing if |id| isn't
+  // one.
+  void RemoveWindowSpace(const base::Uuid& id);
   bool IsParkingWindow(const BrowserWindowInterface* browser) const;
   // Called by a parking window's WindowFeatures as it goes away.
   void OnParkingWindowDestroyed(const BrowserWindowInterface* browser);

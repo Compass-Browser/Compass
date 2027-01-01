@@ -272,6 +272,19 @@ tint. `SpaceList` relays name and color changes of any space
 (`OnSpaceUpdated()`), so every window's switcher follows. Mojo:
 `RenameSpace()`, `SetSpaceColor()`, `DeleteSpace()`, `MoveNodeToSpace()`.
 
+### The row of spaces
+
+With the toolbar hidden the row has the menu button at its leading edge and
+"+" at its trailing one, and the spaces are centered between them, with the
+same 38px kept on both sides. With the toolbar, which has the menu button,
+nothing is kept: "+" comes right after the last space, as big as one (24px),
+and the group is centered over the whole width (#100: the menu button's place
+stayed empty and the row wrapped early). Either way the gaps shrink from 6px
+to 2px before the row wraps (`column-gap` in `resources/sidebar/app.css`,
+from `--count`): at a 280px sidebar, ten buttons instead of six spaces with
+the toolbar, and seven spaces without it. Test:
+`CompassSidebarBrowserTest.SpacesRowFillsBeforeWrapping`.
+
 ### Space colors
 
 The tint is native, not the page's: `SidebarTint` (sidebar_tint.cc), the
@@ -766,6 +779,43 @@ The favorites stay put: they're the profile's. `prefers-reduced-motion`
 turns the slides off, and `gfx::Animation::ShouldRenderRichAnimation()` the
 tint's fade.
 
+
+## Blank windows
+
+New Blank Window (#102) opens a window apart from the others: no favorites,
+no Pinned, no spaces, on an empty tab and with the sidebar hidden. It uses the
+profile, so its logins; it isn't incognito, and its pages are in the history.
+Its tabs aren't saved, synced, archived or restored, and close with it. It's
+in the File menu and the app menu after New Incognito Window, in the command
+bar, and in Settings › Shortcuts, with no keys by default
+(`kNewBlankWindowCommand`, `OpenBlankWindow()`).
+
+The window has a `SpaceModel` of its own, beside the profile's list rather
+than in it: `SpaceList::AddWindowSpace()`. `FindSpace()` and `FindSpaceOf()`
+find it, so what acts on an entry works as anywhere; `spaces()` doesn't have
+it and observers don't hear of it, so the store, sync, the archive, the
+switchers, link rules and the AI tools don't know it. It has the active
+space's colors, as they were when the window opened. It goes once the window
+is gone (`WindowFeatures::RemoveOwnSpaces()`).
+
+`WindowFeatures::is_blank_window()`:
+
+- The window never shows another space, and no window shows its
+  (`SwitchWindowToSpace()` returns null, `GetSwitchableSpaces()` is empty).
+  New Space, Add to Favorites, Tidy and other spaces' entries in the command
+  bar aren't offered. Move to Space is: it's how a tab is kept.
+- It doesn't become the profile's active space, and links from other apps
+  and entries opened from elsewhere skip it (`FindLastActiveWindow()`).
+- Cmd+Z and Cmd+Shift+T bring back what was closed in it, and only that
+  (`WindowFeatures::closed_entries()`). Closed, it isn't in Chromium's list of
+  closed windows (`UnloadController`, patch).
+- Its sidebar has Today without the archive button, and the bottom row has
+  only the menu button, or isn't there when the toolbar has that
+  (`Space.blank_window` in `sidebar.mojom`).
+
+Tests: `SpaceListTest.WindowSpacesAreBesideTheList`,
+`CompassSidebarBrowserTest.BlankWindowIsApart` and `.BlankWindowUndoesItsOwn`,
+`CompassMainMenuBrowserTest.NewBlankWindow`.
 
 ## Slice 3: spaces with other profiles
 
