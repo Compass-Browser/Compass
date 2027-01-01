@@ -34,7 +34,7 @@
     },
     {
      "Architecture": "amd64",
-     "Digest": "sha256:6178015aefd0a4899581d371244aa7698f490213ff7ebeffaf5443673d7d19a1",
+     "Digest": "sha256:a726f3a9f03c7c856fe0aa9c7a9b2a7f228d117694f725814b893fadc257f758",
      "Labels": {
       "org.flatpak.body": "Name: io.github.Compass_Browser.Compass\nArch: x86_64\nBranch: canary\nBuilt with: Flatpak 1.14.6\n",
       "org.flatpak.commit": "0df46227e2ec18f6d42de55b255387b19cd7e5fa76ee168c7c584a84873740f3",
