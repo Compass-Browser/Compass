@@ -141,9 +141,18 @@ ones of what ships (not tests or build tools) in the release folder's
 `symbols/<version>/`: `arm64.tar.gz` and `x64.tar.gz`, plus `uuids.txt`
 (`dwarfdump --uuid`, to match a report's binary images). `release
 build-win` does the same with the shipped binaries' PDBs (`x64.tar.gz`, and
-`arm64.tar.gz` with `--universal`) on the Windows build machine. They're never published. The newest 20 versions
-are kept (about 1.3 GB each for a universal Mac release), and any older one
-a channel still offers.
+`arm64.tar.gz` with `--universal`) on the Windows build machine. They're never published.
+
+Only the versions canary, beta and stable offer now are kept (about 1.2 GB
+each on the Mac, 1.55 GB on Windows). `publish`, `publish-win` and `promote`
+remove the other released ones on the release Mac, and `build-win` on the
+Windows machine, which so keeps the canary before the newest until the next
+build. `tools/compass release prune-symbols` does it by hand on either
+(`--no-upload` only says what it would remove). A version releases.json
+doesn't list is never removed: it may not be published yet, and a wrong list
+then can't empty the folder. A crash from a removed version can't be
+symbolicated without building that version again (below), so read its reports
+first.
 
 Go by the report's UUID, not its version: a report from a Compass that
 installed an update while it ran names the new version, from the bundle's

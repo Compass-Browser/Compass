@@ -1110,6 +1110,14 @@ def _release(layout: Layout, args) -> None:
     print(symbols.symbolicate(args.version, args.offsets,
                               args.cpu or 'arm64', args.binary), end='')
     return
+  if args.action == 'prune-symbols':
+    removed = symbols.prune(release.fetch_manifest(), dry_run=args.no_upload)
+    for version in removed:
+      print('%s %s' % ('would remove' if args.no_upload else 'removed',
+                       version))
+    if not removed:
+      print('no old symbols')
+    return
   manifest = release.load()
   # Everything that writes the feeds starts from the server's releases: a
   # stale local copy would drop the ones it lacks (build-win only reads the
@@ -1146,6 +1154,7 @@ def _release(layout: Layout, args) -> None:
     print('%s is on %s' % (args.version, to))
     if not args.no_upload:
       package_managers.after_release(found, args.no_package_managers)
+      prune_symbols(manifest)
     promote_android(args.version, to, args.no_upload)
     return
   if args.action == 'feeds':
@@ -1200,6 +1209,7 @@ def _release(layout: Layout, args) -> None:
       # winget-pkgs: a pull request for a stable version. Never fails the
       # release (it's out by now).
       package_managers.after_win_release(added, args.no_package_managers)
+      prune_symbols(manifest)
     return
   # publish (macOS): a new version, built, signed, notarized, fed.
   tools = sparkle.ensure(layout.root) / 'bin'
@@ -1252,7 +1262,9 @@ def _release(layout: Layout, args) -> None:
   else:
     out_dirs = {args.cpu or host_cpu(): layout.out_dir(args.config, args.cpu)}
   keep_symbols(lambda: symbols.archive_mac(added['version'], out_dirs,
-                                           product_name(layout)), manifest)
+                                           product_name(layout)))
+  if not args.no_upload:
+    prune_symbols(manifest)
 
 
 def cmd_monitor(layout: Layout, args) -> None:
@@ -1268,17 +1280,24 @@ def cmd_monitor(layout: Layout, args) -> None:
     print(text)
 
 
-def keep_symbols(archive, manifest: Optional[dict] = None) -> None:
+def keep_symbols(archive) -> None:
   """Keeps a release's symbols (compass_tool/symbols.py). A failure only
   warns: the release is out by then."""
   try:
     for path in archive():
       print('symbols: %s (%d MB)' % (path, path.stat().st_size >> 20))
-    if manifest is not None:
-      for version in symbols.prune(manifest):
-        print('symbols: removed %s\'s' % version)
   except (CommandError, OSError) as e:
     print('warning: symbols not kept: %s' % e, file=sys.stderr)
+
+
+def prune_symbols(manifest: dict) -> None:
+  """Removes the symbols of versions no channel offers any more. A failure
+  only warns, as keep_symbols()."""
+  try:
+    for version in symbols.prune(manifest):
+      print('symbols: removed %s\'s' % version)
+  except OSError as e:
+    print('warning: old symbols not removed: %s' % e, file=sys.stderr)
 
 
 def win_build_info(installer: Path) -> dict:
@@ -1422,7 +1441,9 @@ def build_win(layout: Layout, args) -> Path:
   out_dirs = {'x64': out_dir}
   if arm64_dir:
     out_dirs['arm64'] = arm64_dir
-  keep_symbols(lambda: symbols.archive_win(version, out_dirs), manifest)
+  keep_symbols(lambda: symbols.archive_win(version, out_dirs))
+  # This one isn't in the manifest yet, so it stays.
+  prune_symbols(manifest)
   print('built %s\npublish them from the release Mac: compass release '
         'publish-win --installer CompassSetup-%s.exe (with its .json and '
         'the files it names)' % (', '.join(str(p) for p in to_sign), version))
@@ -2029,11 +2050,13 @@ def parser() -> argparse.ArgumentParser:
                      'promote one (canary to beta, beta to stable), '
                      'say what the schedule asks for (next), '
                      'list them, redo one\'s Homebrew cask and winget '
-                     'pull request (packages), or symbolicate a crash from one')
+                     'pull request (packages), symbolicate a crash from one, '
+                     'or remove old versions\' symbols (prune-symbols)')
   s.add_argument('action', choices=['publish', 'build-win', 'publish-win',
                                     'build-linux', 'publish-linux',
                                     'publish-android', 'promote', 'next', 'list',
-                                    'feeds', 'packages', 'symbolicate'],
+                                    'feeds', 'packages', 'symbolicate',
+                                    'prune-symbols'],
                  nargs='?', default='publish')
   s.add_argument('version', nargs='?',
                  help='promote, packages, symbolicate: the version; publish, '
@@ -2073,7 +2096,8 @@ def parser() -> argparse.ArgumentParser:
                  '(default: the next one, or the .json\'s)')
   add_urgent_argument(s)
   s.add_argument('--no-upload', action='store_true',
-                 help='write the feeds locally only (packages: print the '
+                 help='write the feeds locally only (prune-symbols: only '
+                 'say what it would remove; packages: print the '
                  'cask and the winget manifests)')
   s.add_argument('--no-package-managers', action='store_true',
                  help='publish, publish-win: leave the Homebrew cask and '
