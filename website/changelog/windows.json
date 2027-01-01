@@ -2,6 +2,55 @@
  "platform": "windows",
  "releases": [
   {
+   "version": "20270101.1708",
+   "channel": "canary",
+   "date": "2027-01-01",
+   "chromium": "159.0.8154.113",
+   "lead": "Blank windows keep a few tabs apart from your spaces, and a deleted folder is one click away from coming back.",
+   "items": [
+    {
+     "title": "New Blank Window",
+     "text": "A window apart from your spaces, without favorites or pinned tabs, from the menu or the command bar. It has your sign-ins, and its tabs close with it.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "Undo for a deleted folder",
+     "text": "Deleting a folder with its × takes two clicks now, and the message that follows has an Undo button.",
+     "glyph": "folder"
+    },
+    {
+     "title": "",
+     "text": "With the toolbar shown, more spaces fit in the sidebar’s bottom row before it wraps.",
+     "glyph": "sidebar"
+    },
+    {
+     "title": "",
+     "text": "The Copy Link shortcut copies the link of the page in Peek, not of the tab under it.",
+     "glyph": "keyboard"
+    },
+    {
+     "title": "",
+     "text": "Extensions in the compact toolbar line up with the other buttons, and their icons no longer pile up when you change the toolbar.",
+     "glyph": "puzzle"
+    },
+    {
+     "title": "",
+     "text": "The sidebar no longer shows a cut-off search button.",
+     "glyph": "search"
+    },
+    {
+     "title": "",
+     "text": "Opening a link from a pinned tab in Peek no longer crashes Compass when the page was loaded ahead of time.",
+     "glyph": "share"
+    },
+    {
+     "title": "",
+     "text": "Autofill suggestions no longer crash Compass when their window closes.",
+     "glyph": "sidebar"
+    }
+   ]
+  },
+  {
    "version": "20261231.0250",
    "channel": "canary",
    "date": "2026-12-31",
@@ -1409,25 +1458,6 @@
      "title": "Actions first in the command bar",
      "text": "Type an action’s name (“settings”, “new space”, “copy”) and it comes first, ahead of the address or search, so Enter runs it.",
      "glyph": "search"
-    }
-   ]
-  },
-  {
-   "version": "20261122.1521",
-   "channel": "canary",
-   "date": "2026-11-22",
-   "chromium": "157.0.8103.51",
-   "lead": "",
-   "items": [
-    {
-     "title": "A built-in ad blocker",
-     "text": "Compass blocks ads, trackers and cookie banners on every site with EasyList, EasyPrivacy and the EasyList Cookie List, the same lists as on iPhone and iPad. It also hides the empty boxes ads leave. Turn it off for a site from the site information popup (or in that site’s permissions, as Ads), or for every site in Settings › Privacy.",
-     "glyph": "shield"
-    },
-    {
-     "title": "Your own filter lists",
-     "text": "In Settings › Privacy › Filter lists, turn each list on or off, see how many rules it has and when it last updated, and add any Adblock Plus or uBlock Origin list by its address. Lists update once a day; Update Now checks at once. Scriptlets and some uBlock Origin rules aren’t supported, so an extension like uBlock Origin still does more, and both can run together.",
-     "glyph": "settings"
     }
    ]
   }
