@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">Qualquer pessoa com o link pode entrar até que ele expire ou você o revogue.</translation>
 <translation id="1196959502276349371">Versão <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">Laranja</translation>
+<translation id="1197214760549412250">Executar Boosts na navegação anônima</translation>
 <translation id="1198999884271776907">A IA guarda fatos curtos sobre você, como o tipo de resposta que você prefere, e começa cada novo chat com eles. Eles são sincronizados com seus espaços, com criptografia de ponta a ponta. Quando desativado, a IA não os vê nem os salva; o que está salvo permanece até você excluir.</translation>
 <translation id="1201402288615127009">Próxima</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nova pasta com a guia} other {Nova pasta com # guias}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">O Compass está atualizado.</translation>
 <translation id="6894567385518561423">Reiniciar o Compass</translation>
 <translation id="6896758677409633944">Copiar</translation>
+<translation id="6897814186002618002">Use seus Boosts também nas páginas anônimas. Adicione e edite em uma janela normal.</translation>
 <translation id="6908190332723375163">Cada perfil da cadeia só pode ir para um perfil.</translation>
 <translation id="6912540161202510586">Esse endereço não tem um plug-in.</translation>
 <translation id="6918182821994172997">Não foi possível ler as configurações.</translation>

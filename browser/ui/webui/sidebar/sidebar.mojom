@@ -1017,8 +1017,10 @@ struct Boost {
 // compass://settings' Keyboard shortcuts, Links from Other Apps and Boosts
 // sections.
 interface SettingsHandler {
-  // Boosts (compass://settings/boosts): the profile's, oldest first.
-  GetBoosts() => (array<Boost> boosts);
+  // Boosts (compass://settings/boosts): the profile's, oldest first, and
+  // whether they run on Incognito pages too.
+  GetBoosts() => (array<Boost> boosts, bool run_in_incognito);
+  SetBoostsInIncognito(bool enabled) => ();
   // Adds |boost| (an empty id: a new one, the user's) or updates the one
   // with its id. The Boost as saved, or null and why not (no such site
   // pattern, too big, nothing to run).

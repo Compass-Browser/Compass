@@ -797,6 +797,29 @@ compass-app-icon-pane .row:has(> img.app-icon) + .row::before {
   flex: 1;
 }
 
+/* Boosts (settings/boosts_page.html) ---------------------------------------
+ * Its list and editor in one group (.legacy-group), and the Incognito switch
+ * in the window's row, in a group of its own. */
+
+#sections compass-boosts-page .compass-page > .compass-card {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+#sections compass-boosts-page .legacy-group {
+  background: var(--group);
+  border-radius: var(--radius-md);
+  box-shadow: var(--group-shadow);
+  padding: 14px 16px 16px;
+}
+
+#sections compass-boosts-page .window-rows .row {
+  min-height: 48px;
+  padding: 9px 14px;
+  width: 100%;
+}
+
 /* Import page (settings/arc_import_page.html) -------------------------------
  * Built of the window's rows and groups, inside a Compass section: undo the
  * sections' own restyling (above) for them. */

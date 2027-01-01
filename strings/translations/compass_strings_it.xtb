@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">Chiunque abbia il link può unirsi finché non scade o non lo revochi.</translation>
 <translation id="1196959502276349371">Versione <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">Arancione</translation>
+<translation id="1197214760549412250">Esegui i Boost in incognito</translation>
 <translation id="1198999884271776907">L’AI conserva brevi informazioni su di te, ad esempio come preferisci le risposte, e inizia ogni nuova chat con queste. Si sincronizzano con i tuoi spazi, con crittografia end-to-end. Se l’opzione è disattivata, l’AI non le vede né le salva; ciò che è già salvato resta finché non lo elimini.</translation>
 <translation id="1201402288615127009">Successivo</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nuova cartella con la scheda} other {Nuova cartella con # schede}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">Compass è aggiornato.</translation>
 <translation id="6894567385518561423">Riavvia Compass</translation>
 <translation id="6896758677409633944">Copia</translation>
+<translation id="6897814186002618002">Usa i tuoi Boost anche sulle pagine in incognito. Aggiungili e modificali in una finestra normale.</translation>
 <translation id="6908190332723375163">Ogni profilo della catena può essere associato a un solo profilo.</translation>
 <translation id="6912540161202510586">Quell’indirizzo non contiene un plug-in.</translation>
 <translation id="6918182821994172997">Impossibile leggere le impostazioni.</translation>

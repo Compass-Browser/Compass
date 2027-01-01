@@ -130,6 +130,11 @@ inline constexpr char kDarkModeAllSites[] = "compass.dark_mode.all_sites";
 inline constexpr char kDarkModeExcludedHosts[] =
     "compass.dark_mode.excluded_hosts";
 
+// Whether the profile's Boosts run on its Incognito pages too
+// (docs/design/boosts.md, "In Incognito"). Default off. Not synced: what may
+// see Incognito pages is chosen on each device.
+inline constexpr char kBoostsInIncognito[] = "compass.boosts.in_incognito";
+
 // Resting the pointer on the downloads button opens the downloads bubble
 // (docs/design/downloads-bubble.md, "On hover", #23). Default on.
 inline constexpr char kDownloadsOpenOnHover[] =

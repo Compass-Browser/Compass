@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">在链接过期或您撤销之前，任何拥有链接的人都可以加入。</translation>
 <translation id="1196959502276349371">版本 <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">橙色</translation>
+<translation id="1197214760549412250">在无痕模式下运行 Boost</translation>
 <translation id="1198999884271776907">AI 会保存关于您的简短信息（例如您喜欢的回答方式），并在每次新聊天开始时使用。这些信息会随您的空间同步，并采用端到端加密。关闭后，AI 既看不到也不会保存这些信息；已保存的内容会保留，直到您将其删除。</translation>
 <translation id="1201402288615127009">下一个</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {用标签页新建文件夹} other {用 # 个标签页新建文件夹}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">Compass 已是最新版本。</translation>
 <translation id="6894567385518561423">重新启动 Compass</translation>
 <translation id="6896758677409633944">复制</translation>
+<translation id="6897814186002618002">在无痕页面上也使用您的 Boost。请在普通窗口中添加和编辑。</translation>
 <translation id="6908190332723375163">同步链中的每个个人资料只能对应一个个人资料。</translation>
 <translation id="6912540161202510586">该地址没有插件。</translation>
 <translation id="6918182821994172997">无法读取设置。</translation>

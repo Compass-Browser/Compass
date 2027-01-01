@@ -22,6 +22,7 @@
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
 #include "compass/browser/boosts/boost_store.h"
 #include "components/keyed_service/core/keyed_service.h"
+#include "components/prefs/pref_change_registrar.h"
 
 class Profile;
 
@@ -38,8 +39,9 @@ inline constexpr char kBoostsExtensionId[] = "bmicmjdbmhbbcjkbfnjbphgocpjlfjbk";
 // document start) and JavaScript (at document idle, in the isolated or main
 // world) as dynamic content scripts of it, in every frame. The scripts are
 // files there, named after their content, since the loader reads a script's
-// content from its file. Every change to the store registers the
-// difference: pages loaded from then on get it.
+// content from its file. Every change to the store, or to whether they run
+// in Incognito (prefs::kBoostsInIncognito), registers the difference: pages
+// loaded from then on get it.
 class BoostInjector : public KeyedService, public BoostStore::Observer {
  public:
   BoostInjector(Profile* profile, BoostStore* store);
@@ -79,6 +81,7 @@ class BoostInjector : public KeyedService, public BoostStore::Observer {
     std::string content;
     bool css = false;
     bool main_world = false;
+    bool incognito = false;
     std::vector<std::string> patterns;
   };
 
@@ -116,6 +119,7 @@ class BoostInjector : public KeyedService, public BoostStore::Observer {
   std::vector<base::OnceClosure> when_registered_;
   base::ScopedObservation<BoostStore, BoostStore::Observer> observation_{
       this};
+  PrefChangeRegistrar pref_registrar_;
   base::WeakPtrFactory<BoostInjector> weak_factory_{this};
 };
 

@@ -31,6 +31,12 @@
   <message name="IDS_COMPASS_SETTINGS_BOOSTS_IMPORT" desc="Button that adds a Boost from a file someone shared.">
     Import…
   </message>
+  <message name="IDS_COMPASS_SETTINGS_BOOSTS_IN_INCOGNITO" desc="Label of a switch: the user's Boosts also apply to pages in Incognito windows. Boosts is a feature name.">
+    Run Boosts in Incognito
+  </message>
+  <message name="IDS_COMPASS_SETTINGS_BOOSTS_IN_INCOGNITO_DETAIL" desc="Under the switch Run Boosts in Incognito. Boosts can't be added or edited from an Incognito window.">
+    Use your Boosts on Incognito pages too. Add and edit them in a normal window.
+  </message>
   <message name="IDS_COMPASS_SETTINGS_BOOSTS_JS_HINT" desc="When a Boost&#x27;s JavaScript runs.">
     Runs once the page has loaded.
   </message>

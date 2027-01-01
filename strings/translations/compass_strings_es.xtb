@@ -51,6 +51,7 @@
 <translation id="1196284192395670363">Cualquiera que tenga el enlace puede unirse hasta que caduque o lo revoques.</translation>
 <translation id="1196959502276349371">Versión <ph name="VERSION"/></translation>
 <translation id="1197088940767939838">Naranja</translation>
+<translation id="1197214760549412250">Ejecutar los Boosts en incógnito</translation>
 <translation id="1198999884271776907">La IA guarda datos breves sobre ti, como la forma en que te gustan las respuestas, y empieza cada chat nuevo con ellos. Se sincronizan con tus espacios, con cifrado de extremo a extremo. Si está desactivado, la IA no los ve ni los guarda; lo guardado se conserva hasta que lo elimines.</translation>
 <translation id="1201402288615127009">Siguiente</translation>
 <translation id="1210451196277016291">{COUNT, plural, =1 {Nueva carpeta con la pestaña} other {Nueva carpeta con # pestañas}}</translation>
@@ -1507,6 +1508,7 @@
 <translation id="6890626844621756436">Compass está actualizado.</translation>
 <translation id="6894567385518561423">Reiniciar Compass</translation>
 <translation id="6896758677409633944">Copiar</translation>
+<translation id="6897814186002618002">Usa tus Boosts también en las páginas de incógnito. Añádelos y edítalos en una ventana normal.</translation>
 <translation id="6908190332723375163">Cada perfil de la cadena solo puede ir a un perfil.</translation>
 <translation id="6912540161202510586">En esa dirección no hay ningún plugin.</translation>
 <translation id="6918182821994172997">No se han podido leer los ajustes.</translation>

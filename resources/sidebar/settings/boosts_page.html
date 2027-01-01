@@ -224,8 +224,25 @@
     font-size: 12px;
     margin: 0;
   }
+
+  .compass-page .boosts-incognito {
+    margin-top: 20px;
+  }
+
+  .compass-page .boosts-incognito .row {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+  }
+
+  .compass-page .boosts-incognito .row-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
 </style>
-<div class="boosts-page">
+<div class="boosts-page legacy-group">
   <p class="boosts-lead">$i18n{boostsPageLead}</p>
   <ul id="boosts" class="boosts-list"></ul>
   <p id="noBoosts" class="boosts-empty" hidden>$i18n{boostsPageNoBoosts}</p>
@@ -292,5 +309,16 @@
   <div class="boosts-buttons">
     <button id="addBoost" class="secondary">$i18n{boostsPageAddBoost}</button>
     <button id="importBoost" class="secondary">$i18n{boostsPageImport}</button>
+  </div>
+</div>
+<div class="boosts-incognito window-rows">
+  <div class="group">
+    <label class="row control-row" data-row="boostsInIncognito">
+      <span class="row-text">
+        <span class="row-label">$i18n{boostsPageInIncognito}</span>
+        <span class="row-detail">$i18n{boostsPageInIncognitoDetail}</span>
+      </span>
+      <input type="checkbox" class="switch" id="boostsInIncognito">
+    </label>
   </div>
 </div>

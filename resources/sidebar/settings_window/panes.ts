@@ -1043,6 +1043,12 @@ export const SEARCH_ROWS: SearchRow[] = [
     tag: CLAUDE,
   },
   {
+    id: 'boostsInIncognito',
+    label: i18n('boostsPageInIncognito'),
+    keywords: 'css javascript private window',
+    tag: 'compass-boosts-page',
+  },
+  {
     id: 'plugins',
     label: i18n('settingsWindowSearchClaudePlugins'),
     keywords: 'live folders',

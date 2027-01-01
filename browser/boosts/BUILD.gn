@@ -86,12 +86,16 @@ source_set("boosts") {
     "boost_injector.cc",
     "boost_injector.h",
   ]
-  public_deps = [ ":store" ]
+  public_deps = [
+    ":store",
+    "//components/prefs",
+  ]
   deps = [
     ":assets",
     "//base",
     "//chrome/browser/extensions",
     "//chrome/browser/profiles:profile",
+    "//compass/browser/prefs",
     "//extensions/browser",
     "//extensions/common",
     "//extensions/common:mojom",
@@ -135,6 +139,7 @@ if (!is_android) {
       "//chrome/test:test_support_ui",
       "//compass/browser/claude",
       "//compass/browser/claude:prefs",
+      "//compass/browser/prefs",
 
       # The previews show in the settings window.
       "//compass/browser/ui",

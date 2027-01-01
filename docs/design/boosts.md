@@ -80,8 +80,8 @@ main worlds, every frame and updates without a restart come from upstream:
    `ExtensionUserScriptLoader::AddPendingDynamicScriptIDs()` /
    `AddDynamicScripts()` / `RemoveDynamicScripts()`: the CSS at
    `document_start`, the JavaScript at `document_idle` in
-   `ExecutionWorld::kIsolated` or `kMain`; `match_all_frames`; never in
-   Incognito; URL patterns from `BoostMatch::ToUrlPatterns()`
+   `ExecutionWorld::kIsolated` or `kMain`; `match_all_frames`; in Incognito
+   only when that's on (below); URL patterns from `BoostMatch::ToUrlPatterns()`
    (`*://example.com/*` and `*://www.example.com/*`, or
    `*://*.example.com/*`, the path prefix as `/settings*`). Not persistent:
    the store is the source, registered again at each start.
@@ -92,17 +92,26 @@ main worlds, every frame and updates without a restart come from upstream:
    userScripts API has no inline CSS), so the loader would read the CSS
    from a file that doesn't exist. So each script is a file in the
    extension's root, named after the Boost, its kind and a hash of its
-   content, world and patterns (`<id>-css-<hash>.css`), and registered with
+   content, world, patterns and Incognito (`<id>-css-<hash>.css`), and registered with
    `Content::CreateFile()`. A change makes another file and another script
    id; the old one is unregistered, and files no registered script uses are
    deleted after each pass.
-4. **Updates.** On every `OnBoostsChanged()` it computes the scripts the
+4. **Updates.** On every `OnBoostsChanged()`, and when the Incognito
+   setting changes, it computes the scripts the
    enabled Boosts need, removes those that went and adds those that came,
    one pass at a time (a change during a pass starts another after it).
    Pages loaded from then on get the change; open pages keep what they had
    until they reload. `WhenRegistered()` runs a callback once what's
    registered matches the store: Claude's tools wait for it, so a reload
    right after a save gets the Boost; the browser tests too.
+
+**In Incognito.** `compass.boosts.in_incognito` (per profile, off, not
+synced) is every script's `incognito_enabled`: Boosts' JavaScript can read
+the pages it runs on, so Incognito is the user's choice, on each device. The
+extension itself needs no change: component extensions may always run
+there. Incognito still has no store, so Boosts are made and edited in normal
+windows, and Claude has no Boost tools there. Desktop only: Android registers
+the pref but has no switch for it, and iOS never injects in Incognito.
 
 Upstream's `UserScriptListener` holds navigations at startup only for
 scripts registered while the extension loads, not for dynamic ones: a tab
@@ -153,7 +162,8 @@ editor has the name, the site pattern (with what it covers), the CSS and
 the JavaScript in monospace text areas (Tab indents) and where the
 JavaScript runs. `?add=<host>` opens the editor on a host (or its Boost if
 it has one), `?edit=<id>` on a Boost. The list is read again when the page
-becomes visible (Claude and sync change it too).
+becomes visible (Claude and sync change it too). Under it, in a group of its
+own, **Run Boosts in Incognito** (`SetBoostsInIncognito()`).
 
 It uses the settings' `SettingsHandler` (`sidebar.mojom`: `GetBoosts()`,
 `SaveBoost()`, `SetBoostEnabled()`, `DeleteBoost()`, implemented by
@@ -318,7 +328,8 @@ look inside `COMPASS_SPACES` (docs/design/sync.md), so it needs no change.
 - `compass_browsertests` (`browser/boosts/boosts_browsertest.cc`):
   `BoostsBrowserTest.CssAppliesAtDocumentStart` (the computed color at
   DOMContentLoaded), `SubdomainsAndPaths`, `IsolatedJsDoesntSeePageGlobals`,
-  `MainWorldJsSeesPageGlobals`, `DisableEditAndDelete`;
+  `MainWorldJsSeesPageGlobals`, `DisableEditAndDelete`,
+  `InIncognitoOnlyWhenTurnedOn` (CSS and JavaScript, off, on and off again);
   `BoostToolsBrowserTest.SaveBoost` (CSS saves at once, JavaScript asks
   every time, a denial saves nothing, fields left out are kept, deleting
   JavaScript asks), `SharedBoostAsksForJs` and `ListAndSetting`;
@@ -327,7 +338,7 @@ look inside `COMPASS_SPACES` (docs/design/sync.md), so it needs no change.
   two), `LinkInANewTab`, `BrokenLink`, `IncognitoOpensANormalWindow` and
   `ShareCopiesALinkThatDecodes`;
   `SettingsSectionsBrowserTest.BoostsSection` (the menu item, `?add=`,
-  saving, the badge, the switch, Delete);
+  saving, the badge, the switch, Delete, Run Boosts in Incognito);
   `CommandBarPageHandlerTest.EmptyNewEntryQueryShowsRecentEntries` lists
   "Boost this site…".
 
@@ -341,4 +352,4 @@ hides, Enter keeps it hidden after a reload, Esc puts it back).
 - An editor on Android (Claude makes them there; the list turns them on
   and off and deletes them).
 - A real code editor (Monaco); Greasemonkey `GM_*` APIs and `@require`.
-- Boosts in Incognito.
+- Boosts in Incognito on iOS and Android.
