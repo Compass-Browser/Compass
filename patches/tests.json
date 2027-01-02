@@ -979,6 +979,11 @@
   "patches/chrome-browser-ui-views-frame-system_menu_model_builder.cc.patch": {
     "gap": "In removed_features_browsertest.cc (Windows/Linux), CompassRemovedFeaturesBrowserTest.SystemMenuHasNoVerticalTabsToggle: build the window's system menu and expect no IDC_TOGGLE_VERTICAL_TABS or IDC_TAB_SEARCH_TOGGLE_PIN item."
   },
+  "patches/chrome-browser-ui-views-frame-system_menu_model_delegate.cc.patch": {
+    "tests": [
+      "CompassSidebarBrowserTest.IncognitoWindowMenuAfterClosingATab"
+    ]
+  },
   "patches/chrome-browser-ui-views-frame-tab_modal_dialog_host.cc.patch": {
     "tests": [
       "CompassProfileSwitchBrowserTest.TabModalDialogLeavesWithItsWindow"

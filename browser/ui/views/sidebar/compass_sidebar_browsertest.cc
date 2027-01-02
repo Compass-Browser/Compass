@@ -53,6 +53,7 @@
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/frame/app_menu_button.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
@@ -2431,6 +2432,34 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, BlankWindowUndoesItsOwn) {
   EXPECT_FALSE(CanUndoClose(browser()));
   EXPECT_TRUE(UndoClose(blank));
   EXPECT_EQ(space.today_root()->children().size(), 2u);
+}
+
+// A tab closed in incognito can come back (Cmd+Z), so the window menu has
+// Reopen Closed Tab on there too. Upstream's menu then read the profile's
+// TabRestoreService, which incognito doesn't have: opening the menu (Alt+Space
+// on Windows) crashed.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       IncognitoWindowMenuAfterClosingATab) {
+  BrowserWindowInterface* incognito = CreateIncognitoBrowser();
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      incognito, GURL("data:text/html,<title>Secret</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  incognito->GetTabStripModel()->CloseSelectedTabs();
+  ASSERT_TRUE(base::test::RunUntil([&] { return CanUndoClose(incognito); }));
+
+  auto* browser_widget = static_cast<BrowserWidget*>(
+      BrowserView::GetBrowserViewForBrowser(incognito)->GetWidget());
+  ui::MenuModel* menu = browser_widget->GetSystemMenuModel();
+  std::optional<size_t> reopen;
+  for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+    if (menu->GetCommandIdAt(i) == IDC_RESTORE_TAB) {
+      reopen = i;
+    }
+  }
+  ASSERT_TRUE(reopen);
+  EXPECT_TRUE(menu->IsEnabledAt(*reopen));
+  EXPECT_FALSE(menu->GetLabelAt(*reopen).empty());
 }
 
 // The row of spaces (#100): with the toolbar, which has the menu button, "+"
