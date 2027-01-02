@@ -339,6 +339,10 @@ export class CompassSidebarAppElement extends CrLitElement {
   private draggingSpaceId_: string|null = null;
   private spaceDropIndex_: number|null = null;
 
+  // The tab entry the last change added, until the next one
+  // (onNodeLiveChanged_()).
+  private addedTabId_: string|null = null;
+
   // The tab the pointer rests on, whose hover card shows or is about to.
   private hoverId_: string|null = null;
   private hoverCardShown_: boolean = false;
@@ -1375,9 +1379,21 @@ export class CompassSidebarAppElement extends CrLitElement {
     if (!id) {
       return;
     }
+    this.revealRowSoon_(id, () => this.activeId_ === id);
+  }
+
+  // A tab just opened in the background scrolls into sight too, but the
+  // entries don't move under the pointer or a drag.
+  private onBackgroundTabOpened_(id: string) {
+    this.revealRowSoon_(
+        id,
+        () => this.nodes_.has(id) && !this.matches(':hover') &&
+            this.draggingId_ === null);
+  }
+
+  private revealRowSoon_(id: string, wanted: () => boolean) {
     this.updateComplete.then(() => requestAnimationFrame(() => {
-      if (this.activeId_ === id && !this.slide_ && !this.swipe_ &&
-          !this.pendingScroll_) {
+      if (!this.slide_ && !this.swipe_ && !this.pendingScroll_ && wanted()) {
         this.revealRow_(id);
       }
     }));
@@ -2979,6 +2995,12 @@ export class CompassSidebarAppElement extends CrLitElement {
     parent.children.splice(index, 0, node);
     this.index_(node, parent);
     this.requestUpdate();
+    this.addedTabId_ = node.type === NodeType.kTab ? node.id : null;
+    if (this.activeId_ !== null && this.nodes_.get(this.activeId_) === node) {
+      // Active before it had a row (onActiveNodeChanged_()).
+      const id = node.id;
+      this.revealRowSoon_(id, () => this.activeId_ === id);
+    }
   }
 
   private onNodeMoved_(id: string, newParentId: string, index: number) {
@@ -3024,6 +3046,12 @@ export class CompassSidebarAppElement extends CrLitElement {
       node.live = live;
       this.requestUpdate();
     }
+    // A tab opened in this window adds its entry, then goes live. Entries
+    // from other windows, sync or a live folder don't.
+    if (live && id === this.addedTabId_ && id !== this.activeId_) {
+      this.onBackgroundTabOpened_(id);
+    }
+    this.addedTabId_ = null;
   }
 
   private onNodeAudioChanged_(id: string, audio: AudioState) {

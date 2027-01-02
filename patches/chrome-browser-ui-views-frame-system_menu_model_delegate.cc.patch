@@ -1,0 +1,36 @@
+diff --git a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
+index c1eb4d11f57912c6f5a21440899299947a6ef7b3..d24459313b8eed5ebdafbec8e01af3a011621350 100644
+--- a/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
++++ b/chrome/browser/ui/views/frame/system_menu_model_delegate.cc
+@@ -149,10 +149,11 @@ std::u16string SystemMenuModelDelegate::GetLabelForCommandId(
+     case IDC_RESTORE_TAB:
+ #if BUILDFLAG(IS_MAC)
+       string_id = IDS_REOPEN_CLOSED_TABS_MAC;
+-      if (IsCommandIdEnabled(command_id)) {
+-        sessions::TabRestoreService* trs =
+-            TabRestoreServiceFactory::GetForProfile(browser_->GetProfile());
+-        CHECK(trs, base::NotFatalUntil::M162);
++      // Compass: no service in incognito, where the command is on for what the
++      // sidebar can bring back (compass::IsBrowserCommandEnabled()).
++      if (sessions::TabRestoreService* trs =
++              TabRestoreServiceFactory::GetForProfile(browser_->GetProfile());
++          trs && IsCommandIdEnabled(command_id)) {
+         trs->LoadTabsFromLastSession();
+         if (!trs->entries().empty()) {
+           switch (trs->entries().front()->type) {
+@@ -172,10 +173,11 @@ std::u16string SystemMenuModelDelegate::GetLabelForCommandId(
+       }
+ #else
+       string_id = IDS_RESTORE_TAB;
+-      if (IsCommandIdEnabled(command_id)) {
+-        sessions::TabRestoreService* trs =
+-            TabRestoreServiceFactory::GetForProfile(browser_->GetProfile());
+-        CHECK(trs, base::NotFatalUntil::M162);
++      // Compass: no service in incognito, where the command is on for what the
++      // sidebar can bring back (compass::IsBrowserCommandEnabled()).
++      if (sessions::TabRestoreService* trs =
++              TabRestoreServiceFactory::GetForProfile(browser_->GetProfile());
++          trs && IsCommandIdEnabled(command_id)) {
+         trs->LoadTabsFromLastSession();
+         if (!trs->entries().empty()) {
+           switch (trs->entries().front()->type) {

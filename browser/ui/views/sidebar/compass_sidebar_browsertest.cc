@@ -53,6 +53,7 @@
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/frame/app_menu_button.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
@@ -511,6 +512,80 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, NewTabScrollsIntoSight) {
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   EXPECT_EQ(content::EvalJs(contents, content::JsReplace(kInSight, "Brand new")),
             true);
+}
+
+// So does one opened in the background (Cmd+click), unless the pointer is on
+// the sidebar: the entries don't move under it.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       BackgroundTabScrollsIntoSight) {
+  SpaceModel& model = WindowFeatures::From(browser())->space_model();
+  for (int i = 0; i < 60; ++i) {
+    model.AddTab(model.pinned_root(), model.pinned_root()->children().size(),
+                 GURL("https://pinned" + base::NumberToString(i) + ".test/"),
+                 u"Pinned " + base::NumberToString16(i));
+  }
+  content::WebContents* contents = sidebar_contents();
+  constexpr char kScrollToTop[] = R"(
+    (async () => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      const sections = r.querySelector('#sections');
+      while (r.querySelectorAll('#pinned .tab').length !== 60) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      sections.scrollTop = 0;
+      return sections.scrollTop;
+    })())";
+  // Once the list has the row with |title|: whether it's in sight within
+  // |ms|.
+  constexpr char kInSight[] = R"(
+    (async (title, ms) => {
+      const r = document.querySelector('compass-sidebar-app').shadowRoot;
+      const view = r.querySelector('#sections').getBoundingClientRect();
+      const row = () => Array.from(r.querySelectorAll('#today .tab'))
+          .find(tab => tab.textContent.includes(title));
+      while (!row()) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      const end = performance.now() + ms;
+      while (performance.now() < end) {
+        const rect = row().getBoundingClientRect();
+        if (rect.top >= view.top - 1 && rect.bottom <= view.bottom + 1) {
+          return true;
+        }
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      return false;
+    })($1, $2))";
+  auto open_in_background = [&](const char* title) {
+    content::WebContents* active =
+        browser()->GetTabStripModel()->GetActiveWebContents();
+    EXPECT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(),
+        GURL(base::StrCat({"data:text/html,<title>", title, "</title>"})),
+        WindowOpenDisposition::kNewBackgroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+    EXPECT_EQ(browser()->GetTabStripModel()->GetActiveWebContents(), active);
+  };
+
+  ASSERT_EQ(content::EvalJs(contents, kScrollToTop), 0);
+  open_in_background("Behind");
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(kInSight, "Behind", 5000)),
+            true);
+
+  ASSERT_EQ(content::EvalJs(contents, kScrollToTop), 0);
+  content::SimulateMouseEvent(contents, blink::WebInputEvent::Type::kMouseMove,
+                              gfx::Point(60, 200));
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return content::EvalJs(
+               contents,
+               "document.querySelector('compass-sidebar-app')"
+               ".matches(':hover')") == true;
+  }));
+  open_in_background("Hovered");
+  EXPECT_EQ(content::EvalJs(contents,
+                            content::JsReplace(kInSight, "Hovered", 1000)),
+            false);
 }
 
 // An empty Today takes no room: New Tab sits right under its header. It left
@@ -2431,6 +2506,34 @@ IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest, BlankWindowUndoesItsOwn) {
   EXPECT_FALSE(CanUndoClose(browser()));
   EXPECT_TRUE(UndoClose(blank));
   EXPECT_EQ(space.today_root()->children().size(), 2u);
+}
+
+// A tab closed in incognito can come back (Cmd+Z), so the window menu has
+// Reopen Closed Tab on there too. Upstream's menu then read the profile's
+// TabRestoreService, which incognito doesn't have: opening the menu (Alt+Space
+// on Windows) crashed.
+IN_PROC_BROWSER_TEST_F(CompassSidebarBrowserTest,
+                       IncognitoWindowMenuAfterClosingATab) {
+  BrowserWindowInterface* incognito = CreateIncognitoBrowser();
+  ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+      incognito, GURL("data:text/html,<title>Secret</title>"),
+      WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+  incognito->GetTabStripModel()->CloseSelectedTabs();
+  ASSERT_TRUE(base::test::RunUntil([&] { return CanUndoClose(incognito); }));
+
+  auto* browser_widget = static_cast<BrowserWidget*>(
+      BrowserView::GetBrowserViewForBrowser(incognito)->GetWidget());
+  ui::MenuModel* menu = browser_widget->GetSystemMenuModel();
+  std::optional<size_t> reopen;
+  for (size_t i = 0; i < menu->GetItemCount(); ++i) {
+    if (menu->GetCommandIdAt(i) == IDC_RESTORE_TAB) {
+      reopen = i;
+    }
+  }
+  ASSERT_TRUE(reopen);
+  EXPECT_TRUE(menu->IsEnabledAt(*reopen));
+  EXPECT_FALSE(menu->GetLabelAt(*reopen).empty());
 }
 
 // The row of spaces (#100): with the toolbar, which has the menu button, "+"
