@@ -765,6 +765,11 @@ doesn't:
   none`), so a horizontal swipe is the space switcher's, never back or
   forward. Lists still rubber-band vertically at their ends, as native lists
   do (`contain`: no chaining to the list around them).
+- A tab opened or switched to off the list's edges scrolls into sight, just
+  enough to show its row (`revealRow_()`). So does one opened in the
+  background in this window, unless the pointer is on the sidebar or
+  something is being dragged, so the rows don't move under it. Not a tab in a
+  collapsed folder, nor entries from other windows, sync or live folders.
 - Favicons can't be dragged out alone: a drag from one moves its row.
 - No native context menu outside the name fields, and drops outside the
   drop targets do nothing (both already in `app.ts`).
