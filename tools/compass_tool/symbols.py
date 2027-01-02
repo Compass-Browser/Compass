@@ -25,17 +25,16 @@ import subprocess
 import tarfile
 import tempfile
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Set
 
 from . import release
 from .process import CommandError, run
 
 SYMBOLS_DIR = release.RELEASE_DIR / 'symbols'
 VERSION_RE = re.compile(r'^\d{8}\.\d{4}$')
-# Versions kept (about 1.3 GB each for a universal Mac release: the
-# framework's dSYM is 2.2 GB per CPU, 560 MB packed); older ones are removed
-# when a release adds its own, unless a channel still offers them.
-KEEP = 20
+# iOS builds kept (about 40 MB each): releases.json doesn't say which ones
+# TestFlight and the App Store offer.
+IOS_KEEP = 20
 
 # Windows: the binaries the installer ships (chrome/installer/mini_installer/
 # chrome.release), whose <name>.pdb are kept.
@@ -125,7 +124,7 @@ def archive_win(version: str, out_dirs: Dict[str, Path],
 def archive_ios(build: str, dsyms: Path,
                 root: Path = SYMBOLS_DIR) -> Path:
   """An iOS build's dSYMs, in <root>/ios/<build>/; the next archive replaces
-  Xcode's. Keeps the newest KEEP builds."""
+  Xcode's. Keeps the newest IOS_KEEP builds."""
   ios = root / 'ios'
   dest = version_dir(build, ios)
   names = sorted(p.name for p in dsyms.iterdir() if p.suffix == '.dSYM')
@@ -141,37 +140,46 @@ def archive_ios(build: str, dsyms: Path,
     uuids += [l.replace(str(dsyms) + '/', '')
               for l in done.stdout.splitlines() if l.startswith('UUID:')]
   (dest / 'uuids.txt').write_text('\n'.join(uuids) + '\n')
-  builds = [p.name for p in ios.iterdir()
-            if p.is_dir() and VERSION_RE.match(p.name)]
-  for old in to_prune(builds, KEEP, []):
+  builds = sorted((p.name for p in ios.iterdir()
+                   if p.is_dir() and VERSION_RE.match(p.name)),
+                  key=release.version_key, reverse=True)
+  for old in builds[IOS_KEEP:]:
     shutil.rmtree(ios / old)
   return path
 
 
-def to_prune(versions: Iterable[str], keep: int,
-             protected: Iterable[str]) -> List[str]:
-  """The versions beyond the newest |keep|, except |protected| ones."""
-  ordered = sorted(versions, key=release.version_key, reverse=True)
-  spared = set(protected)
-  return [v for v in ordered[keep:] if v not in spared]
+def offered(manifest: Dict) -> Set[str]:
+  """The versions canary, beta and stable users get now, on any desktop
+  platform (they differ while only one platform's release is out)."""
+  found = []
+  for channel in release.CHANNELS:
+    found += [release.latest(manifest, channel, 'mac'),
+              release.latest(manifest, channel, 'win'),
+              release.latest_win_arm64(manifest, channel)]
+  return {r['version'] for r in found if r}
 
 
-def prune(manifest: Dict, keep: int = KEEP,
-          root: Path = SYMBOLS_DIR) -> List[str]:
-  """Removes old versions' symbols; keeps those a channel still offers."""
+def to_prune(versions: Iterable[str], manifest: Dict) -> List[str]:
+  """The |versions| that were released and no channel offers any more, oldest
+  first. One the manifest doesn't list is never among them: it isn't
+  published yet, or the manifest isn't the real one."""
+  released = {r['version'] for r in manifest['releases']}
+  return sorted((released - offered(manifest)) & set(versions),
+                key=release.version_key)
+
+
+def prune(manifest: Dict, root: Optional[Path] = None,
+          dry_run: bool = False) -> List[str]:
+  """Removes the symbols of the versions no channel offers any more (about
+  1.2 GB each), and returns those versions. iOS's are archive_ios()'s."""
+  root = root or SYMBOLS_DIR
   if not root.is_dir():
     return []
-  versions = [p.name for p in root.iterdir()
-              if p.is_dir() and VERSION_RE.match(p.name)]
-  protected = []
-  for channel in release.CHANNELS:
-    for platform in ('mac', 'win'):
-      found = release.latest(manifest, channel, platform)
-      if found:
-        protected.append(found['version'])
-  removed = to_prune(versions, keep, protected)
-  for version in removed:
-    shutil.rmtree(root / version)
+  removed = to_prune((p.name for p in root.iterdir()
+                      if p.is_dir() and VERSION_RE.match(p.name)), manifest)
+  if not dry_run:
+    for version in removed:
+      shutil.rmtree(root / version)
   return removed
 
 

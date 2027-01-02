@@ -3,7 +3,7 @@
  "releases": [
   {
    "version": "20270101.1708",
-   "channel": "canary",
+   "channel": "beta",
    "date": "2027-01-01",
    "chromium": "159.0.8154.113",
    "lead": "Blank windows keep a few tabs apart from your spaces, and a deleted folder is one click away from coming back.",

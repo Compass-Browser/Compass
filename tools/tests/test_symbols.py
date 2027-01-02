@@ -71,7 +71,7 @@ class ArchiveTest(unittest.TestCase):
       dsyms = Path(tmp) / 'dSYMs'
       (dsyms / 'Compass.app.dSYM').mkdir(parents=True)
       (dsyms / 'Widgets.appex.dSYM').mkdir()
-      for minute in range(symbols.KEEP + 1):
+      for minute in range(symbols.IOS_KEEP + 1):
         (root / 'ios' / ('20261101.10%02d' % minute)).mkdir(parents=True)
       # dwarfdump is only on Macs.
       def dwarfdump(cmd, *args, **kwargs):
@@ -88,7 +88,7 @@ class ArchiveTest(unittest.TestCase):
                        'UUID: 0123 (arm64) Compass.app.dSYM\n'
                        'UUID: 0123 (arm64) Widgets.appex.dSYM\n')
       self.assertFalse((root / 'ios' / '20261101.1000').exists())
-      self.assertEqual(len(list((root / 'ios').iterdir())), symbols.KEEP)
+      self.assertEqual(len(list((root / 'ios').iterdir())), symbols.IOS_KEEP)
 
   def test_nothing_to_keep_is_an_error(self):
     with tempfile.TemporaryDirectory() as tmp:
@@ -103,25 +103,69 @@ class ArchiveTest(unittest.TestCase):
 
 class PruneTest(unittest.TestCase):
 
-  def test_keeps_the_newest_and_what_a_channel_offers(self):
-    versions = ['20261101.0100', '20261114.1035', '20261102.0100',
-                '20261115.1657', '20261103.0100']
+  MANIFEST = {'releases': [
+      _release('20261101.0100', 'canary'),
+      _release('20261102.0100', 'stable'),
+      _release('20261103.0100', 'canary'),
+      _release('20261104.0100', 'beta'),
+      _release('20261105.0100', 'canary'),
+      _release('20261106.0100', 'canary'),
+  ]}
+
+  def test_keeps_what_the_channels_offer(self):
+    versions = ['2026110%d.0100' % n for n in range(1, 7)]
     self.assertEqual(
-        symbols.to_prune(versions, 2, protected=['20261102.0100']),
-        ['20261103.0100', '20261101.0100'])
+        symbols.to_prune(versions, self.MANIFEST),
+        ['20261101.0100', '20261103.0100', '20261105.0100'])
+
+  def test_one_version_on_every_channel(self):
+    manifest = {'releases': [_release('20261101.0100', 'canary'),
+                             _release('20261102.0100', 'stable')]}
+    self.assertEqual(
+        symbols.to_prune(['20261101.0100', '20261102.0100'], manifest),
+        ['20261101.0100'])
+
+  def test_keeps_each_platforms_newest(self):
+    # Windows' canary isn't out yet: its users still get the earlier one.
+    manifest = {'releases': [
+        {'version': '20261101.0100', 'channel': 'canary', 'win': {}},
+        {'version': '20261102.0100', 'channel': 'canary',
+         'win': {'file': 'a.exe', 'arm64': {'file': 'b.exe'}}},
+        {'version': '20261103.0100', 'channel': 'canary',
+         'win': {'file': 'a.exe'}},
+        _release('20261104.0100', 'canary'),
+    ]}
+    versions = ['2026110%d.0100' % n for n in range(1, 5)]
+    self.assertEqual(symbols.to_prune(versions, manifest), ['20261101.0100'])
+
+  def test_keeps_what_was_not_released(self):
+    # Older or newer: a build not published yet, such as an urgent fix.
+    versions = ['20261101.0100', '20261103.1200', '20261107.0100']
+    self.assertEqual(symbols.to_prune(versions, self.MANIFEST),
+                     ['20261101.0100'])
+
+  def test_another_manifest_removes_nothing(self):
+    # As a test's would against the real folder.
+    for releases in ([], [_release('20270113.1700', 'stable')]):
+      self.assertEqual(
+          symbols.to_prune(['20261101.0100', '20261106.0100'],
+                           {'releases': releases}), [])
 
   def test_prune_removes_folders(self):
     with tempfile.TemporaryDirectory() as tmp:
       root = Path(tmp)
-      for v in ('20261101.0100', '20261102.0100', '20261103.0100'):
+      for v in ('20261101.0100', '20261102.0100', '20261106.0100'):
         (root / v).mkdir()
-      (root / 'notes').mkdir()
-      manifest = {'releases': [_release('20261101.0100', 'stable'),
-                               _release('20261103.0100', 'canary')]}
-      self.assertEqual(symbols.prune(manifest, keep=1, root=root),
-                       ['20261102.0100'])
+      (root / 'ios' / '20261101.0100').mkdir(parents=True)
+      before = sorted(root.iterdir())
+      self.assertEqual(symbols.prune(self.MANIFEST, root=root, dry_run=True),
+                       ['20261101.0100'])
+      self.assertEqual(sorted(root.iterdir()), before)
+      self.assertEqual(symbols.prune(self.MANIFEST, root=root),
+                       ['20261101.0100'])
       self.assertEqual(sorted(p.name for p in root.iterdir()),
-                       ['20261101.0100', '20261103.0100', 'notes'])
+                       ['20261102.0100', '20261106.0100', 'ios'])
+      self.assertTrue((root / 'ios' / '20261101.0100').is_dir())
 
 
 class SymbolicateTest(unittest.TestCase):

@@ -735,7 +735,9 @@ that machine, `package` on Windows makes the same files.
 Everything is on GitHub; the macOS and Windows update feeds aren't touched.
 
 - **The GitHub prerelease** `v<version>` gets the tarball, the bundle, the
-  Flatpak's layer (`…oci-layer.tar.gz`, the browser itself) and
+  Flatpak's layer (`…oci-layer-<digest>.tar.gz`, the browser itself; each
+  channel's has its own name, so publishing for a second channel leaves the
+  first one's) and
   `compass-canary.flatpakref`.
 - **The Flatpak remote** is `oci+https://raw.githubusercontent.com/Compass-Browser/Compass/flatpak/`,
   the repository's `flatpak` branch (`tools/compass_tool/flatpak_remote.py`).
