@@ -453,9 +453,12 @@ class CliTest(unittest.TestCase):
         mock.patch.object(cli.schedule, 'check'), \
         mock.patch.object(cli, 'promote_android'), \
         mock.patch.object(pm, 'after_release') as after, \
+        mock.patch.object(cli.symbols, 'prune', return_value=[]) as prune, \
         redirect_stdout(io.StringIO()):
       self.assertEqual(0, cli.main(['release', 'promote', release['version'],
                                     '--to', 'stable', *flags]) or 0)
+    # What no channel offers now goes, unless nothing was published.
+    self.assertEqual(prune.called, '--no-upload' not in flags)
     return after
 
   def test_promoting_tells_the_package_managers(self):

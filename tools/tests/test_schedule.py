@@ -380,6 +380,7 @@ class CommandLineTest(unittest.TestCase):
             Path(folder) / 'log' if d == schedule.URGENT_LOG else d
             for d in schedule.check.__defaults__)), \
         mock.patch('compass_tool.cli.promote_android'), \
+        mock.patch('compass_tool.cli.prune_symbols'), \
         mock.patch.object(release, 'promote_on_github'), \
         mock.patch.object(release, 'upload') as upload, \
         mock.patch.object(release, 'write_feeds', return_value=[]):
