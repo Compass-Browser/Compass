@@ -67,7 +67,8 @@ class ImageTest(unittest.TestCase):
     image = Image(make_image(self.root), '20261114.0100')
     manifest = json.loads(image.manifest)
     self.assertEqual(manifest['mediaType'], flatpak_remote.MANIFEST_TYPE)
-    name = 'Compass-20261114.0100-linux-x64.oci-layer.tar.gz'
+    name = ('Compass-20261114.0100-linux-x64.oci-layer-%s.tar.gz' %
+            digest_of(b'layer bytes').split(':')[1][:12])
     self.assertEqual(manifest['layers'][0]['urls'], [
         'https://github.com/Compass-Browser/Compass/releases/download/'
         'v20261114.0100/' + name])
@@ -97,10 +98,12 @@ class ImageTest(unittest.TestCase):
     with self.assertRaises(RemoteError):
       Image(make_image(self.root, ref=''), '1')
 
-  def test_more_layers_get_numbered(self):
-    self.assertEqual(
-        flatpak_remote.layer_asset_name('1', 1, 'application/x-tar'),
-        'Compass-1-linux-x64.oci-layer-2.tar')
+  def test_two_channels_of_a_release_keep_their_own_layers(self):
+    (self.root / 'canary').mkdir()
+    (self.root / 'beta').mkdir()
+    canary = Image(make_image(self.root / 'canary', layer=b'canary'), '1')
+    beta = Image(make_image(self.root / 'beta', layer=b'beta'), '1')
+    self.assertNotEqual(canary.layers[0][0], beta.layers[0][0])
 
 
 class IndexTest(unittest.TestCase):
@@ -238,7 +241,8 @@ class PublishLinuxTest(unittest.TestCase):
       text = out.getvalue()
       for name in ('Compass-1-linux-x64.tar.xz',
                    'Compass-1-linux-x64.flatpak',
-                   'Compass-1-linux-x64.oci-layer.tar.gz',
+                   'Compass-1-linux-x64.oci-layer-%s.tar.gz' %
+                   digest_of(b'layer bytes').split(':')[1][:12],
                    'compass-canary.flatpakref'):
         self.assertIn('would upload %s' % name, text)
       self.assertIn('would write index/static on the flatpak branch', text)
